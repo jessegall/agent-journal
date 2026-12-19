@@ -54,8 +54,8 @@ default slot, Back and the way on.
 - `primary()`: a `SetupActionData` with its label, or none; the page acts on it itself.
 - `options()`: one `SetupOptionData` card per way on. A card with an address goes there; the page acts on any other.
 - `isCentred()` for a greeting or a last step, `isWide()` for a step with a long command.
-- A domain offers its own way to connect a project with a `SetupOption`, named in its domain class's `setupOptions()`
-  (`SetupOptionProvider`); the page that shows them names no domain.
+- A domain offers its own way to connect a project with a class that extends `SetupOption` of Projects, listed in its
+  `extensions()`; the page that shows them names no domain.
 - A step that waits for something goes on by itself once (`visitWhen`) and keeps a Continue link to the same address.
 
 ## A dialog can have an address
@@ -67,8 +67,8 @@ default slot, Back and the way on.
   page, and closing goes back to it. A part inside the body closes the dialog with `dialogPageClose()` from
   `@shared/dialogPage`.
 - Adding a project is such a dialog: `/projects/add` and every step page extend `AddProjectStepPageLayout` or
-  `DialogPageLayout`. A domain that offers a way to connect a project gives its `SetupOption` a `dialogOption()` card,
-  and a `projectListChoice()` when a list of projects to start in should offer it. The setup and the dialog draw a step with the
+  `DialogPageLayout`. A `SetupOption` gives its card to
+  both, and to a list of projects to start in when it has a `projectListLabel()`. The setup and the dialog draw a step with the
   same step component on `SetupStepBody`; the setup page puts it in the `step` slot of its layout. A form of a step
   sends the address it goes on to as `next` (`HasNextAddress`), so one controller serves both.
 - A dialog is named by its class, never by a text: `DialogReference::to(CreateTaskCommand::class)` for the form of a

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import GhostButton from "@components/button/GhostButton.vue";
 import WaitingCommand from "@components/display/WaitingCommand.vue";
-import type { LocalProjectStartData } from "@generated/types/core";
+import type { LocalProjectStartData } from "@generated/types/chat";
 
 /**
  * New chat while it connects a project on the user's machine: the command to run in its folder, how long it works, and

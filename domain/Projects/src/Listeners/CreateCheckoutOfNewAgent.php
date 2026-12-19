@@ -14,6 +14,7 @@ use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
+use Domain\Projects\Enums\FolderMode;
 
 /**
  * Gives an agent created on a project the folder it chose: the project folder or a separate copy, prepared as that agent
@@ -42,9 +43,10 @@ final readonly class CreateCheckoutOfNewAgent
      */
     private function createCheckout(ChatStartedInProject $event): bool
     {
-        $data = CreateProjectCheckoutData::from(['mode' => $event->folderMode]);
+        $mode = $event->folder->flatMap(FolderMode::findChosen(...))->getOrElse(FolderMode::ProjectFolder);
+        $data = CreateProjectCheckoutData::from($mode);
         $inboxId = new Some($event->inboxId);
-        $command = new CreateProjectCheckoutCommand($event->projectId, $data, $inboxId);
+        $command = new CreateProjectCheckoutCommand($event->project, $data, $inboxId);
 
         try {
             $this->commands->dispatch($command);

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Projects\Enums\FolderMode;
+use Domain\Projects\Enums\FolderMode;
 
 /**
  * What the actor chooses to work in: the project's own folder or a separate copy.

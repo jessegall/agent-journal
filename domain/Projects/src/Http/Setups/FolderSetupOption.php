@@ -4,38 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Setups;
 
-use App\Engine\Options\None;
-use App\Engine\Options\Option;
 use App\Enums\Icon;
-use App\Http\Support\RoutedSetupOption;
+use Domain\Projects\Contracts\SetupOption;
 use Override;
 
 /**
  * Connecting a project whose folder is on this machine.
  */
-final readonly class FolderSetupOption extends RoutedSetupOption
+final readonly class FolderSetupOption extends SetupOption
 {
     public function __construct()
     {
         parent::__construct(Icon::Project);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function isOffered(): bool
-    {
-        return true;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function projectListChoice(): Option
-    {
-        return None::create();
     }
 
     /**

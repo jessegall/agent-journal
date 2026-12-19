@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\Contracts\ReleaseValidatorProvider;
 use App\Engine\Domains\Contracts\RunningWorkSourceProvider;
 use App\Engine\Domains\Contracts\ScheduledJobProvider;
@@ -17,7 +18,6 @@ use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Menus\Contracts\MenuExtensionProvider;
 use App\Http\Pages\Contracts\ReaderExtensionProvider;
-use App\Http\Pages\Setups\Contracts\SetupOptionProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
@@ -71,7 +71,7 @@ use Override;
  * The Integrations domain: an actor's accounts with outside services, GitHub first, and the repositories cloned into
  * projects through them.
  */
-final readonly class IntegrationsDomain implements Domain, MenuExtensionProvider, ReaderExtensionProvider, ReleaseValidatorProvider, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider, SetupOptionProvider
+final readonly class IntegrationsDomain implements Domain, ExtensionProvider, MenuExtensionProvider, ReaderExtensionProvider, ReleaseValidatorProvider, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider
 {
     #[Override]
     public function title(): string
@@ -205,12 +205,6 @@ final readonly class IntegrationsDomain implements Domain, MenuExtensionProvider
     }
 
     #[Override]
-    public function setupOptions(): array
-    {
-        return [GithubSetupOption::class];
-    }
-
-    #[Override]
     public function readerExtensions(): array
     {
         return [RepositoryImportReaderExtension::class, AccountRecipientReaderExtension::class];
@@ -238,5 +232,11 @@ final readonly class IntegrationsDomain implements Domain, MenuExtensionProvider
     public function runningWorkSources(): array
     {
         return [RunningCloneWork::class];
+    }
+
+    #[Override]
+    public function extensions(): array
+    {
+        return [GithubSetupOption::class];
     }
 }

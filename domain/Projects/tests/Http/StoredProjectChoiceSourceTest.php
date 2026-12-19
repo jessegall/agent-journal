@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Http;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
+use Domain\Chat\Data\ProjectChoiceData;
 use Domain\Projects\Http\StoredProjectChoiceSource;
 use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsStorage;
@@ -27,7 +29,7 @@ final class StoredProjectChoiceSourceTest extends EngineTestCase
 
         $this->sendReport($local, $code);
 
-        $choice = new StoredProjectChoiceSource()->choicesFor($actor)[1];
+        $choice = $this->choicesFor($actor)[1];
 
         $this->assertSame($local->id, $choice->option->value);
         $this->assertFalse($choice->option->isUnavailable);
@@ -42,11 +44,22 @@ final class StoredProjectChoiceSourceTest extends EngineTestCase
 
         $this->readyProject('/projects/atlas');
 
-        $choice = new StoredProjectChoiceSource()->choicesFor($actor)[0];
+        $choice = $this->choicesFor($actor)[0];
 
         $this->assertSame(__('projects.choices.source.server', ['folder' => '/projects/atlas']), $choice->option->note->get());
         $this->assertSame(Icon::Project, $choice->option->icon->get());
-        $this->assertTrue($choice->isFolderOffered);
-        $this->assertTrue($choice->isCopyOffered);
+        $this->assertSame(['project-folder', 'separate-copy'], array_column($choice->folders, 'value'));
+        $this->assertSame([false, false], array_column($choice->folders, 'isUnavailable'));
+    }
+
+    /**
+     * The projects the actor can choose, with the ways to connect one last.
+     *
+     * @param  Actor  $actor
+     * @return list<ProjectChoiceData>
+     */
+    private function choicesFor(Actor $actor): array
+    {
+        return $this->app->make(StoredProjectChoiceSource::class)->choicesFor($actor);
     }
 }

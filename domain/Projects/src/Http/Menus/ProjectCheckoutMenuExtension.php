@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Projects\Http\Menus;
 
 use App\Engine\Options\Option;
-use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\PageActionData;
 use App\Http\Menus\Contracts\MenuExtension;
@@ -13,6 +12,7 @@ use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
+use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Models\ProjectCheckout;
 use Override;

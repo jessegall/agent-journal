@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Engine\Projects\Enums;
+namespace Domain\Projects\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
+use App\Engine\Options\Option;
 
 /**
  * What an actor works in: the project's own folder, a separate copy of it on a branch of its own, or, for an agent
@@ -26,6 +27,17 @@ enum FolderMode: string
     public static function chosen(): array
     {
         return [self::ProjectFolder, self::SeparateCopy];
+    }
+
+    /**
+     * The mode of the value, when a user or an agent may choose it.
+     *
+     * @param  string  $value
+     * @return Option<self>
+     */
+    public static function findChosen(string $value): Option
+    {
+        return Option::fromValue(self::tryFrom($value))->filter(static fn (self $mode): bool => $mode->isChosen());
     }
 
     /**
@@ -53,9 +65,9 @@ enum FolderMode: string
     public function label(): string
     {
         return match ($this) {
-            self::ProjectFolder => __('core.engine.projects.folder_mode.project_folder'),
-            self::SeparateCopy => __('core.engine.projects.folder_mode.separate_copy'),
-            self::Worktree => __('core.engine.projects.folder_mode.worktree'),
+            self::ProjectFolder => __('projects.folder_mode.project_folder'),
+            self::SeparateCopy => __('projects.folder_mode.separate_copy'),
+            self::Worktree => __('projects.folder_mode.worktree'),
         };
     }
 }

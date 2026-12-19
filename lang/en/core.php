@@ -367,9 +367,6 @@ return [
     'engine.updates.update_step.progressive.install' => 'installing',
     'engine.updates.update_step.progressive.restart' => 'restarting',
     'engine.shell.process_refused.no_active_run' => 'This agent has no working run to start a process from. Start it from a chat the agent works in.',
-    'engine.projects.folder_mode.project_folder' => 'Project folder',
-    'engine.projects.folder_mode.separate_copy' => 'Separate copy',
-    'engine.projects.folder_mode.worktree' => 'Worktree',
 
     // ----------[ File Preview ]----------
 

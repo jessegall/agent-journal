@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Mcp\Tools;
 
-use App\Engine\Projects\Enums\FolderMode;
 use App\Mcp\CommandTool;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
+use Domain\Projects\Enums\FolderMode;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;

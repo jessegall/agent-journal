@@ -2,17 +2,18 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Data;
+namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Http\Data\CreationOptionData;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One project to start in: its option, and which workspaces it offers; the project folder is not offered while another
- * agent works in it, and a separate copy not for a project without Git.
+ * One project to start in: its option, and the folders of it an agent can work in, the first free one by default.
  */
 #[TypeScript]
 final class ProjectChoiceData extends JournalData
@@ -21,22 +22,33 @@ final class ProjectChoiceData extends JournalData
      * @param  CreationOptionData  $option
      * @param  Option<string>  $startCommand  the line that starts the work from a terminal in its folder on the user's
      *                                        machine; none for a project it starts in here
-     * @param  bool  $isFolderOffered
-     * @param  bool  $isCopyOffered
+     * @param  list<CreationOptionData>  $folders  the folders an agent can work in, each with its line or why it is taken
      */
     public function __construct(
         public readonly CreationOptionData $option,
         public readonly Option $startCommand,
-        public readonly bool $isFolderOffered = true,
-        public readonly bool $isCopyOffered = true,
+        #[DataCollectionOf(CreationOptionData::class)]
+        public readonly array $folders = [],
     ) {}
 
     /**
-     * A project the work starts in here, in the workspaces it offers.
+     * A project the work starts in here, in one of the folders.
+     *
+     * @param  CreationOptionData  $option
+     * @param  list<CreationOptionData>  $folders
+     * @return self
      */
-    public static function withWorkspaces(CreationOptionData $option, bool $isFolderOffered, bool $isCopyOffered): self
+    public static function withFolders(CreationOptionData $option, array $folders): self
     {
-        return new self($option, None::create(), $isFolderOffered, $isCopyOffered);
+        return new self($option, new None(), $folders);
+    }
+
+    /**
+     * A way to connect a project, which opens its own page.
+     */
+    public static function connecting(CreationOptionData $option): self
+    {
+        return new self($option, new None());
     }
 
     /**
@@ -44,7 +56,7 @@ final class ProjectChoiceData extends JournalData
      */
     public static function withStartCommand(CreationOptionData $option, string $startCommand): self
     {
-        return new self($option, Some::create($startCommand), true, false);
+        return new self($option, new Some($startCommand));
     }
 
     /**

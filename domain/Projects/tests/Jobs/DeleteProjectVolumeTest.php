@@ -6,7 +6,6 @@ namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Dto\VolumeInspection;
-use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
@@ -15,6 +14,7 @@ use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Data\DeleteProjectStorageData;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Data\StorageEntryData;
+use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageEntryType;
 use Domain\Projects\Enums\StorageOperationStatus;

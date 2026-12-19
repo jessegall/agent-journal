@@ -9,19 +9,17 @@ use App\Engine\Actors\CurrentActor;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
-use App\Http\Data\CreationOptionData;
-use App\Http\Data\ProjectChoiceData;
-use App\Http\Support\RoutedSetupOption;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Projects\Contracts\SetupOption;
 use Override;
 
 /**
  * Connecting a project by cloning its GitHub repository.
  */
-final readonly class GithubSetupOption extends RoutedSetupOption
+final readonly class GithubSetupOption extends SetupOption
 {
     public function __construct(
         private CurrentActor $current,
@@ -43,14 +41,9 @@ final readonly class GithubSetupOption extends RoutedSetupOption
      * {@inheritDoc}
      */
     #[Override]
-    public function projectListChoice(): Option
+    protected function projectListLabel(): Option
     {
-        $label = __('integrations.setups.github_option.new_chat_label');
-        $line = __('integrations.setups.github_option.option.line');
-        $href = route($this->dialogRoute());
-        $option = CreationOptionData::linkTo('connect-github', $label, $line, $href, Icon::Github);
-
-        return Some::create(ProjectChoiceData::withWorkspaces($option, true, true));
+        return new Some(__('integrations.setups.github_option.new_chat_label'));
     }
 
     /**

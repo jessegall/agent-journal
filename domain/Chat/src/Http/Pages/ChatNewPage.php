@@ -9,27 +9,23 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Records\Events\LinkEvent;
 use App\Engine\Records\LinkReader;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
-use App\Http\Data\CreationOptionData;
-use App\Http\Data\LocalProjectStartData;
-use App\Http\Data\ProjectChoiceData;
 use App\Http\Pages\PageObject;
-use App\Http\ProjectChoices\ProjectChoiceReader;
 use App\Http\Screens\Attributes\Route;
 use App\Http\Screens\Contracts\Screen;
-use App\Http\Support\SetupOptionReader;
 use Carbon\CarbonImmutable;
+use Domain\Chat\Data\LocalProjectStartData;
 use Domain\Chat\Data\NewChatFormData;
 use Domain\Chat\Data\NewChatNameData;
+use Domain\Chat\Data\ProjectChoiceData;
 use Domain\Chat\Http\Requests\NewChatRequest;
+use Domain\Chat\Support\ProjectChoiceReader;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -56,9 +52,6 @@ final class ChatNewPage extends PageObject implements Screen
 
     #[Hidden, FromContainer(ProjectChoiceReader::class)]
     public ProjectChoiceReader $projectChoices;
-
-    #[Hidden, FromContainer(SetupOptionReader::class)]
-    public SetupOptionReader $setupOptions;
 
     #[Hidden, FromContainer(LinkReader::class)]
     public LinkReader $links;
@@ -106,38 +99,13 @@ final class ChatNewPage extends PageObject implements Screen
     }
 
     /**
-     * The workspaces an agent on a project may work in, each with its line: the project folder itself or a separate copy.
-     *
-     * @return list<CreationOptionData>
-     */
-    private static function folderOptions(): array
-    {
-        return [
-            CreationOptionData::from([
-                'value' => FolderMode::ProjectFolder->value,
-                'label' => __('chat.pages.new.form_of.project_folder'),
-                'note' => __('chat.pages.new.form_of.project_folder_line'),
-                'icon' => Icon::Project,
-            ]),
-            CreationOptionData::from([
-                'value' => FolderMode::SeparateCopy->value,
-                'label' => __('chat.pages.new.form_of.separate_copy'),
-                'note' => __('chat.pages.new.form_of.separate_copy_line'),
-                'icon' => Icon::Copy,
-            ]),
-        ];
-    }
-
-    /**
      * The projects to choose from, then the other ways to connect one.
      *
      * @return list<ProjectChoiceData>
      */
     private function projectOptions(): array
     {
-        $actor = $this->current->actor();
-
-        return [...$this->projectChoices->choicesFor($actor), ...$this->setupOptions->projectListChoices()];
+        return $this->projectChoices->choicesFor($this->current->actor());
     }
 
     /**
@@ -232,9 +200,6 @@ final class ChatNewPage extends PageObject implements Screen
             ->projects($projects)
             ->defaultProject($this->defaultProjectOf($projects))
             ->folderLabel(__('chat.pages.new.form_of.folder_label'))
-            ->folderOptions(self::folderOptions())
-            ->busyFolderNote(__('chat.pages.new.form_of.busy_folder_note'))
-            ->copyUnavailableNote(__('chat.pages.new.form_of.copy_unavailable_note'))
             ->agentLabel(__('chat.pages.new.form_of.agent_label'))
             ->accounts(array_values($accounts))
             ->modelLabel(__('chat.pages.new.form_of.model_label'))

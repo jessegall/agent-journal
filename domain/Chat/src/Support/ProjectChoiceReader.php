@@ -2,19 +2,17 @@
 
 declare(strict_types=1);
 
-namespace App\Http\ProjectChoices;
+namespace Domain\Chat\Support;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Domains\DomainRegistry;
+use App\Engine\Domains\Contracts\DomainRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\ReloadSignalReader;
-use App\Http\Data\LocalProjectStartData;
-use App\Http\Data\ProjectChoiceData;
-use App\Http\Data\ProjectLocationData;
-use App\Http\Pages\Contracts\ProjectChoiceSource;
-use App\Http\Pages\Contracts\ProjectChoiceSourceProvider;
-use Illuminate\Contracts\Container\Container;
+use Domain\Chat\Contracts\ProjectChoiceSource;
+use Domain\Chat\Data\LocalProjectStartData;
+use Domain\Chat\Data\ProjectChoiceData;
+use Domain\Chat\Data\ProjectLocationData;
 use Illuminate\Contracts\Session\Session;
 
 /**
@@ -24,7 +22,6 @@ final readonly class ProjectChoiceReader
 {
     public function __construct(
         private DomainRegistry $domains,
-        private Container $container,
         private ReloadSignalReader $reloadSignals,
     ) {}
 
@@ -38,12 +35,7 @@ final readonly class ProjectChoiceReader
     {
         $choices = [];
 
-        foreach ($this->domains->providing(ProjectChoiceSourceProvider::class) as $domain) {
-            /**
-             * @var ProjectChoiceSource $source
-             */
-            $source = $this->container->make($domain->projectChoiceSource());
-
+        foreach ($this->sources() as $source) {
             $choices = [...$choices, ...$source->choicesFor($actor)];
         }
 
@@ -60,12 +52,7 @@ final readonly class ProjectChoiceReader
     {
         $starts = [];
 
-        foreach ($this->domains->providing(ProjectChoiceSourceProvider::class) as $domain) {
-            /**
-             * @var ProjectChoiceSource $source
-             */
-            $source = $this->container->make($domain->projectChoiceSource());
-
+        foreach ($this->sources() as $source) {
             $starts[] = $source->localStart($session);
         }
 
@@ -79,32 +66,22 @@ final readonly class ProjectChoiceReader
      */
     public function reloadSignals(): array
     {
-        $sources = [];
-
-        foreach ($this->domains->providing(ProjectChoiceSourceProvider::class) as $domain) {
-            $sources[] = $domain->projectChoiceSource();
-        }
-
-        return $this->reloadSignals->signalsOf(...$sources);
+        return $this->reloadSignals->signalsOf(...array_map(get_class(...), $this->sources()));
     }
 
     /**
-     * Whether any domain that offers projects lets the actor choose the project.
+     * Whether any domain that offers projects lets the actor choose the project and the folder of it.
+     *
+     * @param  string  $project
+     * @param  Option<string>  $folder
+     * @return bool
      */
-    public function offers(string $projectId): bool
+    public function offers(string $project, Option $folder = new None()): bool
     {
-        foreach ($this->domains->providing(ProjectChoiceSourceProvider::class) as $domain) {
-            /**
-             * @var ProjectChoiceSource $source
-             */
-            $source = $this->container->make($domain->projectChoiceSource());
-
-            if ($source->offers($projectId)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(
+            $this->sources(),
+            static fn (ProjectChoiceSource $source): bool => $source->offers($project, $folder),
+        );
     }
 
     /**
@@ -116,11 +93,7 @@ final readonly class ProjectChoiceReader
      */
     public function locationOf(string $actorId): Option
     {
-        foreach ($this->domains->providing(ProjectChoiceSourceProvider::class) as $domain) {
-            /**
-             * @var ProjectChoiceSource $source
-             */
-            $source = $this->container->make($domain->projectChoiceSource());
+        foreach ($this->sources() as $source) {
             $location = $source->locationOf($actorId);
 
             if ($location->isDefined()) {
@@ -129,5 +102,15 @@ final readonly class ProjectChoiceReader
         }
 
         return None::create();
+    }
+
+    /**
+     * What the running domains give to choose projects from.
+     *
+     * @return list<ProjectChoiceSource>
+     */
+    private function sources(): array
+    {
+        return $this->domains->extensionsOf(ProjectChoiceSource::class);
     }
 }

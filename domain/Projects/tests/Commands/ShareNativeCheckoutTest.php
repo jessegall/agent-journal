@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Commands;
 
 use App\Engine\Options\None;
-use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
@@ -13,6 +12,7 @@ use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\ShareNativeCheckout\ShareNativeCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Enums\CheckoutRole;
+use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
 

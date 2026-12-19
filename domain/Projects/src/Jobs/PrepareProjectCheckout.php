@@ -10,11 +10,12 @@ use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Docker\Exceptions\VolumeRefused;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
-use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Settings\InstallationId;
 use Domain\Projects\Data\PreparedCheckoutData;
 use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Dto\Installation;
+use Domain\Projects\Enums\FolderMode;
+use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\StorageOperation;
@@ -107,7 +108,8 @@ final class PrepareProjectCheckout extends StorageJob
     }
 
     /**
-     * The commit a worktree starts from: the one it was made for, or else the one its repository stands on now.
+     * The commit a worktree starts from: the one it was made for, or else the one its repository stands on now;
+     * refused while that repository has none.
      */
     private static function baseOf(ProjectCheckout $checkout): string
     {
@@ -115,7 +117,9 @@ final class PrepareProjectCheckout extends StorageJob
             return $commit;
         }
 
-        return self::gitRunner()->read(self::folderSources()->gitFolderOf($checkout->sharedStorage()))->commit;
+        $repository = self::folderSources()->gitFolderOf($checkout->sharedStorage());
+
+        return self::gitRunner()->read($repository)->commit->getOrThrow(ProjectRefused::emptyRepository());
     }
 
     /**

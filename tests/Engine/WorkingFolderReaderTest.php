@@ -6,7 +6,6 @@ namespace Tests\Engine;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Dto\Mount;
-use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Projects\WorkingFolderReader;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
@@ -16,6 +15,7 @@ use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\PreparedCheckoutData;
 use Domain\Projects\Data\RecordStorageInspectionData;
 use Domain\Projects\Data\StorageInspectionData;
+use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Exceptions\FolderPreparing;
 use Domain\Projects\Exceptions\ProjectRefused;

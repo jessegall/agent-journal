@@ -7,9 +7,6 @@ namespace Domain\Chat\Data;
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
-use App\Http\Data\CreationOptionData;
-use App\Http\Data\LocalProjectStartData;
-use App\Http\Data\ProjectChoiceData;
 use Domain\Chat\Data\Builders\NewChatFormDataBuilder;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -37,9 +34,6 @@ final class NewChatFormData extends JournalData
      * @param  list<ProjectChoiceData>  $projects
      * @param  Option<string>  $defaultProject  the project chosen at first; none unless the page was opened for one
      * @param  string  $folderLabel
-     * @param  list<CreationOptionData>  $folderOptions
-     * @param  string  $busyFolderNote  why the project folder is off while another agent works in it
-     * @param  string  $copyUnavailableNote  why a separate copy is off for a project without Git
      * @param  string  $agentLabel
      * @param  list<NewChatAccountData>  $accounts
      * @param  string  $modelLabel
@@ -73,10 +67,6 @@ final class NewChatFormData extends JournalData
         public readonly array $projects,
         public readonly Option $defaultProject,
         public readonly string $folderLabel,
-        #[DataCollectionOf(CreationOptionData::class)]
-        public readonly array $folderOptions,
-        public readonly string $busyFolderNote,
-        public readonly string $copyUnavailableNote,
         public readonly string $agentLabel,
         #[DataCollectionOf(NewChatAccountData::class)]
         public readonly array $accounts,

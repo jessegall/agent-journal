@@ -10,8 +10,8 @@ import NewChatSettings from "./partials/NewChatSettings.vue";
 import NewChatStart from "./partials/NewChatStart.vue";
 import NewChatWays from "./partials/NewChatWays.vue";
 import LocalProjectConnecting from "./partials/LocalProjectConnecting.vue";
-import type { ChatNewPage } from "@generated/types/chat";
-import type { CreationOptionData, LocalProjectStartData } from "@generated/types/core";
+import type { ChatNewPage, LocalProjectStartData } from "@generated/types/chat";
+import type { CreationOptionData } from "@generated/types/core";
 
 /**
  * The page that starts a new chat, as the design draws it: first the project it starts in, or none, with the other ways
@@ -27,8 +27,6 @@ const FIRST_ACCOUNT = props.form.accounts[0];
 const NO_PROJECT_ICON = "dash" as const;
 const CONNECT_ICON = "plus" as const;
 const LOCAL_ICON = "laptop" as const;
-const PROJECT_FOLDER = "project-folder";
-const SEPARATE_COPY = "separate-copy";
 const KEEPS_FORM = { only: ["form"], preserveState: true, preserveScroll: true };
 
 // ----------[ State ]----------
@@ -42,7 +40,7 @@ const values = useForm({
     label: chatNameOf(props.form.defaultProject ?? ""),
     profile: props.form.defaultProfile ?? "",
     project: props.form.defaultProject ?? "",
-    folder: PROJECT_FOLDER,
+    folder: "",
     account: FIRST_ACCOUNT?.id ?? "",
     model: FIRST_ACCOUNT?.models[0] ?? "",
     effort: FIRST_ACCOUNT?.defaultEffort ?? "",
@@ -93,7 +91,7 @@ const chosenProject = computed(() => props.form.projects.find((choice) => choice
 const connecting = computed(() => props.form.localStarts.find(isConnecting));
 const shownStart = computed(() => connecting.value ?? (isAwaitingChat.value ? props.form.localStarts[0] : undefined));
 const startCommand = computed(() => chosenProject.value?.startCommand ?? null);
-const workspaceItems = computed(() => props.form.folderOptions.map(workspaceItemOf));
+const workspaceItems = computed(() => (chosenProject.value?.folders ?? []).map(workspaceItemOf));
 const refusal = computed(() => Object.values(values.errors)[0]);
 
 // ----------[ Watchers ]----------
@@ -107,18 +105,12 @@ chooseProfile(values.profile);
 
 // ----------[ Methods ]----------
 
-function isWorkspaceOff(option: CreationOptionData): boolean {
-    if (option.value === PROJECT_FOLDER) return chosenProject.value?.isFolderOffered === false;
-
-    return option.value === SEPARATE_COPY && chosenProject.value?.isCopyOffered === false;
-}
-
 function workspaceItemOf(option: CreationOptionData) {
     return {
         value: option.value,
         label: option.label,
-        disabled: isWorkspaceOff(option),
-        hint: isWorkspaceOff(option) ? offReasonOf(option) : (option.note ?? undefined),
+        disabled: option.isUnavailable,
+        hint: option.note ?? undefined,
     };
 }
 
@@ -139,18 +131,11 @@ function rename(label: string): void {
     isCustomName.value = label !== "";
 }
 
-function offReasonOf(option: CreationOptionData): string {
-    return option.value === PROJECT_FOLDER ? props.form.busyFolderNote : props.form.copyUnavailableNote;
-}
-
 function chooseOfferedWorkspace(): void {
-    if (chosenProject.value?.isFolderOffered === false) {
-        values.folder = SEPARATE_COPY;
+    const offered = (chosenProject.value?.folders ?? []).filter((folder) => !folder.isUnavailable);
+    const isStillOffered = offered.some((folder) => folder.value === values.folder);
 
-        return;
-    }
-
-    if (chosenProject.value?.isCopyOffered === false) values.folder = PROJECT_FOLDER;
+    if (!isStillOffered) values.folder = offered[0]?.value ?? "";
 }
 
 function chooseProfile(value: string | null): void {

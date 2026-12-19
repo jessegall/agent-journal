@@ -4,17 +4,24 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Events;
 
-use App\Engine\Projects\Enums\FolderMode;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 
 /**
- * A chat was started with an agent that works in a project, in the folder you chose for it.
+ * A chat was started with an agent that works in a project, in the folder chosen for it.
  */
 final readonly class ChatStartedInProject implements ChatStartEvent
 {
+    /**
+     * @param  string  $inboxId
+     * @param  string  $agentActorId
+     * @param  string  $project  the project by the value of its choice
+     * @param  Option<string>  $folder  the folder by its value, as the project offered it; none for its usual one
+     */
     public function __construct(
         public string $inboxId,
         public string $agentActorId,
-        public string $projectId,
-        public FolderMode $folderMode,
+        public string $project,
+        public Option $folder = new None(),
     ) {}
 }

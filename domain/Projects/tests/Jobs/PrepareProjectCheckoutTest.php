@@ -6,12 +6,12 @@ namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Actors\ActorNameReader;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\Attributes\WritesRecords;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
+use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageOperationStatus;
@@ -111,6 +111,20 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
             ProjectRefused::checkoutNotPrepared()->getMessage(),
             $project->getOperation($checkout->operation_id)->outcome->get(),
         );
+    }
+
+    public function test_the_folder_of_a_project_without_a_commit_is_ready_to_work_in(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $checkout = $this->createCheckoutFor($project, FolderMode::ProjectFolder);
+
+        $this->printing("commit \nbranch main\n");
+        $this->runJob($project, $checkout);
+
+        $this->assertSame(ProjectCheckoutStatus::Ready, $checkout->fresh()->status);
+        $this->assertTrue($checkout->fresh()->start_commit->isEmpty());
     }
 
     public function test_the_project_folder_is_only_read_and_confirmed(): void

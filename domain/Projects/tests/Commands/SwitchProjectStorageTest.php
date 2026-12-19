@@ -6,7 +6,6 @@ namespace Domain\Projects\Tests\Commands;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Enums\VolumePurpose;
-use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
@@ -18,6 +17,7 @@ use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Data\RecordStorageInspectionData;
 use Domain\Projects\Data\StorageInspectionData;
+use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Events\ProjectStorageSwitched;

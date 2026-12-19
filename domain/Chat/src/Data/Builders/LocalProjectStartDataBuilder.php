@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Data\Builders;
+namespace Domain\Chat\Data\Builders;
 
 use App\Engine\Attributes\Generated;
 

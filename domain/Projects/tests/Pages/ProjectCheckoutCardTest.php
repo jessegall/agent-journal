@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Pages;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
+use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Http\ProjectCheckoutCard;
 use Domain\Projects\Jobs\PrepareProjectCheckout;

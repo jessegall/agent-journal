@@ -8,11 +8,11 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Http\Pages\Setups\Data\SetupOptionData;
-use App\Http\Support\SetupOptionReader;
 use App\Http\TerminalMenus\Actions\OpenPage;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use Domain\Projects\ProjectsApi;
 use Domain\Projects\Resources\ProjectResource;
+use Domain\Projects\SetupOptionReader;
 use Domain\Terminals\Dto\StartSelection;
 
 /**

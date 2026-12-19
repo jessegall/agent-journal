@@ -13,7 +13,6 @@ use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCo
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Options\None;
-use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
@@ -27,6 +26,7 @@ use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Data\CreateStorageLockData;
+use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\ProjectsDomain;
 use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsStorage;
@@ -81,18 +81,21 @@ final class ChatNewPageTest extends EngineTestCase
             ->where('form.accounts', []));
     }
 
-    public function test_the_form_offers_the_project_folder_or_a_separate_copy_each_with_its_line(): void
+    public function test_a_project_offers_its_folder_or_a_separate_copy_each_with_its_line(): void
     {
         $this->actor();
 
+        Bus::fake();
+
+        $this->readyProject();
+
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('form.folderLabel', __('chat.pages.new.form_of.folder_label'))
-            ->where('form.folderOptions.0.value', FolderMode::ProjectFolder->value)
-            ->where('form.folderOptions.0.note', __('chat.pages.new.form_of.project_folder_line'))
-            ->where('form.folderOptions.1.value', FolderMode::SeparateCopy->value)
-            ->where('form.folderOptions.1.note', __('chat.pages.new.form_of.separate_copy_line'))
-            ->where('form.noProjectLine', __('chat.pages.new.form_of.no_project_line'))
-            ->where('form.copyUnavailableNote', __('chat.pages.new.form_of.copy_unavailable_note')));
+            ->where('form.projects.0.folders.0.value', FolderMode::ProjectFolder->value)
+            ->where('form.projects.0.folders.0.note', __('projects.choices.folder.line'))
+            ->where('form.projects.0.folders.1.value', FolderMode::SeparateCopy->value)
+            ->where('form.projects.0.folders.1.note', __('projects.choices.copy.line'))
+            ->where('form.noProjectLine', __('chat.pages.new.form_of.no_project_line')));
     }
 
     public function test_a_project_whose_folder_another_agent_writes_in_offers_no_project_folder(): void
@@ -109,7 +112,6 @@ final class ChatNewPageTest extends EngineTestCase
         $this->dispatch(new CreateStorageLockCommand($busy->id, $storageId, $this->newActor()->getKey(), $data));
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('form.busyFolderNote', __('chat.pages.new.form_of.busy_folder_note'))
             ->where('form.projects', fn (
                 Collection $projects,
             ): bool => $this->isFolderOffered($projects, $busy->id) === false
@@ -282,14 +284,14 @@ final class ChatNewPageTest extends EngineTestCase
     /**
      * Whether the project of the id offers its own folder, as the form sends it.
      *
-     * @param  Collection<int, array{option: array{value: string}, isFolderOffered: bool}>  $projects
-     * @param  string  $projectId
+     * @param  Collection<int, array{option: array{value: string}, folders: list<array{isUnavailable: bool}>}>  $projects
+     * @param  string  $project
      * @return bool
      */
-    private function isFolderOffered(Collection $projects, string $projectId): bool
+    private function isFolderOffered(Collection $projects, string $project): bool
     {
-        $choice = $projects->firstWhere('option.value', $projectId);
+        $choice = $projects->firstWhere('option.value', $project);
 
-        return $choice['isFolderOffered'] ?? false;
+        return $choice['folders'][0]['isUnavailable'] === false;
     }
 }

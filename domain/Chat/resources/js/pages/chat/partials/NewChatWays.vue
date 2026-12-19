@@ -2,7 +2,7 @@
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Icon, { type IconName } from "@components/icon/Icon.vue";
 import TextDivider from "@components/layout/TextDivider.vue";
-import type { LocalProjectStartData } from "@generated/types/core";
+import type { LocalProjectStartData } from "@generated/types/chat";
 
 /**
  * The other ways to get a project for a new chat: the pages that add one, and connecting a folder of this machine.

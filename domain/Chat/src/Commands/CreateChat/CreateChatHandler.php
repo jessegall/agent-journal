@@ -46,7 +46,7 @@ final readonly class CreateChatHandler extends CommandHandler
 
         $this->addToProfile($conversation->agentActorId, $command);
 
-        $inbox = yield from $this->linkChat($conversation, $command->data, $command->projectId, $command->subject);
+        $inbox = yield from $this->linkChat($conversation, $command->data, $command->project, $command->subject);
 
         foreach ($command->message as $message) {
             $this->inboxes->createMessage($inbox->id, body: $message->body, files: $message->files);

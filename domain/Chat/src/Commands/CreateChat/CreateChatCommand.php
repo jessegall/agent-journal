@@ -28,7 +28,7 @@ final readonly class CreateChatCommand extends ChatCommand
     /**
      * @param  string  $accountId
      * @param  CreateChatData  $data
-     * @param  Option<string>  $projectId  the project the agent works in; none for a chat without one
+     * @param  Option<string>  $project  the project the agent works in; none for a chat without one
      * @param  Option<string>  $profileId  the profile the agent works by; none for an agent without one
      * @param  Option<RecordReference>  $subject  the record the chat is about, which its agent is told; none for any other chat
      * @param  Option<HiddenProfileData>  $hiddenProfile  the hidden profile the agent works by, made or refreshed first; none for a chat without one
@@ -38,7 +38,7 @@ final readonly class CreateChatCommand extends ChatCommand
         #[Target(Account::class)]
         public string $accountId,
         public CreateChatData $data,
-        public Option $projectId = new None(),
+        public Option $project = new None(),
         public Option $profileId = new None(),
         public Option $subject = new None(),
         public Option $hiddenProfile = new None(),

@@ -1,4 +1,4 @@
-import { Icon, DriverMarkData, ReaderSettingData, MenuReferenceData, UsageData, MenuItemData, TextBlockData, DriverRunFileChangeResource, PagePanelData, IconMark, PageActionData, ProcessResource, DriverRunHookCallResource, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ChildScreenTabData, ProjectLocationData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, PageComponentData, FolderMode, CreationFormData, FilePreviewData, ProjectChoiceData, CreationOptionData, LocalProjectStartData } from '../core';
+import { Icon, DriverMarkData, ReaderSettingData, MenuReferenceData, UsageData, MenuItemData, TextBlockData, DriverRunFileChangeResource, PagePanelData, IconMark, PageActionData, ProcessResource, DriverRunHookCallResource, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, PageComponentData, CreationFormData, FilePreviewData, CreationOptionData } from '../core';
 import { MessageResource, InboxResource } from '../inboxes';
 import { CreateProfileData } from '../profiles';
 export type CardSupport = {
@@ -410,7 +410,7 @@ export type CreateChatData = {
 readonly label: string,
 readonly model: string,
 readonly effort: string,
-readonly folderMode: FolderMode,
+readonly folder: string | null,
 readonly driver?: string,
 };
 export type CreateChatMarkData = {
@@ -514,6 +514,23 @@ export type HiddenProfileData = {
 readonly key: string,
 readonly profile: CreateProfileData,
 };
+export type LocalProjectStartData = {
+readonly option: CreationOptionData,
+readonly startLabel: string,
+readonly createHref: string,
+readonly command: string | null,
+readonly expiresAt: string | null,
+readonly connectingTitle: string,
+readonly commandLine: string,
+readonly waitingLabel: string,
+readonly expiresLabel: string,
+readonly copyLabel: string,
+readonly copiedLabel: string,
+readonly cancelLabel: string,
+readonly cancelHref: string,
+readonly project: string | null,
+readonly startedAt: number | null,
+};
 export type MarkDialogData = {
 readonly id: string,
 readonly facts: ChatMarkDetailData[],
@@ -559,9 +576,6 @@ readonly noProjectLine: string,
 readonly projects: ProjectChoiceData[],
 readonly defaultProject: string | null,
 readonly folderLabel: string,
-readonly folderOptions: CreationOptionData[],
-readonly busyFolderNote: string,
-readonly copyUnavailableNote: string,
 readonly agentLabel: string,
 readonly accounts: NewChatAccountData[],
 readonly modelLabel: string,
@@ -599,6 +613,15 @@ readonly exitCode: number | null,
 readonly isRunning: boolean,
 };
 export type ProcessOutcome = 'running' | 'stopped' | 'finished' | 'success' | 'failed';
+export type ProjectChoiceData = {
+readonly option: CreationOptionData,
+readonly startCommand: string | null,
+readonly folders: CreationOptionData[],
+};
+export type ProjectLocationData = {
+readonly label: string,
+readonly href: string,
+};
 export type QuoteMessageMenuActionData = {
 type: string,
 };

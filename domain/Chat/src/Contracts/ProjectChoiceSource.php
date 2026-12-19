@@ -2,13 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Pages\Contracts;
+namespace Domain\Chat\Contracts;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Http\Data\LocalProjectStartData;
-use App\Http\Data\ProjectChoiceData;
-use App\Http\Data\ProjectLocationData;
+use Domain\Chat\Data\LocalProjectStartData;
+use Domain\Chat\Data\ProjectChoiceData;
+use Domain\Chat\Data\ProjectLocationData;
 use Illuminate\Contracts\Session\Session;
 
 /**
@@ -18,7 +19,7 @@ use Illuminate\Contracts\Session\Session;
 interface ProjectChoiceSource
 {
     /**
-     * The projects the actor can choose, each with its source and the workspaces it offers, those with Git first.
+     * The projects the actor can choose, each with its source and the folders it offers, those with Git first, and the ways to connect one last.
      *
      * @param  Actor  $actor
      * @return list<ProjectChoiceData>
@@ -32,9 +33,13 @@ interface ProjectChoiceSource
     public function localStart(Session $session): LocalProjectStartData;
 
     /**
-     * Whether the actor can choose the project, checked for the one project alone.
+     * Whether the actor can choose the project and the folder of it, checked for the one project alone.
+     *
+     * @param  string  $project  the project by the value of its choice
+     * @param  Option<string>  $folder  the folder by its value; none for the project's usual one
+     * @return bool
      */
-    public function offers(string $projectId): bool;
+    public function offers(string $project, Option $folder = new None()): bool;
 
     /**
      * The project the agent of the actor works in now; none while it works in none.

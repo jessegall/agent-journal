@@ -7,15 +7,13 @@ namespace Domain\Projects\Http\Setups;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
-use App\Http\Data\CreationOptionData;
-use App\Http\Data\ProjectChoiceData;
-use App\Http\Support\RoutedSetupOption;
+use Domain\Projects\Contracts\SetupOption;
 use Override;
 
 /**
  * The way to start a new project whose files the journal keeps, with its own Git repository.
  */
-final readonly class NewProjectSetupOption extends RoutedSetupOption
+final readonly class NewProjectSetupOption extends SetupOption
 {
     public function __construct()
     {
@@ -26,23 +24,9 @@ final readonly class NewProjectSetupOption extends RoutedSetupOption
      * {@inheritDoc}
      */
     #[Override]
-    public function isOffered(): bool
+    protected function projectListLabel(): Option
     {
-        return true;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function projectListChoice(): Option
-    {
-        $label = __('projects.setups.new_option.new_chat_label');
-        $line = __('projects.setups.new_option.option.line');
-        $href = route($this->dialogRoute());
-        $option = CreationOptionData::linkTo('new-project', $label, $line, $href, Icon::Add);
-
-        return Some::create(ProjectChoiceData::withWorkspaces($option, true, true));
+        return new Some(__('projects.setups.new_option.new_chat_label'));
     }
 
     /**

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Delegation\Tests\Mcp;
 
 use App\Engine\Options\None;
-use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\ToolTest;
@@ -20,6 +19,7 @@ use Domain\Delegation\Exceptions\DelegationRefused;
 use Domain\Delegation\Mcp\Tools\DispatchAgentTool;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Projects\Enums\CheckoutRole;
+use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\PrepareProjectCheckout;

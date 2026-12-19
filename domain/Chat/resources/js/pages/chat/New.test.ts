@@ -70,17 +70,6 @@ const form = {
     startCommandLine: "Run this in a terminal to start the chat there:",
     localStarts: [],
     folderLabel: "Workspace",
-    folderOptions: [
-        {
-            value: "project-folder",
-            label: "Project folder",
-            note: "Work directly in the project's files",
-            icon: "folder",
-        },
-        { value: "separate-copy", label: "Separate copy", note: "Work in a copy on its own branch", icon: "copy" },
-    ],
-    busyFolderNote: "Another agent is working here",
-    copyUnavailableNote: "Only for a project with Git",
     url: "/chats",
     chatNames: [
         { project: null, name: "New chat 2", note: "You already have a chat named New chat." },
@@ -90,12 +79,18 @@ const form = {
 
 const GIT_LINE = "Git · jessegall/workflows";
 
+function folderChoice(value: string, isOffered: boolean, offReason: string) {
+    return { value, label: value, note: isOffered ? "Work here" : offReason, isUnavailable: !isOffered };
+}
+
 function projectChoice(value: string, isFolderOffered: boolean, isCopyOffered: boolean) {
     return {
         option: { value, label: value, note: GIT_LINE, icon: "branch", isUnavailable: false, href: null },
         startCommand: null,
-        isFolderOffered,
-        isCopyOffered,
+        folders: [
+            folderChoice("project-folder", isFolderOffered, "Another agent is working here"),
+            folderChoice("separate-copy", isCopyOffered, "Only for a project with Git"),
+        ],
     };
 }
 
@@ -255,7 +250,7 @@ it("turns the project folder off with its reason and starts in a separate copy w
     const view = page({ projects, defaultProject: "busy" });
     const items = workspaceItems(view);
 
-    expect(items[0]).toMatchObject({ disabled: true, hint: form.busyFolderNote });
+    expect(items[0]).toMatchObject({ disabled: true, hint: "Another agent is working here" });
     expect(items[1].disabled).toBe(false);
 
     await view.get("form").trigger("submit");
@@ -267,7 +262,7 @@ it("turns the separate copy off with its reason for a project without Git", asyn
     const projects = [projectChoice("plain", true, false)] as unknown as NewChatFormData["projects"];
     const view = page({ projects, defaultProject: "plain" });
 
-    expect(workspaceItems(view)[1]).toMatchObject({ disabled: true, hint: form.copyUnavailableNote });
+    expect(workspaceItems(view)[1]).toMatchObject({ disabled: true, hint: "Only for a project with Git" });
 
     await view.get("form").trigger("submit");
 

@@ -47,20 +47,20 @@ trait StartsChats
      *
      * @param  StartedConversationData  $conversation
      * @param  CreateChatData  $data
-     * @param  Option<string>  $projectId
+     * @param  Option<string>  $project
      * @param  Option<RecordReference>  $subject
      * @return Generator<int, ChatStartedInProject, mixed, InboxResource>
      */
     private function linkChat(
         StartedConversationData $conversation,
         CreateChatData $data,
-        Option $projectId = new None(),
+        Option $project = new None(),
         Option $subject = new None(),
     ): Generator {
         $inbox = $this->inboxes->findOrFail($conversation->inboxId);
 
-        foreach ($projectId as $projectId) {
-            yield new ChatStartedInProject($inbox->id, $conversation->agentActorId, $projectId, $data->folderMode);
+        foreach ($project as $project) {
+            yield new ChatStartedInProject($inbox->id, $conversation->agentActorId, $project, $data->folder);
         }
 
         foreach ($subject as $subject) {

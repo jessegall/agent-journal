@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Http;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Parsing\MatchRemover;
@@ -12,11 +13,13 @@ use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
 use App\Http\Data\CreationOptionData;
-use App\Http\Data\LocalProjectStartData;
-use App\Http\Data\ProjectChoiceData;
-use App\Http\Data\ProjectLocationData;
-use App\Http\Pages\Contracts\ProjectChoiceSource;
+use Domain\Chat\ChatDomain;
+use Domain\Chat\Contracts\ProjectChoiceSource;
+use Domain\Chat\Data\LocalProjectStartData;
+use Domain\Chat\Data\ProjectChoiceData;
+use Domain\Chat\Data\ProjectLocationData;
 use Domain\Projects\Data\SetupProjectData;
+use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectSourceType;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Events\ProjectEvent;
@@ -24,6 +27,7 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Models\StorageLock;
+use Domain\Projects\SetupOptionReader;
 use Illuminate\Contracts\Session\Session;
 use Override;
 
@@ -31,6 +35,7 @@ use Override;
  * Every project, to choose from by its name, with where its files are and the workspaces it offers.
  */
 #[ReloadSignal(ProjectEvent::class)]
+#[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
 {
     /**
@@ -38,26 +43,15 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
      */
     private const string FAMILIAR_HOST = 'github.com';
 
+    public function __construct(private SetupOptionReader $setupOptions) {}
+
     /**
      * {@inheritDoc}
      */
     #[Override]
     public function choicesFor(Actor $actor): array
     {
-        $projects = Project::query()->withReadySource()->get()->all();
-
-        usort($projects, self::gitFirst(...));
-
-        $localProjects = Project::query()->linkedWithoutReadySource()->get()->all();
-
-        $readyChoices = array_map($this->choiceOf(?, $actor), $projects);
-        $localChoices = array_map(self::localChoiceOf(...), $localProjects);
-
-        $choices = [...$readyChoices, ...$localChoices];
-
-        usort($choices, self::usableFirst(...));
-
-        return $choices;
+        return [...$this->projectChoicesFor($actor), ...$this->connectChoices()];
     }
 
     /**
@@ -102,9 +96,11 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
      * {@inheritDoc}
      */
     #[Override]
-    public function offers(string $projectId): bool
+    public function offers(string $projectId, Option $folder = new None()): bool
     {
-        return Project::query()->withReadySource()->whereKey($projectId)->exists();
+        $isFolderKnown = $folder->isEmpty() || $folder->flatMap(FolderMode::findChosen(...))->isDefined();
+
+        return $isFolderKnown && Project::query()->withReadySource()->whereKey($projectId)->exists();
     }
 
     /**
@@ -114,6 +110,40 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
     public function locationOf(string $actorId): Option
     {
         return Project::query()->withActiveCheckoutOf($actorId)->option()->map(self::locationOfProject(...));
+    }
+
+    /**
+     * The projects the actor can work in, those with Git first and the taken ones last.
+     *
+     * @param  Actor  $actor
+     * @return list<ProjectChoiceData>
+     */
+    private function projectChoicesFor(Actor $actor): array
+    {
+        $projects = Project::query()->withReadySource()->get()->all();
+
+        usort($projects, self::gitFirst(...));
+
+        $localProjects = Project::query()->linkedWithoutReadySource()->get()->all();
+
+        $readyChoices = array_map($this->choiceOf(?, $actor), $projects);
+        $localChoices = array_map(self::localChoiceOf(...), $localProjects);
+
+        $choices = [...$readyChoices, ...$localChoices];
+
+        usort($choices, self::usableFirst(...));
+
+        return $choices;
+    }
+
+    /**
+     * The ways to connect a project as choices.
+     *
+     * @return list<ProjectChoiceData>
+     */
+    private function connectChoices(): array
+    {
+        return array_map(self::connectChoiceOf(...), $this->setupOptions->projectListOptions());
     }
 
     /**
@@ -139,7 +169,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
     }
 
     /**
-     * The project as a choice: its source icon and line, and the workspaces it offers the actor.
+     * The project as a choice: its source icon and line, and the folders it offers the actor.
      */
     private function choiceOf(Project $project, Actor $actor): ProjectChoiceData
     {
@@ -154,7 +184,54 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
 
         $option = self::optionOf($project, $line, $isUnavailable, $icon);
 
-        return ProjectChoiceData::withWorkspaces($option, $isFolderOffered, $isCopyOffered);
+        $folders = [self::folderOptionOf($isFolderOffered), self::copyOptionOf($isCopyOffered)];
+
+        return ProjectChoiceData::withFolders($option, $folders);
+    }
+
+    /**
+     * The item that connects a project, at the end of the list.
+     */
+    private static function connectChoiceOf(CreationOptionData $option): ProjectChoiceData
+    {
+        return ProjectChoiceData::connecting($option);
+    }
+
+    /**
+     * The project's own folder as a choice, with why it is taken while another agent works in it.
+     */
+    private static function folderOptionOf(bool $isFolderOffered): CreationOptionData
+    {
+        if (! $isFolderOffered) {
+            return self::optionOfMode(FolderMode::ProjectFolder, __('projects.choices.folder.busy'), true);
+        }
+
+        return self::optionOfMode(FolderMode::ProjectFolder, __('projects.choices.folder.line'), false);
+    }
+
+    /**
+     * A separate copy of the project as a choice, with why none can be made of a project without Git.
+     */
+    private static function copyOptionOf(bool $isCopyOffered): CreationOptionData
+    {
+        if (! $isCopyOffered) {
+            return self::optionOfMode(FolderMode::SeparateCopy, __('projects.choices.copy.unavailable'), true);
+        }
+
+        return self::optionOfMode(FolderMode::SeparateCopy, __('projects.choices.copy.line'), false);
+    }
+
+    /**
+     * The mode of a folder as a choice, with its line.
+     */
+    private static function optionOfMode(FolderMode $mode, string $note, bool $isUnavailable): CreationOptionData
+    {
+        return CreationOptionData::from([
+            'value' => $mode->value,
+            'label' => $mode->label(),
+            'note' => $note,
+            'isUnavailable' => $isUnavailable,
+        ]);
     }
 
     /**

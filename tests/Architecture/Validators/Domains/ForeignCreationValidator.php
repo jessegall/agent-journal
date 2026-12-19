@@ -72,7 +72,7 @@ final readonly class ForeignCreationValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'foreign-maker:1';
+        return 'foreign-maker:2';
     }
 
     /**
@@ -98,7 +98,7 @@ final readonly class ForeignCreationValidator extends CodeValidator
             $isState = $class instanceof Class_ && $class->extends?->getLast() === self::STATE_CLASS;
 
             foreach (self::makingsIn($class) as $making) {
-                $fault = self::makingFault($file, $domain, $making, $isState);
+                $fault = self::makingFault($file, $class, $domain, $making, $isState);
 
                 if ($fault !== null) {
                     $faults[] = $fault;
@@ -140,25 +140,50 @@ final readonly class ForeignCreationValidator extends CodeValidator
 
     /**
      * The fault of a making of another domain's object; none for its own, the engine's, a message the foreign message
-     * rule judges, an enum, a static call that makes nothing, the Data of a command a state yields and the prop a
-     * resolver fills for another domain's component.
+     * rule judges, an enum, a static call that makes nothing, the Data of a command a state yields, the prop a resolver
+     * fills for another domain's component and a value of the contract the class fills in.
      */
-    private static function makingFault(ParsedFile $file, string $domain, New_|StaticCall $making, bool $isState): string|null
-    {
+    private static function makingFault(
+        ParsedFile $file,
+        ClassLike $class,
+        string $domain,
+        New_|StaticCall $making,
+        bool $isState,
+    ): string|null {
         $made = $making->class instanceof Name ? DomainDependencyReader::fullNameOf($making->class) : '';
         $madeDomain = self::domainOf($made);
 
         $isForeign = $madeDomain !== '' && $madeDomain !== $domain;
         $isCreation = $making instanceof New_ || (self::isCreationCall($making) && self::returnsDomainObject($file, $made, $making));
 
-        $isStateValue = $isState && self::regexMatch(self::VALUE_FOLDERS, $made) === 1;
+        $isValue = self::regexMatch(self::VALUE_FOLDERS, $made) === 1;
+        $isStateValue = $isValue && $isState;
+        $isContractValue = $isValue && self::fillsContractOf($class, $madeDomain);
         $isResolvedProperty = self::isResolvedProperty($making, $made);
 
-        if (! $isForeign || ! $isCreation || $isStateValue || $isResolvedProperty || self::isMessageOrEnum($file, $made)) {
+        if (! $isForeign || ! $isCreation || $isStateValue || $isContractValue || $isResolvedProperty || self::isMessageOrEnum($file, $made)) {
             return null;
         }
 
         return "{$making->getStartLine()}\t{$domain} makes {$madeDomain}'s ".class_basename($made);
+    }
+
+    /**
+     * Whether the class fills in a contract of the domain, whose values it then gives back.
+     */
+    private static function fillsContractOf(ClassLike $class, string $domain): bool
+    {
+        $parent = $class instanceof Class_ ? [$class->extends] : [];
+        $interfaces = $class instanceof Class_ ? $class->implements : [];
+
+        return array_any(
+            array_filter([...$parent, ...$interfaces]),
+            static function (Name $name) use ($domain): bool {
+                $contract = DomainDependencyReader::fullNameOf($name);
+
+                return self::domainOf($contract) === $domain && str_contains($contract, '\\Contracts\\');
+            },
+        );
     }
 
     /**
@@ -326,7 +351,7 @@ final readonly class ForeignCreationValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'new, create and from of another domain\'s class are found and an API method that takes its own Data; a static call that makes nothing or gives back text, the Data a state makes, the prop a resolver fills, a handed object and an API that takes plain values are not',
+                        'new, create and from of another domain\'s class are found and an API method that takes its own Data; a static call that makes nothing or gives back text, the Data a state makes, the prop a resolver fills, the value a class gives back for a contract it fills in, a handed object and an API that takes plain values are not',
                         ['tests/Fixtures/ForeignMakers'],
                         [
                             "17\tLampsApi::light takes its own LightLampData",

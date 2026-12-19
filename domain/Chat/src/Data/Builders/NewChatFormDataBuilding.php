@@ -29,8 +29,6 @@ final class NewChatFormDataBuilding extends ValueBuilding
         'noProjectLabel',
         'noProjectLine',
         'folderLabel',
-        'busyFolderNote',
-        'copyUnavailableNote',
         'agentLabel',
         'modelLabel',
         'effortLabel',
@@ -185,39 +183,6 @@ final class NewChatFormDataBuilding extends ValueBuilding
     public function folderLabel(string $folderLabel): self
     {
         return $this->with('folderLabel', $folderLabel);
-    }
-
-    /**
-     * The builder with the folder options set.
-     *
-     * @param  array<mixed>  $folderOptions
-     * @return self
-     */
-    public function folderOptions(array $folderOptions): self
-    {
-        return $this->with('folderOptions', $folderOptions);
-    }
-
-    /**
-     * The builder with the busy folder note set.
-     *
-     * @param  string  $busyFolderNote
-     * @return self
-     */
-    public function busyFolderNote(string $busyFolderNote): self
-    {
-        return $this->with('busyFolderNote', $busyFolderNote);
-    }
-
-    /**
-     * The builder with the copy unavailable note set.
-     *
-     * @param  string  $copyUnavailableNote
-     * @return self
-     */
-    public function copyUnavailableNote(string $copyUnavailableNote): self
-    {
-        return $this->with('copyUnavailableNote', $copyUnavailableNote);
     }
 
     /**

@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests;
 
 use App\Engine\Docker\Dto\Mount;
-use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Data\UpdateProjectData;
+use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Support\ProjectFolderSource;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;

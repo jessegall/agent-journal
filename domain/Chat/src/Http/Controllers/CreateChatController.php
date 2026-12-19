@@ -28,7 +28,7 @@ final readonly class CreateChatController
         $command = new CreateChatCommand(
             $request->accountId(),
             $request->chat(),
-            $request->projectId(),
+            $request->project(),
             $request->profileId(),
         );
 

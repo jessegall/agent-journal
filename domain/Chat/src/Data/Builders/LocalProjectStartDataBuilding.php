@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Data\Builders;
+namespace Domain\Chat\Data\Builders;
 
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
 use App\Engine\Options\Option;
 use App\Http\Data\CreationOptionData;
-use App\Http\Data\LocalProjectStartData;
+use Domain\Chat\Data\LocalProjectStartData;
 
 /**
  * Builds a LocalProjectStartData one value at a time; written by data-builder, do not edit by hand.

@@ -1,4 +1,4 @@
-import { FolderListingData, SetupStepLayoutData, DialogPageData, PageComponentData, SetupOptionData, SetupHeaderData, FolderMode, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderMatchesData, DialogDraftData, PageActionData, Mount, VolumeInspectionData, VolumePurpose, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconMark, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, DeletionData, ScratchVolumeResource } from '../core';
+import { FolderListingData, SetupStepLayoutData, DialogPageData, PageComponentData, SetupOptionData, SetupHeaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderMatchesData, DialogDraftData, PageActionData, Mount, VolumeInspectionData, VolumePurpose, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconMark, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, DeletionData, ScratchVolumeResource } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
 import { InboxResource } from '../inboxes';
 export type AddFolderProjectPage = {
@@ -184,6 +184,7 @@ readonly isFinished: boolean,
 readonly identity: string | null,
 };
 export type FolderLinkWay = 'picker' | 'command';
+export type FolderMode = 'project-folder' | 'separate-copy' | 'worktree';
 export type FolderPickerData = {
 bridgeNote: string,
 pickerTitle: string,

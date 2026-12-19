@@ -396,6 +396,10 @@ return [
     'choices.source.journal' => 'In the journal',
     'choices.source.machine' => 'On your machine · :folder',
     'choices.source.server' => 'On this server · :folder',
+    'choices.folder.line' => 'Work directly in the project\'s files',
+    'choices.folder.busy' => 'Another agent is working here',
+    'choices.copy.line' => 'Work in a copy on its own branch',
+    'choices.copy.unavailable' => 'Only for a project with Git',
 
     // ----------[ Controllers ]----------
 
@@ -528,4 +532,10 @@ return [
     'docker.not_used' => 'Docker hasn’t run in this project yet. It starts when an agent uses it.',
     'docker.off' => 'Docker is off. Turn it on in this project.',
     'docker.deleted_too' => 'Its Docker images, containers and databases are deleted too. They cannot be restored.',
+
+    // ----------[ Folder Mode ]----------
+
+    'folder_mode.project_folder' => 'Project folder',
+    'folder_mode.separate_copy' => 'Separate copy',
+    'folder_mode.worktree' => 'Worktree',
 ];

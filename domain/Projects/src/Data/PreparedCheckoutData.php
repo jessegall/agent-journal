@@ -10,17 +10,17 @@ use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Regex;
 
 /**
- * What the prepared checkout starts from: its commit, and its branch when it is on one.
+ * What the prepared checkout starts from: its commit and its branch, each when it has one.
  */
 final class PreparedCheckoutData extends JournalData
 {
     /**
-     * @param  string  $commit
+     * @param  Option<string>  $commit  none for a folder without a commit yet
      * @param  Option<string>  $branch  none for a checkout that is on no branch
      */
     public function __construct(
         #[Regex('/^([0-9a-f]{40}|[0-9a-f]{64})$/')]
-        public readonly string $commit,
+        public readonly Option $commit,
         #[Max(250)]
         public readonly Option $branch,
     ) {}

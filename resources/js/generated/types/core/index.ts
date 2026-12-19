@@ -749,7 +749,6 @@ readonly label: string,
 readonly noMatchText: string,
 readonly failure: string | null,
 };
-export type FolderMode = 'project-folder' | 'separate-copy' | 'worktree';
 export type FolderSnapshot = {
 readonly entries: FolderEntry[],
 readonly digest: string,
@@ -1042,23 +1041,6 @@ readonly noMatch: string,
 readonly clearLabel: string,
 readonly parameter: string,
 readonly href: string,
-};
-export type LocalProjectStartData = {
-readonly option: CreationOptionData,
-readonly startLabel: string,
-readonly createHref: string,
-readonly command: string | null,
-readonly expiresAt: string | null,
-readonly connectingTitle: string,
-readonly commandLine: string,
-readonly waitingLabel: string,
-readonly expiresLabel: string,
-readonly copyLabel: string,
-readonly copiedLabel: string,
-readonly cancelLabel: string,
-readonly cancelHref: string,
-readonly project: string | null,
-readonly startedAt: number | null,
 };
 export type LockedFile = {
 readonly url: string,
@@ -1491,16 +1473,6 @@ readonly root: ProgramImageResource | null,
 export type ProgramRuleSet = {
 readonly spellings: string[],
 readonly rules: ClassificationRule[],
-};
-export type ProjectChoiceData = {
-readonly option: CreationOptionData,
-readonly startCommand: string | null,
-readonly isFolderOffered: boolean,
-readonly isCopyOffered: boolean,
-};
-export type ProjectLocationData = {
-readonly label: string,
-readonly href: string,
 };
 export type PublicationDelivery = {
 readonly requestNumber: number,

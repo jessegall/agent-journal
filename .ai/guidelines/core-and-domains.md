@@ -76,7 +76,8 @@
   `builder` or other maker of another domain's class. A domain's API therefore takes plain values (texts, numbers,
   enums, ids, the engine's values) and builds its own Data inside; no API method takes a Data of its own domain. A state
   may make the Data of a command it yields, and a resolver may fill a page prop in the shape another domain's component
-  takes (`ForeignCreationValidator`, `php tools/refactor api-plain-values --apply`).
+  takes, and a class that fills in another domain's contract makes the values that contract gives back
+  (`ForeignCreationValidator`, `php tools/refactor api-plain-values --apply`).
 - A domain requires another one when it cannot do its work without it: a model, a command, a state or a page of its own navigation
   uses it. When only extras use it, such as a page beside another domain's page, a listener, a card or a tool, it is optional
   (`RequiredDomainUseValidator`).

@@ -2,12 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Data;
+namespace Domain\Chat\Data;
 
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
-use App\Http\Data\Builders\LocalProjectStartDataBuilder;
+use App\Http\Data\CreationOptionData;
+use Domain\Chat\Data\Builders\LocalProjectStartDataBuilder;
 
 /**
  * An item in the list of projects to start in, for a folder on the user's machine: Start makes the project that waits

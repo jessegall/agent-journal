@@ -7,7 +7,6 @@ namespace Domain\Projects\Tests\Jobs;
 use App\Engine\Bus\CommandBus;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Options\Some;
-use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\ChatDomain;
@@ -16,6 +15,7 @@ use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
+use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Jobs\DockNewCheckout;
 use Domain\Projects\Tests\Support\SeedsStorage;
 

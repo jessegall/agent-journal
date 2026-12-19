@@ -7,10 +7,9 @@ namespace Domain\Projects\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use Domain\Projects\Exceptions\ProjectRefused;
 
 /**
- * Where a checkout starts: its commit, and its branch when it is on one.
+ * Where a checkout starts: its commit and its branch, each when it has one.
  */
 final class CheckoutStart extends JournalDto
 {
@@ -25,23 +24,22 @@ final class CheckoutStart extends JournalDto
     private const string BRANCH = 'branch ';
 
     /**
-     * @param  string  $commit
+     * @param  Option<string>  $commit  none for a folder without a commit yet
      * @param  Option<string>  $branch  none for a checkout that is on no branch
      */
     public function __construct(
-        public readonly string $commit,
+        public readonly Option $commit = new None(),
         public readonly Option $branch = new None(),
     ) {}
 
     /**
-     * The start the checkout script printed, one "commit" and one "branch" line; refused when it printed no commit.
+     * The start the checkout script printed, one "commit" and one "branch" line.
      */
     public static function fromReport(string $report): self
     {
         $lines = explode("\n", $report);
-        $commit = self::valueAfter($lines, self::COMMIT)->getOrThrow(ProjectRefused::checkoutNotPrepared());
 
-        return new self($commit, self::valueAfter($lines, self::BRANCH));
+        return new self(self::valueAfter($lines, self::COMMIT), self::valueAfter($lines, self::BRANCH));
     }
 
     /**

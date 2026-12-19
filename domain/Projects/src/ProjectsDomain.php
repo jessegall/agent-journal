@@ -25,9 +25,7 @@ use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Enums\Icon;
 use App\Http\Menus\Contracts\MenuExtensionProvider;
-use App\Http\Pages\Contracts\ProjectChoiceSourceProvider;
 use App\Http\Pages\Contracts\ReaderExtensionProvider;
-use App\Http\Pages\Setups\Contracts\SetupOptionProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Events\ChatStartedInProject;
@@ -131,7 +129,7 @@ use Override;
 /**
  * The Projects domain: a codebase the journal works in: its name and the folder it lives in on the host.
  */
-final readonly class ProjectsDomain implements Domain, ExtensionProvider, InstructionPlaceholderProvider, InstructionSourceProvider, MenuExtensionProvider, ProjectChoiceSourceProvider, ProjectDockerProvider, ReaderExtensionProvider, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider, SetupOptionProvider, WorkingFolderSourceProvider
+final readonly class ProjectsDomain implements Domain, ExtensionProvider, InstructionPlaceholderProvider, InstructionSourceProvider, MenuExtensionProvider, ProjectDockerProvider, ReaderExtensionProvider, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider, WorkingFolderSourceProvider
 {
     #[Override]
     public function title(): string
@@ -330,12 +328,6 @@ final readonly class ProjectsDomain implements Domain, ExtensionProvider, Instru
     }
 
     #[Override]
-    public function setupOptions(): array
-    {
-        return [FolderSetupOption::class, NewProjectSetupOption::class];
-    }
-
-    #[Override]
     public function instructionPlaceholders(): array
     {
         return [ProjectNamePlaceholder::class, ProjectFolderPlaceholder::class];
@@ -365,12 +357,6 @@ final readonly class ProjectsDomain implements Domain, ExtensionProvider, Instru
     }
 
     #[Override]
-    public function projectChoiceSource(): string
-    {
-        return StoredProjectChoiceSource::class;
-    }
-
-    #[Override]
     public function menuExtensions(): array
     {
         return [ProjectChatMenuExtension::class, ProjectCheckoutMenuExtension::class];
@@ -390,6 +376,9 @@ final readonly class ProjectsDomain implements Domain, ExtensionProvider, Instru
             ProjectCheckoutCard::class,
             ProjectCommentTarget::class,
             ProfileDockerAccess::class,
+            StoredProjectChoiceSource::class,
+            FolderSetupOption::class,
+            NewProjectSetupOption::class,
         ];
     }
 }

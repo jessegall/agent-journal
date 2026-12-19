@@ -7,7 +7,6 @@ namespace Domain\Chat\Data;
 use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
-use App\Http\Data\ProjectLocationData;
 use App\Http\Menus\Contracts\Contextual;
 use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Screens\Data\ChildScreenTabData;

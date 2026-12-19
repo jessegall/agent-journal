@@ -11,7 +11,6 @@ use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
-use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Records\LinkReader;
 use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\CommandTest;
@@ -82,7 +81,7 @@ final class CreateChatTest extends EngineTestCase
             'label' => self::LABEL,
             'model' => 'gpt-6-luna',
             'effort' => 'high',
-            'folderMode' => FolderMode::SeparateCopy,
+            'folder' => 'separate-copy',
         ]);
 
         $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data, new Some('01JPROJECT')));
@@ -92,8 +91,8 @@ final class CreateChatTest extends EngineTestCase
         $this->assertRaised(ChatStartedInProject::class, fn (
             ChatStartedInProject $event,
         ): bool => $event->agentActorId === $agentActorId
-            && $event->projectId === '01JPROJECT'
-            && $event->folderMode->is(FolderMode::SeparateCopy));
+            && $event->project === '01JPROJECT'
+            && $event->folder->select('separate-copy')->isDefined());
     }
 
     public function test_a_chat_without_a_project_starts_its_agent_nowhere(): void

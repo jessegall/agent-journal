@@ -6,13 +6,13 @@ namespace Tests\Drivers;
 
 use App\Drivers\DockerCheckoutFileReader;
 use App\Engine\Projects\Contracts\CheckoutFileReader;
-use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Projects\Exceptions\CheckoutFileRefused;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\PreparedCheckoutData;
+use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\EndsStorageWork;
 use Domain\Projects\Tests\Support\SeedsStorage;
