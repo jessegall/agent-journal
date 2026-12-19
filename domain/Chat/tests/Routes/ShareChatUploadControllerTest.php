@@ -8,7 +8,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Controllers\ShareChatUploadController;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\UploadFilters;
 use Illuminate\Http\UploadedFile;
@@ -22,7 +22,7 @@ final class ShareChatUploadControllerTest extends EngineTestCase
         Storage::fake('uploads');
 
         $viewer = $this->actor();
-        $chat = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$viewer]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$viewer]);
         $file = UploadedFile::fake()->create('plan.pdf', 3);
         $upload = $this->dispatch(new CreateUploadCommand($chat->id, CreateUploadData::new($file)));
 
@@ -31,6 +31,6 @@ final class ShareChatUploadControllerTest extends EngineTestCase
             $upload->id,
         ]))->assertRedirect(route('files.index'));
 
-        $this->assertTrue($this->domain(Inboxes::class)->findUpload($upload->id, UploadFilters::inInbox($chat->id))->get()->isShared());
+        $this->assertTrue($this->domain(InboxesApi::class)->findUpload($upload->id, UploadFilters::inInbox($chat->id))->get()->isShared());
     }
 }

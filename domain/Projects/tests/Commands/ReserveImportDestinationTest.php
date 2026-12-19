@@ -11,7 +11,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\ReserveImportDestination\ReserveImportDestinationCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
-use Domain\Projects\Contracts\Projects;
+use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Enums\ImportDestinationStatus;
@@ -36,7 +36,7 @@ final class ReserveImportDestinationTest extends EngineTestCase
     public function test_a_volume_filled_from_outside_waits_for_its_files_until_that_work_ends_well(): void
     {
         $project = $this->project();
-        $projects = $this->domain(Projects::class);
+        $projects = $this->domain(ProjectsApi::class);
 
         $fill = $this->dispatch(new ReserveImportDestinationCommand($project->id));
         $preparing = $projects->importDestinationOf($project->id, $fill->id);
@@ -66,7 +66,7 @@ final class ReserveImportDestinationTest extends EngineTestCase
 
         $this->dispatch(new UpdateStorageOperationCommand($project->id, $preparing->id, $data));
 
-        $destination = $this->domain(Projects::class)->importDestinationOf($project->id, $fill->id);
+        $destination = $this->domain(ProjectsApi::class)->importDestinationOf($project->id, $fill->id);
 
         $this->assertSame(ImportDestinationStatus::Failed, $destination->status);
         $this->assertSame(self::REASON, $destination->outcome->get());
@@ -78,7 +78,7 @@ final class ReserveImportDestinationTest extends EngineTestCase
         $project = $this->project();
         $fill = $this->dispatch(new ReserveImportDestinationCommand($project->id));
 
-        $this->domain(Projects::class)->failImport($project->id, $fill->id, self::REASON);
+        $this->domain(ProjectsApi::class)->failImport($project->id, $fill->id, self::REASON);
 
         $this->prepareVolumeOf($project, $fill);
 
@@ -98,7 +98,7 @@ final class ReserveImportDestinationTest extends EngineTestCase
 
         $this->prepareVolumeOf($project, $second);
 
-        $projects = $this->domain(Projects::class);
+        $projects = $this->domain(ProjectsApi::class);
         $firstVolume = $projects->importDestinationOf($project->id, $first->id)->location;
         $secondVolume = $projects->importDestinationOf($project->id, $second->id)->location;
 

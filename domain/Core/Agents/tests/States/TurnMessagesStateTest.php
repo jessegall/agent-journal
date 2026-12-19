@@ -23,7 +23,7 @@ use Domain\Core\Agents\States\TurnMessagesState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Illuminate\Support\Facades\Queue;
@@ -221,10 +221,10 @@ final class TurnMessagesStateTest extends EngineTestCase
     }
 
     /**
-     * @return Inboxes
+     * @return InboxesApi
      */
-    private function inboxes(): Inboxes
+    private function inboxes(): InboxesApi
     {
-        return $this->domain(Inboxes::class);
+        return $this->domain(InboxesApi::class);
     }
 }

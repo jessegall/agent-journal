@@ -9,11 +9,11 @@ use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedProgram;
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Jobs\ReplyToNotice;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 
 #[Tests(ReplyToNotice::class)]
@@ -33,7 +33,7 @@ final class ReplyToNoticeTest extends EngineTestCase
         $this->app->instance(ProgramLauncher::class, RecordedProgram::fromFile($recording));
 
         $user = $this->actor();
-        $actors = $this->domain(Actors::class);
+        $actors = $this->domain(ActorsApi::class);
         $agent = $actors->findOrFail($actors->create()->id);
 
         $this->dispatch(
@@ -44,7 +44,7 @@ final class ReplyToNoticeTest extends EngineTestCase
             ),
         );
 
-        $inbox = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$user, $agent]);
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $agent]);
 
         $this->app->call([new ReplyToNotice($agent->getKey(), $inbox->id, self::NOTICE), 'handle']);
 

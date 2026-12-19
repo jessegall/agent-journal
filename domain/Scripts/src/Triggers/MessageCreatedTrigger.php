@@ -7,7 +7,7 @@ namespace Domain\Scripts\Triggers;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\Option;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Scripts\Dto\MessageCreatedPayload;
 use Illuminate\Support\Collection;
@@ -18,7 +18,7 @@ use Override;
  */
 final readonly class MessageCreatedTrigger extends MessageTrigger
 {
-    public function __construct(Inboxes $inboxes, private CurrentActor $current)
+    public function __construct(InboxesApi $inboxes, private CurrentActor $current)
     {
         parent::__construct($inboxes);
     }

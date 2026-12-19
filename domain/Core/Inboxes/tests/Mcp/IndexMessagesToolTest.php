@@ -7,7 +7,7 @@ namespace Domain\Core\Inboxes\Tests\Mcp;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Mcp\Tools\IndexMessagesTool;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 
@@ -21,7 +21,7 @@ final class IndexMessagesToolTest extends EngineTestCase
         $viewer = $this->actor();
         $writer = $this->newActor();
         $inbox = $this->inboxWith($viewer, $writer);
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
 
         $this->asActor($writer, fn () => $inboxes->send($inbox->id, 'Waiting'));
 
@@ -48,7 +48,7 @@ final class IndexMessagesToolTest extends EngineTestCase
         $writer = $this->newActor();
         $inbox = $this->inboxWith($writer);
 
-        $this->asActor($writer, fn () => $this->domain(Inboxes::class)->send($inbox->id, 'Open'));
+        $this->asActor($writer, fn () => $this->domain(InboxesApi::class)->send($inbox->id, 'Open'));
 
         JournalServer::tool(IndexMessagesTool::class, ['inbox' => $inbox->id])->assertSee('"body":"Open"');
     }

@@ -9,7 +9,7 @@ use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Resources\AgentResource;
@@ -43,7 +43,7 @@ trait SeedsAccounts
     {
         $agent = $this->agentOn($this->codexAccount('Agent'));
 
-        return $this->domain(Actors::class)->findOrFail($agent->actorId);
+        return $this->domain(ActorsApi::class)->findOrFail($agent->actorId);
     }
 
     /**
@@ -51,7 +51,7 @@ trait SeedsAccounts
      */
     private function agentOn(string $accountId): AgentResource
     {
-        $actors = $this->domain(Actors::class);
+        $actors = $this->domain(ActorsApi::class);
         $actor = $actors->findOrFail($actors->create()->id);
 
         return $this->dispatch(

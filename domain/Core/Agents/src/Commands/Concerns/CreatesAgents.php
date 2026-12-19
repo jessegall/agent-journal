@@ -6,7 +6,7 @@ namespace Domain\Core\Agents\Commands\Concerns;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Models\Account;
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Models\Agent;
 
@@ -19,7 +19,7 @@ trait CreatesAgents
      * A new agent of the actor on the account, whose actor now carries its name.
      */
     private function createNamedAgent(
-        Actors $actors,
+        ActorsApi $actors,
         Actor $participant,
         Account $account,
         CreateAgentData $data,

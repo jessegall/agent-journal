@@ -9,7 +9,7 @@ use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Contracts\Chat;
+use Domain\Chat\Contracts\ChatApi;
 use Domain\Core\Agents\CurrentInbox;
 use Domain\Plans\Docking\DockablePlan;
 use Domain\Plans\Enums\PlanStatus;
@@ -30,7 +30,7 @@ final readonly class UpdatePlanDock implements DisplayOnly, Job
     /**
      * Docks or closes the plan's card by how its status changed; nothing for any other change.
      */
-    public function handle(Chat $chat, CurrentInbox $currentInbox): void
+    public function handle(ChatApi $chat, CurrentInbox $currentInbox): void
     {
         if ($this->status->isEnded()) {
             $chat->undock(RecordReference::to(Plan::class, $this->planId));
@@ -54,7 +54,7 @@ final readonly class UpdatePlanDock implements DisplayOnly, Job
     /**
      * Docks the plan in the chat its agent works in; nothing for a change made outside a chat.
      */
-    private function dockIn(Chat $chat, CurrentInbox $currentInbox): void
+    private function dockIn(ChatApi $chat, CurrentInbox $currentInbox): void
     {
         foreach ($currentInbox->id() as $inboxId) {
             $chat->dock($inboxId, new DockablePlan($this->planId));

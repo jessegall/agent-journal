@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\UploadContract;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -26,7 +26,7 @@ final class UploadRequest extends RecordRequest
     #[Override]
     public function record(): UploadContract
     {
-        return $this->upload ??= $this->makeApi(Inboxes::class)
+        return $this->upload ??= $this->makeApi(InboxesApi::class)
             ->findUpload($this->recordId())
             ->getOrThrow(new NotFoundHttpException());
     }

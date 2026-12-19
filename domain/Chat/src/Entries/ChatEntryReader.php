@@ -19,9 +19,9 @@ use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Support\MarkSummary;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\Agents;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
@@ -35,12 +35,12 @@ final readonly class ChatEntryReader
 {
     public function __construct(
         private CurrentActor $current,
-        private Agents $agents,
+        private AgentsApi $agents,
         private RecordCardRegistry $cards,
         private MarkSummary $summaries,
         private DriverRegistry $drivers,
         private ChatAgentReader $chatAgents,
-        private Inboxes $inboxes,
+        private InboxesApi $inboxes,
         private MarkRegistry $marks,
     ) {}
 

@@ -23,7 +23,7 @@ use Domain\Chat\Support\AgentActivityFeed;
 use Domain\Chat\Support\ToolLabelReader;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\Event;
 use Override;
 
@@ -56,7 +56,7 @@ final class LogAgentToolCallTest extends EngineTestCase
 
         $members = [$this->owner, $this->agent];
 
-        $this->chatId = $this->domain(Inboxes::class)->create(label: 'Talk', members: $members)->id;
+        $this->chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: $members)->id;
     }
 
     public function test_a_requested_tool_notifies_the_chat_s_members_to_read_again_with_no_text(): void
@@ -110,7 +110,7 @@ final class LogAgentToolCallTest extends EngineTestCase
 
     public function test_a_second_chat_of_the_same_agent_shows_nothing_of_the_first(): void
     {
-        $secondChatId = $this->domain(Inboxes::class)->create(label: 'Other talk', members: [
+        $secondChatId = $this->domain(InboxesApi::class)->create(label: 'Other talk', members: [
             $this->owner,
             $this->agent,
         ])->id;

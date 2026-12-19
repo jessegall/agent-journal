@@ -9,15 +9,15 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Codex;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Commands\StartConversation\StartConversationCommand;
-use Domain\Core\Agents\Contracts\Agents;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\StartConversationData;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
@@ -32,7 +32,7 @@ final class StartConversationTest extends EngineTestCase
 
         $conversation = $this->dispatch(new StartConversationCommand($this->accountId(), $this->conversationData()));
 
-        $members = $this->domain(Inboxes::class)
+        $members = $this->domain(InboxesApi::class)
             ->findOrFail($conversation->inbox->id, InboxFilters::all()->withMembers())
             ->memberActorIds();
 
@@ -40,10 +40,10 @@ final class StartConversationTest extends EngineTestCase
 
         $this->assertCount(
             1,
-            $this->domain(Agents::class)->findMany(AgentFilters::forActors($conversation->agentActorId)),
+            $this->domain(AgentsApi::class)->findMany(AgentFilters::forActors($conversation->agentActorId)),
         );
 
-        $this->assertSame('Ada', $this->domain(Actors::class)->findOrFail($conversation->agentActorId)->name());
+        $this->assertSame('Ada', $this->domain(ActorsApi::class)->findOrFail($conversation->agentActorId)->name());
     }
 
     public function test_an_agent_without_a_name_is_named_by_its_number_and_a_local_one_says_so(): void
@@ -58,8 +58,8 @@ final class StartConversationTest extends EngineTestCase
             new StartConversationCommand($this->codexAccount('Held'), $this->nameless(Codex\AppServerDriver::class)),
         );
 
-        $localAgent = $this->domain(Agents::class)->findMany(AgentFilters::forActors($local->agentActorId))->sole();
-        $heldAgent = $this->domain(Agents::class)->findMany(AgentFilters::forActors($held->agentActorId))->sole();
+        $localAgent = $this->domain(AgentsApi::class)->findMany(AgentFilters::forActors($local->agentActorId))->sole();
+        $heldAgent = $this->domain(AgentsApi::class)->findMany(AgentFilters::forActors($held->agentActorId))->sole();
 
         $this->assertSame(
             [
@@ -84,7 +84,7 @@ final class StartConversationTest extends EngineTestCase
             ModelNotFoundException::class,
         );
 
-        $this->assertCount(0, $this->domain(Inboxes::class)->findMany(InboxFilters::forActor($user)));
+        $this->assertCount(0, $this->domain(InboxesApi::class)->findMany(InboxFilters::forActor($user)));
         $this->assertDatabaseCount('agents', 0);
     }
 

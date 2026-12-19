@@ -20,7 +20,7 @@ use Domain\Chat\Http\DockForm;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Chat\Support\ResolvesDock;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\ArchiveFilter;
 use Domain\Core\Inboxes\InboxFilters;
 use Override;
@@ -34,7 +34,7 @@ final readonly class DockMenuExtension implements MenuExtension
 
     public function __construct(
         private RecordCardRegistry $cards,
-        private Inboxes $inboxes,
+        private InboxesApi $inboxes,
         private DriverRunStore $runs,
     ) {}
 

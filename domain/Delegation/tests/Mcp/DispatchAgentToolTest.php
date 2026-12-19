@@ -10,9 +10,9 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
-use Domain\Core\Agents\Contracts\Agents;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Enums\SubagentType;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
@@ -169,7 +169,7 @@ final class DispatchAgentToolTest extends EngineTestCase
             'requestKey' => 'review',
         ];
 
-        $agents = $this->domain(Agents::class);
+        $agents = $this->domain(AgentsApi::class);
 
         $this->dispatchAs($host, $runId, $arguments)->assertHasNoErrors();
 
@@ -308,7 +308,7 @@ final class DispatchAgentToolTest extends EngineTestCase
      */
     private function dispatchAs(AgentResource $host, string $runId, array $arguments): TestResponse
     {
-        $hostActor = $this->domain(Actors::class)->findOrFail($host->actorId);
+        $hostActor = $this->domain(ActorsApi::class)->findOrFail($host->actorId);
 
         return $this->asActor($hostActor, function () use ($runId, $arguments): TestResponse {
             $this->app->make(CurrentRun::class)->enter(DriverRun::query()->findOrFail($runId)->asResource());

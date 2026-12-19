@@ -17,7 +17,7 @@ use Domain\Integrations\Http\Menus\PublishProjectMenuExtension;
 use Domain\Integrations\Jobs\PublishRepository;
 use Domain\Integrations\Models\RepositoryPublication;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
-use Domain\Projects\Contracts\Projects;
+use Domain\Projects\Contracts\ProjectsApi;
 use Illuminate\Support\Facades\Queue;
 
 #[Tests(PublishProjectMenuExtension::class)]
@@ -104,7 +104,7 @@ final class PublishProjectMenuExtensionTest extends EngineTestCase
 
         $this->connectedAccount($actor);
 
-        $this->domain(Projects::class)->changeRemote($project->id, 'https://github.com/octo-test/elsewhere.git');
+        $this->domain(ProjectsApi::class)->changeRemote($project->id, 'https://github.com/octo-test/elsewhere.git');
 
         $this->assertNotContains(
             DialogReferenceData::to(CreateRepositoryPublicationCommand::class)->key,

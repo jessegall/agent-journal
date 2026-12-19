@@ -22,7 +22,7 @@ use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
-use Domain\Tasks\Contracts\Tasks;
+use Domain\Tasks\Contracts\TasksApi;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
@@ -132,7 +132,7 @@ final class HookControllerTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->agentActor();
-        $tasks = $this->domain(Tasks::class);
+        $tasks = $this->domain(TasksApi::class);
 
         $task = $this->asActor(
             $agent,

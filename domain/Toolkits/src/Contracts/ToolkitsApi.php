@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Contracts;
 
 use App\Engine\Domains\Contracts\DomainApi;
+use Domain\Toolkits;
 use Domain\Toolkits\Data\AddableToolkitsData;
 use Domain\Toolkits\Data\ToolkitManifestData;
 use Domain\Toolkits\Dto\ToolkitImage;
-use Domain\Toolkits\ToolkitsApi;
 use Illuminate\Container\Attributes\Bind;
 
 /**
  * The images a choice of toolkits makes, as other domains reach them.
  */
-#[Bind(ToolkitsApi::class)]
-interface Toolkits extends DomainApi
+#[Bind(Toolkits\ToolkitsApi::class)]
+interface ToolkitsApi extends DomainApi
 {
     /**
      * The image of the toolkits of each list of pins, under the list's key, with the newest build of the applied digest

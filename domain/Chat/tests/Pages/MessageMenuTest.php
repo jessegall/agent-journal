@@ -14,7 +14,7 @@ use App\Http\Menus\MenuRequest;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Http\Menus\MessageMenu;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Inertia\Testing\AssertableInertia;
 
@@ -28,9 +28,9 @@ final class MessageMenuTest extends EngineTestCase
         $this->travelTo($written);
 
         $actor = $this->actor();
-        $chat = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
         $body = implode("\n", ['First line', '    indented', '']);
-        $message = $this->domain(Inboxes::class)->send($chat->id, $body);
+        $message = $this->domain(InboxesApi::class)->send($chat->id, $body);
 
         $menu = $this->open($message->id, $actor)->get()->toArray();
         $groups = $menu['groups'];
@@ -46,8 +46,8 @@ final class MessageMenuTest extends EngineTestCase
     public function test_a_message_in_a_hidden_or_foreign_chat_gives_its_menu_and_one_that_is_gone_none(): void
     {
         $member = $this->actor();
-        $chat = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$member]);
-        $message = $this->domain(Inboxes::class)->send($chat->id, 'Hello');
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$member]);
+        $message = $this->domain(InboxesApi::class)->send($chat->id, 'Hello');
 
         $this->assertTrue($this->open($message->id, $this->newActor())->isDefined());
 
@@ -60,8 +60,8 @@ final class MessageMenuTest extends EngineTestCase
     public function test_the_menu_reply_names_the_message_and_the_conversation_sends_its_controls_once(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor]);
-        $message = $this->domain(Inboxes::class)->send($chat->id, 'Hello');
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $message = $this->domain(InboxesApi::class)->send($chat->id, 'Hello');
         $target = MessageMenu::KEY.'/'.$message->id;
 
         $this->get(

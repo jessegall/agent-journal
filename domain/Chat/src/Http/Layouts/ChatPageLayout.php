@@ -34,13 +34,12 @@ use Domain\Chat\Http\Menus\ChatMenu;
 use Domain\Chat\Support\ProjectChoiceReader;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
-use Domain\Core\Agents\Contracts\Agents;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\Core\Inboxes\InboxFilters;
-use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Support\Collection;
 use Inertia\LiveProp;
 use Override;
@@ -77,8 +76,8 @@ abstract class ChatPageLayout extends PageObject implements Screen
      */
     private const array LAYOUT_EVENTS = [MessageEvent::class, ChatEvent::class, DriverRunEvent::class];
 
-    #[Hidden, FromContainer(Agents::class)]
-    public Agents $agents;
+    #[Hidden, FromContainer(AgentsApi::class)]
+    public AgentsApi $agents;
 
     #[Hidden, FromContainer(DriverRegistry::class)]
     public DriverRegistry $drivers;

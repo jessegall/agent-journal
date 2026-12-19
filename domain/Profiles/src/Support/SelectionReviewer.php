@@ -10,7 +10,7 @@ use Domain\Profiles\Enums\SelectionMode;
 use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\Models\ToolkitSelection;
 use Domain\Profiles\Resources\ProfileResource;
-use Domain\Toolkits\Contracts\Toolkits;
+use Domain\Toolkits\Contracts\ToolkitsApi;
 use Domain\Toolkits\Data\ToolkitManifestData;
 use Illuminate\Support\Str;
 use Spatie\LaravelData\Optional;
@@ -21,7 +21,7 @@ use Spatie\LaravelData\Optional;
  */
 final readonly class SelectionReviewer
 {
-    public function __construct(private Toolkits $toolkits) {}
+    public function __construct(private ToolkitsApi $toolkits) {}
 
     /**
      * The review of the Save for the profile, of the kits it chose as their names were resolved; a Save without the

@@ -8,7 +8,7 @@ use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Profiles\Contracts\Profiles;
+use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Profiles\Listeners\ShippedProfileCreator;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfileFilters;
@@ -21,7 +21,7 @@ final class ShippedProfileCreatorTest extends EngineTestCase
         $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
         $this->dispatch(new CreateFirstUserCommand('Grace', 'Hopper', 'grace@example.com', 'secret-words'));
 
-        $names = $this->domain(Profiles::class)->findMany(ProfileFilters::all()->limit(20))->pluck('name')->all();
+        $names = $this->domain(ProfilesApi::class)->findMany(ProfileFilters::all()->limit(20))->pluck('name')->all();
 
         $this->assertSame([Profile::DEFAULT_NAME, 'Researcher', 'Reviewer'], $names);
     }
@@ -32,7 +32,7 @@ final class ShippedProfileCreatorTest extends EngineTestCase
 
         $provider = $this->app->make(AccountProviderRegistry::class)->all()[0];
 
-        $models = $this->domain(Profiles::class)
+        $models = $this->domain(ProfilesApi::class)
             ->findMany(ProfileFilters::all()->limit(20))
             ->pluck('model', 'name')
             ->all();

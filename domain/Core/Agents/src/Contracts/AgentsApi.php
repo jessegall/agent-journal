@@ -7,8 +7,8 @@ namespace Domain\Core\Agents\Contracts;
 use App\Engine\Domains\Contracts\ResourceApi;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\Option;
+use Domain\Core\Agents;
 use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Dto\AgentStatus;
 use Illuminate\Container\Attributes\Bind;
@@ -18,8 +18,8 @@ use Illuminate\Container\Attributes\Bind;
  *
  * @extends ResourceApi<AgentContract, AgentFilters>
  */
-#[Bind(AgentsApi::class)]
-interface Agents extends ResourceApi
+#[Bind(Agents\AgentsApi::class)]
+interface AgentsApi extends ResourceApi
 {
     /**
      * How the agent stands in the inbox while it runs no turn.

@@ -14,26 +14,26 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentAssignmentContract;
 use Domain\Core\Agents\Contracts\AgentContract;
-use Domain\Core\Agents\Contracts\Agents;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\StartedConversationData;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Delegation\Data\DispatchAgentData;
 use Domain\Delegation\Data\DispatchedAgentData;
 use Domain\Delegation\Dto\DispatchRequest;
 use Domain\Delegation\Exceptions\DelegationRefused;
 use Domain\Profiles\Contracts\ProfileContract;
-use Domain\Profiles\Contracts\Profiles;
-use Domain\Projects\Contracts\Projects;
+use Domain\Profiles\Contracts\ProfilesApi;
+use Domain\Projects\Contracts\ProjectsApi;
 
 #[Handles(DispatchAgentCommand::class)]
 final readonly class DispatchAgentHandler extends CommandHandler
 {
     public function __construct(
         private CurrentRun $current,
-        private Agents $agents,
-        private Inboxes $inboxes,
-        private Profiles $profiles,
-        private Projects $projects,
+        private AgentsApi $agents,
+        private InboxesApi $inboxes,
+        private ProfilesApi $profiles,
+        private ProjectsApi $projects,
     ) {}
 
     /**

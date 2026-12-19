@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Triggers;
 
 use App\Engine\Actors\Contracts\Actor;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Scripts\Contracts\ScriptTrigger;
@@ -16,7 +16,7 @@ use Override;
  */
 abstract readonly class MessageTrigger implements ScriptTrigger
 {
-    public function __construct(protected Inboxes $inboxes) {}
+    public function __construct(protected InboxesApi $inboxes) {}
 
     /**
      * {@inheritDoc}

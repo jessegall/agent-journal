@@ -16,7 +16,7 @@ use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Enums\FilePreviewType;
 use Domain\Chat\Http\Menus\FileMenu;
 use Domain\Chat\Http\Requests\UploadRequest;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\UploadContract;
 use Illuminate\Support\Number;
 use Override;
@@ -31,7 +31,7 @@ final readonly class FileReaderDataResolver implements PageResolver
 {
     public function __construct(
         private UploadRequest $request,
-        private Inboxes $inboxes,
+        private InboxesApi $inboxes,
         private ActorNameReader $names,
         private ContextMenuRegistry $menus,
         private CurrentActor $current,

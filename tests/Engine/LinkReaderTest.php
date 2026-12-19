@@ -9,7 +9,7 @@ use App\Engine\Records\LinkReader;
 use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 
 #[EngineTest(LinkReader::class)]
@@ -36,7 +36,7 @@ final class LinkReaderTest extends EngineTestCase
 
     public function test_the_records_of_one_class_linked_to_a_record_are_found_at_either_end(): void
     {
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $members = [$this->actor()];
 
         $chats = [

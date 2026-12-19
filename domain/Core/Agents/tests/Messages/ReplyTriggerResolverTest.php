@@ -8,7 +8,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\Attributes\TimeLimit;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 
 #[Tests(ReplyTriggerResolver::class)]
 final class ReplyTriggerResolverTest extends EngineTestCase
@@ -18,7 +18,7 @@ final class ReplyTriggerResolverTest extends EngineTestCase
     {
         $user = $this->actor();
         $reader = $this->newActor();
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $messageIds = [];
 
         foreach (range(1, 51) as $ordinal) {

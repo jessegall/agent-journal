@@ -24,7 +24,7 @@ A domain nobody asks anything of has an empty API.
 
 ## What always holds
 
-- Another domain injects the contract (`Inboxes`), never the class behind it. A domain whose records others look up
+- Another domain injects the contract `Contracts\InboxesApi`, never the class of the same name behind it. A domain whose records others look up
   extends `ResourceApi`: `find`, `findOrFail`, `exists`, `findMany` and `paginate`, and nothing that repeats them.
 - `findMany` takes ids, one or a list, or one chain of filters.
 - Filters are one immutable chain per kind of record: each step gives a new value, so a chain can be kept and gone on
@@ -43,9 +43,9 @@ A domain nobody asks anything of has an empty API.
 
 Inboxes shows every piece; build the next one in this order.
 
-1. **The contract**: an interface in the domain's `Contracts`, named after the domain, `Inboxes`. It extends
+1. **The contract**: an interface in the domain's `Contracts` with the name of the class it binds, `InboxesApi`. It extends
    `ResourceApi` when other domains look its records up, else `DomainApi`, and binds its class with
-   `#[Bind(InboxesApi::class)]`. Tests and callers take it with `domain(Inboxes::class)` or in their constructor.
+   `#[Bind(Inboxes\InboxesApi::class)]`. Tests and callers take it with `domain(InboxesApi::class)` or in their constructor.
 2. **The class**: `InboxesApi`, named in the domain class's `api()`. Each method reads with the filters, or dispatches one
    command; nothing else.
 3. **The records**: a small interface per record that extends `ApiRecord`, such as `MessageContract`. It names the facts

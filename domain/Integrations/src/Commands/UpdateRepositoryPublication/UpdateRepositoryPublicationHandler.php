@@ -8,12 +8,12 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Integrations\Data\UpdateRepositoryPublicationData;
 use Domain\Integrations\Models\RepositoryPublication;
-use Domain\Projects\Contracts\Projects;
+use Domain\Projects\Contracts\ProjectsApi;
 
 #[Handles(UpdateRepositoryPublicationCommand::class)]
 final readonly class UpdateRepositoryPublicationHandler extends CommandHandler
 {
-    public function __construct(private Projects $projects) {}
+    public function __construct(private ProjectsApi $projects) {}
 
     /**
      * The publication with its new status; once its repository is made, the project's remote is that repository.

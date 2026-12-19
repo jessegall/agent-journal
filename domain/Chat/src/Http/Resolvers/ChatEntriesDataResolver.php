@@ -12,7 +12,7 @@ use Domain\Chat\Entries\ChatEntryPager;
 use Domain\Chat\Entries\ChatEntryReader;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Override;
 
@@ -28,7 +28,7 @@ final readonly class ChatEntriesDataResolver implements PageResolver
         private ChatRequest $request,
         private ChatEntryPager $pager,
         private ChatEntryReader $reader,
-        private Inboxes $inboxes,
+        private InboxesApi $inboxes,
         private CurrentActor $current,
     ) {}
 

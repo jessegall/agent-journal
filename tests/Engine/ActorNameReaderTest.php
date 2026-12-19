@@ -9,7 +9,7 @@ use App\Engine\Actors\ActorNameReader;
 use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 
@@ -20,7 +20,7 @@ final class ActorNameReaderTest extends EngineTestCase
     {
         $user = $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
         $actor = $this->actor();
-        $actors = $this->domain(Actors::class);
+        $actors = $this->domain(ActorsApi::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
         $this->dispatch(

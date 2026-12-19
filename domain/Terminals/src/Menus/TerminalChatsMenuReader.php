@@ -8,7 +8,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Menus\Actions\ContinueChat;
@@ -25,7 +25,7 @@ final readonly class TerminalChatsMenuReader
      */
     private const int SHOWN_CHATS = 100;
 
-    public function __construct(private ChatAgentReader $chatAgents, private Inboxes $inboxes) {}
+    public function __construct(private ChatAgentReader $chatAgents, private InboxesApi $inboxes) {}
 
     /**
      * The screen of the owner's latest conversations in the project, newest first, with their times in the zone; only those on

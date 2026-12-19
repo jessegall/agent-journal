@@ -15,7 +15,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
 use Domain\Core\Inboxes\MessageFilters;
@@ -65,7 +65,7 @@ final class TerminalChatStateTest extends EngineTestCase
 
         $this->assertSame(
             [],
-            $this->domain(Inboxes::class)
+            $this->domain(InboxesApi::class)
                 ->messageHeaders(MessageFilters::inInbox($chat->inbox_id)->unreadBy($agent))
                 ->keys()
                 ->all(),
@@ -145,7 +145,7 @@ final class TerminalChatStateTest extends EngineTestCase
      */
     private function messagesOf(TerminalChat $chat): array
     {
-        return $this->domain(Inboxes::class)
+        return $this->domain(InboxesApi::class)
             ->findMessages(MessageFilters::inInbox($chat->inbox_id)->first(20))
             ->values()
             ->all();

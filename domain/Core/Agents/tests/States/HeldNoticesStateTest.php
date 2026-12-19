@@ -25,7 +25,7 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Support\Facades\Queue;
@@ -82,7 +82,7 @@ final class HeldNoticesStateTest extends EngineTestCase
         Queue::fake([ReplyToMessage::class]);
 
         $agent = $this->agentActor();
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Talk', members: [$this->actor(), $agent]);
         $message = $inboxes->send($inbox->id, 'Hello');
 
@@ -112,7 +112,7 @@ final class HeldNoticesStateTest extends EngineTestCase
         Queue::fake([ReplyToMessage::class]);
 
         $agent = $this->agentActor();
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create('Talk', $this->actor(), $agent);
         $message = $inboxes->send($inbox->id, 'Hello');
         $unread = MessageFilters::inInbox($inbox->id)->unreadBy($agent);
@@ -144,7 +144,7 @@ final class HeldNoticesStateTest extends EngineTestCase
         Queue::fake([ReplyToMessage::class]);
 
         $agent = $this->agentActor();
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Talk', members: [$this->actor(), $agent]);
         $message = $inboxes->send($inbox->id, 'Hello');
 
@@ -164,7 +164,7 @@ final class HeldNoticesStateTest extends EngineTestCase
         Queue::fake([ReplyToMessage::class]);
 
         $agent = $this->agentActor();
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Talk', members: [$this->actor(), $agent]);
         $message = $inboxes->send($inbox->id, 'Hello');
 

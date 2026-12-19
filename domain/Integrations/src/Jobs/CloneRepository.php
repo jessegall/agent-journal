@@ -15,7 +15,7 @@ use Domain\Integrations\Data\UpdateRepositoryImportData;
 use Domain\Integrations\Dto\CloneAttempt;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Support\RepositoryCloner;
-use Domain\Projects\Contracts\Projects;
+use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Dto\ImportDestination;
 use Illuminate\Bus\Queueable;
 use Illuminate\Container\Container;
@@ -70,7 +70,7 @@ final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
      * Clones the import that still waits once its volume waits for the files; while the volume is made it tries again
      * in a few seconds, and a volume that could not be made fails the import with why.
      */
-    public function handle(RepositoryCloner $cloner, CommandBus $commands, Projects $projects): void
+    public function handle(RepositoryCloner $cloner, CommandBus $commands, ProjectsApi $projects): void
     {
         foreach (RepositoryImport::findById($this->importId)->filter(self::isWaiting(...)) as $import) {
             foreach ($import->fill_operation_id as $fillId) {

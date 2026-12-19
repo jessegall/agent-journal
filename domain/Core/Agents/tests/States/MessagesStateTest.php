@@ -14,7 +14,7 @@ use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedProgram;
 use App\Engine\Testing\WorkingLauncher;
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
@@ -29,7 +29,7 @@ use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
@@ -147,7 +147,7 @@ final class MessagesStateTest extends EngineTestCase
         $this->letRepliesRun();
 
         $user = $this->actor();
-        $actors = $this->domain(Actors::class);
+        $actors = $this->domain(ActorsApi::class);
         $agentActor = $actors->findOrFail($actors->create()->id);
 
         $this->dispatch(
@@ -158,7 +158,7 @@ final class MessagesStateTest extends EngineTestCase
             ),
         );
 
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Talk', members: [$user, $agentActor]);
         $prompt = self::presented($inbox->id, 1, self::QUESTION);
 
@@ -199,7 +199,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $this->app->instance(ProgramLauncher::class, $launcher);
 
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $agent = $this->newActor();
         $inbox = $inboxes->create(label: 'Talk', members: [$this->actor(), $agent]);
         $message = $inboxes->send($inbox->id, 'Hello');
@@ -234,7 +234,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $this->app->instance(ProgramLauncher::class, $launcher);
 
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $agent = $this->newActor();
         $inbox = $inboxes->create(label: 'Talk', members: [$this->actor(), $agent]);
         $message = $inboxes->send($inbox->id, 'Hello');
@@ -258,7 +258,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $this->app->instance(ProgramLauncher::class, $launcher);
 
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $agent = $this->newActor();
         $inbox = $inboxes->create(label: 'Talk', members: [$this->actor(), $agent]);
         $message = $inboxes->send($inbox->id, 'Hello');
@@ -288,7 +288,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $this->assertSame(
             [],
-            $this->domain(Inboxes::class)
+            $this->domain(InboxesApi::class)
                 ->messageHeaders(MessageFilters::inInbox($inboxId)->unreadBy($agent))
                 ->keys()
                 ->all(),
@@ -324,7 +324,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $this->assertSame(
             $messageIds,
-            $this->domain(Inboxes::class)
+            $this->domain(InboxesApi::class)
                 ->messageHeaders(MessageFilters::inInbox($inboxId)->unreadBy($agent))
                 ->keys()
                 ->all(),
@@ -357,7 +357,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $this->assertSame(
             $messageIds,
-            $this->domain(Inboxes::class)
+            $this->domain(InboxesApi::class)
                 ->messageHeaders(MessageFilters::inInbox($inboxId)->unreadBy($agent))
                 ->keys()
                 ->all(),
@@ -368,7 +368,7 @@ final class MessagesStateTest extends EngineTestCase
     {
         $this->letRepliesRun();
 
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
 
         [$agent, $inboxId, $messageIds] = $this->agentWithTwoMessages();
 
@@ -400,11 +400,11 @@ final class MessagesStateTest extends EngineTestCase
     }
 
     /**
-     * @return Inboxes
+     * @return InboxesApi
      */
-    private function inboxes(): Inboxes
+    private function inboxes(): InboxesApi
     {
-        return $this->domain(Inboxes::class);
+        return $this->domain(InboxesApi::class);
     }
 
     /**
@@ -423,7 +423,7 @@ final class MessagesStateTest extends EngineTestCase
         Queue::fake();
 
         $user = $this->actor();
-        $actors = $this->domain(Actors::class);
+        $actors = $this->domain(ActorsApi::class);
         $agent = $actors->findOrFail($actors->create()->id);
 
         $this->dispatch(
@@ -434,7 +434,7 @@ final class MessagesStateTest extends EngineTestCase
             ),
         );
 
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Talk', members: [$user, $agent]);
         $first = $inboxes->send($inbox->id, 'Hello');
         $second = $inboxes->send($inbox->id, self::QUESTION);
@@ -447,7 +447,7 @@ final class MessagesStateTest extends EngineTestCase
         $this->letRepliesRun();
 
         $user = $this->actor();
-        $actors = $this->domain(Actors::class);
+        $actors = $this->domain(ActorsApi::class);
         $agentActor = $actors->findOrFail($actors->create()->id);
 
         $this->dispatch(
@@ -458,7 +458,7 @@ final class MessagesStateTest extends EngineTestCase
             ),
         );
 
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Talk', members: [$user]);
         $replied = $inboxes->send($inbox->id, 'Which fruit?');
 

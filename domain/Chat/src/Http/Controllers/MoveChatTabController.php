@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Controllers;
 
 use Domain\Chat\Http\Requests\ChatRequest;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
@@ -14,7 +14,7 @@ use Illuminate\Routing\Redirector;
  */
 final readonly class MoveChatTabController
 {
-    public function __construct(private Inboxes $inboxes, private Redirector $redirect) {}
+    public function __construct(private InboxesApi $inboxes, private Redirector $redirect) {}
 
     /**
      * Keeps the tab where the viewer dropped it and goes back.

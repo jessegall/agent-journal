@@ -7,7 +7,7 @@ namespace Domain\Core\Inboxes\Tests\Commands;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\ArchiveFilter;
 use Domain\Core\Inboxes\Events\InboxArchived;
 use Domain\Core\Inboxes\InboxFilters;
@@ -18,7 +18,7 @@ final class ArchiveInboxTest extends EngineTestCase
     public function test_an_archived_inbox_leaves_the_active_and_the_open_ones(): void
     {
         $actor = $this->actor();
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Talk', members: [$actor]);
         $filters = InboxFilters::forActor($actor);
 

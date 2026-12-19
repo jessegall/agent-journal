@@ -12,7 +12,7 @@ use Domain\Integrations\Jobs\CloneRepository;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Support\GithubClient;
 use Domain\Integrations\Support\IntegrationSecretReader;
-use Domain\Projects\Contracts\Projects;
+use Domain\Projects\Contracts\ProjectsApi;
 use Generator;
 
 #[Handles(StartRepositoryReimportCommand::class)]
@@ -21,7 +21,7 @@ final readonly class StartRepositoryReimportHandler extends CommandHandler
     public function __construct(
         private GithubClient $github,
         private IntegrationSecretReader $credentials,
-        private Projects $projects,
+        private ProjectsApi $projects,
     ) {}
 
     /**

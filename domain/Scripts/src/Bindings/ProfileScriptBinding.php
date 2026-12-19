@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
 use Domain\Profiles\Contracts\ProfileContract;
-use Domain\Profiles\Contracts\Profiles;
+use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfileFilters;
 use Domain\Profiles\ProfilesDomain;
@@ -21,7 +21,7 @@ use Override;
 #[RequiresOptionalDomain(ProfilesDomain::class)]
 final readonly class ProfileScriptBinding implements ScriptBinding
 {
-    public function __construct(private Profiles $profiles) {}
+    public function __construct(private ProfilesApi $profiles) {}
 
     /**
      * {@inheritDoc}

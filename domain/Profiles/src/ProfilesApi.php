@@ -12,7 +12,6 @@ use App\Engine\Options\Option;
 use Domain\Profiles\Commands\AddHiddenProfileAgent\AddHiddenProfileAgentCommand;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Contracts\HiddenProfile;
-use Domain\Profiles\Contracts\Profiles;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Models\Profile;
@@ -22,7 +21,7 @@ use Override;
 /**
  * The reads and writes of the profiles for other domains.
  */
-final readonly class ProfilesApi implements Profiles
+final readonly class ProfilesApi implements Contracts\ProfilesApi
 {
     /**
      * @use AccessesResources<Profile, ProfileResource, ProfileFilters>

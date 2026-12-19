@@ -40,22 +40,65 @@ final class ClassNameText
      */
     public static function renamedBareNames(string $text, array $shortRenames, array $renames, array $imported, Option $namespace = new None()): string
     {
-        return (string) preg_replace_callback('/(?<![\\\\\\w$])[A-Z][A-Za-z0-9]*\\b/', function (array $match) use ($shortRenames, $renames, $namespace, $imported): string {
-            $written = $match[0];
-            $local = strtolower($written);
+        $renamed = [];
 
-            if (isset($shortRenames[$local])) {
-                return $shortRenames[$local];
-            }
+        foreach (explode("\n", $text) as $line) {
+            $isTag = str_contains($line, '@');
 
-            $sibling = $renames[self::nameIn($written, $namespace)] ?? null;
+            $renamed[] = (string) preg_replace_callback(
+                '/(?<![\\\\\\w$])[A-Z][A-Za-z0-9]*\\b/',
+                static function (array $match) use ($shortRenames, $renames, $namespace, $imported, $isTag): string {
+                    if (! $isTag && self::isOrdinaryWord($match[0])) {
+                        return $match[0];
+                    }
 
-            if ($sibling === null || isset($imported[$local])) {
-                return $written;
-            }
+                    return self::renamedBareName($match[0], $shortRenames, $renames, $imported, $namespace);
+                },
+                $line,
+            );
+        }
 
-            return self::shortName($sibling);
-        }, $text);
+        return implode("\n", $renamed);
+    }
+
+    /**
+     * Whether the name is one capitalized word, such as Projects, which a sentence may hold without naming the class.
+     */
+    private static function isOrdinaryWord(string $name): bool
+    {
+        return ucfirst(strtolower($name)) === $name;
+    }
+
+    /**
+     * The name a bare class name has after the renames; the name itself when none moves it.
+     *
+     * @param  string  $written
+     * @param  array<string, string>  $shortRenames
+     * @param  array<string, string>  $renames
+     * @param  array<string, string>  $imported
+     * @param  Option<string>  $namespace
+     * @return string
+     */
+    private static function renamedBareName(
+        string $written,
+        array $shortRenames,
+        array $renames,
+        array $imported,
+        Option $namespace = new None(),
+    ): string {
+        $local = strtolower($written);
+
+        if (isset($shortRenames[$local])) {
+            return $shortRenames[$local];
+        }
+
+        $sibling = $renames[self::nameIn($written, $namespace)] ?? null;
+
+        if ($sibling === null || isset($imported[$local])) {
+            return $written;
+        }
+
+        return self::shortName($sibling);
     }
 
     /**

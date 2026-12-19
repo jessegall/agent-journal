@@ -7,7 +7,7 @@ namespace Domain\Core\Inboxes\Tests\Mcp;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Mcp\Tools\AddMessageReactionTool;
 
@@ -17,7 +17,7 @@ final class AddMessageReactionToolTest extends EngineTestCase
     public function test_the_tool_adds_the_reaction(): void
     {
         $actor = $this->actor();
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Team', members: [$actor]);
         $message = $inboxes->send($inbox->id, 'Hello');
 

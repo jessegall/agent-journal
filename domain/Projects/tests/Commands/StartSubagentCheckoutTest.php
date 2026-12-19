@@ -12,9 +12,9 @@ use App\Engine\Docker\Dto\Mount;
 use App\Engine\Options\None;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Resources\AgentResource;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Projects\Commands\StartSubagentCheckout\StartSubagentCheckoutCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Data\StartSubagentCheckoutData;
@@ -198,7 +198,7 @@ final class StartSubagentCheckoutTest extends EngineTestCase
      */
     private function childActor(): Actor
     {
-        $actors = $this->domain(Actors::class);
+        $actors = $this->domain(ActorsApi::class);
 
         return $actors->findOrFail($actors->create()->id);
     }
@@ -208,7 +208,7 @@ final class StartSubagentCheckoutTest extends EngineTestCase
      */
     private function assignmentInbox(Actor $child): string
     {
-        return $this->domain(Inboxes::class)->create(label: 'Ada', members: [$child])->id;
+        return $this->domain(InboxesApi::class)->create(label: 'Ada', members: [$child])->id;
     }
 
     /**

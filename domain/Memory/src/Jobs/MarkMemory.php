@@ -11,7 +11,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Contracts\Chat;
+use Domain\Chat\Contracts\ChatApi;
 use Domain\Memory\Mcp\Tools\CreateMemoryTool;
 use Domain\Memory\Mcp\Tools\UpdateMemoryTool;
 use Domain\Memory\Mcp\Tools\WeighMemoriesTool;
@@ -59,7 +59,7 @@ final readonly class MarkMemory implements DisplayOnly, Job
     /**
      * Writes the mark in the chat of the run; a saved or edited memory of another actor gets none.
      */
-    public function handle(Chat $chat): void
+    public function handle(ChatApi $chat): void
     {
         foreach ($this->origin as $origin) {
             if (self::KEYS[$this->tool] === self::WEIGHED) {
@@ -82,13 +82,13 @@ final readonly class MarkMemory implements DisplayOnly, Job
     /**
      * Writes the mark of the tool's action once, in the chat of the run.
      *
-     * @param  Chat  $chat
+     * @param  ChatApi  $chat
      * @param  RunOrigin  $origin
      * @param  string  $preview
      * @param  array<string, mixed>  $payload
      * @return void
      */
-    private function mark(Chat $chat, RunOrigin $origin, string $preview, array $payload = []): void
+    private function mark(ChatApi $chat, RunOrigin $origin, string $preview, array $payload = []): void
     {
         $chat->mark(
             $origin,

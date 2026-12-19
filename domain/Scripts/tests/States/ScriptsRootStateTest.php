@@ -15,7 +15,7 @@ use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Notifications\Tests\Support\ResolvesNotifications;
@@ -124,11 +124,11 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->createReplyScript();
 
-        $inbox = $this->domain(Inboxes::class)->create(label: 'Handover', members: [$user, $writer, $reader]);
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Handover', members: [$user, $writer, $reader]);
 
         $this->asActor(
             $writer,
-            fn () => $this->domain(Inboxes::class)->send($inbox->id, self::SAMPLE_TASK),
+            fn () => $this->domain(InboxesApi::class)->send($inbox->id, self::SAMPLE_TASK),
         );
 
         $this->assertSame([self::SAMPLE_SEEN], $this->bodiesWrittenBy($inbox->id, $reader->getKey()));
@@ -150,9 +150,9 @@ final class ScriptsRootStateTest extends EngineTestCase
             ),
         );
 
-        $inbox = $this->domain(Inboxes::class)->create(label: 'Handover', members: [$user, $reader]);
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Handover', members: [$user, $reader]);
 
-        $this->domain(Inboxes::class)->send($inbox->id, self::SAMPLE_TASK);
+        $this->domain(InboxesApi::class)->send($inbox->id, self::SAMPLE_TASK);
 
         $call = new HookCall(
             'PreToolUse',
@@ -183,18 +183,18 @@ final class ScriptsRootStateTest extends EngineTestCase
             new CreateScriptCommand(None::create(), CreateScriptData::new(name: self::URGENT_SCRIPT, source: $source)),
         );
 
-        $shared = $this->domain(Inboxes::class)->create(label: 'Team', members: [$writer, $colleague]);
+        $shared = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$writer, $colleague]);
 
-        $elsewhere = $this->domain(Inboxes::class)->create(label: 'Other', members: [$colleague, $outsider]);
+        $elsewhere = $this->domain(InboxesApi::class)->create(label: 'Other', members: [$colleague, $outsider]);
 
         $this->asActor(
             $colleague,
-            fn () => $this->domain(Inboxes::class)->send($shared->id, self::URGENT_BODY),
+            fn () => $this->domain(InboxesApi::class)->send($shared->id, self::URGENT_BODY),
         );
 
         $this->asActor(
             $colleague,
-            fn () => $this->domain(Inboxes::class)->send($elsewhere->id, self::URGENT_BODY),
+            fn () => $this->domain(InboxesApi::class)->send($elsewhere->id, self::URGENT_BODY),
         );
 
         $notifications = $this->notificationsCreated();
@@ -214,9 +214,9 @@ final class ScriptsRootStateTest extends EngineTestCase
             new CreateScriptCommand(None::create(), CreateScriptData::new(name: 'How it works', source: $source)),
         );
 
-        $inbox = $this->domain(Inboxes::class)->create(label: 'New', members: [$starter, $member]);
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'New', members: [$starter, $member]);
 
-        $this->domain(Inboxes::class)->send($inbox->id, self::SAMPLE_TASK);
+        $this->domain(InboxesApi::class)->send($inbox->id, self::SAMPLE_TASK);
 
         $this->assertContains(self::HOW_IT_WORKS, $this->bodiesWrittenBy($inbox->id, $starter->getKey()));
         $this->assertNotContains(self::HOW_IT_WORKS, $this->bodiesWrittenBy($inbox->id, $member->getKey()));
@@ -234,11 +234,11 @@ final class ScriptsRootStateTest extends EngineTestCase
             new CreateScriptCommand(None::create(), CreateScriptData::new(name: 'Agents only', source: $source)),
         );
 
-        $inbox = $this->domain(Inboxes::class)->create(label: 'Team', members: [$user, $colleague]);
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$user, $colleague]);
 
         $this->asActor(
             $colleague,
-            fn () => $this->domain(Inboxes::class)->send($inbox->id, self::SAMPLE_TASK),
+            fn () => $this->domain(InboxesApi::class)->send($inbox->id, self::SAMPLE_TASK),
         );
 
         $this->assertSame([], $this->notificationsCreated());
@@ -258,11 +258,11 @@ final class ScriptsRootStateTest extends EngineTestCase
             ),
         );
 
-        $inbox = $this->domain(Inboxes::class)->create(label: 'Team', members: [$user, $colleague]);
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$user, $colleague]);
 
         $this->asActor(
             $colleague,
-            fn () => $this->domain(Inboxes::class)->send($inbox->id, self::SAMPLE_TASK),
+            fn () => $this->domain(InboxesApi::class)->send($inbox->id, self::SAMPLE_TASK),
         );
 
         $address = route('chats.show', $inbox->id);
@@ -289,11 +289,11 @@ final class ScriptsRootStateTest extends EngineTestCase
             ),
         );
 
-        $inbox = $this->domain(Inboxes::class)->create(label: 'Other', members: [$colleague, $outsider]);
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Other', members: [$colleague, $outsider]);
 
         $this->asActor(
             $colleague,
-            fn () => $this->domain(Inboxes::class)->send($inbox->id, self::SAMPLE_TASK),
+            fn () => $this->domain(InboxesApi::class)->send($inbox->id, self::SAMPLE_TASK),
         );
 
         Event::assertNotDispatched(ScriptPageOpened::class);
@@ -309,7 +309,7 @@ final class ScriptsRootStateTest extends EngineTestCase
             new CreateScriptCommand(None::create(), CreateScriptData::new(name: 'Finished messages', source: $source)),
         );
 
-        $inbox = $this->domain(Inboxes::class)->create(label: 'Team', members: [$writer, $colleague]);
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$writer, $colleague]);
 
         $unfinished = self::TODO_BODY;
         $finished = self::SAMPLE_TASK;
@@ -317,13 +317,13 @@ final class ScriptsRootStateTest extends EngineTestCase
         $refusal = null;
 
         try {
-            $this->domain(Inboxes::class)->send($inbox->id, $unfinished);
+            $this->domain(InboxesApi::class)->send($inbox->id, $unfinished);
         } catch (CommandRefusedByState $refused) {
             $refusal = $refused;
         }
 
-        $this->domain(Inboxes::class)->send($inbox->id, $finished);
-        $this->asActor($colleague, fn () => $this->domain(Inboxes::class)->send($inbox->id, $unfinished));
+        $this->domain(InboxesApi::class)->send($inbox->id, $finished);
+        $this->asActor($colleague, fn () => $this->domain(InboxesApi::class)->send($inbox->id, $unfinished));
 
         $this->assertSame(self::UNFINISHED, $refusal?->getMessage());
         $this->assertNotContains(self::TODO_BODY, $this->bodiesWrittenBy($inbox->id, $writer->getKey()));
@@ -422,7 +422,7 @@ final class ScriptsRootStateTest extends EngineTestCase
             ),
         );
 
-        $inbox = $this->domain(Inboxes::class)->create(label: 'Team', members: [$user, $agent]);
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$user, $agent]);
 
         $this->workInRun($agent, $inbox->id);
 
@@ -481,9 +481,9 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->dispatch(new CreateScriptCommand(None::create(), CreateScriptData::new(name: 'Ping', source: $source)));
 
-        $inbox = $this->domain(Inboxes::class)->create(label: 'Echo', members: [$writer, $first, $second]);
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Echo', members: [$writer, $first, $second]);
 
-        $this->domain(Inboxes::class)->send($inbox->id, 'start');
+        $this->domain(InboxesApi::class)->send($inbox->id, 'start');
 
         $this->assertCount(1 + ScriptChain::LIMIT * 2, $this->messagesIn($inbox->id));
         $this->assertCount(1, $this->notificationTextsFor($writer->getKey()));
@@ -713,11 +713,11 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->createReplyScript();
 
-        $inbox = $this->domain(Inboxes::class)->create(label: 'Private', members: [$user, $writer]);
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Private', members: [$user, $writer]);
 
         $this->asActor(
             $writer,
-            fn () => $this->domain(Inboxes::class)->send($inbox->id, self::SAMPLE_TASK),
+            fn () => $this->domain(InboxesApi::class)->send($inbox->id, self::SAMPLE_TASK),
         );
 
         $this->assertNotContains(

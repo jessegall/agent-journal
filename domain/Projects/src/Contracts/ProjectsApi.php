@@ -6,11 +6,11 @@ namespace Domain\Projects\Contracts;
 
 use App\Engine\Domains\Contracts\ResourceApi;
 use App\Engine\Options\Option;
+use Domain\Projects;
 use Domain\Projects\Dto\ImportDestination;
 use Domain\Projects\Dto\TransferState;
 use Domain\Projects\Enums\DispatchMode;
 use Domain\Projects\ProjectFilters;
-use Domain\Projects\ProjectsApi;
 use Illuminate\Container\Attributes\Bind;
 
 /**
@@ -18,8 +18,8 @@ use Illuminate\Container\Attributes\Bind;
  *
  * @extends ResourceApi<ProjectContract, ProjectFilters>
  */
-#[Bind(ProjectsApi::class)]
-interface Projects extends ResourceApi
+#[Bind(Projects\ProjectsApi::class)]
+interface ProjectsApi extends ResourceApi
 {
     /**
      * The project a linked folder's key belongs to, with its connection.

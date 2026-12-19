@@ -11,7 +11,7 @@ use App\Engine\Options\Option;
 use Closure;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
 use Generator;
@@ -28,7 +28,7 @@ final readonly class ReplyTriggerResolver
      */
     private const int PAGE_SIZE = 50;
 
-    public function __construct(private Inboxes $inboxes, private AssignmentReader $assignments) {}
+    public function __construct(private InboxesApi $inboxes, private AssignmentReader $assignments) {}
 
     /**
      * Whether a message of the writer in the inbox starts a reply of the reader: one no agent wrote, or the brief or a

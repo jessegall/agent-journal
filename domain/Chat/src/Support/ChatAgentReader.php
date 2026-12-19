@@ -8,7 +8,7 @@ use App\Engine\Options\Option;
 use App\Engine\Presence\PresenceReader;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
-use Domain\Core\Agents\Contracts\Agents;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\AgentStatus;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 
@@ -18,7 +18,7 @@ use Domain\Core\Inboxes\Contracts\InboxContract;
 final readonly class ChatAgentReader
 {
     public function __construct(
-        private Agents $agents,
+        private AgentsApi $agents,
         private PresenceReader $presence,
     ) {}
 

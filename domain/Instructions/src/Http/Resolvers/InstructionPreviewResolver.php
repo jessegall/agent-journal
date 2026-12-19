@@ -8,7 +8,7 @@ use App\Http\Data\InstructionPreviewData;
 use App\Http\Instructions\InstructionPreviewReader;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\Agents;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Override;
 
 /**
@@ -23,7 +23,7 @@ final readonly class InstructionPreviewResolver implements PageResolver
      */
     private const int AGENT_LIMIT = 100;
 
-    public function __construct(private Agents $agents, private InstructionPreviewReader $previews) {}
+    public function __construct(private AgentsApi $agents, private InstructionPreviewReader $previews) {}
 
     /**
      * What the chosen agent reads, among the newest agents.

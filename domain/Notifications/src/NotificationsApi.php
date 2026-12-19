@@ -6,14 +6,13 @@ namespace Domain\Notifications;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Notifications\Commands\CreateNotification\CreateNotificationCommand;
-use Domain\Notifications\Contracts\Notifications;
 use Domain\Notifications\Data\CreateNotificationData;
 use Override;
 
 /**
  * The writes of the notifications for other domains.
  */
-final readonly class NotificationsApi implements Notifications
+final readonly class NotificationsApi implements Contracts\NotificationsApi
 {
     public function __construct(private CommandBus $commands) {}
 

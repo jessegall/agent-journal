@@ -14,7 +14,7 @@ use Domain\Chat\Events\ChatMarkDeleted;
 use Domain\Chat\Exceptions\ChatMarkRefused;
 use Domain\Chat\Resources\ChatMarkResource;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 
 #[CommandTest(DeleteChatMarkCommand::class)]
 final class DeleteChatMarkTest extends EngineTestCase
@@ -63,6 +63,6 @@ final class DeleteChatMarkTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        return $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor]);
+        return $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
     }
 }

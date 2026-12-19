@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Mcp\Tools\RemoveMessageReaderTool;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Resources\InboxResource;
@@ -25,7 +25,7 @@ final class RemoveMessageReaderToolTest extends EngineTestCase
         $actor = $this->actor();
         [$inbox, $message] = $this->messageBy($actor);
 
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
 
         $inboxes->findMessages(MessageFilters::inInbox($inbox->id)->unreadBy($actor));
 
@@ -47,7 +47,7 @@ final class RemoveMessageReaderToolTest extends EngineTestCase
 
         $message = $this->asActor(
             $writer,
-            fn () => $this->domain(Inboxes::class)->send($inbox->id, 'Hello'),
+            fn () => $this->domain(InboxesApi::class)->send($inbox->id, 'Hello'),
         );
 
         return [$inbox, $message];

@@ -6,14 +6,13 @@ namespace Domain\Tasks;
 
 use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\ModelQuery;
-use Domain\Tasks\Contracts\Tasks;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
 
 /**
  * The reads of the tasks for other domains.
  */
-final readonly class TasksApi implements Tasks
+final readonly class TasksApi implements Contracts\TasksApi
 {
     /**
      * @use AccessesResources<Task, TaskResource, TaskFilters>

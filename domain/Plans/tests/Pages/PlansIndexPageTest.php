@@ -23,7 +23,7 @@ use Domain\Plans\Resources\PlanResource;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
-use Domain\Tasks\Contracts\Tasks;
+use Domain\Tasks\Contracts\TasksApi;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
@@ -137,7 +137,7 @@ final class PlansIndexPageTest extends EngineTestCase
         $phase = $this->phaseOf($plan);
         $finished = $this->task();
         $deleted = $this->task();
-        $tasks = $this->domain(Tasks::class);
+        $tasks = $this->domain(TasksApi::class);
 
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $finished->id));
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $deleted->id));

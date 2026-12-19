@@ -11,7 +11,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\Agents;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Terminals\Http\Controllers\StartTerminalSessionController;
 use Domain\Terminals\Models\TerminalChat;
@@ -48,7 +48,7 @@ final class StartTerminalSessionControllerTest extends EngineTestCase
 
         $run = DriverRun::query()->withToken(self::TOKEN)->firstOrFail();
 
-        $agent = $this->domain(Agents::class)
+        $agent = $this->domain(AgentsApi::class)
             ->findMany(AgentFilters::forActors($run->actor_id))
             ->sole();
 

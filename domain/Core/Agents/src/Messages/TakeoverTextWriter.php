@@ -9,7 +9,7 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\AgentSessionReader;
 use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Support\Collection;
@@ -26,7 +26,7 @@ final readonly class TakeoverTextWriter
 
     public function __construct(
         private AgentSessionReader $sessions,
-        private Inboxes $inboxes,
+        private InboxesApi $inboxes,
         private ActorNameReader $names,
     ) {}
 

@@ -8,9 +8,9 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\ResourceApi;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\RunOrigin;
+use Domain\Core\Inboxes;
 use Domain\Core\Inboxes\Data\UploadFolderData;
 use Domain\Core\Inboxes\Enums\Reaction;
-use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\UploadFilters;
@@ -25,8 +25,8 @@ use Illuminate\Support\Collection;
  *
  * @extends ResourceApi<InboxContract, InboxFilters>
  */
-#[Bind(InboxesApi::class)]
-interface Inboxes extends ResourceApi
+#[Bind(Inboxes\InboxesApi::class)]
+interface InboxesApi extends ResourceApi
 {
 
     // ----------[ Inboxes ]----------

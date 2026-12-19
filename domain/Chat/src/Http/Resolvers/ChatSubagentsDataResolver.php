@@ -12,7 +12,7 @@ use Domain\Chat\Data\ChatSubagentsData;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
-use Domain\Core\Agents\Contracts\Agents;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Override;
 
 /**
@@ -27,7 +27,7 @@ final readonly class ChatSubagentsDataResolver implements PageResolver
      */
     private const int PAGE_SIZE_LIMIT = 25;
 
-    public function __construct(private ChatRequest $request, private Agents $agents) {}
+    public function __construct(private ChatRequest $request, private AgentsApi $agents) {}
 
     /**
      * {@inheritDoc}

@@ -26,7 +26,7 @@ use Domain\Chat\Listeners\LogAgentShellSegment;
 use Domain\Chat\Support\AgentActivityFeed;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\Event;
 use Override;
 
@@ -64,7 +64,7 @@ final class LogAgentShellSegmentTest extends EngineTestCase
 
         $members = [$this->owner, $this->agent];
 
-        $this->chatId = $this->domain(Inboxes::class)->create(label: 'Talk', members: $members)->id;
+        $this->chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: $members)->id;
     }
 
     public function test_a_started_command_shows_its_program_and_none_of_its_arguments(): void

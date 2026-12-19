@@ -14,7 +14,7 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\IdleImageCleaner;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Resources\ProfileResource;
@@ -63,7 +63,7 @@ final class ProfileToolkitChoiceSourceTest extends EngineTestCase
 
         $this->profile = $this->profile();
 
-        $actors = $this->domain(Actors::class);
+        $actors = $this->domain(ActorsApi::class);
 
         $this->agent = $actors->findOrFail($actors->create()->id);
 

@@ -12,7 +12,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\RemoveMessageReader\RemoveMessageReaderCommand;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\InboxFilters;
@@ -32,7 +32,7 @@ final class MessageFiltersTest extends EngineTestCase
 
     public function test_a_read_without_a_bound_and_a_limit_below_one_are_refused(): void
     {
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
 
         $this->assertThrows(
             fn () => $inboxes->findMessages(MessageFilters::acrossInboxes()->unreadBy($this->newActor())),
@@ -59,7 +59,7 @@ final class MessageFiltersTest extends EngineTestCase
 
     public function test_a_message_of_another_inbox_is_not_given_and_stays_unread(): void
     {
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $asker = $this->actor();
         $reader = $this->newActor();
         $inbox = $this->inboxWith($asker, $reader);
@@ -77,7 +77,7 @@ final class MessageFiltersTest extends EngineTestCase
 
     public function test_messages_come_once_in_the_order_of_their_ids_and_one_that_is_gone_is_left_out(): void
     {
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $this->inboxWith($this->actor());
         $first = $inboxes->send($inbox->id, 'A');
         $second = $inboxes->send($inbox->id, 'B');
@@ -91,7 +91,7 @@ final class MessageFiltersTest extends EngineTestCase
 
     public function test_a_colleague_who_fetches_a_message_has_read_it_once_and_headers_open_nothing(): void
     {
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $reader = $this->newActor();
         $inbox = $this->inboxWith($this->actor(), $reader);
         $message = $inboxes->send($inbox->id, 'Hello');
@@ -99,7 +99,7 @@ final class MessageFiltersTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
 
         $this->asActor($reader, fn () => $inboxes->messageHeaders($here));
 
@@ -118,7 +118,7 @@ final class MessageFiltersTest extends EngineTestCase
 
     public function test_a_fact_that_was_not_selected_is_refused_and_a_selected_one_that_is_none_is_none(): void
     {
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $viewer = $this->actor();
         $inbox = $this->inboxWith($viewer);
         $message = $inboxes->send($inbox->id, 'Hello');
@@ -142,7 +142,7 @@ final class MessageFiltersTest extends EngineTestCase
 
     public function test_headers_are_read_without_the_text_of_the_messages(): void
     {
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $this->inboxWith($this->actor());
         $message = $inboxes->send($inbox->id, 'Hello');
         $filters = MessageFilters::inInbox($inbox->id)->last(20);
@@ -161,7 +161,7 @@ final class MessageFiltersTest extends EngineTestCase
 
     public function test_the_writer_and_the_journal_itself_open_nothing(): void
     {
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $this->inboxWith($this->actor(), $this->newActor());
         $message = $inboxes->send($inbox->id, 'Hello');
 
@@ -174,7 +174,7 @@ final class MessageFiltersTest extends EngineTestCase
 
     public function test_a_message_marked_unread_is_read_again_and_keeps_its_first_receipt(): void
     {
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $reader = $this->newActor();
         $inbox = $this->inboxWith($this->actor(), $reader);
         $message = $inboxes->send($inbox->id, 'Hello');
@@ -189,7 +189,7 @@ final class MessageFiltersTest extends EngineTestCase
 
     public function test_a_quoted_message_comes_with_the_reply_and_stays_unread(): void
     {
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $reader = $this->newActor();
         $inbox = $this->inboxWith($this->actor(), $reader);
         $question = $inboxes->send($inbox->id, 'Why?');
@@ -205,7 +205,7 @@ final class MessageFiltersTest extends EngineTestCase
 
     public function test_what_was_not_selected_fails_when_it_is_read(): void
     {
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $viewer = $this->actor();
         $inbox = $this->inboxWith($viewer, $this->newActor());
         $message = $inboxes->send($inbox->id, 'Hello');
@@ -221,7 +221,7 @@ final class MessageFiltersTest extends EngineTestCase
 
     public function test_a_message_waits_for_a_member_from_when_it_joined_until_it_read_it(): void
     {
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $agent = $this->newActor();
         $inbox = $this->inboxWith($this->actor());
 
@@ -246,7 +246,7 @@ final class MessageFiltersTest extends EngineTestCase
     {
         Storage::fake('uploads');
 
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $actor = $this->actor();
         $inbox = $this->inboxWith($actor);
         $foreignMessage = $inboxes->send($this->inboxWith($actor)->id, 'Elsewhere');
@@ -271,7 +271,7 @@ final class MessageFiltersTest extends EngineTestCase
     {
         Storage::fake('uploads');
 
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $this->inboxWith($this->actor());
         $files = [UploadedFile::fake()->create('one.txt', 1), UploadedFile::fake()->create('two.txt', 1)];
         $message = $inboxes->send($inbox->id, 'Both', files: $files);
@@ -288,7 +288,7 @@ final class MessageFiltersTest extends EngineTestCase
 
     public function test_words_past_the_limit_are_refused_and_shorter_ones_are_sent(): void
     {
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $this->inboxWith($this->actor());
 
         $this->assertThrows(fn () => $inboxes->send($inbox->id, str_repeat('a', 20001)), ValidationException::class);
@@ -297,7 +297,7 @@ final class MessageFiltersTest extends EngineTestCase
 
     public function test_a_reaction_given_and_taken_back_answers_with_the_same_message(): void
     {
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $this->inboxWith($this->actor());
         $message = $inboxes->send($inbox->id, 'Hello');
 

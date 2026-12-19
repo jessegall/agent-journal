@@ -11,14 +11,14 @@ use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\MenuRequest;
 use Domain\Chat\Http\Menus\ChatMenu;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 
 #[Tests(ChatMenu::class)]
 final class ChatMenuTest extends EngineTestCase
 {
     public function test_a_chat_offers_its_new_name_the_archive_and_delete_after_a_question_in_its_own_words(): void
     {
-        $chat = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$this->actor()]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()]);
 
         [$related, $delete] = $this->open($chat->id)->get()->toArray()['groups'];
 
@@ -37,7 +37,7 @@ final class ChatMenuTest extends EngineTestCase
 
     public function test_an_archived_chat_offers_to_come_back(): void
     {
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $chat = $inboxes->create(label: 'Talk', members: [$this->actor()]);
 
         $inboxes->archive($chat->id);
@@ -49,7 +49,7 @@ final class ChatMenuTest extends EngineTestCase
 
     public function test_a_chat_that_is_gone_has_no_menu(): void
     {
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $chat = $inboxes->create(label: 'Talk', members: [$this->actor()]);
 
         $inboxes->delete($chat->id);

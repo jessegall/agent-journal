@@ -6,7 +6,7 @@ namespace Domain\Projects\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
 use Domain\Core\Agents\Contracts\AgentContract;
-use Domain\Core\Agents\Contracts\Agents;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Override;
 
 /**
@@ -20,7 +20,7 @@ final class AgentProjectsRequest extends RecordRequest
     #[Override]
     public function record(): AgentContract
     {
-        return $this->makeApi(Agents::class)->findOrFail($this->recordId());
+        return $this->makeApi(AgentsApi::class)->findOrFail($this->recordId());
     }
 
     /**

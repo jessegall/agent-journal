@@ -15,7 +15,7 @@ use App\Engine\Projects\Models\ScratchVolume;
 use App\Engine\Projects\ScratchVolumeResolver;
 use App\Engine\Settings\Contracts\InstallationId;
 use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\Agents;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Projects\Data\UnusedVolumeData;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StoragePurpose;
@@ -35,7 +35,7 @@ final readonly class UnusedVolumeFinder
         private DockerService $docker,
         private InstallationId $installation,
         private ScratchVolumeResolver $scratchVolumes,
-        private Agents $agents,
+        private AgentsApi $agents,
         private ActorNameReader $actorNames,
     ) {}
 

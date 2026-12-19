@@ -16,7 +16,7 @@ use Domain\Chat\Entries\ChatEntryReader;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
@@ -59,7 +59,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
 
         $newest = $this->entriesOf($chatId);
         $cursor = ChatEntryCursor::fromText(ChatEntryCursor::olderThan($newest['items'][0]['position']));
-        $inbox = $this->domain(Inboxes::class)->findOrFail($chatId, InboxFilters::all()->withMembers());
+        $inbox = $this->domain(InboxesApi::class)->findOrFail($chatId, InboxFilters::all()->withMembers());
         $page = $this->app->make(ChatEntryPager::class)->at($inbox, $cursor);
 
         foreach ($page->messageIds() as $messageId) {
@@ -106,7 +106,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
 
         $this->asActor($writer, fn () => $this->writeMessages($chatId, 30));
 
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
 
         $inboxes->findMessages(MessageFilters::inInbox($chatId)->unreadBy($viewer));
 
@@ -155,7 +155,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
 
         $this->writeMessages($chatId, ChatEntryPager::PAGE_SIZE);
 
-        $this->domain(Inboxes::class)->send($chatId, 'Answer', $first->id);
+        $this->domain(InboxesApi::class)->send($chatId, 'Answer', $first->id);
 
         $items = $this->entriesOf($chatId)['items'];
 
@@ -181,7 +181,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
      */
     private function chatWith(Actor ...$actors): string
     {
-        return $this->domain(Inboxes::class)->create(label: 'Talk', members: array_values($actors))->id;
+        return $this->domain(InboxesApi::class)->create(label: 'Talk', members: array_values($actors))->id;
     }
 
     /**
@@ -189,7 +189,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
      */
     private function writeMessages(string $chatId, int $count, string $word = 'Message'): MessageHeader
     {
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
 
         foreach (self::messageTexts($count, $word) as $text) {
             $message = $inboxes->send($chatId, $text);

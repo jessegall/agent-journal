@@ -8,7 +8,7 @@ use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\MessageFilters;
@@ -21,7 +21,7 @@ final class ReadMessagesTest extends EngineTestCase
     {
         $writer = $this->newActor();
         $reader = $this->actor();
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Team', members: [$writer, $reader]);
         $write = fn (string $body) => $inboxes->send($inbox->id, $body);
 
@@ -40,7 +40,7 @@ final class ReadMessagesTest extends EngineTestCase
     {
         $writer = $this->newActor();
         $reader = $this->actor();
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create('Team', $writer, $reader);
         $shown = $this->asActor($writer, fn () => $inboxes->send($inbox->id, 'First'));
 
@@ -63,7 +63,7 @@ final class ReadMessagesTest extends EngineTestCase
     {
         $writer = $this->newActor();
         $reader = $this->actor();
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inboxIds = [];
         $versions = [];
 
@@ -87,7 +87,7 @@ final class ReadMessagesTest extends EngineTestCase
 
         $this->actor();
 
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Team', members: [$writer]);
         $message = $this->asActor($writer, fn () => $inboxes->send($inbox->id, 'Open'));
 
@@ -100,7 +100,7 @@ final class ReadMessagesTest extends EngineTestCase
     {
         $writer = $this->newActor();
         $reader = $this->actor();
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Team', members: [$writer, $reader]);
         $write = fn (int $number): string => $inboxes->send($inbox->id, "Message {$number}")->id;
         $messageIds = $this->asActor($writer, fn (): array => array_map($write, range(1, 12)));

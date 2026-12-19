@@ -16,7 +16,6 @@ use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Commands\ReplyToChatMark\ReplyToChatMarkCommand;
 use Domain\Chat\Commands\ShowRecord\ShowRecordCommand;
 use Domain\Chat\Commands\UndockItems\UndockItemsCommand;
-use Domain\Chat\Contracts\Chat;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\FirstMessageData;
 use Domain\Chat\Data\ReplyToChatMarkData;
@@ -35,7 +34,7 @@ use Spatie\LaravelData\Optional;
 /**
  * The writes and the one read of the chats for other domains.
  */
-final readonly class ChatApi implements Chat
+final readonly class ChatApi implements Contracts\ChatApi
 {
     public function __construct(
         private CommandBus $commands,

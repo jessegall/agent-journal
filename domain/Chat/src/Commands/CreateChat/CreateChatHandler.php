@@ -10,10 +10,10 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Models\Account;
 use Domain\Chat\Commands\Concerns\StartsChats;
 use Domain\Chat\Events\ChatStartedInProject;
-use Domain\Core\Agents\Contracts\Agents;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\StartedConversationData;
-use Domain\Core\Inboxes\Contracts\Inboxes;
-use Domain\Profiles\Contracts\Profiles;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Profiles\Contracts\ProfilesApi;
 use Generator;
 
 #[Handles(CreateChatCommand::class)]
@@ -22,9 +22,9 @@ final readonly class CreateChatHandler extends CommandHandler
     use StartsChats;
 
     public function __construct(
-        private Agents $agents,
-        private Profiles $profiles,
-        private Inboxes $inboxes,
+        private AgentsApi $agents,
+        private ProfilesApi $profiles,
+        private InboxesApi $inboxes,
         private CommandBus $commands,
     ) {}
 

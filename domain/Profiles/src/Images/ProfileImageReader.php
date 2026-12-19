@@ -9,7 +9,7 @@ use App\Engine\Options\Option;
 use Domain\Profiles\Dto\NamedImage;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ToolkitSelection;
-use Domain\Toolkits\Contracts\Toolkits;
+use Domain\Toolkits\Contracts\ToolkitsApi;
 use Domain\Toolkits\Dto\ToolkitImage;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final readonly class ProfileImageReader
 {
-    public function __construct(private Toolkits $toolkits) {}
+    public function __construct(private ToolkitsApi $toolkits) {}
 
     /**
      * The images in the order of the profiles; a profile that never had a toolkit has only the base.

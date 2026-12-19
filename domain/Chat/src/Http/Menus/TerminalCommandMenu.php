@@ -17,7 +17,7 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
 use Domain\Chat\Data\ChatTerminalLineData;
 use Domain\Chat\Http\Menus\Actions\SetExpandedMenuActionData;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Override;
 
 /**
@@ -38,7 +38,7 @@ final readonly class TerminalCommandMenu extends ChatItemMenu
      */
     public const array TOOL_TYPES = [ToolType::Shell, ToolType::Read];
 
-    public function __construct(Inboxes $inboxes, private DriverRunStore $runs, private ProcessReader $processes)
+    public function __construct(InboxesApi $inboxes, private DriverRunStore $runs, private ProcessReader $processes)
     {
         parent::__construct($inboxes);
     }

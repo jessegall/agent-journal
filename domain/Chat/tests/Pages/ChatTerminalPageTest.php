@@ -21,7 +21,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Enums\ChatTerminalPrompt;
 use Domain\Chat\Http\Pages\ChatTerminalPage;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Inertia\Testing\AssertableInertia;
 
 #[PageTest(ChatTerminalPage::class)]
@@ -113,7 +113,7 @@ final class ChatTerminalPageTest extends EngineTestCase
     private function chatWithRun(): array
     {
         $actor = $this->actor();
-        $chat = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
 
         return [$chat->id, $this->startChatRun($actor, $chat->id)];
     }

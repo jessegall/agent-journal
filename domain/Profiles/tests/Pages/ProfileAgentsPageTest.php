@@ -7,8 +7,8 @@ namespace Domain\Profiles\Tests\Pages;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\Agents;
-use Domain\Profiles\Contracts\Profiles;
+use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Profiles\Http\Pages\ProfileAgentsPage;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Inertia\Testing\AssertableInertia;
@@ -24,11 +24,11 @@ final class ProfileAgentsPageTest extends EngineTestCase
 
         $profile = $this->profile();
         $agentActor = $this->agentActor();
-        $agent = $this->domain(Agents::class)->findMany(AgentFilters::forActors($agentActor->getKey()))->sole();
+        $agent = $this->domain(AgentsApi::class)->findMany(AgentFilters::forActors($agentActor->getKey()))->sole();
 
         $this->agentActor();
 
-        $this->domain(Profiles::class)->addAgent($profile->id, $agentActor->getKey());
+        $this->domain(ProfilesApi::class)->addAgent($profile->id, $agentActor->getKey());
 
         $this->get(route('profiles.agents', $profile->id))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')

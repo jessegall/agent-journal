@@ -8,12 +8,12 @@ use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Pages\ChatSubagentsPage;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\Agents;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Inertia\Testing\AssertableInertia;
 
 #[PageTest(ChatSubagentsPage::class)]
@@ -25,7 +25,7 @@ final class ChatSubagentsPageTest extends EngineTestCase
     public function test_a_chat_without_subagents_shows_one_empty_notice(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
 
         $this->get(
             route('chats.subagents', ['inbox' => $chat->id]),
@@ -42,7 +42,7 @@ final class ChatSubagentsPageTest extends EngineTestCase
         $this->play($runId, 'claude', 'subagent start', 'first');
         $this->play($runId, 'claude', 'subagent start', 'second');
 
-        $newest = $this->domain(Agents::class)
+        $newest = $this->domain(AgentsApi::class)
             ->findMany(AgentFilters::startedIn(InboxSubject::of($chatId))->limit(1))
             ->firstOrFail();
 
@@ -80,9 +80,9 @@ final class ChatSubagentsPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $host = $this->host();
-        $hostActor = $this->domain(Actors::class)->findOrFail($host->actorId);
+        $hostActor = $this->domain(ActorsApi::class)->findOrFail($host->actorId);
 
-        $chat = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor, $hostActor]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor, $hostActor]);
 
         return [$chat->id, $this->startChatRun($hostActor, $chat->id)];
     }

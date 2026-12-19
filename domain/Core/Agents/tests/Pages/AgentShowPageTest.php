@@ -27,11 +27,11 @@ use App\Engine\Testing\EngineTestCase;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Support\AgentFilesDialog;
 use Domain\Comments\Http\CommentForm;
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
-use Domain\Core\Agents\Contracts\Agents;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
@@ -40,7 +40,7 @@ use Domain\Core\Agents\Http\Pages\AgentShowPage;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
@@ -57,7 +57,7 @@ final class AgentShowPageTest extends EngineTestCase
     public function test_the_agent_shows_beside_the_list(): void
     {
         $actor = $this->actor();
-        $actors = $this->domain(Actors::class);
+        $actors = $this->domain(ActorsApi::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
         $agent = $this->dispatch(
@@ -130,7 +130,7 @@ final class AgentShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $actors = $this->domain(Actors::class);
+        $actors = $this->domain(ActorsApi::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
         $agent = $this->dispatch(
@@ -174,7 +174,7 @@ final class AgentShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $actors = $this->domain(Actors::class);
+        $actors = $this->domain(ActorsApi::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
         $agent = $this->dispatch(
@@ -200,7 +200,7 @@ final class AgentShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $actors = $this->domain(Actors::class);
+        $actors = $this->domain(ActorsApi::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
         $agent = $this->dispatch(
@@ -215,7 +215,7 @@ final class AgentShowPageTest extends EngineTestCase
             'message-1',
         ], TurnDeliveryStatus::Waiting, Option::fromValue('The folder is not ready.'));
 
-        $inboxId = $this->domain(Inboxes::class)->create('Deliveries')->id;
+        $inboxId = $this->domain(InboxesApi::class)->create('Deliveries')->id;
 
         $this->dispatch(new RecordTurnDeliveryCommand($participant->getKey(), $inboxId, $observation));
 
@@ -236,7 +236,7 @@ final class AgentShowPageTest extends EngineTestCase
 
         $this->actor();
 
-        $actors = $this->domain(Actors::class);
+        $actors = $this->domain(ActorsApi::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
         $agent = $this->dispatch(
@@ -273,7 +273,7 @@ final class AgentShowPageTest extends EngineTestCase
 
         $this->actor();
 
-        $actors = $this->domain(Actors::class);
+        $actors = $this->domain(ActorsApi::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
         $agent = $this->dispatch(
@@ -302,7 +302,7 @@ final class AgentShowPageTest extends EngineTestCase
 
         $this->codexAccount('Work');
 
-        $actors = $this->domain(Actors::class);
+        $actors = $this->domain(ActorsApi::class);
         $actor = $actors->findOrFail($actors->create()->id);
 
         $agent = $this->dispatch(
@@ -373,7 +373,7 @@ final class AgentShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $actors = $this->domain(Actors::class);
+        $actors = $this->domain(ActorsApi::class);
         $actor = $actors->findOrFail($actors->create()->id);
 
         $agent = $this->dispatch(
@@ -398,7 +398,7 @@ final class AgentShowPageTest extends EngineTestCase
 
         $this->play($runId, 'claude', 'subagent start');
 
-        $agents = $this->domain(Agents::class);
+        $agents = $this->domain(AgentsApi::class);
         $parent = $agents->findOrFail($host->id);
         $child = Agent::query()->findOrFail($this->newestSubagentIn('7')->id);
 

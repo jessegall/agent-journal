@@ -18,7 +18,7 @@ use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Tests\Support\OpensMarks;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
@@ -189,7 +189,7 @@ final class MarkSessionStartTest extends EngineTestCase
     {
         $members = [$user, $agent];
 
-        return $this->domain(Inboxes::class)->create(label: 'Talk', members: $members)->id;
+        return $this->domain(InboxesApi::class)->create(label: 'Talk', members: $members)->id;
     }
 
     /**

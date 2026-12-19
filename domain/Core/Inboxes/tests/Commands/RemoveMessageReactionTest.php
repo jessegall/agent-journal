@@ -7,7 +7,7 @@ namespace Domain\Core\Inboxes\Tests\Commands;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\RemoveMessageReaction\RemoveMessageReactionCommand;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Events\MessageReactionRemoved;
@@ -18,7 +18,7 @@ final class RemoveMessageReactionTest extends EngineTestCase
     public function test_a_reaction_is_taken_back_and_one_never_given_changes_nothing(): void
     {
         $actor = $this->actor();
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Team', members: [$actor]);
         $message = $inboxes->send($inbox->id, 'Hello');
 

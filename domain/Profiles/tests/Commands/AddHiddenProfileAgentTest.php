@@ -10,7 +10,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Commands\AddHiddenProfileAgent\AddHiddenProfileAgentCommand;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
-use Domain\Profiles\Contracts\Profiles;
+use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Events\ProfileAgentAdded;
 use Domain\Profiles\Exceptions\ProfileRefused;
@@ -49,7 +49,7 @@ final class AddHiddenProfileAgentTest extends EngineTestCase
         $this->actor();
 
         $hidden = $this->hiddenProfile(self::KEY);
-        $profiles = $this->domain(Profiles::class);
+        $profiles = $this->domain(ProfilesApi::class);
 
         $this->get('/profiles')->assertInertia(fn (AssertableInertia $page) => $page->has('results.items', 0));
 

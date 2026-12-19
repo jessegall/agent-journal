@@ -10,7 +10,7 @@ use App\Http\Support\SafeMarkdown;
 use Domain\Chat\Http\Pages\FileShowPage;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\UploadContract;
 use Domain\Core\Inboxes\Data\CreateUploadData;
 use Illuminate\Http\UploadedFile;
@@ -146,7 +146,7 @@ final class FileShowPageTest extends EngineTestCase
         $this->actor();
 
         $stranger = $this->newActor();
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $elsewhere = $inboxes->create(label: 'Other', members: [$stranger]);
         $shared = UploadedFile::fake()->create('shared.txt', 1);
         $upload = $this->asActor($stranger, fn () => $this->dispatch(new CreateUploadCommand($elsewhere->id, CreateUploadData::new($shared))));
@@ -162,7 +162,7 @@ final class FileShowPageTest extends EngineTestCase
     {
         $viewer = $this->actor();
 
-        return $this->domain(Inboxes::class)->create(label: 'Talk', members: [$viewer]);
+        return $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$viewer]);
     }
 
     /**

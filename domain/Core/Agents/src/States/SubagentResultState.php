@@ -22,7 +22,7 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\States\Concerns\ForgetsLeftInboxes;
 use Domain\Core\Agents\States\Concerns\ForgetsReadMessages;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
 use Generator;
@@ -58,7 +58,7 @@ final class SubagentResultState extends ActorState
 
     public function __construct(
         private readonly DriverRunStore $runs,
-        private readonly Inboxes $inboxes,
+        private readonly InboxesApi $inboxes,
         private readonly CurrentActor $current,
     ) {}
 

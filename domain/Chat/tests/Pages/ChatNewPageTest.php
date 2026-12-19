@@ -22,7 +22,7 @@ use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Pages\ChatNewPage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Data\CreateStorageLockData;
@@ -199,7 +199,7 @@ final class ChatNewPageTest extends EngineTestCase
         Bus::fake();
 
         $project = $this->readyProject();
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
 
         $inboxes->create(label: 'New chat', members: [$actor]);
         $inboxes->create(label: $project->name, members: [$actor]);
@@ -220,7 +220,7 @@ final class ChatNewPageTest extends EngineTestCase
         $user = $this->actor();
         $agent = $this->agentActor();
 
-        $oldInbox = $this->domain(Inboxes::class)->create(label: 'Earlier', members: [$user, $agent]);
+        $oldInbox = $this->domain(InboxesApi::class)->create(label: 'Earlier', members: [$user, $agent]);
 
         $this->dispatch(
             new CreateDriverRunCommand(
@@ -246,7 +246,7 @@ final class ChatNewPageTest extends EngineTestCase
 
         $this->travel(1)->minute();
 
-        $elsewhere = $this->domain(Inboxes::class)->create(label: 'Elsewhere', members: [$user, $agent]);
+        $elsewhere = $this->domain(InboxesApi::class)->create(label: 'Elsewhere', members: [$user, $agent]);
 
         $this->beginTerminalRun($agent, $elsewhere->id);
 

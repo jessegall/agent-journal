@@ -9,7 +9,7 @@ use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +22,7 @@ final class InboxFiltersTest extends EngineTestCase
     {
         $first = $this->inbox('First');
         $second = $this->inbox('Second');
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
 
         $this->assertSame([$second->id, $first->id], $inboxes->findMany([$second->id, $first->id])->keys()->all());
 
@@ -43,7 +43,7 @@ final class InboxFiltersTest extends EngineTestCase
 
         DB::enableQueryLog();
 
-        $this->assertCount(0, $this->domain(Inboxes::class)->findMany([]));
+        $this->assertCount(0, $this->domain(InboxesApi::class)->findMany([]));
         $this->assertSame([], DB::getQueryLog());
     }
 
@@ -51,24 +51,24 @@ final class InboxFiltersTest extends EngineTestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        $this->domain(Inboxes::class)->findMany(InboxFilters::all());
+        $this->domain(InboxesApi::class)->findMany(InboxFilters::all());
     }
 
     public function test_ids_beside_filters_are_refused(): void
     {
         $this->expectException(InvalidArgumentException::class);
 
-        $this->domain(Inboxes::class)->findMany(InboxFilters::all(), 'one');
+        $this->domain(InboxesApi::class)->findMany(InboxFilters::all(), 'one');
     }
 
     public function test_an_actor_finds_only_the_inboxes_it_is_in(): void
     {
         $other = $this->newActor();
-        $foreignInbox = $this->domain(Inboxes::class)->create(label: 'Theirs', members: [$other]);
+        $foreignInbox = $this->domain(InboxesApi::class)->create(label: 'Theirs', members: [$other]);
         $actor = $this->actor();
-        $actorInbox = $this->domain(Inboxes::class)->create(label: 'Own', members: [$actor]);
+        $actorInbox = $this->domain(InboxesApi::class)->create(label: 'Own', members: [$actor]);
         $filters = InboxFilters::forActor($actor);
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
 
         $this->assertSame([$actorInbox->id], $inboxes->findMany($filters)->keys()->all());
         $this->assertTrue($inboxes->find($actorInbox->id, $filters)->isDefined());
@@ -82,7 +82,7 @@ final class InboxFiltersTest extends EngineTestCase
     public function test_a_hidden_inbox_is_left_out_of_those_shown(): void
     {
         $actor = $this->actor();
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $hidden = $inboxes->create(label: 'Hidden', members: [$actor]);
         $open = $inboxes->create(label: 'Open', members: [$actor]);
 
@@ -95,7 +95,7 @@ final class InboxFiltersTest extends EngineTestCase
     public function test_a_page_holds_the_inboxes_whose_label_holds_the_words_as_they_are_written(): void
     {
         $actor = $this->actor();
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
 
         $inboxes->create(label: 'Half done', members: [$actor]);
 
@@ -110,7 +110,7 @@ final class InboxFiltersTest extends EngineTestCase
     public function test_the_members_are_given_only_when_they_are_selected(): void
     {
         $actor = $this->actor();
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Talk', members: [$actor]);
         $found = $inboxes->findOrFail($inbox->id, InboxFilters::all()->withMembers());
 
@@ -124,13 +124,13 @@ final class InboxFiltersTest extends EngineTestCase
     public function test_an_inbox_without_members_has_an_empty_list_of_them(): void
     {
         $inbox = $this->inbox('Empty');
-        $found = $this->domain(Inboxes::class)->findOrFail($inbox->id, InboxFilters::all()->withMembers());
+        $found = $this->domain(InboxesApi::class)->findOrFail($inbox->id, InboxFilters::all()->withMembers());
 
         $this->assertSame([], $found->memberActorIds());
     }
 
     private function inbox(string $label): InboxContract
     {
-        return $this->domain(Inboxes::class)->create(label: $label);
+        return $this->domain(InboxesApi::class)->create(label: $label);
     }
 }

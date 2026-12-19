@@ -18,7 +18,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Http\Support\SafeMarkdown;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
-use Domain\Profiles\Contracts\Profiles;
+use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\UpdateProfileData;
@@ -111,7 +111,7 @@ final class ProfileShowPageTest extends EngineTestCase
         $profile = $this->profile();
         $agent = $this->agentActor()->getKey();
 
-        $this->domain(Profiles::class)->addAgent($profile->id, $agent);
+        $this->domain(ProfilesApi::class)->addAgent($profile->id, $agent);
 
         $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->reloadOnly('preview', fn (AssertableInertia $reload) => $reload
@@ -126,7 +126,7 @@ final class ProfileShowPageTest extends EngineTestCase
 
         $this->behindActor();
 
-        $this->domain(Profiles::class)->addAgent($profile->id, $actorId);
+        $this->domain(ProfilesApi::class)->addAgent($profile->id, $actorId);
 
         $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('pendingAction.label', trans_choice('core.publishing.review.publish', 1, ['count' => 1]))

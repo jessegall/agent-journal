@@ -10,7 +10,7 @@ use App\Engine\Options\Option;
 use App\Engine\Records\LinkReader;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\ChatDomain;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Scripts\Http\Requests\ScriptRequest;
@@ -22,7 +22,7 @@ final readonly class OpenScriptChatController
 {
     public function __construct(
         private LinkReader $links,
-        private Inboxes $inboxes,
+        private InboxesApi $inboxes,
         private CurrentActor $current,
         private Redirector $redirect,
     ) {}

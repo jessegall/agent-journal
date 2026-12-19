@@ -10,7 +10,7 @@ use App\Enums\Icon;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
 use Domain\Profiles\Contracts\ProfileContract;
-use Domain\Profiles\Contracts\Profiles;
+use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Terminals\Dto\StartMenuTabFrame;
 use Illuminate\Container\Container;
@@ -92,7 +92,7 @@ final class ProfileMenu extends StartMenuTab
     #[Override]
     public static function startLine(ProjectContract $project, Option $choice = new None()): string
     {
-        $profiles = Container::getInstance()->make(Profiles::class);
+        $profiles = Container::getInstance()->make(ProfilesApi::class);
 
         return $choice
             ->flatMap($profiles->find(...))

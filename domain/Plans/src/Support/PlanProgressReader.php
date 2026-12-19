@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Support;
 
 use Domain\Plans\Models\Plan;
-use Domain\Tasks\Contracts\Tasks;
+use Domain\Tasks\Contracts\TasksApi;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final readonly class PlanProgressReader
 {
-    public function __construct(private Tasks $tasks) {}
+    public function __construct(private TasksApi $tasks) {}
 
     /**
      * Gives each plan that has no counts yet the counts of its tasks and of those that have ended.

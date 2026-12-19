@@ -11,7 +11,7 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Some;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Events\ChatStartedInProject;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Enums\FolderMode;
@@ -26,7 +26,7 @@ final readonly class CreateCheckoutOfNewAgent
     public function __construct(
         private CommandBus $commands,
         private CurrentActor $current,
-        private Inboxes $inboxes,
+        private InboxesApi $inboxes,
     ) {}
 
     /**

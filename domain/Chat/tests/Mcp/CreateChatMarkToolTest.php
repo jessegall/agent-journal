@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 
 #[ToolTest(CreateChatMarkTool::class)]
 final class CreateChatMarkToolTest extends EngineTestCase
@@ -51,6 +51,6 @@ final class CreateChatMarkToolTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        return $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor]);
+        return $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
     }
 }

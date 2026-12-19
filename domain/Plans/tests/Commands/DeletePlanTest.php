@@ -16,7 +16,7 @@ use Domain\Plans\Events\PlanDeleted;
 use Domain\Plans\Resources\PhaseResource;
 use Domain\Plans\Resources\PlanResource;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
-use Domain\Tasks\Contracts\Tasks;
+use Domain\Tasks\Contracts\TasksApi;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Resources\TaskResource;
 
@@ -38,7 +38,7 @@ final class DeletePlanTest extends EngineTestCase
         $this->assertDatabaseCount('plans', 0);
         $this->assertDatabaseCount('plan_phases', 0);
         $this->assertDatabaseCount('plan_phase_tasks', 0);
-        $this->assertSame($task->id, $this->domain(Tasks::class)->findOrFail($task->id)->id);
+        $this->assertSame($task->id, $this->domain(TasksApi::class)->findOrFail($task->id)->id);
         $this->assertRaised(PlanDeleted::class);
     }
 

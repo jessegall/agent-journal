@@ -7,7 +7,7 @@ namespace Domain\Core\Inboxes\Tests;
 use App\Engine\Domains\Exceptions\InvalidSelection;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\UploadContract;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
@@ -31,7 +31,7 @@ final class UploadFiltersTest extends EngineTestCase
 
     public function test_a_page_of_the_files_of_every_inbox_is_refused(): void
     {
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
 
         $this->assertThrows(fn () => $inboxes->paginateUploads(10, UploadFilters::all()), InvalidSelection::class);
     }
@@ -47,7 +47,7 @@ final class UploadFiltersTest extends EngineTestCase
 
         $actor = $this->actor();
         $upload = $this->uploadIn($this->inboxWith($actor)->id, 'plan.txt');
-        $files = $this->domain(Inboxes::class)->paginateUploads(10, UploadFilters::forActor($actor));
+        $files = $this->domain(InboxesApi::class)->paginateUploads(10, UploadFilters::forActor($actor));
 
         $this->assertSame(
             [$upload->id],
@@ -66,7 +66,7 @@ final class UploadFiltersTest extends EngineTestCase
 
         $named = $this->uploadIn($inboxId, '50%_plan.txt');
 
-        $files = $this->domain(Inboxes::class)->paginateUploads(
+        $files = $this->domain(InboxesApi::class)->paginateUploads(
             10,
             UploadFilters::forActor($actor)->nameContains('%_'),
         );
@@ -81,7 +81,7 @@ final class UploadFiltersTest extends EngineTestCase
     {
         $actor = $this->actor();
         $upload = $this->uploadIn($this->inboxWith($actor)->id, 'plan.txt');
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
 
         $this->assertTrue(
             $inboxes->findUpload($upload->id, UploadFilters::inInbox($this->inboxWith($actor)->id))->isEmpty(),
@@ -93,7 +93,7 @@ final class UploadFiltersTest extends EngineTestCase
     public function test_a_private_file_that_is_shared_stays_the_same_file_of_its_message(): void
     {
         $upload = $this->uploadIn($this->inboxWith($this->actor())->id, 'plan.txt');
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
 
         $this->assertFalse($upload->isShared());
 
@@ -108,7 +108,7 @@ final class UploadFiltersTest extends EngineTestCase
      */
     private function uploadIn(string $inboxId, string $name): UploadContract
     {
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $message = $inboxes->send($inboxId, 'Here', files: UploadedFile::fake()->create($name, 1));
         $selection = MessageFilters::inInbox($inboxId)->withQuoteAndFiles();
 

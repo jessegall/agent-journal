@@ -20,12 +20,11 @@ use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Chat\Data\ChatListItemData;
 use Domain\Chat\Http\Menus\ChatMenu;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\ArchiveFilter;
 use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\Core\Inboxes\InboxFilters;
-use Domain\Core\Inboxes\Models\Inbox;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -37,8 +36,8 @@ use Spatie\LaravelData\Attributes\Hidden;
  */
 abstract class ChatsPageLayout extends ListPageLayout
 {
-    #[Hidden, FromContainer(Inboxes::class)]
-    public Inboxes $inboxes;
+    #[Hidden, FromContainer(InboxesApi::class)]
+    public InboxesApi $inboxes;
 
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $current;

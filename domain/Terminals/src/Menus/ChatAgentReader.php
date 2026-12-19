@@ -7,7 +7,7 @@ namespace Domain\Terminals\Menus;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
-use Domain\Core\Agents\Contracts\Agents;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Resources\TerminalChatResource;
@@ -17,7 +17,7 @@ use Domain\Terminals\Resources\TerminalChatResource;
  */
 final readonly class ChatAgentReader
 {
-    public function __construct(private Agents $agents, private AccountProviderRegistry $providers) {}
+    public function __construct(private AgentsApi $agents, private AccountProviderRegistry $providers) {}
 
     /**
      * The agent of the conversation.

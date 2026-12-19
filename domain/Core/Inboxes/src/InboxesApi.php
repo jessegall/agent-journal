@@ -30,7 +30,6 @@ use Domain\Core\Inboxes\Commands\UpdateInbox\UpdateInboxCommand;
 use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
 use Domain\Core\Inboxes\Commands\WriteTurnReply\WriteTurnReplyCommand;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Contracts\UploadContract;
@@ -53,7 +52,7 @@ use Override;
 /**
  * The reads and writes of the inboxes for other domains.
  */
-final readonly class InboxesApi implements Inboxes
+final readonly class InboxesApi implements Contracts\InboxesApi
 {
     /**
      * @use AccessesResources<Inbox, InboxResource, InboxFilters>

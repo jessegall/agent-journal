@@ -26,7 +26,7 @@ use Domain\Integrations\Resources\IntegrationAccountResource;
 use Domain\Integrations\Resources\RepositoryImportResource;
 use Domain\Integrations\Support\IntegrationManifestReader;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
-use Domain\Projects\Contracts\Projects;
+use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Resources\ProjectResource;
 use Illuminate\Filesystem\Filesystem;
@@ -169,7 +169,7 @@ trait SeedsIntegrations
             new CreateProjectCommand(CreateProjectData::new(name: 'Garden planner', startsRepository: true)),
         );
 
-        return $this->domain(Projects::class)->findOrFail($created->id);
+        return $this->domain(ProjectsApi::class)->findOrFail($created->id);
     }
 
     /**

@@ -19,8 +19,8 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
-use Domain\Chat\Contracts\Chat;
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Chat\Contracts\ChatApi;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Models\Project;
 use Domain\Terminals\Exceptions\TerminalAccountRefused;
@@ -32,8 +32,8 @@ use Generator;
 final readonly class StartTerminalSessionHandler extends CommandHandler
 {
     public function __construct(
-        private Actors $actors,
-        private Chat $chats,
+        private ActorsApi $actors,
+        private ChatApi $chats,
         private CommandBus $commands,
     ) {}
 

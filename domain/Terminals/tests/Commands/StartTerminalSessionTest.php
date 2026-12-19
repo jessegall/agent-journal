@@ -15,11 +15,11 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\Agents;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\CurrentInbox;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
@@ -75,7 +75,7 @@ final class StartTerminalSessionTest extends EngineTestCase
 
         $run = $this->dispatch($command);
 
-        $created = $this->domain(Agents::class)
+        $created = $this->domain(AgentsApi::class)
             ->findMany(AgentFilters::forActors($run->actorId))
             ->sole();
 
@@ -163,7 +163,7 @@ final class StartTerminalSessionTest extends EngineTestCase
 
         $chat = TerminalChat::query()->withStartCode(self::START)->firstOrFail();
 
-        $members = $this->domain(Inboxes::class)
+        $members = $this->domain(InboxesApi::class)
             ->findOrFail($chat->inbox_id, InboxFilters::all()->withMembers())
             ->memberActorIds();
 
@@ -211,7 +211,7 @@ final class StartTerminalSessionTest extends EngineTestCase
 
         $run = $this->dispatch($command);
 
-        $agent = $this->domain(Agents::class)
+        $agent = $this->domain(AgentsApi::class)
             ->findMany(AgentFilters::forActors($run->actorId))
             ->sole();
 

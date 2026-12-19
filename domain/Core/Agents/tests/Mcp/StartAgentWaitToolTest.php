@@ -12,7 +12,7 @@ use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\Mcp\Tools\StartAgentWaitTool;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -33,7 +33,7 @@ final class StartAgentWaitToolTest extends EngineTestCase
         $this->actor();
 
         $actorId = $this->agentOn($this->codexAccount('Waits'))->actorId;
-        $actor = $this->domain(Actors::class)->findOrFail($actorId);
+        $actor = $this->domain(ActorsApi::class)->findOrFail($actorId);
 
         $this->workInRun($actor, self::INBOX_ID);
 

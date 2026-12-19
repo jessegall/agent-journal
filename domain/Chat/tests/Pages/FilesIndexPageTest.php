@@ -11,7 +11,7 @@ use App\Http\Menus\PageMenu;
 use Domain\Chat\Http\Pages\FilesIndexPage;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\CreateUploadData;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -25,7 +25,7 @@ final class FilesIndexPageTest extends EngineTestCase
         Storage::fake('uploads');
 
         $viewer = $this->actor();
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $chat = $inboxes->create(label: 'Talk', members: [$viewer]);
         $stranger = $this->newActor();
         $elsewhere = $inboxes->create(label: 'Other', members: [$stranger]);
@@ -70,7 +70,7 @@ final class FilesIndexPageTest extends EngineTestCase
         Storage::fake('uploads');
 
         $viewer = $this->actor();
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $chat = $inboxes->create(label: 'Talk', members: [$viewer]);
 
         $files = [
@@ -105,7 +105,7 @@ final class FilesIndexPageTest extends EngineTestCase
         Storage::fake('uploads');
 
         $viewer = $this->actor();
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $chat = $inboxes->create(label: 'Talk', members: [$viewer]);
 
         for ($number = 1; $number <= 51; $number++) {

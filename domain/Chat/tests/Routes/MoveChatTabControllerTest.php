@@ -7,7 +7,7 @@ namespace Domain\Chat\Tests\Routes;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Controllers\MoveChatTabController;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 
 #[Tests(MoveChatTabController::class)]
 final class MoveChatTabControllerTest extends EngineTestCase
@@ -17,7 +17,7 @@ final class MoveChatTabControllerTest extends EngineTestCase
         $this->withExceptionHandling();
 
         $viewer = $this->actor();
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $chat = $inboxes->create('Talk', $viewer);
         $deleted = $inboxes->create('Gone', $viewer);
 

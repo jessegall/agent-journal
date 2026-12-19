@@ -19,7 +19,6 @@ use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationComman
 use Domain\Projects\Contracts\ImportOperation;
 use Domain\Projects\Contracts\ProjectCheckoutContract;
 use Domain\Projects\Contracts\ProjectContract;
-use Domain\Projects\Contracts\Projects;
 use Domain\Projects\Data\ChooseProjectTransferData;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\StartSubagentCheckoutData;
@@ -37,7 +36,7 @@ use Override;
 /**
  * The reads and writes of the projects for other domains.
  */
-final readonly class ProjectsApi implements Projects
+final readonly class ProjectsApi implements Contracts\ProjectsApi
 {
     /**
      * @use AccessesResources<Project, ProjectResource, ProjectFilters>

@@ -13,7 +13,7 @@ use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
 use Domain\Chat\Http\Menus\Actions\SetExpandedMenuActionData;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Override;
 
 /**
@@ -34,7 +34,7 @@ final readonly class ChangedFileMenu extends ChatItemMenu
      */
     public const int SHOWN_LINES = 5;
 
-    public function __construct(Inboxes $inboxes, private DriverRunStore $runs)
+    public function __construct(InboxesApi $inboxes, private DriverRunStore $runs)
     {
         parent::__construct($inboxes);
     }

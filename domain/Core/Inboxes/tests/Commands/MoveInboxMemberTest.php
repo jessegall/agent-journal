@@ -11,7 +11,7 @@ use App\Engine\Records\Exceptions\RecordMissing;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\MoveInboxMember\MoveInboxMemberCommand;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\InboxMemberMoved;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\InboxFilters;
@@ -23,7 +23,7 @@ final class MoveInboxMemberTest extends EngineTestCase
     public function test_the_actor_moves_a_tab_between_two_others_and_to_both_ends(): void
     {
         $actor = $this->actor();
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $first = $inboxes->create(label: 'First', members: [$actor]);
 
         $this->travel(1)->seconds();
@@ -53,7 +53,7 @@ final class MoveInboxMemberTest extends EngineTestCase
     public function test_a_tab_is_not_moved_beside_an_inbox_that_is_gone_or_left(): void
     {
         $actor = $this->actor();
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $first = $inboxes->create('First', $actor);
         $deleted = $inboxes->create('Second', $actor);
         $left = $inboxes->create('Third', $this->newActor());
@@ -69,7 +69,7 @@ final class MoveInboxMemberTest extends EngineTestCase
     public function test_an_actor_outside_the_inbox_is_refused(): void
     {
         $owner = $this->actor();
-        $inbox = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$owner]);
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$owner]);
         $stranger = $this->newActor();
 
         $this->expectException(InboxRefused::class);
@@ -85,7 +85,7 @@ final class MoveInboxMemberTest extends EngineTestCase
      */
     private function tabOrder(Actor $actor): array
     {
-        $tabs = $this->domain(Inboxes::class)->findMany(InboxFilters::shownTo($actor)->withTabPosition($actor));
+        $tabs = $this->domain(InboxesApi::class)->findMany(InboxFilters::shownTo($actor)->withTabPosition($actor));
 
         return $tabs->sortBy(self::tabPositionOf(...))->pluck('id')->values()->all();
     }

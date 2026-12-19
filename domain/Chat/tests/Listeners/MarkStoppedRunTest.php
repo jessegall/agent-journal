@@ -11,7 +11,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Listeners\MarkStoppedRun;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Facades\DB;
 use Override;
@@ -31,7 +31,7 @@ final class MarkStoppedRunTest extends EngineTestCase
         parent::setUp();
 
         $this->user = $this->actor();
-        $this->chatId = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$this->user])->id;
+        $this->chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->user])->id;
     }
 
     public function test_a_chat_run_requested_to_stop_draws_a_stopped_mark(): void

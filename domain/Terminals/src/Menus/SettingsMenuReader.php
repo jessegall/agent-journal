@@ -10,7 +10,7 @@ use App\Engine\Sessions\Resources\DriverRunResource;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Projects\Contracts\ProjectContract;
-use Domain\Projects\Contracts\Projects;
+use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Models\TerminalChat;
 
@@ -28,7 +28,7 @@ final readonly class SettingsMenuReader
     public function __construct(
         private StartMenuReader $start,
         private ChatAgentReader $chatAgents,
-        private Projects $projects,
+        private ProjectsApi $projects,
     ) {}
 
     /**

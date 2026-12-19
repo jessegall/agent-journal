@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Http\Resolvers;
 
 use Domain\Core\Agents\Contracts\AgentContract;
-use Domain\Core\Agents\Contracts\Agents;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Http\Requests\AgentRequest;
 use Override;
 
@@ -14,7 +14,7 @@ use Override;
  */
 final readonly class AgentStorePanelDataResolver extends ActorStorePanelDataResolver
 {
-    public function __construct(private AgentRequest $request, private Agents $agents) {}
+    public function __construct(private AgentRequest $request, private AgentsApi $agents) {}
 
     /**
      * {@inheritDoc}

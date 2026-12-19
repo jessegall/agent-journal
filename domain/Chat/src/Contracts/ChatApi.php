@@ -9,7 +9,7 @@ use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Dto\RunOrigin;
-use Domain\Chat\ChatApi;
+use Domain\Chat;
 use Domain\Chat\Docking\Contracts\Dockable;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Profiles\Contracts\HiddenProfile;
@@ -20,8 +20,8 @@ use Illuminate\Http\UploadedFile;
  * What other domains do with a chat: start one, dock their own records in it, and mark what their actions did in the chat
  * of the run that did it.
  */
-#[Bind(ChatApi::class)]
-interface Chat extends DomainApi
+#[Bind(Chat\ChatApi::class)]
+interface ChatApi extends DomainApi
 {
     /**
      * Writes the mark of one occurrence of the domain's action, once, in the chat the run works in, with its safe words

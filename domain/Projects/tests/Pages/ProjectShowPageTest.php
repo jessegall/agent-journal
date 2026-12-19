@@ -11,7 +11,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
@@ -569,7 +569,7 @@ final class ProjectShowPageTest extends EngineTestCase
         $this->actor();
 
         $project = $this->readyProject();
-        $actors = $this->domain(Actors::class);
+        $actors = $this->domain(ActorsApi::class);
         $writer = $actors->findOrFail($actors->create()->id);
         $reader = $actors->findOrFail($actors->create()->id);
 

@@ -7,7 +7,7 @@ namespace Domain\Terminals\Http\Middleware;
 use App\Engine\Options\Option;
 use Closure;
 use Domain\Projects\Contracts\ProjectContract;
-use Domain\Projects\Contracts\Projects;
+use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Terminals\Exceptions\FolderKeyUnknown;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Http\Request;
@@ -35,7 +35,7 @@ final readonly class LinkedFolderThrottleMiddleware
      */
     private const int MINUTE = 60;
 
-    public function __construct(private RateLimiter $limiter, private Projects $projects) {}
+    public function __construct(private RateLimiter $limiter, private ProjectsApi $projects) {}
 
     /**
      * The project of the folder the request comes from, as found while it was counted.

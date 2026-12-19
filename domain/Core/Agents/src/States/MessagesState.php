@@ -20,7 +20,7 @@ use Domain\Core\Agents\Messages\AssignmentReader;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\MessageReactionAdded;
@@ -40,7 +40,7 @@ final class MessagesState extends ActorState
     public function __construct(
         private readonly StateBuilder $states,
         private readonly DriverRunStore $runs,
-        private readonly Inboxes $inboxes,
+        private readonly InboxesApi $inboxes,
         private readonly ReplyTriggerResolver $triggers,
         private readonly AssignmentReader $assignments,
         private readonly ActorNameReader $names,

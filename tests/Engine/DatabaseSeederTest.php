@@ -8,7 +8,7 @@ use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
-use Domain\Profiles\Contracts\Profiles;
+use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Profiles\ProfileFilters;
 use Illuminate\Support\Facades\Hash;
 
@@ -33,7 +33,7 @@ final class DatabaseSeederTest extends EngineTestCase
 
         $this->assertSame(self::EMAIL, $user->email);
         $this->assertTrue(Hash::check(self::PASSWORD, $user->password));
-        $this->assertNotEmpty($this->domain(Profiles::class)->findMany(ProfileFilters::all()->limit(20)));
+        $this->assertNotEmpty($this->domain(ProfilesApi::class)->findMany(ProfileFilters::all()->limit(20)));
     }
 
     public function test_an_install_without_a_development_login_seeds_nobody(): void

@@ -8,7 +8,7 @@ use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Commands\DuplicateProfile\DuplicateProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
-use Domain\Profiles\Contracts\Profiles;
+use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Events\ProfileCreated;
 use Domain\Profiles\Exceptions\ProfileRefused;
@@ -24,7 +24,7 @@ final class DuplicateProfileTest extends EngineTestCase
     {
         $this->actor();
 
-        $profiles = $this->domain(Profiles::class);
+        $profiles = $this->domain(ProfilesApi::class);
 
         $profile = $this->profile(['access' => [
             'tools' => ['read'],

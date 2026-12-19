@@ -8,7 +8,7 @@ use App\Engine\Bus\Contracts\DisplayOnly;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Contracts\Chat;
+use Domain\Chat\Contracts\ChatApi;
 use Domain\Core\Agents\CurrentInbox;
 use Domain\Documents\Docking\DockableDocument;
 
@@ -23,7 +23,7 @@ final readonly class DockNewDocument implements DisplayOnly, Job
     /**
      * Offers the document; nothing for a writer that works in no chat.
      */
-    public function handle(Chat $chat, CurrentInbox $currentInbox): void
+    public function handle(ChatApi $chat, CurrentInbox $currentInbox): void
     {
         foreach ($currentInbox->id() as $inboxId) {
             $chat->dock($inboxId, new DockableDocument($this->documentId));

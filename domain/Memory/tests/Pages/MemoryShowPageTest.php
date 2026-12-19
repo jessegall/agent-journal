@@ -7,7 +7,7 @@ namespace Domain\Memory\Tests\Pages;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\Agents;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
@@ -42,7 +42,7 @@ final class MemoryShowPageTest extends EngineTestCase
         $this->actor();
 
         $agentActor = $this->agentActor();
-        $agent = $this->domain(Agents::class)->findMany(AgentFilters::forActors($agentActor->getKey()))->sole();
+        $agent = $this->domain(AgentsApi::class)->findMany(AgentFilters::forActors($agentActor->getKey()))->sole();
 
         $memory = $this->asActor(
             $agentActor,

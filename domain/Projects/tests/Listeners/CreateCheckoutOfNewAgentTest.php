@@ -11,7 +11,7 @@ use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Chat\Models\DockItem;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
@@ -35,7 +35,7 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
         $project = $this->readyProject();
         $agent = $this->newActor();
         $agentActorId = $agent->getKey();
-        $inboxId = $this->domain(Inboxes::class)->create(label: 'Atlas', members: [$agent])->id;
+        $inboxId = $this->domain(InboxesApi::class)->create(label: 'Atlas', members: [$agent])->id;
 
         $event = new ChatStartedInProject(
             $inboxId,
@@ -64,7 +64,7 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
         $this->dispatch(new CreateStorageLockCommand($project->id, $storageId, $this->newActor()->getKey(), $data));
 
         $agent = $this->newActor();
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inboxId = $inboxes->create(label: 'Atlas', members: [$agent])->id;
 
         $event = new ChatStartedInProject(
@@ -89,7 +89,7 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
 
         $project = $this->readyProject();
         $agent = $this->newActor();
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inboxId = $inboxes->create(label: 'Atlas', members: [$agent])->id;
         $secondChatId = $inboxes->create(label: 'Other', members: [$agent])->id;
 
@@ -118,7 +118,7 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
 
         $conversation = $this->dispatch(new CreateChatCommand($this->accountId(), $data, new Some($project->id)));
 
-        $agentActorId = $this->domain(Inboxes::class)
+        $agentActorId = $this->domain(InboxesApi::class)
             ->findOrFail($conversation->inbox->id, InboxFilters::all()->withMembers())
             ->memberActorIds();
 

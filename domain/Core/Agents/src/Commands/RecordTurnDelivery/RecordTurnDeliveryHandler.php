@@ -10,12 +10,12 @@ use App\Engine\Bus\CommandHandler;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 
 #[Handles(RecordTurnDeliveryCommand::class)]
 final readonly class RecordTurnDeliveryHandler extends CommandHandler
 {
-    public function __construct(private Inboxes $inboxes) {}
+    public function __construct(private InboxesApi $inboxes) {}
 
     /**
      * Records the observation on the agent's delivery of the batch, locked first; a batch taken reads its messages as they were shown and keeps the earlier

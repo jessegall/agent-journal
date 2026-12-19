@@ -15,7 +15,7 @@ use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\States\ShellLineState;
@@ -165,7 +165,7 @@ final class ShellLineStateTest extends EngineTestCase
     {
         $this->actor();
 
-        $actors = $this->domain(Actors::class);
+        $actors = $this->domain(ActorsApi::class);
         $agent = $actors->findOrFail($actors->create()->id);
 
         $this->dispatch(

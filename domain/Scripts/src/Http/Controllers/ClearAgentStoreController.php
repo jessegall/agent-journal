@@ -6,7 +6,7 @@ namespace Domain\Scripts\Http\Controllers;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponder;
-use Domain\Core\Agents\Contracts\Agents;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Http\Requests\AgentRequest;
 use Domain\Scripts\Commands\DeleteActorScriptStoreValues\DeleteActorScriptStoreValuesCommand;
 use Illuminate\Http\RedirectResponse;
@@ -19,7 +19,7 @@ final readonly class ClearAgentStoreController
     public function __construct(
         private CommandBus $commands,
         private PageActionResponder $responder,
-        private Agents $agents,
+        private AgentsApi $agents,
     ) {}
 
     /**

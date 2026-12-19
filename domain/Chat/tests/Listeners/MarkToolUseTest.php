@@ -20,7 +20,7 @@ use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Listeners\MarkToolUse;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Contracts\Events\Dispatcher;
 use Override;
 
@@ -39,7 +39,7 @@ final class MarkToolUseTest extends EngineTestCase
     {
         parent::setUp();
 
-        $this->chatId = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$this->actor()])->id;
+        $this->chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()])->id;
     }
 
     /**

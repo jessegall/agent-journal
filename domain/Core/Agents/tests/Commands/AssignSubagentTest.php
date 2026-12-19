@@ -8,7 +8,7 @@ use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
-use Domain\Core\Agents\Contracts\Agents;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Enums\SubagentType;
@@ -18,7 +18,7 @@ use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Resources\AgentAssignmentResource;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 
 #[CommandTest(AssignSubagentCommand::class)]
 final class AssignSubagentTest extends EngineTestCase
@@ -37,7 +37,7 @@ final class AssignSubagentTest extends EngineTestCase
         $this->recordEvents();
 
         $assignment = $this->assign($parent, $child, 'Read the routes.');
-        $linked = $this->domain(Agents::class)->findOrFail($child->id);
+        $linked = $this->domain(AgentsApi::class)->findOrFail($child->id);
 
         $this->assertSame([$parent->id, SubagentType::Journal, self::SUBJECT], [
             $linked->parentId->get(),
@@ -87,7 +87,7 @@ final class AssignSubagentTest extends EngineTestCase
         [$parent, $child] = $this->family();
 
         $assignment = $this->assign($parent, $child, 'Read the routes.');
-        $agents = $this->domain(Agents::class);
+        $agents = $this->domain(AgentsApi::class);
 
         $this->dispatch(new DeleteAgentCommand($child->id, DeleteAgentData::new()));
         $this->dispatch(new DeleteAgentCommand($parent->id, DeleteAgentData::new()));
@@ -126,7 +126,7 @@ final class AssignSubagentTest extends EngineTestCase
         string $work,
         string $request = 'routes',
     ): AgentAssignmentResource {
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Routes', members: [$this->actor()]);
         $message = $inboxes->send($inbox->id, $work);
 

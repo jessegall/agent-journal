@@ -9,7 +9,6 @@ use App\Engine\Options\Option;
 use Domain\Toolkits\Catalog\CatalogueEntrySource;
 use Domain\Toolkits\Catalog\ToolkitManifestReader;
 use Domain\Toolkits\Commands\RequestToolkitBuild\RequestToolkitBuildCommand;
-use Domain\Toolkits\Contracts\Toolkits;
 use Domain\Toolkits\Data\AddableToolkitsData;
 use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Data\ToolkitEditorData;
@@ -26,7 +25,7 @@ use Override;
 /**
  * The reads and writes of the toolkits for other domains.
  */
-final readonly class ToolkitsApi implements Toolkits
+final readonly class ToolkitsApi implements Contracts\ToolkitsApi
 {
     public function __construct(
         private CommandBus $commands,

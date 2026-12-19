@@ -11,7 +11,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
-use Domain\Core\Agents\Contracts\Agents;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
@@ -125,7 +125,7 @@ final class SubagentStateTest extends EngineTestCase
     public function test_deleting_the_parent_ends_the_work(): void
     {
         [$parent, $child, $inboxId] = $this->assignedFamily();
-        $agents = $this->domain(Agents::class);
+        $agents = $this->domain(AgentsApi::class);
 
         $this->dispatch(
             new DeleteAgentCommand(
@@ -145,7 +145,7 @@ final class SubagentStateTest extends EngineTestCase
     public function test_a_new_agent_on_the_deleted_parents_actor_inherits_neither_the_work_nor_its_answers(): void
     {
         [$parent, $child, $inboxId, $briefId] = $this->assignedFamily();
-        $agents = $this->domain(Agents::class);
+        $agents = $this->domain(AgentsApi::class);
         $triggers = $this->app->make(ReplyTriggerResolver::class);
 
         $this->assertTrue($triggers->isTriggeredBy($parent->getKey(), $inboxId, $child->getKey()));

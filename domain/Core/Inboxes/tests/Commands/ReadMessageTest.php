@@ -7,7 +7,7 @@ namespace Domain\Core\Inboxes\Tests\Commands;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -22,7 +22,7 @@ final class ReadMessageTest extends EngineTestCase
         $writer = $this->actor();
         $reader = $this->newActor();
         $inbox = $this->inboxWith($writer, $reader);
-        $message = $this->domain(Inboxes::class)->send($inbox->id, 'Hello');
+        $message = $this->domain(InboxesApi::class)->send($inbox->id, 'Hello');
 
         $this->recordEvents();
 
@@ -38,7 +38,7 @@ final class ReadMessageTest extends EngineTestCase
         $writer = $this->actor();
         $stranger = $this->newActor();
         $inbox = $this->inboxWith($writer);
-        $message = $this->domain(Inboxes::class)->send($inbox->id, 'Open');
+        $message = $this->domain(InboxesApi::class)->send($inbox->id, 'Open');
 
         $this->recordEvents();
 
@@ -53,7 +53,7 @@ final class ReadMessageTest extends EngineTestCase
         $writer = $this->actor();
         $inbox = $this->inboxWith($writer);
         $different = $this->inboxWith($writer);
-        $message = $this->domain(Inboxes::class)->send($different->id, 'Elsewhere');
+        $message = $this->domain(InboxesApi::class)->send($different->id, 'Elsewhere');
 
         $this->assertThrows(
             fn () => $this->dispatch(new ReadMessageCommand($inbox->id, $message->id)),

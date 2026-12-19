@@ -8,7 +8,7 @@ use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Mcp\Tools\IndexAgentsTool;
@@ -41,7 +41,7 @@ final class IndexAgentsToolTest extends EngineTestCase
 
         $this->agentOn($this->codexAccount('Work'));
 
-        $actors = $this->domain(Actors::class);
+        $actors = $this->domain(ActorsApi::class);
         $actor = $actors->findOrFail($actors->create()->id);
 
         $this->dispatch(

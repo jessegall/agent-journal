@@ -9,11 +9,11 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
@@ -43,7 +43,7 @@ final class ReplyToMessageTest extends EngineTestCase
         $project = $this->readyProject();
         $agentActor = $this->agentWithCopyOf($project);
 
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Talk', members: [$user, $agentActor]);
         $message = $inboxes->send($inbox->id, 'Run the tests');
 
@@ -65,7 +65,7 @@ final class ReplyToMessageTest extends EngineTestCase
         $project = $this->readyProject();
         $agentActor = $this->agentWithCopyOf($project);
 
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Talk', members: [$user, $agentActor]);
         $message = $inboxes->send($inbox->id, 'Run the tests');
 
@@ -88,7 +88,7 @@ final class ReplyToMessageTest extends EngineTestCase
 
         $user = $this->actor();
         $agentActor = $this->agentWithCopyOf($this->readyProject());
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Talk', members: [$user, $agentActor]);
         $message = $inboxes->send($inbox->id, 'Run the tests');
 
@@ -114,7 +114,7 @@ final class ReplyToMessageTest extends EngineTestCase
 
         $job->handle($this->app->make(CommandBus::class));
 
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Talk', members: [$user, $agentActor]);
 
         $inboxes->send($inbox->id, 'Run the tests');
@@ -132,7 +132,7 @@ final class ReplyToMessageTest extends EngineTestCase
      */
     private function agentWithCopyOf(Project $project): Actor
     {
-        $actors = $this->domain(Actors::class);
+        $actors = $this->domain(ActorsApi::class);
         $agentActor = $actors->findOrFail($actors->create()->id);
 
         $this->dispatch(

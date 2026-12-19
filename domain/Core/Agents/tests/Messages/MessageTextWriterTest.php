@@ -8,13 +8,13 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Uploads\UploadMountResolver;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\UploadContract;
 use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Http\UploadedFile;
@@ -51,7 +51,7 @@ final class MessageTextWriterTest extends EngineTestCase
     {
         Storage::fake('uploads');
 
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $reader = $this->newActor();
         $inbox = $inboxes->create(label: 'Team', members: [$this->actor(), $reader]);
         $question = $inboxes->send($inbox->id, 'Which port?');
@@ -94,7 +94,7 @@ final class MessageTextWriterTest extends EngineTestCase
         Storage::fake('uploads');
         Queue::fake([ReplyToMessage::class]);
 
-        $actors = $this->domain(Actors::class);
+        $actors = $this->domain(ActorsApi::class);
         $agentActor = $actors->findOrFail($actors->create()->id);
 
         $this->dispatch(
@@ -105,7 +105,7 @@ final class MessageTextWriterTest extends EngineTestCase
             ),
         );
 
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Team', members: [$this->actor(), $agentActor]);
         $file = UploadedFile::fake()->create('plan.pdf', 2, 'application/pdf');
 

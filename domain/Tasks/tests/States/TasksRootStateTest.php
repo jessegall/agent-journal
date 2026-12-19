@@ -12,11 +12,11 @@ use App\Engine\Options\None;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
-use Domain\Tasks\Contracts\Tasks;
+use Domain\Tasks\Contracts\TasksApi;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
@@ -57,8 +57,8 @@ final class TasksRootStateTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->agentActor();
-        $actor = $this->domain(Actors::class)->findOrFail($agent->getKey());
-        $tasks = $this->domain(Tasks::class);
+        $actor = $this->domain(ActorsApi::class)->findOrFail($agent->getKey());
+        $tasks = $this->domain(TasksApi::class);
 
         $task = $this->asActor(
             $actor,

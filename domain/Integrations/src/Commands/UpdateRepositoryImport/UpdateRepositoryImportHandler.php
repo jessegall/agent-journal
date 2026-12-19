@@ -9,12 +9,12 @@ use App\Engine\Bus\CommandHandler;
 use Domain\Integrations\Data\UpdateRepositoryImportData;
 use Domain\Integrations\Enums\RepositoryImportStatus;
 use Domain\Integrations\Models\RepositoryImport;
-use Domain\Projects\Contracts\Projects;
+use Domain\Projects\Contracts\ProjectsApi;
 
 #[Handles(UpdateRepositoryImportCommand::class)]
 final readonly class UpdateRepositoryImportHandler extends CommandHandler
 {
-    public function __construct(private Projects $projects) {}
+    public function __construct(private ProjectsApi $projects) {}
 
     /**
      * The import with its new status; the work that fills its project's volume ends with it, so a good clone's files are

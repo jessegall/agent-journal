@@ -22,7 +22,7 @@ use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Support\AgentMenuSettingReader;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Core\Agents\Contracts\AgentContract;
-use Domain\Core\Agents\Contracts\Agents;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\AgentStatus;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
@@ -42,7 +42,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         private DriverRegistry $drivers,
         private PresenceReader $presence,
         private ChatAgentReader $chatAgents,
-        private Agents $agents,
+        private AgentsApi $agents,
         private AgentMenuSettingReader $menuSettings,
     ) {}
 

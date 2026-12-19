@@ -6,8 +6,8 @@ namespace Domain\Documents\Tests\Pages;
 
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Chat\Contracts\Chat;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Chat\Contracts\ChatApi;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Docking\DockableDocument;
@@ -33,7 +33,7 @@ final class ChatDocumentPageTest extends EngineTestCase
     public function test_a_card_of_another_chat_is_not_found(): void
     {
         [, $dockItemId] = $this->dockedChat();
-        $secondChatId = $this->domain(Inboxes::class)->create(label: 'Else', members: [$this->actor()])->id;
+        $secondChatId = $this->domain(InboxesApi::class)->create(label: 'Else', members: [$this->actor()])->id;
 
         $this->withExceptionHandling()
             ->get(route('chats.documents.show', [
@@ -51,13 +51,13 @@ final class ChatDocumentPageTest extends EngineTestCase
     private function dockedChat(): array
     {
         $user = $this->actor();
-        $chatId = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$user])->id;
+        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user])->id;
 
         $document = $this->dispatch(
             new CreateDocumentCommand(CreateDocumentData::new(title: 'Notes', abstract: 'Short.', body: 'Text.')),
         );
 
-        $this->domain(Chat::class)->dock($chatId, new DockableDocument($document->id));
+        $this->domain(ChatApi::class)->dock($chatId, new DockableDocument($document->id));
 
         $dockItemId = $this->get(route('chats.show', ['inbox' => $chatId]))->inertiaProps('dock.items.0.key');
 

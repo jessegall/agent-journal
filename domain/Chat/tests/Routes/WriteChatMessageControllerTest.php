@@ -9,7 +9,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Controllers\WriteChatMessageController;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -105,6 +105,6 @@ final class WriteChatMessageControllerTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        return $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor]);
+        return $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
     }
 }

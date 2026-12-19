@@ -9,7 +9,7 @@ use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\Pages\Contracts\PageResolver;
-use Domain\Profiles\Contracts\Profiles;
+use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Profiles\Http\Requests\ProfileRequest;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesDomain;
@@ -27,7 +27,7 @@ final readonly class ProfileScriptsPanelDataResolver implements PageResolver
 {
     public function __construct(
         private ProfileRequest $request,
-        private Profiles $profiles,
+        private ProfilesApi $profiles,
     ) {}
 
     /**

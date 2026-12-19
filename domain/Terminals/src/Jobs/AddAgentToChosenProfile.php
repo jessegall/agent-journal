@@ -6,7 +6,7 @@ namespace Domain\Terminals\Jobs;
 
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Options\Option;
-use Domain\Profiles\Contracts\Profiles;
+use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Terminals\Menus\ProfileMenu;
 
 /**
@@ -23,7 +23,7 @@ final readonly class AddAgentToChosenProfile implements Job
     /**
      * Adds the agent to the chosen profile; a profile that is no longer offered leaves the agent without one.
      */
-    public function handle(Profiles $profiles): void
+    public function handle(ProfilesApi $profiles): void
     {
         $chosen = Option::fromArraysValue($this->tabChoices, ProfileMenu::KEY)->flatMap($profiles->find(...));
 

@@ -9,7 +9,7 @@ use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Mcp\Tools\CreateAgentTool;
 
 #[ToolTest(CreateAgentTool::class)]
@@ -17,7 +17,7 @@ final class CreateAgentToolTest extends EngineTestCase
 {
     public function test_an_actor_becomes_an_agent(): void
     {
-        $participant = $this->domain(Actors::class)->create();
+        $participant = $this->domain(ActorsApi::class)->create();
 
         JournalServer::tool(CreateAgentTool::class, [
             'participant' => $participant->id,

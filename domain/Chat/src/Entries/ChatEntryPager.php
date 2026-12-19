@@ -12,7 +12,7 @@ use Domain\Chat\Entries\Dto\ChatEntryPage;
 use Domain\Chat\Enums\ChatEntryDirection;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Support\Collection;
@@ -23,7 +23,7 @@ use Illuminate\Support\Collection;
  */
 final readonly class ChatEntryPager
 {
-    public function __construct(private Inboxes $inboxes) {}
+    public function __construct(private InboxesApi $inboxes) {}
 
     /**
      * How many entries a page holds.

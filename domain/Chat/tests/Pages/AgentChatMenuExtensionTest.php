@@ -13,11 +13,11 @@ use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
 use Domain\Chat\Http\Menus\AgentChatMenuExtension;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Resources\AgentResource;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 
 #[Tests(AgentChatMenuExtension::class)]
 final class AgentChatMenuExtensionTest extends EngineTestCase
@@ -39,9 +39,9 @@ final class AgentChatMenuExtensionTest extends EngineTestCase
         $actor = $this->actor();
 
         $agent = $this->agent();
-        $participant = $this->domain(Actors::class)->findOrFail($agent->actorId);
+        $participant = $this->domain(ActorsApi::class)->findOrFail($agent->actorId);
 
-        $chat = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor, $participant]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor, $participant]);
 
         $panels = array_column(array_column($this->panelsOf($agent->id)['items'] ?? [], 'action'), 'page');
 
@@ -95,7 +95,7 @@ final class AgentChatMenuExtensionTest extends EngineTestCase
      */
     private function agent(): AgentResource
     {
-        $actors = $this->domain(Actors::class);
+        $actors = $this->domain(ActorsApi::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
         return $this->dispatch(

@@ -7,9 +7,9 @@ namespace Domain\Core\Agents\Tests\Pages;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
-use Domain\Core\Agents\Contracts\Agents;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\AddAccountDialogData;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Http\Pages\AgentsIndexPage;
@@ -21,8 +21,8 @@ final class AgentsIndexPageTest extends EngineTestCase
     public function test_the_agents_show_newest_number_first(): void
     {
         $actor = $this->actor();
-        $actors = $this->domain(Actors::class);
-        $agents = $this->domain(Agents::class);
+        $actors = $this->domain(ActorsApi::class);
+        $agents = $this->domain(AgentsApi::class);
         $first = $actors->findOrFail($actors->create()->id);
         $second = $actors->findOrFail($actors->create()->id);
 

@@ -18,7 +18,6 @@ use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Contracts\AgentAssignmentContract;
 use Domain\Core\Agents\Contracts\AgentNotice;
-use Domain\Core\Agents\Contracts\Agents;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
@@ -39,7 +38,7 @@ use Spatie\LaravelData\Optional;
 /**
  * The reads and writes of the agents for other domains.
  */
-final readonly class AgentsApi implements Agents
+final readonly class AgentsApi implements Contracts\AgentsApi
 {
     /**
      * @use AccessesResources<Agent, AgentResource, AgentFilters>

@@ -8,7 +8,7 @@ use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Tests\Support\SeedsChatQuestions;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
@@ -85,7 +85,7 @@ final class WriteQuestionAnswerTest extends EngineTestCase
     public function test_the_answer_to_a_question_of_no_chat_is_written_nowhere(): void
     {
         $actor = $this->actor();
-        $unrelated = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor]);
+        $unrelated = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
 
         $question = $this->question();
 
@@ -102,7 +102,7 @@ final class WriteQuestionAnswerTest extends EngineTestCase
      */
     private function messagesIn(string $chatId): array
     {
-        return $this->domain(Inboxes::class)
+        return $this->domain(InboxesApi::class)
             ->findMessages(MessageFilters::inInbox($chatId)->last(50))
             ->reverse()
             ->values()

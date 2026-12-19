@@ -7,7 +7,7 @@ namespace Domain\Terminals\Tests\Commands;
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Terminals\Commands\CreateTerminalMessage\CreateTerminalMessageCommand;
@@ -30,7 +30,7 @@ final class CreateTerminalMessageTest extends EngineTestCase
             $chat->agent_actor_id,
         ]));
 
-        $stored = $this->domain(Inboxes::class)->findMessages(MessageFilters::inInbox($chat->inbox_id)->first(20))->values()->all();
+        $stored = $this->domain(InboxesApi::class)->findMessages(MessageFilters::inInbox($chat->inbox_id)->first(20))->values()->all();
 
         $this->assertCount(1, $stored);
         $this->assertSame($message->id, $stored[0]->id);
@@ -39,6 +39,6 @@ final class CreateTerminalMessageTest extends EngineTestCase
 
         $agentActor = $this->domain(ActorResolver::class)->actorOf($chat->agent_actor_id);
 
-        $this->assertNotContains($message->id, $this->domain(Inboxes::class)->messageHeaders(MessageFilters::inInbox($chat->inbox_id)->unreadBy($agentActor))->keys()->all());
+        $this->assertNotContains($message->id, $this->domain(InboxesApi::class)->messageHeaders(MessageFilters::inInbox($chat->inbox_id)->unreadBy($agentActor))->keys()->all());
     }
 }

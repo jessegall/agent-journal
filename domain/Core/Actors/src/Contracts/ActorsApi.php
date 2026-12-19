@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Core\Actors\Contracts;
 
 use App\Engine\Domains\Contracts\ResourceApi;
+use Domain\Core\Actors;
 use Domain\Core\Actors\ActorFilters;
-use Domain\Core\Actors\ActorsApi;
 use Illuminate\Container\Attributes\Bind;
 
 /**
@@ -14,8 +14,8 @@ use Illuminate\Container\Attributes\Bind;
  *
  * @extends ResourceApi<ActorContract, ActorFilters>
  */
-#[Bind(ActorsApi::class)]
-interface Actors extends ResourceApi
+#[Bind(Actors\ActorsApi::class)]
+interface ActorsApi extends ResourceApi
 {
     /**
      * Creates an actor, which has no name yet.

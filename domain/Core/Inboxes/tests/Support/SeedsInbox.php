@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Resources\InboxResource;
 
 /**
@@ -18,6 +18,6 @@ trait SeedsInbox
      */
     protected function inboxWith(Actor ...$members): InboxResource
     {
-        return $this->domain(Inboxes::class)->create(label: 'Team', members: $members);
+        return $this->domain(InboxesApi::class)->create(label: 'Team', members: $members);
     }
 }

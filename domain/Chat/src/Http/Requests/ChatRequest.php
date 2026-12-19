@@ -11,7 +11,7 @@ use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Entries\ChatEntryCursor;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -127,7 +127,7 @@ final class ChatRequest extends RecordRequest
      */
     private function inbox(): Option
     {
-        return $this->inbox ??= $this->makeApi(Inboxes::class)
+        return $this->inbox ??= $this->makeApi(InboxesApi::class)
             ->find($this->recordId(), InboxFilters::all()->withMembers());
     }
 

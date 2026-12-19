@@ -13,7 +13,7 @@ use Domain\Chat\ChatDomain;
 use Domain\Chat\Enums\RecordCardStatus;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Support\RecordCardRegistry;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
@@ -68,7 +68,7 @@ final class RecordCardRegistryTest extends EngineTestCase
         $this->migrateBookmarks();
 
         $actor = $this->actor();
-        $chat = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
 
         $this->workInRun($actor, $chat->id);
         $this->dispatch(new CreateBookmarkCommand(CreateBookmarkData::from(['title' => 'Later'])));

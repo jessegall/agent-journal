@@ -9,7 +9,7 @@ use Domain\Chat\Broadcasts\ChatAgentActivityShown;
 use Domain\Chat\Data\ChatAgentActivityData;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Illuminate\Cache\CacheManager;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -36,7 +36,7 @@ final readonly class AgentActivityFeed
      */
     private const int KEPT_SECONDS_LIMIT = 3600;
 
-    public function __construct(private Dispatcher $events, private CacheManager $cache, private Inboxes $inboxes) {}
+    public function __construct(private Dispatcher $events, private CacheManager $cache, private InboxesApi $inboxes) {}
 
     /**
      * Adds the activity to its run's latest and requests a refresh of the open pages of the run's chat.

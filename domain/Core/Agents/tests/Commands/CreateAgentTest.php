@@ -8,7 +8,7 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Events\AgentCreated;
@@ -51,7 +51,7 @@ final class CreateAgentTest extends EngineTestCase
             'name' => 'Ada',
         ]);
 
-        $this->assertSame('Ada', $this->domain(Actors::class)->findOrFail($first->getKey())->name());
+        $this->assertSame('Ada', $this->domain(ActorsApi::class)->findOrFail($first->getKey())->name());
         $this->assertRaised(AgentCreated::class, fn (AgentCreated $event) => $event->agentId === $two->id);
     }
 
@@ -105,8 +105,8 @@ final class CreateAgentTest extends EngineTestCase
 
     private function participant(): Actor
     {
-        $actor = $this->domain(Actors::class)->create();
+        $actor = $this->domain(ActorsApi::class)->create();
 
-        return $this->domain(Actors::class)->findOrFail($actor->id);
+        return $this->domain(ActorsApi::class)->findOrFail($actor->id);
     }
 }

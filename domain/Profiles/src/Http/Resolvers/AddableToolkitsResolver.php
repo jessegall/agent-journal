@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Http\Resolvers;
 
 use App\Http\Pages\Contracts\PageResolver;
-use Domain\Toolkits\Contracts\Toolkits;
+use Domain\Toolkits\Contracts\ToolkitsApi;
 use Domain\Toolkits\Data\AddableToolkitsData;
 use Override;
 
@@ -16,7 +16,7 @@ use Override;
  */
 final readonly class AddableToolkitsResolver implements PageResolver
 {
-    public function __construct(private Toolkits $toolkits) {}
+    public function __construct(private ToolkitsApi $toolkits) {}
 
     /**
      * The toolkits by name.

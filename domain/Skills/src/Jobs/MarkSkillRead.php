@@ -9,7 +9,7 @@ use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Contracts\Chat;
+use Domain\Chat\Contracts\ChatApi;
 use Domain\Skills\Data\SkillReadingData;
 use Domain\Skills\Mcp\Tools\ReadSkillTool;
 
@@ -30,7 +30,7 @@ final readonly class MarkSkillRead implements DisplayOnly, Job
     /**
      * Writes the mark in the chat of the run.
      */
-    public function handle(Chat $chat): void
+    public function handle(ChatApi $chat): void
     {
         $chat->mark(
             $this->origin,

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Support;
 
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
 
@@ -26,7 +26,7 @@ trait ResolvesMessages
      */
     protected function messagesIn(string $inboxId): array
     {
-        return $this->domain(Inboxes::class)->findMessages(MessageFilters::inInbox($inboxId)->last(self::READ_LIMIT))->reverse()->values()->all();
+        return $this->domain(InboxesApi::class)->findMessages(MessageFilters::inInbox($inboxId)->last(self::READ_LIMIT))->reverse()->values()->all();
     }
 
     /**

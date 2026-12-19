@@ -9,11 +9,11 @@ use App\Drivers\Claude\Model;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
-use Domain\Core\Agents\Contracts\Agents;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Events\AgentUpdated;
@@ -74,7 +74,7 @@ final class UpdateAgentTest extends EngineTestCase
 
         $this->dispatch(new UpdateAgentCommand($agent->id, $data));
 
-        $stored = $this->domain(Agents::class)->findOrFail($agent->id);
+        $stored = $this->domain(AgentsApi::class)->findOrFail($agent->id);
 
         $this->assertSame([Model::Opus, Effort::High], [$stored->model, $stored->effort]);
     }
@@ -107,7 +107,7 @@ final class UpdateAgentTest extends EngineTestCase
 
     private function agent(): AgentResource
     {
-        $actors = $this->domain(Actors::class);
+        $actors = $this->domain(ActorsApi::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
         return $this->dispatch(

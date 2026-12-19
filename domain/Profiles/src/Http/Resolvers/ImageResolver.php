@@ -23,7 +23,7 @@ use Domain\Profiles\Images\ProfileImageReader;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ToolkitChoice;
 use Domain\Profiles\Models\ToolkitSelection;
-use Domain\Toolkits\Contracts\Toolkits;
+use Domain\Toolkits\Contracts\ToolkitsApi;
 use Domain\Toolkits\Dto\ToolkitImage;
 use Override;
 use Spatie\LaravelData\Optional;
@@ -45,7 +45,7 @@ final readonly class ImageResolver implements PageResolver
         private ActorNameReader $names,
         private AgentSessionReader $sessions,
         private ProfileImageReader $images,
-        private Toolkits $toolkits,
+        private ToolkitsApi $toolkits,
     ) {}
 
     /**

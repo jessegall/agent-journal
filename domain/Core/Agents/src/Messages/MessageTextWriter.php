@@ -11,7 +11,7 @@ use App\Engine\Options\Option;
 use Domain\Core\Agents\Dto\MessageBatch;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Uploads\UploadMountResolver;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\UploadContract;
 use Domain\Core\Inboxes\MessageFilters;
@@ -25,7 +25,7 @@ final readonly class MessageTextWriter
     public function __construct(
         private UploadMountResolver $uploads,
         private LinkedRecordWriter $records,
-        private Inboxes $inboxes,
+        private InboxesApi $inboxes,
         private CurrentActor $current,
     ) {}
 

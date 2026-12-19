@@ -6,7 +6,7 @@ namespace Domain\Core\Agents\Uploads;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Dto\Mount;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\UploadContract;
 use Domain\Core\Inboxes\Data\UploadFolderData;
 
@@ -21,7 +21,7 @@ final readonly class UploadMountResolver
      */
     private const string CONTAINER_FOLDER = '/uploads';
 
-    public function __construct(private Inboxes $inboxes) {}
+    public function __construct(private InboxesApi $inboxes) {}
 
     /**
      * The mounts for the folders the agent's files lie in; every turn of the agent gives the same, so its container stays

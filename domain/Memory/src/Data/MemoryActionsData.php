@@ -11,7 +11,7 @@ use App\Http\Data\RecordActionsData;
 use App\Http\Support\RecordAddressReader;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
-use Domain\Core\Agents\Contracts\Agents;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
 use Domain\Memory\Models\Memory;
@@ -47,7 +47,7 @@ final class MemoryActionsData extends RecordActionsData
      */
     private static function openAgentOf(Memory $memory): Option
     {
-        $agents = Container::getInstance()->make(Agents::class);
+        $agents = Container::getInstance()->make(AgentsApi::class);
         $addresses = Container::getInstance()->make(RecordAddressReader::class);
 
         $writer = $agents->findMany(AgentFilters::forActors($memory->actor_id))->first();

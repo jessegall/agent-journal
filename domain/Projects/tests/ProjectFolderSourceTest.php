@@ -8,7 +8,7 @@ use App\Engine\Docker\Dto\Mount;
 use App\Engine\Projects\Dto\WorkingFolder;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Commands\DeleteStorageLocks\DeleteStorageLocksCommand;
@@ -34,7 +34,7 @@ final class ProjectFolderSourceTest extends EngineTestCase
 
         [$host] = $this->hostWithCheckout();
         $reader = $this->readerOf($host, $this->mountedRunOf($host, 'claude'));
-        $hostActor = $this->domain(Actors::class)->findOrFail($host->actorId);
+        $hostActor = $this->domain(ActorsApi::class)->findOrFail($host->actorId);
         $folders = $this->app->make(ProjectFolderSource::class);
 
         $folders->folderFor($hostActor)->get();
@@ -56,7 +56,7 @@ final class ProjectFolderSourceTest extends EngineTestCase
 
         $project = $this->readyProject();
         [$host, $checkout] = $this->hostWithCopy($project, $this->agentsDocker(), FolderMode::Worktree);
-        $hostActor = $this->domain(Actors::class)->findOrFail($host->actorId);
+        $hostActor = $this->domain(ActorsApi::class)->findOrFail($host->actorId);
         $folders = $this->app->make(ProjectFolderSource::class);
 
         $this->assertSame($checkout->mountKey(), $folders->folderFor($hostActor)->get()->key->get());
@@ -77,7 +77,7 @@ final class ProjectFolderSourceTest extends EngineTestCase
         $atlas = $this->readyProject('/projects/atlas');
         $hermes = $this->readyProject('/projects/hermes');
         $agent = $this->agentWithProjects($atlas, $hermes);
-        $actor = $this->domain(Actors::class)->findOrFail($agent->actorId);
+        $actor = $this->domain(ActorsApi::class)->findOrFail($agent->actorId);
         $folders = $this->app->make(ProjectFolderSource::class);
         $besidePath = $atlas->folderBeside();
 

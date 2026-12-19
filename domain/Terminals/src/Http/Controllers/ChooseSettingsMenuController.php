@@ -10,7 +10,7 @@ use App\Engine\Drivers\Accounts\Data\UpdateAccountData;
 use App\Http\Middleware\ActAsDriverRun;
 use App\Http\TerminalMenus\Data\MenuResponseData;
 use Domain\Core\Agents\Contracts\AgentContract;
-use Domain\Core\Agents\Contracts\Agents;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Exceptions\StartChoiceRefused;
@@ -29,7 +29,7 @@ final readonly class ChooseSettingsMenuController
     public function __construct(
         private SettingsMenuReader $settings,
         private StartMenuReader $start,
-        private Agents $agents,
+        private AgentsApi $agents,
         private CommandBus $commands,
     ) {}
 

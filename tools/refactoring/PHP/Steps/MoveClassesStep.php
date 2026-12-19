@@ -259,6 +259,13 @@ final readonly class MoveClassesStep implements RefactorStep
     private static function isTakenByAnother(TreeFile $file, string $new, string $old): bool
     {
         $short = strtolower(ClassNameText::shortName($new));
+
+        foreach ($file->nodesOf(ClassLike::class) as $declared) {
+            if ($declared->name !== null && strtolower($declared->name->toString()) === $short) {
+                return true;
+            }
+        }
+
         $taken = $file->imports()[$short] ?? null;
 
         return $taken !== null && $taken !== $old && $taken !== $new;
@@ -357,6 +364,8 @@ final readonly class MoveClassesStep implements RefactorStep
 
         $declaration->name = new Identifier(ClassNameText::shortName($new));
 
+        self::freeShortName($file, $new);
+
         $namespace = $file->namespaceNode();
         $oldNamespace = $file->namespaceName();
         $newNamespace = ClassNameText::namespaceOf($new);
@@ -373,6 +382,29 @@ final readonly class MoveClassesStep implements RefactorStep
         }
 
         $file->moveTo($this->pathOf($new));
+    }
+
+    /**
+     * Writes a class the file imports under the moved class's new short name through its namespace instead, as a file
+     * cannot declare a name it imports.
+     */
+    private static function freeShortName(TreeFile $file, string $new): void
+    {
+        foreach ($file->nodesOf(UseItem::class) as $item) {
+            $imported = $item->name->toString();
+            $isTaken = $item->alias === null && $imported !== $new
+                && strcasecmp(ClassNameText::shortName($imported), ClassNameText::shortName($new)) === 0;
+
+            foreach ($isTaken ? self::writtenThroughNamespace($file, $imported) : [] as $written) {
+                NamespacePrefix::removeImport($file, $item);
+
+                foreach ($file->nodesOf(Name::class) as $name) {
+                    if (! $name->isQualified() && CodebaseTree::resolvedNameOf($name) === $imported) {
+                        self::rewriteName($name, $written);
+                    }
+                }
+            }
+        }
     }
 
     /**

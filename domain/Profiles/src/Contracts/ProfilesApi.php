@@ -7,8 +7,8 @@ namespace Domain\Profiles\Contracts;
 use App\Engine\Domains\Contracts\ResourceApi;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Option;
+use Domain\Profiles;
 use Domain\Profiles\ProfileFilters;
-use Domain\Profiles\ProfilesApi;
 use Illuminate\Container\Attributes\Bind;
 
 /**
@@ -16,8 +16,8 @@ use Illuminate\Container\Attributes\Bind;
  *
  * @extends ResourceApi<ProfileContract, ProfileFilters>
  */
-#[Bind(ProfilesApi::class)]
-interface Profiles extends ResourceApi
+#[Bind(Profiles\ProfilesApi::class)]
+interface ProfilesApi extends ResourceApi
 {
     /**
      * Why the agent's profile refuses it a journal subagent; none when it allows one, or the agent has no profile.

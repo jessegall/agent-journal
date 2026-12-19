@@ -7,7 +7,7 @@ namespace Domain\Core\Inboxes\Tests\Commands;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\InboxMemberHidden;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
 
@@ -17,7 +17,7 @@ final class HideInboxTest extends EngineTestCase
     public function test_the_member_hides_the_inbox_once(): void
     {
         $actor = $this->actor();
-        $inbox = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor]);
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
 
         $this->recordEvents();
 
@@ -35,7 +35,7 @@ final class HideInboxTest extends EngineTestCase
     public function test_an_actor_outside_the_inbox_is_refused(): void
     {
         $owner = $this->actor();
-        $inbox = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$owner]);
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$owner]);
         $stranger = $this->newActor();
 
         $this->expectException(InboxRefused::class);

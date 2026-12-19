@@ -15,7 +15,7 @@ use Domain\Core\Agents\Events\TurnDeliveryMoved;
 use Domain\Core\Agents\Events\TurnDeliveryReduced;
 use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\MessageFilters;
 
@@ -87,7 +87,7 @@ final class RecordTurnDeliveryTest extends EngineTestCase
     {
         $reader = $this->actor();
         $writer = $this->newActor();
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $message = $this->asActor($writer, fn () => $inboxes->send($this->inboxId(), 'First'));
         $accepted = $this->observedOf([$message->id], TurnDeliveryStatus::Accepted);
         $unread = MessageFilters::inInbox($this->inboxId())->unreadBy($reader);
@@ -212,6 +212,6 @@ final class RecordTurnDeliveryTest extends EngineTestCase
      */
     private function inboxId(): string
     {
-        return $this->inboxId ??= $this->domain(Inboxes::class)->create('Deliveries')->id;
+        return $this->inboxId ??= $this->domain(InboxesApi::class)->create('Deliveries')->id;
     }
 }

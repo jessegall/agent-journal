@@ -8,7 +8,7 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Scripts\Contracts\ScriptPage;
 use Domain\Scripts\Dto\ChatPageInput;
 use Override;
@@ -19,7 +19,7 @@ use Override;
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class ChatScriptPage implements ScriptPage
 {
-    public function __construct(private Inboxes $inboxes) {}
+    public function __construct(private InboxesApi $inboxes) {}
 
     /**
      * {@inheritDoc}

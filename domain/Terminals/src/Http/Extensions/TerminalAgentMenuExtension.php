@@ -15,7 +15,7 @@ use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
 use Domain\Core\Agents\Contracts\AgentContract;
-use Domain\Core\Agents\Contracts\Agents;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Terminals\Commands\DeleteTerminalChat\DeleteTerminalChatCommand;
 use Domain\Terminals\Models\TerminalChat;
@@ -31,7 +31,7 @@ final readonly class TerminalAgentMenuExtension implements MenuExtension
      */
     private const string GROUP = 'terminals.run';
 
-    public function __construct(private RecordTypeRegistry $types, private Agents $agents) {}
+    public function __construct(private RecordTypeRegistry $types, private AgentsApi $agents) {}
 
     /**
      * {@inheritDoc}

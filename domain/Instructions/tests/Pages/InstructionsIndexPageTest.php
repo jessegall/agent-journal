@@ -10,7 +10,7 @@ use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\InstructionPreviewData;
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Instructions\Http\Pages\InstructionsIndexPage;
@@ -75,7 +75,7 @@ final class InstructionsIndexPageTest extends EngineTestCase
      */
     private function agentNamed(string $name): Actor
     {
-        $actors = $this->domain(Actors::class);
+        $actors = $this->domain(ActorsApi::class);
         $agent = $actors->findOrFail($actors->create()->id);
 
         $this->dispatch(

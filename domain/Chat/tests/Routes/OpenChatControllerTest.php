@@ -7,7 +7,7 @@ namespace Domain\Chat\Tests\Routes;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Controllers\OpenChatController;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 
 #[Tests(OpenChatController::class)]
@@ -16,7 +16,7 @@ final class OpenChatControllerTest extends EngineTestCase
     public function test_opening_a_chat_shows_its_closed_tab_again(): void
     {
         $viewer = $this->actor();
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $chat = $inboxes->create(label: 'Talk', members: [$viewer]);
 
         $inboxes->hide($chat->id);

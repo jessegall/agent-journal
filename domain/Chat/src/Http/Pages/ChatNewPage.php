@@ -28,11 +28,11 @@ use Domain\Chat\Http\Requests\NewChatRequest;
 use Domain\Chat\Support\ProjectChoiceReader;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Profiles\Contracts\ProfileContract;
-use Domain\Profiles\Contracts\Profiles;
+use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Profiles\ProfileFilters;
 use Inertia\LiveProp;
 use Override;
@@ -56,8 +56,8 @@ final class ChatNewPage extends PageObject implements Screen
      */
     private const int PROFILE_LIMIT = 100;
 
-    #[Hidden, FromContainer(Profiles::class)]
-    public Profiles $profiles;
+    #[Hidden, FromContainer(ProfilesApi::class)]
+    public ProfilesApi $profiles;
 
     #[Hidden, FromContainer(ProjectChoiceReader::class)]
     public ProjectChoiceReader $projectChoices;
@@ -71,8 +71,8 @@ final class ChatNewPage extends PageObject implements Screen
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $current;
 
-    #[Hidden, FromContainer(Inboxes::class)]
-    public Inboxes $inboxes;
+    #[Hidden, FromContainer(InboxesApi::class)]
+    public InboxesApi $inboxes;
 
     #[Hidden, FromContainer(NewChatRequest::class)]
     public NewChatRequest $request;

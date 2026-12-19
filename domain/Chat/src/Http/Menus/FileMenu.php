@@ -14,7 +14,7 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\MenuRequest;
 use Domain\Chat\Data\FileActionsData;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\UploadContract;
 use Override;
 
@@ -29,7 +29,7 @@ final readonly class FileMenu implements ContextMenu, LazyMenu
      */
     public const string KEY = 'chat.file';
 
-    public function __construct(private Inboxes $inboxes) {}
+    public function __construct(private InboxesApi $inboxes) {}
 
     /**
      * {@inheritDoc}

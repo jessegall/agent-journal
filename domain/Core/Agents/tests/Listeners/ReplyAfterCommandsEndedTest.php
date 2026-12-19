@@ -15,12 +15,12 @@ use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Listeners\ReplyAfterCommandsEnded;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\Queue;
 
 #[ListenerTest(ReplyAfterCommandsEnded::class)]
@@ -29,7 +29,7 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
     public function test_the_held_back_turn_starts_once_the_agents_last_command_ended(): void
     {
         $user = $this->actor();
-        $actors = $this->domain(Actors::class);
+        $actors = $this->domain(ActorsApi::class);
         $agent = $actors->findOrFail($actors->create()->id);
 
         $this->dispatch(
@@ -57,7 +57,7 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
 
         Queue::fake();
 
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Talk', members: [$user, $agent]);
         $message = $inboxes->send($inbox->id, 'Run the tests');
 
@@ -77,7 +77,7 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
     {
         $user = $this->actor();
         $agent = $this->agentActor();
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $older = $inboxes->create(label: 'Older', members: [$user, $agent]);
 
         Queue::fake();
@@ -100,7 +100,7 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
     {
         $agent = $this->agentActor();
         $fellow = $this->agentActor();
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Agents', members: [$agent, $fellow]);
 
         Queue::fake();
@@ -117,7 +117,7 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
      */
     private function agentActor(): Actor
     {
-        $actors = $this->domain(Actors::class);
+        $actors = $this->domain(ActorsApi::class);
         $agent = $actors->findOrFail($actors->create()->id);
 
         $this->dispatch(

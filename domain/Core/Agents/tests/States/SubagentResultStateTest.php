@@ -10,7 +10,7 @@ use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\States\SubagentResultState;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Override;
@@ -66,7 +66,7 @@ final class SubagentResultStateTest extends EngineTestCase
 
         $replyId = $this->asActor($child, fn (): string => $this->write($inboxId, self::REPLY));
 
-        $this->asActor($parent, fn () => $this->domain(Inboxes::class)->findMessage($replyId));
+        $this->asActor($parent, fn () => $this->domain(InboxesApi::class)->findMessage($replyId));
         $this->openRun($parent, self::INBOX_ID);
 
         $this->assertStringNotContainsString(self::REPLY, $this->toolRequestOf($parent)->context->getOrElse(''));

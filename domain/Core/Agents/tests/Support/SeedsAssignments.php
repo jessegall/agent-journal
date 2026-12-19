@@ -15,11 +15,11 @@ use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 
 /**
  * Seeds a parent agent and its journal subagent with their assignment, and plays their programs' hook calls.
@@ -37,10 +37,10 @@ trait SeedsAssignments
     private function assignedFamily(): array
     {
         $accountId = $this->codexAccount('Agents');
-        $actors = $this->domain(Actors::class);
+        $actors = $this->domain(ActorsApi::class);
         $parent = $actors->findOrFail($this->agentOn($accountId)->actorId);
         $child = $actors->findOrFail($this->agentOn($accountId)->actorId);
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Routes', members: [$parent, $child]);
         $messageId = $this->asActor($parent, fn (): string => $this->write($inbox->id, 'Read the routes.'));
 
@@ -60,7 +60,7 @@ trait SeedsAssignments
      */
     private function write(string $inboxId, string $body): string
     {
-        return $this->domain(Inboxes::class)->send($inboxId, $body)->id;
+        return $this->domain(InboxesApi::class)->send($inboxId, $body)->id;
     }
 
     /**

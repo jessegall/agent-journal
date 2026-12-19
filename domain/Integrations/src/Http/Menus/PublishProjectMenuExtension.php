@@ -22,7 +22,7 @@ use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\RepositoryPublication;
 use Domain\Projects\Contracts\ProjectContract;
-use Domain\Projects\Contracts\Projects;
+use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectFilters;
 use Illuminate\Support\Str;
@@ -34,7 +34,7 @@ use Override;
 final readonly class PublishProjectMenuExtension implements MenuExtension
 {
     public function __construct(
-        private Projects $projects,
+        private ProjectsApi $projects,
         private IntegrationRegistry $services,
     ) {}
 

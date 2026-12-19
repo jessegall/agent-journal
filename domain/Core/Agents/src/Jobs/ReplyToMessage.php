@@ -16,7 +16,7 @@ use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\Support\AgentRunnerResolver;
 use Domain\Core\Agents\Turns\InboxTurnRunner;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Contracts\Queue\Factory;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -56,7 +56,7 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
      * reply covered it. An agent that runs in a place of its own gets the message there instead.
      */
     public function handle(
-        Inboxes $inboxes,
+        InboxesApi $inboxes,
         ActorResolver $actors,
         TurnQueue $turns,
         MessageTextWriter $writer,
@@ -78,7 +78,7 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
      */
     private function deliverWaiting(
         AgentRunner $runner,
-        Inboxes $inboxes,
+        InboxesApi $inboxes,
         ActorResolver $actors,
         MessageTextWriter $writer,
     ): void {
@@ -99,11 +99,11 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
     /**
      * The messages that wait for the agent in the inbox and may be handed over, the oldest first.
      *
-     * @param  Inboxes  $inboxes
+     * @param  InboxesApi  $inboxes
      * @param  Actor  $actor
      * @return list<string>
      */
-    private function waitingIds(Inboxes $inboxes, Actor $actor): array
+    private function waitingIds(InboxesApi $inboxes, Actor $actor): array
     {
         $waiting = MessageFilters::inInbox($this->inboxId)->waitingFor($actor);
 
@@ -117,7 +117,7 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
      * covered this job's message already, or when it stopped waiting while the settings were made.
      */
     private function reply(
-        Inboxes $inboxes,
+        InboxesApi $inboxes,
         ActorResolver $actors,
         MessageTextWriter $writer,
         InboxTurnRunner $runner,

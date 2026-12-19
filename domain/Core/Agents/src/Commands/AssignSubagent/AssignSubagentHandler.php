@@ -12,13 +12,13 @@ use Domain\Core\Agents\Dto\FamilyLink;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 
 #[Handles(AssignSubagentCommand::class)]
 final readonly class AssignSubagentHandler extends CommandHandler
 {
-    public function __construct(private Inboxes $inboxes) {}
+    public function __construct(private InboxesApi $inboxes) {}
 
     /**
      * The receipt of the work: the first one for a repeated request, or a new one with the child linked to its parent.

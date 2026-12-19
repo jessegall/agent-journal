@@ -7,7 +7,7 @@ namespace Domain\Scripts\Tests\Pages;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Scripts\Http\Pages\ScriptChatPage;
 use Domain\Scripts\Tests\Support\SeedsScripts;
@@ -32,7 +32,7 @@ final class ScriptChatPageTest extends EngineTestCase
 
         $this->post(route('scripts.chat.store', $script->id), ['body' => 'Hello']);
 
-        $chat = $this->domain(Inboxes::class)->findMany(InboxFilters::forActor($actor))->sole();
+        $chat = $this->domain(InboxesApi::class)->findMany(InboxFilters::forActor($actor))->sole();
 
         $uri = route('scripts.chat.show', [
             'script' => $script->id,
@@ -65,7 +65,7 @@ final class ScriptChatPageTest extends EngineTestCase
 
         $this->post(route('scripts.chat.store', $first->id), ['body' => 'Hello']);
 
-        $chat = $this->domain(Inboxes::class)->findMany(InboxFilters::forActor($actor))->sole();
+        $chat = $this->domain(InboxesApi::class)->findMany(InboxFilters::forActor($actor))->sole();
 
         $this->withExceptionHandling()
             ->get(route('scripts.chat.show', [

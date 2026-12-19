@@ -8,7 +8,7 @@ use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Engine\Instructions\InstructionComposer;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
@@ -35,7 +35,7 @@ final class ProfileInstructionFilterTest extends EngineTestCase
             ),
         );
 
-        $actors = $this->domain(Actors::class);
+        $actors = $this->domain(ActorsApi::class);
         $agent = $actors->findOrFail($actors->create()->id);
 
         $this->dispatch(new AddProfileAgentCommand($profile->id, $agent->getKey()));

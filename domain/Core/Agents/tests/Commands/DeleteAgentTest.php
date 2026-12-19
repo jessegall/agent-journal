@@ -12,7 +12,7 @@ use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
@@ -30,7 +30,7 @@ final class DeleteAgentTest extends EngineTestCase
 
     public function test_the_agent_goes_and_its_actor_stays(): void
     {
-        $actors = $this->domain(Actors::class);
+        $actors = $this->domain(ActorsApi::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
         $agent = $this->dispatch(
@@ -46,7 +46,7 @@ final class DeleteAgentTest extends EngineTestCase
         $this->dispatch(new DeleteAgentCommand($agent->id, DeleteAgentData::new()));
 
         $this->assertDatabaseMissing('agents', ['id' => $agent->id]);
-        $this->assertTrue($this->domain(Actors::class)->find($participant->getKey())->isDefined());
+        $this->assertTrue($this->domain(ActorsApi::class)->find($participant->getKey())->isDefined());
 
         $this->assertRaised(
             AgentDeleted::class,
@@ -110,7 +110,7 @@ final class DeleteAgentTest extends EngineTestCase
      */
     private function agentInOpenTerminal(): AgentResource
     {
-        $actors = $this->domain(Actors::class);
+        $actors = $this->domain(ActorsApi::class);
         $participant = $actors->findOrFail($actors->create()->id);
 
         $agent = $this->dispatch(

@@ -6,7 +6,7 @@ namespace Domain\Chat\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Resources\QuestionResource;
@@ -21,7 +21,7 @@ trait SeedsChatQuestions
      */
     private function chatOf(Actor $actor): InboxContract
     {
-        $chat = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
 
         $this->workInRun($actor, $chat->id);
 

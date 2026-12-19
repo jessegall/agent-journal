@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Support;
 
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Projects\Enums\FolderMode;
@@ -25,7 +25,7 @@ trait SeedsAgentProjects
     private function agentWithProjects(Project ...$projects): AgentResource
     {
         $agent = $this->agentOn($this->codexAccount('Agent'));
-        $actor = $this->domain(Actors::class)->findOrFail($agent->actorId);
+        $actor = $this->domain(ActorsApi::class)->findOrFail($agent->actorId);
 
         foreach ($projects as $project) {
             $this->asActor(

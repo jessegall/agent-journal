@@ -11,7 +11,7 @@ use App\Engine\Shell\Events\ProcessCreated;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Docking\DockableProcess;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 
 /**
  * Docks a new command in the chat its run works in; nothing for a command of a run of anything else or a chat that is
@@ -22,7 +22,7 @@ final readonly class DockProcessOfChat implements DisplayOnly
     public function __construct(
         private CommandBus $commands,
         private DriverRunStore $runs,
-        private Inboxes $inboxes,
+        private InboxesApi $inboxes,
     ) {}
 
     /**

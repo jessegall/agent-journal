@@ -34,7 +34,7 @@ use Domain\Chat\Http\Resolvers\NewestChatEntriesDataResolver;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentWaitEvent;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
@@ -54,8 +54,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
  */
 trait HasConversation
 {
-    #[Hidden, FromContainer(Inboxes::class)]
-    public Inboxes $inboxes;
+    #[Hidden, FromContainer(InboxesApi::class)]
+    public InboxesApi $inboxes;
 
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $current;

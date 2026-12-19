@@ -13,7 +13,7 @@ use Domain\Autofill\Commands\CreateDraft\CreateDraftCommand;
 use Domain\Autofill\Data\CreateDraftData;
 use Domain\Autofill\Events\DraftCreated;
 use Domain\Autofill\Models\Draft;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Validation\ValidationException;
 
 #[CommandTest(CreateDraftCommand::class)]
@@ -75,6 +75,6 @@ final class CreateDraftTest extends EngineTestCase
 
     private function chatId(Actor $actor): string
     {
-        return $this->domain(Inboxes::class)->create(label: 'Drafter', members: [$actor])->id;
+        return $this->domain(InboxesApi::class)->create(label: 'Drafter', members: [$actor])->id;
     }
 }

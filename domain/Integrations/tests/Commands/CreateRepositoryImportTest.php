@@ -14,7 +14,7 @@ use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
 use Domain\Integrations\Jobs\CloneRepository;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
-use Domain\Projects\Contracts\Projects;
+use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Models\Project;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
@@ -40,7 +40,7 @@ final class CreateRepositoryImportTest extends EngineTestCase
         $account = $this->connectedAccount($actor);
 
         $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData()));
-        $project = $this->domain(Projects::class)->findOrFail($import->projectId->get());
+        $project = $this->domain(ProjectsApi::class)->findOrFail($import->projectId->get());
 
         $this->assertSame(RepositoryImportStatus::Waiting, $import->status);
         $this->assertSame(self::READABLE_COMMIT, $import->commit);

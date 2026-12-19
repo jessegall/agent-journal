@@ -21,7 +21,7 @@ use App\Engine\States\Models\ActorFrame;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
-use Domain\Core\Agents\Contracts\Agents;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\StartAgentWaitData;
 use Domain\Core\Agents\Events\AgentWaitEnded;
 use Domain\Core\Agents\Jobs\ReplyToNotice;
@@ -187,7 +187,7 @@ final class WaitingStateTest extends EngineTestCase
      */
     private function waitOf(string $actorId): Option
     {
-        return $this->domain(Agents::class)->statusIn($actorId, 'inbox')->awaited;
+        return $this->domain(AgentsApi::class)->statusIn($actorId, 'inbox')->awaited;
     }
 
     /**

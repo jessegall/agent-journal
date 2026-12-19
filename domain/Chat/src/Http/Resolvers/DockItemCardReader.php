@@ -11,7 +11,7 @@ use Domain\Chat\Models\DockItem;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Chat\Support\RecordPanelRegistry;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 
 /**
  * Reads the cards of docked items, each record's card read with the others of its type; an item without a card is left
@@ -22,7 +22,7 @@ final readonly class DockItemCardReader
     public function __construct(
         private RecordCardRegistry $cards,
         private RecordPanelRegistry $panels,
-        private Inboxes $inboxes,
+        private InboxesApi $inboxes,
     ) {}
 
     /**

@@ -14,8 +14,8 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Controllers\CreateChatController;
 use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\Agents;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
@@ -58,8 +58,8 @@ final class CreateChatControllerTest extends EngineTestCase
             'effort' => 'high',
         ]);
 
-        $chat = $this->domain(Inboxes::class)->findMany(InboxFilters::forActor($viewer))->first();
-        $agent = $this->domain(Agents::class)->paginate(1, AgentFilters::all())->firstOrFail();
+        $chat = $this->domain(InboxesApi::class)->findMany(InboxFilters::forActor($viewer))->first();
+        $agent = $this->domain(AgentsApi::class)->paginate(1, AgentFilters::all())->firstOrFail();
 
         $response->assertRedirect(route('chats.show', $chat->id));
         $this->assertSame(self::LABEL, $chat->label);
@@ -67,7 +67,7 @@ final class CreateChatControllerTest extends EngineTestCase
 
         $this->assertEqualsCanonicalizing(
             [$viewer->getKey(), $agent->actorId],
-            $this->domain(Inboxes::class)->findOrFail($chat->id, InboxFilters::all()->withMembers())->memberActorIds(),
+            $this->domain(InboxesApi::class)->findOrFail($chat->id, InboxFilters::all()->withMembers())->memberActorIds(),
         );
 
         $this->assertSame([new CodexAccountProvider()->agentDriver(), Model::Luna, Effort::High], [
@@ -95,7 +95,7 @@ final class CreateChatControllerTest extends EngineTestCase
             'project' => '01JZZZZZZZZZZZZZZZZZZZZZZZ',
         ])->assertSessionHasErrors('project');
 
-        $this->assertCount(0, $this->domain(Agents::class)->paginate(1, AgentFilters::all()));
+        $this->assertCount(0, $this->domain(AgentsApi::class)->paginate(1, AgentFilters::all()));
     }
 
     public function test_without_projects_a_chat_still_starts(): void
@@ -118,6 +118,6 @@ final class CreateChatControllerTest extends EngineTestCase
             'effort' => 'high',
         ]);
 
-        $this->assertCount(1, $this->domain(Inboxes::class)->findMany(InboxFilters::forActor($viewer)));
+        $this->assertCount(1, $this->domain(InboxesApi::class)->findMany(InboxFilters::forActor($viewer)));
     }
 }

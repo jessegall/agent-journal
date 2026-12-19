@@ -6,7 +6,7 @@ namespace Domain\Core\Inboxes\Tests\Pages;
 
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Http\Pages\InboxesIndexPage;
 use Inertia\Testing\AssertableInertia;
 
@@ -16,7 +16,7 @@ final class InboxesIndexPageTest extends EngineTestCase
     public function test_the_actor_sees_the_inboxes_they_are_in(): void
     {
         $actor = $this->actor();
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $viewers = $inboxes->create(label: 'Mine', members: [$actor]);
 
         $inboxes->create(label: 'Not mine');

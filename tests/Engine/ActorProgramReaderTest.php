@@ -10,9 +10,9 @@ use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Actors\ActorProgramReader;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
-use Domain\Core\Agents\Contracts\Agents;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\CreateAgentData;
 
 #[EngineTest(ActorProgramReader::class)]
@@ -21,7 +21,7 @@ final class ActorProgramReaderTest extends EngineTestCase
     public function test_an_agent_runs_on_the_program_of_its_driver_and_a_user_on_none(): void
     {
         $user = $this->actor();
-        $actors = $this->domain(Actors::class);
+        $actors = $this->domain(ActorsApi::class);
         $agent = $actors->findOrFail($actors->create()->id);
 
         $this->dispatch(
@@ -42,10 +42,10 @@ final class ActorProgramReaderTest extends EngineTestCase
     {
         $this->actor();
 
-        $actors = $this->domain(Actors::class);
+        $actors = $this->domain(ActorsApi::class);
         $inContainer = $actors->findOrFail($actors->create()->id);
         $onMachine = $actors->findOrFail($actors->create()->id);
-        $agents = $this->domain(Agents::class);
+        $agents = $this->domain(AgentsApi::class);
 
         $this->dispatch(
             new CreateAgentCommand(

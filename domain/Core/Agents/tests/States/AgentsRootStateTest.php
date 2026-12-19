@@ -18,7 +18,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\States\AgentsRootState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\Queue;
 
 #[StateTest(AgentsRootState::class)]
@@ -83,7 +83,7 @@ final class AgentsRootStateTest extends EngineTestCase
         Queue::fake([ReplyToMessage::class]);
 
         $agent = $this->agentActor();
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Talk', members: [$this->actor(), $agent]);
         $question = $inboxes->send($inbox->id, 'Ready?');
 

@@ -21,7 +21,7 @@ use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Uploads\UploadMountResolver;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 
 /**
  * Runs an agent's turn in an inbox and writes the reply the turn ends with there.
@@ -33,7 +33,7 @@ final readonly class InboxTurnRunner
         private ActorResolver $actors,
         private UploadMountResolver $uploads,
         private WorkingFolderReader $folders,
-        private Inboxes $inboxes,
+        private InboxesApi $inboxes,
         private CommandBus $commands,
     ) {}
 

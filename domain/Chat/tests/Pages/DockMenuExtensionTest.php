@@ -16,7 +16,7 @@ use App\Http\Menus\RecordMenu;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Http\Menus\DockMenuExtension;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
 
@@ -29,7 +29,7 @@ final class DockMenuExtensionTest extends EngineTestCase
     {
         $firstChatId = $this->dockChat();
 
-        $secondChatId = $this->domain(Inboxes::class)
+        $secondChatId = $this->domain(InboxesApi::class)
             ->create(label: 'Second', members: [$this->current()->actor()])
             ->id;
 

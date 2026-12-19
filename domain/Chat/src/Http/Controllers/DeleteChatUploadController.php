@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Controllers;
 
 use App\Http\Responses\PageActionResponder;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -14,7 +14,7 @@ use Illuminate\Http\RedirectResponse;
 final readonly class DeleteChatUploadController
 {
     public function __construct(
-        private Inboxes $inboxes,
+        private InboxesApi $inboxes,
         private PageActionResponder $responder,
     ) {}
 

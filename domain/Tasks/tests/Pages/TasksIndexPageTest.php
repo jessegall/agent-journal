@@ -12,7 +12,7 @@ use App\Http\Data\DialogReferenceData;
 use Domain\Autofill\AutofillDomain;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
-use Domain\Tasks\Contracts\Tasks;
+use Domain\Tasks\Contracts\TasksApi;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
@@ -113,7 +113,7 @@ final class TasksIndexPageTest extends EngineTestCase
     public function test_a_search_lists_the_tasks_that_hold_its_words(): void
     {
         $actor = $this->actor();
-        $tasks = $this->domain(Tasks::class);
+        $tasks = $this->domain(TasksApi::class);
 
         $socket = $this->dispatch(
             new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: 'The socket drops.')),
@@ -133,7 +133,7 @@ final class TasksIndexPageTest extends EngineTestCase
     public function test_the_done_filter_lists_the_tasks_that_ended(): void
     {
         $actor = $this->actor();
-        $tasks = $this->domain(Tasks::class);
+        $tasks = $this->domain(TasksApi::class);
 
         $this->dispatch(
             new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: 'The socket drops.')),

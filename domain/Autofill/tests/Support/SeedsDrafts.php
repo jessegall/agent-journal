@@ -9,7 +9,7 @@ use App\Engine\Options\Some;
 use Domain\Autofill\Commands\CreateDraft\CreateDraftCommand;
 use Domain\Autofill\Data\CreateDraftData;
 use Domain\Autofill\Resources\DraftResource;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 
 trait SeedsDrafts
 {
@@ -37,6 +37,6 @@ trait SeedsDrafts
      */
     private function chatIdOf(Actor $actor): string
     {
-        return $this->domain(Inboxes::class)->create(label: 'Drafter', members: [$actor])->id;
+        return $this->domain(InboxesApi::class)->create(label: 'Drafter', members: [$actor])->id;
     }
 }

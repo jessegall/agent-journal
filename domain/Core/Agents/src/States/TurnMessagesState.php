@@ -22,7 +22,7 @@ use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\States\Concerns\ForgetsLeftInboxes;
 use Domain\Core\Agents\States\Concerns\ForgetsReadMessages;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\MessageDeleted;
 use Domain\Core\Inboxes\MessageFilters;
 use Generator;
@@ -51,7 +51,7 @@ final class TurnMessagesState extends ActorState
     public array $numbers = [];
 
     public function __construct(
-        private readonly Inboxes $inboxes,
+        private readonly InboxesApi $inboxes,
         private readonly MessageTextWriter $writer,
         private readonly ActorResolver $actors,
     ) {}

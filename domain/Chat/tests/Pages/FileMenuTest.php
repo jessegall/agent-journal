@@ -14,7 +14,7 @@ use App\Http\Menus\MenuRequest;
 use Domain\Chat\Http\Menus\FileMenu;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\CreateUploadData;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -27,7 +27,7 @@ final class FileMenuTest extends EngineTestCase
         Storage::fake('uploads');
 
         $actor = $this->actor();
-        $chat = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
 
         $upload = $this->dispatch(
             new CreateUploadCommand(
@@ -59,7 +59,7 @@ final class FileMenuTest extends EngineTestCase
         Storage::fake('uploads');
 
         $actor = $this->actor();
-        $chat = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
         $data = CreateUploadData::new(UploadedFile::fake()->create('notes.txt', 2));
         $upload = $this->dispatch(new CreateUploadCommand($chat->id, $data));
 
@@ -75,7 +75,7 @@ final class FileMenuTest extends EngineTestCase
         Storage::fake('uploads');
 
         $actor = $this->actor();
-        $chat = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
 
         $upload = $this->dispatch(
             new CreateUploadCommand(
@@ -99,7 +99,7 @@ final class FileMenuTest extends EngineTestCase
     public function test_a_file_in_a_hidden_or_foreign_chat_gives_its_menu(): void
     {
         $member = $this->actor();
-        $chat = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$member]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$member]);
 
         $upload = $this->dispatch(
             new CreateUploadCommand(

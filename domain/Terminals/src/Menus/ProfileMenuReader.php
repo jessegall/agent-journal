@@ -9,7 +9,7 @@ use App\Http\TerminalMenus\Actions\FetchMenu;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Enums\MenuTarget;
 use Domain\Profiles\Contracts\ProfileContract;
-use Domain\Profiles\Contracts\Profiles;
+use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Profiles\ProfileFilters;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Terminals\Dto\StartSelection;
@@ -30,7 +30,7 @@ final readonly class ProfileMenuReader
      */
     private const int PROFILE_LIMIT = 100;
 
-    public function __construct(private StartMenuTabReader $tabs, private Profiles $profiles) {}
+    public function __construct(private StartMenuTabReader $tabs, private ProfilesApi $profiles) {}
 
     /**
      * The profiles tab of the folder's project, with the profile chosen so far marked.

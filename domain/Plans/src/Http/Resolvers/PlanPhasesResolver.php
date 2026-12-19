@@ -8,7 +8,7 @@ use App\Http\Pages\Contracts\PageResolver;
 use Domain\Plans\Data\PlanPhasesData;
 use Domain\Plans\Http\Requests\PlanRequest;
 use Domain\Plans\Models\Phase;
-use Domain\Tasks\Contracts\Tasks;
+use Domain\Tasks\Contracts\TasksApi;
 use Domain\Tasks\TaskFilters;
 use Override;
 
@@ -24,7 +24,7 @@ final readonly class PlanPhasesResolver implements PageResolver
      */
     private const int OFFERED_TASK_MAXIMUM = 50;
 
-    public function __construct(private PlanRequest $request, private Tasks $tasks) {}
+    public function __construct(private PlanRequest $request, private TasksApi $tasks) {}
 
     /**
      * The plan's phases in order, with their tasks, how far each came and the forms that add a task to each.

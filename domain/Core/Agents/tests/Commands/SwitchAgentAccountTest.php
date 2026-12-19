@@ -16,17 +16,17 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
-use Domain\Core\Agents\Contracts\Agents;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Events\AgentSwitched;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Support\Facades\Queue;
 
@@ -152,8 +152,8 @@ final class SwitchAgentAccountTest extends EngineTestCase
 
         $user = $this->actor();
         $agent = $this->claudeAgent();
-        $actor = $this->domain(Actors::class)->findOrFail($agent->actorId);
-        $inboxes = $this->domain(Inboxes::class);
+        $actor = $this->domain(ActorsApi::class)->findOrFail($agent->actorId);
+        $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Talk', members: [$user, $actor]);
 
         $inboxes->send($inbox->id, 'Hello.');
@@ -165,7 +165,7 @@ final class SwitchAgentAccountTest extends EngineTestCase
 
         $this->recordSession($actor, StreamJsonDriver::class, 'claude-1', None::create());
 
-        $accountId = $this->domain(Agents::class)->findOrFail($agent->id)->accountId;
+        $accountId = $this->domain(AgentsApi::class)->findOrFail($agent->id)->accountId;
 
         $this->dispatch(new SwitchAgentAccountCommand($agent->id, $this->codexAccount('Work'), self::luna()));
 
@@ -220,7 +220,7 @@ final class SwitchAgentAccountTest extends EngineTestCase
      */
     private function claudeAgent(): AgentResource
     {
-        $actors = $this->domain(Actors::class);
+        $actors = $this->domain(ActorsApi::class);
         $actor = $actors->findOrFail($actors->create()->id);
 
         return $this->dispatch(
@@ -237,7 +237,7 @@ final class SwitchAgentAccountTest extends EngineTestCase
      */
     private function terminalAgent(): AgentResource
     {
-        $actors = $this->domain(Actors::class);
+        $actors = $this->domain(ActorsApi::class);
         $actor = $actors->findOrFail($actors->create()->id);
 
         return $this->dispatch(

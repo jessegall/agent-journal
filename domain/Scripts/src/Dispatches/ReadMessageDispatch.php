@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Dispatches;
 
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Scripts\Contracts\ScriptCommand;
 use Domain\Scripts\Dto\ReadMessageInput;
@@ -15,7 +15,7 @@ use Override;
  */
 final readonly class ReadMessageDispatch implements ScriptCommand
 {
-    public function __construct(private Inboxes $inboxes) {}
+    public function __construct(private InboxesApi $inboxes) {}
 
     /**
      * {@inheritDoc}

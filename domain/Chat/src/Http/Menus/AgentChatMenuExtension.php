@@ -12,12 +12,12 @@ use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Contracts\AgentContract;
-use Domain\Core\Agents\Contracts\Agents;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Override;
 
@@ -28,9 +28,9 @@ use Override;
 final readonly class AgentChatMenuExtension implements MenuExtension
 {
     public function __construct(
-        private Agents $agents,
-        private Actors $actors,
-        private Inboxes $inboxes,
+        private AgentsApi $agents,
+        private ActorsApi $actors,
+        private InboxesApi $inboxes,
     ) {}
 
     /**

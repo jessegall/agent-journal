@@ -8,7 +8,7 @@ use App\Engine\Domains\Exceptions\RelationNotSelected;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
-use Domain\Projects\Contracts\Projects;
+use Domain\Projects\Contracts;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Models\Project;
@@ -27,7 +27,7 @@ final class ProjectsApiTest extends EngineTestCase
 
         $this->agentsDocker();
 
-        $projects = $this->domain(Projects::class);
+        $projects = $this->domain(Contracts\ProjectsApi::class);
         $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Atlas')));
         $project = Project::query()->findOrFail($created->id);
         $older = $this->volumeStorage($project);
@@ -45,7 +45,7 @@ final class ProjectsApiTest extends EngineTestCase
     {
         $this->actor();
 
-        $projects = $this->domain(Projects::class);
+        $projects = $this->domain(Contracts\ProjectsApi::class);
         $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Atlas')));
 
         $found = $projects->findOrFail($created->id, ProjectFilters::all()->withConnection());
@@ -58,7 +58,7 @@ final class ProjectsApiTest extends EngineTestCase
         $this->actor();
 
         $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Atlas')));
-        $found = $this->domain(Projects::class)->findOrFail($created->id);
+        $found = $this->domain(Contracts\ProjectsApi::class)->findOrFail($created->id);
 
         $this->expectException(RelationNotSelected::class);
 

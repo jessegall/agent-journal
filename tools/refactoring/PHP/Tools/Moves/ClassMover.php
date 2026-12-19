@@ -210,6 +210,17 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
                             'tests/Fixtures/RefactorTools/MoveClasses/Registry.php',
                         ],
                     ),
+                    new ToolFixtureCase(
+                        'an interface that takes the name of the class it binds names that class through its namespace',
+                        new ClassMover([
+                            self::SPACE.'\Lockers\Contracts\Lockers' => self::SPACE.'\Lockers\Contracts\LockersApi',
+                        ], base_path()),
+                        [
+                            'tests/Fixtures/RefactorTools/MoveClasses/Lockers/Contracts/Lockers.php',
+                            'tests/Fixtures/RefactorTools/MoveClasses/Lockers/LockersApi.php',
+                            'tests/Fixtures/RefactorTools/MoveClasses/LockerRoom.php',
+                        ],
+                    ),
                 ];
             }
 

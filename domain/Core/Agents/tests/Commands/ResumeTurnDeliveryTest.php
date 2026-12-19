@@ -16,7 +16,7 @@ use Domain\Core\Agents\Events\TurnDeliveryResumed;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\TurnDelivery;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Queue;
 
@@ -96,6 +96,6 @@ final class ResumeTurnDeliveryTest extends EngineTestCase
      */
     private function inboxId(): string
     {
-        return $this->inboxId ??= $this->domain(Inboxes::class)->create('Deliveries')->id;
+        return $this->inboxId ??= $this->domain(InboxesApi::class)->create('Deliveries')->id;
     }
 }

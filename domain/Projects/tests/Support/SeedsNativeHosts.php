@@ -9,7 +9,7 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
@@ -46,7 +46,7 @@ trait SeedsNativeHosts
         $this->actor();
 
         $host = $this->host();
-        $hostActor = $this->domain(Actors::class)->findOrFail($host->actorId);
+        $hostActor = $this->domain(ActorsApi::class)->findOrFail($host->actorId);
         $project = $this->readyProject();
         $commit = str_repeat('a', 40);
         $data = CreateProjectCheckoutData::fromFolderMode(FolderMode::ProjectFolder);
@@ -85,7 +85,7 @@ trait SeedsNativeHosts
     private function hostWithCopy(Project $project, SeenDocker $docker, FolderMode $mode): array
     {
         $host = $this->host();
-        $hostActor = $this->domain(Actors::class)->findOrFail($host->actorId);
+        $hostActor = $this->domain(ActorsApi::class)->findOrFail($host->actorId);
 
         $this->asActor($hostActor, fn () => $this->readyCopy($project, $docker, $mode));
 
@@ -121,7 +121,7 @@ trait SeedsNativeHosts
 
         $data = DispatchAgentData::new('Ada', 'Read the routes.');
 
-        $hostActor = $this->domain(Actors::class)->findOrFail($host->actorId);
+        $hostActor = $this->domain(ActorsApi::class)->findOrFail($host->actorId);
 
         $receipt = $this->asActor($hostActor, function () use ($runId, $profile, $data): DispatchedAgentData {
             $this->app->make(CurrentRun::class)->enter(DriverRun::query()->findOrFail($runId)->asResource());
@@ -133,6 +133,6 @@ trait SeedsNativeHosts
 
         $this->assertSame($receipt->agent, $child->number);
 
-        return $this->domain(Actors::class)->findOrFail($child->actorId);
+        return $this->domain(ActorsApi::class)->findOrFail($child->actorId);
     }
 }

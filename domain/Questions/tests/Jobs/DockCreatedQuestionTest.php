@@ -11,7 +11,7 @@ use Domain\Chat\Enums\ChatEntryType;
 use Domain\Chat\Enums\RecordCardStatus;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsChatQuestions;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
 use Domain\Questions\Jobs\DockCreatedQuestion;
@@ -62,7 +62,7 @@ final class DockCreatedQuestionTest extends EngineTestCase
 
         $this->question();
 
-        $other = $this->domain(Inboxes::class)->create(label: 'Other', members: [$actor]);
+        $other = $this->domain(InboxesApi::class)->create(label: 'Other', members: [$actor]);
 
         $this->get("/chats/{$other->id}")->assertInertia(
             fn (AssertableInertia $page) => $page->has('entries.items', 0),
@@ -72,7 +72,7 @@ final class DockCreatedQuestionTest extends EngineTestCase
     public function test_a_question_requested_from_no_chat_shows_nowhere(): void
     {
         $actor = $this->actor();
-        $other = $this->domain(Inboxes::class)->create(label: 'Other', members: [$actor]);
+        $other = $this->domain(InboxesApi::class)->create(label: 'Other', members: [$actor]);
 
         $this->question();
 
@@ -85,7 +85,7 @@ final class DockCreatedQuestionTest extends EngineTestCase
     {
         $actor = $this->actor();
         $chat = $this->chatOf($actor);
-        $secondChat = $this->domain(Inboxes::class)->create(label: 'Second', members: [$actor]);
+        $secondChat = $this->domain(InboxesApi::class)->create(label: 'Second', members: [$actor]);
 
         $this->question();
 
@@ -98,7 +98,7 @@ final class DockCreatedQuestionTest extends EngineTestCase
     public function test_a_question_of_no_chat_is_docked_nowhere(): void
     {
         $actor = $this->actor();
-        $other = $this->domain(Inboxes::class)->create(label: 'Other', members: [$actor]);
+        $other = $this->domain(InboxesApi::class)->create(label: 'Other', members: [$actor]);
 
         $this->question();
 

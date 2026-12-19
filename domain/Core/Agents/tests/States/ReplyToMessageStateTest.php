@@ -14,7 +14,7 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Illuminate\Support\Facades\Queue;
 use Override;
@@ -111,8 +111,8 @@ final class ReplyToMessageStateTest extends EngineTestCase
     /**
      * The inboxes domain.
      */
-    private function inboxes(): Inboxes
+    private function inboxes(): InboxesApi
     {
-        return $this->domain(Inboxes::class);
+        return $this->domain(InboxesApi::class);
     }
 }

@@ -13,7 +13,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
@@ -76,7 +76,7 @@ final class ShowAgentGitCredentialsControllerTest extends EngineTestCase
         $this->withExceptionHandling();
 
         $agent = $this->agentOfConnectedOwner();
-        $chat = $this->domain(Inboxes::class)->findMany(InboxFilters::forActor($agent))->sole();
+        $chat = $this->domain(InboxesApi::class)->findMany(InboxFilters::forActor($agent))->sole();
 
         $this->dispatch(new RemoveInboxMemberCommand($chat->id, $agent->getKey()));
 

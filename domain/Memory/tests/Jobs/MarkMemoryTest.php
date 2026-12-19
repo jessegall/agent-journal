@@ -10,7 +10,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Tests\Support\OpensMarks;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
 use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
@@ -58,7 +58,7 @@ final class MarkMemoryTest extends EngineTestCase
 
         $members = [$this->user, $this->agent];
 
-        $this->chatId = $this->domain(Inboxes::class)->create(label: 'Talk', members: $members)->id;
+        $this->chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: $members)->id;
     }
 
     public function test_a_memory_saved_in_a_chat_run_is_marked_once_with_its_number_and_opens_for_everyone_in_the_chat(): void

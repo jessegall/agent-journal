@@ -12,7 +12,7 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\MenuRequest;
 use Domain\Chat\Data\ChatActionsData;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Override;
 
 /**
@@ -25,7 +25,7 @@ final readonly class ChatMenu implements ContextMenu, LazyMenu
      */
     public const string KEY = 'chat.chat';
 
-    public function __construct(private Inboxes $inboxes) {}
+    public function __construct(private InboxesApi $inboxes) {}
 
     /**
      * {@inheritDoc}

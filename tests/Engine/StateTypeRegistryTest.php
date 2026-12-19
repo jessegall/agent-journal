@@ -12,7 +12,7 @@ use App\Engine\States\Exceptions\StateRefused;
 use App\Engine\States\StateTypeRegistry;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\States\AgentsRootState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Scripts\States\ScriptsRootState;
@@ -71,7 +71,7 @@ final class StateTypeRegistryTest extends EngineTestCase
     {
         $this->actor();
 
-        $actors = $this->domain(Actors::class);
+        $actors = $this->domain(ActorsApi::class);
         $outside = $actors->create();
         $agent = $this->agentOn($this->codexAccount('Roots'));
 
@@ -98,7 +98,7 @@ final class StateTypeRegistryTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->agentOn($this->codexAccount('Roots'));
-        $actor = $this->domain(Actors::class)->findOrFail($agent->actorId);
+        $actor = $this->domain(ActorsApi::class)->findOrFail($agent->actorId);
         $registry = $this->domain(StateTypeRegistry::class);
 
         DB::enableQueryLog();

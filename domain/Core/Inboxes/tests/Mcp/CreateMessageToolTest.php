@@ -7,7 +7,7 @@ namespace Domain\Core\Inboxes\Tests\Mcp;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Mcp\Tools\CreateMessageTool;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 
@@ -35,7 +35,7 @@ final class CreateMessageToolTest extends EngineTestCase
     public function test_a_message_answers_another_by_its_number(): void
     {
         $inbox = $this->inboxWith($this->actor());
-        $question = $this->domain(Inboxes::class)->send($inbox->id, 'Ready?');
+        $question = $this->domain(InboxesApi::class)->send($inbox->id, 'Ready?');
 
         JournalServer::tool(CreateMessageTool::class, [
             'inbox' => $inbox->id,

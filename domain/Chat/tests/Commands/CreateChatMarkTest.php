@@ -11,7 +11,7 @@ use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Events\ChatMarkCreated;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 
 #[CommandTest(CreateChatMarkCommand::class)]
 final class CreateChatMarkTest extends EngineTestCase
@@ -62,6 +62,6 @@ final class CreateChatMarkTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        return $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor]);
+        return $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
     }
 }

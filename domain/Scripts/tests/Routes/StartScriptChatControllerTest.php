@@ -11,7 +11,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
@@ -42,7 +42,7 @@ final class StartScriptChatControllerTest extends EngineTestCase
 
         $response = $this->post(route('scripts.chat.store', $script->id), ['body' => self::MESSAGE]);
 
-        $chat = $this->domain(Inboxes::class)->findMany(InboxFilters::forActor($actor))->sole();
+        $chat = $this->domain(InboxesApi::class)->findMany(InboxFilters::forActor($actor))->sole();
 
         $response->assertRedirect(route('scripts.chat.show', [
             'script' => $script->id,
@@ -58,7 +58,7 @@ final class StartScriptChatControllerTest extends EngineTestCase
 
         $this->assertSame([$chat->id], $links->where('source_id', $chat->id)->pluck('source_id')->all());
 
-        $agentIds = array_values(array_diff($this->domain(Inboxes::class)->findOrFail(
+        $agentIds = array_values(array_diff($this->domain(InboxesApi::class)->findOrFail(
             $chat->id,
             InboxFilters::all()->withMembers(),
         )->memberActorIds(), [$actor->getKey()]));
@@ -85,6 +85,6 @@ final class StartScriptChatControllerTest extends EngineTestCase
             ->post(route('scripts.chat.store', $this->script()->id), ['body' => ''])
             ->assertSessionHasErrors('body');
 
-        $this->assertCount(0, $this->domain(Inboxes::class)->findMany(InboxFilters::forActor($actor)));
+        $this->assertCount(0, $this->domain(InboxesApi::class)->findMany(InboxFilters::forActor($actor)));
     }
 }

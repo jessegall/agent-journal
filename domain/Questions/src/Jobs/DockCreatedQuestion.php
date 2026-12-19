@@ -9,9 +9,9 @@ use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Contracts\Chat;
+use Domain\Chat\Contracts\ChatApi;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Questions\Docking\DockableQuestion;
 
 /**
@@ -25,7 +25,7 @@ final readonly class DockCreatedQuestion implements DisplayOnly, Job
     /**
      * Shows the question in the chat of the run it was raised in; one raised in a run of anything else gets none.
      */
-    public function handle(Chat $chat, Inboxes $inboxes): void
+    public function handle(ChatApi $chat, InboxesApi $inboxes): void
     {
         $inboxId = InboxSubject::inboxIdOf($this->origin->subject);
 

@@ -11,7 +11,6 @@ use App\Engine\Domains\ModelQuery;
 use Domain\Core\Actors\Commands\CreateActor\CreateActorCommand;
 use Domain\Core\Actors\Commands\UpdateActor\UpdateActorCommand;
 use Domain\Core\Actors\Contracts\ActorContract;
-use Domain\Core\Actors\Contracts\Actors;
 use Domain\Core\Actors\Data\UpdateActorData;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Actors\Resources\ActorResource;
@@ -20,7 +19,7 @@ use Override;
 /**
  * The reads and writes of the actors for other domains.
  */
-final readonly class ActorsApi implements Actors, ActorSource
+final readonly class ActorsApi implements ActorSource, Contracts\ActorsApi
 {
     /**
      * @use AccessesResources<Actor, ActorResource, ActorFilters>

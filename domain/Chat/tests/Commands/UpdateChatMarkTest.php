@@ -13,7 +13,7 @@ use Domain\Chat\Data\UpdateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Events\ChatMarkUpdated;
 use Domain\Chat\Models\ChatMark;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 
 #[CommandTest(UpdateChatMarkCommand::class)]
 final class UpdateChatMarkTest extends EngineTestCase
@@ -21,7 +21,7 @@ final class UpdateChatMarkTest extends EngineTestCase
     public function test_a_mark_takes_a_new_detail_and_a_new_value_for_a_detail_it_has(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
 
         $data = CreateChatMarkData::new(ChatMarkType::Using, 'mcp__journal__search', details: ['About' => 'setup']);
 

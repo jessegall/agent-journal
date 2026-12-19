@@ -20,7 +20,7 @@ use Domain\Integrations\Support\GithubClient;
 use Domain\Integrations\Support\IntegrationSecretReader;
 use Domain\Integrations\Support\RepositoryCloner;
 use Domain\Projects\Contracts\ProjectContract;
-use Domain\Projects\Contracts\Projects;
+use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\ProjectFilters;
 use Illuminate\Bus\Queueable;
 use Illuminate\Container\Container;
@@ -65,7 +65,7 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
         GithubClient $github,
         IntegrationSecretReader $credentials,
         RepositoryCloner $git,
-        Projects $projects,
+        ProjectsApi $projects,
     ): void {
         foreach (RepositoryPublication::findById($this->publicationId)->filter(self::isRunning(...)) as $publication) {
             try {
@@ -99,7 +99,7 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
         RepositoryPublication $publication,
         GithubClient $github,
         IntegrationSecretReader $credentials,
-        Projects $projects,
+        ProjectsApi $projects,
         CommandBus $commands,
     ): void {
         if ($publication->repository->isDefined()) {
@@ -125,7 +125,7 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
     private function pushFiles(
         RepositoryPublication $publication,
         RepositoryCloner $git,
-        Projects $projects,
+        ProjectsApi $projects,
         CommandBus $commands,
     ): void {
         $refusal = RepositoryPublicationRefused::notPublishable();
@@ -139,7 +139,7 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
     /**
      * The project the publication is of, with its repository.
      */
-    private static function projectOf(RepositoryPublication $publication, Projects $projects): ProjectContract
+    private static function projectOf(RepositoryPublication $publication, ProjectsApi $projects): ProjectContract
     {
         return $projects->findOrFail($publication->project_id, ProjectFilters::all()->withRepository());
     }

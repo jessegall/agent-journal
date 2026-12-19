@@ -11,12 +11,12 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Records\RecordTypeRegistry;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
-use Domain\Tasks\Contracts\Tasks;
+use Domain\Tasks\Contracts\TasksApi;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Models\Task;
 use Illuminate\Support\Facades\DB;
@@ -42,8 +42,8 @@ final class RecordTypeRegistryTest extends EngineTestCase
 
     public function test_records_of_several_types_come_in_the_order_they_are_named_with_one_read_a_type(): void
     {
-        $tasks = $this->domain(Tasks::class);
-        $inbox = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$this->actor()]);
+        $tasks = $this->domain(TasksApi::class);
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()]);
         $first = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'First', brief: 'Do it.')));
         $second = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Second', brief: 'Do it.')));
 

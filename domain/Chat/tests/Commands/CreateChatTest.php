@@ -19,12 +19,12 @@ use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\FirstMessageData;
 use Domain\Chat\Events\ChatStartedInProject;
-use Domain\Core\Actors\Contracts\Actors;
+use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\Agents;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
@@ -57,14 +57,14 @@ final class CreateChatTest extends EngineTestCase
 
         $created = $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data));
 
-        $chat = $this->domain(Inboxes::class)->findOrFail($created->inbox->id);
+        $chat = $this->domain(InboxesApi::class)->findOrFail($created->inbox->id);
         $agent = Agent::query()->firstOrFail();
 
         $this->assertSame(self::LABEL, $chat->label);
 
         $this->assertEqualsCanonicalizing(
             [$viewer->getKey(), $agent->actor_id],
-            $this->domain(Inboxes::class)->findOrFail($chat->id, InboxFilters::all()->withMembers())->memberActorIds(),
+            $this->domain(InboxesApi::class)->findOrFail($chat->id, InboxFilters::all()->withMembers())->memberActorIds(),
         );
 
         $this->assertSame([new CodexAccountProvider()->agentDriver(), Model::Luna, Effort::High], [
@@ -119,8 +119,8 @@ final class CreateChatTest extends EngineTestCase
             ModelNotFoundException::class,
         );
 
-        $this->assertCount(0, $this->domain(Agents::class)->paginate(1, AgentFilters::all()));
-        $this->assertCount(0, $this->domain(Inboxes::class)->findMany(InboxFilters::forActor($actor)));
+        $this->assertCount(0, $this->domain(AgentsApi::class)->paginate(1, AgentFilters::all()));
+        $this->assertCount(0, $this->domain(InboxesApi::class)->findMany(InboxFilters::forActor($actor)));
     }
 
     public function test_the_agent_works_by_the_chosen_profile(): void
@@ -144,7 +144,7 @@ final class CreateChatTest extends EngineTestCase
 
         $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data, None::create(), new Some($profile->id)));
 
-        $agent = $this->domain(Actors::class)->findOrFail(Agent::query()->firstOrFail()->actor_id);
+        $agent = $this->domain(ActorsApi::class)->findOrFail(Agent::query()->firstOrFail()->actor_id);
 
         $this->assertSame($profile->id, Profile::query()->forAgent($agent->getKey())->sole()->id);
     }
@@ -162,7 +162,7 @@ final class CreateChatTest extends EngineTestCase
         $command = new CreateChatCommand(self::ACCOUNT, $data, None::create(), new Some($hidden->id));
 
         $this->assertThrows(fn () => $this->dispatch($command), ProfileRefused::class);
-        $this->assertCount(0, $this->domain(Agents::class)->paginate(1, AgentFilters::all()));
+        $this->assertCount(0, $this->domain(AgentsApi::class)->paginate(1, AgentFilters::all()));
     }
 
     public function test_a_chat_with_a_subject_is_linked_to_that_record(): void
@@ -202,14 +202,14 @@ final class CreateChatTest extends EngineTestCase
 
         $created = $this->dispatch($this->subjectChat($task->id));
 
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(InboxesApi::class);
         $message = $inboxes->findMessages(MessageFilters::inInbox($created->inbox->id)->last(1))->values()->sole();
 
         $read = $this->app->make(MessageTextWriter::class)
             ->textsOf($created->inbox->id, [$message->id], $this->actor())
             ->text;
 
-        $agentActorIds = $this->domain(Agents::class)->paginate(10, AgentFilters::all())->pluck('actorId')->all();
+        $agentActorIds = $this->domain(AgentsApi::class)->paginate(10, AgentFilters::all())->pluck('actorId')->all();
 
         $profileIds = array_unique(
             array_map(

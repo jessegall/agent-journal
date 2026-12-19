@@ -11,7 +11,7 @@ use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
-use Domain\Core\Agents\Contracts\Agents;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Models\Agent;
 use Override;
 
@@ -20,7 +20,7 @@ use Override;
  */
 final readonly class AgentTasksMenuExtension implements MenuExtension
 {
-    public function __construct(private Agents $agents) {}
+    public function __construct(private AgentsApi $agents) {}
 
     /**
      * {@inheritDoc}

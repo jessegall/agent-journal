@@ -7,7 +7,7 @@ namespace Domain\Core\Inboxes\Tests\Commands;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Events\MessageUpdated;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
@@ -21,7 +21,7 @@ final class UpdateMessageTest extends EngineTestCase
     {
         $writer = $this->actor();
         $inbox = $this->inboxWith($writer);
-        $message = $this->domain(Inboxes::class)->send($inbox->id, 'Draft');
+        $message = $this->domain(InboxesApi::class)->send($inbox->id, 'Draft');
 
         $this->recordEvents();
 
@@ -41,7 +41,7 @@ final class UpdateMessageTest extends EngineTestCase
     public function test_the_same_text_is_no_new_version(): void
     {
         $inbox = $this->inboxWith($this->actor());
-        $message = $this->domain(Inboxes::class)->send($inbox->id, 'Draft');
+        $message = $this->domain(InboxesApi::class)->send($inbox->id, 'Draft');
 
         $this->dispatch(new UpdateMessageCommand($inbox->id, $message->id, UpdateMessageData::new('Draft')));
 
@@ -55,7 +55,7 @@ final class UpdateMessageTest extends EngineTestCase
     {
         $writer = $this->actor();
         $inbox = $this->inboxWith($writer);
-        $message = $this->domain(Inboxes::class)->send($inbox->id, 'Mine');
+        $message = $this->domain(InboxesApi::class)->send($inbox->id, 'Mine');
         $command = new UpdateMessageCommand($inbox->id, $message->id, UpdateMessageData::new('Theirs'));
 
         $this->actor();

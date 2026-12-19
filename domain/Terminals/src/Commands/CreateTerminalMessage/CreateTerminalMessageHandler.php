@@ -11,13 +11,13 @@ use App\Engine\Options\Option;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 
 #[Handles(CreateTerminalMessageCommand::class)]
 final readonly class CreateTerminalMessageHandler extends CommandHandler
 {
-    public function __construct(private CurrentActor $current, private CurrentRun $run, private Inboxes $inboxes) {}
+    public function __construct(private CurrentActor $current, private CurrentRun $run, private InboxesApi $inboxes) {}
 
     /**
      * Writes the message as the writer, as the reply of its turn when it closed a turn the journal let stop in this chat,

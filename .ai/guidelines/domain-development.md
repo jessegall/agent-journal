@@ -287,7 +287,7 @@ public function assignMessage(Message $message): void
   handler, listener or Data per kind of record. The domain that owns the job owns the interface and ships the
   implementations for the records it knows itself (`DockableDocument`, `DockablePlan`, `DockableProcess`). Another domain
   implements the interface with its own class and hands it to the owning domain's API
-  (`Chat::dock($inboxId, new BookmarkDockable($bookmarkId))`); it needs no command, listener or provider of its own.
+  (`ChatApi::dock($inboxId, new BookmarkDockable($bookmarkId))`); it needs no command, listener or provider of its own.
   Before you write a second command, listener or class that does the same job for another kind of record, change the
   first one to take the interface instead. What differs between the kinds, such as how long a command waits before it
   shows as a card, is a method of the interface, never a command of its own (`RecordCommandCopyValidator`).
@@ -388,7 +388,7 @@ public function assignMessage(Message $message): void
 - A domain gives its records a card for the chat and its dock with three pieces, and Chat never names it: a `RecordCard` of
   Chat (the record's class, the class of the card's data, whether a user can dock it from its menu, and
   `#[ReloadSignal(...)]` with the event groups that change it), listed in `extensions()`; a job that the handler of the
-  record's command yields, which docks a new record in the chat its agent works in through `Chat::dock()`; and the
+  record's command yields, which docks a new record in the chat its agent works in through `ChatApi::dock()`; and the
   domain's own `Dockable`. Each is marked `#[RequiresOptionalDomain(ChatDomain::class)]`. `tests/Fixtures/DockCards` is the
   worked example.
 

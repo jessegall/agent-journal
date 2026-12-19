@@ -9,7 +9,7 @@ use Closure;
 use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Entries\ChatEntryCursor;
 use Domain\Chat\Http\Requests\ChatReactionRequest;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Illuminate\Http\RedirectResponse;
@@ -22,7 +22,7 @@ final readonly class ChatReactionController
     public function __construct(
         private Redirector $redirect,
         private UrlGenerator $urls,
-        private Inboxes $inboxes,
+        private InboxesApi $inboxes,
     ) {}
 
     /**

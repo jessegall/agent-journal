@@ -9,7 +9,7 @@ use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Contracts\Chat;
+use Domain\Chat\Contracts\ChatApi;
 use Domain\Documents\Models\Document;
 
 /**
@@ -23,7 +23,7 @@ final readonly class UndockDocument implements DisplayOnly, Job
     /**
      * Closes the document's card wherever it is docked.
      */
-    public function handle(Chat $chat): void
+    public function handle(ChatApi $chat): void
     {
         $chat->undock(RecordReference::to(Document::class, $this->documentId));
     }

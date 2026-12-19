@@ -7,7 +7,7 @@ namespace Domain\Terminals\Http\Controllers;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Http\TerminalMenus\Data\MenuResponseData;
 use Domain\Projects\Contracts\ProjectContract;
-use Domain\Projects\Contracts\Projects;
+use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Data\TransferChoiceData;
 use Domain\Projects\Dto\TransferState;
 use Domain\Terminals\Http\Requests\TransferMenuRequest;
@@ -20,7 +20,7 @@ final readonly class ChooseTransferMenuController
 {
     public function __construct(
         private CurrentActor $current,
-        private Projects $projects,
+        private ProjectsApi $projects,
         private TransferMenuReader $reader,
     ) {}
 

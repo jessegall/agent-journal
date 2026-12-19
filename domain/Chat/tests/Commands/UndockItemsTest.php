@@ -21,7 +21,7 @@ use Domain\Chat\Docking\DockableProcess;
 use Domain\Chat\Jobs\CloseRecordDockLater;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\Queue;
 
 #[CommandTest(UndockItemsCommand::class)]
@@ -33,7 +33,7 @@ final class UndockItemsTest extends EngineTestCase
     {
         $firstInboxId = $this->dockChat();
 
-        $secondInboxId = $this->domain(Inboxes::class)
+        $secondInboxId = $this->domain(InboxesApi::class)
             ->create(label: 'Second', members: [$this->current()->actor()])
             ->id;
 
@@ -61,11 +61,11 @@ final class UndockItemsTest extends EngineTestCase
     {
         $firstInboxId = $this->dockChat();
 
-        $secondInboxId = $this->domain(Inboxes::class)
+        $secondInboxId = $this->domain(InboxesApi::class)
             ->create(label: 'Second', members: [$this->current()->actor()])
             ->id;
 
-        $thirdInboxId = $this->domain(Inboxes::class)
+        $thirdInboxId = $this->domain(InboxesApi::class)
             ->create(label: 'Third', members: [$this->current()->actor()])
             ->id;
 

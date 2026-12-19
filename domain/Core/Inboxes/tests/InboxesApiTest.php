@@ -6,7 +6,7 @@ namespace Domain\Core\Inboxes\Tests;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts;
 use Domain\Core\Inboxes\InboxesApi;
 
 #[Tests(InboxesApi::class)]
@@ -17,7 +17,7 @@ final class InboxesApiTest extends EngineTestCase
         $actor = $this->actor();
         $friend = $this->newActor();
         $stranger = $this->newActor();
-        $inboxes = $this->domain(Inboxes::class);
+        $inboxes = $this->domain(Contracts\InboxesApi::class);
 
         $inboxes->create('First', $actor, $friend);
         $inboxes->create('Second', $actor, $friend);
