@@ -15,6 +15,7 @@ use App\Engine\Bus\Middleware\BindAuthenticatedActorMiddleware;
 use App\Engine\Bus\Middleware\RefuseByStackMiddleware;
 use App\Engine\Bus\Middleware\ResolveBindingsMiddleware;
 use App\Engine\Bus\Middleware\ValidateDataMiddleware;
+use App\Engine\Bus\RefusableCommandRegistry;
 use App\Engine\Data\Validation\DataValidator;
 use App\Engine\Docker;
 use App\Engine\Docker\EndedContainerCleaner;
@@ -318,7 +319,10 @@ final class EngineServiceProvider extends ServiceProvider
 
         $this->app->alias(CurrentActor::class, Contracts\CurrentActor::class);
         $this->app->bind(Contracts\ActorNameReader::class, ActorNameReader::class);
+
+        $this->app->scoped(RefusableCommandRegistry::class);
         $this->app->scoped(CommandBus::class);
+
         $this->app->alias(CommandBus::class, Bus\Contracts\CommandBus::class);
     }
 

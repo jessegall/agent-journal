@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Engine\Bus\CommandBus;
+use App\Engine\Bus\Exceptions\CommandRefusedByState;
 use App\Engine\Bus\Exceptions\NestedCommandRefused;
+use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use App\Engine\Testing\Attributes\EngineTest;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Tests\Engine\Fixtures\BoxResource;
+use Tests\Engine\Fixtures\BoxRootState;
 use Tests\Engine\Fixtures\BoxStocked;
 use Tests\Engine\Fixtures\FailAfterStockingCommand;
 use Tests\Engine\Fixtures\NestCommand;
@@ -73,6 +76,18 @@ final class CommandBusTest extends TestDomainTestCase
 
         $this->assertSame('First', $first->label);
         $this->assertDatabaseHas('engine_boxes', ['label' => 'Second']);
+    }
+
+    public function test_a_state_of_the_acting_actor_refuses_a_command_before_it_runs(): void
+    {
+        $actorId = $this->actor()->getKey();
+
+        $this->dispatch(new PushRootStatesCommand($actorId));
+
+        $refused = new StockBoxCommand(BoxRootState::REFUSED_LABEL);
+
+        $this->assertThrows(fn () => $this->dispatch($refused), CommandRefusedByState::class, BoxRootState::REFUSED_LABEL);
+        $this->assertDatabaseCount('engine_boxes', 0);
     }
 
     public function test_a_command_dispatched_inside_another_is_refused(): void

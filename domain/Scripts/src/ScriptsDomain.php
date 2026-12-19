@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\Contracts\ScheduledJobProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
@@ -78,6 +79,7 @@ use Domain\Scripts\Mcp\Tools\DeleteScriptTool;
 use Domain\Scripts\Mcp\Tools\ReadScriptTool;
 use Domain\Scripts\Mcp\Tools\UpdateScriptTool;
 use Domain\Scripts\Models\Script;
+use Domain\Scripts\Runs\ScriptCommandSource;
 use Domain\Scripts\States\ScriptHooksState;
 use Domain\Scripts\States\ScriptsRootState;
 use Domain\Scripts\States\ScriptStopState;
@@ -86,7 +88,7 @@ use Override;
 /**
  * The Scripts domain: scripts in the script language, run for every agent's hooks and events.
  */
-final readonly class ScriptsDomain implements Domain, ScheduledJobProvider, ScreenProvider, ScriptComparisonProvider, ScriptKeywordProvider
+final readonly class ScriptsDomain implements Domain, ExtensionProvider, ScheduledJobProvider, ScreenProvider, ScriptComparisonProvider, ScriptKeywordProvider
 {
     #[Override]
     public function title(): string
@@ -260,5 +262,11 @@ final readonly class ScriptsDomain implements Domain, ScheduledJobProvider, Scre
     public function scheduledJobs(): array
     {
         return [new ScheduledJob(CompileScriptsAgain::class, 1)];
+    }
+
+    #[Override]
+    public function extensions(): array
+    {
+        return [ScriptCommandSource::class];
     }
 }

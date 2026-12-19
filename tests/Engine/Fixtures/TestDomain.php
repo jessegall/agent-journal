@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Engine\Fixtures;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
@@ -19,7 +20,7 @@ use Override;
 /**
  * The engine's own test domain: boxes and their books.
  */
-final readonly class TestDomain implements Domain, RunSubjectResolverProvider
+final readonly class TestDomain implements Domain, ExtensionProvider, RunSubjectResolverProvider
 {
     #[Override]
     public function title(): string
@@ -139,5 +140,11 @@ final readonly class TestDomain implements Domain, RunSubjectResolverProvider
     public function runSubjectResolvers(): array
     {
         return [BoxRunSubjectResolver::class];
+    }
+
+    #[Override]
+    public function extensions(): array
+    {
+        return [BoxCommandSource::class];
     }
 }

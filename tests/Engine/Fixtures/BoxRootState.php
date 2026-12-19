@@ -4,18 +4,41 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Fixtures;
 
+use App\Engine\Bus\Command;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\State;
+use App\Engine\States\Contracts\CommandRequestReceiver;
+use App\Engine\States\StateResponse;
 use App\Models\User;
 use Generator;
+use Override;
 
 /**
  * The test domain's root: it counts the boxes that were stocked and starts a box check on the second.
  */
 #[State(User::class, 'boxes.root', isRoot: true)]
-final class BoxRootState extends ActorState
+final class BoxRootState extends ActorState implements CommandRequestReceiver
 {
+    /**
+     * The label no box may get.
+     */
+    public const string REFUSED_LABEL = 'Refused';
+
     public int $boxesSeen = 0;
+
+    /**
+     * Refuses to stock a box with the refused label.
+     *
+     * @param  Command  $command
+     * @return Generator<mixed, StateResponse>
+     */
+    #[Override]
+    public function onCommandRequested(Command $command): Generator
+    {
+        if ($command instanceof StockBoxCommand && $command->label === self::REFUSED_LABEL) {
+            yield StateResponse::deny(self::REFUSED_LABEL);
+        }
+    }
 
     /**
      * @param  BoxStocked  $event

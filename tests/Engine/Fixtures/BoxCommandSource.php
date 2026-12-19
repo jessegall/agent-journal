@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Engine\Fixtures;
+
+use App\Engine\Bus\Contracts\RefusableCommandSource;
+use Override;
+
+/**
+ * Only the stocking of a box can be refused by a state of the test domain.
+ */
+final readonly class BoxCommandSource implements RefusableCommandSource
+{
+    #[Override]
+    public function isRefusable(string $command): bool
+    {
+        return $command === StockBoxCommand::class;
+    }
+}

@@ -35,6 +35,7 @@ final class DomainReach
     public function ownersByName(): array
     {
         $this->owners = [];
+
         $named = array_fill_keys(array_merge(...array_column($this->files, 'reads')), true);
 
         do {

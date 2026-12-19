@@ -9,8 +9,8 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\CommandCall;
 use App\Engine\Bus\Contracts;
 use App\Engine\Bus\Exceptions\CommandRefusedByState;
+use App\Engine\Bus\RefusableCommandRegistry;
 use App\Engine\Drivers\Enums\HookDecision;
-use App\Engine\Scripting\ScriptRegistry;
 use App\Engine\States\Contracts\CommandRequestReceiver;
 use App\Engine\States\KnownFrameReader;
 use App\Engine\States\StackWalk;
@@ -18,13 +18,13 @@ use Closure;
 use Override;
 
 /**
- * Lets the states of the acting actor refuse a command before it runs, for a command a script trigger waits for; any
- * other command passes without a walk. The walk saves nothing.
+ * Lets the states of the acting actor refuse a command before it runs, when a state can refuse it; any other command
+ * passes without a walk. The walk saves nothing.
  */
 final readonly class RefuseByStackMiddleware implements Contracts\CommandMiddleware
 {
     public function __construct(
-        private ScriptRegistry $scripts,
+        private RefusableCommandRegistry $refusable,
         private CurrentActor $current,
         private KnownFrameReader $frames,
         private StackWalk $walk,
@@ -36,9 +36,7 @@ final readonly class RefuseByStackMiddleware implements Contracts\CommandMiddlew
     #[Override]
     public function handle(CommandCall $call, Closure $next): mixed
     {
-        $isWaitedFor = $this->scripts->triggersFor($call->command::class) !== [];
-
-        if ($isWaitedFor) {
+        if ($this->refusable->isRefusable($call->command)) {
             foreach ($this->current->acting() as $actor) {
                 $this->assertAllowedBy($actor, $call);
             }
