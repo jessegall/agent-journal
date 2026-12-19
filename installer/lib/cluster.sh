@@ -87,6 +87,24 @@ write_cluster_key() {
     rm -f -- "$file"
 }
 
+# Takes away each data pod of an earlier try that never got ready, as Kubernetes does not replace one, with the set that
+# would make it the same again; the next stage makes both anew on the same data. A journal that has run is left alone.
+clear_stuck_data_pods() {
+    local namespace=$1 pod
+    ! kubectl --request-timeout=15s -n "$namespace" get deployment web > /dev/null 2>&1 || return 0
+    for pod in $(find_unready_data_pods "$namespace"); do
+        kubectl --request-timeout=15s -n "$namespace" delete statefulset "${pod%-0}" --cascade=orphan &&
+            kubectl --request-timeout=15s -n "$namespace" delete pod "$pod" --force --grace-period=0 || return 1
+    done > /dev/null 2>&1
+}
+
+# The names of the database and cache pods that are not ready.
+find_unready_data_pods() {
+    kubectl --request-timeout=15s -n "$1" get pods -l 'journal-role in (postgres, redis)' \
+        -o jsonpath='{range .items[*]}{.metadata.name}={.status.containerStatuses[0].ready}{"\n"}{end}' |
+        sed -n '/=true$/!s/=.*//p'
+}
+
 # Installs one stage of the chart and waits until its pods run and its jobs finished.
 install_chart_stage() {
     local chart=$1 namespace=$2 values=$3 stage=$4

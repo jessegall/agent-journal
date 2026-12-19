@@ -108,6 +108,7 @@ install_into_cluster() {
     write_cluster_keys "$namespace" "$INSTALL_WORK" || fail "$(print_text install.cluster_refused namespace "$namespace")"
     dns=$(cluster_dns_address) || fail "$(print_text install.cluster_no_dns)"
     values=$(write_cluster_values "$INSTALL_WORK" "$commit" "$address" "$dns")
+    clear_stuck_data_pods "$namespace" || fail "$(print_text install.cluster_refused namespace "$namespace")"
     for stage in data schema serve; do
         echo "$(print_text "install.cluster_step_$stage")"
         install_chart_stage "$release/installer/helm/journal" "$namespace" "$values" "$stage" ||

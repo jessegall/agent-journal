@@ -251,5 +251,36 @@
     "output": "default\n",
     "error": "",
     "exit": 0
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "--request-timeout=15s",
+      "-n",
+      "agent-journal",
+      "get",
+      "deployment",
+      "web"
+    ],
+    "output": "",
+    "error": "Error from server (NotFound): deployments.apps \"web\" not found\n",
+    "exit": 1
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "--request-timeout=15s",
+      "-n",
+      "agent-journal",
+      "get",
+      "pods",
+      "-l",
+      "journal-role in (postgres, redis)",
+      "-o",
+      "jsonpath={range .items[*]}{.metadata.name}={.status.containerStatuses[0].ready}{\"\\n\"}{end}"
+    ],
+    "output": "",
+    "error": "",
+    "exit": 0
   }
 ]

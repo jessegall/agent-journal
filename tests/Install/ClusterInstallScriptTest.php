@@ -34,6 +34,15 @@ final class ClusterInstallScriptTest extends EngineTestCase
         done
         SH;
 
+    /**
+     * A helm 3 whose every install fails, as when a stage's pods never get ready.
+     */
+    private const string FAILING_HELM = <<<'SH'
+        #!/bin/sh
+        if [ "$1" = version ]; then echo v3.19.0; exit 0; fi
+        exit 1
+        SH;
+
     private RecordedDocker|null $docker = null;
 
     private ReleaseRepository|null $repository = null;
@@ -58,7 +67,10 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $calls = $docker->calls();
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
-        $this->assertContains("save journal/app:$commit journal/credentials:$commit journal/web:$commit", $this->withoutRegistry($calls));
+        $this->assertContains(
+            "save journal/app:$commit journal/credentials:$commit journal/web:$commit",
+            $this->withoutRegistry($calls),
+        );
         $this->assertContains('k3s ctr images import -', $calls);
         $this->assertContains('k3s kubectl config view --raw', $calls);
         $this->assertLessThan($this->stageAt($calls, 'schema'), $this->stageAt($calls, 'data'));
@@ -94,6 +106,41 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $this->assertSame('Unconfined', $values['appArmor'] ?? null);
     }
 
+    public function test_a_database_pod_that_never_got_ready_is_taken_away_before_the_database_starts_again(): void
+    {
+        $docker = RecordedDocker::fromFile($this->recording('docker'));
+
+        $docker->addRecordedProgram('kubectl', $this->recording('kubectl-stuck'));
+
+        $this->addClusterPrograms($docker);
+
+        $this->publishRelease($docker);
+
+        $run = $this->install($docker);
+        $calls = $docker->calls();
+        $removal = 'kubectl --request-timeout=15s -n agent-journal delete pod postgres-0 --force --grace-period=0';
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertContains($removal, $calls);
+        $this->assertLessThan($this->stageAt($calls, 'data'), array_search($removal, $calls, true));
+    }
+
+    public function test_a_stage_that_fails_ends_the_install_and_says_what_a_node_with_apparmor_needs(): void
+    {
+        $docker = $this->localCluster();
+
+        $docker->addProgram('helm', self::FAILING_HELM);
+
+        $this->publishRelease($docker);
+
+        $run = $this->install($docker);
+        $failure = str_replace(':namespace', 'agent-journal', $this->terminalText('install.cluster_stage_failed'));
+
+        $this->assertFalse($run->hasSucceeded());
+        $this->assertStringContainsString('JOURNAL_APPARMOR=Unconfined', $failure);
+        $this->assertStringContainsString($failure, $run->output.$run->errorOutput);
+    }
+
     public function test_a_cluster_that_does_not_answer_stops_before_anything_is_built(): void
     {
         $docker = RecordedDocker::fromFile($this->recording('docker'));
@@ -107,7 +154,10 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $run = $this->install($docker);
 
         $this->assertFalse($run->hasSucceeded());
-        $this->assertStringContainsString($this->terminalText('install.cluster_silent'), $run->output.$run->errorOutput);
+        $this->assertStringContainsString(
+            $this->terminalText('install.cluster_silent'),
+            $run->output.$run->errorOutput,
+        );
         $this->assertSame([], $this->builds($docker->calls()));
     }
 
@@ -122,7 +172,10 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $run = $this->install($docker);
 
         $this->assertFalse($run->hasSucceeded());
-        $this->assertStringContainsString($this->terminalText('install.cluster_images_unloaded'), $run->output.$run->errorOutput);
+        $this->assertStringContainsString(
+            $this->terminalText('install.cluster_images_unloaded'),
+            $run->output.$run->errorOutput,
+        );
         $this->assertNotContains('kubectl --request-timeout=15s create namespace agent-journal', $docker->calls());
     }
 
@@ -133,14 +186,22 @@ final class ClusterInstallScriptTest extends EngineTestCase
     {
         $docker = RecordedDocker::fromFile($this->recording('docker'));
 
+        $this->addClusterPrograms($docker);
+
+        return $docker;
+    }
+
+    /**
+     * Adds the recorded kubectl, helm and k3s of this machine to the world, after what it answers first.
+     */
+    private function addClusterPrograms(RecordedDocker $docker): void
+    {
         $this->docker = $docker;
 
         $docker->addRecordedProgram('kubectl', $this->recording('kubectl'));
         $docker->addRecordedProgram('helm', $this->recording('helm'));
         $docker->addRecordedProgram('k3s', $this->recording('k3s'));
         $docker->addProgram('sudo', "#!/bin/sh\nexec \"\$@\"\n");
-
-        return $docker;
     }
 
     /**

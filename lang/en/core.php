@@ -859,7 +859,7 @@ return [
     'terminal_texts.install.cluster_no_dns' => 'The cluster has no kube-dns service in kube-system, which the journal\'s agents ask for names.',
     'terminal_texts.install.cluster_refused' => 'The cluster refused the journal its namespace :namespace or its keys: check that kubectl may create them.',
     'terminal_texts.install.cluster_silent' => 'No Kubernetes cluster answers: choose one with kubectl config use-context, then run this again.',
-    'terminal_texts.install.cluster_stage_failed' => 'The journal did not start in the cluster: read why with kubectl -n :namespace get pods.',
+    'terminal_texts.install.cluster_stage_failed' => 'The journal did not start in the cluster: read why with kubectl -n :namespace get pods. On a node with AppArmor, run this again with JOURNAL_APPARMOR=Unconfined.',
     'terminal_texts.install.cluster_step_data' => 'Starting the database',
     'terminal_texts.install.cluster_step_images' => 'Building the journal',
     'terminal_texts.install.cluster_step_schema' => 'Preparing the database',
