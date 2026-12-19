@@ -213,9 +213,10 @@ readonly effort: string,
 readonly subagentType: SubagentType | null,
 readonly originSubject: string | null,
 readonly nativeKey: string | null,
-readonly children: AgentResource[],
+readonly children: AgentResource[] | null,
 readonly nativeOccurrence: NativeOccurrenceResource | null,
 readonly parent: AgentResource | null,
+readonly familyLabel: string,
 readonly isNative: boolean,
 };
 export type AgentShowPage = {
@@ -245,6 +246,11 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
 hasTopBar: boolean,
+};
+export type AgentStatus = {
+readonly owesReply: boolean,
+readonly runsElsewhere: boolean,
+readonly awaited: string | null,
 };
 export type AgentsIndexPage = {
 addAccount?: AddAccountDialogData,

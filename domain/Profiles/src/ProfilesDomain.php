@@ -24,7 +24,6 @@ use Domain\Notifications\NotificationsDomain;
 use Domain\Profiles\Commands\AddHiddenProfileAgent\AddHiddenProfileAgentCommand;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Commands\ArrangeToolkitSelection\ArrangeToolkitSelectionCommand;
-use Domain\Profiles\Commands\CreateHiddenProfile\CreateHiddenProfileCommand;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Commands\DuplicateProfile\DuplicateProfileCommand;
@@ -103,7 +102,6 @@ final readonly class ProfilesDomain implements Domain, InstructionFilterProvider
             DeleteProfileCommand::class,
             DuplicateProfileCommand::class,
             AddProfileAgentCommand::class,
-            CreateHiddenProfileCommand::class,
             AddHiddenProfileAgentCommand::class,
             SaveToolkitSelectionCommand::class,
             ArrangeToolkitSelectionCommand::class,
@@ -170,7 +168,13 @@ final readonly class ProfilesDomain implements Domain, InstructionFilterProvider
     public function navigation(): Navigation
     {
         return Navigation::of(
-            new NavigationItem('profiles.index', __('profiles.navigation.label'), Icon::IdCard, section: NavigationSection::Main, position: 40),
+            new NavigationItem(
+                'profiles.index',
+                __('profiles.navigation.label'),
+                Icon::IdCard,
+                section: NavigationSection::Main,
+                position: 40,
+            ),
         );
     }
 

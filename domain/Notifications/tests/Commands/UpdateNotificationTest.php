@@ -10,17 +10,18 @@ use Domain\Notifications\Commands\UpdateNotification\UpdateNotificationCommand;
 use Domain\Notifications\Data\UpdateNotificationData;
 use Domain\Notifications\Enums\NotificationStatus;
 use Domain\Notifications\Events\NotificationUpdated;
-use Domain\Notifications\NotificationsApi;
-use Domain\Notifications\Resources\NotificationResource;
+use Domain\Notifications\Tests\Support\SeedsNotifications;
 
 #[CommandTest(UpdateNotificationCommand::class)]
 final class UpdateNotificationTest extends EngineTestCase
 {
+    use SeedsNotifications;
+
     private const string SAMPLE_TASK_12_IS = 'Task 12 is done and merged';
 
     public function test_the_segments_given_change(): void
     {
-        $notification = $this->notification();
+        $notification = $this->notificationFor($this->actor()->getKey());
 
         $this->recordEvents();
 
@@ -37,8 +38,8 @@ final class UpdateNotificationTest extends EngineTestCase
 
     public function test_the_chosen_notifications_change_each_raising_an_event(): void
     {
-        $first = $this->notification();
-        $second = $this->notification();
+        $first = $this->notificationFor($this->actor()->getKey());
+        $second = $this->notificationFor($this->actor()->getKey());
 
         $this->recordEvents();
 
@@ -58,16 +59,5 @@ final class UpdateNotificationTest extends EngineTestCase
         ]);
 
         $this->assertRaisedTimes(NotificationUpdated::class, 2);
-    }
-
-    private function notification(): NotificationResource
-    {
-        $this->actor();
-
-        return $this->domain(NotificationsApi::class)->create(
-            title: 'Task 12 is done',
-            text: 'The worker finished it.',
-            recipient: '01JAAAAAAAAAAAAAAAAAAAAAAA',
-        );
     }
 }

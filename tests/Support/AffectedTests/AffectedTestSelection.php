@@ -173,7 +173,7 @@ final readonly class AffectedTestSelection
     }
 
     /**
-     * A pattern for each test method of the class, matching that method alone.
+     * A pattern for each test method of the class, matching that method alone, with each of its data sets.
      *
      * @param  RankedTest  $test
      * @return list<string>
@@ -182,7 +182,10 @@ final readonly class AffectedTestSelection
     {
         $class = preg_quote($test->class, '~');
 
-        return array_map(static fn (string $method): string => $class.'::'.preg_quote($method, '~').'$', $test->methods);
+        return array_map(
+            static fn (string $method): string => $class.'::'.preg_quote($method, '~').'\b',
+            $test->methods,
+        );
     }
 
     /**

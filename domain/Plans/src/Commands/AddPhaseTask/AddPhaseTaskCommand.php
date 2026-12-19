@@ -10,6 +10,7 @@ use Domain\Plans\Commands\PlanCommand;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resources\PhaseTaskResource;
+use Domain\Tasks\Models\Task;
 
 /**
  * Adds a task at a phase's end.
@@ -23,6 +24,7 @@ final readonly class AddPhaseTaskCommand extends PlanCommand
         public string $planId,
         #[Child(Phase::class)]
         public string $phaseId,
+        #[Target(Task::class)]
         public string $taskId,
     ) {}
 }

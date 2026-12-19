@@ -4,18 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
-use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Profiles\Commands\CreateHiddenProfile\CreateHiddenProfileCommand;
 use Domain\Profiles\Commands\DuplicateProfile\DuplicateProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
-use Domain\Profiles\Data\CreateProfileData;
+use Domain\Profiles\Contracts\Profiles;
 use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Events\ProfileCreated;
 use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\Models\Profile;
-use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 
 #[CommandTest(DuplicateProfileCommand::class)]
@@ -27,7 +24,7 @@ final class DuplicateProfileTest extends EngineTestCase
     {
         $this->actor();
 
-        $profiles = $this->domain(ProfilesApi::class);
+        $profiles = $this->domain(Profiles::class);
 
         $profile = $this->profile(['access' => [
             'tools' => ['read'],
@@ -59,9 +56,7 @@ final class DuplicateProfileTest extends EngineTestCase
     {
         $this->actor();
 
-        $data = CreateProfileData::new('Checker', new ClaudeAccountProvider(), 'sonnet', 'Check the work.');
-
-        $hidden = $this->dispatch(new CreateHiddenProfileCommand('checker', $data));
+        $hidden = $this->hiddenProfile('checker');
 
         $this->expectExceptionObject(ProfileRefused::hidden());
 

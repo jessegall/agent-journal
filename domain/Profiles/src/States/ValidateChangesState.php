@@ -174,7 +174,7 @@ final class ValidateChangesState extends ActorState
         $title = FailedRequirementsNotice::titleOf($agentName);
         $text = FailedRequirementsNotice::textOf($profile, array_column($due, 'name'));
 
-        return CreateNotificationData::of($title, $text, $profile->actor_id);
+        return CreateNotificationData::new($title, $text, $profile->actor_id);
     }
 
     /**

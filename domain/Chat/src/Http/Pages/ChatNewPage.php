@@ -31,8 +31,9 @@ use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Profiles\ProfilesApi;
-use Domain\Profiles\Resources\ProfileResource;
+use Domain\Profiles\Contracts\ProfileContract;
+use Domain\Profiles\Contracts\Profiles;
+use Domain\Profiles\ProfileFilters;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
@@ -48,8 +49,13 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[Route('/chats/new', 'chats.new')]
 final class ChatNewPage extends PageObject implements Screen
 {
-    #[Hidden, FromContainer(ProfilesApi::class)]
-    public ProfilesApi $profiles;
+    /**
+     * The most profiles to choose from.
+     */
+    private const int PROFILE_LIMIT = 100;
+
+    #[Hidden, FromContainer(Profiles::class)]
+    public Profiles $profiles;
 
     #[Hidden, FromContainer(ProjectChoiceReader::class)]
     public ProjectChoiceReader $projectChoices;
@@ -178,9 +184,12 @@ final class ChatNewPage extends PageObject implements Screen
      */
     private function formOf(): NewChatFormData
     {
-        $profileModels = $this->profiles->all();
-        $profiles = $profileModels->all();
-        $defaultProfile = $this->profiles->shippedDefault()->map(static fn (ProfileResource $profile): string => $profile->id);
+        $offered = $this->profiles->findMany(ProfileFilters::all()->limit(self::PROFILE_LIMIT));
+        $shipped = $offered->first(static fn (ProfileContract $profile): bool => $profile->isShippedDefault());
+
+        $defaultProfile = Option::fromValue($shipped)
+            ->map(static fn (ProfileContract $profile): string => $profile->id);
+
         $projects = $this->projectOptions();
         $accounts = Account::query()->held()->newestFirst()->get()->all();
         $addAccountHref = route('accounts.index');
@@ -193,7 +202,7 @@ final class ChatNewPage extends PageObject implements Screen
             ->namePlaceholder(__('chat.pages.new.form_of.name_placeholder'))
             ->profileLabel(__('chat.pages.new.form_of.profile_label'))
             ->noProfileLabel(__('chat.pages.new.form_of.no_profile_label'))
-            ->profiles(array_values($profiles))
+            ->profiles($offered->values()->all())
             ->defaultProfile($defaultProfile)
             ->projectLabel(__('chat.pages.new.form_of.project_label'))
             ->noProjectLabel(__('chat.pages.new.form_of.no_project_label'))

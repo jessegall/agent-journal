@@ -8,8 +8,9 @@ use App\Engine\Options\None;
 use App\Http\TerminalMenus\Actions\FetchMenu;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Enums\MenuTarget;
-use Domain\Profiles\ProfilesApi;
-use Domain\Profiles\Resources\ProfileResource;
+use Domain\Profiles\Contracts\ProfileContract;
+use Domain\Profiles\Contracts\Profiles;
+use Domain\Profiles\ProfileFilters;
 use Domain\Projects\Resources\ProjectResource;
 use Domain\Terminals\Dto\StartSelection;
 
@@ -24,7 +25,12 @@ final readonly class ProfileMenuReader
      */
     private const string NO_PROFILE = 'none';
 
-    public function __construct(private StartMenuTabReader $tabs, private ProfilesApi $profiles) {}
+    /**
+     * The most profiles the tab lists.
+     */
+    private const int PROFILE_LIMIT = 100;
+
+    public function __construct(private StartMenuTabReader $tabs, private Profiles $profiles) {}
 
     /**
      * The profiles tab of the folder's project, with the profile chosen so far marked.
@@ -34,7 +40,7 @@ final readonly class ProfileMenuReader
         $frame = $this->tabs->frameOf($project, $selection);
         $profileItems = [$this->noProfileItemOf($selection)];
 
-        foreach ($this->profiles->all() as $profile) {
+        foreach ($this->profiles->findMany(ProfileFilters::all()->limit(self::PROFILE_LIMIT)) as $profile) {
             $profileItems[] = $this->itemOf($profile, $selection);
         }
 
@@ -62,7 +68,7 @@ final readonly class ProfileMenuReader
     /**
      * A profile with its program and model, leading to the start screen with them chosen.
      */
-    private function itemOf(ProfileResource $profile, StartSelection $selection): TerminalMenuItemData
+    private function itemOf(ProfileContract $profile, StartSelection $selection): TerminalMenuItemData
     {
         $address = $this->tabs->startAddressOf(self::chosen($profile, $selection));
         $start = new FetchMenu($address, MenuTarget::First);
@@ -79,7 +85,7 @@ final readonly class ProfileMenuReader
     /**
      * The start's choices with the profile and what it runs on; the account stays only while the program does.
      */
-    private static function chosen(ProfileResource $profile, StartSelection $selection): StartSelection
+    private static function chosen(ProfileContract $profile, StartSelection $selection): StartSelection
     {
         $program = $profile->program->key();
         $isSameProgram = $selection->program->select($program)->isDefined();

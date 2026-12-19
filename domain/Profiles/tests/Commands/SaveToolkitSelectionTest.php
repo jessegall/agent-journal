@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
-use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
@@ -14,7 +13,6 @@ use Domain\Profiles\Enums\SelectionMode;
 use Domain\Profiles\Events\ToolkitSelectionChanged;
 use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\Models\ToolkitSelection;
-use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Resources\ProfileResource;
 use Domain\Profiles\Support\SelectionReviewer;
 use Domain\Profiles\Tests\Support\SavesToolkitChoices;
@@ -163,13 +161,7 @@ final class SaveToolkitSelectionTest extends EngineTestCase
 
     public function test_a_hidden_profile_takes_no_kits(): void
     {
-        $hidden = $this->domain(ProfilesApi::class)->createHidden(
-            'merger',
-            name: 'Merger',
-            program: new ClaudeAccountProvider(),
-            model: 'sonnet',
-            brief: 'Merge the work.',
-        );
+        $hidden = $this->hiddenProfile('merger');
 
         $data = SaveToolkitSelectionData::new(0, SelectionMode::Save, preview: '');
 

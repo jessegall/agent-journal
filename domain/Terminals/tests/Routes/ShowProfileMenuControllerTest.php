@@ -83,7 +83,7 @@ final class ShowProfileMenuControllerTest extends EngineTestCase
      */
     private function codexProfile(): ProfileResource
     {
-        $data = CreateProfileData::new('Grace', CodexAccountProvider::KEY, 'gpt-6.1-terra', 'Reviews changes.');
+        $data = CreateProfileData::new('Grace', new CodexAccountProvider(), 'gpt-6.1-terra', 'Reviews changes.');
 
         return $this->dispatch(new CreateProfileCommand($data));
     }

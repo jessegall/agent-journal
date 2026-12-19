@@ -31,7 +31,8 @@ use Domain\Core\Inboxes\MessageFilters;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Exceptions\ProfileRefused;
-use Domain\Profiles\ProfilesApi;
+use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -40,6 +41,8 @@ use Illuminate\Support\Facades\Queue;
 #[CommandTest(CreateChatCommand::class)]
 final class CreateChatTest extends EngineTestCase
 {
+    use SeedsProfiles;
+
     private const string ACCOUNT = '01JAAAAAAAAAAAAAAAAAAAAAAA';
 
     private const string LABEL = 'Fix the login';
@@ -143,7 +146,7 @@ final class CreateChatTest extends EngineTestCase
 
         $agent = $this->domain(Actors::class)->findOrFail(Agent::query()->firstOrFail()->actor_id);
 
-        $this->assertSame($profile->id, $this->domain(ProfilesApi::class)->forAgent($agent->getKey())->get()->id);
+        $this->assertSame($profile->id, Profile::query()->forAgent($agent->getKey())->sole()->id);
     }
 
     public function test_a_profile_the_journal_uses_itself_is_refused_and_creates_nothing(): void
@@ -154,13 +157,7 @@ final class CreateChatTest extends EngineTestCase
 
         $data = CreateChatData::new(self::LABEL, 'gpt-6-luna', 'high');
 
-        $hidden = $this->domain(ProfilesApi::class)->createHidden(
-            'editor',
-            name: 'Editor',
-            program: new CodexAccountProvider(),
-            model: 'gpt-6-luna',
-            brief: 'Edit the script.',
-        );
+        $hidden = $this->hiddenProfile('editor');
 
         $command = new CreateChatCommand(self::ACCOUNT, $data, None::create(), new Some($hidden->id));
 
@@ -213,7 +210,7 @@ final class CreateChatTest extends EngineTestCase
 
         $profileIds = array_unique(
             array_map(
-                fn (string $actorId): string => $this->domain(ProfilesApi::class)->forAgent($actorId)->get()->id,
+                fn (string $actorId): string => Profile::query()->forAgent($actorId)->sole()->id,
                 $agentActorIds,
             ),
         );

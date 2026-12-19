@@ -12,7 +12,7 @@ use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Mcp\Tools\UpdateProfileTool;
-use Domain\Profiles\ProfilesApi;
+use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resources\ProfileResource;
 
 #[ToolTest(UpdateProfileTool::class)]
@@ -45,7 +45,7 @@ final class UpdateProfileToolTest extends EngineTestCase
             ],
         ])->assertHasNoErrors();
 
-        $access = $this->domain(ProfilesApi::class)->findOrFail($profile->id)->access;
+        $access = Profile::query()->findOrFail($profile->id)->access;
 
         $this->assertEquals(ProfileAccessData::from([
             'tools' => ['read'],

@@ -10,8 +10,8 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
 use Domain\Rules\Data\CreateRuleData;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Contracts\Tasks;
 use Domain\Tasks\Data\CreateTaskData;
-use Domain\Tasks\TasksApi;
 
 #[EngineTest(Search::class)]
 final class SearchTest extends EngineTestCase
@@ -35,7 +35,7 @@ final class SearchTest extends EngineTestCase
     public function test_blank_words_find_nothing_and_the_limit_holds(): void
     {
         $actor = $this->actor();
-        $tasks = $this->domain(TasksApi::class);
+        $tasks = $this->domain(Tasks::class);
 
         $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Socket one', brief: '')));
         $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Socket two', brief: '')));

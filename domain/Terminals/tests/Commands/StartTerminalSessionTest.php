@@ -24,7 +24,7 @@ use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
-use Domain\Profiles\ProfilesApi;
+use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resources\ProfileResource;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
@@ -262,7 +262,7 @@ final class StartTerminalSessionTest extends EngineTestCase
 
         $run = $this->dispatch($this->startCommand($chat));
 
-        $this->assertSame($profile->id, $this->domain(ProfilesApi::class)->forAgent($run->actorId)->get()->id);
+        $this->assertSame($profile->id, Profile::query()->forAgent($run->actorId)->sole()->id);
     }
 
     /**

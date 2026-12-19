@@ -13,7 +13,7 @@ use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Core\Agents\Contracts\Agents;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\Inboxes;
-use Domain\Profiles\ProfilesApi;
+use Domain\Profiles\Contracts\Profiles;
 use Generator;
 
 #[Handles(CreateChatCommand::class)]
@@ -23,7 +23,7 @@ final readonly class CreateChatHandler extends CommandHandler
 
     public function __construct(
         private Agents $agents,
-        private ProfilesApi $profiles,
+        private Profiles $profiles,
         private Inboxes $inboxes,
         private CommandBus $commands,
     ) {}
@@ -38,10 +38,6 @@ final readonly class CreateChatHandler extends CommandHandler
      */
     public function handle(CreateChatCommand $command, Account $account): Generator
     {
-        foreach ($command->hiddenProfile as $hidden) {
-            $this->profiles->createHidden($hidden->key, ...$hidden->profile->all());
-        }
-
         $conversation = $this->startConversation($account, $command->accountId, $command->data);
 
         $this->addToProfile($conversation->agentActorId, $command);
@@ -65,7 +61,7 @@ final readonly class CreateChatHandler extends CommandHandler
         }
 
         foreach ($command->hiddenProfile as $hidden) {
-            $this->profiles->addHiddenAgent($hidden->key, $agentActorId);
+            $this->profiles->addHiddenAgent($hidden->key, $agentActorId, ...$hidden->profile->all());
         }
     }
 }

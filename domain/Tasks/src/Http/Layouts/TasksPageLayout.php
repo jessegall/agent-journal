@@ -163,8 +163,16 @@ abstract class TasksPageLayout extends ListPageLayout
     final protected function creationForms(): array
     {
         $fields = [
-            CreationFieldData::text('title', __('tasks.creation_forms.label.title'), __('tasks.creation_forms.placeholder.what_needs_doing')),
-            CreationFieldData::multiline('brief', __('tasks.creation_forms.label.brief'), __('tasks.creation_forms.placeholder.what_done_looks')),
+            CreationFieldData::text(
+                'title',
+                __('tasks.creation_forms.label.title'),
+                __('tasks.creation_forms.placeholder.what_needs_doing'),
+            ),
+            CreationFieldData::multiline(
+                'brief',
+                __('tasks.creation_forms.label.brief'),
+                __('tasks.creation_forms.placeholder.what_done_looks'),
+            ),
         ];
 
         $title = __('tasks.creation_forms.title');
@@ -249,7 +257,8 @@ abstract class TasksPageLayout extends ListPageLayout
     {
         return $this->scoped(Task::query())
             ->withStatuses(...$statuses)
-            ->lowestNumbersFirst(self::LANDING_MAXIMUM)
+            ->lowestNumberFirst()
+            ->limit(self::LANDING_MAXIMUM)
             ->get();
     }
 }

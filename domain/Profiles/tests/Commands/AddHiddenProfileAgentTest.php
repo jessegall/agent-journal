@@ -4,56 +4,89 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
-use App\Drivers\Claude\ClaudeAccountProvider;
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Profiles\Commands\AddHiddenProfileAgent\AddHiddenProfileAgentCommand;
-use Domain\Profiles\Commands\CreateHiddenProfile\CreateHiddenProfileCommand;
-use Domain\Profiles\Data\CreateProfileData;
+use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
+use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
+use Domain\Profiles\Contracts\Profiles;
+use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Events\ProfileAgentAdded;
-use Domain\Profiles\ProfilesApi;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Domain\Profiles\Exceptions\ProfileRefused;
+use Domain\Profiles\Models\Profile;
+use Domain\Profiles\ProfileFilters;
+use Domain\Profiles\ProfileSearch;
+use Domain\Profiles\Tests\Support\SeedsProfiles;
+use Inertia\Testing\AssertableInertia;
 
 #[CommandTest(AddHiddenProfileAgentCommand::class)]
 final class AddHiddenProfileAgentTest extends EngineTestCase
 {
-    use SeedsAccounts;
+    use SeedsProfiles;
 
-    private const string KEY = 'editor';
+    private const string KEY = 'chat.sample';
+
+    private const string BRIEF = 'Help with the sample, briefly.';
+
+    public function test_the_profile_of_a_key_is_made_once_and_then_gets_the_new_values(): void
+    {
+        $this->actor();
+
+        $first = $this->hiddenProfile(self::KEY);
+        $second = $this->hiddenProfile(self::KEY, ['brief' => self::BRIEF]);
+
+        $this->assertSame($first->id, $second->id);
+
+        $this->assertDatabaseHas('profiles', [
+            'key' => self::KEY,
+            'brief' => self::BRIEF,
+        ]);
+    }
+
+    public function test_no_list_page_search_or_read_gives_it(): void
+    {
+        $this->actor();
+
+        $hidden = $this->hiddenProfile(self::KEY);
+        $profiles = $this->domain(Profiles::class);
+
+        $this->get('/profiles')->assertInertia(fn (AssertableInertia $page) => $page->has('results.items', 0));
+
+        $this->assertCount(0, $profiles->findMany(ProfileFilters::all()->limit(10)));
+        $this->assertTrue($profiles->find($hidden->id)->isEmpty());
+        $this->assertSame([], $this->app->make(ProfileSearch::class)->search($hidden->name, 5));
+    }
+
+    public function test_it_is_neither_changed_nor_deleted_by_hand(): void
+    {
+        $this->actor();
+
+        $hidden = $this->hiddenProfile(self::KEY);
+
+        $this->assertThrows(
+            fn () => $this->dispatch(new UpdateProfileCommand($hidden->id, UpdateProfileData::new('Mine'))),
+            ProfileRefused::class,
+        );
+
+        $this->assertThrows(fn () => $this->dispatch(new DeleteProfileCommand($hidden->id)), ProfileRefused::class);
+    }
 
     public function test_the_agent_works_by_the_hidden_profile_of_the_key(): void
     {
         $this->actor();
 
-        $data = CreateProfileData::new('Editor', new ClaudeAccountProvider(), 'sonnet', 'Edit the script.');
-
-        $hidden = $this->dispatch(new CreateHiddenProfileCommand(self::KEY, $data));
         $agent = $this->agentActor();
 
         $this->recordEvents();
 
-        $this->dispatch(new AddHiddenProfileAgentCommand(self::KEY, $agent->getKey()));
+        $hidden = $this->hiddenProfile(self::KEY, agentActorId: new Some($agent->getKey()));
 
-        $this->assertSame($hidden->id, $this->domain(ProfilesApi::class)->forAgent($agent->getKey())->get()->id);
+        $this->assertSame($hidden->id, Profile::query()->forAgent($agent->getKey())->sole()->id);
 
         $this->assertRaised(
             ProfileAgentAdded::class,
             static fn (ProfileAgentAdded $event): bool => $event->actorId === $agent->getKey(),
         );
-    }
-
-    public function test_a_key_without_a_hidden_profile_is_refused(): void
-    {
-        $this->actor();
-
-        $agent = $this->agentActor();
-
-        $this->assertThrows(
-            fn () => $this->dispatch(new AddHiddenProfileAgentCommand(self::KEY, $agent->getKey())),
-            ModelNotFoundException::class,
-        );
-
-        $this->assertDatabaseCount('agent_profiles', 0);
     }
 }

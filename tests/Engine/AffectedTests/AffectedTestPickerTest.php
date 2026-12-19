@@ -189,14 +189,26 @@ final class AffectedTestPickerTest extends EngineTestCase
     {
         $class = 'Tests\\Concepts\\Payroll\\WorkerPayrollTest';
         $methods = array_map(fn (int $i): string => 'test_a_long_method_name_number_'.$i, range(1, 600));
-        $selection = AffectedTestSelection::nearestOf([new RankedTest('tests/Concepts/Payroll/WorkerPayrollTest.php', $class, $methods, 0, 0)], 600, 0);
+
+        $selection = AffectedTestSelection::nearestOf(
+            [new RankedTest('tests/Concepts/Payroll/WorkerPayrollTest.php', $class, $methods, 0, 0)],
+            600,
+            0,
+        );
+
         $filters = $selection->filters(4000);
-        $matching = static fn (string $name): bool => array_any($filters, static fn (string $filter): bool => preg_match('/'.$filter.'/i', $name) === 1);
+
+        $matching = static fn (string $name): bool => array_any(
+            $filters,
+            static fn (string $filter): bool => preg_match('/'.$filter.'/i', $name) === 1,
+        );
 
         self::assertGreaterThan(1, count($filters));
         self::assertLessThanOrEqual(4000, max(array_map(strlen(...), $filters)));
         self::assertTrue($matching($class.'::test_a_long_method_name_number_7'));
         self::assertTrue($matching($class.'::test_a_long_method_name_number_600'));
+        self::assertTrue($matching($class.'::test_a_long_method_name_number_7 with data set "claude"'));
+        self::assertTrue($matching($class.'::test_a_long_method_name_number_7 with data set #0'));
         self::assertFalse($matching($class.'::test_a_long_method_name_number_7000'));
         self::assertFalse($matching($class.'::test_another_method'));
     }

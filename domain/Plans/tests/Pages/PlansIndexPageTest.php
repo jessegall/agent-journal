@@ -23,11 +23,11 @@ use Domain\Plans\Resources\PlanResource;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Contracts\Tasks;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Resources\TaskResource;
-use Domain\Tasks\TasksApi;
 use Inertia\Testing\AssertableInertia;
 
 #[PageTest(PlansIndexPage::class)]
@@ -137,7 +137,7 @@ final class PlansIndexPageTest extends EngineTestCase
         $phase = $this->phaseOf($plan);
         $finished = $this->task();
         $deleted = $this->task();
-        $tasks = $this->domain(TasksApi::class);
+        $tasks = $this->domain(Tasks::class);
 
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $finished->id));
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $deleted->id));

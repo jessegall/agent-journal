@@ -7,10 +7,11 @@ namespace Domain\Scripts\Bindings;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
+use Domain\Profiles\Contracts\ProfileContract;
+use Domain\Profiles\Contracts\Profiles;
 use Domain\Profiles\Models\Profile;
-use Domain\Profiles\ProfilesApi;
+use Domain\Profiles\ProfileFilters;
 use Domain\Profiles\ProfilesDomain;
-use Domain\Profiles\Resources\ProfileResource;
 use Domain\Scripts\Contracts\ScriptBinding;
 use Override;
 
@@ -20,7 +21,7 @@ use Override;
 #[RequiresOptionalDomain(ProfilesDomain::class)]
 final readonly class ProfileScriptBinding implements ScriptBinding
 {
-    public function __construct(private ProfilesApi $profiles) {}
+    public function __construct(private Profiles $profiles) {}
 
     /**
      * {@inheritDoc}
@@ -37,15 +38,15 @@ final readonly class ProfileScriptBinding implements ScriptBinding
     #[Override]
     public function recordsOf(Actor $actor): array
     {
-        $profile = $this->profiles->forAgent($actor->getKey());
+        $profile = $this->profiles->findMany(ProfileFilters::forAgent($actor->getKey()));
 
-        return iterator_to_array($profile->map(self::referenceOf(...)), false);
+        return $profile->map(self::referenceOf(...))->values()->all();
     }
 
     /**
      * The reference to the profile.
      */
-    private static function referenceOf(ProfileResource $profile): RecordReference
+    private static function referenceOf(ProfileContract $profile): RecordReference
     {
         return RecordReference::to(Profile::class, $profile->id);
     }

@@ -13,7 +13,7 @@ use App\Http\Data\ReaderLineData;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Data\Builders\PhaseViewDataBuilder;
 use Domain\Plans\Models\Phase;
-use Domain\Tasks\Dto\TaskSummary;
+use Domain\Tasks\Contracts\TaskContract;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -66,7 +66,7 @@ final class PhaseViewData extends JournalData
      *
      * @param  Phase  $phase
      * @param  bool  $isCurrent
-     * @param  array<string, TaskSummary>  $summaries  the tasks by their id
+     * @param  array<string, TaskContract>  $summaries  the tasks by their id
      * @return PhaseViewData
      */
     public static function fromPhase(Phase $phase, bool $isCurrent, array $summaries): self
@@ -96,7 +96,7 @@ final class PhaseViewData extends JournalData
      * Whether every task of the phase that is still there has ended; a phase without tasks is not finished.
      *
      * @param  Phase  $phase
-     * @param  array<string, TaskSummary>  $summaries  the tasks that are still there, by their id
+     * @param  array<string, TaskContract>  $summaries  the tasks that are still there, by their id
      * @return bool
      */
     public static function isFinished(Phase $phase, array $summaries): bool
@@ -130,8 +130,8 @@ final class PhaseViewData extends JournalData
      * The phase's tasks that are still there, in their order.
      *
      * @param  Phase  $phase
-     * @param  array<string, TaskSummary>  $summaries
-     * @return list<TaskSummary>
+     * @param  array<string, TaskContract>  $summaries
+     * @return list<TaskContract>
      */
     private static function tasksOf(Phase $phase, array $summaries): array
     {
@@ -149,21 +149,21 @@ final class PhaseViewData extends JournalData
     /**
      * Whether the task has ended.
      */
-    private static function hasEnded(TaskSummary $task): bool
+    private static function hasEnded(TaskContract $task): bool
     {
-        return $task->hasEnded;
+        return $task->hasEnded();
     }
 
     /**
      * The task with its number and title, and its state at the end.
      */
-    private static function taskLineOf(TaskSummary $task): ReaderLineData
+    private static function taskLineOf(TaskContract $task): ReaderLineData
     {
         $text = __('plans.phase.task_line_of.text', [
             'number' => $task->number,
             'title' => $task->title,
         ]);
 
-        return ReaderLineData::withNote($text, $task->statusLabel);
+        return ReaderLineData::withNote($text, $task->statusLabel());
     }
 }

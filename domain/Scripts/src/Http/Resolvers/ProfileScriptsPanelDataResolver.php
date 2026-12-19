@@ -9,13 +9,13 @@ use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\Pages\Contracts\PageResolver;
+use Domain\Profiles\Contracts\Profiles;
 use Domain\Profiles\Http\Requests\ProfileRequest;
-use Domain\Profiles\ProfilesApi;
+use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Scripts\Data\ProfileScriptsPanelData;
 use Domain\Scripts\Models\Script;
 use Override;
-use Domain\Profiles\Models\Profile;
 
 /**
  * The scripts that belong to the profile, and the form that makes one.
@@ -27,7 +27,7 @@ final readonly class ProfileScriptsPanelDataResolver implements PageResolver
 {
     public function __construct(
         private ProfileRequest $request,
-        private ProfilesApi $profiles,
+        private Profiles $profiles,
     ) {}
 
     /**

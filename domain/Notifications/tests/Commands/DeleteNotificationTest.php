@@ -8,15 +8,16 @@ use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Notifications\Commands\DeleteNotification\DeleteNotificationCommand;
 use Domain\Notifications\Events\NotificationDeleted;
-use Domain\Notifications\NotificationsApi;
-use Domain\Notifications\Resources\NotificationResource;
+use Domain\Notifications\Tests\Support\SeedsNotifications;
 
 #[CommandTest(DeleteNotificationCommand::class)]
 final class DeleteNotificationTest extends EngineTestCase
 {
+    use SeedsNotifications;
+
     public function test_the_notification_goes(): void
     {
-        $notification = $this->notification();
+        $notification = $this->notificationFor($this->actor()->getKey());
 
         $this->recordEvents();
 
@@ -24,16 +25,5 @@ final class DeleteNotificationTest extends EngineTestCase
 
         $this->assertDatabaseCount('notifications', 0);
         $this->assertRaised(NotificationDeleted::class);
-    }
-
-    private function notification(): NotificationResource
-    {
-        $this->actor();
-
-        return $this->domain(NotificationsApi::class)->create(
-            title: 'Task 12 is done',
-            text: 'The worker finished it.',
-            recipient: '01JAAAAAAAAAAAAAAAAAAAAAAA',
-        );
     }
 }

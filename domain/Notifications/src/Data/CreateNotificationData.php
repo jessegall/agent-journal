@@ -31,12 +31,4 @@ final class CreateNotificationData extends CommandData
     {
         return self::validateAndCreate(get_defined_vars());
     }
-
-    /**
-     * A notification of the title and text for the recipient.
-     */
-    public static function of(string $title, string $text, string $recipient): self
-    {
-        return self::new($title, $text, $recipient);
-    }
 }

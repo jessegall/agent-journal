@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Pages;
 
-use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Contracts\LockedFileSource;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Data\DialogReferenceData;
 use Domain\Profiles\Http\Pages\ImageShowPage;
-use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Resources\ProfileResource;
 use Domain\Profiles\Tests\Support\SavesToolkitChoices;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
@@ -231,13 +229,7 @@ final class ImageShowPageTest extends EngineTestCase
 
     public function test_a_hidden_profile_has_no_image_page(): void
     {
-        $hidden = $this->domain(ProfilesApi::class)->createHidden(
-            'toolkits.try',
-            name: 'Hidden',
-            program: new ClaudeAccountProvider(),
-            model: 'haiku',
-            brief: 'Try the image.',
-        );
+        $hidden = $this->hiddenProfile('toolkits.try');
 
         $this->withExceptionHandling()->get(route('profiles.images.show', $hidden->id))->assertNotFound();
     }

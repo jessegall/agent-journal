@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Support;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use Domain\Profiles\ProfilesApi;
+use Domain\Profiles\Contracts\Profiles;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\Contracts\DockerAccess;
 use Override;
@@ -16,7 +16,7 @@ use Override;
 #[RequiresOptionalDomain(ProfilesDomain::class)]
 final readonly class ProfileDockerAccess implements DockerAccess
 {
-    public function __construct(private ProfilesApi $profiles) {}
+    public function __construct(private Profiles $profiles) {}
 
     #[Override]
     public function allowsDocker(string $actorId): bool

@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Domain\Delegation\Commands\DispatchAgent;
 
 use App\Engine\Bus\Attributes\Atomic;
+use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Delegation\Commands\DelegationCommand;
 use Domain\Delegation\Data\DispatchAgentData;
 use Domain\Delegation\Data\DispatchedAgentData;
+use Domain\Profiles\Models\Profile;
 
 /**
  * Starts a journal subagent of the calling agent on a profile, with its work as the first message of their inbox and
@@ -23,6 +25,7 @@ final readonly class DispatchAgentCommand extends DelegationCommand implements A
     use HasAuthenticatedActor;
 
     public function __construct(
+        #[Target(Profile::class)]
         public string $profileId,
         public DispatchAgentData $data,
     ) {}

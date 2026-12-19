@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Pages;
 
 use App\Drivers\Claude\ClaudeAccountProvider;
+use App\Engine\Options\Some;
 use App\Engine\Presence\Commands\MarkActorOffline\MarkActorOfflineCommand;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Publishing\Commands\ComparePublication\ComparePublicationCommand;
@@ -15,23 +16,22 @@ use App\Engine\Publishing\Data\UpdateAgentPublicationData;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Support\SafeMarkdown;
-use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Profiles\Commands\CreateHiddenProfile\CreateHiddenProfileCommand;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
+use Domain\Profiles\Contracts\Profiles;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Http\Pages\ProfileShowPage;
-use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Resources\ProfileResource;
+use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 
 #[PageTest(ProfileShowPage::class)]
 final class ProfileShowPageTest extends EngineTestCase
 {
-    use SeedsAccounts;
+    use SeedsProfiles;
 
     public function test_the_profile_shows_beside_the_list(): void
     {
@@ -111,7 +111,7 @@ final class ProfileShowPageTest extends EngineTestCase
         $profile = $this->profile();
         $agent = $this->agentActor()->getKey();
 
-        $this->domain(ProfilesApi::class)->addAgent($profile->id, $agent);
+        $this->domain(Profiles::class)->addAgent($profile->id, $agent);
 
         $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->reloadOnly('preview', fn (AssertableInertia $reload) => $reload
@@ -126,7 +126,7 @@ final class ProfileShowPageTest extends EngineTestCase
 
         $this->behindActor();
 
-        $this->domain(ProfilesApi::class)->addAgent($profile->id, $actorId);
+        $this->domain(Profiles::class)->addAgent($profile->id, $actorId);
 
         $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('pendingAction.label', trans_choice('core.publishing.review.publish', 1, ['count' => 1]))
@@ -147,11 +147,7 @@ final class ProfileShowPageTest extends EngineTestCase
 
         $actorId = $this->behindActor();
 
-        $this->dispatch(
-            new CreateHiddenProfileCommand('checker', CreateProfileData::validateAndCreate($this->values())),
-        );
-
-        $this->domain(ProfilesApi::class)->addHiddenAgent('checker', $actorId);
+        $this->hiddenProfile('checker', agentActorId: new Some($actorId));
 
         $this->dispatch(
             new UpdateAgentPublicationCommand($actorId, UpdateAgentPublicationData::new(0, 'The disk is full.')),

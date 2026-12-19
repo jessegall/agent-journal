@@ -48,7 +48,7 @@
 - What an agent on a profile may use and where it may edit is enforced by the Profiles domain's root state, on every hook call, from the profile as it is then. A changed profile holds from the next tool call on. The checks that must pass before it stops are kept by a `ValidateChangesState` the root pushes at the first edit, which leaves once they pass.
 - Only the profile says it. No other state, tool, driver or page asks which profile an agent is on to allow or refuse something.
 - A refusal names what is allowed and what to do instead. An agent it keeps refusing to let stop is let go after a fixed number of refusals, and the profile's owner is notified.
-- A part of the journal that brings an agent of its own gives it a hidden profile: `CreateHiddenProfileCommand` with a key
-  and the values of this version, sent again with each use. No list, page, search or tool offers a hidden profile, and
+- A part of the journal that brings an agent of its own puts it on a hidden profile: `AddHiddenProfileAgentCommand` with a key
+  and the values of this version, sent with each new agent. No list, page, search or tool offers a hidden profile, and
   nobody changes one by hand.
 - The journal tools an agent cannot work without, such as reading and answering messages, are allowed on every profile.

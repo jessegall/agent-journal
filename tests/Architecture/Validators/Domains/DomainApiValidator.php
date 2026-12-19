@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
+use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\DomainApi;
 use Override;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Name;
@@ -41,7 +43,7 @@ final readonly class DomainApiValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'domain-api:1';
+        return 'domain-api:2';
     }
 
     /**
@@ -62,7 +64,6 @@ final readonly class DomainApiValidator extends CodeValidator
         $facts = [];
 
         foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
-            $implements = array_map(static fn (Name $interface): string => $interface->getLast(), $class->implements);
             $fullName = $class->namespacedName?->toString() ?? '';
             $separator = (int) strrpos($fullName, '\\');
 
@@ -72,14 +73,14 @@ final readonly class DomainApiValidator extends CodeValidator
                 'api' => self::declaredApiOf($class),
             ];
 
-            if (in_array('Domain', $implements, true)) {
+            if (self::isA($class, Domain::class)) {
                 $facts[] = [
                     'type' => self::DOMAIN,
                     ...$fact,
                 ];
             }
 
-            if (in_array('DomainApi', $implements, true)) {
+            if (self::isA($class, DomainApi::class)) {
                 $facts[] = [
                     'type' => self::API,
                     ...$fact,
@@ -131,6 +132,22 @@ final readonly class DomainApiValidator extends CodeValidator
     }
 
     /**
+     * Whether the class implements the contract itself or through another one, such as an API through its own contract.
+     *
+     * @param  Class_  $class
+     * @param  class-string  $contract
+     * @return bool
+     */
+    private static function isA(Class_ $class, string $contract): bool
+    {
+        return array_any(
+            $class->implements,
+            static fn (Name $interface): bool => $interface->toString() === $contract
+                || ParsedFile::extendsType($interface->toString(), $contract),
+        );
+    }
+
+    /**
      * The short name of the class the domain's api() gives back; empty when it declares none.
      */
     private static function declaredApiOf(Class_ $class): string
@@ -170,6 +187,11 @@ final readonly class DomainApiValidator extends CodeValidator
                             'LampsDomain must have LampsApi as its one API, and has none',
                             'RoomsDomain must have RoomsApi as its one API, and has RoomsApi, RoomsSecondApi',
                         ],
+                    ),
+                    new FixtureCase(
+                        'an API that implements DomainApi through its own contract counts as the API of its domain',
+                        ['tests/Fixtures/DomainApiContracts'],
+                        [],
                     ),
                 ];
             }

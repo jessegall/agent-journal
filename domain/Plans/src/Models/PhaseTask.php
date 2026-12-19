@@ -7,8 +7,8 @@ namespace Domain\Plans\Models;
 use App\Engine\Domains\ChildModel;
 use Domain\Plans\Models\Concerns\Api\PhaseTaskRelationApi;
 use Domain\Plans\Resources\PhaseTaskResource;
+use Domain\Tasks\Contracts\TaskContract;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Resources\TaskResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -49,7 +49,7 @@ final class PhaseTask extends ChildModel
     /**
      * Places the task at the end of the phase.
      */
-    public static function create(Phase $phase, TaskResource $task): self
+    public static function create(Phase $phase, TaskContract $task): self
     {
         $last = $phase->firstPhaseTasksFromLast()->map(self::positionOf(...));
         $location = new self();

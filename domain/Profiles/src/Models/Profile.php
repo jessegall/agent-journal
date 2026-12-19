@@ -11,6 +11,7 @@ use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Concerns\TracksText;
+use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
@@ -54,6 +55,8 @@ use Override;
 
 /**
  * The settings an agent starts with: which program, model and effort it runs on, and the brief it starts from. The root of the Profiles domain.
+ *
+ * @implements ApiRecordProvider<ProfileResource>
  *
  * @property string $id
  * @property string $actor_id
@@ -101,7 +104,7 @@ use Override;
 #[Table('profiles')]
 #[SequenceNumber('number')]
 #[ReloadSignal(ProfileEvent::class)]
-final class Profile extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SequentialRecord
+final class Profile extends RootModel implements ActionableRecord, ApiRecordProvider, ListedRecord, ReadableRecord, SequentialRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;

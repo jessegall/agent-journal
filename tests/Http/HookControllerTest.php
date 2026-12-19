@@ -22,10 +22,10 @@ use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Contracts\Tasks;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\TasksApi;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Router;
 
@@ -132,7 +132,7 @@ final class HookControllerTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->agentActor();
-        $tasks = $this->domain(TasksApi::class);
+        $tasks = $this->domain(Tasks::class);
 
         $task = $this->asActor(
             $agent,

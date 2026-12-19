@@ -111,10 +111,12 @@ final class UpdateScriptTest extends EngineTestCase
     public function test_a_source_that_does_not_read_is_refused(): void
     {
         $script = $this->script();
-        $data = UpdateScriptData::new(source: "ON Nowhere AS event\nEND\n");
-        $command = new UpdateScriptCommand($script->id, None::create(), $data);
 
-        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
+        $this->assertThrows(
+            static fn () => UpdateScriptData::new(source: "ON Nowhere AS event\nEND\n"),
+            ValidationException::class,
+        );
+
         $this->assertDatabaseCount('script_revisions', 1);
     }
 

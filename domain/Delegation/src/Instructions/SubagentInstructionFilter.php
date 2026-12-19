@@ -6,7 +6,7 @@ namespace Domain\Delegation\Instructions;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Instructions\Contracts\InstructionFilter;
-use Domain\Profiles\ProfilesApi;
+use Domain\Profiles\Contracts\Profiles;
 use Override;
 
 /**
@@ -19,7 +19,7 @@ final readonly class SubagentInstructionFilter implements InstructionFilter
      */
     private const string DISPATCH = 'dispatch';
 
-    public function __construct(private ProfilesApi $profiles) {}
+    public function __construct(private Profiles $profiles) {}
 
     #[Override]
     public function refusedKeys(Actor $actor): array

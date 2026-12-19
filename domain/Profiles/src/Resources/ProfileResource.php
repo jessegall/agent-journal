@@ -10,9 +10,11 @@ use App\Engine\Data\JournalResource;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
+use Domain\Profiles\Contracts\ProfileContract;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\ProfileRequirementData;
 use Domain\Profiles\Models\AgentProfile;
+use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ToolkitSelection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -26,7 +28,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  */
 #[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
-final class ProfileResource extends JournalResource implements ActionNotice
+final class ProfileResource extends JournalResource implements ActionNotice, ProfileContract
 {
     /**
      * @param  string  $id
@@ -46,7 +48,7 @@ final class ProfileResource extends JournalResource implements ActionNotice
      * @param  Option<string>  $textDigest
      * @param  string  $effort
      * @param  list<string>  $excludedInstructions
-     * @param  Collection<int, AgentProfileResource>  $agents
+     * @param  Option<Collection<int, AgentProfileResource>>  $agents
      * @param  Option<ToolkitSelectionResource>  $toolkitSelection
      */
     public function __construct(
@@ -69,8 +71,7 @@ final class ProfileResource extends JournalResource implements ActionNotice
         public readonly string $effort,
         public readonly array $excludedInstructions,
         #[RelatedResourceOf(AgentProfile::class)]
-        #[DataCollectionOf(AgentProfileResource::class)]
-        public readonly Collection $agents,
+        public readonly Option $agents,
         #[RelatedResourceOf(ToolkitSelection::class)]
         public readonly Option $toolkitSelection,
     ) {}
@@ -82,5 +83,23 @@ final class ProfileResource extends JournalResource implements ActionNotice
     public function actionNotice(): string
     {
         return __('profiles.resource.action_notice', ['number' => $this->number]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function writesFiles(): bool
+    {
+        return $this->access->writesFiles();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function isShippedDefault(): bool
+    {
+        return $this->name === Profile::DEFAULT_NAME;
     }
 }

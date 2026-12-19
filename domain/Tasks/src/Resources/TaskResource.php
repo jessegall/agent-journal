@@ -10,12 +10,12 @@ use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
 use App\Http\Pages\Contracts\CreatedNotice;
+use Domain\Tasks\Contracts\TaskContract;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\TaskLog;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Override;
-use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
@@ -24,7 +24,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  */
 #[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
-final class TaskResource extends JournalResource implements ActionNotice, CreatedNotice
+final class TaskResource extends JournalResource implements ActionNotice, CreatedNotice, TaskContract
 {
     /**
      * @param  string  $id
@@ -37,7 +37,7 @@ final class TaskResource extends JournalResource implements ActionNotice, Create
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  Option<TaskLogResource>  $lastLog
-     * @param  Collection<int, TaskLogResource>  $logs
+     * @param  Option<Collection<int, TaskLogResource>>  $logs
      */
     public function __construct(
         public readonly string $id,
@@ -52,8 +52,7 @@ final class TaskResource extends JournalResource implements ActionNotice, Create
         #[RelatedResourceOf(TaskLog::class)]
         public readonly Option $lastLog,
         #[RelatedResourceOf(TaskLog::class)]
-        #[DataCollectionOf(TaskLogResource::class)]
-        public readonly Collection $logs,
+        public readonly Option $logs,
     ) {}
 
     /**
@@ -75,5 +74,23 @@ final class TaskResource extends JournalResource implements ActionNotice, Create
             'number' => $this->number,
             'label' => $this->status->label(),
         ]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function statusLabel(): string
+    {
+        return $this->status->label();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function hasEnded(): bool
+    {
+        return $this->status->isEnded();
     }
 }

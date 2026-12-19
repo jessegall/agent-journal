@@ -5,44 +5,26 @@ declare(strict_types=1);
 namespace Domain\Notifications;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\Contracts\DomainApi;
-use App\Engine\Options\Option;
 use Domain\Notifications\Commands\CreateNotification\CreateNotificationCommand;
+use Domain\Notifications\Contracts\Notifications;
 use Domain\Notifications\Data\CreateNotificationData;
-use Domain\Notifications\Models\Notification;
-use Domain\Notifications\Resources\NotificationResource;
+use Override;
 
 /**
- * The reads and writes of the Notifications domain.
+ * The writes of the notifications for other domains.
  */
-final readonly class NotificationsApi implements DomainApi
+final readonly class NotificationsApi implements Notifications
 {
     public function __construct(private CommandBus $commands) {}
 
-    // ----------[ Reads ]----------
-
     /**
-     * The notification with the id, if there is one.
-     *
-     * @param  string  $id
-     * @return Option<NotificationResource>
+     * {@inheritDoc}
      */
-    public function find(string $id): Option
+    #[Override]
+    public function create(string $title, string $text, string $recipientId): void
     {
-        return Notification::findById($id)->map(
-            static fn (Notification $notification): NotificationResource => $notification->asResource(),
-        );
-    }
+        $data = CreateNotificationData::new($title, $text, $recipientId);
 
-    // ----------[ Writes ]----------
-
-    /**
-     * Creates a notification for the actor and gives back its resource.
-     */
-    public function create(string $title, string $text, string $recipient): NotificationResource
-    {
-        $data = CreateNotificationData::of($title, $text, $recipient);
-
-        return $this->commands->dispatch(new CreateNotificationCommand($data));
+        $this->commands->dispatch(new CreateNotificationCommand($data));
     }
 }

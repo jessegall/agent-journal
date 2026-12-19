@@ -8,19 +8,19 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Notifications\Http\Controllers\UpdateUnreadNotificationsController;
 use Domain\Notifications\Models\Notification;
-use Domain\Notifications\NotificationsApi;
+use Domain\Notifications\Tests\Support\SeedsNotifications;
 
 #[Tests(UpdateUnreadNotificationsController::class)]
 final class UpdateUnreadNotificationsControllerTest extends EngineTestCase
 {
+    use SeedsNotifications;
+
     public function test_a_post_marks_every_unread_notification_of_the_actor_read(): void
     {
         $actor = $this->actor();
-        $notifications = $this->domain(NotificationsApi::class);
 
-        $notifications->create(title: 'Task done', text: 'Task 7 is done.', recipient: $actor->getKey());
-
-        $notifications->create(title: 'Plan done', text: 'Plan 2 is done.', recipient: $actor->getKey());
+        $this->notificationFor($actor->getKey());
+        $this->notificationFor($actor->getKey());
 
         $this->from('/notifications')->post('/notifications/unread')->assertRedirect('/notifications');
 

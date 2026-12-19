@@ -89,40 +89,24 @@ final class CreateScriptTest extends EngineTestCase
 
     public function test_a_script_that_does_not_read_is_refused_with_its_line(): void
     {
-        $data = CreateScriptData::new(
-            'Broken',
-            "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\n",
-        );
-
         $this->actor();
 
-        $command = new CreateScriptCommand(None::create(), $data);
+        $source = "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\n";
 
-        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
+        $this->assertThrows(static fn () => CreateScriptData::new('Broken', $source), ValidationException::class);
         $this->assertDatabaseCount('scripts', 0);
         $this->assertDatabaseCount('script_revisions', 0);
     }
 
     public function test_a_script_naming_what_the_journal_does_not_have_is_refused(): void
     {
-        $authenticatedActorId = $this->actor()->getKey();
+        $this->actor();
 
-        $unknownData = CreateScriptData::new(
-            'Dirty',
-            "ON Journal.Agents.Hooks.StopRequested AS hook\n  REQUIRE NOT workspace.dirty\nEND\n",
-        );
+        $unknown = "ON Journal.Agents.Hooks.StopRequested AS hook\n  REQUIRE NOT workspace.dirty\nEND\n";
+        $run = "ON Journal.Agents.Hooks.StopRequested AS hook\n  RUN tests\nEND\n";
 
-        $runData = CreateScriptData::new('Run', "ON Journal.Agents.Hooks.StopRequested AS hook\n  RUN tests\nEND\n");
-
-        $this->assertThrows(
-            fn () => $this->dispatch(new CreateScriptCommand(None::create(), $unknownData)),
-            ValidationException::class,
-        );
-
-        $this->assertThrows(
-            fn () => $this->dispatch(new CreateScriptCommand(None::create(), $runData)),
-            ValidationException::class,
-        );
+        $this->assertThrows(static fn () => CreateScriptData::new('Dirty', $unknown), ValidationException::class);
+        $this->assertThrows(static fn () => CreateScriptData::new('Run', $run), ValidationException::class);
     }
 
     public function test_a_blank_name_is_refused(): void

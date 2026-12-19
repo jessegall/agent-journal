@@ -15,7 +15,7 @@ use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
-use Domain\Profiles\ProfilesApi;
+use Domain\Profiles\Models\Profile;
 use Domain\Scripts\Http\Controllers\StartScriptChatController;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Tests\Support\SeedsScripts;
@@ -49,17 +49,23 @@ final class StartScriptChatControllerTest extends EngineTestCase
             'inbox' => $chat->id,
         ]));
 
-        $this->assertContains(self::MESSAGE, array_map(static fn (MessageContract $message): string => $message->body, $this->messagesIn($chat->id)));
+        $this->assertContains(
+            self::MESSAGE,
+            array_map(static fn (MessageContract $message): string => $message->body, $this->messagesIn($chat->id)),
+        );
 
         $links = $this->app->make(LinkReader::class)->of(RecordReference::to(Script::class, $script->id));
 
         $this->assertSame([$chat->id], $links->where('source_id', $chat->id)->pluck('source_id')->all());
 
-        $agentIds = array_values(array_diff($this->domain(Inboxes::class)->findOrFail($chat->id, InboxFilters::all()->withMembers())->memberActorIds(), [
+        $agentIds = array_values(array_diff($this->domain(Inboxes::class)->findOrFail(
+            $chat->id,
+            InboxFilters::all()->withMembers(),
+        )->memberActorIds(), [
             $actor->getKey(),
         ]));
 
-        $profile = $this->domain(ProfilesApi::class)->forAgent($agentIds[0])->get();
+        $profile = Profile::query()->forAgent($agentIds[0])->sole();
         $agent = Agent::query()->forActorIds([$agentIds[0]])->sole();
 
         $this->assertSame('scripts.script-editor', $profile->key->get());
@@ -77,7 +83,9 @@ final class StartScriptChatControllerTest extends EngineTestCase
 
         $this->codexAccount('Work');
 
-        $this->withExceptionHandling()->post(route('scripts.chat.store', $this->script()->id), ['body' => ''])->assertSessionHasErrors('body');
+        $this->withExceptionHandling()
+            ->post(route('scripts.chat.store', $this->script()->id), ['body' => ''])
+            ->assertSessionHasErrors('body');
 
         $this->assertCount(0, $this->domain(Inboxes::class)->findMany(InboxFilters::forActor($actor)));
     }

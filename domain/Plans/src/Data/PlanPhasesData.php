@@ -14,7 +14,7 @@ use App\Http\Data\CreationFormData;
 use App\Http\Data\CreationOptionData;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Models\Phase;
-use Domain\Tasks\Dto\TaskSummary;
+use Domain\Tasks\Contracts\TaskContract;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -44,8 +44,8 @@ final class PlanPhasesData extends JournalData
      * open tasks to it.
      *
      * @param  list<Phase>  $phases
-     * @param  list<TaskSummary>  $openTasks
-     * @param  array<string, TaskSummary>  $summaries  the plan's tasks by their id
+     * @param  list<TaskContract>  $openTasks
+     * @param  array<string, TaskContract>  $summaries  the plan's tasks by their id
      * @return PlanPhasesData
      */
     public static function fromPhases(array $phases, array $openTasks, array $summaries): self
@@ -62,7 +62,7 @@ final class PlanPhasesData extends JournalData
      * Each phase as its page shows it, the first one not finished marked as the phase now.
      *
      * @param  list<Phase>  $phases
-     * @param  array<string, TaskSummary>  $summaries
+     * @param  array<string, TaskContract>  $summaries
      * @return list<PhaseViewData>
      */
     private static function viewsOf(array $phases, array $summaries): array
@@ -83,7 +83,7 @@ final class PlanPhasesData extends JournalData
      * The first phase not finished; none when every phase is.
      *
      * @param  list<Phase>  $phases
-     * @param  array<string, TaskSummary>  $summaries
+     * @param  array<string, TaskContract>  $summaries
      * @return Option<Phase>
      */
     private static function currentOf(array $phases, array $summaries): Option
@@ -101,7 +101,7 @@ final class PlanPhasesData extends JournalData
      * The form of each phase that adds one of the open tasks to it.
      *
      * @param  list<Phase>  $phases
-     * @param  list<TaskSummary>  $openTasks
+     * @param  list<TaskContract>  $openTasks
      * @return list<CreationFormData>
      */
     private static function formsOf(array $phases, array $openTasks): array
@@ -126,16 +126,20 @@ final class PlanPhasesData extends JournalData
     private static function addTaskFormOf(Phase $phase, array $options): CreationFormData
     {
         $field = CreationFieldData::choice('task', __('plans.phase.add_task_form.task'), $options);
-        $address = ReaderActionAddress::of(AddPhaseTaskCommand::class, $phase->plan_id, ['phase' => $phase->id]);
-        $title = __('plans.phase.add_task_form.title', ['title' => $phase->title]);
 
-        return CreationFormData::of(PhaseViewData::addTaskDialogOf($phase), $title, [$field], __('plans.phase.add_task_form.submit'), $address);
+        return CreationFormData::of(
+            PhaseViewData::addTaskDialogOf($phase),
+            __('plans.phase.add_task_form.title', ['title' => $phase->title]),
+            [$field],
+            __('plans.phase.add_task_form.submit'),
+            ReaderActionAddress::of(AddPhaseTaskCommand::class, $phase->plan_id, ['phase' => $phase->id]),
+        );
     }
 
     /**
      * An open task as a choice of the form, by its number and title.
      */
-    private static function optionOf(TaskSummary $task): CreationOptionData
+    private static function optionOf(TaskContract $task): CreationOptionData
     {
         $label = __('plans.phase.task_line_of.text', [
             'number' => $task->number,

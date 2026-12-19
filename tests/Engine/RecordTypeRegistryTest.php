@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
-use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\Exceptions\RecordNumberUnknown;
 use App\Engine\Records\Exceptions\RecordTypeUnknown;
@@ -14,18 +13,19 @@ use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Profiles\Commands\CreateHiddenProfile\CreateHiddenProfileCommand;
-use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Contracts\Tasks;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\TasksApi;
 use Illuminate\Support\Facades\DB;
 
 #[EngineTest(RecordTypeRegistry::class)]
 final class RecordTypeRegistryTest extends EngineTestCase
 {
+    use SeedsProfiles;
+
     public function test_a_listed_root_is_named_by_its_word(): void
     {
         $this->actor();
@@ -42,7 +42,7 @@ final class RecordTypeRegistryTest extends EngineTestCase
 
     public function test_records_of_several_types_come_in_the_order_they_are_named_with_one_read_a_type(): void
     {
-        $tasks = $this->domain(TasksApi::class);
+        $tasks = $this->domain(Tasks::class);
         $inbox = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$this->actor()]);
         $first = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'First', brief: 'Do it.')));
         $second = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Second', brief: 'Do it.')));
@@ -87,9 +87,7 @@ final class RecordTypeRegistryTest extends EngineTestCase
     {
         $this->actor();
 
-        $data = CreateProfileData::new('Editor', new ClaudeAccountProvider(), 'sonnet', 'Edit the script.');
-
-        $hidden = $this->dispatch(new CreateHiddenProfileCommand('editor', $data));
+        $hidden = $this->hiddenProfile('editor');
         $types = $this->app->make(RecordTypeRegistry::class);
 
         $this->assertTrue($types->findRecord(RecordReference::to(Profile::class, $hidden->id))->isEmpty());

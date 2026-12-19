@@ -127,7 +127,7 @@ readonly outcome: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly lastLog: TaskLogResource | null,
-readonly logs: TaskLogResource[],
+readonly logs: TaskLogResource[] | null,
 };
 export type TaskShowPage = {
 reader?: RecordReaderData,
@@ -143,13 +143,6 @@ hasTopBar: boolean,
 };
 export type TaskStatus = 'open' | 'started' | 'blocked' | 'testing' | 'completed' | 'cancelled';
 export type TaskStatusAction = 'start' | 'finish' | 'block' | 'cancel';
-export type TaskSummary = {
-readonly id: string,
-readonly number: number,
-readonly title: string,
-readonly statusLabel: string,
-readonly hasEnded: boolean,
-};
 export type TasksIndexPage = {
 results?: ListResultsData,
 frame?: ListFrameData,

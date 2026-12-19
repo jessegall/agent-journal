@@ -52,9 +52,9 @@ final class CreateAccountTest extends EngineTestCase
 
         $provider = new ClaudeAccountProvider();
 
-        $firstData = CreateAccountData::new($provider->key(), 'a-setup-token');
+        $firstData = CreateAccountData::new($provider, 'a-setup-token');
 
-        $secondData = CreateAccountData::new($provider->key(), 'another-setup-token');
+        $secondData = CreateAccountData::new($provider, 'another-setup-token');
 
         $firstAccount = $this->dispatch(new CreateAccountCommand(self::FOLDER, $firstData));
         $secondAccount = $this->dispatch(new CreateAccountCommand(self::SECOND_FOLDER, $secondData));

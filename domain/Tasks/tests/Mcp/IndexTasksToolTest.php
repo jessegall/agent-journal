@@ -9,11 +9,11 @@ use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Contracts\Tasks;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Mcp\Tools\IndexTasksTool;
-use Domain\Tasks\TasksApi;
 
 #[ToolTest(IndexTasksTool::class)]
 final class IndexTasksToolTest extends EngineTestCase
@@ -39,7 +39,7 @@ final class IndexTasksToolTest extends EngineTestCase
     {
         $this->actor();
 
-        $tasks = $this->domain(TasksApi::class);
+        $tasks = $this->domain(Tasks::class);
         $done = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Finished', brief: 'Done.')));
 
         $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Open', brief: 'Not yet.')));

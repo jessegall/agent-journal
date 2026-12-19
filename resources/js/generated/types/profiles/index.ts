@@ -250,7 +250,7 @@ readonly key: string | null,
 readonly textDigest: string | null,
 readonly effort: string,
 readonly excludedInstructions: string[],
-readonly agents: AgentProfileResource[],
+readonly agents: AgentProfileResource[] | null,
 readonly toolkitSelection: ToolkitSelectionResource | null,
 };
 export type ProfileShowPage = {

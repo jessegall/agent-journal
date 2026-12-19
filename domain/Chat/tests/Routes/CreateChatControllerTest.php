@@ -19,7 +19,7 @@ use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
-use Domain\Profiles\ProfilesApi;
+use Domain\Profiles\Models\Profile;
 use Domain\Projects\ProjectsDomain;
 
 #[Tests(CreateChatController::class)]
@@ -63,7 +63,7 @@ final class CreateChatControllerTest extends EngineTestCase
 
         $response->assertRedirect(route('chats.show', $chat->id));
         $this->assertSame(self::LABEL, $chat->label);
-        $this->assertSame($profile->id, $this->domain(ProfilesApi::class)->forAgent($agent->actorId)->get()->id);
+        $this->assertSame($profile->id, Profile::query()->forAgent($agent->actorId)->sole()->id);
 
         $this->assertEqualsCanonicalizing(
             [$viewer->getKey(), $agent->actorId],

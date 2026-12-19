@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plans\Support;
 
 use Domain\Plans\Models\Plan;
-use Domain\Tasks\TasksApi;
+use Domain\Tasks\Contracts\Tasks;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final readonly class PlanProgressReader
 {
-    public function __construct(private TasksApi $tasks) {}
+    public function __construct(private Tasks $tasks) {}
 
     /**
      * Gives each plan that has no counts yet the counts of its tasks and of those that have ended.
@@ -32,7 +32,7 @@ final readonly class PlanProgressReader
         $uncounted->load('phaseTasks');
 
         $taskIds = $uncounted->flatMap(self::taskIdsOf(...))->values()->all();
-        $tasks = $this->tasks->summariesOf($taskIds);
+        $tasks = $this->tasks->findMany($taskIds)->all();
 
         foreach ($uncounted as $plan) {
             $plan->withTaskProgress($tasks);

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Http\Menus;
 
-use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
 use App\Engine\Testing\Attributes\EngineTest;
@@ -19,13 +18,13 @@ use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Http\DocumentFormFactory;
-use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
-use Domain\Profiles\Data\CreateProfileData;
-use Domain\Profiles\ProfilesApi;
+use Domain\Profiles\Tests\Support\SeedsProfiles;
 
 #[EngineTest(RecordMenu::class)]
 final class RecordMenuTest extends EngineTestCase
 {
+    use SeedsProfiles;
+
     public function test_a_document_gives_edit_first_and_delete_last(): void
     {
         $actor = $this->actor();
@@ -69,31 +68,11 @@ final class RecordMenuTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        $profiles = $this->domain(ProfilesApi::class);
-        $hidden = $profiles->createHidden('editor', ...$this->profileData('Editor'));
-
-        $offered = $this->dispatch(
-            new CreateProfileCommand(CreateProfileData::new(...$this->profileData('Worker'))),
-        );
+        $hidden = $this->hiddenProfile('editor');
+        $offered = $this->profile();
 
         $this->assertTrue($this->open("profile:{$hidden->id}", $actor)->isEmpty());
         $this->assertTrue($this->open("profile:{$offered->id}", $actor)->isDefined());
-    }
-
-    /**
-     * The values of a profile of the name.
-     *
-     * @param  string  $name
-     * @return array<string, string>
-     */
-    private function profileData(string $name): array
-    {
-        return [
-            'name' => $name,
-            'program' => new ClaudeAccountProvider(),
-            'model' => 'sonnet',
-            'brief' => 'Edit the script.',
-        ];
     }
 
     /**

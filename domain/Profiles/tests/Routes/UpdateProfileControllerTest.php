@@ -9,7 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\ProfileRequirementData;
 use Domain\Profiles\Http\Controllers\UpdateProfileController;
-use Domain\Profiles\ProfilesApi;
+use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 
 #[Tests(UpdateProfileController::class)]
@@ -36,7 +36,7 @@ final class UpdateProfileControllerTest extends EngineTestCase
             ->post(route('profiles.update', $profile->id), $form)
             ->assertRedirect(route('profiles.show', $profile->id));
 
-        $changed = $this->domain(ProfilesApi::class)->findOrFail($profile->id);
+        $changed = Profile::query()->findOrFail($profile->id);
 
         $this->assertSame('Reviewer', $changed->name);
 
@@ -69,7 +69,7 @@ final class UpdateProfileControllerTest extends EngineTestCase
             ->assertSessionHasErrors('canDispatchNativeSubagents');
 
         $this->assertFalse(
-            $this->domain(ProfilesApi::class)->findOrFail($profile->id)->access->canDispatchNativeSubagents,
+            Profile::query()->findOrFail($profile->id)->access->canDispatchNativeSubagents,
         );
     }
 
@@ -127,11 +127,11 @@ final class UpdateProfileControllerTest extends EngineTestCase
             ],
         ])->assertSessionHasErrors('requirements.0.command');
 
-        $requirements = $this->domain(ProfilesApi::class)->findOrFail($profile->id)->requirements;
+        $requirements = Profile::query()->findOrFail($profile->id)->requirements;
 
         $saved = array_map(
             static fn (ProfileRequirementData $requirement): array => $requirement->toArray(),
-            $requirements,
+            $requirements->all(),
         );
 
         $this->assertSame([$tests], $saved);

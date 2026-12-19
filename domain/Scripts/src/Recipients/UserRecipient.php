@@ -7,7 +7,7 @@ namespace Domain\Scripts\Recipients;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Models\User;
-use Domain\Notifications\NotificationsApi;
+use Domain\Notifications\Contracts\Notifications;
 use Domain\Notifications\NotificationsDomain;
 use Domain\Scripts\Contracts\ScriptRecipient;
 use Domain\Scripts\Data\ScriptDeliveryData;
@@ -19,7 +19,7 @@ use Override;
 #[RequiresOptionalDomain(NotificationsDomain::class)]
 final readonly class UserRecipient implements ScriptRecipient
 {
-    public function __construct(private NotificationsApi $notifications) {}
+    public function __construct(private Notifications $notifications) {}
 
     #[Override]
     public static function key(): string

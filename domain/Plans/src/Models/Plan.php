@@ -37,9 +37,8 @@ use Domain\Plans\Exceptions\PlanRefused;
 use Domain\Plans\Models\Concerns\Api\PlanRelationApi;
 use Domain\Plans\Resources\PlanResource;
 use Domain\Plans\Support\PlanProgressReader;
-use Domain\Tasks\Dto\TaskSummary;
+use Domain\Tasks\Contracts\TaskContract;
 use Domain\Tasks\Events\TaskEvent;
-use Domain\Tasks\Resources\TaskResource;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -173,7 +172,7 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
     /**
      * Takes a task out of the plan, from whichever phase holds it.
      */
-    public function removeTask(TaskResource $task): void
+    public function removeTask(TaskContract $task): void
     {
         $this->assertHolds($task->id);
         $this->phaseTasksOf($task->id)->delete();
@@ -245,7 +244,7 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
      * The plan with the counts of its tasks and of those that have ended, from the tasks as they are now; a task that is
      * gone is not counted.
      *
-     * @param  array<string, TaskSummary>  $tasks  the tasks by their id
+     * @param  array<string, TaskContract>  $tasks  the tasks by their id
      * @return self
      */
     public function withTaskProgress(array $tasks): self
@@ -389,9 +388,9 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
     /**
      * Whether the task has ended.
      */
-    private static function hasEnded(TaskSummary $task): bool
+    private static function hasEnded(TaskContract $task): bool
     {
-        return $task->hasEnded;
+        return $task->hasEnded();
     }
 
     // ----------[ Scopes ]----------

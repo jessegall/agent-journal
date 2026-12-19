@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
@@ -47,6 +48,8 @@ use Override;
 /**
  * One unit of work: the root of the Tasks domain.
  *
+ * @implements ApiRecordProvider<TaskResource>
+ *
  * @property string $id
  * @property string $actor_id
  * @property int $number
@@ -65,12 +68,10 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> lastChangedFirst(int $count)
- * @method static \App\Engine\Domains\ModelQuery<static> lowestNumbersFirst(int $count)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
- * @method static \App\Engine\Domains\ModelQuery<static> outsideIds(list<string> $ids)
  * @method static \App\Engine\Domains\ModelQuery<static> ownedBy(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> startedLowestNumberFirst()
@@ -82,7 +83,7 @@ use Override;
 #[Table('tasks')]
 #[SequenceNumber('number')]
 #[ReloadSignal(TaskEvent::class)]
-final class Task extends RootModel implements ActionableRecord, AddressedRecord, ListedRecord, ReadableRecord, SequentialRecord
+final class Task extends RootModel implements ActionableRecord, AddressedRecord, ApiRecordProvider, ListedRecord, ReadableRecord, SequentialRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
@@ -333,18 +334,6 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     /**
-     * Leaves out the tasks of the ids.
-     *
-     * @param  Builder<self>  $query
-     * @param  list<string>  $ids
-     */
-    #[Scope]
-    protected function outsideIds(Builder $query, array $ids): void
-    {
-        $query->whereNotIn('id', $ids);
-    }
-
-    /**
      * Keeps the tasks that have not ended.
      *
      * @param  Builder<self>  $query
@@ -379,15 +368,14 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     /**
-     * Keeps the first few tasks by number, lowest first.
+     * Orders the tasks by number, lowest first.
      *
      * @param  Builder<self>  $query
-     * @param  int  $count
      */
     #[Scope]
-    protected function lowestNumbersFirst(Builder $query, int $count): void
+    protected function lowestNumberFirst(Builder $query): void
     {
-        $query->orderBy('number')->limit($count);
+        $query->orderBy('number');
     }
 
     /**

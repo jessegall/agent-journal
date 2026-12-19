@@ -8,29 +8,19 @@ use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Notifications\Mcp\Tools\DeleteNotificationTool;
-use Domain\Notifications\NotificationsApi;
-use Domain\Notifications\Resources\NotificationResource;
+use Domain\Notifications\Tests\Support\SeedsNotifications;
 
 #[ToolTest(DeleteNotificationTool::class)]
 final class DeleteNotificationToolTest extends EngineTestCase
 {
+    use SeedsNotifications;
+
     public function test_the_notification_goes(): void
     {
-        $notification = $this->notification();
+        $notification = $this->notificationFor($this->actor()->getKey());
 
         JournalServer::tool(DeleteNotificationTool::class, ['notification' => $notification->id])->assertHasNoErrors();
 
         $this->assertDatabaseMissing('notifications', ['id' => $notification->id]);
-    }
-
-    private function notification(): NotificationResource
-    {
-        $this->actor();
-
-        return $this->domain(NotificationsApi::class)->create(
-            title: 'Task 12 is done',
-            text: 'The worker finished it.',
-            recipient: '01JAAAAAAAAAAAAAAAAAAAAAAA',
-        );
     }
 }

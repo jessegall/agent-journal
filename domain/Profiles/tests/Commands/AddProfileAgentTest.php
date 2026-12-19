@@ -4,17 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
-use App\Drivers\Claude\ClaudeAccountProvider;
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Profiles\Commands\AddHiddenProfileAgent\AddHiddenProfileAgentCommand;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
-use Domain\Profiles\Commands\CreateHiddenProfile\CreateHiddenProfileCommand;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
-use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Events\ProfileAgentAdded;
 use Domain\Profiles\Exceptions\ProfileRefused;
-use Domain\Profiles\ProfilesApi;
+use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Str;
@@ -35,7 +32,7 @@ final class AddProfileAgentTest extends EngineTestCase
 
         $this->dispatch(new AddProfileAgentCommand($profile->id, $agent->getKey()));
 
-        $this->assertSame($profile->id, $this->domain(ProfilesApi::class)->forAgent($agent->getKey())->get()->id);
+        $this->assertSame($profile->id, Profile::query()->forAgent($agent->getKey())->sole()->id);
 
         $this->assertRaised(
             ProfileAgentAdded::class,
@@ -55,7 +52,7 @@ final class AddProfileAgentTest extends EngineTestCase
 
         $this->dispatch(new AddProfileAgentCommand($reviewer->id, $agent->getKey()));
 
-        $this->assertSame($reviewer->id, $this->domain(ProfilesApi::class)->forAgent($agent->getKey())->get()->id);
+        $this->assertSame($reviewer->id, Profile::query()->forAgent($agent->getKey())->sole()->id);
         $this->assertDatabaseCount('agent_profiles', 1);
     }
 
@@ -65,10 +62,7 @@ final class AddProfileAgentTest extends EngineTestCase
 
         $agent = $this->agentActor();
 
-        $data = CreateProfileData::new('Editor', new ClaudeAccountProvider(), 'sonnet', 'Edit the script.');
-
-        $this->dispatch(new CreateHiddenProfileCommand('editor', $data));
-        $this->dispatch(new AddHiddenProfileAgentCommand('editor', $agent->getKey()));
+        $this->hiddenProfile('editor', agentActorId: new Some($agent->getKey()));
 
         $this->expectExceptionObject(ProfileRefused::agentOfHidden());
 
@@ -81,9 +75,7 @@ final class AddProfileAgentTest extends EngineTestCase
 
         $agent = $this->agentActor();
 
-        $data = CreateProfileData::new('Editor', new ClaudeAccountProvider(), 'sonnet', 'Edit the script.');
-
-        $hidden = $this->dispatch(new CreateHiddenProfileCommand('editor', $data));
+        $hidden = $this->hiddenProfile('editor');
 
         $this->expectExceptionObject(ProfileRefused::addedToHidden());
 
@@ -101,7 +93,7 @@ final class AddProfileAgentTest extends EngineTestCase
 
         $this->dispatch(new DeleteProfileCommand($profile->id));
 
-        $this->assertTrue($this->domain(ProfilesApi::class)->forAgent($agent->getKey())->isEmpty());
+        $this->assertTrue(Profile::query()->forAgent($agent->getKey())->doesntExist());
     }
 
     public function test_an_unknown_profile_is_refused(): void

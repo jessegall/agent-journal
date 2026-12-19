@@ -21,8 +21,8 @@ use Domain\Delegation\Data\DispatchAgentData;
 use Domain\Delegation\Data\DispatchedAgentData;
 use Domain\Delegation\Dto\DispatchRequest;
 use Domain\Delegation\Exceptions\DelegationRefused;
-use Domain\Profiles\ProfilesApi;
-use Domain\Profiles\Resources\ProfileResource;
+use Domain\Profiles\Contracts\ProfileContract;
+use Domain\Profiles\Contracts\Profiles;
 use Domain\Projects\ProjectsApi;
 
 #[Handles(DispatchAgentCommand::class)]
@@ -32,7 +32,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
         private CurrentRun $current,
         private Agents $agents,
         private Inboxes $inboxes,
-        private ProfilesApi $profiles,
+        private Profiles $profiles,
         private ProjectsApi $projects,
     ) {}
 
@@ -40,8 +40,12 @@ final readonly class DispatchAgentHandler extends CommandHandler
      * The receipt of the new subagent, or the first receipt of the same request; a subagent that changes files gets a
      * separate copy of the project on its own branch.
      */
-    public function handle(DispatchAgentCommand $command, Actor $actor, DispatchAgentData $data): DispatchedAgentData
-    {
+    public function handle(
+        DispatchAgentCommand $command,
+        ProfileContract $profile,
+        Actor $actor,
+        DispatchAgentData $data,
+    ): DispatchedAgentData {
         $origin = $this->current->origin()->getOrThrow(DelegationRefused::noLiveRun());
         $parent = $this->agents->findMany(AgentFilters::forActors($actor->getKey()))->sole();
 
@@ -59,23 +63,23 @@ final readonly class DispatchAgentHandler extends CommandHandler
             return $this->receiptOf($assignment, $parent);
         }
 
-        return $this->dispatchNew($command, $parent, $origin, $request);
+        return $this->dispatchNew($data, $profile, $parent, $origin, $request);
     }
 
     /**
      * The receipt of a new subagent on the profile, with its work as the first message and a checkout of the project.
      */
     private function dispatchNew(
-        DispatchAgentCommand $command,
+        DispatchAgentData $data,
+        ProfileContract $profile,
         AgentContract $parent,
         RunOrigin $origin,
         DispatchRequest $request,
     ): DispatchedAgentData {
-        $profile = $this->profiles->lockedOfferedOrFail($command->profileId);
-        $mode = $command->data->modeFor($profile->access->writesFiles());
-        $conversation = $this->startSubagent($profile, $command->data);
+        $mode = $data->modeFor($profile->writesFiles());
+        $conversation = $this->startSubagent($profile, $data);
 
-        $this->assign($conversation, $command->data, $parent, $request);
+        $this->assign($conversation, $data, $parent, $request);
 
         $checkout = $this->projects->startSubagentCheckout(
             $origin->runId,
@@ -92,7 +96,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
     /**
      * Creates the subagent on the newest account of the profile's program, and puts it on the profile.
      */
-    private function startSubagent(ProfileResource $profile, DispatchAgentData $data): StartedConversationData
+    private function startSubagent(ProfileContract $profile, DispatchAgentData $data): StartedConversationData
     {
         $account = Account::query()
             ->heldFor($profile->program)

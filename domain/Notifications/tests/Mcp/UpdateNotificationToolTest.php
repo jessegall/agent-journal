@@ -8,17 +8,18 @@ use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Notifications\Mcp\Tools\UpdateNotificationTool;
-use Domain\Notifications\NotificationsApi;
-use Domain\Notifications\Resources\NotificationResource;
+use Domain\Notifications\Tests\Support\SeedsNotifications;
 
 #[ToolTest(UpdateNotificationTool::class)]
 final class UpdateNotificationToolTest extends EngineTestCase
 {
+    use SeedsNotifications;
+
     private const string SAMPLE_TASK_12_IS = 'Task 12 is done and merged';
 
     public function test_the_notification_changes(): void
     {
-        $notification = $this->notification();
+        $notification = $this->notificationFor($this->actor()->getKey());
 
         JournalServer::tool(UpdateNotificationTool::class, [
             'notifications' => [$notification->id],
@@ -29,16 +30,5 @@ final class UpdateNotificationToolTest extends EngineTestCase
             'id' => $notification->id,
             'title' => self::SAMPLE_TASK_12_IS,
         ]);
-    }
-
-    private function notification(): NotificationResource
-    {
-        $this->actor();
-
-        return $this->domain(NotificationsApi::class)->create(
-            title: 'Task 12 is done',
-            text: 'The worker finished it.',
-            recipient: '01JAAAAAAAAAAAAAAAAAAAAAAA',
-        );
     }
 }

@@ -16,11 +16,11 @@ use Domain\Core\Actors\Contracts\Actors;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Contracts\Tasks;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\States\TasksRootState;
-use Domain\Tasks\TasksApi;
 
 #[StateTest(TasksRootState::class)]
 final class TasksRootStateTest extends EngineTestCase
@@ -58,7 +58,7 @@ final class TasksRootStateTest extends EngineTestCase
 
         $agent = $this->agentActor();
         $actor = $this->domain(Actors::class)->findOrFail($agent->getKey());
-        $tasks = $this->domain(TasksApi::class);
+        $tasks = $this->domain(Tasks::class);
 
         $task = $this->asActor(
             $actor,
