@@ -8,6 +8,8 @@ write_environment() {
     local folder=$1 port=$2 host=${3:-localhost} place=${4:-machine} key
     cp .env.example .env
     set_setting COMPOSE_PROJECT_NAME "$(name_installation "$folder")"
+    # A browser shares the cookies of localhost between ports, so each journal of a machine has its own cookie name.
+    set_setting SESSION_COOKIE "$(read_setting COMPOSE_PROJECT_NAME)-session"
     set_setting COMPOSE_FILE compose.yaml
     set_setting APP_KEY "base64:$(random_base64 32)"
     set_setting APP_DEBUG false
@@ -202,7 +204,22 @@ write_installed_commit() {
     mv -f .installed-commit.new .installed-commit
 }
 
-# The agent daemon runs rootless as uid 1000 and writes the backups as that uid; a folder Docker makes is root's.
+# Makes every folder the services share with this machine before they start, as a folder Docker makes is root's.
+prepare_shared_folders() {
+    prepare_host_folders && prepare_backups_folder
+}
+
+# The updater and the GitHub login run as the user of this machine and write in these; one Docker made before is handed
+# over to that user.
+prepare_host_folders() {
+    local folder
+    for folder in storage/installation/updates storage/installation/github-cli; do
+        mkdir -p "$folder" || return 1
+        [ -w "$folder" ] || docker compose exec -T app chown -R "$(id -u):$(id -g)" "/app/$folder" || return 1
+    done
+}
+
+# The agent daemon runs rootless as uid 1000 and writes the backups as that uid.
 prepare_backups_folder() {
     local folder
     folder=$(read_setting JOURNAL_BACKUPS_FOLDER)

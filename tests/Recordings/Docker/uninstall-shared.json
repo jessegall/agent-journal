@@ -14,10 +14,12 @@
     "arguments": [
       "volume",
       "ls",
+      "--filter",
+      "dangling=true",
       "--format",
       "{{.Label \"com.docker.compose.project\"}}"
     ],
-    "output": "journal-fake\n\n",
+    "output": "",
     "error": "",
     "exit": 0
   },
@@ -26,10 +28,12 @@
       "compose",
       "down",
       "--volumes",
-      "--remove-orphans"
+      "--remove-orphans",
+      "--rmi",
+      "local"
     ],
     "output": "",
-    "error": " Container journal-fake-web-1  Stopping\n Container journal-fake-web-1  Removed\n Network journal-fake_default  Removed\n",
+    "error": " Container journal-fake-credentials-1 Stopping \n Container journal-fake-web-1 Stopping \n Container journal-fake-scheduler-1 Stopping \n Container journal-fake-signins-1 Stopping \n Container journal-fake-images-1 Stopping \n Container journal-fake-queue-1 Stopping \n Container journal-fake-reverb-1 Stopping \n Container journal-fake-agent-docker-1 Stopping \n Container journal-fake-images-2 Stopping \n Container journal-fake-turns-1 Stopping \n Container journal-fake-signins-1 Stopped \n Container journal-fake-signins-1 Removing \n Container journal-fake-credentials-1 Stopped \n Container journal-fake-credentials-1 Removing \n Container journal-fake-turns-1 Stopped \n Container journal-fake-turns-1 Removing \n Container journal-fake-web-1 Stopped \n Container journal-fake-web-1 Removing \n Container journal-fake-scheduler-1 Stopped \n Container journal-fake-scheduler-1 Removing \n Container journal-fake-reverb-1 Stopped \n Container journal-fake-reverb-1 Removing \n Container journal-fake-agent-docker-1 Stopped \n Container journal-fake-agent-docker-1 Removing \n Container journal-fake-queue-1 Stopped \n Container journal-fake-queue-1 Removing \n Container journal-fake-images-1 Stopped \n Container journal-fake-images-1 Removing \n Container journal-fake-images-2 Stopped \n Container journal-fake-images-2 Removing \n Container journal-fake-reverb-1 Removed \n Container journal-fake-web-1 Removed \n Container journal-fake-app-1 Stopping \n Container journal-fake-app-1 Stopped \n Container journal-fake-app-1 Removing \n Container journal-fake-images-1 Removed \n Container journal-fake-credentials-1 Removed \n Container journal-fake-scheduler-1 Removed \n Container journal-fake-agent-docker-1 Removed \n Container journal-fake-images-2 Removed \n Container journal-fake-queue-1 Removed \n Container journal-fake-turns-1 Removed \n Container journal-fake-signins-1 Removed \n Container journal-fake-app-1 Removed \n Container journal-fake-redis-1 Stopping \n Container journal-fake-postgres-1 Stopping \n Container journal-fake-redis-1 Stopped \n Container journal-fake-redis-1 Removing \n Container journal-fake-postgres-1 Stopped \n Container journal-fake-postgres-1 Removing \n Container journal-fake-redis-1 Removed \n Container journal-fake-postgres-1 Removed \n Volume journal-fake_driver-stdio-data Removing \n Volume journal-fake_postgres-data Removing \n Volume journal-fake_agent-docker-data Removing \n Volume journal-fake_credentials-data Removing \n Volume journal-fake_agent-docker-socket Removing \n Volume journal-fake_redis-data Removing \n Volume journal-fake_uploads-data Removing \n Volume journal-fake_session-skills-data Removing \n Volume journal-fake_project-docker-data Removing \n Volume journal-fake_process-output-data Removing \n Volume journal-fake_credentials-socket Removing \n Volume journal-fake_accounts-data Removing \n Network journal-fake_agent-egress Removing \n Network journal-fake_default Removing \n Volume journal-fake_agent-docker-data Removed \n Volume journal-fake_driver-stdio-data Removed \n Volume journal-fake_postgres-data Removed \n Volume journal-fake_agent-docker-socket Removed \n Volume journal-fake_accounts-data Removed \n Volume journal-fake_redis-data Removed \n Volume journal-fake_credentials-data Removed \n Network journal-fake_agent-egress Removed \n Volume journal-fake_project-docker-data Removed \n Volume journal-fake_uploads-data Removed \n Volume journal-fake_session-skills-data Removed \n Volume journal-fake_process-output-data Removed \n Volume journal-fake_credentials-socket Removed \n Network journal-fake_default Removed \n Image journal-fake-web:latest Removing \n Image journal-fake-app:latest Removing \n Image journal-fake-credentials:latest Removing \n Image journal-fake-credentials:latest Removed \n Image journal-fake-web:latest Removed \n Image journal-fake-app:latest Removed \n",
     "exit": 0
   }
 ]

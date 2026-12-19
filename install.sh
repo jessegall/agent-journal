@@ -485,7 +485,7 @@ remember_images_before() {
 
 # What the journal downloads and builds once.
 download_services() {
-    prepare_backups_folder || fail "$(print_text install.no_backups_folder)"
+    prepare_shared_folders || fail "$(print_text install.no_shared_folders)"
     remember_images_before
     run_with_progress build_progress fetch_images || fail "$(download_failure)"
 }

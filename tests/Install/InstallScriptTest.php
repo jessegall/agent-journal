@@ -101,9 +101,18 @@ final class InstallScriptTest extends EngineTestCase
 
         $this->assertIsInt($start);
         $this->assertGreaterThan($start, $migration);
-        $this->assertGreaterThan($migration, array_search(self::SAMPLE_COMPOSE_BUILD_EVERY_AGENT_IMAGE, $docker->calls(), true));
+
+        $this->assertGreaterThan(
+            $migration,
+            array_search(self::SAMPLE_COMPOSE_BUILD_EVERY_AGENT_IMAGE, $docker->calls(), true),
+        );
+
         $this->assertStringContainsString("http://localhost:$port/setup", $run->output);
-        $this->assertMatchesRegularExpression('/^[0-9a-f]{40}$/', trim((string) file_get_contents($this->folder($docker).'/.installed-commit')));
+
+        $this->assertMatchesRegularExpression(
+            '/^[0-9a-f]{40}$/',
+            trim((string) file_get_contents($this->folder($docker).'/.installed-commit')),
+        );
     }
 
     public function test_an_install_over_ssh_prints_the_port_forwarding_command(): void
@@ -178,6 +187,10 @@ final class InstallScriptTest extends EngineTestCase
         $firstName = $this->composeNameOf($first);
 
         $this->assertNotSame($firstName, $this->composeNameOf($second));
+        $this->assertStringContainsString(
+            "SESSION_COOKIE={$firstName}-session\n",
+            (string) file_get_contents($first.'/.env'),
+        );
 
         $environment = [
             'APP_PORT' => (string) $this->freePort(),
@@ -212,7 +225,14 @@ final class InstallScriptTest extends EngineTestCase
         $this->assertSame('10', $this->buildProgressOf(" Image a Pulling \n Image b Pulling \n Image a Pulled ", 0));
         $this->assertSame('60', $this->buildProgressOf($halfBuilt, 0));
         $this->assertSame('24', $this->buildProgressOf($halfBuilt, 50));
-        $this->assertSame('99', $this->buildProgressOf($halfBuilt."\n#8 DONE 1s\n#9 [app php 4/4] RUN c\n#9 DONE 1s\n#10 [web 2/2] COPY x\n#10 DONE 0s", 0));
+
+        $this->assertSame(
+            '99',
+            $this->buildProgressOf(
+                $halfBuilt."\n#8 DONE 1s\n#9 [app php 4/4] RUN c\n#9 DONE 1s\n#10 [web 2/2] COPY x\n#10 DONE 0s",
+                0,
+            ),
+        );
     }
 
     /**
@@ -299,7 +319,11 @@ final class InstallScriptTest extends EngineTestCase
         $port = (string) $this->freePort();
 
         file_put_contents("{$folder}/compose.yaml", "services: {}\n");
-        file_put_contents("{$folder}/.env", "COMPOSE_PROJECT_NAME=journal-journal\nJOURNAL_REPOSITORY=https://github.com/jessegall/agent-journal\nAPP_PORT={$port}\nKEPT=yes\n");
+
+        file_put_contents(
+            "{$folder}/.env",
+            "COMPOSE_PROJECT_NAME=journal-journal\nJOURNAL_REPOSITORY=https://github.com/jessegall/agent-journal\nAPP_PORT={$port}\nKEPT=yes\n",
+        );
 
         $run = $this->install($docker, ['APP_PORT' => $port]);
 
@@ -307,7 +331,11 @@ final class InstallScriptTest extends EngineTestCase
         $this->assertNotContains(self::SAMPLE_COMPOSE_DOWN_VOLUMES, $docker->calls());
         $this->assertStringContainsString('KEPT=yes', (string) file_get_contents("{$folder}/.env"));
         $this->assertFileEquals(dirname(__DIR__, 2).'/compose.yaml', "{$folder}/compose.yaml");
-        $this->assertMatchesRegularExpression('/^[0-9a-f]{40}$/', trim((string) file_get_contents("{$folder}/.installed-commit")));
+
+        $this->assertMatchesRegularExpression(
+            '/^[0-9a-f]{40}$/',
+            trim((string) file_get_contents("{$folder}/.installed-commit")),
+        );
     }
 
     public function test_a_server_install_listens_on_the_server_address_without_the_system_bridge(): void
@@ -615,7 +643,11 @@ final class InstallScriptTest extends EngineTestCase
         ]);
 
         $this->assertSame(1, $run->exitCode);
-        $this->assertStringContainsString($this->terminalText('install.download_server_unreachable'), $run->errorOutput);
+
+        $this->assertStringContainsString(
+            $this->terminalText('install.download_server_unreachable'),
+            $run->errorOutput,
+        );
     }
 
     public function test_a_download_that_stops_while_the_server_responds_says_it_did_not_finish(): void
@@ -660,7 +692,11 @@ final class InstallScriptTest extends EngineTestCase
 
         $credentials = (string) file_get_contents($this->folder($docker).'/.credentials.env');
 
-        $this->assertMatchesRegularExpression('/^INTEGRATION_CREDENTIALS_KEY=[A-Za-z0-9+\/]{43}=$/', trim($credentials));
+        $this->assertMatchesRegularExpression(
+            '/^INTEGRATION_CREDENTIALS_KEY=[A-Za-z0-9+\/]{43}=$/',
+            trim($credentials),
+        );
+
         $this->assertSame('0600', $this->modeOf($this->folder($docker).'/.env'));
         $this->assertSame('0600', $this->modeOf($this->folder($docker).'/.credentials.env'));
     }
@@ -678,6 +714,20 @@ final class InstallScriptTest extends EngineTestCase
 
         $this->assertDirectoryExists($backups);
         $this->assertTrue($isTheDaemons);
+    }
+
+    public function test_the_folders_the_updater_writes_in_are_there_before_docker_could_make_them(): void
+    {
+        $docker = $this->installedDocker();
+
+        $docker->cutAt(self::SAMPLE_COMPOSE_UP_D);
+
+        $this->install($docker, ['APP_PORT' => (string) $this->freePort()]);
+
+        $shared = $this->folder($docker).'/storage/installation';
+
+        $this->assertDirectoryExists("{$shared}/updates");
+        $this->assertDirectoryExists("{$shared}/github-cli");
     }
 
     public function test_the_system_bridge_stays_off_unless_it_is_turned_on(): void
@@ -719,7 +769,12 @@ final class InstallScriptTest extends EngineTestCase
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertStringContainsString('-r', (string) file_get_contents($docker->home.'/parsed'));
-        $this->assertStringContainsString('userns', (string) file_get_contents($docker->home.'/apparmor/journal-agent-daemon'));
+
+        $this->assertStringContainsString(
+            'userns',
+            (string) file_get_contents($docker->home.'/apparmor/journal-agent-daemon'),
+        );
+
         $this->assertSame('journal-agent-daemon', $this->settings($docker)['AGENT_DAEMON_APPARMOR']);
     }
 
@@ -751,7 +806,10 @@ final class InstallScriptTest extends EngineTestCase
     {
         $this->docker = RecordedDocker::fromFiles([$this->recording('used-networks'), $this->recording('installed')]);
 
-        file_put_contents($this->docker->home.'/bin/ip', "#!/bin/sh\necho 'default via 10.0.0.1 dev eth0'\necho '172.30.212.0/24 dev br-left-behind'\n");
+        file_put_contents(
+            $this->docker->home.'/bin/ip',
+            "#!/bin/sh\necho 'default via 10.0.0.1 dev eth0'\necho '172.30.212.0/24 dev br-left-behind'\n",
+        );
 
         chmod($this->docker->home.'/bin/ip', 0755);
 

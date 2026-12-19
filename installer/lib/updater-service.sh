@@ -5,7 +5,6 @@
 install_updater() {
     local folder=$1 name
     name=journal-updater-$(read_setting COMPOSE_PROJECT_NAME)
-    mkdir -p "$folder/storage/installation/updates"
     if [ "$(uname -s)" = Darwin ]; then
         install_launchd_updater "$folder" "$name"
     elif command -v systemctl > /dev/null 2>&1; then
@@ -28,6 +27,8 @@ install_systemd_updater() {
     fi
     mkdir -p "$units"
     fill_template "$folder/installer/updater/journal-updater.service.in" folder="$folder" target="$target" > "$units/$name.service"
+    # The service of a user also runs while that user is signed out.
+    [ "$scope" = --system ] || loginctl enable-linger > /dev/null 2>&1 || :
     systemctl "$scope" daemon-reload && systemctl "$scope" enable "$name.service" > /dev/null 2>&1
     # A restart, not a start: an updater that already runs takes up the script of this release.
     systemctl "$scope" restart "$name.service" > /dev/null 2>&1

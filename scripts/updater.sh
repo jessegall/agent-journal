@@ -137,10 +137,10 @@ write_docker_alone() {
     printf '%s\n' "$alone" > "$2/docker-alone"
 }
 
-# Whether every container and volume Docker holds belongs to the Compose project.
+# Whether every container and volume Docker holds belongs to the Compose project; a volume in use is its container's.
 hold_only_project() {
     local labels
-    labels=$({ docker ps -a --format '{{.Label "com.docker.compose.project"}}' && docker volume ls --format '{{.Label "com.docker.compose.project"}}'; } 2> /dev/null) || return 1
+    labels=$({ docker ps -a --format '{{.Label "com.docker.compose.project"}}' && docker volume ls --filter dangling=true --format '{{.Label "com.docker.compose.project"}}'; } 2> /dev/null) || return 1
     [ "$(printf '%s\n' "$labels" | grep -cvx -- "$1")" -eq 0 ]
 }
 

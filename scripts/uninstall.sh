@@ -11,6 +11,7 @@ main() {
     load_libraries
     is_installation "$folder" || exit 1
     service=journal-updater-$(read_setting COMPOSE_PROJECT_NAME)
+    hand_over_folder "$folder"
     remove_services
     [ "$removes_docker" != yes ] || remove_docker
     remove_folder "$folder"
@@ -29,8 +30,16 @@ is_installation() {
     [ -f "$1/.installed-commit" ] && [ -f "$1/compose.yaml" ]
 }
 
+# What the services wrote in the folder is root's, which a user who is not root could not remove.
+hand_over_folder() {
+    [ "$(id -u)" -ne 0 ] || return 0
+    docker compose stop
+    docker compose run --rm --no-deps -T --volume "$1:/installation" --entrypoint chown app -R "$(id -u):$(id -g)" /installation
+}
+
+# The images the journal built go with its services; those it downloaded stay, as others may use them.
 remove_services() {
-    docker compose down --volumes --remove-orphans
+    docker compose down --volumes --remove-orphans --rmi local
 }
 
 # Removes Docker only while it can be done without asking for a password, as no one is there to type one.
@@ -71,9 +80,11 @@ remove_systemd_updater() {
         units=${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user
         scope=--user
     fi
+    # Disabled while its file is there, as its link in the start-up folder stays otherwise.
+    systemctl "$scope" disable "$1.service" > /dev/null 2>&1 || :
     rm -f -- "$units/$1.service"
     systemctl "$scope" daemon-reload > /dev/null 2>&1 || :
-    systemctl "$scope" disable --now "$1.service" > /dev/null 2>&1 || :
+    systemctl "$scope" stop "$1.service" > /dev/null 2>&1 || :
 }
 
 main "$@"

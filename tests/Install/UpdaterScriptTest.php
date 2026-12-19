@@ -179,9 +179,38 @@ final class UpdaterScriptTest extends EngineTestCase
 
         $this->round();
 
-        $this->assertContains('compose down --volumes --remove-orphans', $this->docker->calls());
+        $this->assertContains('compose down --volumes --remove-orphans --rmi local', $this->docker->calls());
         $this->assertDirectoryDoesNotExist($folder);
         $this->assertFileDoesNotExist($apt);
+    }
+
+    public function test_a_user_who_is_not_root_gets_the_folder_handed_over_before_it_is_removed(): void
+    {
+        $recordings = dirname(__DIR__).'/Recordings/Docker';
+
+        $this->docker = RecordedDocker::fromFiles([
+            "{$recordings}/uninstall-as-user.json",
+            "{$recordings}/uninstall-shared.json",
+        ]);
+
+        $folder = $this->installation();
+        $handover = 'compose run --rm --no-deps -T --volume %s:/installation --entrypoint chown app -R 501:501 /installation';
+        $recorded = sprintf($handover, '/home/tester/agent-journal');
+        $handed = sprintf($handover, (string) realpath($folder));
+
+        $this->docker->respondAs("{$recordings}/uninstall-as-user.json", $recorded, $handed);
+
+        $this->docker->addProgram('id', "#!/bin/sh\necho 501\n");
+
+        file_put_contents("{$folder}/storage/installation/updates/uninstall", "no\n");
+
+        $this->round();
+
+        $calls = $this->docker->calls();
+        $removal = array_search('compose down --volumes --remove-orphans --rmi local', $calls, true);
+
+        $this->assertSame(['compose stop', $handed], array_slice($calls, $removal - 2, 2));
+        $this->assertDirectoryDoesNotExist($folder);
     }
 
     public function test_an_uninstall_with_docker_removes_docker_when_it_holds_nothing_but_the_journal(): void

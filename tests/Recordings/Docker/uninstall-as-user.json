@@ -1,0 +1,31 @@
+[
+  {
+    "arguments": [
+      "compose",
+      "stop"
+    ],
+    "output": "",
+    "error": " Container journal-fake-agent-docker-1 Stopping \n Container journal-fake-reverb-1 Stopping \n Container journal-fake-images-1 Stopping \n Container journal-fake-credentials-1 Stopping \n Container journal-fake-scheduler-1 Stopping \n Container journal-fake-images-2 Stopping \n Container journal-fake-turns-1 Stopping \n Container journal-fake-signins-1 Stopping \n Container journal-fake-queue-1 Stopping \n Container journal-fake-web-1 Stopping \n Container journal-fake-scheduler-1 Stopped \n Container journal-fake-queue-1 Stopped \n Container journal-fake-reverb-1 Stopped \n Container journal-fake-images-2 Stopped \n Container journal-fake-credentials-1 Stopped \n Container journal-fake-turns-1 Stopped \n Container journal-fake-signins-1 Stopped \n Container journal-fake-images-1 Stopped \n Container journal-fake-web-1 Stopped \n Container journal-fake-app-1 Stopping \n Container journal-fake-app-1 Stopped \n Container journal-fake-redis-1 Stopping \n Container journal-fake-postgres-1 Stopping \n Container journal-fake-redis-1 Stopped \n Container journal-fake-agent-docker-1 Stopped \n Container journal-fake-postgres-1 Stopped \n",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "compose",
+      "run",
+      "--rm",
+      "--no-deps",
+      "-T",
+      "--volume",
+      "/home/tester/agent-journal:/installation",
+      "--entrypoint",
+      "chown",
+      "app",
+      "-R",
+      "501:501",
+      "/installation"
+    ],
+    "output": "",
+    "error": " Container journal-fake-app-run-d22e4470d1e5 Creating \n Container journal-fake-app-run-d22e4470d1e5 Created \n",
+    "exit": 0
+  }
+]
