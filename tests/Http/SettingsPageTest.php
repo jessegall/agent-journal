@@ -15,10 +15,12 @@ use App\Engine\Setups\Data\RecordSetupProgressData;
 use App\Engine\Setups\Enums\SetupRunChange;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
+use App\Engine\Updates\Commands\RequestUninstall\RequestUninstallCommand;
 use App\Engine\Updates\Enums\VersionStatus;
 use App\Engine\Updates\Events\UpdateEvent;
 use App\Engine\Updates\UpdateFolder;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Live\LiveGroup;
 use App\Http\Pages\Settings\SettingsPage;
 use Illuminate\Support\Collection;
@@ -162,7 +164,7 @@ final class SettingsPageTest extends EngineTestCase
             ->where('setups.title', __('core.pages.settings.setups_index.title'))
             ->where('setups.items.0.key', 'welcome')
             ->where('setups.items.0.mark', null)
-            ->where('setups.items.0.contextMenu', 'setup/welcome')
+            ->where('setups.items.0.contextMenu.mark', 'setup/welcome')
             ->where('setups.items.0.actions.0.href', route('setup.connect'))
             ->has('setups.items.0.actions', 1)
             ->etc());
@@ -222,9 +224,9 @@ final class SettingsPageTest extends EngineTestCase
 
         $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('danger.actions.2.title', __('core.pages.settings.danger.uninstall.title'))
-            ->where('danger.actions.2.action.dialog', 'settings.uninstall')
+            ->where('danger.actions.2.action.dialog.key', DialogReferenceData::to(RequestUninstallCommand::class)->key)
             ->where('danger.actions.2.action.isDangerous', true)
-            ->where('danger.forms.0.dialog', 'settings.uninstall')
+            ->where('danger.forms.0.dialog.key', DialogReferenceData::to(RequestUninstallCommand::class)->key)
             ->where('danger.forms.0.url', route('settings.uninstall'))
             ->where('danger.forms.0.fields.0.name', 'name')
             ->has('danger.forms.0.fields', 1)

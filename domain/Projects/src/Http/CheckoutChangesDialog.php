@@ -15,15 +15,6 @@ final readonly class CheckoutChangesDialog extends ProjectComponentDialog
      * {@inheritDoc}
      */
     #[Override]
-    protected static function namePrefix(): string
-    {
-        return 'projects.changes.';
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     protected static function component(): string
     {
         return 'components/checkout/CheckoutChangesDialog';

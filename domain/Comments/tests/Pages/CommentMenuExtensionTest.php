@@ -8,6 +8,7 @@ use App\Engine\Domains\DomainRegistry;
 use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\MenuRequest;
@@ -38,9 +39,9 @@ final class CommentMenuExtensionTest extends EngineTestCase
 
         foreach ([$menuGroups, $readerGroups] as $groups) {
             $leading = array_find($groups, static fn (array $group): bool => $group['key'] === MenuGroupData::LEADING);
-            $dialogs = array_column(array_column(array_column($leading['items'], 'action'), 'page'), 'dialog');
+            $dialogs = array_column(array_column(array_column(array_column($leading['items'], 'action'), 'page'), 'dialog'), 'key');
 
-            $this->assertSame(CommentForm::DIALOG, array_last($dialogs));
+            $this->assertSame(DialogReferenceData::to(CommentForm::class)->key, array_last($dialogs));
             $this->assertSame(MenuGroupData::DELETE, array_last($groups)['key']);
         }
     }
@@ -53,7 +54,7 @@ final class CommentMenuExtensionTest extends EngineTestCase
         $subject = "document:{$document->id}";
         $request = new MenuRequest(RecordMenu::KEY, $subject, $this->actor());
         $menu = $this->app->make(ContextMenuRegistry::class)->open($request)->get();
-        $form = array_find($menu->forms, static fn ($found): bool => $found->dialog === CommentForm::DIALOG);
+        $form = array_find($menu->forms, static fn ($found): bool => $found->dialog->key === DialogReferenceData::to(CommentForm::class)->key);
 
         $this->from('/documents')->post($form->url, ['text' => self::COMMENT])->assertRedirect('/documents');
 
@@ -71,7 +72,7 @@ final class CommentMenuExtensionTest extends EngineTestCase
 
         $comment = $this->domain(CommentsApi::class)->create(text: 'Looks good', record: "document:{$document->id}");
 
-        $this->assertNotContains(CommentForm::DIALOG, $this->groupKeysOf("comment:{$comment->id}"));
+        $this->assertNotContains(DialogReferenceData::to(CommentForm::class)->key, $this->groupKeysOf("comment:{$comment->id}"));
     }
 
     public function test_a_memory_offers_no_comment(): void
@@ -80,7 +81,7 @@ final class CommentMenuExtensionTest extends EngineTestCase
 
         $memory = $this->domain(MemoryApi::class)->create(text: 'Use tabs', weight: 5);
 
-        $this->assertNotContains(CommentForm::DIALOG, $this->groupKeysOf("memory:{$memory->id}"));
+        $this->assertNotContains(DialogReferenceData::to(CommentForm::class)->key, $this->groupKeysOf("memory:{$memory->id}"));
     }
 
     public function test_with_comments_switched_off_no_menu_offers_comment(): void
@@ -93,7 +94,7 @@ final class CommentMenuExtensionTest extends EngineTestCase
 
         $this->app->forgetInstance(DomainRegistry::class);
 
-        $this->assertNotContains(CommentForm::DIALOG, $this->groupKeysOf("document:{$document->id}"));
+        $this->assertNotContains(DialogReferenceData::to(CommentForm::class)->key, $this->groupKeysOf("document:{$document->id}"));
     }
 
     /**

@@ -7,6 +7,7 @@ namespace Domain\Integrations\Http;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
+use App\Http\Data\DialogReferenceData;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Resources\IntegrationAccountResource;
 
@@ -22,6 +23,6 @@ final readonly class IntegrationFormFactory
     {
         $url = ReaderActionAddress::of(CreateRepositoryImportCommand::class, $account->id);
 
-        return CreationFormData::of('integrations.clone', __('integrations.form.clone'), [CreationFieldData::text('repository', __('integrations.form.clone_form.label'), 'owner/name')], __('integrations.form.clone_form.submit'), $url);
+        return CreationFormData::of(DialogReferenceData::to(CreateRepositoryImportCommand::class), __('integrations.form.clone'), [CreationFieldData::text('repository', __('integrations.form.clone_form.label'), 'owner/name')], __('integrations.form.clone_form.submit'), $url);
     }
 }

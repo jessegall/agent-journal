@@ -26,7 +26,7 @@ const emit = defineEmits<{
 // ----------[ Composables ]----------
 
 const lineTarget = useMenuTarget(() => ({
-    ...splitMark(props.line.contextMenu ?? ""),
+    ...splitMark(props.line.contextMenu?.mark ?? ""),
     capabilities: [provideMenuCapability(expandable, { isExpanded: props.isOpen, toggle: () => emit("turn") })],
 }));
 </script>
@@ -64,12 +64,7 @@ const lineTarget = useMenuTarget(() => ({
             </span>
         </template>
         <template v-if="isOpen && (line.refusal ?? line.output)">
-            <CommandOutput
-                class="pl-7"
-                :text="line.refusal ?? line.output"
-                empty-text=""
-                data-chat-terminal-output
-            />
+            <CommandOutput class="pl-7" :text="line.refusal ?? line.output" empty-text="" data-chat-terminal-output />
         </template>
     </li>
 </template>

@@ -189,16 +189,6 @@ abstract class ListPageLayout extends PageObject implements Screen
     }
 
     /**
-     * The name of the dialog the page opens with, one of its dialogs; none for a page that opens none.
-     *
-     * @var Option<string>
-     */
-    #[Computed]
-    public Option $openedDialog {
-        get => $this->shownDialog();
-    }
-
-    /**
      * The key of the item shown beside the list; none on the list alone.
      *
      * @var Option<string>
@@ -430,7 +420,7 @@ abstract class ListPageLayout extends PageObject implements Screen
     }
 
     /**
-     * The dialogs of new records the page's actions open, each by its name; none unless the page declares them.
+     * The dialogs of new records the page's actions open; none unless the page declares them.
      *
      * @return list<CreationFormData>
      */
@@ -448,17 +438,6 @@ abstract class ListPageLayout extends PageObject implements Screen
     protected function dialogs(): array
     {
         return [];
-    }
-
-    /**
-     * The name of the dialog the page opens with, such as a step of a dialog that has an address of its own; none unless
-     * the page names one of its dialogs.
-     *
-     * @return Option<string>
-     */
-    protected function shownDialog(): Option
-    {
-        return None::create();
     }
 
     /**
@@ -628,7 +607,7 @@ abstract class ListPageLayout extends PageObject implements Screen
         $item = $this->itemOf($record);
 
         if ($item->contextMenu->isEmpty()) {
-            return RecordMenu::markOf($record)->map($item->withContextMenu(...))->getOrElse($item);
+            return RecordMenu::referenceOf($record)->map($item->withContextMenu(...))->getOrElse($item);
         }
 
         return $item;

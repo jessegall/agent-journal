@@ -102,7 +102,7 @@ final class ChatShowPageTest extends EngineTestCase
                 'layout.toolbar.panels.0.href',
                 fn (string $href): bool => str_starts_with($href, route('chats.show', $chat->id)),
             )
-            ->where('layout.toolbar.contextMenu', str_ends_with(?, $chat->id))
+            ->where('layout.toolbar.contextMenu.mark', str_ends_with(?, $chat->id))
             ->where('layout.toolbar.panels', fn ($panels): bool => collect($panels)->pluck('key')->intersect([
                 'activity',
                 'terminal',

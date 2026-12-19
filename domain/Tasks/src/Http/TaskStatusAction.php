@@ -8,6 +8,7 @@ use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Pages\Contracts\RecordAction;
@@ -89,9 +90,10 @@ enum TaskStatusAction: string implements RecordAction
      */
     private function formFor(string $address): CreationFormData
     {
+        $dialog = DialogReferenceData::to(self::class)->for($this->value);
         $outcome = CreationFieldData::multiline('outcome', $this->outcomeLabel(), $this->outcomePlaceholder());
 
-        return CreationFormData::of("tasks.{$this->value}", $this->label(), [$outcome], $this->label(), $address);
+        return CreationFormData::of($dialog, $this->label(), [$outcome], $this->label(), $address);
     }
 
     /**

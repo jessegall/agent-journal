@@ -1,4 +1,4 @@
-import { Icon, DriverMarkData, ReaderSettingData, UsageData, MenuItemData, RecordCardData, TextBlockData, DriverRunFileChangeResource, PagePanelData, PageActionData, ProcessResource, DriverRunHookCallResource, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ChildScreenTabData, ProjectLocationData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, RecordCardStatus, PageComponentData, RecordCardValueData, IconMark, FolderMode, CreationFormData, FilePreviewData, ProjectChoiceData, CreationOptionData, LocalProjectStartData } from '../core';
+import { Icon, DriverMarkData, ReaderSettingData, MenuReferenceData, UsageData, MenuItemData, RecordCardData, TextBlockData, DriverRunFileChangeResource, PagePanelData, PageActionData, ProcessResource, DriverRunHookCallResource, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ChildScreenTabData, ProjectLocationData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, RecordCardStatus, PageComponentData, RecordCardValueData, IconMark, FolderMode, CreationFormData, FilePreviewData, ProjectChoiceData, CreationOptionData, LocalProjectStartData } from '../core';
 import { MessageResource, InboxResource } from '../inboxes';
 import { CreateProfileData } from '../profiles';
 export type CardSupport = {
@@ -51,7 +51,7 @@ readonly mark: DriverMarkData,
 readonly line: string,
 readonly href: string,
 readonly settings: ReaderSettingData[],
-readonly contextMenu: string | null,
+readonly contextMenu: MenuReferenceData | null,
 readonly settingsNote: string | null,
 readonly context: UsageData | null,
 };
@@ -60,7 +60,7 @@ label: string,
 readonly agent: ChatAgentData,
 };
 export type ChatAttachmentData = {
-contextMenu: string | null,
+contextMenu: MenuReferenceData | null,
 readonly id: string,
 readonly name: string,
 readonly size: string,
@@ -91,7 +91,7 @@ readonly unfoldLabel: string,
 readonly openLabel: string,
 };
 export type ChatEntryData = {
-contextMenu: string | null,
+contextMenu: MenuReferenceData | null,
 readonly id: string,
 readonly position: string,
 readonly type: ChatEntryType,
@@ -131,7 +131,7 @@ readonly isLong: boolean,
 readonly shownLines: number,
 readonly showAllLabel: string,
 readonly showFewerLabel: string,
-readonly contextMenu: string | null,
+readonly contextMenu: MenuReferenceData | null,
 };
 export type ChatFileEditsPage = {
 items: ChatFileEditData[],
@@ -170,7 +170,7 @@ readonly line: string | null,
 readonly icon: Icon,
 readonly mark: string | null,
 readonly markLabel: string | null,
-readonly contextMenu: string | null,
+readonly contextMenu: MenuReferenceData | null,
 readonly actions: PageActionData[],
 readonly usageBar?: UsageData,
 readonly href: string | null,
@@ -337,7 +337,7 @@ readonly prompt: ChatTerminalPrompt,
 readonly text: string,
 readonly output: string | null,
 readonly refusal: string | null,
-readonly contextMenu: string | null,
+readonly contextMenu: MenuReferenceData | null,
 };
 export type ChatTerminalPage = {
 items: ChatTerminalLineData[],
@@ -357,7 +357,7 @@ export type ChatToolbarData = {
 readonly label: string,
 readonly panels: ChildScreenTabData[],
 readonly location: ProjectLocationData | null,
-readonly contextMenu: string | null,
+readonly contextMenu: MenuReferenceData | null,
 readonly menuSubject: string,
 };
 export type ChatsIndexPage = {
@@ -369,7 +369,6 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
-openedDialog: string | null,
 selectedKey: string | null,
 hasTopBar: boolean,
 };
@@ -382,7 +381,6 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
-openedDialog: string | null,
 selectedKey: string | null,
 hasTopBar: boolean,
 };
@@ -404,7 +402,7 @@ readonly badge: ReaderStateData,
 readonly status: RecordCardStatus,
 readonly href: string,
 readonly body?: PageComponentData,
-readonly contextMenu: string | null,
+readonly contextMenu: MenuReferenceData | null,
 readonly value?: RecordCardValueData,
 readonly mark: IconMark | null,
 };
@@ -427,9 +425,6 @@ readonly details?: Record<string, string>,
 export type CreateDockItemData = {
 readonly record: string,
 readonly state: DockItemWaitingData,
-};
-export type CreateMarkReplyData = {
-readonly body: string,
 };
 export type DockItemActionPair = {
 readonly pin: PageActionData,
@@ -484,7 +479,6 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
-openedDialog: string | null,
 selectedKey: string | null,
 hasTopBar: boolean,
 };
@@ -497,7 +491,6 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
-openedDialog: string | null,
 selectedKey: string | null,
 hasTopBar: boolean,
 };
@@ -510,7 +503,6 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
-openedDialog: string | null,
 selectedKey: string | null,
 hasTopBar: boolean,
 };
@@ -615,6 +607,9 @@ type: string,
 export type ReactToMessageMenuActionData = {
 readonly reaction: string,
 type: string,
+};
+export type ReplyToChatMarkData = {
+readonly body: string,
 };
 export type ReplyToMessageMenuActionData = {
 type: string,

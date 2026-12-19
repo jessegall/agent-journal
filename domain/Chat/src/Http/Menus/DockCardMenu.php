@@ -49,14 +49,6 @@ final readonly class DockCardMenu implements ContextMenu, LazyMenu
     }
 
     /**
-     * The mark of the docked card's menu.
-     */
-    public static function markOf(string $dockItemId): string
-    {
-        return self::KEY.'/'.$dockItemId;
-    }
-
-    /**
      * The card's controls, then its record's menu with the record's forms.
      */
     private static function menuOf(DockItem $item, Model $record): MenuData

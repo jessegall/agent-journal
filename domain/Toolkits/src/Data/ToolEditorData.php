@@ -6,6 +6,7 @@ namespace Domain\Toolkits\Data;
 
 use App\Engine\Data\JournalData;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageDialogData;
 use Domain\Toolkits\Commands\CreateToolkitEntry\CreateToolkitEntryCommand;
@@ -20,11 +21,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ToolEditorData extends JournalData
 {
-    /**
-     * The name of the dialog that holds the form.
-     */
-    public const string NAME = 'toolkits.tool';
-
     /**
      * The arguments a new tool's check runs its first command with.
      */
@@ -59,7 +55,7 @@ final class ToolEditorData extends JournalData
      */
     public static function action(): PageActionData
     {
-        return PageActionData::dialog(__('toolkits.actions.new_tool'), self::NAME);
+        return PageActionData::dialog(__('toolkits.actions.new_tool'), DialogReferenceData::to(self::class));
     }
 
     /**
@@ -67,7 +63,7 @@ final class ToolEditorData extends JournalData
      */
     public static function dialog(): PageDialogData
     {
-        return PageDialogData::onPage(ToolkitsIndexPage::class, 'components/dialog/ToolDialog', self::NAME, []);
+        return PageDialogData::onPage(ToolkitsIndexPage::class, 'components/dialog/ToolDialog', DialogReferenceData::to(self::class), []);
     }
 
     /**

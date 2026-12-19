@@ -39,14 +39,14 @@ const offersActions = computed(() => props.item.contextMenu !== null || props.it
             class="block"
             preserve-scroll
             :data-list-page-row="item.key"
-            :data-context-menu="item.contextMenu ?? undefined"
+            :data-context-menu="item.contextMenu?.mark"
         >
             <ListItem
                 variant="two"
                 :opens="Boolean(item.href)"
                 :static="!item.href"
                 :selected="selected"
-                :data-context-menu="item.contextMenu ?? undefined"
+                :data-context-menu="item.contextMenu?.mark"
             >
                 <template v-if="item.icon || $slots.lead" #lead>
                     <slot name="lead">
@@ -81,7 +81,7 @@ const offersActions = computed(() => props.item.contextMenu !== null || props.it
         </component>
         <template v-if="item.contextMenu">
             <span class="absolute top-1/2 right-3 -translate-y-1/2">
-                <ItemMenuButton :mark="item.contextMenu" :subject="item.label" />
+                <ItemMenuButton :mark="item.contextMenu.mark" :subject="item.label" />
             </span>
         </template>
     </div>

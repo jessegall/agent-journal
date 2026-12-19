@@ -15,6 +15,7 @@ import type {
     ListPageItemData,
     ListResultsData,
     PageActionData,
+    PageDialogData,
 } from "@/generated/types/core";
 import { offerPageDialogs, provideActionScope } from "@shared/usePageActions";
 import { useMenuTarget } from "@shared/useContextMenu";
@@ -47,7 +48,6 @@ const props = defineProps<{
     pageProps?: Record<string, unknown>;
     pendingAction?: PageActionData | null;
     landing?: ListLandingData | null;
-    openedDialog?: string | null;
 }>();
 
 defineOptions({
@@ -125,8 +125,6 @@ watch(
     (words) => (searchWords.value = words ?? ""),
 );
 
-watch(() => props.openedDialog, showOpenedDialog, { immediate: true });
-
 // ----------[ Lifecycle ]----------
 
 provideActionScope({ forms: () => props.frame.forms, openOther: openDialog });
@@ -142,29 +140,27 @@ function recordNavigation(): RecordNavigation {
 }
 
 function openDialog(action: PageActionData): void {
-    shownDialog.value = dialogNamed(action.dialog);
+    shownDialog.value = shownDialogOf(action);
 }
 
 function declaresDialog(action: PageActionData): boolean {
-    return props.frame.dialogs.some((dialog) => dialog.name === action.dialog);
-}
-
-function showOpenedDialog(name: string | null | undefined): void {
-    if (name) shownDialog.value = dialogNamed(name);
+    return dialogOf(action) !== undefined;
 }
 
 function closeDialog(): void {
     shownDialog.value = null;
-
-    if (props.openedDialog) router.visit(props.filters.listHref, { preserveScroll: true });
 }
 
-function dialogNamed(name: string | null): ShownDialog {
-    const named = props.frame.dialogs.find((dialog) => dialog.name === name);
+function dialogOf(action: PageActionData): PageDialogData | undefined {
+    return props.frame.dialogs.find(({ dialog }) => dialog.key === action.dialog?.key);
+}
 
-    if (named === undefined) throw UndeclaredDialog.named(name);
+function shownDialogOf(action: PageActionData): ShownDialog {
+    const declared = dialogOf(action);
 
-    return { component: pageComponent(named.component), values: named.values };
+    if (declared === undefined) throw UndeclaredDialog.openedBy(action);
+
+    return { component: pageComponent(declared.component), values: declared.values };
 }
 
 function search(words: string): void {

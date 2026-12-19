@@ -26,7 +26,7 @@ const isOpen = ref(false);
 // ----------[ Composables ]----------
 
 const editTarget = useMenuTarget(() => ({
-    ...splitMark(props.edit.contextMenu ?? ""),
+    ...splitMark(props.edit.contextMenu?.mark ?? ""),
     capabilities: props.showsEveryLine ? [] : [provideMenuCapability(expandable, { isExpanded: isOpen.value, toggle })],
 }));
 

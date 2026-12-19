@@ -19,7 +19,7 @@ final class DialogDraftData extends JournalData
 {
     /**
      * @param  string  $id
-     * @param  string  $dialog
+     * @param  DialogReferenceData  $dialog
      * @param  DialogDraftStatus  $status
      * @param  array<string, string>  $values
      * @param  Option<string>  $refusal
@@ -27,7 +27,7 @@ final class DialogDraftData extends JournalData
     public function __construct(
         #[Ulid]
         public readonly string $id,
-        public readonly string $dialog,
+        public readonly DialogReferenceData $dialog,
         public readonly DialogDraftStatus $status,
         public readonly array $values,
         public readonly Option $refusal,

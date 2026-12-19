@@ -50,7 +50,7 @@ const toolEditor: ToolEditorData = {
     probe: "--version",
     saveHref: "/actions/tool",
     toolsHref: "/toolkits/tools",
-    archive: { label: "New tool from an archive", dialog: "toolkits.archive" } as ToolEditorData["archive"],
+    archive: { label: "New tool from an archive", dialog: { key: "toolkits.archive" } } as ToolEditorData["archive"],
 };
 
 function reviewOf(requested: string, values: Partial<ToolkitEditorReviewData> = {}): ToolkitEditorReviewData {

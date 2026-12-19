@@ -7,6 +7,7 @@ namespace Domain\Comments\Http;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
+use App\Http\Data\DialogReferenceData;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Resources\CommentResource;
 
@@ -27,6 +28,6 @@ final readonly class CommentReplyForm
 
         $url = ReaderActionAddress::withoutRecord(CreateCommentCommand::class, $values);
 
-        return CreationFormData::of('comments.reply', __('comments.reply_form.label'), [CreationFieldData::multiline('text', __('comments.reply_form.label'), __('comments.reply_form.placeholder'))], __('comments.reply_form.label'), $url);
+        return CreationFormData::of(DialogReferenceData::to(self::class), __('comments.reply_form.label'), [CreationFieldData::multiline('text', __('comments.reply_form.label'), __('comments.reply_form.placeholder'))], __('comments.reply_form.label'), $url);
     }
 }

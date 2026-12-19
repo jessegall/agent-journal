@@ -7,10 +7,10 @@ namespace Domain\Instructions\Tests\Pages;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Support\SafeMarkdown;
 use Domain\Instructions\Commands\UpdateUserInstruction\UpdateUserInstructionCommand;
 use Domain\Instructions\Http\Pages\InstructionShowPage;
-use Domain\Instructions\Support\InstructionFormFactory;
 use Domain\Instructions\Tests\Support\SeedsInstructions;
 use Inertia\Testing\AssertableInertia;
 
@@ -41,7 +41,7 @@ final class InstructionShowPageTest extends EngineTestCase
     {
         $instruction = $this->instruction();
         $forms = $this->get("/instructions/{$instruction->id}")->inertiaProps('reader.menu.forms');
-        $edit = array_find($forms, static fn (array $form): bool => $form['dialog'] === InstructionFormFactory::EDIT_DIALOG);
+        $edit = array_find($forms, static fn (array $form): bool => $form['dialog']['key'] === DialogReferenceData::to(UpdateUserInstructionCommand::class)->key);
         $values = array_column($edit['fields'], 'value', 'name');
 
         $this->from("/instructions/{$instruction->id}")->post($edit['url'], [

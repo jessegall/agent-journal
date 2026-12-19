@@ -8,6 +8,8 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Data\DialogReferenceData;
+use App\Http\Data\InstructionPreviewData;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Instructions\Http\Pages\InstructionsIndexPage;
@@ -51,7 +53,7 @@ final class InstructionsIndexPageTest extends EngineTestCase
         $grace = $this->agentNamed('Grace');
 
         $this->get('/instructions')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('frame.dialogs.0.name', 'instructions.preview')
+            ->where('frame.dialogs.0.dialog.key', DialogReferenceData::to(InstructionPreviewData::class)->key)
             ->missing('preview'));
 
         $this->get("/instructions?agent={$grace->getKey()}")->assertInertia(fn (AssertableInertia $page) => $page

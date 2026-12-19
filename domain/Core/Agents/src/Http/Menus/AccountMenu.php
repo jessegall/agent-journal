@@ -12,6 +12,7 @@ use App\Engine\Options\Some;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Menus\Contracts\ContextMenu;
 use App\Http\Menus\Contracts\LazyMenu;
@@ -33,11 +34,6 @@ final readonly class AccountMenu implements ContextMenu, LazyMenu
     public const string KEY = 'agents.account';
 
     /**
-     * The dialog of the rename form.
-     */
-    private const string RENAME_DIALOG = 'agents.account.rename';
-
-    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -53,14 +49,6 @@ final readonly class AccountMenu implements ContextMenu, LazyMenu
     public function open(MenuRequest $request): Option
     {
         return Account::query()->whereKey($request->subject)->option()->map(self::ofAccount(...));
-    }
-
-    /**
-     * The mark of the account's menu.
-     */
-    public static function markOf(string $accountId): string
-    {
-        return self::KEY.'/'.$accountId;
     }
 
     /**
@@ -103,12 +91,13 @@ final readonly class AccountMenu implements ContextMenu, LazyMenu
             ['notice' => __('agents.account.renamed')],
         );
 
+        $dialog = DialogReferenceData::to(UpdateAccountCommand::class);
         $label = __('agents.account.rename');
         $nameLabel = __('agents.account.name_label');
         $placeholder = __('agents.account.name_placeholder');
         $fields = [CreationFieldData::text('label', $nameLabel, $placeholder, Option::fromValue($account->label))];
 
-        return CreationFormData::of(self::RENAME_DIALOG, $label, $fields, $label, $url);
+        return CreationFormData::of($dialog, $label, $fields, $label, $url);
     }
 
     /**

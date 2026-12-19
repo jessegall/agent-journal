@@ -60,7 +60,7 @@ final class FilesIndexPageTest extends EngineTestCase
             ->where('results.items.0.label', 'plan.pdf')
             ->where('results.items.0.href', route('files.show', $plan->id))
             ->where('results.items.0.thumbnail.type', 'pdf')
-            ->where('results.items.0.contextMenu', 'chat.file/'.$plan->id)
+            ->where('results.items.0.contextMenu.mark', 'chat.file/'.$plan->id)
             ->where('results.items.1.label', 'notes.txt')
             ->where('results.items.1.thumbnail.type', 'text'));
     }

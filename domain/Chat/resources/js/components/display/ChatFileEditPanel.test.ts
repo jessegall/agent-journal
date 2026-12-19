@@ -38,7 +38,7 @@ const edit: ChatFileEditData = {
     shownLines: 5,
     showAllLabel: "Show all 8 lines",
     showFewerLabel: "Show fewer lines",
-    contextMenu: "chat.changed-file/i1:c1",
+    contextMenu: { mark: "chat.changed-file/i1:c1" },
 };
 
 describe("ChatFileEditPanel", () => {

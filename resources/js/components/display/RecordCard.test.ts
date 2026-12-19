@@ -37,7 +37,7 @@ const card = {
     badge: { label: "Started", tone: "busy" as const },
     status: "open" as const,
     href: "/notes/7",
-    contextMenu: "record/note:7",
+    contextMenu: { mark: "record/note:7" },
     mark: null,
 };
 

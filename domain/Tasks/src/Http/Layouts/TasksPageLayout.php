@@ -11,6 +11,7 @@ use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
@@ -84,7 +85,7 @@ abstract class TasksPageLayout extends ListPageLayout
     #[Override]
     final protected function actions(): PageActionSetData
     {
-        $primary = PageActionData::draft(__('tasks.actions.label'), 'tasks.create');
+        $primary = PageActionData::draft(__('tasks.actions.label'), DialogReferenceData::to(CreateTaskCommand::class));
 
         return PageActionSetData::withPrimary($primary);
     }
@@ -95,9 +96,11 @@ abstract class TasksPageLayout extends ListPageLayout
     #[Override]
     final protected function ways(): array
     {
+        $dialog = DialogReferenceData::to(CreateTaskCommand::class);
+
         return [
-            WayData::dialog(Icon::Todos, 'tasks.create', __('tasks.landing.write.label'), __('tasks.landing.write.line')),
-            WayData::draft('tasks.create', __('tasks.landing.ask.label'), __('tasks.landing.ask.line')),
+            WayData::dialog(Icon::Todos, $dialog, __('tasks.landing.write.label'), __('tasks.landing.write.line')),
+            WayData::draft($dialog, __('tasks.landing.ask.label'), __('tasks.landing.ask.line')),
         ];
     }
 
@@ -168,7 +171,7 @@ abstract class TasksPageLayout extends ListPageLayout
         $title = __('tasks.creation_forms.title');
         $submit = __('tasks.creation_forms.submit');
 
-        return [CreationFormData::forCommand(CreateTaskCommand::class, 'tasks.create', $title, $fields, $submit)];
+        return [CreationFormData::forCommand(CreateTaskCommand::class, $title, $fields, $submit)];
     }
 
     /**

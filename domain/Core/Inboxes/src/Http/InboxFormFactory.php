@@ -23,12 +23,6 @@ final readonly class InboxFormFactory
      */
     public static function renameForm(InboxResource $inbox): CreationFormData
     {
-        return CreationFormData::renameThrough(
-            'inboxes.rename',
-            $inbox->label,
-            'label',
-            UpdateInboxCommand::class,
-            $inbox->id,
-        );
+        return CreationFormData::renameThrough($inbox->label, 'label', UpdateInboxCommand::class, $inbox->id);
     }
 }

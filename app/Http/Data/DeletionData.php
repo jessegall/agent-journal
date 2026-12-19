@@ -59,10 +59,10 @@ final class DeletionData extends JournalData
     }
 
     /**
-     * The dialog that shows what would be lost with the record, under the name an action opens it by.
+     * The dialog that shows what would be lost with the record.
      */
-    public static function pageDialog(string $name, string $recordId): PageDialogData
+    public static function pageDialog(DialogReferenceData $dialog, string $recordId): PageDialogData
     {
-        return PageDialogData::ofCoreComponent($name, self::DIALOG_COMPONENT, ['recordId' => $recordId]);
+        return PageDialogData::ofCoreComponent($dialog, self::DIALOG_COMPONENT, ['recordId' => $recordId]);
     }
 }

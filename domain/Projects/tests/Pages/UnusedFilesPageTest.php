@@ -10,6 +10,8 @@ use App\Engine\Projects\Models\ScratchVolume;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\DialogReferenceData;
+use App\Http\Support\AgentFilesDialog;
 use Domain\Projects\Commands\CleanProjectLeftover\CleanProjectLeftoverCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\DeleteUnusedVolumes\DeleteUnusedVolumesCommand;
@@ -193,7 +195,7 @@ final class UnusedFilesPageTest extends EngineTestCase
 
         $this->dispatch(new RecordUnusedVolumesCommand($data));
 
-        $dialog = "agents.files.{$scratch->id}";
+        $dialog = DialogReferenceData::to(AgentFilesDialog::class)->for($scratch->id)->key;
 
         $address = route('projects.unused-files', [
             'filter' => 'lost',
@@ -202,8 +204,8 @@ final class UnusedFilesPageTest extends EngineTestCase
 
         $this->get($address)->assertInertia(static fn (AssertableInertia $page) => $page
             ->where('results.items.0.label', __('projects.unknown_volume.agent_label', ['name' => 'Ada']))
-            ->where('results.items.0.actions.0.dialog', $dialog)
-            ->where('frame.dialogs.0.name', $dialog)
+            ->where('results.items.0.actions.0.dialog.key', $dialog)
+            ->where('frame.dialogs.0.dialog.key', $dialog)
             ->where('pendingAction', null)
             ->missing('deletion')
             ->reloadOnly('deletion', static fn (AssertableInertia $reload) => $reload

@@ -7,9 +7,11 @@ namespace Domain\Projects\Tests\Pages;
 use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Menus\Actions\OpenSearchMenuActionData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\PageMenu;
+use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Http\Pages\ProjectsIndexPage;
 use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
@@ -86,14 +88,14 @@ final class ProjectsIndexPageTest extends EngineTestCase
         $this->get(
             "/projects?menuTarget={$mark}&menuOpening=first",
         )->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('results.items.0.contextMenu', $mark)
+            ->where('results.items.0.contextMenu.mark', $mark)
             ->missing('menuReply')
             ->reloadOnly('menuReply', fn (AssertableInertia $reload) => $reload
                 ->where('menuReply.opening', 'first')
                 ->where('menuReply.status', 'ready')
                 ->where(
                     'menuReply.menu.forms',
-                    fn (Collection $forms): bool => ! $forms->contains('dialog', 'projects.connect'),
+                    fn (Collection $forms): bool => ! $forms->contains('dialog.key', DialogReferenceData::to(RequestFolderAccessCommand::class)->key),
                 )
                 ->where('menuReply.menu.groups.1.items.0.label', __('projects.actions.check_files'))
                 ->where(

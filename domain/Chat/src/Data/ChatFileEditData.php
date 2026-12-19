@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
+use App\Http\Menus\Contracts\Contextual;
+use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Chat\Http\Menus\ChangedFileMenu;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -26,7 +27,7 @@ final class ChatFileEditData extends JournalData implements Contextual
      * @param  int  $shownLines
      * @param  string  $showAllLabel
      * @param  string  $showFewerLabel
-     * @param  Option<string>  $contextMenu
+     * @param  Option<MenuReferenceData>  $contextMenu
      */
     public function __construct(
         public readonly string $key,
@@ -59,8 +60,8 @@ final class ChatFileEditData extends JournalData implements Contextual
     /**
      * The edit with the mark of its menu in the chat.
      */
-    public function withContextMenu(string $mark): self
+    public function withContextMenu(MenuReferenceData $menu): self
     {
-        return clone ($this, ['contextMenu' => new Some($mark)]);
+        return clone ($this, ['contextMenu' => new Some($menu)]);
     }
 }

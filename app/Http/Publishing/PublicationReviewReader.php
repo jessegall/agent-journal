@@ -18,6 +18,7 @@ use App\Engine\Publishing\Dto\PublicationPath;
 use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Engine\Publishing\PublishedFileReader;
 use App\Http\Data\AgentChangesData;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PublicationReviewData;
 use App\Http\Data\PublishedFileChangeData;
@@ -64,10 +65,9 @@ final readonly class PublicationReviewReader
      * The action that opens the review, named after how many of the user's agents it reaches; none while nothing waits.
      *
      * @param  Option<list<string>>  $among
-     * @param  string  $dialog
      * @return Option<PageActionData>
      */
-    public function pendingAction(string $dialog, Option $among = new None()): Option
+    public function pendingAction(Option $among = new None()): Option
     {
         $behind = $this->behind->agents($among);
 
@@ -75,7 +75,10 @@ final readonly class PublicationReviewReader
             return None::create();
         }
 
-        return new Some(PageActionData::dialog(self::publishLabelOf($behind), $dialog));
+        $dialog = DialogReferenceData::to(PublicationReviewData::class);
+        $open = PageActionData::dialog(self::publishLabelOf($behind), $dialog);
+
+        return new Some($open);
     }
 
     /**

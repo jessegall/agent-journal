@@ -9,6 +9,7 @@ use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Attributes\DataResolver;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
@@ -62,7 +63,7 @@ abstract class SkillsPageLayout extends ListPageLayout
     #[Override]
     final protected function actions(): PageActionSetData
     {
-        $primary = PageActionData::dialog(__('skills.actions.label'), SkillFormFactory::CREATE_DIALOG);
+        $primary = PageActionData::dialog(__('skills.actions.label'), DialogReferenceData::to(CreateSkillCommand::class));
 
         return PageActionSetData::withPrimary($primary);
     }

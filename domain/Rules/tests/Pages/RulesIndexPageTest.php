@@ -7,6 +7,7 @@ namespace Domain\Rules\Tests\Pages;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\DialogReferenceData;
 use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
 use Domain\Rules\Http\Pages\RulesIndexPage;
 use Domain\Rules\Resources\RuleResource;
@@ -36,7 +37,7 @@ final class RulesIndexPageTest extends EngineTestCase
         $this->get('/rules')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.actions.primary.label', __('rules.actions.label'))
             ->where('landing.ways.0.line', __('rules.landing.way_line'))
-            ->where('frame.actions.primary.dialog', 'rules.create'));
+            ->where('frame.actions.primary.dialog.key', DialogReferenceData::to(CreateRuleCommand::class)->key));
     }
 
     public function test_the_page_sends_its_creation_form(): void
@@ -44,7 +45,7 @@ final class RulesIndexPageTest extends EngineTestCase
         $this->actor();
 
         $this->get('/rules')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('frame.forms.0.dialog', 'rules.create')
+            ->where('frame.forms.0.dialog.key', DialogReferenceData::to(CreateRuleCommand::class)->key)
             ->where('frame.forms.0.title', __('rules.creation_forms.title'))
             ->where('frame.forms.0.url', ReaderActionAddress::withoutRecord(CreateRuleCommand::class))
             ->where('frame.forms.0.fields.0.name', 'text'));

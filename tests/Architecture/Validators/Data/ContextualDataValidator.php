@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Data;
 
-use App\Engine\Data\Contextual;
+use App\Http\Menus\Contracts\Contextual;
 use Override;
 use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\CodeValidator;
@@ -63,7 +63,7 @@ final readonly class ContextualDataValidator extends CodeValidator
     #[Override]
     public function message(): string
     {
-        return 'Implement App\Engine\Data\Contextual on each class that carries the mark of a menu.';
+        return 'Implement App\Http\Menus\Contracts\Contextual on each class that carries the mark of a menu.';
     }
 
     // ----------[ Internals ]----------

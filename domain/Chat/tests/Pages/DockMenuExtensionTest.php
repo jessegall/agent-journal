@@ -8,12 +8,12 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFormData;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
-use Domain\Chat\Http\DockForm;
 use Domain\Chat\Http\Menus\DockMenuExtension;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Core\Inboxes\InboxesApi;
@@ -55,7 +55,7 @@ final class DockMenuExtensionTest extends EngineTestCase
 
         $menu = $this->menuOf($this->taskRecord());
         $items = array_merge(...array_column($menu->toArray()['groups'], 'items'));
-        $dock = array_values(array_filter($items, static fn (array $item): bool => $item['key'] === 'chat.dock'));
+        $dock = array_values(array_filter($items, static fn (array $item): bool => $item['key'] === DialogReferenceData::to(CreateDockItemCommand::class)->key));
 
         $this->assertSame([], $this->dockFormsOf($menu));
         $this->assertSame(__('chat.dock_form.no_chats'), $dock[0]['disabledReason']);
@@ -95,7 +95,7 @@ final class DockMenuExtensionTest extends EngineTestCase
      */
     private static function isDockForm(CreationFormData $form): bool
     {
-        return $form->dialog === DockForm::DIALOG;
+        return $form->dialog->key === DialogReferenceData::to(CreateDockItemCommand::class)->key;
     }
 
     /**

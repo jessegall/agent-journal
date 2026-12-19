@@ -7,8 +7,10 @@ namespace Domain\Plans\Data;
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderLineData;
+use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Data\Builders\PhaseViewDataBuilder;
 use Domain\Plans\Models\Phase;
 use Domain\Tasks\Dto\TaskSummary;
@@ -52,11 +54,11 @@ final class PhaseViewData extends JournalData
     ) {}
 
     /**
-     * The name of the dialog that adds a task to the phase.
+     * The dialog that adds a task to the phase.
      */
-    public static function addTaskDialogOf(Phase $phase): string
+    public static function addTaskDialogOf(Phase $phase): DialogReferenceData
     {
-        return "plans.phase-task.{$phase->id}";
+        return DialogReferenceData::to(AddPhaseTaskCommand::class)->for($phase->id);
     }
 
     /**

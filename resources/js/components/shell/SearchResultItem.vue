@@ -29,13 +29,15 @@ const emit = defineEmits<{
             option
             class="min-w-0 flex-1"
             :selected="selected"
-            :data-context-menu="result.contextMenu ?? undefined"
+            :data-context-menu="result.contextMenu?.mark"
             @click="emit('open')"
             @mouseenter="emit('hover')"
         >
             <template #title>{{ result.title }}</template>
             <template v-if="result.line" #subline>{{ result.line }}</template>
         </ListItem>
-        <ItemMenuButton v-if="result.contextMenu" :mark="result.contextMenu" :subject="result.title" />
+        <template v-if="result.contextMenu">
+            <ItemMenuButton :mark="result.contextMenu.mark" :subject="result.title" />
+        </template>
     </div>
 </template>

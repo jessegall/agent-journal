@@ -97,7 +97,7 @@ final readonly class RecordCardReader implements Contracts\RecordCardReader
         foreach ($this->container->make($class)->cardsOf($recordIds) as $recordId => $card) {
             $reference = new RecordReference($type, $recordId);
 
-            $cards[$reference->toText()] = $card->withContextMenu(RecordMenu::markOfReference($reference));
+            $cards[$reference->toText()] = $card->withContextMenu(RecordMenu::referenceTo($reference));
         }
 
         return $cards;

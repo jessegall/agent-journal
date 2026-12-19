@@ -10,6 +10,7 @@ use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\CreationOptionData;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Menus\Contracts\MenuExtension;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\MenuRequest;
@@ -31,11 +32,6 @@ use Override;
  */
 final readonly class PublishProjectMenuExtension implements MenuExtension
 {
-    /**
-     * The name of the form's dialog.
-     */
-    public const string DIALOG = 'integrations.publish';
-
     public function __construct(
         private ProjectsApi $projects,
         private IntegrationRegistry $services,
@@ -90,7 +86,7 @@ final readonly class PublishProjectMenuExtension implements MenuExtension
         $name = Str::slug($project->name);
         $firstAccount = Option::fromValue($accounts[0]->id);
 
-        return CreationFormData::of(self::DIALOG, $label, [
+        return CreationFormData::of(DialogReferenceData::to(CreateRepositoryPublicationCommand::class), $label, [
             CreationFieldData::choice(
                 'account',
                 __('integrations.publish_form.account_label'),

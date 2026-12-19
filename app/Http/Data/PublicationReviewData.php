@@ -33,10 +33,10 @@ final class PublicationReviewData extends JournalData
     ) {}
 
     /**
-     * The dialog that shows the review, under the name a page's action opens it by.
+     * The dialog that shows the review, as a page declares it.
      */
-    public static function pageDialog(string $name): PageDialogData
+    public static function pageDialog(): PageDialogData
     {
-        return PageDialogData::ofCoreComponent($name, self::DIALOG_COMPONENT);
+        return PageDialogData::ofCoreComponent(DialogReferenceData::to(self::class), self::DIALOG_COMPONENT);
     }
 }

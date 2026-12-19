@@ -270,7 +270,7 @@ final class ChatNewPage extends PageObject implements Screen
             $openable,
         );
 
-        return [self::chatNameOf($placeholder, $taken), ...array_values($projectNames)];
+        return [NewChatNameData::firstFree($placeholder, $taken), ...array_values($projectNames)];
     }
 
     /**
@@ -292,30 +292,7 @@ final class ChatNewPage extends PageObject implements Screen
     {
         $project = new Some($choice->option->value);
 
-        return self::chatNameOf($choice->option->label, $taken, $project);
-    }
-
-    /**
-     * The first of the name, the name 2, the name 3 and so on that no chat of the viewer has, in the project or in none.
-     *
-     * @param  string  $base
-     * @param  list<string>  $taken
-     * @param  Option<string>  $project
-     * @return NewChatNameData
-     */
-    private static function chatNameOf(string $base, array $taken, Option $project = new None()): NewChatNameData
-    {
-        $name = $base;
-
-        for ($number = 2; in_array($name, $taken, true); $number++) {
-            $name = "{$base} {$number}";
-        }
-
-        return NewChatNameData::from([
-            'project' => $project,
-            'name' => $name,
-            'plainName' => $base,
-        ]);
+        return NewChatNameData::firstFree($choice->option->label, $taken, $project);
     }
 
     /**

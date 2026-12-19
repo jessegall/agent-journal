@@ -13,6 +13,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Data\DialogDraftData;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Enums\DialogDraftStatus;
 use Carbon\CarbonInterface;
 use Domain\Autofill\Data\CreateDraftData;
@@ -175,10 +176,11 @@ final class Draft extends RootModel
     public function asDialogDraft(): DialogDraftData
     {
         $values = array_column($this->values->toArray(), 'value', 'name');
+        $dialog = DialogReferenceData::from(['key' => $this->dialog]);
 
         return DialogDraftData::from([
             'id' => $this->id,
-            'dialog' => $this->dialog,
+            'dialog' => $dialog,
             'status' => $this->status,
             'values' => $values,
             'refusal' => $this->refusal,

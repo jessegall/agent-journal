@@ -30,7 +30,7 @@ final class PageActionData extends JournalData
      * @param  string  $label
      * @param  Option<Icon>  $icon
      * @param  Option<string>  $href
-     * @param  Option<string>  $dialog
+     * @param  Option<DialogReferenceData>  $dialog
      * @param  list<PageActionData>  $options
      * @param  bool  $isDrafted
      * @param  Option<string>  $optionsLabel
@@ -65,7 +65,7 @@ final class PageActionData extends JournalData
      */
     #[Computed]
     public Option $key {
-        get => $this->dialog->orElse($this->href);
+        get => $this->dialog->map(static fn (DialogReferenceData $dialog): string => $dialog->key)->orElse($this->href);
     }
 
     /**
@@ -123,9 +123,9 @@ final class PageActionData extends JournalData
     }
 
     /**
-     * An action that opens a dialog by its name.
+     * An action that opens the dialog.
      */
-    public static function dialog(string $label, string $dialog): self
+    public static function dialog(string $label, DialogReferenceData $dialog): self
     {
         return self::from([
             'label' => $label,
@@ -142,9 +142,9 @@ final class PageActionData extends JournalData
     }
 
     /**
-     * An action that opens a creation dialog by its name, which an agent may draft from a sentence.
+     * An action that opens a creation dialog, which an agent may draft from a sentence.
      */
-    public static function draft(string $label, string $dialog): self
+    public static function draft(string $label, DialogReferenceData $dialog): self
     {
         return clone (self::dialog($label, $dialog), ['isDrafted' => true]);
     }

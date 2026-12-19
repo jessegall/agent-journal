@@ -24,7 +24,7 @@ const emit = defineEmits<{
         <QuietLine
             :icon="mark.icon"
             :text="mark.text"
-            :data-context-menu="mark.contextMenu ?? undefined"
+            :data-context-menu="mark.contextMenu?.mark"
             data-chat-mark
             @click="emit('open')"
         >
@@ -41,7 +41,7 @@ const emit = defineEmits<{
             <span
                 class="absolute top-1/2 left-full hidden -translate-y-1/2 group-focus-within/mark:inline-flex group-hover/mark:inline-flex pointer-coarse:inline-flex"
             >
-                <ItemMenuButton :mark="mark.contextMenu" :subject="mark.text" />
+                <ItemMenuButton :mark="mark.contextMenu.mark" :subject="mark.text" />
             </span>
         </template>
     </span>

@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\AppContext;
 
-use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Engine\Search\SearchHit;
+use App\Http\Menus\Contracts\Contextual;
+use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Menus\RecordMenu;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -22,7 +23,7 @@ final class SearchResultData extends JournalData implements Contextual
      * @param  string  $title
      * @param  Option<string>  $line
      * @param  string  $address
-     * @param  Option<string>  $contextMenu
+     * @param  Option<MenuReferenceData>  $contextMenu
      */
     public function __construct(
         public readonly string $key,
@@ -42,7 +43,7 @@ final class SearchResultData extends JournalData implements Contextual
             'title' => $hit->title,
             'line' => $hit->line,
             'address' => $hit->address,
-            'contextMenu' => RecordMenu::markOfReference($hit->record),
+            'contextMenu' => RecordMenu::referenceTo($hit->record),
         ]);
     }
 }

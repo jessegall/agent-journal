@@ -506,9 +506,7 @@ final class ClientFilesFileTest extends EngineTestCase
 
         chmod("{$folder}/bin/codex", 0755);
 
-        $router = base_path('tests/Fixtures/TerminalWake/wake-journal.php');
-
-        $journal = MockServer::start($router, [
+        $journal = MockServer::start(base_path('tests/Fixtures/TerminalWake/wake-journal.php'), [
             'WAKE_WAY' => $deliveryMethod,
             'ASKED_FILE' => "{$folder}/asked",
         ]);

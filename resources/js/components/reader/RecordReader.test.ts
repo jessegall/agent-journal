@@ -67,7 +67,7 @@ describe("RecordReader", () => {
 
     it("shows the record's number and actions with no status, and opens an action's form", async () => {
         const form = {
-            dialog: "notes.start",
+            dialog: { key: "notes.start" },
             title: "Start note 7",
             fields: [],
             submit: "Start",
@@ -80,7 +80,7 @@ describe("RecordReader", () => {
             label: "Start",
             icon: null,
             href: null,
-            dialog: "notes.start",
+            dialog: { key: "notes.start" },
             options: [],
             isDrafted: false,
             optionsLabel: null,
@@ -106,7 +106,7 @@ describe("RecordReader", () => {
                     notices: [],
                     facts: [],
                     textBlocks: [],
-                    contextMenu: "record/note:t1",
+                    contextMenu: { mark: "record/note:t1" },
                     menu: {
                         key: "record",
                         subject: "note:t1",
@@ -181,7 +181,7 @@ describe("RecordReader", () => {
             notices: [],
             facts: [],
             textBlocks: [],
-            contextMenu: "record/project:p1",
+            contextMenu: { mark: "record/project:p1" },
             menu: {
                 key: "record",
                 subject: "project:p1",

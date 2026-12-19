@@ -11,6 +11,7 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Enums\FilePreviewType;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuData;
+use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Http\Menus\FileMenu;
@@ -43,7 +44,7 @@ final readonly class FileReaderDataResolver implements PageResolver
     public function resolve(): RecordReaderData
     {
         $upload = $this->request->record();
-        $mark = FileMenu::markOf($upload->id);
+        $reference = MenuReferenceData::to(FileMenu::class, $upload->id);
         $file = $this->request->previewableFile();
 
         return RecordReaderData::titled($upload->name)
@@ -52,7 +53,7 @@ final readonly class FileReaderDataResolver implements PageResolver
             ->withField(__('chat.files.reader.size'), Number::fileSize($upload->size))
             ->withField(__('chat.files.reader.uploaded_by'), $this->uploaderOf($upload))
             ->withField(__('chat.files.reader.used_in'), $this->locationOf($upload))
-            ->withContextMenu($mark, $this->menuOf($upload));
+            ->withContextMenu($reference, $this->menuOf($upload));
     }
 
     /**

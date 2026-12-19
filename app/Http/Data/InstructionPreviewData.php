@@ -20,11 +20,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class InstructionPreviewData extends JournalData
 {
     /**
-     * The name a page's action opens the preview by.
-     */
-    public const string DIALOG = 'instructions.preview';
-
-    /**
      * The dialog component.
      */
     private const string DIALOG_COMPONENT = 'components/instructions/InstructionPreviewDialog';
@@ -55,7 +50,7 @@ final class InstructionPreviewData extends JournalData
      */
     public static function openAction(): PageActionData
     {
-        return PageActionData::dialog(__('core.instructions.preview.open'), self::DIALOG);
+        return PageActionData::dialog(__('core.instructions.preview.open'), DialogReferenceData::to(self::class));
     }
 
     /**
@@ -71,7 +66,7 @@ final class InstructionPreviewData extends JournalData
      */
     public static function pageDialog(): PageDialogData
     {
-        return PageDialogData::ofCoreComponent(self::DIALOG, self::DIALOG_COMPONENT);
+        return PageDialogData::ofCoreComponent(DialogReferenceData::to(self::class), self::DIALOG_COMPONENT);
     }
 
     /**

@@ -18,7 +18,7 @@ describe("ListPageHeader", () => {
                 searchWords: "",
                 pendingAction: {
                     label: "Publish to 2 agents",
-                    dialog: "publishing.review",
+                    dialog: { key: "publishing.review" },
                 } as unknown as PageActionData,
             },
             global: {

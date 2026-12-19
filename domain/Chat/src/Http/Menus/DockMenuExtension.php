@@ -9,6 +9,7 @@ use App\Engine\Records\RecordTypeRegistry;
 use App\Engine\Reflection\Reflector;
 use App\Engine\Sessions\DriverRunStore;
 use App\Http\Data\CreationOptionData;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Menus\Contracts\MenuExtension;
 use App\Http\Menus\Data\MenuData;
@@ -19,6 +20,7 @@ use App\Http\Menus\RecordMenu;
 use App\Http\Pages\Contracts\DockTarget;
 use App\Http\RecordCards\Contracts\RecordCardReader;
 use App\Http\RecordCards\RecordCardRegistry;
+use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Http\DockForm;
 use Domain\Chat\Support\ResolvesDock;
 use Domain\Core\Inboxes\InboxesApi;
@@ -128,9 +130,10 @@ final readonly class DockMenuExtension implements MenuExtension
      */
     private static function unavailableGroup(): MenuGroupData
     {
-        $action = PageActionData::dialog(__('chat.dock_form.label'), DockForm::DIALOG);
+        $dialog = DialogReferenceData::to(CreateDockItemCommand::class);
+        $action = PageActionData::dialog(__('chat.dock_form.label'), $dialog);
         $item = MenuItemData::fromPageActionData($action)->withDisabledReason(__('chat.dock_form.no_chats'));
 
-        return MenuGroupData::items(DockForm::DIALOG, [$item]);
+        return MenuGroupData::items($dialog->key, [$item]);
     }
 }

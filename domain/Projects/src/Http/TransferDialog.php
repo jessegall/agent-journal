@@ -17,15 +17,6 @@ final readonly class TransferDialog extends ProjectComponentDialog
      * {@inheritDoc}
      */
     #[Override]
-    protected static function namePrefix(): string
-    {
-        return 'projects.transfer.';
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     protected static function component(): string
     {
         return 'components/transfer/TransferDialog';

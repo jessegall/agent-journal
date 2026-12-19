@@ -8,6 +8,7 @@ use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\DialogReferenceData;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Http\Pages\PlanShowPage;
 use Domain\Plans\PlansApi;
@@ -55,8 +56,8 @@ final class PlanShowPageTest extends EngineTestCase
         $address = ReaderActionAddress::of(AddPhaseTaskCommand::class, $plan->id, ['phase' => $phase->id]);
 
         $this->get("/plans/{$plan->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('phases.phases.0.addTask.dialog', "plans.phase-task.{$phase->id}")
-            ->where('phases.forms.0.dialog', "plans.phase-task.{$phase->id}")
+            ->where('phases.phases.0.addTask.dialog.key', DialogReferenceData::to(AddPhaseTaskCommand::class)->for($phase->id)->key)
+            ->where('phases.forms.0.dialog.key', DialogReferenceData::to(AddPhaseTaskCommand::class)->for($phase->id)->key)
             ->where('phases.forms.0.url', $address)
             ->where('phases.forms.0.fields.0.options.0.value', $task->id));
 

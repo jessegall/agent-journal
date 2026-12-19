@@ -15,15 +15,6 @@ final readonly class StorageDeleteDialog extends ProjectDeletionDialog
      * {@inheritDoc}
      */
     #[Override]
-    protected static function namePrefix(): string
-    {
-        return 'projects.delete.';
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     protected static function label(string $recordId): string
     {
         return __('projects.storage_delete_dialog.delete');

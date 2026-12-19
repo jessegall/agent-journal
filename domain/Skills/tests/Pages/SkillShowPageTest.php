@@ -6,11 +6,12 @@ namespace Domain\Skills\Tests\Pages;
 
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Support\SafeMarkdown;
+use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
 use Domain\Skills\Http\Pages\SkillShowPage;
 use Domain\Skills\Resources\SkillResource;
 use Domain\Skills\SkillsApi;
-use Domain\Skills\Support\SkillFormFactory;
 use Inertia\Testing\AssertableInertia;
 
 #[PageTest(SkillShowPage::class)]
@@ -41,7 +42,7 @@ final class SkillShowPageTest extends EngineTestCase
     {
         $skill = $this->skill();
         $forms = $this->get("/skills/{$skill->id}")->inertiaProps('reader.menu.forms');
-        $edit = array_find($forms, static fn (array $form): bool => $form['dialog'] === SkillFormFactory::EDIT_DIALOG);
+        $edit = array_find($forms, static fn (array $form): bool => $form['dialog']['key'] === DialogReferenceData::to(UpdateSkillCommand::class)->key);
         $values = array_column($edit['fields'], 'value', 'name');
 
         $this->assertSame('Messages', $values['name']);

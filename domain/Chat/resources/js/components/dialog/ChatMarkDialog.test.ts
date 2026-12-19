@@ -29,7 +29,7 @@ const { default: ChatMarkDialog } = await import("./ChatMarkDialog.vue");
 const mark = {
     id: "01JAAAAAAAAAAAAAAAAAAAAAAA",
     type: "mark" as const,
-    contextMenu: "chat.mark/01JAAAAAAAAAAAAAAAAAAAAAAA",
+    contextMenu: { mark: "chat.mark/01JAAAAAAAAAAAAAAAAAAAAAAA" },
     actorId: "01JBBBBBBBBBBBBBBBBBBBBBBB",
     author: {
         name: "Ada",
@@ -115,7 +115,10 @@ describe("ChatMarkDialog", () => {
 
     it("reads again when the chat changes, and shows the status of what is still running", async () => {
         const running = detailOf(mark.id, { isRunning: true, status: "Running" });
-        const dialog = mount(ChatMarkDialog, { props: { mark, detail: running, revision: 0 }, attachTo: document.body });
+        const dialog = mount(ChatMarkDialog, {
+            props: { mark, detail: running, revision: 0 },
+            attachTo: document.body,
+        });
 
         lastRead().onSuccess();
         lastRead().onFinish();

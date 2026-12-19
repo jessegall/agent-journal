@@ -31,8 +31,8 @@ export class PageActionHostMissing extends Error {
 
 /** An action named a dialog that no scope around it opens. */
 export class DialogOpenerMissing extends Error {
-    constructor(dialog: string | null) {
-        super(`No part of the page opens the dialog ${dialog ?? "without a name"}.`);
+    constructor(action: PageActionData) {
+        super(`No part of the page opens the dialog of ${action.label}.`);
     }
 }
 
@@ -45,13 +45,13 @@ function isAddressOfOpenPage(href: string): boolean {
 
 /** The form among the given ones that the action opens; none when none of them is its dialog. */
 function formAmong(forms: Iterable<CreationFormData>, action: PageActionData): CreationFormData | null {
-    return [...forms].find((form) => form.dialog === action.dialog) ?? null;
+    return [...forms].find((form) => form.dialog.key === action.dialog?.key) ?? null;
 }
 
 const NO_SCOPE: ActionScope = {
     formOf: () => null,
     openOther: (action) => {
-        throw new DialogOpenerMissing(action.dialog);
+        throw new DialogOpenerMissing(action);
     },
 };
 
@@ -125,7 +125,7 @@ export function usePageActions() {
         if (action.href === null) {
             if (openDeclared(action)) return;
 
-            throw new DialogOpenerMissing(action.dialog);
+            throw new DialogOpenerMissing(action);
         }
 
         if (isAddressOfOpenPage(action.href) && openDeclared(action)) return;

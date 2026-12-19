@@ -6,6 +6,7 @@ namespace Domain\Toolkits\Tests\Pages;
 
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Data\DialogReferenceData;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Data\ToolEditorData;
 use Domain\Toolkits\Http\Pages\ToolsPage;
@@ -61,7 +62,7 @@ final class ToolsPageTest extends EngineTestCase
             ])
             ->where('frame.views.2.isCurrent', true)
             ->where('frame.actions.primary.label', __('toolkits.actions.new_tool'))
-            ->where('frame.actions.primary.dialog', ToolEditorData::NAME));
+            ->where('frame.actions.primary.dialog.key', DialogReferenceData::to(ToolEditorData::class)->key));
     }
 
     public function test_the_form_of_a_new_tool_offers_the_steps_that_install_programs_and_what_is_taken(): void

@@ -39,6 +39,11 @@ final class DataBuilderWriter extends CodeGenerator
     // ----------[ Steps ]----------
 
     /**
+     * The most characters the list of required values holds on one line: what a line of 120 leaves beside the constant.
+     */
+    private const int LIST_WIDTH = 120 - 36;
+
+    /**
      * The folder.
      */
     private const string FOLDER = 'Builders';
@@ -91,6 +96,24 @@ final class DataBuilderWriter extends CodeGenerator
         }
 
         return $files;
+    }
+
+    /**
+     * The names as a list, on one line while the constant that holds it fits in a line.
+     *
+     * @param  list<string>  $names
+     * @return string
+     */
+    private static function listCode(array $names): string
+    {
+        $quoted = array_map(static fn (string $name): string => "'{$name}'", $names);
+        $line = '['.implode(', ', $quoted).']';
+
+        if (strlen($line) <= self::LIST_WIDTH) {
+            return $line;
+        }
+
+        return "[\n        ".implode(",\n        ", $quoted).",\n    ]";
     }
 
     /**
@@ -328,8 +351,7 @@ final class DataBuilderWriter extends CodeGenerator
     {
         $uses = self::importLines($namespace, $imports);
         $attribute = self::attributeLine();
-        $requiredLines = implode(array_map(static fn (string $name): string => "        '{$name}',\n", $required));
-        $requiredList = $required === [] ? '[]' : "[\n{$requiredLines}    ]";
+        $requiredList = self::listCode($required);
         $setterCode = implode("\n", $setters);
 
         return "<?php\n\ndeclare(strict_types=1);\n\nnamespace {$namespace};\n\n{$uses}\n"

@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Casts\OptionCast;
-use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Options\Option;
 use App\Http\Data\ReaderSettingData;
 use App\Http\Data\UsageData;
+use App\Http\Menus\Contracts\Contextual;
+use App\Http\Menus\Data\MenuReferenceData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
@@ -30,7 +31,7 @@ final class ChatAgentData extends JournalData implements Contextual
      * @param  string  $line
      * @param  string  $href
      * @param  list<ReaderSettingData>  $settings
-     * @param  Option<string>  $contextMenu  the mark of the agent's own menu
+     * @param  Option<MenuReferenceData>  $contextMenu  the agent's own menu
      * @param  Option<string>  $settingsNote  what the menu says in place of the settings its driver cannot change
      * @param  Option<UsageData>  $context  how full the agent's context is; none while it reports none
      */

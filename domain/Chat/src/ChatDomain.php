@@ -37,9 +37,9 @@ use App\Mcp\Events\ToolRefused;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
-use Domain\Chat\Commands\CreateMarkReply\CreateMarkReplyCommand;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
+use Domain\Chat\Commands\ReplyToChatMark\ReplyToChatMarkCommand;
 use Domain\Chat\Commands\ShowRecord\ShowRecordCommand;
 use Domain\Chat\Commands\UndockItem\UndockItemCommand;
 use Domain\Chat\Commands\UndockItems\UndockItemsCommand;
@@ -141,7 +141,7 @@ final readonly class ChatDomain implements ActionMarkProvider, ContextMenuProvid
             ShowRecordCommand::class,
             DockRecordCommand::class,
             UndockItemsCommand::class,
-            CreateMarkReplyCommand::class,
+            ReplyToChatMarkCommand::class,
             WriteChatMarkCommand::class,
         ];
     }

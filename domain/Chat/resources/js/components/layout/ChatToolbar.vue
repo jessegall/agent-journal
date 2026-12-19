@@ -58,7 +58,11 @@ function addressOf(key: string, href: string): string {
                 />
             </template>
             <template v-if="toolbar.contextMenu">
-                <ItemMenuButton :mark="toolbar.contextMenu" :subject="toolbar.menuSubject" data-chat-toolbar-menu />
+                <ItemMenuButton
+                    :mark="toolbar.contextMenu.mark"
+                    :subject="toolbar.menuSubject"
+                    data-chat-toolbar-menu
+                />
             </template>
         </div>
     </div>

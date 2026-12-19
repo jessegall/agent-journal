@@ -7,6 +7,7 @@ namespace Domain\Questions\Data;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\RecordActionsData;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
@@ -41,7 +42,7 @@ final class QuestionActionsData extends RecordActionsData
         ]);
 
         $field = CreationFieldData::multiline('answer', __('questions.actions.answer_label'), __('questions.actions.answer_placeholder'));
-        $form = CreationFormData::of('questions.answer', __('questions.actions.answer'), [$field], __('questions.actions.answer'), $address);
+        $form = CreationFormData::of(DialogReferenceData::to(AnswerQuestionCommand::class), __('questions.actions.answer'), [$field], __('questions.actions.answer'), $address);
 
         return $actions->withPrimaryForm(__('questions.actions.answer'), $form);
     }

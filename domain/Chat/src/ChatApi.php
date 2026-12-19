@@ -16,14 +16,14 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Http\Pages\Enums\MarkStep;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
-use Domain\Chat\Commands\CreateMarkReply\CreateMarkReplyCommand;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
+use Domain\Chat\Commands\ReplyToChatMark\ReplyToChatMarkCommand;
 use Domain\Chat\Commands\ShowRecord\ShowRecordCommand;
 use Domain\Chat\Commands\UndockItems\UndockItemsCommand;
 use Domain\Chat\Data\CreateChatData;
-use Domain\Chat\Data\CreateMarkReplyData;
 use Domain\Chat\Data\FirstMessageData;
 use Domain\Chat\Data\HiddenProfileData;
+use Domain\Chat\Data\ReplyToChatMarkData;
 use Domain\Chat\Data\UndockItemsData;
 use Domain\Chat\Docking\Contracts\Dockable;
 use Domain\Chat\Dto\ChosenAccount;
@@ -162,10 +162,10 @@ final readonly class ChatApi implements DomainApi
      */
     public function writeReply(RecordReference $record, string $body): void
     {
-        $data = CreateMarkReplyData::from(['body' => $body]);
+        $data = ReplyToChatMarkData::from(['body' => $body]);
 
         foreach (ChatMark::query()->forRecord($record)->option() as $mark) {
-            $this->commands->dispatch(new CreateMarkReplyCommand($mark->id, $data));
+            $this->commands->dispatch(new ReplyToChatMarkCommand($mark->id, $data));
         }
     }
 

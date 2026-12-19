@@ -8,6 +8,7 @@ use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\DialogReferenceData;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Http\Pages\PlansIndexPage;
@@ -42,13 +43,13 @@ final class PlansIndexPageTest extends EngineTestCase
 
         $this->get('/plans')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.actions.primary.label', __('plans.actions.label'))
-            ->where('frame.actions.primary.dialog', 'plans.create')
-            ->where('frame.forms.0.dialog', 'plans.create')
+            ->where('frame.actions.primary.dialog.key', DialogReferenceData::to(CreatePlanCommand::class)->key)
+            ->where('frame.forms.0.dialog.key', DialogReferenceData::to(CreatePlanCommand::class)->key)
             ->where('frame.forms.0.url', ReaderActionAddress::withoutRecord(CreatePlanCommand::class))
             ->where('frame.forms.0.fields.0.name', 'title')
             ->where('frame.forms.0.fields.1.name', 'brief')
             ->where('frame.empty.title', __('plans.empty_notice.title'))
-            ->where('landing.ways.0.action.dialog', 'plans.create')
+            ->where('landing.ways.0.action.dialog.key', DialogReferenceData::to(CreatePlanCommand::class)->key)
             ->where('landing.ways.0.line', __('plans.landing.write.line'))
             ->where('landing.ways.1.title', __('plans.landing.ask.label'))
             ->where('landing.ways.1.line', __('plans.landing.ask.line'))

@@ -10,6 +10,7 @@ use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
@@ -50,7 +51,7 @@ abstract class RemindersPageLayout extends ListPageLayout
     #[Override]
     final protected function actions(): PageActionSetData
     {
-        $primary = PageActionData::dialog(__('reminders.actions.label'), 'reminders.create');
+        $primary = PageActionData::dialog(__('reminders.actions.label'), DialogReferenceData::to(CreateReminderCommand::class));
 
         return PageActionSetData::withPrimary($primary);
     }
@@ -66,9 +67,7 @@ abstract class RemindersPageLayout extends ListPageLayout
         $title = __('reminders.creation_forms.title');
         $submit = __('reminders.creation_forms.submit');
 
-        return [
-            CreationFormData::forCommand(CreateReminderCommand::class, 'reminders.create', $title, $fields, $submit),
-        ];
+        return [CreationFormData::forCommand(CreateReminderCommand::class, $title, $fields, $submit)];
     }
 
     #[Override]

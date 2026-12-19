@@ -8,12 +8,14 @@ use App\Engine\Options\Option;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
 use Domain\Projects\Commands\CancelFolderAccess\CancelFolderAccessCommand;
 use Domain\Projects\Commands\ChangeProjectDocker\ChangeProjectDockerCommand;
 use Domain\Projects\Commands\CopyProjectStorage\CopyProjectStorageCommand;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
+use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
 use Domain\Projects\Commands\ReconnectProjectStorage\ReconnectProjectStorageCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
@@ -40,27 +42,12 @@ use Domain\Projects\Models\ProjectStorage;
 final class ProjectActionsData extends RecordActionsData
 {
     /**
-     * The link dialog.
-     */
-    private const string LINK_DIALOG = 'projects.link';
-
-    /**
-     * The connect dialog.
-     */
-    private const string CONNECT_DIALOG = 'projects.connect';
-
-    /**
-     * The reconnect dialog.
-     */
-    private const string RECONNECT_DIALOG = 'projects.reconnect.';
-
-    /**
      * Checking its files, connecting a folder of the server or linking one of the user's machine while it has none, the actions on its folders, then deleting it.
      */
     public static function fromProject(Project $project): self
     {
         $link = CreationFormData::of(
-            self::LINK_DIALOG,
+            DialogReferenceData::to(CreateProjectLinkCommand::class),
             __('projects.actions.link'),
             [],
             __('projects.actions.link_submit'),
@@ -159,7 +146,7 @@ final class ProjectActionsData extends RecordActionsData
         );
 
         return CreationFormData::of(
-            self::CONNECT_DIALOG,
+            DialogReferenceData::to(RequestFolderAccessCommand::class),
             __('projects.actions.connect'),
             [$field],
             __('projects.actions.connect_submit'),
@@ -312,7 +299,15 @@ final class ProjectActionsData extends RecordActionsData
      */
     public static function reconnectActionOf(ProjectStorage $storage): PageActionData
     {
-        return PageActionData::dialog(__('projects.actions.reconnect'), self::RECONNECT_DIALOG.$storage->id);
+        return PageActionData::dialog(__('projects.actions.reconnect'), self::reconnectDialogOf($storage));
+    }
+
+    /**
+     * The dialog that takes the folder again.
+     */
+    private static function reconnectDialogOf(ProjectStorage $storage): DialogReferenceData
+    {
+        return DialogReferenceData::to(ReconnectProjectStorageCommand::class)->for($storage->id);
     }
 
     /**
@@ -332,10 +327,8 @@ final class ProjectActionsData extends RecordActionsData
             Option::fromValue($storage->location),
         );
 
-        $dialog = self::RECONNECT_DIALOG.$storage->id;
-
         return CreationFormData::of(
-            $dialog,
+            self::reconnectDialogOf($storage),
             __('projects.actions.reconnect'),
             [$field],
             __('projects.actions.reconnect_submit'),

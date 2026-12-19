@@ -8,11 +8,13 @@ use App\Drivers\Contracts\LockedFileSource;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Data\DialogReferenceData;
 use Domain\Profiles\Http\Pages\ImageShowPage;
 use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Resources\ProfileResource;
 use Domain\Profiles\Tests\Support\SavesToolkitChoices;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
+use Domain\Toolkits\Data\ToolkitEditorData;
 use Domain\Toolkits\Exceptions\ReleaseFileRefused;
 use Domain\Toolkits\Tests\Support\RefusingFileSource;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
@@ -176,7 +178,7 @@ final class ImageShowPageTest extends EngineTestCase
         )->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.isListHidden', true)
             ->missing('frame.phoneTabs')
-            ->where('addable.newToolkit.dialog', 'toolkits.create')
+            ->where('addable.newToolkit.dialog.key', DialogReferenceData::to(ToolkitEditorData::class)->for(ToolkitEditorData::CREATE)->key)
             ->where(
                 'addable.items',
                 static fn ($items): bool => collect($items)->pluck('block.key')->contains('demo-kit'),

@@ -8,6 +8,7 @@ use App\Engine\Options\Option;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\RecordActionsData;
 use Domain\Rules\Commands\DeleteRule\DeleteRuleCommand;
 use Domain\Rules\Commands\UpdateRule\UpdateRuleCommand;
@@ -29,7 +30,7 @@ final class RuleActionsData extends RecordActionsData
         ]);
 
         $text = CreationFieldData::multiline('text', __('rules.actions.text_label'), __('rules.actions.text_placeholder'), Option::fromValue($rule->text));
-        $edit = CreationFormData::of('rules.edit', __('rules.actions.edit'), [$text], __('rules.actions.save'), $address);
+        $edit = CreationFormData::of(DialogReferenceData::to(UpdateRuleCommand::class), __('rules.actions.edit'), [$text], __('rules.actions.save'), $address);
 
         return self::offered(RuleAction::offeredFor($rule->status), $rule->id)
             ->withForm(__('rules.actions.edit'), $edit)

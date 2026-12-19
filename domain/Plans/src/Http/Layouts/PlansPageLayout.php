@@ -11,6 +11,7 @@ use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
@@ -110,7 +111,7 @@ abstract class PlansPageLayout extends ListPageLayout
         $title = __('plans.creation_forms.title');
         $submit = __('plans.creation_forms.submit');
 
-        return [CreationFormData::forCommand(CreatePlanCommand::class, 'plans.create', $title, $fields, $submit)];
+        return [CreationFormData::forCommand(CreatePlanCommand::class, $title, $fields, $submit)];
     }
 
     /**
@@ -119,9 +120,11 @@ abstract class PlansPageLayout extends ListPageLayout
     #[Override]
     final protected function ways(): array
     {
+        $dialog = DialogReferenceData::to(CreatePlanCommand::class);
+
         return [
-            WayData::dialog(Icon::Flag, 'plans.create', __('plans.landing.write.label'), __('plans.landing.write.line')),
-            WayData::draft('plans.create', __('plans.landing.ask.label'), __('plans.landing.ask.line')),
+            WayData::dialog(Icon::Flag, $dialog, __('plans.landing.write.label'), __('plans.landing.write.line')),
+            WayData::draft($dialog, __('plans.landing.ask.label'), __('plans.landing.ask.line')),
         ];
     }
 
@@ -171,7 +174,7 @@ abstract class PlansPageLayout extends ListPageLayout
      */
     private static function newPlanAction(): PageActionData
     {
-        return PageActionData::draft(__('plans.actions.label'), 'plans.create');
+        return PageActionData::draft(__('plans.actions.label'), DialogReferenceData::to(CreatePlanCommand::class));
     }
 
     /**

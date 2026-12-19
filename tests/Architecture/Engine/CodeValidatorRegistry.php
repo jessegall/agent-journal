@@ -127,6 +127,7 @@ use Tests\Architecture\Validators\Data\NullableTypeValidator;
 use Tests\Architecture\Validators\Data\OmittedValueValidator;
 use Tests\Architecture\Validators\Data\OneValueBuildValidator;
 use Tests\Architecture\Validators\Data\OptionCastAttributeValidator;
+use Tests\Architecture\Validators\Data\ReferenceStringValidator;
 use Tests\Architecture\Validators\Data\TypeShapeScan;
 use Tests\Architecture\Validators\Data\ValidationAttributeListValidator;
 use Tests\Architecture\Validators\Data\ValueConstructorScan;
@@ -667,6 +668,7 @@ final class CodeValidatorRegistry
         SharedCodeValidator::class,
         BuildableValueValidator::class,
         OmittedValueValidator::class,
+        ReferenceStringValidator::class,
         SectionDividerValidator::class,
         DriverKeyValidator::class,
         HookAttributeValidator::class,

@@ -27,7 +27,7 @@ defineEmits<{
 // ----------[ Composables ]----------
 
 const cardTarget = useMenuTarget(() => ({
-    ...splitMark(props.card.contextMenu ?? ""),
+    ...splitMark(props.card.contextMenu?.mark ?? ""),
     version: `${props.card.status}:${props.card.badge.label}`,
 }));
 </script>

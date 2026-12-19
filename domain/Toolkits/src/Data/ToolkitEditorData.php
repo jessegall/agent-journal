@@ -9,6 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageDialogData;
 use Domain\Toolkits\Commands\CreateToolkitEntry\CreateToolkitEntryCommand;
@@ -120,7 +121,7 @@ final class ToolkitEditorData extends JournalData
             default => __('toolkits.actions.create'),
         };
 
-        return PageActionData::dialog($label, "toolkits.{$mode}");
+        return PageActionData::dialog($label, DialogReferenceData::to(self::class)->for($mode));
     }
 
     /**
@@ -138,6 +139,8 @@ final class ToolkitEditorData extends JournalData
      */
     private static function dialogOf(string $mode): PageDialogData
     {
-        return PageDialogData::onPage(ToolkitsIndexPage::class, self::COMPONENT, "toolkits.{$mode}", ['mode' => $mode]);
+        $dialog = DialogReferenceData::to(self::class)->for($mode);
+
+        return PageDialogData::onPage(ToolkitsIndexPage::class, self::COMPONENT, $dialog, ['mode' => $mode]);
     }
 }

@@ -8,6 +8,8 @@ use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Data\CreationOptionData;
+use App\Http\Data\DialogReferenceData;
+use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Http\Pages\ProfilesIndexPage;
 use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Resources\ProfileResource;
@@ -48,7 +50,7 @@ final class ProfilesIndexPageTest extends EngineTestCase
 
         $this->get(route('profiles.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('landing.ways.0.line', __('profiles.landing.way_line'))
-            ->where('frame.actions.primary.dialog', 'profiles.create')
+            ->where('frame.actions.primary.dialog.key', DialogReferenceData::to(CreateProfileCommand::class)->key)
             ->where('frame.forms.0.url', route('profiles.store')));
     }
 

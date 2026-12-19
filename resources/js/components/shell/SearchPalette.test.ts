@@ -27,7 +27,7 @@ const { useShellOverlays } = await import("@/composables/useShellOverlays");
 const { menuHosted } = await import("@shared/testing/pageActionHost");
 
 function hit(key: string, title: string, line: string | null = null): SearchResultData {
-    return { key, title, line, address: `/${key.replace(":", "/")}`, contextMenu: `record/${key}` };
+    return { key, title, line, address: `/${key.replace(":", "/")}`, contextMenu: { mark: `record/${key}` } };
 }
 
 let mounted: VueWrapper | null = null;

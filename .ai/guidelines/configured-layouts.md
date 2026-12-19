@@ -12,7 +12,7 @@ drawn by hand.
   component) may still look up its own words by their key.
 - A layout's configuration is a typed Data value the page object sends. The Vue page passes it on whole, never builds
   it again.
-- An action is data: its label, its icon, and what it does: a route it visits, or the name of a dialog it opens,
+- An action is data: its label, its icon, and what it does: a route it visits, or the dialog it opens,
   filled in by hand or drafted by an agent (`PageActionData::visit`, `::dialog`, `::draft`). Options behind a caret
   and a menu behind the ellipsis are lists of the same actions.
 - An element around a slot for a page or for content never has padding, in a layout, a page and a shared frame such as a
@@ -71,8 +71,10 @@ default slot, Back and the way on.
   and a `projectListChoice()` when a list of projects to start in should offer it. The setup and the dialog draw a step with the
   same step component on `SetupStepBody`; the setup page puts it in the `step` slot of its layout. A form of a step
   sends the address it goes on to as `next` (`HasNextAddress`), so one controller serves both.
-- A list page may still open one of its own simple dialogs with `shownDialog()`; closing that dialog goes back to the
-  list.
+- A dialog is named by its class, never by a text: `DialogReference::to(CreateTaskCommand::class)` for the form of a
+  command, `DialogReference::to(self::class)` for a dialog a class of its own makes, and `->for($storage->id)` where a page
+  has one for each record. The action, the form and the `PageDialogData` hold that same reference. A value sent to a page never points to a dialog, a component, a form or a
+  menu by a text (`ReferenceStringValidator`); an address stays a text and an icon a case.
 
 ## A dialog reads its value when it opens
 
@@ -237,8 +239,8 @@ final class ProjectRequest extends RecordRequest
 
 A list page has no Vue file of its own: `ListPageLayout` names the one shared page `list/Index`, which hands the page's other
 props to the components the page names. The slot component draws the record and its tabs, and visits a tab's address when
-it is chosen. A dialog that is more than a form is declared in `dialogs()` as a `PageDialogData`, its name and its component,
-and opens when an action names it; it gets the page's props and emits `close`.
+it is chosen. A dialog that is more than a form is declared in `dialogs()` as a `PageDialogData`, its reference and its component,
+and opens when an action holds its reference; it gets the page's props and emits `close`.
 
 ## What can be done with a record
 

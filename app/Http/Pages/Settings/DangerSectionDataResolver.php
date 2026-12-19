@@ -7,10 +7,12 @@ namespace App\Http\Pages\Settings;
 use App\Engine\Settings\Commands\ResetSettings\ResetSettingsCommand;
 use App\Engine\Settings\Settings;
 use App\Engine\Updates\Commands\RequestFactoryReset\RequestFactoryResetCommand;
+use App\Engine\Updates\Commands\RequestUninstall\RequestUninstallCommand;
 use App\Engine\Updates\UpdateFolder;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Pages\Contracts\PageResolver;
 use Illuminate\Container\Attributes\Config;
@@ -23,11 +25,6 @@ use Override;
  */
 final readonly class DangerSectionDataResolver implements PageResolver
 {
-    /**
-     * The dialog the uninstall opens.
-     */
-    private const string UNINSTALL_DIALOG = 'settings.uninstall';
-
     public function __construct(
         private Settings $settings,
         private UpdateFolder $folder,
@@ -96,7 +93,8 @@ final readonly class DangerSectionDataResolver implements PageResolver
         $label = __('core.pages.settings.danger.uninstall.label');
         $title = __('core.pages.settings.danger.uninstall.title');
         $line = $this->uninstallLine();
-        $action = PageActionData::dialog($label, self::UNINSTALL_DIALOG)->asDangerous();
+        $dialog = DialogReferenceData::to(RequestUninstallCommand::class);
+        $action = PageActionData::dialog($label, $dialog)->asDangerous();
 
         return self::actionOf($title, $line, $action);
     }
@@ -126,8 +124,9 @@ final readonly class DangerSectionDataResolver implements PageResolver
         $dialogTitle = __('core.pages.settings.danger.uninstall.confirm', ['name' => $this->journalName]);
         $submit = __('core.pages.settings.danger.uninstall.label');
         $address = route('settings.uninstall');
+        $dialog = DialogReferenceData::to(RequestUninstallCommand::class);
 
-        return CreationFormData::of(self::UNINSTALL_DIALOG, $dialogTitle, $fields, $submit, $address);
+        return CreationFormData::of($dialog, $dialogTitle, $fields, $submit, $address);
     }
 
     /**

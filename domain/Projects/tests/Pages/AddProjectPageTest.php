@@ -25,12 +25,4 @@ final class AddProjectPageTest extends EngineTestCase
             ->where('addProject.line', __('projects.add_project_dialog.line'))
             ->where('addProject.options', fn (Collection $options): bool => $options->contains('href', route('projects.add.folder'))));
     }
-
-    public function test_the_list_alone_opens_no_dialog(): void
-    {
-        $this->actor();
-
-        $this->get(route('projects.index'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('openedDialog', null));
-    }
 }

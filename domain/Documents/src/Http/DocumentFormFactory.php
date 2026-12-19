@@ -8,6 +8,7 @@ use App\Engine\Options\Option;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
+use App\Http\Data\DialogReferenceData;
 use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
 use Domain\Documents\Resources\DocumentResource;
 
@@ -29,7 +30,7 @@ final readonly class DocumentFormFactory
         $address = ReaderActionAddress::of(UpdateDocumentCommand::class, $document->id);
         $title = __('documents.form.edit.title', ['number' => $document->number]);
 
-        return CreationFormData::of('documents.edit', $title, self::fieldsOf($document), __('documents.form.edit.submit'), $address);
+        return CreationFormData::of(DialogReferenceData::to(UpdateDocumentCommand::class), $title, self::fieldsOf($document), __('documents.form.edit.submit'), $address);
     }
 
     /**

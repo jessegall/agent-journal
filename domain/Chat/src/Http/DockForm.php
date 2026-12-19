@@ -9,6 +9,7 @@ use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\CreationOptionData;
+use App\Http\Data\DialogReferenceData;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 
 /**
@@ -16,11 +17,6 @@ use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
  */
 final class DockForm
 {
-    /**
-     * The dialog.
-     */
-    public const string DIALOG = 'chat.dock';
-
     /**
      * The form for the record, with one chat to choose, the first chosen.
      *
@@ -33,9 +29,10 @@ final class DockForm
         $url = ReaderActionAddress::withoutRecord(CreateDockItemCommand::class, ['record' => $record]);
         $label = __('chat.dock_form.label');
         $firstChat = $chats[0]->value;
+        $dialog = DialogReferenceData::to(CreateDockItemCommand::class);
 
         $chat = CreationFieldData::choice('inbox', __('chat.dock_form.chat_label'), $chats, Option::fromValue($firstChat));
 
-        return CreationFormData::of(self::DIALOG, $label, [$chat], $label, $url);
+        return CreationFormData::of($dialog, $label, [$chat], $label, $url);
     }
 }

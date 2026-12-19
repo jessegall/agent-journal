@@ -39,7 +39,7 @@ final class RecordCardReaderTest extends EngineTestCase
         $this->assertInstanceOf(QuestionCardData::class, $cards[$open->toText()]);
         $this->assertSame(RecordCardStatus::Waiting, $cards[$open->toText()]->status);
         $this->assertSame(RecordCardStatus::Ended, $cards[$settled->toText()]->status);
-        $this->assertSame(RecordMenu::markOfReference($open), $cards[$open->toText()]->contextMenu->getOrElse(null));
+        $this->assertSame(RecordMenu::referenceTo($open)->mark, $cards[$open->toText()]->contextMenu->get()->mark);
     }
 
     public function test_a_record_that_is_gone_and_one_of_a_type_without_a_card_have_none(): void

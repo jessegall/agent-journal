@@ -7,7 +7,9 @@ namespace Domain\Core\Inboxes\Tests\Pages;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\DialogReferenceData;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
+use Domain\Core\Inboxes\Commands\UpdateInbox\UpdateInboxCommand;
 use Domain\Core\Inboxes\Http\Pages\InboxShowPage;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Collection;
@@ -94,7 +96,7 @@ final class InboxShowPageTest extends EngineTestCase
         $actor = $this->actor();
         $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$actor]);
         $forms = $this->get(route('inboxes.show', $inbox->id))->inertiaProps('reader.menu.forms');
-        $rename = array_find($forms, static fn (array $form): bool => $form['dialog'] === 'inboxes.rename');
+        $rename = array_find($forms, static fn (array $form): bool => $form['dialog']['key'] === DialogReferenceData::to(UpdateInboxCommand::class)->key);
 
         $this->from(route('inboxes.show', $inbox->id))->post($rename['url'], ['label' => 'Crew'])->assertRedirect();
 

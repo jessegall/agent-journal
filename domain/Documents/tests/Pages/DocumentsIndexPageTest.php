@@ -8,6 +8,7 @@ use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\DialogReferenceData;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\DocumentsApi;
 use Domain\Documents\Http\Pages\DocumentsIndexPage;
@@ -47,10 +48,10 @@ final class DocumentsIndexPageTest extends EngineTestCase
 
         $this->get(route('documents.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('landing.ways.0.line', __('documents.landing.way_line'))
-            ->where('frame.actions.primary.dialog', 'documents.create')
+            ->where('frame.actions.primary.dialog.key', DialogReferenceData::to(CreateDocumentCommand::class)->key)
             ->where('frame.forms.0.url', ReaderActionAddress::withoutRecord(CreateDocumentCommand::class))
             ->where('frame.menu.key', 'page')
-            ->where('frame.menu.groups.0.items.0.action.page.dialog', 'documents.create')
-            ->where('frame.menu.forms.0.dialog', 'documents.create'));
+            ->where('frame.menu.groups.0.items.0.action.page.dialog.key', DialogReferenceData::to(CreateDocumentCommand::class)->key)
+            ->where('frame.menu.forms.0.dialog.key', DialogReferenceData::to(CreateDocumentCommand::class)->key));
     }
 }

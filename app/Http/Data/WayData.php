@@ -36,9 +36,9 @@ final class WayData extends JournalData
     }
 
     /**
-     * The way that opens the page's dialog of the name, such as writing a record in its form.
+     * The way that opens the page's dialog, such as writing a record in its form.
      */
-    public static function dialog(Icon $icon, string $dialog, string $label, string $line): self
+    public static function dialog(Icon $icon, DialogReferenceData $dialog, string $label, string $line): self
     {
         $action = PageActionData::dialog($label, $dialog);
 
@@ -48,7 +48,7 @@ final class WayData extends JournalData
     /**
      * The way that has an agent draft the dialog's record for you to check.
      */
-    public static function draft(string $dialog, string $label, string $line): self
+    public static function draft(DialogReferenceData $dialog, string $label, string $line): self
     {
         $action = PageActionData::draft($label, $dialog);
 

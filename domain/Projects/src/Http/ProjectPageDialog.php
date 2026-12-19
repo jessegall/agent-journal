@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http;
 
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageDialogData;
 
@@ -24,23 +25,17 @@ abstract readonly class ProjectPageDialog
     public static function openActionOf(string $recordId): PageActionData
     {
         $label = static::label($recordId);
-        $name = static::nameOf($recordId);
 
-        return PageActionData::dialog($label, $name);
+        return PageActionData::dialog($label, static::referenceOf($recordId));
     }
 
     /**
-     * The name of the record's dialog on the project's page.
+     * The record's dialog on the project's page.
      */
-    protected static function nameOf(string $recordId): string
+    protected static function referenceOf(string $recordId): DialogReferenceData
     {
-        return static::namePrefix().$recordId;
+        return DialogReferenceData::to(static::class)->for($recordId);
     }
-
-    /**
-     * What the names of these dialogs start with, before the record's id.
-     */
-    abstract protected static function namePrefix(): string;
 
     /**
      * What the action that opens the record's dialog is called.

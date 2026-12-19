@@ -4,12 +4,19 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains;
 
+use App\Engine\Options\Option;
+
 /**
  * The folder under domain/ that holds a domain's class: <Name> for Domain\<Name>\..., Core/<Name> for a core domain's
  * Domain\Core\<Name>\....
  */
 final class DomainFolder
 {
+    /**
+     * The namespace every domain stands in.
+     */
+    private const string DOMAIN_NAMESPACE = 'Domain\\';
+
     /**
      * The namespace segment that puts a domain under domain/Core.
      */
@@ -28,6 +35,17 @@ final class DomainFolder
         }
 
         return $segments[1];
+    }
+
+    /**
+     * The folder of the domain the class belongs to; none for a class of no domain.
+     *
+     * @param  string  $class
+     * @return Option<string>
+     */
+    public static function find(string $class): Option
+    {
+        return Option::when(str_starts_with($class, self::DOMAIN_NAMESPACE), static fn (): string => self::of($class));
     }
 
     /**

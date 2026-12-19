@@ -18,6 +18,7 @@ use App\Http\Data\ListLandingData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Enums\FilePreviewType;
 use App\Http\Layouts\GalleryPageLayout;
+use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Pages\Contracts\PreviewableFile;
 use Domain\Chat\Http\Menus\FileMenu;
 use Domain\Core\Inboxes\Enums\FileFilter;
@@ -130,7 +131,7 @@ abstract class FilesPageLayout extends GalleryPageLayout
             'thumbnail' => FilePreviewData::thumbnailOf($file, $contentHref),
         ]);
 
-        return $tile->withContextMenu(FileMenu::markOf($file->fileId()));
+        return $tile->withContextMenu(MenuReferenceData::to(FileMenu::class, $file->fileId()));
     }
 
     /**

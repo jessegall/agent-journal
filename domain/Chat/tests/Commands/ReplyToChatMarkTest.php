@@ -7,15 +7,15 @@ namespace Domain\Chat\Tests\Commands;
 use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Chat\Commands\CreateMarkReply\CreateMarkReplyCommand;
-use Domain\Chat\Data\CreateMarkReplyData;
+use Domain\Chat\Commands\ReplyToChatMark\ReplyToChatMarkCommand;
+use Domain\Chat\Data\ReplyToChatMarkData;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Tests\Support\SeedsChatQuestions;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Questions\Models\Question;
 
-#[CommandTest(CreateMarkReplyCommand::class)]
-final class CreateMarkReplyTest extends EngineTestCase
+#[CommandTest(ReplyToChatMarkCommand::class)]
+final class ReplyToChatMarkTest extends EngineTestCase
 {
     use ResolvesMessages;
     use SeedsChatQuestions;
@@ -25,10 +25,10 @@ final class CreateMarkReplyTest extends EngineTestCase
         $chat = $this->chatOf($this->actor());
         $question = $this->question();
         $mark = ChatMark::query()->forRecord(RecordReference::to(Question::class, $question->id))->option()->get();
-        $data = CreateMarkReplyData::from(['body' => 'Postgres']);
+        $data = ReplyToChatMarkData::from(['body' => 'Postgres']);
 
-        $this->dispatch(new CreateMarkReplyCommand($mark->id, $data));
-        $this->dispatch(new CreateMarkReplyCommand($mark->id, $data));
+        $this->dispatch(new ReplyToChatMarkCommand($mark->id, $data));
+        $this->dispatch(new ReplyToChatMarkCommand($mark->id, $data));
 
         $messages = $this->messagesIn($chat->id);
 

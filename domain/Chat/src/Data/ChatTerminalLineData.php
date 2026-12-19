@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\None;
@@ -13,6 +12,8 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Engine\Shell\Support\FolderRemover;
+use App\Http\Menus\Contracts\Contextual;
+use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Chat\Enums\ChatTerminalPrompt;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -30,7 +31,7 @@ final class ChatTerminalLineData extends JournalData implements Contextual
      * @param  string  $text
      * @param  Option<string>  $output  none while the command runs, when it printed nothing, and for a file
      * @param  Option<string>  $refusal
-     * @param  Option<string>  $contextMenu
+     * @param  Option<MenuReferenceData>  $contextMenu
      */
     public function __construct(
         #[Ulid]
@@ -74,8 +75,8 @@ final class ChatTerminalLineData extends JournalData implements Contextual
     /**
      * The line with the mark of its menu in the chat.
      */
-    public function withContextMenu(string $mark): self
+    public function withContextMenu(MenuReferenceData $menu): self
     {
-        return clone ($this, ['contextMenu' => new Some($mark)]);
+        return clone ($this, ['contextMenu' => new Some($menu)]);
     }
 }

@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Enums\FilePreviewType;
+use App\Http\Menus\Contracts\Contextual;
+use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Chat\Http\Menus\FileMenu;
 use Domain\Core\Inboxes\Resources\UploadResource;
 use Illuminate\Support\Number;
@@ -23,13 +24,13 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ChatAttachmentData extends JournalData implements Contextual
 {
     /**
-     * The mark of the file's menu.
+     * The file's menu.
      *
-     * @var Option<string>
+     * @var Option<MenuReferenceData>
      */
     #[Computed]
     public Option $contextMenu {
-        get => new Some(FileMenu::markOf($this->id));
+        get => new Some(MenuReferenceData::to(FileMenu::class, $this->id));
     }
 
     public function __construct(

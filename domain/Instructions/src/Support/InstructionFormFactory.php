@@ -11,6 +11,10 @@ use App\Engine\Options\Some;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\CreationOptionData;
+use App\Http\Data\DialogReferenceData;
+use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
+use Domain\Instructions\Commands\UpdateUserInstruction\UpdateUserInstructionCommand;
+use Domain\Instructions\Http\Controllers\UploadUserInstructionsController;
 use Illuminate\Container\Container;
 
 /**
@@ -19,26 +23,11 @@ use Illuminate\Container\Container;
 final class InstructionFormFactory
 {
     /**
-     * The create dialog.
-     */
-    public const string CREATE_DIALOG = 'instructions.create';
-
-    /**
-     * The edit dialog.
-     */
-    public const string EDIT_DIALOG = 'instructions.edit';
-
-    /**
-     * The upload dialog.
-     */
-    public const string UPLOAD_DIALOG = 'instructions.upload';
-
-    /**
      * The form that creates a piece.
      */
     public static function create(string $address): CreationFormData
     {
-        return CreationFormData::of(self::CREATE_DIALOG, __('instructions.form.create_title'), self::fieldsOf(), __('instructions.form.create_submit'), $address);
+        return CreationFormData::of(DialogReferenceData::to(CreateUserInstructionCommand::class), __('instructions.form.create_title'), self::fieldsOf(), __('instructions.form.create_submit'), $address);
     }
 
     /**
@@ -48,7 +37,15 @@ final class InstructionFormFactory
     {
         $fields = self::fieldsOf(new Some($name), new Some($body));
 
-        return CreationFormData::of(self::EDIT_DIALOG, __('instructions.form.edit_title'), $fields, __('instructions.form.edit_submit'), $address);
+        return CreationFormData::of(DialogReferenceData::to(UpdateUserInstructionCommand::class), __('instructions.form.edit_title'), $fields, __('instructions.form.edit_submit'), $address);
+    }
+
+    /**
+     * The dialog that uploads Markdown files.
+     */
+    public static function uploadDialog(): DialogReferenceData
+    {
+        return DialogReferenceData::to(UploadUserInstructionsController::class);
     }
 
     /**
@@ -58,7 +55,7 @@ final class InstructionFormFactory
     {
         $field = CreationFieldData::files('files', __('instructions.upload.label'), '.md', new Some(__('instructions.upload.hint')));
 
-        return CreationFormData::of(self::UPLOAD_DIALOG, __('instructions.upload.title'), [$field], __('instructions.upload.submit'), $address);
+        return CreationFormData::of(self::uploadDialog(), __('instructions.upload.title'), [$field], __('instructions.upload.submit'), $address);
     }
 
     /**

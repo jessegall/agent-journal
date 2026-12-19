@@ -14,6 +14,7 @@ use App\Http\Menus\Contracts\ContextMenu;
 use App\Http\Menus\Contracts\LazyMenu;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
+use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use Illuminate\Database\Eloquent\Model;
 use Override;
@@ -71,26 +72,26 @@ final readonly class RecordMenu implements ContextMenu, LazyMenu
     }
 
     /**
-     * The mark of the record's menu, such as record/document:42; none for a record without actions.
+     * The record's menu; none for a record without actions.
      *
      * @param  object  $record
-     * @return Option<string>
+     * @return Option<MenuReferenceData>
      */
-    public static function markOf(object $record): Option
+    public static function referenceOf(object $record): Option
     {
         if (! $record instanceof ActionableRecord || ! $record instanceof Model) {
             return new None();
         }
 
-        return new Some(self::KEY.'/'.self::subjectOf($record));
+        return new Some(MenuReferenceData::to(self::class, self::subjectOf($record)));
     }
 
     /**
-     * The mark of the menu of the record a reference names.
+     * The menu of the record.
      */
-    public static function markOfReference(RecordReference $reference): string
+    public static function referenceTo(RecordReference $record): MenuReferenceData
     {
-        return self::KEY.'/'.$reference->toText();
+        return MenuReferenceData::to(self::class, $record->toText());
     }
 
     /**

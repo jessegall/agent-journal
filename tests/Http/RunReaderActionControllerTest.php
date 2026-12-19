@@ -187,9 +187,7 @@ final class RunReaderActionControllerTest extends EngineTestCase
     ): void {
         $this->actor();
 
-        $address = ReaderActionAddress::withoutRecord($command);
-
-        $response = $this->from('/')->post($address, [
+        $response = $this->from('/')->post(ReaderActionAddress::withoutRecord($command), [
             ...$values,
             'weight' => 5,
             'folder' => '/work/atlas',

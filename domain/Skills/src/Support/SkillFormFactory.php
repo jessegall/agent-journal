@@ -9,6 +9,9 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
+use App\Http\Data\DialogReferenceData;
+use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
+use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
 
 /**
  * The forms that create a skill and change one.
@@ -16,23 +19,13 @@ use App\Http\Data\CreationFormData;
 final class SkillFormFactory
 {
     /**
-     * The create dialog.
-     */
-    public const string CREATE_DIALOG = 'skills.create';
-
-    /**
-     * The edit dialog.
-     */
-    public const string EDIT_DIALOG = 'skills.edit';
-
-    /**
      * The form that creates a skill.
      */
     public static function create(string $address): CreationFormData
     {
         $fields = self::fieldsOf();
 
-        return CreationFormData::of(self::CREATE_DIALOG, __('skills.creation_forms.title'), $fields, __('skills.creation_forms.submit'), $address);
+        return CreationFormData::of(DialogReferenceData::to(CreateSkillCommand::class), __('skills.creation_forms.title'), $fields, __('skills.creation_forms.submit'), $address);
     }
 
     /**
@@ -42,7 +35,7 @@ final class SkillFormFactory
     {
         $fields = self::fieldsOf(new Some($name), new Some($description), new Some($body));
 
-        return CreationFormData::of(self::EDIT_DIALOG, __('skills.form.edit_title'), $fields, __('skills.form.edit_submit'), $address);
+        return CreationFormData::of(DialogReferenceData::to(UpdateSkillCommand::class), __('skills.form.edit_title'), $fields, __('skills.form.edit_submit'), $address);
     }
 
     /**

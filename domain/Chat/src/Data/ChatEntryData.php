@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
 use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Options\None;
@@ -13,6 +12,8 @@ use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\RecordCardData;
 use App\Http\Data\TextBlockData;
+use App\Http\Menus\Contracts\Contextual;
+use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Support\SafeMarkdown;
 use Domain\Chat\Enums\ChatEntryType;
 use Domain\Chat\Enums\MessageDelivery;
@@ -32,15 +33,15 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ChatEntryData extends JournalData implements Contextual
 {
     /**
-     * The mark of the entry's menu: its message or its mark; none for a card.
+     * The entry's menu: that of its message or its mark; none for a card.
      *
-     * @var Option<string>
+     * @var Option<MenuReferenceData>
      */
     #[Computed]
     public Option $contextMenu {
         get => match ($this->type) {
-            ChatEntryType::Message => new Some(MessageMenu::KEY.'/'.$this->id),
-            ChatEntryType::Mark => new Some(MarkMenu::KEY.'/'.$this->id),
+            ChatEntryType::Message => new Some(MenuReferenceData::to(MessageMenu::class, $this->id)),
+            ChatEntryType::Mark => new Some(MenuReferenceData::to(MarkMenu::class, $this->id)),
             ChatEntryType::Card => new None(),
         };
     }

@@ -8,11 +8,13 @@ use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Live\LiveGroup;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Http\Pages\TaskShowPage;
+use Domain\Tasks\Http\TaskStatusAction;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\TasksApi;
@@ -79,7 +81,7 @@ final class TaskShowPageTest extends EngineTestCase
         $this->domain(TasksApi::class)->update($task->id, status: TaskStatus::Started);
 
         $forms = $this->get("/tasks/{$task->id}")->inertiaProps('reader.menu.forms');
-        $finish = array_find($forms, static fn (array $form): bool => $form['dialog'] === 'tasks.finish');
+        $finish = array_find($forms, static fn (array $form): bool => $form['dialog']['key'] === DialogReferenceData::to(TaskStatusAction::class)->for('finish')->key);
 
         $this->from("/tasks/{$task->id}")
             ->post($finish['url'], ['outcome' => self::OUTCOME])

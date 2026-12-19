@@ -67,7 +67,7 @@ function draw(given: Partial<PageActionData>, stubs: Record<string, boolean> = {
 
 function editForm(title: string): CreationFormData {
     return {
-        dialog: "documents.edit",
+        dialog: { key: "documents.edit" },
         title,
         fields: [],
         submit: "Save",
@@ -119,7 +119,9 @@ describe("PageActionHost", () => {
     });
 
     it("hands a dialog no form of the scope answers to the scope", async () => {
-        await draw({ href: null, dialog: "agents.add_account" }).get("button").trigger("click");
+        await draw({ href: null, dialog: { key: "agents.add_account" } })
+            .get("button")
+            .trigger("click");
 
         expect(openedOther).toHaveBeenCalledTimes(1);
         expect(visit).not.toHaveBeenCalled();
@@ -127,7 +129,9 @@ describe("PageActionHost", () => {
 
     it("opens the form the action was chosen with, also when the scope's forms change before the confirmation is answered", async () => {
         scopeForms.value = [editForm("Edit the first document")];
-        await draw({ href: null, dialog: "documents.edit", confirm: "Edit it?" }).get("button").trigger("click");
+        await draw({ href: null, dialog: { key: "documents.edit" }, confirm: "Edit it?" })
+            .get("button")
+            .trigger("click");
         scopeForms.value = [editForm("Edit the second document")];
 
         await pressed("[data-action-confirm]");
@@ -139,7 +143,7 @@ describe("PageActionHost", () => {
 
     it("keeps the form drawn while it closes, and draws it anew when it opens again", async () => {
         scopeForms.value = [editForm("Edit the document")];
-        const button = draw({ href: null, dialog: "documents.edit" }, { transition: false }).get("button");
+        const button = draw({ href: null, dialog: { key: "documents.edit" } }, { transition: false }).get("button");
         await button.trigger("click");
         const firstDialog = document.querySelector('[role="dialog"]');
 

@@ -9,6 +9,7 @@ use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Attributes\DataResolver;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\InstructionPreviewData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
@@ -70,8 +71,8 @@ abstract class InstructionsPageLayout extends ListPageLayout
     #[Override]
     final protected function actions(): PageActionSetData
     {
-        $primary = PageActionData::dialog(__('instructions.actions.label'), InstructionFormFactory::CREATE_DIALOG);
-        $upload = PageActionData::dialog(__('instructions.actions.upload'), InstructionFormFactory::UPLOAD_DIALOG);
+        $primary = PageActionData::dialog(__('instructions.actions.label'), DialogReferenceData::to(CreateUserInstructionCommand::class));
+        $upload = PageActionData::dialog(__('instructions.actions.upload'), InstructionFormFactory::uploadDialog());
         $preview = InstructionPreviewData::openAction();
 
         return PageActionSetData::withMenu($primary, [$upload, $preview]);

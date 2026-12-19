@@ -13,6 +13,7 @@ use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\CreationOptionData;
+use App\Http\Data\DialogReferenceData;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Models\Agent;
 use Illuminate\Support\Collection;
@@ -54,7 +55,9 @@ final readonly class AgentAccountForm
         $url = ReaderActionAddress::of(SwitchAgentAccountCommand::class, $agent->id);
         $label = __('agents.account_form.label');
 
-        return new Some(CreationFormData::of('agents.account', $label, $form->fields(), $label, $url));
+        $dialog = DialogReferenceData::to(SwitchAgentAccountCommand::class);
+
+        return new Some(CreationFormData::of($dialog, $label, $form->fields(), $label, $url));
     }
 
     /**

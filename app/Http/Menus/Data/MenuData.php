@@ -105,14 +105,14 @@ final class MenuData extends JournalData
     }
 
     /**
-     * The menu with an item that opens the form, in a group of its own before the delete; two forms of one dialog name are
+     * The menu with an item that opens the form, in a group of its own before the delete; two forms of one dialog are
      * refused.
      */
     public function withForm(string $label, CreationFormData $form): self
     {
         $item = MenuItemData::fromPageActionData(PageActionData::dialog($label, $form->dialog));
 
-        return $this->withGroup(MenuGroupData::items($form->dialog, [$item]))->withFormKept($form);
+        return $this->withGroup(MenuGroupData::items($form->dialog->key, [$item]))->withFormKept($form);
     }
 
     /**
@@ -136,15 +136,15 @@ final class MenuData extends JournalData
     }
 
     /**
-     * The menu with the form kept for the item that opens it; two forms of one dialog name are refused.
+     * The menu with the form kept for the item that opens it; two forms of one dialog are refused.
      */
     private function withFormKept(CreationFormData $form): self
     {
         foreach ($this->forms as $kept) {
-            $isSecondForm = $kept->dialog === $form->dialog && $kept != $form;
+            $isSecondForm = $kept->dialog->key === $form->dialog->key && $kept != $form;
 
             if ($isSecondForm) {
-                throw MenuRefused::twoForms($form->dialog);
+                throw MenuRefused::twoForms($form->dialog->key);
             }
         }
 

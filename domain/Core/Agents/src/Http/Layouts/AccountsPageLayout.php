@@ -20,6 +20,7 @@ use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Data\UsageData;
 use App\Http\Layouts\ListPageLayout;
+use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Core\Agents\Data\AddAccountDialogData;
 use Domain\Core\Agents\Data\ConnectedAccountData;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
@@ -117,7 +118,7 @@ abstract class AccountsPageLayout extends ListPageLayout
 
         $shown = $this->contextUsageOf($record)->map($item->withUsageBar(...))->getOrElse($item);
 
-        return $shown->withContextMenu(AccountMenu::markOf($record->id));
+        return $shown->withContextMenu(MenuReferenceData::to(AccountMenu::class, $record->id));
     }
 
     /**

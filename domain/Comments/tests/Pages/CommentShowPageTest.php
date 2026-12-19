@@ -7,7 +7,9 @@ namespace Domain\Comments\Tests\Pages;
 use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Data\DialogReferenceData;
 use Domain\Comments\CommentsApi;
+use Domain\Comments\Http\CommentReplyForm;
 use Domain\Comments\Http\Pages\CommentShowPage;
 use Domain\Comments\Resources\CommentResource;
 use Domain\Tasks\TasksApi;
@@ -36,7 +38,7 @@ final class CommentShowPageTest extends EngineTestCase
     {
         $comment = $this->comment();
         $forms = $this->get("/comments/{$comment->id}")->inertiaProps('reader.menu.forms');
-        $reply = array_find($forms, static fn (array $form): bool => $form['dialog'] === 'comments.reply');
+        $reply = array_find($forms, static fn (array $form): bool => $form['dialog']['key'] === DialogReferenceData::to(CommentReplyForm::class)->key);
 
         $this->from("/comments/{$comment->id}")
             ->post($reply['url'], ['text' => self::REPLY])

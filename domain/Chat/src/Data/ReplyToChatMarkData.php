@@ -10,7 +10,7 @@ use Spatie\LaravelData\Attributes\Validation\Max;
 /**
  * The reply written in the chat of a record's mark: its text.
  */
-final class CreateMarkReplyData extends JournalData
+final class ReplyToChatMarkData extends JournalData
 {
     public function __construct(
         #[Max(20000)]

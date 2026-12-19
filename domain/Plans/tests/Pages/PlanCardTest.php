@@ -41,11 +41,11 @@ final class PlanCardTest extends EngineTestCase
             $this->dispatch(new AddPhaseTaskCommand($planId, $phaseId, $taskId));
         }
 
-        $before = $this->cardOf($planId)->value?->text;
+        $before = $this->cardOf($planId)->value?->text->get();
 
         $this->domain(TasksApi::class)->update($taskIds[0], status: TaskStatus::Cancelled);
 
-        $after = $this->cardOf($planId)->value?->text;
+        $after = $this->cardOf($planId)->value?->text->get();
 
         $this->assertSame(__('plans.progress_line.of_tasks_done', [
             'finished_task_count' => 0,

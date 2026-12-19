@@ -8,6 +8,8 @@ use App\Engine\Publishing\AgentFileInstaller;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\DialogReferenceData;
+use App\Http\Data\PublicationReviewData;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Http\Pages\SkillsIndexPage;
 use Domain\Skills\Resources\SkillResource;
@@ -53,7 +55,7 @@ final class SkillsIndexPageTest extends EngineTestCase
         $response->assertInertia(fn (AssertableInertia $page) => $page
             ->missing('review')
             ->where('pendingAction.label', trans_choice('core.publishing.review.publish', 1, ['count' => 1]))
-            ->where('pendingAction.dialog', 'publishing.review')
+            ->where('pendingAction.dialog.key', DialogReferenceData::to(PublicationReviewData::class)->key)
             ->reloadOnly('review', fn (AssertableInertia $reload) => $reload
                 ->has('review.agents', 1)
                 ->where('review.agents.0.actorId', $actor->getKey())
@@ -78,7 +80,7 @@ final class SkillsIndexPageTest extends EngineTestCase
 
         $this->get(route('skills.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('landing.ways.0.line', __('skills.landing.way_line'))
-            ->where('frame.actions.primary.dialog', 'skills.create')
+            ->where('frame.actions.primary.dialog.key', DialogReferenceData::to(CreateSkillCommand::class)->key)
             ->where('frame.forms.0.url', ReaderActionAddress::withoutRecord(CreateSkillCommand::class)));
     }
 }

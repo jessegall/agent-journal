@@ -217,7 +217,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
             'label' => __('chat.toolbar.label'),
             'panels' => $panels,
             'location' => $location,
-            'contextMenu' => RecordMenu::markOfReference(RecordReference::to(Inbox::class, $inbox->id)),
+            'contextMenu' => RecordMenu::referenceTo(RecordReference::to(Inbox::class, $inbox->id)),
             'menuSubject' => __('chat.toolbar.menu_subject'),
         ]);
     }

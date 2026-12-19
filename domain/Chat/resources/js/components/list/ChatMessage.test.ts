@@ -55,7 +55,7 @@ function draw(props: Record<string, unknown>) {
 const agentMessage: ChatEntryData = {
     id: "01JAAAAAAAAAAAAAAAAAAAAAAA",
     type: "message",
-    contextMenu: "chat.message/m1",
+    contextMenu: { mark: "chat.message/m1" },
     actorId: "01JBBBBBBBBBBBBBBBBBBBBBBB",
     author: { name: "Ada", initials: "A", mark: { label: "Claude", markUrl: "/claude.svg", hasBrandColours: true } },
     isByViewer: false,
@@ -145,7 +145,7 @@ describe("ChatMessage", () => {
             name: "notes.txt",
             size: "12 B",
             href: "/chats/c1/uploads/u1",
-            contextMenu: "chat.file/01JDDDDDDDDDDDDDDDDDDDDDDD",
+            contextMenu: { mark: "chat.file/01JDDDDDDDDDDDDDDDDDDDDDDD" },
             isImage: false,
         };
         const message = draw({ message: { ...agentMessage, attachments: [attachment] }, showsName: false });
@@ -155,7 +155,7 @@ describe("ChatMessage", () => {
         expect(link.attributes("href")).toBe("/chats/c1/uploads/u1");
         expect(link.attributes("download")).toBeDefined();
         expect(message.get("[data-chat-attachments] [data-item-menu]").attributes("data-context-menu")).toBe(
-            attachment.contextMenu,
+            attachment.contextMenu!.mark,
         );
     });
 
@@ -165,7 +165,7 @@ describe("ChatMessage", () => {
             name: "screen.png",
             size: "40 KB",
             href: "/chats/c1/uploads/u2",
-            contextMenu: "chat.file/01JDDDDDDDDDDDDDDDDDDDDDDE",
+            contextMenu: { mark: "chat.file/01JDDDDDDDDDDDDDDDDDDDDDDE" },
             isImage: true,
         };
         const message = draw({ message: { ...agentMessage, attachments: [image] }, showsName: false });

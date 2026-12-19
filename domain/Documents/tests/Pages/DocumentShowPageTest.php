@@ -7,6 +7,8 @@ namespace Domain\Documents\Tests\Pages;
 use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Data\DialogReferenceData;
+use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
 use Domain\Documents\DocumentsApi;
 use Domain\Documents\Http\Pages\DocumentShowPage;
 use Domain\Documents\Resources\DocumentResource;
@@ -30,7 +32,7 @@ final class DocumentShowPageTest extends EngineTestCase
             ->where('reader.title', $document->title)
             ->where('reader.subtitle', $document->abstract->get())
             ->missing('reader.state')
-            ->where('reader.contextMenu', "record/document:{$document->id}")
+            ->where('reader.contextMenu.mark', "record/document:{$document->id}")
             ->where('reader.menu.groups.0.items.0.label', 'Edit')
             ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->last()['key'] === 'delete')
             ->where('reader.menu.forms.0.fields.2.value', '# Domain blueprint')
@@ -49,7 +51,7 @@ final class DocumentShowPageTest extends EngineTestCase
 
         $document = $this->document();
         $forms = $this->get("/documents/{$document->id}")->inertiaProps('reader.menu.forms');
-        $edit = array_find($forms, static fn (array $form): bool => $form['dialog'] === 'documents.edit');
+        $edit = array_find($forms, static fn (array $form): bool => $form['dialog']['key'] === DialogReferenceData::to(UpdateDocumentCommand::class)->key);
         $values = array_column($edit['fields'], 'value', 'name');
 
         $this->from("/documents/{$document->id}")->post($edit['url'], [

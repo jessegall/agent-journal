@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -39,4 +40,27 @@ final class NewChatNameData extends JournalData
         public readonly string $plainName,
         public readonly Option $project,
     ) {}
+
+    /**
+     * The first of the name, the name 2, the name 3 and so on that is not taken, in the project or in none.
+     *
+     * @param  string  $plainName
+     * @param  list<string>  $taken
+     * @param  Option<string>  $project
+     * @return self
+     */
+    public static function firstFree(string $plainName, array $taken, Option $project = new None()): self
+    {
+        $name = $plainName;
+
+        for ($number = 2; in_array($name, $taken, true); $number++) {
+            $name = "{$plainName} {$number}";
+        }
+
+        return self::from([
+            'name' => $name,
+            'plainName' => $plainName,
+            'project' => $project,
+        ]);
+    }
 }

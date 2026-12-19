@@ -87,7 +87,7 @@ abstract class ChatsPageLayout extends ListPageLayout
             'href' => $href,
         ]);
 
-        return $item->withContextMenu(RecordMenu::markOfReference(RecordReference::to(Inbox::class, $record->id)));
+        return $item->withContextMenu(RecordMenu::referenceTo(RecordReference::to(Inbox::class, $record->id)));
     }
 
     /**

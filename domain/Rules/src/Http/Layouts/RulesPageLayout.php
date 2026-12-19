@@ -9,6 +9,7 @@ use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
@@ -61,7 +62,7 @@ abstract class RulesPageLayout extends ListPageLayout
     #[Override]
     final protected function actions(): PageActionSetData
     {
-        $primary = PageActionData::dialog(__('rules.actions.label'), 'rules.create');
+        $primary = PageActionData::dialog(__('rules.actions.label'), DialogReferenceData::to(CreateRuleCommand::class));
 
         return PageActionSetData::withPrimary($primary);
     }
@@ -79,7 +80,7 @@ abstract class RulesPageLayout extends ListPageLayout
         $title = __('rules.creation_forms.title');
         $submit = __('rules.creation_forms.submit');
 
-        return [CreationFormData::forCommand(CreateRuleCommand::class, 'rules.create', $title, $fields, $submit)];
+        return [CreationFormData::forCommand(CreateRuleCommand::class, $title, $fields, $submit)];
     }
 
     /**

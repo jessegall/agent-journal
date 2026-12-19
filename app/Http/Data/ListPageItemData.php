@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
-use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
+use App\Http\Menus\Contracts\Contextual;
+use App\Http\Menus\Data\MenuReferenceData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -29,7 +30,7 @@ class ListPageItemData extends JournalData implements Contextual
      * @param  Icon  $icon
      * @param  Option<string>  $mark
      * @param  Option<string>  $markLabel
-     * @param  Option<string>  $contextMenu
+     * @param  Option<MenuReferenceData>  $contextMenu
      * @param  list<PageActionData>  $actions
      * @param  UsageData|Optional  $usageBar
      * @param  Option<string>  $href
@@ -146,8 +147,8 @@ class ListPageItemData extends JournalData implements Contextual
     /**
      * The item with the mark of its menu.
      */
-    public function withContextMenu(string $mark): static
+    public function withContextMenu(MenuReferenceData $menu): static
     {
-        return clone ($this, ['contextMenu' => new Some($mark)]);
+        return clone ($this, ['contextMenu' => new Some($menu)]);
     }
 }

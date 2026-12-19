@@ -24,9 +24,13 @@ use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Data\DialogReferenceData;
+use App\Http\Support\AgentFilesDialog;
+use Domain\Comments\Http\CommentForm;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
+use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Http\AgentFormFactory;
@@ -89,7 +93,7 @@ final class AgentShowPageTest extends EngineTestCase
                 && $groups->firstWhere('key', 'related')['items'][1]['label'] === AgentFormFactory::RENAME)
             ->where(
                 'reader.menu.groups',
-                fn (Collection $groups): bool => $groups->doesntContain('key', 'comments.create'),
+                fn (Collection $groups): bool => $groups->doesntContain('key', DialogReferenceData::to(CommentForm::class)->key),
             )
             ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->last()['key'] === 'delete')
             ->where(
@@ -246,14 +250,14 @@ final class AgentShowPageTest extends EngineTestCase
         $this->app->make(ScratchVolumeResolver::class)->volumeOf($participant->getKey());
 
         $scratchVolumeId = ScratchVolume::query()->sole()->id;
-        $dialog = "agents.files.{$scratchVolumeId}";
+        $dialog = DialogReferenceData::to(AgentFilesDialog::class)->for($scratchVolumeId)->key;
 
         $this->get(
             "/agents/{$agent->id}?record={$scratchVolumeId}",
         )->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.sections.0.title', __('agents.reader.files'))
-            ->where('reader.sections.0.lines.0.action.dialog', $dialog)
-            ->where('frame.dialogs.1.name', $dialog)
+            ->where('reader.sections.0.lines.0.action.dialog.key', $dialog)
+            ->where('frame.dialogs.1.dialog.key', $dialog)
             ->missing('deletion')
             ->reloadOnly('deletion', fn (AssertableInertia $reload) => $reload
                 ->where('deletion.sections.0.lines.0.text', 'notes.txt')
@@ -312,7 +316,7 @@ final class AgentShowPageTest extends EngineTestCase
 
         $groups = $this->get("/agents/{$agent->id}")->inertiaProps('reader.menu.forms');
 
-        $this->assertNull(array_find($groups, static fn (array $found): bool => $found['dialog'] === 'agents.account'));
+        $this->assertNull(array_find($groups, static fn (array $found): bool => $found['dialog']['key'] === DialogReferenceData::to(SwitchAgentAccountCommand::class)->key));
     }
 
     public function test_the_account_form_moves_the_agent_to_the_account_it_sends(): void
@@ -323,7 +327,7 @@ final class AgentShowPageTest extends EngineTestCase
         $target = $this->codexAccount('Home');
         $provider = new CodexAccountProvider();
         $groups = $this->get("/agents/{$agent->id}")->inertiaProps('reader.menu.forms');
-        $form = array_find($groups, static fn (array $found): bool => $found['dialog'] === 'agents.account');
+        $form = array_find($groups, static fn (array $found): bool => $found['dialog']['key'] === DialogReferenceData::to(SwitchAgentAccountCommand::class)->key);
 
         $this->from("/agents/{$agent->id}")->post($form['url'], [
             'account' => $target,

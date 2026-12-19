@@ -8,19 +8,19 @@ use App\Engine\Data\JournalData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * A dialog of a page that is more than a form: the name an action opens it by, the component that draws it and the
+ * A dialog of a page that is more than a form: the reference an action opens it by, the component that draws it and the
  * values that component is given beside the page's props, such as the record it shows.
  */
 #[TypeScript]
 final class PageDialogData extends JournalData
 {
     /**
-     * @param  string  $name
+     * @param  DialogReferenceData  $dialog
      * @param  PageComponentData  $component
      * @param  array<string, string>  $values
      */
     public function __construct(
-        public readonly string $name,
+        public readonly DialogReferenceData $dialog,
         public readonly PageComponentData $component,
         public readonly array $values,
     ) {}
@@ -30,27 +30,27 @@ final class PageDialogData extends JournalData
      *
      * @param  class-string  $page
      * @param  string  $component
-     * @param  string  $name
+     * @param  DialogReferenceData  $dialog
      * @param  array<string, string>  $values
      * @return PageDialogData
      */
-    public static function onPage(string $page, string $component, string $name, array $values): self
+    public static function onPage(string $page, string $component, DialogReferenceData $dialog, array $values): self
     {
-        return new self($name, PageComponentData::ofPage($page, $component), $values);
+        return new self($dialog, PageComponentData::ofPage($page, $component), $values);
     }
 
     /**
-     * The dialog drawn by a component of the shared library, a path from resources/js, under its name, given the values.
+     * The dialog drawn by a component of the shared library, a path from resources/js, given the values.
      *
-     * @param  string  $name
+     * @param  DialogReferenceData  $dialog
      * @param  string  $component
      * @param  array<string, string>  $values
      * @return PageDialogData
      */
-    public static function ofCoreComponent(string $name, string $component, array $values = []): self
+    public static function ofCoreComponent(DialogReferenceData $dialog, string $component, array $values = []): self
     {
         $drawnBy = PageComponentData::from(['path' => $component]);
 
-        return new self($name, $drawnBy, $values);
+        return new self($dialog, $drawnBy, $values);
     }
 }

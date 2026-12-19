@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Data\Builders;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
+use App\Http\Data\DialogReferenceData;
 use Domain\Core\Agents\Data\AddAccountDialogData;
 
 /**
@@ -51,10 +52,10 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
     /**
      * The builder with the dialog set.
      *
-     * @param  string  $dialog
+     * @param  DialogReferenceData  $dialog
      * @return self
      */
-    public function dialog(string $dialog): self
+    public function dialog(DialogReferenceData $dialog): self
     {
         return $this->with('dialog', $dialog);
     }

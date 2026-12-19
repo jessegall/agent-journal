@@ -24,7 +24,7 @@ defineProps<{
             preserve-state
             :aria-current="selected ? 'true' : undefined"
             :data-tile="item.key"
-            :data-context-menu="item.contextMenu ?? undefined"
+            :data-context-menu="item.contextMenu?.mark"
             class="block rounded-card border p-2 outline-none focus-visible:ring-2 focus-visible:ring-focus"
             :class="selected ? 'border-border-2 bg-sel' : 'border-transparent hover:bg-hover'"
         >
@@ -40,7 +40,7 @@ defineProps<{
             <span
                 class="absolute top-3 right-3 hidden group-focus-within/tile:inline-flex group-hover/tile:inline-flex pointer-coarse:inline-flex"
             >
-                <ItemMenuButton :mark="item.contextMenu" :subject="item.label" />
+                <ItemMenuButton :mark="item.contextMenu.mark" :subject="item.label" />
             </span>
         </template>
     </div>

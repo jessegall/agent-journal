@@ -7,6 +7,7 @@ namespace Domain\Toolkits\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageDialogData;
 use Domain\Toolkits\Archives\ProgramArchitecture;
@@ -23,11 +24,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ToolkitArchiveFormData extends JournalData
 {
-    /**
-     * The name.
-     */
-    public const string NAME = 'toolkits.archive';
-
     /**
      * @param  string  $verificationHref
      * @param  list<string>  $platforms
@@ -62,7 +58,7 @@ final class ToolkitArchiveFormData extends JournalData
      */
     public static function action(): PageActionData
     {
-        return PageActionData::dialog(__('toolkits.actions.archive'), self::NAME);
+        return PageActionData::dialog(__('toolkits.actions.archive'), DialogReferenceData::to(self::class));
     }
 
     /**
@@ -70,6 +66,6 @@ final class ToolkitArchiveFormData extends JournalData
      */
     public static function dialog(): PageDialogData
     {
-        return PageDialogData::onPage(ToolkitsIndexPage::class, 'components/dialog/ToolkitArchiveDialog', self::NAME, []);
+        return PageDialogData::onPage(ToolkitsIndexPage::class, 'components/dialog/ToolkitArchiveDialog', DialogReferenceData::to(self::class), []);
     }
 }

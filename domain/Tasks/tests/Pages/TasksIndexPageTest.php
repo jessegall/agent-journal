@@ -8,6 +8,7 @@ use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\DialogReferenceData;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Http\Pages\TasksIndexPage;
@@ -42,7 +43,7 @@ final class TasksIndexPageTest extends EngineTestCase
             ->where('frame.empty.title', __('tasks.empty_notice.title'))
             ->where('landing.ways.0.title', __('tasks.landing.write.label'))
             ->where('landing.ways.0.line', __('tasks.landing.write.line'))
-            ->where('landing.ways.0.action.dialog', 'tasks.create')
+            ->where('landing.ways.0.action.dialog.key', DialogReferenceData::to(CreateTaskCommand::class)->key)
             ->where('landing.sections', []));
     }
 
@@ -71,7 +72,7 @@ final class TasksIndexPageTest extends EngineTestCase
 
         $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.actions.primary.label', __('tasks.actions.label'))
-            ->where('frame.actions.primary.dialog', 'tasks.create'));
+            ->where('frame.actions.primary.dialog.key', DialogReferenceData::to(CreateTaskCommand::class)->key));
     }
 
     public function test_the_page_sends_its_creation_form(): void
@@ -79,7 +80,7 @@ final class TasksIndexPageTest extends EngineTestCase
         $this->actor();
 
         $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('frame.forms.0.dialog', 'tasks.create')
+            ->where('frame.forms.0.dialog.key', DialogReferenceData::to(CreateTaskCommand::class)->key)
             ->where('frame.forms.0.title', __('tasks.creation_forms.title'))
             ->where('frame.forms.0.url', ReaderActionAddress::withoutRecord(CreateTaskCommand::class))
             ->where('frame.forms.0.fields.0.name', 'title'));

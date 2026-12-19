@@ -51,6 +51,7 @@ final class OmittedValueRemover extends RefactorTool
 
         foreach ($tree->files() as $file) {
             $files[$file->path] = $file;
+
             $facts[$file->path] = OmittedValueFinder::factsIn($file->statements);
         }
 

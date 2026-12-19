@@ -6,6 +6,7 @@ namespace Domain\Integrations\Tests\Pages;
 
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Data\DialogReferenceData;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Http\Pages\IntegrationShowPage;
@@ -75,7 +76,7 @@ final class IntegrationShowPageTest extends EngineTestCase
         $actor = $this->actor();
         $account = $this->connectedAccount($actor);
         $forms = $this->get("/integrations/{$account->id}")->inertiaProps('reader.menu.forms');
-        $clone = array_find($forms, static fn (array $form): bool => $form['dialog'] === 'integrations.clone');
+        $clone = array_find($forms, static fn (array $form): bool => $form['dialog']['key'] === DialogReferenceData::to(CreateRepositoryImportCommand::class)->key);
         $values = $this->importData()->toArray();
 
         $this->from("/integrations/{$account->id}")

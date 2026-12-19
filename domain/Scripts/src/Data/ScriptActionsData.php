@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Domain\Scripts\Data;
 
 use App\Http\Data\CreationFormData;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
 use Domain\Scripts\Commands\DeleteScript\DeleteScriptCommand;
+use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
 use Domain\Scripts\Models\Script;
 
 /**
@@ -21,7 +23,7 @@ final class ScriptActionsData extends RecordActionsData
     public static function fromScript(Script $script): self
     {
         $url = route('scripts.update', $script->id);
-        $rename = CreationFormData::rename('scripts.rename', $script->name, 'name', $url);
+        $rename = CreationFormData::rename(DialogReferenceData::to(UpdateScriptCommand::class), $script->name, 'name', $url);
 
         return self::of([])
             ->withPrimaryAction(self::testOf($script))

@@ -8,6 +8,7 @@ use App\Engine\Options\Option;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
 use Carbon\CarbonImmutable;
@@ -43,7 +44,7 @@ final class ReminderActionsData extends RecordActionsData
             CreationFieldData::text('dueAt', __('reminders.creation_forms.label.due'), __('reminders.creation_forms.placeholder.due'), Option::fromValue($due)),
         ];
 
-        return CreationFormData::of('reminders.due', __('reminders.actions.edit_due'), $fields, __('reminders.actions.save_due'), $address);
+        return CreationFormData::of(DialogReferenceData::to(UpdateReminderCommand::class), __('reminders.actions.edit_due'), $fields, __('reminders.actions.save_due'), $address);
     }
 
     /**

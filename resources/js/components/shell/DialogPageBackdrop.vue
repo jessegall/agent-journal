@@ -5,13 +5,12 @@ import { resolvePage } from "@/framework/pages";
 import { DIALOG_PAGE_COMPONENT, dialogBackdrop } from "@shared/dialogPage";
 
 /**
- * The page a dialog page was opened from, kept as it was and drawn behind the dialog. A page that opens with a dialog
- * of its own is not kept, so only one dialog shows.
+ * The page a dialog page was opened from, kept as it was and drawn behind the dialog.
  */
 
 // ----------[ Composables ]----------
 
-const page = usePage<{ openedDialog?: string | null }>();
+const page = usePage();
 
 // ----------[ Computed ]----------
 
@@ -24,7 +23,7 @@ watch(() => page.url, keepPage, { immediate: true });
 // ----------[ Methods ]----------
 
 async function keepPage(): Promise<void> {
-    if (isDialogPage.value || page.props.openedDialog) return;
+    if (isDialogPage.value) return;
 
     const props = { ...page.props };
     const url = page.url;

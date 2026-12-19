@@ -6,6 +6,7 @@ namespace App\Http\Data;
 
 use App\Engine\Options\Option;
 use App\Enums\Icon;
+use App\Http\Menus\Data\MenuReferenceData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -23,7 +24,7 @@ final class GalleryTileData extends ListPageItemData
      * @param  Option<string>  $line
      * @param  Option<string>  $mark
      * @param  Option<string>  $markLabel
-     * @param  Option<string>  $contextMenu
+     * @param  Option<MenuReferenceData>  $contextMenu
      * @param  Option<string>  $href
      */
     public function __construct(

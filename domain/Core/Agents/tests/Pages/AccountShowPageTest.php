@@ -8,6 +8,7 @@ use App\Engine\Drivers\Accounts\Commands\RecordAccountUsage\RecordAccountUsageCo
 use App\Engine\Drivers\Accounts\Data\RecordAccountUsageData;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
 use Domain\Core\Agents\Http\Pages\AccountShowPage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -32,7 +33,7 @@ final class AccountShowPageTest extends EngineTestCase
         $response->assertInertia(fn (AssertableInertia $page) => $page
             ->where('selectedKey', $accountId)
             ->where('reader.title', 'Work')
-            ->where('reader.contextMenu', AccountMenu::markOf($accountId))
+            ->where('reader.contextMenu.mark', MenuReferenceData::to(AccountMenu::class, $accountId)->mark)
             ->where('reader.sections.0.lines.0.text', $agent->name));
 
         $this->assertSame('post', $removal['method']);

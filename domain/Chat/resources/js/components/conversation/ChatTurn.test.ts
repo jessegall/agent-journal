@@ -55,7 +55,7 @@ describe("ChatTurn", () => {
             isBoundary: true,
             card: null,
             text: "Compacted",
-            contextMenu: "chat.mark/x1",
+            contextMenu: { mark: "chat.mark/x1" },
         } as ChatEntryData;
         const turn = draw(compacted);
         const line = turn.get("[data-chat-divider]");

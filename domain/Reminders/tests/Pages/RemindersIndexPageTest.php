@@ -7,6 +7,7 @@ namespace Domain\Reminders\Tests\Pages;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\DialogReferenceData;
 use Carbon\CarbonImmutable;
 use Domain\Reminders\Commands\CreateReminder\CreateReminderCommand;
 use Domain\Reminders\Http\Pages\RemindersIndexPage;
@@ -24,8 +25,8 @@ final class RemindersIndexPageTest extends EngineTestCase
         $this->get('/reminders')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.actions.primary.label', __('reminders.actions.label'))
             ->where('landing.ways.0.line', __('reminders.landing.way_line'))
-            ->where('frame.actions.primary.dialog', 'reminders.create')
-            ->where('frame.forms.0.dialog', 'reminders.create')
+            ->where('frame.actions.primary.dialog.key', DialogReferenceData::to(CreateReminderCommand::class)->key)
+            ->where('frame.forms.0.dialog.key', DialogReferenceData::to(CreateReminderCommand::class)->key)
             ->where('frame.forms.0.url', ReaderActionAddress::withoutRecord(CreateReminderCommand::class))
             ->where('frame.forms.0.fields.0.name', 'title')
             ->where('frame.forms.0.fields.1.name', 'dueAt'));

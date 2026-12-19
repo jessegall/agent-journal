@@ -12,7 +12,7 @@ vi.mock("@inertiajs/vue3", async (original) => ({
 const { default: AddAccountDialog } = await import("./AddAccountDialog.vue");
 
 const dialog = {
-    dialog: "accounts.add",
+    dialog: { key: "accounts.add" },
     title: "Add an account",
     providers: [
         {

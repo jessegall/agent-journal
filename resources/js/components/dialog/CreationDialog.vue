@@ -135,7 +135,7 @@ function requestDraft(): void {
     conflicts.value = {};
     isDrafting.value = true;
     refusal.value = null;
-    useForm({ dialog: props.form.dialog, sentence: sentence.value, fields }).post(props.form.draftUrl, {
+    useForm({ dialog: props.form.dialog.key, sentence: sentence.value, fields }).post(props.form.draftUrl, {
         preserveState: true,
         preserveScroll: true,
         only: ["dialogDraft"],
@@ -160,7 +160,7 @@ function requested(page: { props: Record<string, unknown> }): void {
 
 function receive(draft: DialogDraftData | null | undefined): void {
     const isReply =
-        draft?.id === requestedDraftId && draft?.dialog === props.form.dialog && draft?.status !== "waiting";
+        draft?.id === requestedDraftId && draft?.dialog.key === props.form.dialog.key && draft?.status !== "waiting";
 
     if (!isDrafting.value || !draft || !isReply) return;
 

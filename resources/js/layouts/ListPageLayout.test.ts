@@ -72,7 +72,7 @@ describe("ListPageLayout", () => {
                     label: "Add agent",
                     icon: null,
                     href: null,
-                    dialog: "agent",
+                    dialog: { key: "agent" },
                     options: [
                         {
                             label: "Write it yourself",
@@ -127,7 +127,11 @@ describe("ListPageLayout", () => {
             views: [{ label: "Agents", href: "/agents", isCurrent: true }],
             filters: [{ label: "Mine", href: "/agents?filter=mine", isCurrent: false }],
             dialogs: [
-                { name: "agent", component: { owner: null, path: "components/feedback/EmptyState" }, values: {} },
+                {
+                    dialog: { key: "agent" },
+                    component: { owner: null, path: "components/feedback/EmptyState" },
+                    values: {},
+                },
             ],
             ...notices,
             landing,
@@ -153,35 +157,6 @@ describe("ListPageLayout", () => {
         expect(view.get("[data-page-views] [aria-selected='true']").text()).toBe("Agents");
         await view.get("[data-page-filters] button").trigger("click");
         expect(visits).toContain("/agents?filter=mine");
-        view.unmount();
-    });
-
-    it("opens with the dialog the page names, and goes back to the list when it closes", async () => {
-        const props = listPageLayout({
-            items: [...rows],
-            listHref: "/projects",
-            dialogs: [
-                {
-                    name: "projects.add.step",
-                    component: { owner: null, path: "components/feedback/EmptyState" },
-                    values: {},
-                },
-            ],
-        });
-        const view = mount(hosted(ListPage), {
-            attachTo: document.body,
-            props: { ...props, openedDialog: "projects.add.step", pageProps: { title: "Choose a folder" } },
-        });
-
-        await vi.dynamicImportSettled();
-        await flushPromises();
-
-        expect(view.text()).toContain("Choose a folder");
-
-        view.findComponent({ name: "EmptyState" }).vm.$emit("close");
-        await flushPromises();
-
-        expect(visits).toContain("/projects");
         view.unmount();
     });
 
@@ -361,7 +336,7 @@ describe("ListPageLayout", () => {
             label: "New note",
             icon: null,
             href: null,
-            dialog: "notes.create",
+            dialog: { key: "notes.create" },
             options: [],
             isDrafted: false,
             optionsLabel: null,
@@ -374,7 +349,7 @@ describe("ListPageLayout", () => {
             key: null,
         };
         const form: CreationFormData = {
-            dialog: "notes.create",
+            dialog: { key: "notes.create" },
             title: "New note",
             fields: [
                 {
@@ -441,7 +416,7 @@ describe("ListPageLayout search", () => {
         const menu = { key: "page", subject: "/rows", forms: [], groups: [] };
         const props = listPageLayout({
             menu,
-            items: [{ ...rows[0]!, contextMenu: "record/note:1" }],
+            items: [{ ...rows[0]!, contextMenu: { mark: "record/note:1" } }],
             slotComponent: { owner: null, path: "components/feedback/EmptyState" },
         });
         const view = mount(hosted(ListPage), { props });

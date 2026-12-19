@@ -33,12 +33,12 @@ final readonly class ReaderDecorator
     public function applyTo(RecordReaderData $reader, RootModel $record): RecordReaderData
     {
         $reference = RecordReference::of($record);
-        $mark = RecordMenu::markOf($record);
+        $recordMenu = RecordMenu::referenceOf($record);
 
         $request = MenuRequest::of(RecordMenu::KEY, $reference->toText(), $this->current->actor());
 
         $menu = $this->menus->withExtensions(RecordMenu::ofRecord($record), $request);
-        $added = $reader->withContextMenu($mark, $menu)->withTextBlocksOf($reference->toText());
+        $added = $reader->withContextMenu($recordMenu, $menu)->withTextBlocksOf($reference->toText());
 
         foreach ($this->extensions() as $extension) {
             $added = $extension->addTo($added, $reference);

@@ -143,9 +143,7 @@ final class FolderScanWatcherTest extends EngineTestCase
 
         File::cleanDirectory($reports);
 
-        $router = base_path('tests/Fixtures/FileScan/file-changes-journal.php');
-
-        $journal = MockServer::start($router, [
+        $journal = MockServer::start(base_path('tests/Fixtures/FileScan/file-changes-journal.php'), [
             'REPORT_FOLDER' => $reports,
             'REFUSE_FILE' => "{$this->root}/refuse",
         ]);

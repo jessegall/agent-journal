@@ -7,6 +7,7 @@ namespace Domain\Integrations\Tests\Pages;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
@@ -34,10 +35,10 @@ final class PublishProjectMenuExtensionTest extends EngineTestCase
         $account = $this->connectedAccount($actor);
         $project = $this->publishableProject();
         $menu = $this->menuOf($project->id);
-        $form = collect($menu['forms'])->firstWhere('dialog', PublishProjectMenuExtension::DIALOG);
+        $form = collect($menu['forms'])->firstWhere('dialog.key', DialogReferenceData::to(CreateRepositoryPublicationCommand::class)->key);
         $fields = collect($form['fields'])->keyBy('name');
 
-        $this->assertContains(PublishProjectMenuExtension::DIALOG, array_column($menu['groups'], 'key'));
+        $this->assertContains(DialogReferenceData::to(CreateRepositoryPublicationCommand::class)->key, array_column($menu['groups'], 'key'));
 
         $this->assertSame(
             ReaderActionAddress::withoutRecord(CreateRepositoryPublicationCommand::class, ['project' => $project->id]),
@@ -89,7 +90,7 @@ final class PublishProjectMenuExtensionTest extends EngineTestCase
         $project = $this->publishableProject();
 
         $this->assertNotContains(
-            PublishProjectMenuExtension::DIALOG,
+            DialogReferenceData::to(CreateRepositoryPublicationCommand::class)->key,
             array_column($this->menuOf($project->id)['groups'], 'key'),
         );
 
@@ -98,7 +99,7 @@ final class PublishProjectMenuExtensionTest extends EngineTestCase
         $this->domain(ProjectsApi::class)->update($project->id, remote: 'https://github.com/octo-test/elsewhere.git');
 
         $this->assertNotContains(
-            PublishProjectMenuExtension::DIALOG,
+            DialogReferenceData::to(CreateRepositoryPublicationCommand::class)->key,
             array_column($this->menuOf($project->id)['groups'], 'key'),
         );
     }

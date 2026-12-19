@@ -44,7 +44,14 @@ final readonly class ChatTerminalDataResolver implements PageResolver
 
         $lines = self::inOrder(array_merge($shown, $processes));
 
-        return array_map($this->withMark(...), $lines);
+        $inboxId = $this->request->recordId();
+
+        return array_map(
+            static fn (ChatTerminalLineData $line): ChatTerminalLineData => $line->withContextMenu(
+                TerminalCommandMenu::referenceTo($inboxId, $line->key),
+            ),
+            $lines,
+        );
     }
 
     /**
@@ -66,15 +73,5 @@ final readonly class ChatTerminalDataResolver implements PageResolver
     private static function namesWhatItDid(DriverRunToolCall $call): bool
     {
         return $call->request->detail->isDefined();
-    }
-
-    /**
-     * The line with the mark of its menu in the chat the address names.
-     */
-    private function withMark(ChatTerminalLineData $line): ChatTerminalLineData
-    {
-        $mark = TerminalCommandMenu::markOf($this->request->recordId(), $line->key);
-
-        return $line->withContextMenu($mark);
     }
 }

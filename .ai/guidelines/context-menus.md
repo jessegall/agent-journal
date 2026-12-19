@@ -18,7 +18,7 @@ decides which command an item runs.
   `Domain\Chat\Http\Menus\MessageMenu` with `chat.message`. A menu read when it opens also implements `LazyMenu`:
   `open(MenuRequest)` returns the menu, or none when its subject is gone. Never throw for that.
 - Name the class in the domain class's `contextMenus()` (`ContextMenuProvider`).
-- The data the page sends carries the menu's mark, `<key>/<subject>`, by implementing `App\Engine\Data\Contextual`. The
+- The data the page sends carries the menu as a `MenuReferenceData::to(MessageMenu::class, $message->id)` by implementing `App\Http\Menus\Contracts\Contextual`. The
   shared parts read that mark: a list row and a reader do it themselves.
 - An element of your own marks itself with `data-context-menu="<key>/<subject>"`. A mounted component that lends
   something to its menu, such as a message that writes its reply in its own chat, binds itself with

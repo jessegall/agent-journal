@@ -49,14 +49,6 @@ final readonly class SetupMenu implements ContextMenu, LazyMenu
     }
 
     /**
-     * The mark of the setup's menu.
-     */
-    public static function markOf(string $setupKey): string
-    {
-        return self::KEY.'/'.$setupKey;
-    }
-
-    /**
      * The actor's run through the setup, or one not started yet.
      */
     public static function runOf(Setup $setup, Actor $actor): SetupRun

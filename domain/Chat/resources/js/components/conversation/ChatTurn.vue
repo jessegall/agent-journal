@@ -58,11 +58,7 @@ const isWaiting = computed(() => props.turn.entry.delivery.state === "waiting");
             <ChatMarkLine :mark="turn.entry" @open="openMark = turn.entry.id" />
         </template>
         <template #boundary>
-            <ChatDivider
-                :text="turn.entry.text"
-                :data-context-menu="turn.entry.contextMenu ?? undefined"
-                data-chat-boundary
-            />
+            <ChatDivider :text="turn.entry.text" :data-context-menu="turn.entry.contextMenu?.mark" data-chat-boundary />
         </template>
         <template #ownMessage>
             <div class="group/own relative flex max-w-[78%] flex-col items-end gap-[3px] self-end">

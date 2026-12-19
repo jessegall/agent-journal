@@ -59,6 +59,7 @@ final class OmittedValueDataPipeTest extends EngineTestCase
 
         try {
             CrateData::from($request);
+
             $this->fail();
         } catch (ValidationException $exception) {
             $this->assertSame(['items', 'signs', 'isFull'], array_keys($exception->errors()));

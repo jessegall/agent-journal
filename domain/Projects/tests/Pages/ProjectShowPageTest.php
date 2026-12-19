@@ -12,6 +12,7 @@ use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\DialogReferenceData;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
@@ -37,7 +38,11 @@ use Domain\Projects\Enums\BackupDisk;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Http\CheckoutChangesDialog;
 use Domain\Projects\Http\Pages\ProjectShowPage;
+use Domain\Projects\Http\ProjectDockerDialog;
+use Domain\Projects\Http\StorageDeleteDialog;
+use Domain\Projects\Http\TransferDialog;
 use Domain\Projects\Jobs\BackUpProjectStorage;
 use Domain\Projects\Jobs\InspectFolder;
 use Domain\Projects\Jobs\RemoveProjectLeftover;
@@ -87,7 +92,7 @@ final class ProjectShowPageTest extends EngineTestCase
             ->where('reader.menu.groups.0.items.0.label', __('projects.actions.start_chat'))
             ->where(
                 'reader.menu.groups.1.items',
-                fn (Collection $actions): bool => $actions->doesntContain('action.page.dialog', 'projects.connect'),
+                fn (Collection $actions): bool => $actions->doesntContain('action.page.dialog.key', DialogReferenceData::to(RequestFolderAccessCommand::class)->key),
             )
             ->where('reader.menu.groups.4.items.0.label', 'Delete'));
     }
@@ -106,10 +111,10 @@ final class ProjectShowPageTest extends EngineTestCase
         $this->get("/projects/{$empty->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.body', $line)
             ->where('reader.sections', [])
-            ->where('reader.menu.groups.0.items.1.action.page.dialog', 'projects.connect')
+            ->where('reader.menu.groups.0.items.1.action.page.dialog.key', DialogReferenceData::to(RequestFolderAccessCommand::class)->key)
             ->where(
                 'reader.menu.groups.1.items',
-                fn (Collection $actions): bool => $actions->contains('action.page.dialog', 'projects.link'),
+                fn (Collection $actions): bool => $actions->contains('action.page.dialog.key', DialogReferenceData::to(CreateProjectLinkCommand::class)->key),
             ));
     }
 
@@ -234,10 +239,10 @@ final class ProjectShowPageTest extends EngineTestCase
             ->where('reader.sections.0.lines', fn (
                 Collection $lines,
             ): bool => $lines->contains(static fn (array $line): bool => $line['text'] === $copy->label()
-                && $line['action']['dialog'] === "projects.delete.{$copy->id}"))
+                && $line['action']['dialog']['key'] === DialogReferenceData::to(StorageDeleteDialog::class)->for($copy->id)->key))
             ->where(
                 'frame.dialogs',
-                fn (Collection $dialogs): bool => $dialogs->contains('name', "projects.delete.{$copy->id}"),
+                fn (Collection $dialogs): bool => $dialogs->contains('dialog.key', DialogReferenceData::to(StorageDeleteDialog::class)->for($copy->id)->key),
             )
             ->missing('deletion')
             ->reloadOnly('deletion', fn (AssertableInertia $reload) => $reload
@@ -270,7 +275,7 @@ final class ProjectShowPageTest extends EngineTestCase
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where(
                 'frame.dialogs',
-                fn (Collection $dialogs): bool => $dialogs->contains('name', "projects.docker.{$project->id}"),
+                fn (Collection $dialogs): bool => $dialogs->contains('dialog.key', DialogReferenceData::to(ProjectDockerDialog::class)->for($project->id)->key),
             )
             ->missing('projectDocker')
             ->reloadOnly('projectDocker', fn (AssertableInertia $reload) => $reload
@@ -349,11 +354,11 @@ final class ProjectShowPageTest extends EngineTestCase
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where(
                 'frame.dialogs',
-                fn (Collection $dialogs): bool => $dialogs->contains('name', 'projects.transfer.send'),
+                fn (Collection $dialogs): bool => $dialogs->contains('dialog.key', DialogReferenceData::to(TransferDialog::class)->for('send')->key),
             )
             ->where(
                 'frame.dialogs',
-                fn (Collection $dialogs): bool => $dialogs->contains('name', 'projects.transfer.get'),
+                fn (Collection $dialogs): bool => $dialogs->contains('dialog.key', DialogReferenceData::to(TransferDialog::class)->for('get')->key),
             )
             ->missing('transfers')
             ->reloadOnly('transfers', fn (AssertableInertia $reload) => $reload
@@ -590,14 +595,14 @@ final class ProjectShowPageTest extends EngineTestCase
 
         $isWriterLine = static fn (array $line): bool => $line['text'] === 'Ada'
             && $line['line'] === $writerLine
-            && $line['action']['dialog'] === "projects.changes.{$stored->id}";
+            && $line['action']['dialog']['key'] === DialogReferenceData::to(CheckoutChangesDialog::class)->for($stored->id)->key;
 
         $isAgentSection = static fn (
             array $section,
         ): bool => $section['title'] === __('projects.agents_reader_extension.section')
             && collect($section['lines'])->contains($isWriterLine);
 
-        $isWriterDialog = static fn (array $dialog): bool => $dialog['name'] === "projects.changes.{$stored->id}"
+        $isWriterDialog = static fn (array $dialog): bool => $dialog['dialog']['key'] === DialogReferenceData::to(CheckoutChangesDialog::class)->for($stored->id)->key
             && $dialog['values']['checkoutId'] === $stored->id;
 
         $this->get("/projects/{$project->id}?record={$stored->id}")->assertInertia(fn (AssertableInertia $page) => $page

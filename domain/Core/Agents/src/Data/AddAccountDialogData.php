@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Data;
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageDialogData;
@@ -25,17 +26,12 @@ final class AddAccountDialogData extends JournalData
     use AddAccountDialogDataBuilder;
 
     /**
-     * The name of the dialog the Add account action opens.
-     */
-    private const string DIALOG = 'accounts.add';
-
-    /**
      * The component.
      */
     private const string COMPONENT = 'components/account/AddAccountDialog';
 
     /**
-     * @param  string  $dialog
+     * @param  DialogReferenceData  $dialog
      * @param  string  $title
      * @param  list<AccountProviderChoiceData>  $providers
      * @param  string  $providerLabel
@@ -65,7 +61,7 @@ final class AddAccountDialogData extends JournalData
      * @param  string  $tryAgainLabel
      */
     public function __construct(
-        public readonly string $dialog,
+        public readonly DialogReferenceData $dialog,
         public readonly string $title,
         #[DataCollectionOf(AccountProviderChoiceData::class)]
         public readonly array $providers,
@@ -101,7 +97,7 @@ final class AddAccountDialogData extends JournalData
      */
     public static function addAction(): PageActionData
     {
-        return PageActionData::dialog(__('agents.add_account_dialog.header_actions.label'), self::DIALOG);
+        return PageActionData::dialog(__('agents.add_account_dialog.header_actions.label'), DialogReferenceData::to(self::class));
     }
 
     /**
@@ -109,7 +105,7 @@ final class AddAccountDialogData extends JournalData
      */
     public static function signInAgainAction(): PageActionData
     {
-        return PageActionData::dialog(__('agents.add_account_dialog.sign_in_again_action.label'), self::DIALOG);
+        return PageActionData::dialog(__('agents.add_account_dialog.sign_in_again_action.label'), DialogReferenceData::to(self::class));
     }
 
     /**
@@ -125,7 +121,7 @@ final class AddAccountDialogData extends JournalData
      */
     public static function pageDialog(): PageDialogData
     {
-        return PageDialogData::onPage(self::class, self::COMPONENT, self::DIALOG, []);
+        return PageDialogData::onPage(self::class, self::COMPONENT, DialogReferenceData::to(self::class), []);
     }
 
     /**
@@ -137,7 +133,7 @@ final class AddAccountDialogData extends JournalData
         $url = route('setup.accounts.store');
 
         return self::builder()
-            ->dialog(self::DIALOG)
+            ->dialog(DialogReferenceData::to(self::class))
             ->title(__('agents.add_account_dialog.of_providers.title'))
             ->providers($providers)
             ->providerLabel(__('agents.add_account_dialog.of_providers.provider_label'))

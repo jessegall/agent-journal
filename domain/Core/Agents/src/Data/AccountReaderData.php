@@ -10,6 +10,7 @@ use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
 use Domain\Core\Agents\Models\Agent;
 use Illuminate\Support\Collection;
@@ -42,6 +43,8 @@ final class AccountReaderData extends RecordReaderData
             'note' => $agent->model->key(),
         ]));
 
+        $menu = MenuReferenceData::to(AccountMenu::class, $account->id);
+
         $reader = self::titled($account->label)
             ->withIcon(Icon::Accounts)
             ->withMeta($account->provider->label())
@@ -49,7 +52,7 @@ final class AccountReaderData extends RecordReaderData
             ->withField(__('agents.account.connected'), $connectedAt)
             ->withField(__('agents.account.login'), $login)
             ->withField(__('agents.account.used_this_week'), self::usageOf($account))
-            ->withContextMenu(AccountMenu::markOf($account->id), AccountMenu::ofAccount($account));
+            ->withContextMenu($menu, AccountMenu::ofAccount($account));
 
         if ($agents->isEmpty()) {
             return $reader->withEmptyText(__('agents.account.no_agents'));

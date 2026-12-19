@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
-use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
+use App\Http\Menus\Contracts\Contextual;
 use App\Http\Menus\Data\MenuData;
+use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Support\SafeMarkdown;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -32,7 +33,7 @@ class RecordReaderData extends JournalData implements Contextual
      * @param  string|Optional  $meta
      * @param  string|Optional  $subtitle
      * @param  list<string>  $facts
-     * @param  Option<string>  $contextMenu
+     * @param  Option<MenuReferenceData>  $contextMenu
      * @param  Option<MenuData>  $menu
      * @param  Option<string>  $bodyMarkdown
      * @param  list<ReaderFieldData>  $fields
@@ -109,17 +110,17 @@ class RecordReaderData extends JournalData implements Contextual
     }
 
     /**
-     * The reader with the menu of what can be done with its record, and the mark that opens it again; no mark for a menu
-     * no list opens.
+     * The reader with the menu of what can be done with its record, and the reference that opens it again; none for a
+     * menu no list opens.
      *
-     * @param  Option<string>|string  $mark
+     * @param  Option<MenuReferenceData>|MenuReferenceData  $reference
      * @param  MenuData  $menu
      * @return static
      */
-    public function withContextMenu(Option|string $mark, MenuData $menu): static
+    public function withContextMenu(Option|MenuReferenceData $reference, MenuData $menu): static
     {
         return clone ($this, [
-            'contextMenu' => Option::ensure($mark),
+            'contextMenu' => Option::ensure($reference),
             'menu' => new Some($menu),
         ]);
     }

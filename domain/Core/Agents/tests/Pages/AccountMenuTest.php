@@ -44,7 +44,7 @@ final class AccountMenuTest extends EngineTestCase
         $signIn = array_find($items, static fn (array $item): bool => $item['label'] === $signInLabel);
         $agents = array_find($items, static fn (array $item): bool => $item['label'] === $agentsLabel);
 
-        $this->assertSame(AddAccountDialogData::addAction()->dialog->get(), $signIn['action']['page']['dialog']);
+        $this->assertSame(AddAccountDialogData::addAction()->dialog->get()->key, $signIn['action']['page']['dialog']['key']);
         $this->assertSame(route('agents.account', $accountId), $agents['action']['page']['href']);
     }
 

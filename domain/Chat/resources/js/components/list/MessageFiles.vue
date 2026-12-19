@@ -39,7 +39,7 @@ defineProps<{
                         <span class="text-text-3">{{ attachment.size }}</span>
                     </a>
                 </template>
-                <ItemMenuButton :mark="attachment.contextMenu!" :subject="attachment.name" />
+                <ItemMenuButton :mark="attachment.contextMenu!.mark" :subject="attachment.name" />
             </li>
         </template>
     </ul>

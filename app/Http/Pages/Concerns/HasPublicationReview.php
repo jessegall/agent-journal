@@ -42,7 +42,7 @@ trait HasPublicationReview
     #[Override]
     final protected function pendingAction(): Option
     {
-        return $this->publications->pendingAction(self::reviewDialogName(), $this->reviewedActorIds());
+        return $this->publications->pendingAction($this->reviewedActorIds());
     }
 
     /**
@@ -61,14 +61,6 @@ trait HasPublicationReview
      */
     protected function reviewDialog(): PageDialogData
     {
-        return PublicationReviewData::pageDialog(self::reviewDialogName());
-    }
-
-    /**
-     * The name the review's dialog opens by.
-     */
-    private static function reviewDialogName(): string
-    {
-        return 'publishing.review';
+        return PublicationReviewData::pageDialog();
     }
 }

@@ -18,7 +18,7 @@ function actionOf(dialog: string, href: string | null): PageActionData {
         label: "Delete",
         icon: null,
         href,
-        dialog,
+        dialog: { key: dialog },
         options: [],
         isDrafted: false,
         optionsLabel: null,
@@ -39,8 +39,8 @@ function shellWith(declared: string[]) {
 
     const Page = defineComponent(() => {
         offerPageDialogs({
-            declares: (action) => declared.includes(action.dialog ?? ""),
-            open: (action) => opened.push(action.dialog),
+            declares: (action) => declared.includes(action.dialog?.key ?? ""),
+            open: (action) => opened.push(action.dialog?.key ?? null),
         });
 
         return () => h("main");

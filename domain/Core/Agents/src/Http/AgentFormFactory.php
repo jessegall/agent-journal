@@ -23,12 +23,6 @@ final readonly class AgentFormFactory
      */
     public static function rename(AgentResource $agent): CreationFormData
     {
-        return CreationFormData::renameThrough(
-            'agents.rename',
-            $agent->name,
-            'name',
-            UpdateAgentCommand::class,
-            $agent->id,
-        );
+        return CreationFormData::renameThrough($agent->name, 'name', UpdateAgentCommand::class, $agent->id);
     }
 }

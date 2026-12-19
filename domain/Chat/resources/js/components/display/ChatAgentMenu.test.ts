@@ -45,7 +45,7 @@ const menu = {
         mark: { label: "Claude", markUrl: "/claude.svg", hasBrandColours: true },
         line: "Claude · sonnet",
         href: "/agents/a1",
-        contextMenu: "record/agent:a1",
+        contextMenu: { mark: "record/agent:a1" },
         settings: [
             {
                 title: "Model",

@@ -16,6 +16,7 @@ use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\SetupsData;
 use App\Http\Enums\IconMark;
+use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Menus\SetupMenu;
 use App\Http\Pages\Contracts\PageResolver;
 use Carbon\CarbonImmutable;
@@ -64,7 +65,7 @@ final readonly class SetupsDataResolver implements PageResolver
             'actions' => SetupMenu::leadingActionsOf($setup, $run),
         ]);
 
-        return $item->withContextMenu(SetupMenu::markOf($setup->key));
+        return $item->withContextMenu(MenuReferenceData::to(SetupMenu::class, $setup->key));
     }
 
     /**

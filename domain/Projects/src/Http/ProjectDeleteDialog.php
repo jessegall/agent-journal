@@ -15,15 +15,6 @@ final readonly class ProjectDeleteDialog extends ProjectDeletionDialog
      * {@inheritDoc}
      */
     #[Override]
-    protected static function namePrefix(): string
-    {
-        return 'projects.delete_project.';
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     protected static function label(string $recordId): string
     {
         return __('core.page_action.delete');

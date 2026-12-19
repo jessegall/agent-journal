@@ -15,15 +15,6 @@ final readonly class ProjectDockerDialog extends ProjectComponentDialog
      * {@inheritDoc}
      */
     #[Override]
-    protected static function namePrefix(): string
-    {
-        return 'projects.docker.';
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     protected static function component(): string
     {
         return 'components/docker/ProjectDockerDialog';

@@ -18,9 +18,12 @@ use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\UsageData;
+use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\Data\AddAccountDialogData;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
 use Domain\Core\Agents\Http\Pages\AccountsIndexPage;
 use Inertia\Testing\AssertableInertia;
@@ -45,10 +48,10 @@ final class AccountsIndexPageTest extends EngineTestCase
         $this->get('/accounts')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.title', 'Accounts')
             ->where('results.items.0.label', 'Work')
-            ->where('results.items.0.contextMenu', AccountMenu::markOf('01JAAAAAAAAAAAAAAAAAAAAAAA'))
+            ->where('results.items.0.contextMenu.mark', MenuReferenceData::to(AccountMenu::class, '01JAAAAAAAAAAAAAAAAAAAAAAA')->mark)
             ->where('results.items.0.line', new CodexAccountProvider()->label())
             ->where('landing.ways.0.line', __('agents.accounts.way_line'))
-            ->where('frame.actions.primary.dialog', 'accounts.add')
+            ->where('frame.actions.primary.dialog.key', DialogReferenceData::to(AddAccountDialogData::class)->key)
             ->has('addAccount.providers', 2));
     }
 

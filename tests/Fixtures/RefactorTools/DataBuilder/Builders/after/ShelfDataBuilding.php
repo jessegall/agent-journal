@@ -21,11 +21,7 @@ final class ShelfDataBuilding extends ValueBuilding
     /**
      * The values the class cannot be built without.
      */
-    private const array REQUIRED = [
-        'title',
-        'label',
-        'openedAt',
-    ];
+    private const array REQUIRED = ['title', 'label', 'openedAt'];
 
     /**
      * The builder with the title set.

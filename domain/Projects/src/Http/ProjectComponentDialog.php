@@ -19,10 +19,10 @@ abstract readonly class ProjectComponentDialog extends ProjectPageDialog
     #[Override]
     public static function of(string $recordId): PageDialogData
     {
-        $name = static::nameOf($recordId);
+        $dialog = static::referenceOf($recordId);
         $values = [static::valueName() => $recordId];
 
-        return PageDialogData::onPage(ProjectShowPage::class, static::component(), $name, $values);
+        return PageDialogData::onPage(ProjectShowPage::class, static::component(), $dialog, $values);
     }
 
     /**

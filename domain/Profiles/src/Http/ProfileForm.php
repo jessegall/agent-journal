@@ -11,7 +11,10 @@ use App\Engine\Options\Some;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\CreationOptionData;
+use App\Http\Data\DialogReferenceData;
 use App\Mcp\JournalServer;
+use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
+use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\ProfileRequirementData;
 use Domain\Profiles\Instructions\ProfileInstructionReader;
@@ -33,7 +36,7 @@ final readonly class ProfileForm
         $access = ProfileAccessData::from([]);
 
         return CreationFormData::of(
-            'profiles.create',
+            DialogReferenceData::to(CreateProfileCommand::class),
             __('profiles.form.for_new.title'),
             self::fieldsOf($start, $access, []),
             __('profiles.form.for_new.submit'),
@@ -59,7 +62,7 @@ final readonly class ProfileForm
 
         $switches = self::switchesField($profile->excluded_instructions);
 
-        return CreationFormData::of('profiles.edit', $title, [
+        return CreationFormData::of(DialogReferenceData::to(UpdateProfileCommand::class), $title, [
             ...$fields,
             $switches,
         ], __('profiles.form.for_edit.submit'), $url);

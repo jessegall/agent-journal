@@ -43,7 +43,7 @@ vi.mock("@inertiajs/vue3", async () => {
 const { default: CreationDialog } = await import("@components/dialog/CreationDialog.vue");
 
 const form: CreationFormData = {
-    dialog: "notes.create",
+    dialog: { key: "notes.create" },
     title: "New note",
     fields: [
         {
@@ -95,7 +95,7 @@ function buttonLabelled(label: string): HTMLButtonElement {
     ) as HTMLButtonElement;
 }
 
-const waitingDraft = { id: "d1", dialog: "notes.create", status: "waiting", values: {}, refusal: null };
+const waitingDraft = { id: "d1", dialog: { key: "notes.create" }, status: "waiting", values: {}, refusal: null };
 
 describe("CreationDialog", () => {
     it("draws the form's title, fields and labels from its data", () => {

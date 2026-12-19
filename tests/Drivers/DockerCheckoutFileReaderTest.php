@@ -122,9 +122,7 @@ final class DockerCheckoutFileReaderTest extends EngineTestCase
 
         symlink('/etc/hostname', "{$folder}/CLAUDE.md");
 
-        $printedFile = implode("\n", ['file', self::INSTRUCTIONS]);
-
-        $this->assertSame($printedFile, $this->readerPrints($folder, [
+        $this->assertSame(implode("\n", ['file', self::INSTRUCTIONS]), $this->readerPrints($folder, [
             'MODE' => 'read',
             'FILE' => 'AGENTS.md',
         ]));

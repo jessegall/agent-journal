@@ -21,7 +21,6 @@ defineProps<{
     selectedKey: string | null;
     pendingAction?: PageActionData | null;
     landing?: ListLandingData | null;
-    openedDialog?: string | null;
 }>();
 
 defineOptions({
@@ -37,7 +36,6 @@ defineOptions({
         :selected-key="selectedKey"
         :pending-action="pendingAction"
         :landing="landing"
-        :opened-dialog="openedDialog"
         :page-props="{ ...$attrs }"
     />
 </template>

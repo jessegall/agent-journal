@@ -15,7 +15,7 @@ const { provideMenuHost } = await import("@shared/useContextMenu");
 const MARK = {
     id: "m1",
     type: "mark",
-    contextMenu: "chat.mark/m1",
+    contextMenu: { mark: "chat.mark/m1" },
     text: "Searched the notes",
     icon: "search",
     details: [],

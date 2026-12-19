@@ -7,10 +7,12 @@ namespace Domain\Profiles\Http\Layouts;
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
+use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Http\ProfileForm;
 use Domain\Profiles\Models\Profile;
 use Override;
@@ -47,7 +49,7 @@ abstract class ProfilesPageLayout extends ListPageLayout
     #[Override]
     final protected function actions(): PageActionSetData
     {
-        $primary = PageActionData::dialog(__('profiles.actions.label'), 'profiles.create');
+        $primary = PageActionData::dialog(__('profiles.actions.label'), DialogReferenceData::to(CreateProfileCommand::class));
 
         return PageActionSetData::withPrimary($primary);
     }

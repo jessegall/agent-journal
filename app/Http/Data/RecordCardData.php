@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
-use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -12,6 +11,8 @@ use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Enums\IconMark;
 use App\Http\Enums\RecordCardStatus;
+use App\Http\Menus\Contracts\Contextual;
+use App\Http\Menus\Data\MenuReferenceData;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -31,7 +32,7 @@ class RecordCardData extends JournalData implements Contextual
      * @param  RecordCardStatus  $status
      * @param  string  $href
      * @param  PageComponentData|Optional  $body
-     * @param  Option<string>  $contextMenu
+     * @param  Option<MenuReferenceData>  $contextMenu
      * @param  RecordCardValueData|Optional  $value
      * @param  Option<IconMark>  $mark
      */
@@ -51,9 +52,9 @@ class RecordCardData extends JournalData implements Contextual
     /**
      * The card with the mark of its record's menu.
      */
-    public function withContextMenu(string $mark): static
+    public function withContextMenu(MenuReferenceData $menu): static
     {
-        return clone ($this, ['contextMenu' => new Some($mark)]);
+        return clone ($this, ['contextMenu' => new Some($menu)]);
     }
 
     /**

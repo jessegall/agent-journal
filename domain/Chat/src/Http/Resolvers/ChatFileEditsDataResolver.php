@@ -33,16 +33,13 @@ final readonly class ChatFileEditsDataResolver implements PageResolver
         $changes = $this->runs->fileChangesOf($subject);
         $edits = array_values(ChatFileEditData::collect($changes));
 
-        return array_map($this->withMark(...), $edits);
-    }
+        $inboxId = $this->request->recordId();
 
-    /**
-     * The edit with the mark of its menu in the chat the address names.
-     */
-    private function withMark(ChatFileEditData $edit): ChatFileEditData
-    {
-        $mark = ChangedFileMenu::markOf($this->request->recordId(), $edit->key);
-
-        return $edit->withContextMenu($mark);
+        return array_map(
+            static fn (ChatFileEditData $edit): ChatFileEditData => $edit->withContextMenu(
+                ChangedFileMenu::referenceTo($inboxId, $edit->key),
+            ),
+            $edits,
+        );
     }
 }

@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use App\Http\Menus\Contracts\ContextMenu;
 use App\Http\Menus\Contracts\LazyMenu;
 use App\Http\Menus\Data\MenuData;
+use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Menus\MenuRequest;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\InboxesApi;
@@ -62,10 +63,10 @@ abstract readonly class ChatItemMenu implements ContextMenu, LazyMenu
     }
 
     /**
-     * The mark of the menu of an item in the chat.
+     * The menu of an item in the chat.
      */
-    public static function markOf(string $inboxId, string $itemKey): string
+    public static function referenceTo(string $inboxId, string $itemKey): MenuReferenceData
     {
-        return static::key().'/'.$inboxId.':'.$itemKey;
+        return MenuReferenceData::to(static::class, "{$inboxId}:{$itemKey}");
     }
 }

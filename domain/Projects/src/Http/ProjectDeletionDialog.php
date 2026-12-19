@@ -19,8 +19,6 @@ abstract readonly class ProjectDeletionDialog extends ProjectPageDialog
     #[Override]
     public static function of(string $recordId): PageDialogData
     {
-        $name = static::nameOf($recordId);
-
-        return DeletionData::pageDialog($name, $recordId);
+        return DeletionData::pageDialog(static::referenceOf($recordId), $recordId);
     }
 }

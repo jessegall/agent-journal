@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Casts\OptionCast;
-use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Http\Data\ProjectLocationData;
+use App\Http\Menus\Contracts\Contextual;
+use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Screens\Data\ChildScreenTabData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
@@ -24,7 +25,7 @@ final class ChatToolbarData extends JournalData implements Contextual
      * @param  string  $label
      * @param  list<ChildScreenTabData>  $panels
      * @param  Option<ProjectLocationData>  $location  the project the chat's agent works in; none while it works in none
-     * @param  Option<string>  $contextMenu  the mark of the chat's own menu, such as Rename and Delete
+     * @param  Option<MenuReferenceData>  $contextMenu  the chat's own menu, such as Rename and Delete
      * @param  string  $menuSubject
      */
     public function __construct(

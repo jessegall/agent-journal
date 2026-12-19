@@ -50,14 +50,6 @@ final readonly class FileMenu implements ContextMenu, LazyMenu
     }
 
     /**
-     * The mark of the file's menu.
-     */
-    public static function markOf(string $uploadId): string
-    {
-        return self::KEY.'/'.$uploadId;
-    }
-
-    /**
      * The menu of the file: Download first, then its other actions, then copying its name, and Delete last.
      */
     public static function menuOf(UploadResource $upload): MenuData
