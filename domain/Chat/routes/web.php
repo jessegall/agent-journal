@@ -2,27 +2,30 @@
 
 declare(strict_types=1);
 
+use Domain\Chat\Http\Controllers\ChatReactionController;
 use Domain\Chat\Http\Controllers\CloseChatTabController;
 use Domain\Chat\Http\Controllers\CreateChatController;
 use Domain\Chat\Http\Controllers\DeleteChatUploadController;
 use Domain\Chat\Http\Controllers\DownloadChatUploadController;
 use Domain\Chat\Http\Controllers\MoveChatTabController;
-use Domain\Chat\Http\Controllers\ReadChatController;
+use Domain\Chat\Http\Controllers\OpenChatController;
 use Domain\Chat\Http\Controllers\ShareChatUploadController;
 use Domain\Chat\Http\Controllers\ShowFileContentController;
-use Domain\Chat\Http\Controllers\ToggleChatReactionController;
 use Domain\Chat\Http\Controllers\WriteChatMessageController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/files/{upload}/content', ShowFileContentController::class)->name('files.content');
 Route::post('/chats', CreateChatController::class)->name('chats.store');
 Route::post('/chats/{inbox}/messages', WriteChatMessageController::class)->name('chats.messages.store');
-Route::post('/chats/{inbox}/read', ReadChatController::class)->name('chats.read');
+Route::post('/chats/{inbox}/open', OpenChatController::class)->name('chats.open');
 Route::post('/chats/{inbox}/move', MoveChatTabController::class)->name('chats.move');
 Route::post('/chats/{inbox}/close', CloseChatTabController::class)->name('chats.close');
 
-Route::post('/chats/{inbox}/messages/{message}/reactions', ToggleChatReactionController::class)
-    ->name('chats.messages.reactions');
+Route::post('/chats/{inbox}/messages/{message}/reactions', [ChatReactionController::class, 'add'])
+    ->name('chats.messages.addReaction');
+
+Route::delete('/chats/{inbox}/messages/{message}/reactions', [ChatReactionController::class, 'remove'])
+    ->name('chats.messages.removeReaction');
 
 Route::get('/chats/{inbox}/uploads/{upload}', DownloadChatUploadController::class)->name('chats.uploads.show');
 Route::post('/chats/{inbox}/uploads/{upload}/share', ShareChatUploadController::class)->name('chats.uploads.share');

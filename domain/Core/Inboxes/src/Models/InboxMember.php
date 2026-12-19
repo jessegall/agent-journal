@@ -9,13 +9,14 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use Domain\Core\Inboxes\Data\UpdateInboxMemberData;
+use Domain\Core\Inboxes\Events\InboxMemberHidden;
 use Domain\Core\Inboxes\Events\InboxMemberMoved;
 use Domain\Core\Inboxes\Events\InboxMemberOpened;
-use Domain\Core\Inboxes\Events\InboxMemberUpdated;
 use Domain\Core\Inboxes\Models\Concerns\Api\InboxMemberRelationApi;
 use Domain\Core\Inboxes\Resources\InboxMemberResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
@@ -36,6 +37,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> notReadersFor(\App\Engine\Actors\Contracts\Actor $viewer)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
@@ -93,13 +95,19 @@ final class InboxMember extends ChildModel
     // ----------[ Mutations ]----------
 
     /**
-     * Changes the membership: whether the member hides the inbox from its open inboxes.
+     * Hides the inbox from the member's open inboxes; nothing for one that is hidden already.
      */
-    public function updateWith(UpdateInboxMemberData $data): void
+    public function hide(): void
     {
-        $this->fillFromData($data);
+        if ($this->is_hidden) {
+            return;
+        }
+
+        $this->is_hidden = true;
+
         $this->save();
-        $this->raise(new InboxMemberUpdated($this->inbox_id, $this->actor_id));
+
+        $this->raise(new InboxMemberHidden($this->inbox_id, $this->actor_id));
     }
 
     /**
@@ -158,5 +166,25 @@ final class InboxMember extends ChildModel
     public function asResource(): InboxMemberResource
     {
         return InboxMemberResource::from($this);
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Keeps, in a query about messages, the members who have not read the message, apart from its writer and the viewer.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $viewer
+     */
+    #[Scope]
+    protected function notReadersFor(Builder $query, Actor $viewer): void
+    {
+        $readings = $query->getQuery()->newQuery()->from('message_readers')
+            ->whereColumn('message_readers.message_id', 'messages.id')
+            ->whereColumn('message_readers.actor_id', 'inbox_members.actor_id');
+
+        $query->whereColumn('inbox_members.actor_id', '!=', 'messages.actor_id')
+            ->whereNot('inbox_members.actor_id', $viewer->getKey())
+            ->whereNotExists($readings);
     }
 }

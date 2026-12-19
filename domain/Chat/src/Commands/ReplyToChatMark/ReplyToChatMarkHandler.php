@@ -7,12 +7,12 @@ namespace Domain\Chat\Commands\ReplyToChatMark;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Chat\Models\ChatMark;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 
 #[Handles(ReplyToChatMarkCommand::class)]
 final readonly class ReplyToChatMarkHandler extends CommandHandler
 {
-    public function __construct(private InboxesApi $inboxes) {}
+    public function __construct(private Inboxes $inboxes) {}
 
     /**
      * Writes the reply and records it on the mark in one transaction; a mark that holds a reply is left alone.
@@ -23,10 +23,7 @@ final readonly class ReplyToChatMarkHandler extends CommandHandler
             return $mark;
         }
 
-        $written = $this->inboxes->createMessage($mark->inbox_id, body: $command->data->body);
-        $message = $this->inboxes->messageOf($mark->inbox_id, $written->id);
-
-        $mark->assignReplyMessage($message);
+        $mark->assignReplyMessage($this->inboxes->send($mark->inbox_id, $command->data->body));
 
         return $mark;
     }

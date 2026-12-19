@@ -13,7 +13,7 @@ use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\MarkStep;
 use Domain\Chat\Support\ToolMarkRegistry;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 
 /**
  * Writes Request refused in the chat of the run for a refused tool whose request shows no line of its own, such as
@@ -24,7 +24,7 @@ final readonly class MarkToolRefusal implements DisplayOnly
     public function __construct(
         private CommandBus $commands,
         private ToolMarkRegistry $toolMarks,
-        private InboxesApi $inboxes,
+        private Inboxes $inboxes,
     ) {}
 
     /**

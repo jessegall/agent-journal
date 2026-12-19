@@ -1,6 +1,5 @@
 import { PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconMark, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListPageItemData } from '../core';
 import { RecordCardStatus, RecordCardValueData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, MarkDialogData, ChatDockData, ChatAgentMenuData, ChatConversationData } from '../chat';
-import { InboxResource } from '../inboxes';
 export type AnswerQuestionData = {
 readonly answer: string,
 };
@@ -85,7 +84,6 @@ readonly answer: string | null,
 readonly status: QuestionStatus,
 readonly createdAt: string,
 readonly updatedAt: string,
-readonly inbox: InboxResource | null,
 };
 export type QuestionShowPage = {
 reader?: RecordReaderData,

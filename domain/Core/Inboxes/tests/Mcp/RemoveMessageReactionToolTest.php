@@ -7,8 +7,8 @@ namespace Domain\Core\Inboxes\Tests\Mcp;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\Enums\Reaction;
-use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Mcp\Tools\RemoveMessageReactionTool;
 
 #[ToolTest(RemoveMessageReactionTool::class)]
@@ -17,9 +17,9 @@ final class RemoveMessageReactionToolTest extends EngineTestCase
     public function test_the_tool_removes_the_reaction(): void
     {
         $actor = $this->actor();
-        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes = $this->domain(Inboxes::class);
         $inbox = $inboxes->create(label: 'Team', members: [$actor]);
-        $message = $inboxes->createMessage($inbox->id, body: 'Hello');
+        $message = $inboxes->send($inbox->id, 'Hello');
 
         $inboxes->addReaction($inbox->id, $message->id, Reaction::ThumbsUp);
 

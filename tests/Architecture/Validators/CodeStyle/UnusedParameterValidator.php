@@ -7,7 +7,9 @@ namespace Tests\Architecture\Validators\CodeStyle;
 use App\Engine\Reflection\Reflector;
 use Override;
 use PhpParser\Node\Expr\CallLike;
+use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Name;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
@@ -37,7 +39,7 @@ final readonly class UnusedParameterValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'unused-parameter:1';
+        return 'unused-parameter:2';
     }
 
     /**
@@ -227,7 +229,22 @@ final readonly class UnusedParameterValidator extends CodeValidator
 
         $reads = NodeIndex::findInstanceOf($method->stmts ?? [], Variable::class);
 
+        if (self::readsEveryVariable($method)) {
+            return true;
+        }
+
         return array_filter($reads, static fn (Variable $read): bool => $read->name === $name) !== [];
+    }
+
+    /**
+     * Whether the method hands on all its variables at once with get_defined_vars().
+     */
+    private static function readsEveryVariable(ClassMethod $method): bool
+    {
+        return array_any(
+            NodeIndex::findInstanceOf($method->stmts ?? [], FuncCall::class),
+            static fn (FuncCall $call): bool => $call->name instanceof Name && $call->name->getLast() === 'get_defined_vars',
+        );
     }
 
     /**

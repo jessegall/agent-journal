@@ -451,7 +451,6 @@ readonly name: string,
 readonly source: string,
 readonly workingCopy: string,
 readonly problems: ScriptProblemData[],
-readonly language: string,
 };
 export type ScriptResource = {
 readonly id: string,

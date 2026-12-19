@@ -100,7 +100,7 @@ final class SureOptionFilterReader
     /**
      * The condition of a closure that takes no value or never reads the one it takes; none for any other closure.
      */
-    private static function conditionOf(Expr|null $closure): Expr|null
+    private static function conditionOf(Expr|null $closure = null): Expr|null
     {
         $condition = match (true) {
             $closure instanceof ArrowFunction => $closure->expr,

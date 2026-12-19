@@ -32,7 +32,7 @@ final class PresentMessagesTest extends EngineTestCase
         $asker = $this->actor();
         $agent = $this->newActor();
         $inbox = $this->inboxWith($asker, $agent);
-        $question = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => 'Why?'])));
+        $question = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::new('Why?')));
         $runId = $this->workInRun($agent, $inbox->id)->id;
 
         $shown = $this->asActor($agent, fn () => $this->dispatch(
@@ -58,7 +58,7 @@ final class PresentMessagesTest extends EngineTestCase
     {
         $asker = $this->actor();
         $inbox = $this->inboxWith($asker);
-        $question = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => 'Why?'])));
+        $question = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::new('Why?')));
         $runId = $this->workInRun($this->newActor(), $inbox->id)->id;
 
         $this->expectException(InboxRefused::class);

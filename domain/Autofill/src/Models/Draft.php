@@ -25,8 +25,8 @@ use Domain\Autofill\Events\DraftUpdated;
 use Domain\Autofill\Exceptions\DraftRefused;
 use Domain\Autofill\Models\Concerns\Api\DraftRelationApi;
 use Domain\Autofill\Resources\DraftResource;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Core\Inboxes\Resources\InboxResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -98,7 +98,7 @@ final class Draft extends RootModel
      * A new draft waiting for its drafter in the chat; refused when there is no chat to put its question in.
      *
      * @param  Actor  $actor
-     * @param  Option<InboxResource>  $chat
+     * @param  Option<InboxContract>  $chat
      * @param  CreateDraftData  $data
      * @return self
      */
@@ -265,7 +265,7 @@ final class Draft extends RootModel
     /**
      * Why a draft with no chat to put its question in is refused; none when it has a chat.
      *
-     * @param  Option<InboxResource>  $chat
+     * @param  Option<InboxContract>  $chat
      * @return Option<string>
      */
     private static function refusalWithout(Option $chat = new None()): Option

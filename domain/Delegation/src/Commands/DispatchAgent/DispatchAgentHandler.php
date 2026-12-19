@@ -15,7 +15,7 @@ use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Resources\AgentAssignmentResource;
 use Domain\Core\Agents\Resources\AgentResource;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Delegation\Data\DispatchAgentData;
 use Domain\Delegation\Data\DispatchedAgentData;
 use Domain\Delegation\Dto\DispatchRequest;
@@ -31,7 +31,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
         private CurrentRun $current,
         private ActorsApi $actors,
         private AgentsApi $agents,
-        private InboxesApi $inboxes,
+        private Inboxes $inboxes,
         private ProfilesApi $profiles,
         private ProjectsApi $projects,
     ) {}
@@ -124,7 +124,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
         AgentResource $parent,
         DispatchRequest $request,
     ): void {
-        $brief = $this->inboxes->createMessage($conversation->inboxId, $data->work);
+        $brief = $this->inboxes->send($conversation->inboxId, $data->work);
 
         $this->agents->assignSubagent(
             $parent->actorId,

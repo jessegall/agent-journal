@@ -24,8 +24,8 @@ final class CreateMessageTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $first = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => 'One'])));
-        $second = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => 'Two'])));
+        $first = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::new('One')));
+        $second = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::new('Two')));
 
         $this->assertSame([1, 2], [$first->number, $second->number]);
         $this->assertSame($writer->getKey(), $second->actorId);
@@ -37,7 +37,7 @@ final class CreateMessageTest extends EngineTestCase
         $writer = $this->actor();
         $inbox = $this->inboxWith();
 
-        $message = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => 'Hi'])));
+        $message = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::new('Hi')));
 
         $this->assertSame($writer->getKey(), $message->actorId);
     }
@@ -47,12 +47,12 @@ final class CreateMessageTest extends EngineTestCase
         $asker = $this->actor();
         $writer = $this->newActor();
         $inbox = $this->inboxWith($asker, $writer);
-        $question = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => 'Why?'])));
+        $question = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::new('Why?')));
 
         $this->recordEvents();
 
         $reply = $this->asActor($writer, fn () => $this->dispatch(
-            new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => 'Because']), new Some($question->id)),
+            new CreateMessageCommand($inbox->id, CreateMessageData::new('Because'), new Some($question->id)),
         ));
 
         $this->assertDatabaseHas('message_receipts', [

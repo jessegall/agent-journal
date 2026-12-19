@@ -7,8 +7,10 @@ namespace Domain\Core\Inboxes\Resources;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
+use App\Engine\Domains\Exceptions\RelationNotSelected;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Models\InboxMember;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Models\MessageReaction;
@@ -16,7 +18,6 @@ use Domain\Core\Inboxes\Models\Upload;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Override;
-use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
@@ -25,7 +26,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  */
 #[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
-final class InboxResource extends JournalResource implements ActionNotice
+final class InboxResource extends JournalResource implements ActionNotice, InboxContract
 {
     /**
      * @param  string  $id
@@ -34,11 +35,11 @@ final class InboxResource extends JournalResource implements ActionNotice
      * @param  Carbon  $updatedAt
      * @param  Option<int>  $unreadCount
      * @param  Option<float>  $tabPosition
-     * @param  Collection<int, InboxMemberResource>  $members
-     * @param  Collection<int, MessageResource>  $messages
-     * @param  Collection<int, MessageResource>  $newestMessages
-     * @param  Collection<int, MessageReactionResource>  $reactions
-     * @param  Collection<int, UploadResource>  $uploads
+     * @param  Option<Collection<int, InboxMemberResource>>  $members
+     * @param  Option<Collection<int, MessageResource>>  $messages
+     * @param  Option<Collection<int, MessageResource>>  $newestMessages
+     * @param  Option<Collection<int, MessageReactionResource>>  $reactions
+     * @param  Option<Collection<int, UploadResource>>  $uploads
      */
     public function __construct(
         public readonly string $id,
@@ -48,21 +49,38 @@ final class InboxResource extends JournalResource implements ActionNotice
         public readonly Option $unreadCount,
         public readonly Option $tabPosition,
         #[RelatedResourceOf(InboxMember::class)]
-        #[DataCollectionOf(InboxMemberResource::class)]
-        public readonly Collection $members,
+        public readonly Option $members,
         #[RelatedResourceOf(Message::class)]
-        #[DataCollectionOf(MessageResource::class)]
-        public readonly Collection $messages,
+        public readonly Option $messages,
         #[RelatedResourceOf(Message::class)]
-        #[DataCollectionOf(MessageResource::class)]
-        public readonly Collection $newestMessages,
+        public readonly Option $newestMessages,
         #[RelatedResourceOf(MessageReaction::class)]
-        #[DataCollectionOf(MessageReactionResource::class)]
-        public readonly Collection $reactions,
+        public readonly Option $reactions,
         #[RelatedResourceOf(Upload::class)]
-        #[DataCollectionOf(UploadResource::class)]
-        public readonly Collection $uploads,
+        public readonly Option $uploads,
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function unreadCount(): int
+    {
+        return $this->unreadCount->getOrThrow(RelationNotSelected::named('unreadCount'));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function memberActorIds(): array
+    {
+        return $this->members
+            ->getOrThrow(RelationNotSelected::named('members'))
+            ->pluck('actorId')
+            ->values()
+            ->all();
+    }
 
     /**
      * The notice that says the inbox is saved.

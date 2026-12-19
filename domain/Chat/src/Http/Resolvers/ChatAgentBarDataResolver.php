@@ -25,7 +25,7 @@ use Domain\Core\Agents\AgentStatusReader;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Resources\AgentResource;
-use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Override;
 
 /**
@@ -72,11 +72,11 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     /**
      * The bar of the chat for its agent, when it has one.
      *
-     * @param  InboxResource  $inbox
+     * @param  InboxContract  $inbox
      * @param  Option<AgentResource>  $foundAgent
      * @return ChatAgentBarData
      */
-    private function barOf(InboxResource $inbox, Option $foundAgent = new None()): ChatAgentBarData
+    private function barOf(InboxContract $inbox, Option $foundAgent = new None()): ChatAgentBarData
     {
         $stop = $this->stopButtonOf($inbox->id);
         $status = $foundAgent->map($this->restingStatusOf(?, $inbox))->getOrElse(RestingStatus::Idle);
@@ -99,7 +99,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
      * How the agent is while it runs no turn: starting while it owes the chat a reply it does not work on yet, which an
      * agent away in a place of its own never does.
      */
-    private function restingStatusOf(AgentResource $agent, InboxResource $inbox): RestingStatus
+    private function restingStatusOf(AgentResource $agent, InboxContract $inbox): RestingStatus
     {
         if ($this->chatAgents->isAway($agent)) {
             return RestingStatus::Offline;
@@ -121,10 +121,10 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
      * while it waits for nothing.
      *
      * @param  AgentResource  $agent
-     * @param  InboxResource  $inbox
+     * @param  InboxContract  $inbox
      * @return Option<string>
      */
-    private function waitingForOf(AgentResource $agent, InboxResource $inbox): Option
+    private function waitingForOf(AgentResource $agent, InboxContract $inbox): Option
     {
         $awaitsReturn = $this->chatAgents->isAway($agent) && $this->statuses->owesReplyIn($agent->actorId, $inbox->id);
 

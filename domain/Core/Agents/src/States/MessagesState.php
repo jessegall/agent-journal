@@ -19,10 +19,13 @@ use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Messages\AssignmentReader;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Agents\Models\AgentAssignment;
+use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\MessageReactionAdded;
-use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Resources\MessageResource;
+use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\MessageFilters;
 use Generator;
 
 /**
@@ -36,7 +39,7 @@ final class MessagesState extends ActorState
     public function __construct(
         private readonly StateBuilder $states,
         private readonly DriverRunStore $runs,
-        private readonly InboxesApi $inboxes,
+        private readonly Inboxes $inboxes,
         private readonly ReplyTriggerResolver $triggers,
         private readonly AssignmentReader $assignments,
         private readonly ActorNameReader $names,
@@ -171,12 +174,13 @@ final class MessagesState extends ActorState
      * any other.
      *
      * @param  MessageReactionAdded  $event
-     * @return Option<MessageResource>
+     * @return Option<MessageHeader>
      */
     private function reactedMessageOf(MessageReactionAdded $event): Option
     {
         $isWaking = $this->triggers->isTriggeredBy($event->actorId, $event->inboxId, $this->actorId);
-        $message = $this->inboxes->findMessage($event->messageId)->filter($this->isWrittenByAgent(...));
+        $named = $this->inboxes->messageHeaders(MessageFilters::inInbox($event->inboxId)->only($event->messageId));
+        $message = Option::fromValue($named->first())->filter($this->isWrittenByAgent(...));
 
         return $message->filter(static fn (): bool => $isWaking);
     }
@@ -184,7 +188,7 @@ final class MessagesState extends ActorState
     /**
      * Whether the agent wrote the message.
      */
-    private function isWrittenByAgent(MessageResource $message): bool
+    private function isWrittenByAgent(MessageHeader $message): bool
     {
         return $message->actorId === $this->actorId;
     }
@@ -195,9 +199,9 @@ final class MessagesState extends ActorState
      */
     private function owesReplyTo(MessageCreated $event): bool
     {
-        $memberIds = $this->inboxes->memberIdsOf($event->inboxId);
-
-        $isMember = in_array($this->actorId, $memberIds, true);
+        $isMember = $this->inboxes->find($event->inboxId, InboxFilters::all()->withMembers())
+            ->filter(fn (InboxContract $inbox): bool => in_array($this->actorId, $inbox->memberActorIds(), true))
+            ->isDefined();
 
         return $isMember && $this->triggers->isTriggeredBy($event->writerId, $event->inboxId, $this->actorId);
     }

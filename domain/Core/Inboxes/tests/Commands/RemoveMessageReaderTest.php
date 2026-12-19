@@ -7,8 +7,9 @@ namespace Domain\Core\Inboxes\Tests\Commands;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\RemoveMessageReader\RemoveMessageReaderCommand;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\Events\MessageReaderRemoved;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 
 #[CommandTest(RemoveMessageReaderCommand::class)]
@@ -21,14 +22,14 @@ final class RemoveMessageReaderTest extends EngineTestCase
         $writer = $this->newActor();
         $reader = $this->actor();
         $inbox = $this->inboxWith($writer, $reader);
-        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes = $this->domain(Inboxes::class);
 
         $message = $this->asActor(
             $writer,
-            fn () => $inboxes->createMessage($inbox->id, body: 'Seen'),
+            fn () => $inboxes->send($inbox->id, 'Seen'),
         );
 
-        $inboxes->read($inbox->id, $inboxes->unreadMessageIdsOf($inbox->id, $reader));
+        $inboxes->findMessages(MessageFilters::inInbox($inbox->id)->unreadBy($reader));
 
         $this->recordEvents();
 

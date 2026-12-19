@@ -18,17 +18,17 @@ use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Commands\DeleteUpload\DeleteUploadCommand;
+use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
 use Domain\Core\Inboxes\Commands\MoveInboxMember\MoveInboxMemberCommand;
+use Domain\Core\Inboxes\Commands\OpenInbox\OpenInboxCommand;
+use Domain\Core\Inboxes\Commands\PrepareUploadFolders\PrepareUploadFoldersCommand;
 use Domain\Core\Inboxes\Commands\PresentMessages\PresentMessagesCommand;
-use Domain\Core\Inboxes\Commands\ReadInbox\ReadInboxCommand;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\RemoveMessageReaction\RemoveMessageReactionCommand;
 use Domain\Core\Inboxes\Commands\RemoveMessageReader\RemoveMessageReaderCommand;
-use Domain\Core\Inboxes\Commands\ToggleMessageReaction\ToggleMessageReactionCommand;
 use Domain\Core\Inboxes\Commands\UpdateInbox\UpdateInboxCommand;
-use Domain\Core\Inboxes\Commands\UpdateInboxMember\UpdateInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
 use Domain\Core\Inboxes\Commands\WriteTurnReply\WriteTurnReplyCommand;
@@ -92,23 +92,23 @@ final readonly class InboxesDomain implements CoreDomain, ScreenProvider
             UpdateInboxCommand::class,
             DeleteInboxCommand::class,
             AddInboxMemberCommand::class,
-            UpdateInboxMemberCommand::class,
+            HideInboxCommand::class,
             MoveInboxMemberCommand::class,
             RemoveInboxMemberCommand::class,
             CreateMessageCommand::class,
             WriteTurnReplyCommand::class,
-            ReadInboxCommand::class,
+            OpenInboxCommand::class,
             ReadMessageCommand::class,
             ReadMessagesCommand::class,
             PresentMessagesCommand::class,
             AddMessageReactionCommand::class,
             RemoveMessageReactionCommand::class,
-            ToggleMessageReactionCommand::class,
             UpdateMessageCommand::class,
             DeleteMessageCommand::class,
             RemoveMessageReaderCommand::class,
             CreateUploadCommand::class,
             UpdateUploadCommand::class,
+            PrepareUploadFoldersCommand::class,
         ];
     }
 

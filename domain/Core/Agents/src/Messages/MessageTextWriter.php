@@ -5,13 +5,15 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Messages;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Uploads\UploadMountResolver;
-use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Resources\MessageResource;
-use Domain\Core\Inboxes\Resources\UploadResource;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\MessageContract;
+use Domain\Core\Inboxes\Contracts\UploadContract;
+use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Support\Collection;
 
 /**
@@ -22,22 +24,26 @@ final readonly class MessageTextWriter
     public function __construct(
         private UploadMountResolver $uploads,
         private LinkedRecordWriter $records,
-        private InboxesApi $inboxes,
+        private Inboxes $inboxes,
+        private CurrentActor $current,
     ) {}
 
     /**
-     * The messages of one inbox as the reader reads them, one after another, after the line naming the record the inbox is
-     * about; each as InboxesApi::messagesOf gives it, with its uploads and the message it answers.
+     * The messages of the inbox as the reader reads them, one after another, after the line naming the record the inbox is
+     * about. Writing them opens nothing: the reader has read them once it was given the text.
      *
      * @param  string  $inboxId
-     * @param  list<MessageResource>  $messages
+     * @param  list<string>  $messageIds
      * @param  Actor  $reader
      * @return string
      */
-    public function textsOf(string $inboxId, array $messages, Actor $reader): string
+    public function textsOf(string $inboxId, array $messageIds, Actor $reader): string
     {
+        $chosen = MessageFilters::inInbox($inboxId)->only($messageIds)->withQuoteAndFiles();
+        $messages = $this->current->withoutActor(fn (): Collection => $this->inboxes->findMessages($chosen));
+
         $subject = $this->records->lineOf($inboxId);
-        $files = $this->filesOf($inboxId, $messages, $reader);
+        $files = $this->filesOf($messages, $reader);
         $texts = [];
 
         foreach ($messages as $message) {
@@ -50,24 +56,24 @@ final readonly class MessageTextWriter
     /**
      * A message as an agent reads it, with the message it answers as Markdown quote lines and its files.
      *
-     * @param  MessageResource  $message
+     * @param  MessageContract  $message
      * @param  array<string, string>  $files  each file as the agent reads it, by the upload's id
      * @param  Option<string>  $subject
      * @return string
      */
-    private static function textOf(MessageResource $message, array $files, Option $subject = new None()): string
+    private static function textOf(MessageContract $message, array $files, Option $subject = new None()): string
     {
         $origin = __('agents.messages.text.origin', [
             'inbox' => strtoupper($message->inboxId),
             'number' => $message->number,
         ]);
 
-        $uploadIds = $message->uploads->pluck('id')->flip()->all();
+        $uploadIds = $message->attachedUploads()->pluck('id')->flip()->all();
 
         $texts = array_filter([
             $origin,
             ...$subject,
-            ...$message->repliesToMessage->map(self::quoteOf(...)),
+            ...$message->quotedMessage()->map(self::quoteOf(...)),
             $message->body,
             ...array_values(array_intersect_key($files, $uploadIds)),
         ], static fn (string $text): bool => Option::fromValue($text)->isDefined());
@@ -76,29 +82,25 @@ final readonly class MessageTextWriter
     }
 
     /**
-     * The files given with the messages as the reader reads them, by the upload's id.
+     * The files given with the messages as the reader reads them, by the file's id.
      *
-     * @param  string  $inboxId
-     * @param  list<MessageResource>  $messages
+     * @param  Collection<string, covariant MessageContract>  $messages
      * @param  Actor  $reader
      * @return array<string, string>
      */
-    private function filesOf(string $inboxId, array $messages, Actor $reader): array
+    private function filesOf(Collection $messages, Actor $reader): array
     {
-        $uploads = new Collection($messages)->flatMap->uploads;
+        $uploads = $messages->flatMap->attachedUploads();
 
         if ($uploads->isEmpty()) {
             return [];
         }
 
         $readsInContainer = self::readsUploadsInContainer($reader);
-        $texts = $this->inboxes->readableTextsOf($inboxId, $uploads->pluck('id')->values()->all());
         $files = [];
 
         foreach ($uploads as $upload) {
-            $heading = $this->headingOf($upload, $readsInContainer);
-
-            $files[$upload->id] = self::attachmentOf($upload, $heading, Option::fromArraysValue($texts, $upload->id));
+            $files[$upload->id] = self::attachmentOf($upload, $this->headingOf($upload, $readsInContainer));
         }
 
         return $files;
@@ -106,17 +108,12 @@ final readonly class MessageTextWriter
 
     /**
      * A file as the agent reads it: a text file whole in a Markdown code block, any other by where the agent opens it.
-     *
-     * @param  UploadResource  $upload
-     * @param  string  $heading
-     * @param  Option<string>  $text
-     * @return string
      */
-    private static function attachmentOf(UploadResource $upload, string $heading, Option $text = new None()): string
+    private static function attachmentOf(UploadContract $upload, string $heading): string
     {
         $mark = '```';
 
-        return $text
+        return $upload->readableText()
             ->map(static fn (string $whole): string => "{$heading}:\n{$mark}\n{$whole}\n{$mark}")
             ->getOrElse(__('agents.messages.text.attachment_of.get_or_else', [
                 'heading' => $heading,
@@ -127,7 +124,7 @@ final readonly class MessageTextWriter
     /**
      * The line naming a file where the agent opens it: at its path in its container, or through the journal's tool.
      */
-    private function headingOf(UploadResource $upload, bool $readsInContainer): string
+    private function headingOf(UploadContract $upload, bool $readsInContainer): string
     {
         if ($readsInContainer) {
             return $this->containerHeadingOf($upload);
@@ -139,7 +136,7 @@ final readonly class MessageTextWriter
     /**
      * The line naming a file at its path in the agent's container.
      */
-    private function containerHeadingOf(UploadResource $upload): string
+    private function containerHeadingOf(UploadContract $upload): string
     {
         $path = $this->uploads->containerPathOf($upload);
 
@@ -152,7 +149,7 @@ final readonly class MessageTextWriter
     /**
      * The line naming a file by the tool that reads it, for an agent that works outside the journal's containers.
      */
-    private static function toolHeadingOf(UploadResource $upload): string
+    private static function toolHeadingOf(UploadContract $upload): string
     {
         return __('agents.messages.text.attachment_of.tool_heading', [
             'upload' => $upload->name,
@@ -174,7 +171,7 @@ final readonly class MessageTextWriter
     /**
      * A message's text as Markdown quote lines.
      */
-    private static function quoteOf(MessageResource $replied): string
+    private static function quoteOf(MessageContract $replied): string
     {
         $lines = explode("\n", $replied->body);
         $quotedLines = array_map(static fn (string $line): string => "> {$line}", $lines);

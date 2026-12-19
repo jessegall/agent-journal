@@ -19,8 +19,9 @@ use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Http\DockForm;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Chat\Support\ResolvesDock;
-use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\InboxFilters;
 use Override;
 
 /**
@@ -32,7 +33,7 @@ final readonly class DockMenuExtension implements MenuExtension
 
     public function __construct(
         private RecordCardRegistry $cards,
-        private InboxesApi $inboxes,
+        private Inboxes $inboxes,
         private DriverRunStore $runs,
     ) {}
 
@@ -76,7 +77,7 @@ final readonly class DockMenuExtension implements MenuExtension
      */
     private function chatsOf(MenuRequest $request, RecordReference $record): array
     {
-        $inboxes = $this->inboxes->forActor($request->actor);
+        $inboxes = $this->inboxes->findMany(InboxFilters::forActor($request->actor));
         $dockRestriction = $this->restrictionOf($this->cards, $this->runs, $record);
         $chats = [];
 
@@ -92,7 +93,7 @@ final readonly class DockMenuExtension implements MenuExtension
     /**
      * The chat as an option of the form.
      */
-    private static function optionOf(InboxResource $inbox): CreationOptionData
+    private static function optionOf(InboxContract $inbox): CreationOptionData
     {
         return CreationOptionData::from([
             'value' => $inbox->id,

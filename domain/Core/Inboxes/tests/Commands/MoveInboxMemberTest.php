@@ -10,9 +10,10 @@ use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\MoveInboxMember\MoveInboxMemberCommand;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\Events\InboxMemberMoved;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Resources\InboxResource;
 
 #[CommandTest(MoveInboxMemberCommand::class)]
@@ -21,7 +22,7 @@ final class MoveInboxMemberTest extends EngineTestCase
     public function test_the_actor_moves_a_tab_between_two_others_and_to_both_ends(): void
     {
         $actor = $this->actor();
-        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes = $this->domain(Inboxes::class);
         $first = $inboxes->create(label: 'First', members: [$actor]);
 
         $this->travel(1)->seconds();
@@ -36,22 +37,22 @@ final class MoveInboxMemberTest extends EngineTestCase
 
         $this->dispatch(new MoveInboxMemberCommand($third->id, new Some($first->id), new Some($second->id)));
 
-        $this->assertSame([$first->id, $third->id, $second->id], $this->tabOrder($actor, $third->id));
+        $this->assertSame([$first->id, $third->id, $second->id], $this->tabOrder($actor));
         $this->assertRaised(InboxMemberMoved::class);
 
         $this->dispatch(new MoveInboxMemberCommand($third->id, None::create(), new Some($first->id)));
 
-        $this->assertSame([$third->id, $first->id, $second->id], $this->tabOrder($actor, $third->id));
+        $this->assertSame([$third->id, $first->id, $second->id], $this->tabOrder($actor));
 
         $this->dispatch(new MoveInboxMemberCommand($third->id, new Some($second->id)));
 
-        $this->assertSame([$first->id, $second->id, $third->id], $this->tabOrder($actor, $third->id));
+        $this->assertSame([$first->id, $second->id, $third->id], $this->tabOrder($actor));
     }
 
     public function test_an_actor_outside_the_inbox_is_refused(): void
     {
         $owner = $this->actor();
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$owner]);
+        $inbox = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$owner]);
         $stranger = $this->newActor();
 
         $this->expectException(InboxRefused::class);
@@ -63,12 +64,11 @@ final class MoveInboxMemberTest extends EngineTestCase
      * The ids of the actor's open tabs from the first to the last.
      *
      * @param  Actor  $actor
-     * @param  string  $openInboxId
      * @return list<string>
      */
-    private function tabOrder(Actor $actor, string $openInboxId): array
+    private function tabOrder(Actor $actor): array
     {
-        $tabs = $this->domain(InboxesApi::class)->lastOpenedWithUnreadCounts($actor, $openInboxId, 12);
+        $tabs = $this->domain(Inboxes::class)->findMany(InboxFilters::shownTo($actor)->withTabPosition($actor));
 
         return $tabs->sortBy(self::tabPositionOf(...))->pluck('id')->values()->all();
     }

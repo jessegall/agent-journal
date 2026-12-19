@@ -10,8 +10,6 @@ use App\Engine\Data\JournalResource;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
-use Domain\Core\Actors\Models\Actor;
-use Domain\Core\Actors\Resources\ActorResource;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\ProfileRequirementData;
 use Domain\Profiles\Models\AgentProfile;
@@ -49,7 +47,6 @@ final class ProfileResource extends JournalResource implements ActionNotice
      * @param  string  $effort
      * @param  list<string>  $excludedInstructions
      * @param  Collection<int, AgentProfileResource>  $agents
-     * @param  Option<ActorResource>  $textActor
      * @param  Option<ToolkitSelectionResource>  $toolkitSelection
      */
     public function __construct(
@@ -74,8 +71,6 @@ final class ProfileResource extends JournalResource implements ActionNotice
         #[RelatedResourceOf(AgentProfile::class)]
         #[DataCollectionOf(AgentProfileResource::class)]
         public readonly Collection $agents,
-        #[RelatedResourceOf(Actor::class)]
-        public readonly Option $textActor,
         #[RelatedResourceOf(ToolkitSelection::class)]
         public readonly Option $toolkitSelection,
     ) {}

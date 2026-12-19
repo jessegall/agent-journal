@@ -17,10 +17,9 @@ use Domain\Chat\Enums\MessageDelivery;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Support\MarkSummary;
+use Domain\Core\Inboxes\Contracts\MessageContract;
+use Domain\Core\Inboxes\Contracts\MessageReactionContract;
 use Domain\Core\Inboxes\Enums\Reaction;
-use Domain\Core\Inboxes\Resources\MessageReactionResource;
-use Domain\Core\Inboxes\Resources\MessageResource;
-use Domain\Core\Inboxes\Resources\UploadResource;
 
 /**
  * The authors of a chat's entries by their actor's id, and the viewer, so each entry is made with its author.
@@ -30,26 +29,16 @@ final readonly class ChatEntryFactory
     /**
      * @param  array<string, ChatAuthorData>  $authorsByActorId
      * @param  string  $viewerId
-     * @param  array<string, MessageResource>  $messagesById
-     * @param  list<string>  $unreadIds  the messages some member other than the viewer has not read yet
-     * @param  list<string>  $repliedIds  the messages another member replied to
      * @param  bool  $isAgentAway  whether the chat's agent is away
-     * @param  array<string, list<UploadResource>>  $uploadsByMessage
      * @param  array<string, RecordCardData>  $cardsByRecord  the cards of the records the marks name, by their reference
-     * @param  array<string, list<MessageReactionResource>>  $reactionsByMessage
      * @param  MarkSummary  $summaries
      * @param  MarkRegistry  $marks
      */
     public function __construct(
         private array $authorsByActorId,
         private string $viewerId,
-        private array $messagesById,
-        private array $unreadIds,
-        private array $repliedIds,
         private bool $isAgentAway,
-        private array $uploadsByMessage,
         private array $cardsByRecord,
-        private array $reactionsByMessage,
         private MarkSummary $summaries,
         private MarkRegistry $marks,
     ) {}
@@ -57,9 +46,9 @@ final readonly class ChatEntryFactory
     /**
      * Makes the chat entry of a message or a mark.
      */
-    public function entryOf(MessageResource|ChatMark $record): ChatEntryData
+    public function entryOf(MessageContract|ChatMark $record): ChatEntryData
     {
-        if ($record instanceof MessageResource) {
+        if ($record instanceof MessageContract) {
             return $this->entryOfMessage($record);
         }
 
@@ -69,11 +58,11 @@ final readonly class ChatEntryFactory
     /**
      * Makes the chat entry of a message.
      */
-    private function entryOfMessage(MessageResource $message): ChatEntryData
+    private function entryOfMessage(MessageContract $message): ChatEntryData
     {
         $author = $this->authorOf($message->actorId);
         $isByViewer = $this->isViewer($message->actorId);
-        $replyTo = $message->repliesToMessageId->flatMap($this->messageOf(...))->map($this->replyOf(...));
+        $replyTo = $message->quotedMessage()->map($this->replyOf(...));
 
         return ChatEntryData::ofMessage(
             $message,
@@ -89,13 +78,11 @@ final readonly class ChatEntryFactory
     /**
      * How far the message has come to the other members.
      */
-    private function deliveryOf(MessageResource $message): MessageDelivery
+    private function deliveryOf(MessageContract $message): MessageDelivery
     {
-        $isUnread = in_array($message->id, $this->unreadIds, true);
-
         return match (true) {
-            in_array($message->id, $this->repliedIds, true) => MessageDelivery::Replied,
-            ! $isUnread => MessageDelivery::Read,
+            $message->hasAnswer() => MessageDelivery::Replied,
+            ! $message->awaitsOthers() => MessageDelivery::Read,
             $this->isAgentAway => MessageDelivery::Waiting,
             default => MessageDelivery::Delivered,
         };
@@ -127,20 +114,9 @@ final readonly class ChatEntryFactory
     }
 
     /**
-     * The message of the chat with the id; none for one the chat does not show.
-     *
-     * @param  string  $messageId
-     * @return Option<MessageResource>
-     */
-    private function messageOf(string $messageId): Option
-    {
-        return Option::fromArraysValue($this->messagesById, $messageId);
-    }
-
-    /**
      * The reply line of an answered message.
      */
-    private function replyOf(MessageResource $replied): ChatReplyData
+    private function replyOf(MessageContract $replied): ChatReplyData
     {
         $authorName = $this->authorOf($replied->actorId)->name;
 
@@ -150,15 +126,12 @@ final readonly class ChatEntryFactory
     /**
      * The files given with a message.
      *
-     * @param  MessageResource  $message
+     * @param  MessageContract  $message
      * @return list<ChatAttachmentData>
      */
-    private function attachmentsOf(MessageResource $message): array
+    private function attachmentsOf(MessageContract $message): array
     {
-        $uploads = Option::fromArraysValue($this->uploadsByMessage, $message->id)->getOrElse([]);
-        $attachments = ChatAttachmentData::collect($uploads);
-
-        return array_values($attachments);
+        return ChatAttachmentData::collect($message->attachedUploads())->values()->all();
     }
 
     /**
@@ -223,23 +196,23 @@ final readonly class ChatEntryFactory
     /**
      * The reactions under a message, one for each emoji given, in the order of the journal's set.
      *
-     * @param  MessageResource  $message
+     * @param  MessageContract  $message
      * @return list<ChatReactionData>
      */
-    private function reactionsOf(MessageResource $message): array
+    private function reactionsOf(MessageContract $message): array
     {
-        $given = Option::fromArraysValue($this->reactionsByMessage, $message->id)->getOrElse([]);
+        $given = $message->givenReactions()->all();
         $reactions = [];
 
         foreach (Reaction::cases() as $reaction) {
             $givers = array_filter(
                 $given,
-                static fn (MessageReactionResource $one): bool => $one->reaction === $reaction,
+                static fn (MessageReactionContract $one): bool => $one->reaction === $reaction,
             );
 
             $isViewers = array_any(
                 $givers,
-                fn (MessageReactionResource $one): bool => $one->actorId === $this->viewerId,
+                fn (MessageReactionContract $one): bool => $one->actorId === $this->viewerId,
             );
 
             if ($givers !== []) {

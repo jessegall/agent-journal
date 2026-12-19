@@ -6,10 +6,12 @@ namespace Domain\Scripts\Http\Controllers;
 
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\Option;
 use App\Engine\Records\LinkReader;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\ChatDomain;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Scripts\Http\Requests\ScriptRequest;
 use Illuminate\Http\RedirectResponse;
@@ -20,7 +22,7 @@ final readonly class OpenScriptChatController
 {
     public function __construct(
         private LinkReader $links,
-        private InboxesApi $inboxes,
+        private Inboxes $inboxes,
         private CurrentActor $current,
         private Redirector $redirect,
     ) {}
@@ -32,7 +34,7 @@ final readonly class OpenScriptChatController
     {
         $script = $request->record();
         $chatIds = $this->links->idsLinkedTo(RecordReference::of($script), Inbox::class);
-        $newest = $this->inboxes->newestOf($chatIds, $this->current->actor());
+        $newest = Option::fromValue($this->inboxes->findMany(InboxFilters::forActor($this->current->actor())->only($chatIds)->limit(1))->first());
 
         foreach ($newest as $inbox) {
             return $this->redirect->route('scripts.chat.show', [

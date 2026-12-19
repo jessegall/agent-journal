@@ -8,10 +8,10 @@ use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\Events\UploadCreated;
-use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Http\UploadedFile;
@@ -35,10 +35,7 @@ final class CreateUploadTest extends EngineTestCase
 
         $file = UploadedFile::fake()->create('notes.txt', 2);
 
-        $data = CreateMessageData::from([
-            'body' => 'See the file',
-            'files' => [$file],
-        ]);
+        $data = CreateMessageData::new('See the file', files: [$file]);
 
         $message = $this->dispatch(new CreateMessageCommand($inbox->id, $data));
 
@@ -58,9 +55,7 @@ final class CreateUploadTest extends EngineTestCase
         $writer = $this->actor();
         $inbox = $this->inboxWith($writer);
 
-        $upload = $this->dispatch(new CreateUploadCommand($inbox->id, CreateUploadData::from([
-            'file' => UploadedFile::fake()->create('notes.txt', 2),
-        ])));
+        $upload = $this->dispatch(new CreateUploadCommand($inbox->id, CreateUploadData::new(UploadedFile::fake()->create('notes.txt', 2))));
 
         $storedPath = Inbox::query()->findOrFail($inbox->id)->getUpload($upload->id)->stored_path;
 
@@ -74,8 +69,8 @@ final class CreateUploadTest extends EngineTestCase
     {
         Storage::fake('uploads');
 
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$this->actor()]);
-        $file = CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)]);
+        $inbox = $this->domain(Inboxes::class)->create(label: 'Team', members: [$this->actor()]);
+        $file = CreateUploadData::new(UploadedFile::fake()->create('notes.txt', 2));
 
         try {
             DB::transaction(function () use ($inbox, $file): void {

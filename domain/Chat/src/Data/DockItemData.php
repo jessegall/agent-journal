@@ -11,7 +11,7 @@ use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Dto\DockItemActionPair;
 use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Models\DockItem;
-use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -32,7 +32,7 @@ final class DockItemData extends JournalData
     /**
      * The docked item with its card, the chat it is docked in and its actions, each sending the version the page shows.
      */
-    public static function ofItem(DockItem $item, InboxResource $chat, RecordCardData $card): self
+    public static function ofItem(DockItem $item, InboxContract $chat, RecordCardData $card): self
     {
         $actions = self::ofActions($item);
 

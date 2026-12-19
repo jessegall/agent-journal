@@ -3,7 +3,6 @@ import { InfiniteScroll, router, useForm } from "@inertiajs/vue3";
 import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
 import { useFollowBottom } from "@shared/useFollowBottom";
 import { useChatEntries } from "../composables/useChatEntries";
-import { useReadReceipts } from "../composables/useReadReceipts";
 import ChatAgentLine from "../components/layout/ChatAgentLine.vue";
 import ChatDock from "../components/dock/ChatDock.vue";
 import ChatComposer from "../components/form/ChatComposer.vue";
@@ -13,7 +12,8 @@ import ChatPendingMessage from "../components/list/ChatPendingMessage.vue";
 import ChatTurn from "../components/conversation/ChatTurn.vue";
 import ChatDivider from "../components/conversation/ChatDivider.vue";
 import { timeLineOf } from "../components/conversation/chatTimes";
-import { reactions as reactToMessage, store as writeChatMessage } from "@generated/routes/chats/messages";
+import { open as openedChat } from "@generated/routes/chats";
+import { addReaction, removeReaction, store as writeChatMessage } from "@generated/routes/chats/messages";
 import type { ChatEntryData, ChatReplyData, ChatShowPage } from "@generated/types/chat";
 
 /**
@@ -85,7 +85,6 @@ const form = useForm({
 // ----------[ Composables ]----------
 
 const { entries: shownEntries, generation, arrivedIds } = useChatEntries(props);
-const { show: showAsRead } = useReadReceipts(() => props.conversation.key);
 const { followAgain } = useFollowBottom(messageLog, newestEntryIdOf);
 
 // ----------[ Computed ]----------
@@ -123,10 +122,6 @@ const turns = computed(() => {
     return folded;
 });
 
-const shownMessageIds = computed(() =>
-    shownEntries.value.filter((entry) => entry.type === "message").map((entry) => entry.id),
-);
-
 const pendingTimeLine = computed(() => {
     if (pendingText.value === null) return null;
 
@@ -151,7 +146,6 @@ watch(
     () => composer.value?.focus(),
 );
 
-watch(shownMessageIds, markRead);
 watch(newestViewerMessageId, forgetPendingText);
 
 // ----------[ Lifecycle ]----------
@@ -238,9 +232,10 @@ function stopTurn(): void {
 }
 
 function react(entry: ChatEntryData, reaction: string): void {
-    const address = reactToMessage({ inbox: props.conversation.key, message: entry.id });
+    const message = { inbox: props.conversation.key, message: entry.id };
+    const isGiven = entry.reactions.some((given) => given.reaction === reaction && given.isViewers);
     const options = { preserveScroll: true, preserveState: true, preserveUrl: true, only: ["entries"] };
-    useForm({ reaction }).post(address.url, options);
+    useForm({ reaction }).submit(isGiven ? removeReaction(message) : addReaction(message), options);
 }
 
 function readAgain(entry: ChatEntryData): void {
@@ -303,13 +298,9 @@ function isContinuedAt(index: number): boolean {
     return turns.value[index + 1]?.continuesRun === true;
 }
 
-function markRead(): void {
-    showAsRead(shownMessageIds.value);
-}
-
 async function openAtFirstUnread(): Promise<void> {
     await nextTick();
-    const firstUnreadKey = props.conversation.firstUnreadKey;
+    const firstUnreadKey = props.entries.firstUnreadKey;
     const firstUnread = firstUnreadKey === null ? null : document.getElementById(`message-${firstUnreadKey}`);
 
     if (firstUnread !== null) {
@@ -323,7 +314,12 @@ async function openAtFirstUnread(): Promise<void> {
 
 async function openChat(): Promise<void> {
     await openAtFirstUnread();
-    markRead();
+    useForm({}).post(openedChat(props.conversation.key).url, {
+        async: true,
+        preserveScroll: true,
+        preserveState: true,
+        only: ["layout"],
+    });
 }
 </script>
 

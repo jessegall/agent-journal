@@ -27,9 +27,10 @@ use Domain\Chat\Data\ProjectChoiceData;
 use Domain\Chat\Http\Requests\NewChatRequest;
 use Domain\Chat\Support\ProjectChoiceReader;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Resources\ProfileResource;
 use Inertia\LiveProp;
@@ -62,8 +63,8 @@ final class ChatNewPage extends PageObject implements Screen
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $current;
 
-    #[Hidden, FromContainer(InboxesApi::class)]
-    public InboxesApi $inboxes;
+    #[Hidden, FromContainer(Inboxes::class)]
+    public Inboxes $inboxes;
 
     #[Hidden, FromContainer(NewChatRequest::class)]
     public NewChatRequest $request;
@@ -167,7 +168,7 @@ final class ChatNewPage extends PageObject implements Screen
     /**
      * The address of the chat.
      */
-    private static function chatHrefOf(InboxResource $inbox): string
+    private static function chatHrefOf(InboxContract $inbox): string
     {
         return route('chats.show', $inbox->id);
     }
@@ -228,7 +229,8 @@ final class ChatNewPage extends PageObject implements Screen
      */
     private function chatNamesOf(array $projects): array
     {
-        $taken = $this->inboxes->forActor($this->current->actor())->map(self::labelOf(...))->values()->all();
+        $chats = $this->inboxes->findMany(InboxFilters::forActor($this->current->actor()));
+        $taken = $chats->map(self::labelOf(...))->values()->all();
         $placeholder = __('chat.pages.new.form_of.name_placeholder');
         $openable = array_filter($projects, static fn (ProjectChoiceData $choice): bool => $choice->isProject());
 
@@ -243,7 +245,7 @@ final class ChatNewPage extends PageObject implements Screen
     /**
      * The name of the viewer's chat.
      */
-    private static function labelOf(InboxResource $inbox): string
+    private static function labelOf(InboxContract $inbox): string
     {
         return $inbox->label;
     }

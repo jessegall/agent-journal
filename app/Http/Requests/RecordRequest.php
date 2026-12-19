@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\Engine\Data\JournalResource;
+use App\Engine\Domains\Contracts\ApiRecord;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -15,9 +16,9 @@ use Illuminate\Foundation\Http\FormRequest;
 abstract class RecordRequest extends FormRequest
 {
     /**
-     * The record the address names, as its resource when it is another domain's; not found when it does not exist.
+     * The record the address names, as what its domain's API gives when it is another domain's; not found when it does not exist.
      */
-    abstract public function record(): Model|JournalResource;
+    abstract public function record(): Model|JournalResource|ApiRecord;
 
     /**
      * The id of the record the address names.

@@ -18,7 +18,7 @@ use Domain\Chat\Resources\ChatMarkResource;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 
 #[CommandTest(WriteChatMarkCommand::class)]
 final class WriteChatMarkTest extends EngineTestCase
@@ -28,7 +28,7 @@ final class WriteChatMarkTest extends EngineTestCase
     public function test_one_occurrence_is_written_once(): void
     {
         $user = $this->actor();
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user])->id;
+        $chatId = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$user])->id;
         $runId = $this->startChatRun($user, $chatId);
         $origin = new RunOrigin($runId, $user->getKey(), InboxSubject::of($chatId));
 
@@ -42,7 +42,7 @@ final class WriteChatMarkTest extends EngineTestCase
     public function test_a_run_of_an_actor_outside_the_chat_writes_its_mark_too(): void
     {
         $user = $this->actor();
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->newActor()])->id;
+        $chatId = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$this->newActor()])->id;
         $runId = $this->startChatRun($user, $chatId);
         $origin = new RunOrigin($runId, $user->getKey(), InboxSubject::of($chatId));
 

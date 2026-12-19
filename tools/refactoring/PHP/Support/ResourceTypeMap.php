@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support;
 
+use App\Engine\Domains\Contracts\ApiRecord;
 use App\Engine\Domains\DomainModel;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Interface_;
 use PHPStan\PhpDocParser\Ast\Type\ArrayTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\GenericTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
@@ -16,15 +21,16 @@ use PHPStan\PhpDocParser\Ast\Type\TypeNode;
 use PHPStan\PhpDocParser\Ast\Type\UnionTypeNode;
 
 /**
- * The resource of every model, by the model's full name, read from each model's asResource(), and the doc types with
- * each model named as its resource.
+ * The resource of every model, by the model's full name, read from each model's asResource(), the contract other domains
+ * get a resource as, and the doc types with each model named as its resource.
  */
 final readonly class ResourceTypeMap
 {
     /**
      * @param  array<string, string>  $resources  the full name of each model's resource, by the model's full name
+     * @param  array<string, string>  $contracts  the full name of the API record a resource is outside its domain, by the resource's full name
      */
-    public function __construct(public array $resources) {}
+    public function __construct(public array $resources, private array $contracts = []) {}
 
     /**
      * The resource of every model of the tree.
@@ -44,7 +50,74 @@ final readonly class ResourceTypeMap
             }
         }
 
-        return new self($resources);
+        $contracts = [];
+
+        foreach ($resources as $resource) {
+            foreach (self::contractOf($tree, $types, $resource) as $contract) {
+                $contracts[$resource] = $contract;
+            }
+        }
+
+        return new self($resources, $contracts);
+    }
+
+    /**
+     * The name a model or its resource has outside its domain: the contract of the resource when it has one, else the
+     * resource; none for any other class.
+     *
+     * @param  string  $class
+     * @return Option<string>
+     */
+    public function foreignNameOf(string $class): Option
+    {
+        $resource = $this->resources[$class] ?? $class;
+
+        if (isset($this->contracts[$resource])) {
+            return new Some($this->contracts[$resource]);
+        }
+
+        return Option::fromArraysValue($this->resources, $class);
+    }
+
+    /**
+     * The first interface the resource names that is an API record; none for a resource other domains get as it is.
+     *
+     * @param  CodebaseTree  $tree
+     * @param  TypeFamilyIndex  $types
+     * @param  string  $resource
+     * @return Option<string>
+     */
+    private static function contractOf(CodebaseTree $tree, TypeFamilyIndex $types, string $resource): Option
+    {
+        $class = $tree->classDeclaration($resource);
+
+        foreach ($class instanceof Class_ ? $class->implements : [] as $interface) {
+            $name = CodebaseTree::resolvedNameOf($interface);
+
+            if ($types->isBelow($name, ApiRecord::class)) {
+                return new Some(self::widestContractOf($tree, $types, $name));
+            }
+        }
+
+        return new None();
+    }
+
+    /**
+     * The contract with the fewest facts among the one named and those it extends, as a link to a record needs no more.
+     */
+    private static function widestContractOf(CodebaseTree $tree, TypeFamilyIndex $types, string $contract): string
+    {
+        $declaration = $tree->classDeclaration($contract);
+
+        foreach ($declaration instanceof Interface_ ? $declaration->extends : [] as $extended) {
+            $name = CodebaseTree::resolvedNameOf($extended);
+
+            if ($name !== ApiRecord::class && $types->isBelow($name, ApiRecord::class)) {
+                return self::widestContractOf($tree, $types, $name);
+            }
+        }
+
+        return $contract;
     }
 
     /**

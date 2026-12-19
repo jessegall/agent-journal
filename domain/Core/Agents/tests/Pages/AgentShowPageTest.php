@@ -38,7 +38,7 @@ use Domain\Core\Agents\Http\Pages\AgentShowPage;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
@@ -214,7 +214,7 @@ final class AgentShowPageTest extends EngineTestCase
             'message-1',
         ], TurnDeliveryStatus::Waiting, Option::fromValue('The folder is not ready.'));
 
-        $inboxId = $this->domain(InboxesApi::class)->create('Deliveries')->id;
+        $inboxId = $this->domain(Inboxes::class)->create('Deliveries')->id;
 
         $this->dispatch(new RecordTurnDeliveryCommand($participant->getKey(), $inboxId, $observation));
 

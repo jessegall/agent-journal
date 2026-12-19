@@ -19,7 +19,7 @@ use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Listeners\ReplyAfterCommandsEnded;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Illuminate\Support\Facades\Queue;
 
 #[ListenerTest(ReplyAfterCommandsEnded::class)]
@@ -60,9 +60,9 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
 
         Queue::fake();
 
-        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes = $this->domain(Inboxes::class);
         $inbox = $inboxes->create(label: 'Talk', members: [$user, $agent]);
-        $message = $inboxes->createMessage($inbox->id, body: 'Run the tests');
+        $message = $inboxes->send($inbox->id, 'Run the tests');
 
         Queue::assertPushed(ReplyToMessage::class, 1);
 
@@ -80,12 +80,12 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
     {
         $user = $this->actor();
         $agent = $this->agentActor();
-        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes = $this->domain(Inboxes::class);
         $older = $inboxes->create(label: 'Older', members: [$user, $agent]);
 
         Queue::fake();
 
-        $message = $inboxes->createMessage($older->id, body: 'Still there?');
+        $message = $inboxes->send($older->id, 'Still there?');
 
         foreach (range(1, 21) as $number) {
             $inboxes->create(label: "Idle {$number}", members: [$user, $agent]);
@@ -103,12 +103,12 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
     {
         $agent = $this->agentActor();
         $fellow = $this->agentActor();
-        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes = $this->domain(Inboxes::class);
         $inbox = $inboxes->create(label: 'Agents', members: [$agent, $fellow]);
 
         Queue::fake();
 
-        $this->asActor($fellow, fn () => $inboxes->createMessage($inbox->id, body: 'Done'));
+        $this->asActor($fellow, fn () => $inboxes->send($inbox->id, 'Done'));
 
         $this->app->make(ReplyAfterCommandsEnded::class)->handle(new ProcessFinished('process', $agent->getKey()));
 

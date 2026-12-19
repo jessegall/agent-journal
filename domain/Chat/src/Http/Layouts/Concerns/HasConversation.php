@@ -34,9 +34,8 @@ use Domain\Chat\Http\Resolvers\NewestChatEntriesDataResolver;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentWaitEvent;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\Enums\Reaction;
-use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Resources\MessageResource;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
 use Inertia\ScrollProp;
@@ -55,8 +54,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
  */
 trait HasConversation
 {
-    #[Hidden, FromContainer(InboxesApi::class)]
-    public InboxesApi $inboxes;
+    #[Hidden, FromContainer(Inboxes::class)]
+    public Inboxes $inboxes;
 
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $current;
@@ -171,12 +170,10 @@ trait HasConversation
     private function conversationOf(): ChatConversationData
     {
         $inbox = $this->chatRequest->record();
-        $firstUnread = $this->chatRequest->firstUnreadMessage();
 
         return ChatConversationData::builder()
             ->key($inbox->id)
             ->title($inbox->label)
-            ->firstUnreadKey($firstUnread->map(static fn (MessageResource $message): string => $message->id))
             ->reactions(array_column(Reaction::cases(), 'value'))
             ->messageControls(MessageMenu::controls())
             ->emptyText(__('chat.has_conversation.conversation_of.empty_text'))

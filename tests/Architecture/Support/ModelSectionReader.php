@@ -155,11 +155,19 @@ final class ModelSectionReader
             in_array($returns, self::RELATIONS, true) => 'Relations',
             str_starts_with($name, 'assert') => 'Asserts',
             ! $method->isPublic() => 'Internals',
-            $method->isStatic() && preg_match(ModelClassReader::ITEM_MAKES, $body) === 1 => 'Constructors',
+            $method->isStatic() && self::makesModel($returns, $body) => 'Constructors',
             in_array($returns, ['void', 'never'], true) || self::writesOrRaises($body) => 'Mutations',
             self::returnsBool($method) => 'Predicates',
             default => 'Getters',
         };
+    }
+
+    /**
+     * Whether a static method makes the model: it gives back its own class, or its body makes one.
+     */
+    private static function makesModel(string $returns, string $body): bool
+    {
+        return $returns === 'self' || preg_match(ModelClassReader::ITEM_MAKES, $body) === 1;
     }
 
     /**

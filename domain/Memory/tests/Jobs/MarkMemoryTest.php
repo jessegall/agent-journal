@@ -8,9 +8,10 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Models\ChatMark;
+use Domain\Chat\Resources\ChatMarkResource;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
 use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
@@ -57,7 +58,7 @@ final class MarkMemoryTest extends EngineTestCase
 
         $members = [$this->user, $this->agent];
 
-        $this->chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: $members)->id;
+        $this->chatId = $this->domain(Inboxes::class)->create(label: 'Talk', members: $members)->id;
     }
 
     public function test_a_memory_saved_in_a_chat_run_is_marked_once_with_its_number_and_opens_for_everyone_in_the_chat(): void
@@ -168,23 +169,23 @@ final class MarkMemoryTest extends EngineTestCase
      * The marks of the memory action in the chat, the first first.
      *
      * @param  string  $key
-     * @return list<ChatMark>
+     * @return list<ChatMarkResource>
      */
     private function marksOf(string $key): array
     {
         return array_values(array_filter(
             ChatMark::query()->inInbox($this->chatId)->firstUpTo(20)->get()->all(),
-            static fn (ChatMark $mark): bool => $mark->mark_key->getOrElse('') === $key,
+            static fn (ChatMarkResource $mark): bool => $mark->markKey->getOrElse('') === $key,
         ));
     }
 
     /**
      * The values of the facts the mark opens with.
      *
-     * @param  ChatMark  $mark
+     * @param  ChatMarkResource  $mark
      * @return list<string>
      */
-    private function factsOf(ChatMark $mark): array
+    private function factsOf(ChatMarkResource $mark): array
     {
         $dialog = $this->app->make(MarkRegistry::class)->read($mark);
 

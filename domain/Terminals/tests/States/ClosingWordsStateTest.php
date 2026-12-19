@@ -15,9 +15,10 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Models\ActorFrame;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
-use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Resources\MessageResource;
+use Domain\Core\Inboxes\MessageFilters;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\States\ClosingWordsState;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
@@ -112,11 +113,11 @@ final class ClosingWordsStateTest extends EngineTestCase
 
     /**
      * @param  TerminalChat  $chat
-     * @return list<MessageResource>
+     * @return list<MessageContract>
      */
     private function messagesOf(TerminalChat $chat): array
     {
-        return $this->domain(InboxesApi::class)->messagesAfter($chat->inbox_id, 20)->all();
+        return $this->domain(Inboxes::class)->findMessages(MessageFilters::inInbox($chat->inbox_id)->first(20))->values()->all();
     }
 
     /**

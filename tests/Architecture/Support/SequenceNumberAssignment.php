@@ -31,7 +31,7 @@ final readonly class SequenceNumberAssignment
         public string $column,
         public ClassMethod $method,
         public string $countedColumn,
-        public Expr|null $record,
-        public Assign|null $local,
+        public Expr|null $record = null,
+        public Assign|null $local = null,
     ) {}
 }

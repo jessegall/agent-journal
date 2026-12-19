@@ -19,7 +19,7 @@ use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 
 /**
  * Seeds a parent agent and its journal subagent with their assignment, and plays their programs' hook calls.
@@ -40,7 +40,7 @@ trait SeedsAssignments
         $actors = $this->domain(ActorsApi::class);
         $parent = $actors->findOrFail($this->agentOn($accountId)->actorId);
         $child = $actors->findOrFail($this->agentOn($accountId)->actorId);
-        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes = $this->domain(Inboxes::class);
         $inbox = $inboxes->create(label: 'Routes', members: [$parent, $child]);
         $messageId = $this->asActor($parent, fn (): string => $this->write($inbox->id, 'Read the routes.'));
 
@@ -60,7 +60,7 @@ trait SeedsAssignments
      */
     private function write(string $inboxId, string $body): string
     {
-        return $this->domain(InboxesApi::class)->createMessage($inboxId, body: $body)->id;
+        return $this->domain(Inboxes::class)->send($inboxId, $body)->id;
     }
 
     /**

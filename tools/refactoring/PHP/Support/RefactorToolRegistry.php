@@ -59,6 +59,7 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\TrailingNullRemover;
 use Tools\Refactoring\PHP\Tools\CodeStyle\UnusedParameterRemover;
 use Tools\Refactoring\PHP\Tools\Data\BlankStringWriter;
 use Tools\Refactoring\PHP\Tools\Data\BuildableValueWriter;
+use Tools\Refactoring\PHP\Tools\Data\CommandDataWriter;
 use Tools\Refactoring\PHP\Tools\Data\DataBaseSwitcher;
 use Tools\Refactoring\PHP\Tools\Data\DataBuilderWriter;
 use Tools\Refactoring\PHP\Tools\Data\EnvironmentBagWriter;
@@ -96,6 +97,7 @@ use Tools\Refactoring\PHP\Tools\Domains\ToolCommandWriter;
 use Tools\Refactoring\PHP\Tools\Domains\ToolDataWriter;
 use Tools\Refactoring\PHP\Tools\Domains\UnusedCommandPropertyRemover;
 use Tools\Refactoring\PHP\Tools\Edits\AddDocumentTag;
+use Tools\Refactoring\PHP\Tools\Edits\CallReplacer;
 use Tools\Refactoring\PHP\Tools\Edits\ConstructorParameterDropper;
 use Tools\Refactoring\PHP\Tools\Edits\EnumCaseReplacer;
 use Tools\Refactoring\PHP\Tools\Edits\JournalReferenceRemover;
@@ -325,6 +327,7 @@ final class RefactorToolRegistry
         'journal-bases' => JournalBaseSwitcher::class,
         'value-from' => ValueFromWriter::class,
         'keyed-dtos' => KeyedDtoWriter::class,
+        'command-data' => CommandDataWriter::class,
         'blank-strings' => BlankStringWriter::class,
         'null-options' => NullOptionWriter::class,
         'tests-into-validators' => TestValidatorMover::class,
@@ -341,6 +344,7 @@ final class RefactorToolRegistry
         'remove-doc-tag' => RemoveDocumentTag::class,
         'remove-interface' => RemoveInterface::class,
         'replace-enum-cases' => EnumCaseReplacer::class,
+        'replace-calls' => CallReplacer::class,
         'journal-references' => JournalReferenceRemover::class,
         'run-inbox-arguments' => RunInboxArgumentWriter::class,
         'remove-dead-classes' => DeadClassRemover::class,

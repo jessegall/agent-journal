@@ -105,6 +105,11 @@ final class RelationApiWriter
      */
     private const int WIDEST_LINE = 120;
 
+    /**
+     * Every model's resource and contract, read once when a link to another domain first needs them.
+     */
+    private ResourceTypeMap $resources;
+
     public function __construct(private readonly CodebaseTree $tree) {}
 
     /**
@@ -646,23 +651,24 @@ final class RelationApiWriter
     }
 
     /**
-     * The resource of the related model when it belongs to another domain than the owner; null when both share one
-     * domain, or the related model makes no resource.
+     * What the related model is outside its domain, its API's contract or its resource, when it belongs to another domain
+     * than the owner; null when both share one domain, or the related model makes no resource.
      */
     private function foreignResourceOf(string $owner, string $related): string|null
     {
         $ownerPath = $this->tree->declaringFileOf($owner)?->path;
         $relatedPath = $this->tree->declaringFileOf($related)?->path;
-        $asResource = $this->tree->methodOf($related, 'asResource');
         $ownerDomain = $ownerPath === null ? null : self::domainOf($ownerPath);
         $relatedDomain = $relatedPath === null ? null : self::domainOf($relatedPath);
         $isForeign = $ownerDomain !== null && $relatedDomain !== null && $ownerDomain !== $relatedDomain;
 
-        if (! $isForeign || ! $asResource?->returnType instanceof Name) {
+        if (! $isForeign) {
             return null;
         }
 
-        return CodebaseTree::resolvedNameOf($asResource->returnType);
+        $this->resources ??= ResourceTypeMap::of($this->tree);
+
+        return $this->resources->foreignNameOf($related)->getOrElse(null);
     }
 
     /**

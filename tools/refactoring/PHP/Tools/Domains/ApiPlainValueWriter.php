@@ -377,7 +377,7 @@ final class ApiPlainValueWriter extends RefactorTool
     /**
      * A written type as a doc type, each class by its short name.
      */
-    private static function typeTextOf(Node|null $type): string
+    private static function typeTextOf(Node|null $type = null): string
     {
         if ($type instanceof Name) {
             return $type->getLast();
@@ -569,7 +569,7 @@ final class ApiPlainValueWriter extends RefactorTool
      * `new Optional()` for a value whose type takes Spatie's Optional, which the Data leaves out when it is not given;
      * none for any other.
      */
-    private static function absentDefaultOf(Node|null $type): New_|null
+    private static function absentDefaultOf(Node|null $type = null): New_|null
     {
         $types = $type instanceof Node\UnionType ? $type->types : [];
 

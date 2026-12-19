@@ -8,8 +8,9 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\Mcp\Tools\RemoveMessageReaderTool;
+use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Resources\MessageResource;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
@@ -24,9 +25,9 @@ final class RemoveMessageReaderToolTest extends EngineTestCase
         $actor = $this->actor();
         [$inbox, $message] = $this->messageBy($actor);
 
-        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes = $this->domain(Inboxes::class);
 
-        $inboxes->read($inbox->id, $inboxes->unreadMessageIdsOf($inbox->id, $actor));
+        $inboxes->findMessages(MessageFilters::inInbox($inbox->id)->unreadBy($actor));
 
         JournalServer::tool(RemoveMessageReaderTool::class, [
             'inbox' => $inbox->id,
@@ -46,7 +47,7 @@ final class RemoveMessageReaderToolTest extends EngineTestCase
 
         $message = $this->asActor(
             $writer,
-            fn () => $this->domain(InboxesApi::class)->createMessage($inbox->id, body: 'Hello'),
+            fn () => $this->domain(Inboxes::class)->send($inbox->id, 'Hello'),
         );
 
         return [$inbox, $message];

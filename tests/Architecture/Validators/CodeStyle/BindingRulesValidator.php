@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\CodeStyle;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Domains\Contracts\DomainApi;
 use Illuminate\Container\Attributes\Bind;
 use Illuminate\Container\Attributes\Scoped;
 use Override;
@@ -48,7 +49,7 @@ final readonly class BindingRulesValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'binding-rules:2';
+        return 'binding-rules:3';
     }
 
     /**
@@ -141,7 +142,7 @@ final readonly class BindingRulesValidator extends CodeValidator
     #[Override]
     public function message(): string
     {
-        return 'Bind an interface in its area\'s service provider, to a target of the same owner that implements it.';
+        return 'Bind an interface in its area\'s service provider, or a domain\'s API with #[Bind] on its contract, to a target of the same owner that implements it.';
     }
 
     /**
@@ -160,6 +161,7 @@ final readonly class BindingRulesValidator extends CodeValidator
         $concreteOwner = self::ownerNameOfClass($definition->concrete, $owners);
 
         if (! str_ends_with($definition->file, 'ServiceProvider.php')
+            && ! ParsedFile::extendsType($definition->abstract, DomainApi::class)
             && self::exists($definition->abstract)
             && ParsedFile::reflectionOf($definition->abstract)->isInterface()) {
             return [

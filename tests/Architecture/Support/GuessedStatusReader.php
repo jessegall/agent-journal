@@ -123,7 +123,7 @@ final class GuessedStatusReader
     /**
      * Whether the declared type is a class named as an Api, a Store or a Reader.
      */
-    private static function isSourceType(Node|null $type): bool
+    private static function isSourceType(Node|null $type = null): bool
     {
         return $type instanceof Name && preg_match(self::SOURCE_TYPE, $type->getLast()) === 1;
     }

@@ -692,8 +692,8 @@ final class NameGrammar
 
     /**
      * A class, interface or enum names one item, never a group: the value it holds (ScopeSource) or the role it plays
-     * (ScopeSourceValidator, ResolverRegistry), so its last word is never plural; options and settings name one set of
-     * choices and are kept. A test is judged by its subject, and a trait or an attribute keeps an action word name.
+     * (ScopeSourceValidator, ResolverRegistry), so its last word is never plural; options, settings and
+     * filters name one set of choices and are kept, and so is a domain's API, which has the name of its domain. A test is judged by its subject, and a trait or an attribute keeps an action word name.
      */
     private static function pluralTypeFault(DeclaredName $declared): string|null
     {
@@ -708,9 +708,11 @@ final class NameGrammar
         $words = $declared->words();
         $last = strtolower((string) end($words));
         $endsSingular = preg_match('/(ss|us|is)$/', $last) === 1;
-        $namesChoices = in_array($last, ['options', 'settings'], true);
+        $namesChoices = in_array($last, ['options', 'settings', 'filters'], true);
 
-        if (! str_ends_with($last, 's') || $endsSingular || $namesChoices) {
+        $isDomainApi = preg_match('#/(\w+)/src/Contracts/\1\.php#', $declared->location) === 1;
+
+        if (! str_ends_with($last, 's') || $endsSingular || $namesChoices || $isDomainApi) {
             return null;
         }
 

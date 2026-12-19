@@ -19,7 +19,8 @@ use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\CurrentInbox;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Resources\ProfileResource;
@@ -173,7 +174,7 @@ final class StartTerminalSessionTest extends EngineTestCase
         $again = $this->dispatch($command);
 
         $chat = TerminalChat::query()->withStartCode(self::START)->firstOrFail();
-        $members = $this->domain(InboxesApi::class)->memberIdsOf($chat->inbox_id);
+        $members = $this->domain(Inboxes::class)->findOrFail($chat->inbox_id, InboxFilters::all()->withMembers())->memberActorIds();
 
         sort($members);
 

@@ -11,7 +11,7 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Records\RecordTypeRegistry;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Profiles\Commands\CreateHiddenProfile\CreateHiddenProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
@@ -40,7 +40,7 @@ final class RecordTypeRegistryTest extends EngineTestCase
     public function test_records_of_several_types_come_in_the_order_they_are_named_with_one_read_a_type(): void
     {
         $tasks = $this->domain(TasksApi::class);
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()]);
+        $inbox = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$this->actor()]);
         $first = $tasks->create(title: 'First', brief: 'Do it.');
         $second = $tasks->create(title: 'Second', brief: 'Do it.');
 

@@ -11,9 +11,11 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\States\ReplyToMessageState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
+use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\Enums\Reaction;
-use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Facades\Queue;
 use Override;
 
@@ -53,7 +55,7 @@ final class ReplyToMessageStateTest extends EngineTestCase
     {
         $second = $this->agentActor();
 
-        $this->inboxes()->addMember($this->inboxId, $second);
+        $this->dispatch(new AddInboxMemberCommand($this->inboxId, $second->getKey()));
 
         $this->write();
 
@@ -85,7 +87,7 @@ final class ReplyToMessageStateTest extends EngineTestCase
     {
         $this->write();
 
-        $this->inboxes()->removeMember($this->inboxId, $this->agent);
+        $this->dispatch(new RemoveInboxMemberCommand($this->inboxId, $this->agent->getKey()));
 
         $this->assertSame(0, $this->owedCountOf($this->agent));
     }
@@ -95,7 +97,7 @@ final class ReplyToMessageStateTest extends EngineTestCase
      */
     private function write(): string
     {
-        return $this->inboxes()->createMessage($this->inboxId, body: 'Which one?')->id;
+        return $this->inboxes()->send($this->inboxId, 'Which one?')->id;
     }
 
     /**
@@ -109,8 +111,8 @@ final class ReplyToMessageStateTest extends EngineTestCase
     /**
      * The inboxes domain.
      */
-    private function inboxes(): InboxesApi
+    private function inboxes(): Inboxes
     {
-        return $this->domain(InboxesApi::class);
+        return $this->domain(Inboxes::class);
     }
 }

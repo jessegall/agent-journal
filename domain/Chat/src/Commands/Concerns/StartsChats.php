@@ -13,8 +13,8 @@ use App\Engine\Records\RecordReference;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Core\Agents\Data\StartedConversationData;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Core\Inboxes\Resources\InboxResource;
 use Generator;
 
 /**
@@ -49,7 +49,7 @@ trait StartsChats
      * @param  CreateChatData  $data
      * @param  Option<string>  $project
      * @param  Option<RecordReference>  $subject
-     * @return Generator<int, ChatStartedInProject, mixed, InboxResource>
+     * @return Generator<int, ChatStartedInProject, mixed, InboxContract>
      */
     private function linkChat(
         StartedConversationData $conversation,

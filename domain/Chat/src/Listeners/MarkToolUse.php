@@ -22,7 +22,7 @@ use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\ToolLabelReader;
 use Domain\Chat\Support\ToolMarkRegistry;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 
 /**
  * Draws a mark in the chat a run works for: the tool the agent is using, and done when it stops.
@@ -33,7 +33,7 @@ final readonly class MarkToolUse implements DisplayOnly
         private CommandBus $commands,
         private ToolLabelReader $labels,
         private ToolMarkRegistry $toolMarks,
-        private InboxesApi $inboxes,
+        private Inboxes $inboxes,
         private DriverRunStore $runs,
     ) {}
 

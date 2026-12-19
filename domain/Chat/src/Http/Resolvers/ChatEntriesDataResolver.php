@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\ChronologicalPosition;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Entries\ChatEntryPager;
 use Domain\Chat\Entries\ChatEntryReader;
-use Domain\Chat\Entries\Dto\ChatEntryPage;
 use Domain\Chat\Http\Requests\ChatRequest;
-use Domain\Core\Inboxes\Resources\InboxResource;
-use Domain\Core\Inboxes\Resources\MessageResource;
+use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\MessageFilters;
 use Override;
 
 /**
@@ -27,6 +28,8 @@ final readonly class ChatEntriesDataResolver implements PageResolver
         private ChatRequest $request,
         private ChatEntryPager $pager,
         private ChatEntryReader $reader,
+        private Inboxes $inboxes,
+        private CurrentActor $current,
     ) {}
 
     /**
@@ -37,29 +40,28 @@ final readonly class ChatEntriesDataResolver implements PageResolver
     {
         $inbox = $this->request->record();
 
-        $page = $this->request->entryCursor()
-            ->map($this->pager->at($inbox, ?))
-            ->getOrCall(fn (): ChatEntryPage => $this->firstPageOf($inbox));
+        foreach ($this->request->entryCursor() as $cursor) {
+            return $this->reader->listOf($inbox, $this->pager->at($inbox, $cursor));
+        }
 
-        return $this->reader->listOf($inbox, $page);
+        return $this->firstPageOf($inbox);
     }
 
     /**
-     * The page a chat opens with.
+     * The page a chat opens with: around the first message the viewer has not read, or the newest. That message is looked
+     * up first, as reading the page opens it.
      */
-    private function firstPageOf(InboxResource $inbox): ChatEntryPage
+    private function firstPageOf(InboxContract $inbox): ChatEntryListData
     {
-        return $this->request->firstUnreadMessage()
-            ->map(self::positionOf(...))
-            ->map($this->pager->around($inbox, ?))
-            ->getOrCall(fn (): ChatEntryPage => $this->pager->newest($inbox));
-    }
+        $unread = MessageFilters::inInbox($inbox->id)->unreadBy($this->current->actor());
 
-    /**
-     * The place in time of a message.
-     */
-    private static function positionOf(MessageResource $message): ChronologicalPosition
-    {
-        return ChronologicalPosition::at($message->createdAt, $message->id);
+        foreach ($this->inboxes->messageHeaders($unread->first(1)) as $firstUnread) {
+            $position = ChronologicalPosition::at($firstUnread->createdAt, $firstUnread->id);
+            $page = $this->pager->around($inbox, $position);
+
+            return $this->reader->listOf($inbox, $page)->openedAt($firstUnread->id);
+        }
+
+        return $this->reader->listOf($inbox, $this->pager->newest($inbox));
     }
 }

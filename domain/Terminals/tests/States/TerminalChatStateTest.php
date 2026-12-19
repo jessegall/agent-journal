@@ -15,9 +15,10 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
-use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Resources\MessageResource;
+use Domain\Core\Inboxes\MessageFilters;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\States\TerminalChatState;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
@@ -57,7 +58,7 @@ final class TerminalChatStateTest extends EngineTestCase
 
         $agent = $this->domain(ActorResolver::class)->actorOf($chat->agent_actor_id);
 
-        $this->assertSame([], $this->domain(InboxesApi::class)->unreadMessageIdsOf($chat->inbox_id, $agent));
+        $this->assertSame([], $this->domain(Inboxes::class)->messageHeaders(MessageFilters::inInbox($chat->inbox_id)->unreadBy($agent))->keys()->all());
     }
 
     public function test_the_line_the_journal_typed_to_wake_the_program_is_not_written(): void
@@ -128,11 +129,11 @@ final class TerminalChatStateTest extends EngineTestCase
 
     /**
      * @param  TerminalChat  $chat
-     * @return list<MessageResource>
+     * @return list<MessageContract>
      */
     private function messagesOf(TerminalChat $chat): array
     {
-        return $this->domain(InboxesApi::class)->messagesAfter($chat->inbox_id, 20)->all();
+        return $this->domain(Inboxes::class)->findMessages(MessageFilters::inInbox($chat->inbox_id)->first(20))->values()->all();
     }
 
     /**

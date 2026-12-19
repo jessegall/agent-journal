@@ -51,7 +51,9 @@ final readonly class MessageReadTrigger extends MessageTrigger
     #[Override]
     public function valuesFor(object $occurrence, Actor $actor): Option
     {
-        return $this->messageShownTo($occurrence->inboxId, $occurrence->messageId, $actor)
+        $read = self::messageFor($occurrence->inboxId, $occurrence->messageId, $actor);
+
+        return Option::fromValue($this->inboxes->messageHeaders($read)->first())
             ->map(MessageReadPayload::ofMessage(?, $occurrence->readerId));
     }
 }

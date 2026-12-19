@@ -11,8 +11,8 @@ use App\Http\Menus\PageMenu;
 use Domain\Chat\Http\Pages\FilesIndexPage;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\Data\CreateUploadData;
-use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
@@ -25,7 +25,7 @@ final class FilesIndexPageTest extends EngineTestCase
         Storage::fake('uploads');
 
         $viewer = $this->actor();
-        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes = $this->domain(Inboxes::class);
         $chat = $inboxes->create(label: 'Talk', members: [$viewer]);
         $stranger = $this->newActor();
         $elsewhere = $inboxes->create(label: 'Other', members: [$stranger]);
@@ -33,7 +33,7 @@ final class FilesIndexPageTest extends EngineTestCase
         $notes = $this->dispatch(
             new CreateUploadCommand(
                 $chat->id,
-                CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)]),
+                CreateUploadData::new(UploadedFile::fake()->create('notes.txt', 2)),
             ),
         );
 
@@ -44,13 +44,13 @@ final class FilesIndexPageTest extends EngineTestCase
         $plan = $this->dispatch(
             new CreateUploadCommand(
                 $chat->id,
-                CreateUploadData::from(['file' => UploadedFile::fake()->create('plan.pdf', 3)]),
+                CreateUploadData::new(UploadedFile::fake()->create('plan.pdf', 3)),
             ),
         );
 
         $secret = UploadedFile::fake()->create('secret.txt', 1);
 
-        $this->asActor($stranger, fn () => $inboxes->createUpload($elsewhere->id, $secret));
+        $this->asActor($stranger, fn () => $this->dispatch(new CreateUploadCommand($elsewhere->id, CreateUploadData::new($secret))));
 
         $this->get(route('files.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('files/Index')
@@ -70,7 +70,7 @@ final class FilesIndexPageTest extends EngineTestCase
         Storage::fake('uploads');
 
         $viewer = $this->actor();
-        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes = $this->domain(Inboxes::class);
         $chat = $inboxes->create(label: 'Talk', members: [$viewer]);
 
         $files = [
@@ -81,7 +81,7 @@ final class FilesIndexPageTest extends EngineTestCase
         ];
 
         foreach ($files as $file) {
-            $inboxes->createUpload($chat->id, file: $file);
+            $this->dispatch(new CreateUploadCommand($chat->id, CreateUploadData::new($file)));
         }
 
         $shown = [
@@ -105,11 +105,11 @@ final class FilesIndexPageTest extends EngineTestCase
         Storage::fake('uploads');
 
         $viewer = $this->actor();
-        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes = $this->domain(Inboxes::class);
         $chat = $inboxes->create(label: 'Talk', members: [$viewer]);
 
         for ($number = 1; $number <= 51; $number++) {
-            $inboxes->createUpload($chat->id, file: UploadedFile::fake()->create("notes-{$number}.txt", 1));
+            $this->dispatch(new CreateUploadCommand($chat->id, CreateUploadData::new(UploadedFile::fake()->create("notes-{$number}.txt", 1))));
         }
 
         $this->get(route('files.index', ['page' => 2]))->assertInertia(fn (AssertableInertia $page) => $page

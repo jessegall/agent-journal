@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Dto;
 
 use App\Engine\Data\JournalDto;
-use Domain\Core\Inboxes\Resources\MessageResource;
+use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Scripts\Attributes\Help;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
@@ -33,7 +33,7 @@ final class MessageCreatedPayload extends JournalDto
     /**
      * The values of the message.
      */
-    public static function ofMessage(MessageResource $message): self
+    public static function ofMessage(MessageContract $message): self
     {
         return new self($message->inboxId, $message->id, $message->number, $message->actorId, $message->body);
     }

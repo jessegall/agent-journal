@@ -1,10 +1,10 @@
 import ShowFileContentController from './ShowFileContentController'
 import CreateChatController from './CreateChatController'
 import WriteChatMessageController from './WriteChatMessageController'
-import ReadChatController from './ReadChatController'
+import OpenChatController from './OpenChatController'
 import MoveChatTabController from './MoveChatTabController'
 import CloseChatTabController from './CloseChatTabController'
-import ToggleChatReactionController from './ToggleChatReactionController'
+import ChatReactionController from './ChatReactionController'
 import DownloadChatUploadController from './DownloadChatUploadController'
 import ShareChatUploadController from './ShareChatUploadController'
 import DeleteChatUploadController from './DeleteChatUploadController'
@@ -13,10 +13,10 @@ const Controllers = {
     ShowFileContentController: Object.assign(ShowFileContentController, ShowFileContentController),
     CreateChatController: Object.assign(CreateChatController, CreateChatController),
     WriteChatMessageController: Object.assign(WriteChatMessageController, WriteChatMessageController),
-    ReadChatController: Object.assign(ReadChatController, ReadChatController),
+    OpenChatController: Object.assign(OpenChatController, OpenChatController),
     MoveChatTabController: Object.assign(MoveChatTabController, MoveChatTabController),
     CloseChatTabController: Object.assign(CloseChatTabController, CloseChatTabController),
-    ToggleChatReactionController: Object.assign(ToggleChatReactionController, ToggleChatReactionController),
+    ChatReactionController: Object.assign(ChatReactionController, ChatReactionController),
     DownloadChatUploadController: Object.assign(DownloadChatUploadController, DownloadChatUploadController),
     ShareChatUploadController: Object.assign(ShareChatUploadController, ShareChatUploadController),
     DeleteChatUploadController: Object.assign(DeleteChatUploadController, DeleteChatUploadController),

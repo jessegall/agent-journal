@@ -8,22 +8,19 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Models\DockItem;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 
 #[Handles(UpdateDockItemCommand::class)]
 final readonly class UpdateDockItemHandler extends CommandHandler
 {
-    public function __construct(private InboxesApi $inboxes) {}
-
     /**
      * Pins or unpins the card.
      */
     public function handle(
-        UpdateDockItemCommand $command,
+        InboxContract $inbox,
         DockItem $dockItem,
         UpdateDockItemData $data,
     ): DockItem {
-        $inbox = $this->inboxes->lockedInboxOf($command->inboxId);
 
         $dockItem->updateWith($inbox, $data);
 

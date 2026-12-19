@@ -14,7 +14,7 @@ use Domain\Core\Agents\Events\TurnDeliveryMoved;
 use Domain\Core\Agents\Events\TurnDeliveryReduced;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Models\TurnDelivery;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 
 #[CommandTest(RecordTurnDeliveryCommand::class)]
 final class RecordTurnDeliveryTest extends EngineTestCase
@@ -152,6 +152,6 @@ final class RecordTurnDeliveryTest extends EngineTestCase
      */
     private function inboxId(): string
     {
-        return $this->inboxId ??= $this->domain(InboxesApi::class)->create('Deliveries')->id;
+        return $this->inboxId ??= $this->domain(Inboxes::class)->create('Deliveries')->id;
     }
 }

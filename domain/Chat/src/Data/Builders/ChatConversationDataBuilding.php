@@ -7,7 +7,6 @@ namespace Domain\Chat\Data\Builders;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
-use App\Engine\Options\Option;
 use Domain\Chat\Data\ChatConversationData;
 
 /**
@@ -41,17 +40,6 @@ final class ChatConversationDataBuilding extends ValueBuilding
     public function title(string $title): self
     {
         return $this->with('title', $title);
-    }
-
-    /**
-     * The builder with the first unread key set.
-     *
-     * @param  Option<string>|string  $firstUnreadKey
-     * @return self
-     */
-    public function firstUnreadKey(mixed $firstUnreadKey): self
-    {
-        return $this->with('firstUnreadKey', $firstUnreadKey);
     }
 
     /**

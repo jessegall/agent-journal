@@ -12,9 +12,12 @@ use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandCall;
 use App\Engine\Bus\Contracts;
 use App\Engine\Bus\Exceptions\TargetUnresolved;
+use App\Engine\Domains\Contracts\ApiRecordProvider;
+use App\Engine\Domains\DomainFolder;
 use App\Engine\Domains\DomainModel;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\DeclaredType;
@@ -120,7 +123,7 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
         $name = $parameter->name();
 
         if (array_key_exists($name, $values)) {
-            return self::shapedFor($parameter, $values[$name]);
+            return self::shapedFor($parameter, $call->handler, $values[$name]);
         }
 
         $class = $parameter->type()
@@ -145,10 +148,18 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
 
     /**
      * The value as the parameter takes it: a model's resource for a parameter of another domain, which types the record
-     * as its resource, else the value itself.
+     * as its resource, also for each record of an Option or a list, else the value itself.
      */
-    private static function shapedFor(ReflectedParameter $parameter, mixed $value): mixed
+    private static function shapedFor(ReflectedParameter $parameter, string $handler, mixed $value): mixed
     {
+        if ($value instanceof Option) {
+            return $value->map(self::recordFor($handler, ?));
+        }
+
+        if (is_array($value)) {
+            return array_map(self::recordFor($handler, ?), $value);
+        }
+
         if (! $value instanceof DomainModel) {
             return $value;
         }
@@ -156,6 +167,19 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
         $refusesModel = $parameter->type()->filterNot(static fn (DeclaredType $type): bool => $type->accepts($value))->isDefined();
 
         if ($refusesModel) {
+            return $value->asResource();
+        }
+
+        return $value;
+    }
+
+    /**
+     * The record as a handler gets it out of an Option or a list: its resource in another domain, when that domain's API
+     * gives the record, else the value itself.
+     */
+    private static function recordFor(string $handler, mixed $value): mixed
+    {
+        if ($value instanceof ApiRecordProvider && DomainFolder::of($value::class) !== DomainFolder::of($handler)) {
             return $value->asResource();
         }
 

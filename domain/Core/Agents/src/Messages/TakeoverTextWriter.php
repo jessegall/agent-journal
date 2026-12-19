@@ -9,8 +9,9 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\AgentSessionReader;
 use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Resources\MessageResource;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\MessageContract;
+use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Support\Collection;
 
 /**
@@ -25,7 +26,7 @@ final readonly class TakeoverTextWriter
 
     public function __construct(
         private AgentSessionReader $sessions,
-        private InboxesApi $inboxes,
+        private Inboxes $inboxes,
         private ActorNameReader $names,
     ) {}
 
@@ -54,19 +55,20 @@ final readonly class TakeoverTextWriter
      * @param  Agent  $agent
      * @param  Actor  $actor
      * @param  string  $inboxId
-     * @return Collection<int, MessageResource>
+     * @return Collection<string, covariant MessageContract>
      */
     private function missedBy(Agent $agent, Actor $actor, string $inboxId): Collection
     {
-        $since = $this->sessions->lastTurnOn($actor, $agent->driver);
+        $seen = MessageFilters::inInbox($inboxId)->seenBy($actor)->last(self::LIMIT);
+        $missed = $this->sessions->lastTurnOn($actor, $agent->driver)->map($seen->since(...))->getOrElse($seen);
 
-        return $this->inboxes->lastReadMessages($inboxId, $actor, self::LIMIT, $since);
+        return $this->inboxes->findMessages($missed);
     }
 
     /**
      * The messages after the opening, each after the name of its writer.
      *
-     * @param  Collection<int, MessageResource>  $messages
+     * @param  Collection<string, covariant MessageContract>  $messages
      * @return string
      */
     private function textOf(Collection $messages): string
@@ -75,7 +77,7 @@ final readonly class TakeoverTextWriter
         $names = $this->names->namesOf($writerIds);
 
         $lines = $messages->map(
-            static fn (MessageResource $message): string => "{$names[$message->actorId]}: {$message->body}",
+            static fn (MessageContract $message): string => "{$names[$message->actorId]}: {$message->body}",
         );
 
         return implode("\n\n", [__('agents.messages.takeover_text.opening'), ...$lines->all()]);

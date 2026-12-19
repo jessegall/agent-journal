@@ -84,7 +84,7 @@ final class RelationConditionReader
      * The full name of the class a chain relates to when it starts at $this->hasMany(...) or another relation maker;
      * empty when it starts elsewhere.
      */
-    public static function relatedOfChain(Expr|null $chain): string
+    public static function relatedOfChain(Expr|null $chain = null): string
     {
         while ($chain instanceof MethodCall && ! self::isRelationCall($chain)) {
             $chain = $chain->var;

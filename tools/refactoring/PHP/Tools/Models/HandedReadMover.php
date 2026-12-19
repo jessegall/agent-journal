@@ -181,8 +181,8 @@ final class HandedReadMover extends RefactorTool
         ClassMethod $handle,
         HandedRead $read,
         MethodCall|StaticCall $call,
-        ClassMethod|null $target,
-        Param|null $parameter,
+        ClassMethod|null $target = null,
+        Param|null $parameter = null,
     ): Option {
         return match (true) {
             $target === null, $target->stmts === null => new Some('the model\'s method is not declared with a body in its own class'),

@@ -5,11 +5,8 @@ declare(strict_types=1);
 namespace Domain\Questions\Resources;
 
 use App\Engine\Attributes\Generated;
-use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
-use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Questions\Enums\QuestionStatus;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -33,7 +30,6 @@ final class QuestionResource extends JournalResource
      * @param  QuestionStatus  $status
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
-     * @param  Option<InboxResource>  $inbox
      */
     public function __construct(
         public readonly string $id,
@@ -46,7 +42,5 @@ final class QuestionResource extends JournalResource
         public readonly QuestionStatus $status,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
-        #[RelatedResourceOf(Inbox::class)]
-        public readonly Option $inbox,
     ) {}
 }

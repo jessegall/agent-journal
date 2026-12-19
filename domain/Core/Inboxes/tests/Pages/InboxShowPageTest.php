@@ -10,8 +10,8 @@ use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Commands\UpdateInbox\UpdateInboxCommand;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\Http\Pages\InboxShowPage;
-use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 
@@ -26,11 +26,11 @@ final class InboxShowPageTest extends EngineTestCase
     public function test_the_inbox_shows_beside_the_list_with_its_messages(): void
     {
         $actor = $this->actor();
-        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes = $this->domain(Inboxes::class);
         $inbox = $inboxes->create(label: 'Team', members: [$actor]);
 
-        $inboxes->createMessage($inbox->id, body: 'First');
-        $inboxes->createMessage($inbox->id, body: 'Second');
+        $inboxes->send($inbox->id, 'First');
+        $inboxes->send($inbox->id, 'Second');
 
         $this->get("/inboxes/{$inbox->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
@@ -53,11 +53,11 @@ final class InboxShowPageTest extends EngineTestCase
     public function test_scrolling_down_reads_the_next_page_of_older_messages(): void
     {
         $actor = $this->actor();
-        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes = $this->domain(Inboxes::class);
         $inbox = $inboxes->create(label: 'Team', members: [$actor]);
 
         foreach (range(1, 51) as $number) {
-            $inboxes->createMessage($inbox->id, body: "Message text {$number}");
+            $inboxes->send($inbox->id, "Message text {$number}");
         }
 
         $firstPage = $this->get("/inboxes/{$inbox->id}")->assertInertia(fn (AssertableInertia $page) => $page
@@ -79,7 +79,7 @@ final class InboxShowPageTest extends EngineTestCase
     public function test_the_write_form_makes_the_message(): void
     {
         $actor = $this->actor();
-        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes = $this->domain(Inboxes::class);
         $inbox = $inboxes->create(label: 'Team', members: [$actor]);
         $address = ReaderActionAddress::of(CreateMessageCommand::class, $inbox->id);
 
@@ -94,19 +94,19 @@ final class InboxShowPageTest extends EngineTestCase
     public function test_the_rename_form_gives_the_inbox_the_name_it_sends(): void
     {
         $actor = $this->actor();
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$actor]);
+        $inbox = $this->domain(Inboxes::class)->create(label: 'Team', members: [$actor]);
         $forms = $this->get(route('inboxes.show', $inbox->id))->inertiaProps('reader.menu.forms');
         $rename = array_find($forms, static fn (array $form): bool => $form['dialog']['key'] === DialogReferenceData::to(UpdateInboxCommand::class)->key);
 
         $this->from(route('inboxes.show', $inbox->id))->post($rename['url'], ['label' => 'Crew'])->assertRedirect();
 
-        $this->assertSame('Crew', $this->domain(InboxesApi::class)->findOrFail($inbox->id)->label);
+        $this->assertSame('Crew', $this->domain(Inboxes::class)->findOrFail($inbox->id)->label);
     }
 
     public function test_an_empty_message_is_refused_at_its_field(): void
     {
         $actor = $this->actor();
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$actor]);
+        $inbox = $this->domain(Inboxes::class)->create(label: 'Team', members: [$actor]);
         $address = ReaderActionAddress::of(CreateMessageCommand::class, $inbox->id);
 
         $this->withExceptionHandling();

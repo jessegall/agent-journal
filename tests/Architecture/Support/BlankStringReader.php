@@ -197,7 +197,7 @@ final class BlankStringReader
     /**
      * The place the kind of the holding node says, or other for a kind none says.
      */
-    private static function expressionPositionOf(Node|null $parent): BlankStringPosition
+    private static function expressionPositionOf(Node|null $parent = null): BlankStringPosition
     {
         foreach (self::POSITIONS as $type => $position) {
             if ($parent instanceof $type) {

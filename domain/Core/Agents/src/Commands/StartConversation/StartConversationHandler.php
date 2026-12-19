@@ -13,7 +13,7 @@ use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\Commands\Concerns\CreatesAgents;
 use Domain\Core\Agents\Data\StartConversationData;
 use Domain\Core\Agents\Data\StartedConversationData;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Generator;
 
 #[Handles(StartConversationCommand::class)]
@@ -21,7 +21,7 @@ final readonly class StartConversationHandler extends CommandHandler
 {
     use CreatesAgents;
 
-    public function __construct(private ActorsApi $actors, private InboxesApi $inboxes) {}
+    public function __construct(private ActorsApi $actors, private Inboxes $inboxes) {}
 
     /**
      * Creates the agent's actor, the agent on the account with its name, and the inbox of the one who started it and the

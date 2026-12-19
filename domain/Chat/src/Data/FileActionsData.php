@@ -6,7 +6,7 @@ namespace Domain\Chat\Data;
 
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
-use Domain\Core\Inboxes\Resources\UploadResource;
+use Domain\Core\Inboxes\Contracts\UploadContract;
 
 /**
  * A file's actions in its tile's menu and on its preview, built from the model.
@@ -17,13 +17,13 @@ final class FileActionsData extends RecordActionsData
      * Download while its copy is stored and opening the chat it was given in as its leading actions, then moving it to the
      * shared folder while it is not there yet, and Delete last.
      */
-    public static function fromUpload(UploadResource $upload): self
+    public static function fromUpload(UploadContract $upload): self
     {
         $chatHref = route('chats.show', $upload->inboxId);
         $chat = PageActionData::visit(__('chat.file_actions.open_chat'), $chatHref);
         $actions = self::of(self::sharingOf($upload))->withDeleteAction(self::deleteOf($upload));
 
-        if (! $upload->isStored) {
+        if (! $upload->isStored()) {
             return $actions->withPrimaryAction($chat);
         }
 
@@ -36,7 +36,7 @@ final class FileActionsData extends RecordActionsData
     /**
      * Delete, after asking, as the file and its stored copy cannot be brought back.
      */
-    private static function deleteOf(UploadResource $upload): PageActionData
+    private static function deleteOf(UploadContract $upload): PageActionData
     {
         $href = route('chats.uploads.delete', [$upload->inboxId, $upload->id]);
         $delete = PageActionData::post(__('core.page_action.delete'), $href, ['results', 'reader']);
@@ -47,12 +47,12 @@ final class FileActionsData extends RecordActionsData
     /**
      * Move to shared, while the file is not shared yet.
      *
-     * @param  UploadResource  $upload
+     * @param  UploadContract  $upload
      * @return list<PageActionData>
      */
-    private static function sharingOf(UploadResource $upload): array
+    private static function sharingOf(UploadContract $upload): array
     {
-        if ($upload->isShared) {
+        if ($upload->isShared()) {
             return [];
         }
 

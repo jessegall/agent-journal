@@ -5,12 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Resources;
 
 use App\Engine\Attributes\Generated;
-use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\CreatedNotice;
-use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Core\Inboxes\Resources\InboxResource;
 use Illuminate\Support\Carbon;
 use Override;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -34,7 +31,6 @@ final class DockItemResource extends JournalResource implements CreatedNotice
      * @param  int  $version
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
-     * @param  Option<InboxResource>  $inbox
      */
     public function __construct(
         public readonly string $id,
@@ -47,8 +43,6 @@ final class DockItemResource extends JournalResource implements CreatedNotice
         public readonly int $version,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
-        #[RelatedResourceOf(Inbox::class)]
-        public readonly Option $inbox,
     ) {}
 
     /**

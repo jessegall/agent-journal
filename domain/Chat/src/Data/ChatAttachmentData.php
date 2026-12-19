@@ -10,7 +10,7 @@ use App\Engine\Options\Some;
 use App\Http\Menus\Contracts\Contextual;
 use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Chat\Http\Menus\FileMenu;
-use Domain\Core\Inboxes\Resources\UploadResource;
+use Domain\Core\Inboxes\Contracts\UploadContract;
 use Illuminate\Support\Number;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -44,11 +44,11 @@ final class ChatAttachmentData extends JournalData implements Contextual
     /**
      * The attachment an upload shows as.
      */
-    public static function fromUpload(UploadResource $upload): self
+    public static function fromUpload(UploadContract $upload): self
     {
         $size = Number::fileSize($upload->size);
         $href = route('chats.uploads.show', [$upload->inboxId, $upload->id]);
 
-        return new self($upload->id, $upload->name, $size, $href, $upload->isImage);
+        return new self($upload->id, $upload->name, $size, $href, $upload->isImage());
     }
 }

@@ -14,8 +14,8 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\MenuRequest;
 use Domain\Chat\Data\FileActionsData;
-use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Resources\UploadResource;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\UploadContract;
 use Override;
 
 /**
@@ -29,7 +29,7 @@ final readonly class FileMenu implements ContextMenu, LazyMenu
      */
     public const string KEY = 'chat.file';
 
-    public function __construct(private InboxesApi $inboxes) {}
+    public function __construct(private Inboxes $inboxes) {}
 
     /**
      * {@inheritDoc}
@@ -52,7 +52,7 @@ final readonly class FileMenu implements ContextMenu, LazyMenu
     /**
      * The menu of the file: Download first, then its other actions, then copying its name, and Delete last.
      */
-    public static function menuOf(UploadResource $upload): MenuData
+    public static function menuOf(UploadContract $upload): MenuData
     {
         $actions = FileActionsData::fromUpload($upload);
         $copyName = CopyTextMenuActionData::from(['text' => $upload->name]);

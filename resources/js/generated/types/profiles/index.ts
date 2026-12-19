@@ -1,7 +1,6 @@
 import { ReaderStateData, PageActionSetData, Icon, IconMark, MenuReferenceData, PageActionData, UsageData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageLinkData, ToolType, CreationFormData, RecordReaderData, PublicationReviewData, InstructionPreviewData, PagePanelData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
 import { ImageRepairData, ImageBlockData, AddableToolkitsData, ToolkitEditorData, ToolkitEditorReviewData, ToolEditorData, ToolkitArchiveFormData, ToolkitImage, ToolkitManifestData } from '../toolkits';
 import { AddAccountDialogData } from '../agents';
-import { ActorResource } from '../actors';
 export type AgentProfileResource = {
 readonly id: string,
 readonly profileId: string,
@@ -252,7 +251,6 @@ readonly textDigest: string | null,
 readonly effort: string,
 readonly excludedInstructions: string[],
 readonly agents: AgentProfileResource[],
-readonly textActor: ActorResource | null,
 readonly toolkitSelection: ToolkitSelectionResource | null,
 };
 export type ProfileShowPage = {
@@ -349,7 +347,6 @@ readonly updatedAt: string,
 readonly arrangement: string[],
 readonly appliedDigest: string | null,
 readonly choices: ToolkitChoiceResource[],
-readonly draftActor: ActorResource | null,
 readonly latestChoice: ToolkitChoiceResource | null,
 readonly profile: ProfileResource | null,
 };

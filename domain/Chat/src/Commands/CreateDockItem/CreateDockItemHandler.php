@@ -13,8 +13,7 @@ use Domain\Chat\Data\CreateDockItemData;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Chat\Support\ResolvesDock;
-use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 
 #[Handles(CreateDockItemCommand::class)]
 final readonly class CreateDockItemHandler extends CommandHandler
@@ -24,7 +23,6 @@ final readonly class CreateDockItemHandler extends CommandHandler
     public function __construct(
         private RecordCardRegistry $cards,
         private DriverRunStore $runs,
-        private InboxesApi $inboxes,
     ) {}
 
     /**
@@ -32,9 +30,9 @@ final readonly class CreateDockItemHandler extends CommandHandler
      */
     public function handle(
         CreateDockItemCommand $command,
+        InboxContract $inbox,
         CreateDockItemData $data,
     ): DockItem {
-        $inbox = $this->inboxes->lockedInboxOf($command->inboxId);
         $record = RecordReference::fromText($data->record);
 
         $existing = $this->existingItemIn($command->inboxId, $record);
@@ -52,11 +50,11 @@ final readonly class CreateDockItemHandler extends CommandHandler
      * the record may be docked in.
      *
      * @param  Option<DockItem>  $existing
-     * @param  InboxResource  $inbox
+     * @param  InboxContract  $inbox
      * @param  CreateDockItemData  $data
      * @return DockItem
      */
-    private function dockedItem(InboxResource $inbox, Option $existing, CreateDockItemData $data): DockItem
+    private function dockedItem(InboxContract $inbox, Option $existing, CreateDockItemData $data): DockItem
     {
         $record = RecordReference::fromText($data->record);
         $cardedTypes = $this->cardedTypesOf($this->cards);

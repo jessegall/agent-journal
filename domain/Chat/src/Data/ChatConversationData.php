@@ -6,7 +6,6 @@ namespace Domain\Chat\Data;
 
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
-use App\Engine\Options\Option;
 use App\Http\Menus\Data\MenuItemData;
 use Domain\Chat\Data\Builders\ChatConversationDataBuilder;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -26,7 +25,6 @@ final class ChatConversationData extends JournalData
     /**
      * @param  string  $key
      * @param  string  $title
-     * @param  Option<string>  $firstUnreadKey  the first message the viewer has not read; none when all are read
      * @param  list<string>  $reactions  the emoji a message can be given
      * @param  list<MenuItemData>  $messageControls  the toolbar of every message, as its menu names it
      * @param  string  $emptyText
@@ -37,7 +35,6 @@ final class ChatConversationData extends JournalData
         #[Ulid]
         public readonly string $key,
         public readonly string $title,
-        public readonly Option $firstUnreadKey,
         public readonly array $reactions,
         #[DataCollectionOf(MenuItemData::class)]
         public readonly array $messageControls,

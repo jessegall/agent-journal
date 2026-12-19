@@ -9,7 +9,7 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Messages\LinkedRecordWriter;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\Models\Inbox;
 
 #[Tests(LinkedRecordWriter::class)]
@@ -17,7 +17,7 @@ final class LinkedRecordWriterTest extends EngineTestCase
 {
     public function test_a_link_to_a_record_whose_domain_is_off_is_left_out(): void
     {
-        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes = $this->domain(Inboxes::class);
         $inbox = $inboxes->create(label: 'Talk', members: [$this->actor()]);
         $source = RecordReference::to(Inbox::class, $inbox->id)->toText();
 
@@ -30,7 +30,7 @@ final class LinkedRecordWriterTest extends EngineTestCase
 
     public function test_a_linked_record_of_another_actor_is_named(): void
     {
-        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes = $this->domain(Inboxes::class);
         $inbox = $inboxes->create(label: 'Talk', members: [$this->actor()]);
         $other = $inboxes->create(label: 'Private', members: [$this->newActor()]);
         $source = RecordReference::to(Inbox::class, $inbox->id)->toText();

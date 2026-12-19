@@ -14,6 +14,7 @@ use Domain\Profiles\Support\SelectionReviewer;
 use Domain\Toolkits\Images\BuildTargetResolver;
 use Domain\Toolkits\Jobs\RunToolkitBuild;
 use Domain\Toolkits\Models\ToolkitBuild;
+use Domain\Toolkits\Resources\ToolkitBuildResource;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Queue;
 use Tests\Drivers\SeenDocker;
@@ -88,7 +89,7 @@ trait SavesToolkitChoices
      * The profile's builds.
      *
      * @param  ProfileResource  $profile
-     * @return Collection<int, ToolkitBuild>
+     * @return Collection<int, ToolkitBuildResource>
      */
     protected function buildsOf(ProfileResource $profile): Collection
     {

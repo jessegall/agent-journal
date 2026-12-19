@@ -7,24 +7,23 @@ namespace Domain\Terminals\Commands\CreateTerminalMessage;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Resources\MessageResource;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\MessageHeader;
 
 #[Handles(CreateTerminalMessageCommand::class)]
 final readonly class CreateTerminalMessageHandler extends CommandHandler
 {
-    public function __construct(private CurrentActor $current, private CurrentRun $run, private InboxesApi $inboxes) {}
+    public function __construct(private CurrentActor $current, private CurrentRun $run, private Inboxes $inboxes) {}
 
     /**
      * Writes the message as the writer, as the reply of its turn when it closed a turn the journal let stop in this chat,
      * then has each reader read it.
      */
-    public function handle(CreateTerminalMessageCommand $command): MessageResource
+    public function handle(CreateTerminalMessageCommand $command): MessageHeader
     {
         $turn = $this->run->origin()
             ->filter($this->isTurnInChat($command, ?))
@@ -32,13 +31,18 @@ final readonly class CreateTerminalMessageHandler extends CommandHandler
 
         $message = $this->current->actingAs(
             $command->writerId,
-            fn (): MessageResource => $this->written($command, $turn),
+            fn (): MessageHeader => $this->inboxes->send(
+                $command->inboxId,
+                $command->data->body,
+                origin: $turn,
+                files: $command->data->files,
+            ),
         );
 
         foreach ($command->readerIds as $readerId) {
             $this->current->actingAs(
                 $readerId,
-                fn () => $this->inboxes->readMessages($command->inboxId, [$message->id]),
+                fn (): Option => $this->inboxes->findMessage($message->id),
             );
         }
 
@@ -59,26 +63,5 @@ final readonly class CreateTerminalMessageHandler extends CommandHandler
     private function isTurnInChat(CreateTerminalMessageCommand $command, RunOrigin $origin): bool
     {
         return $origin->actorId === $command->writerId && $origin->subject === InboxSubject::of($command->inboxId);
-    }
-
-    /**
-     * Writes the message: the reply of the turn when it ends one, an ordinary message otherwise.
-     *
-     * @param  CreateTerminalMessageCommand  $command
-     * @param  Option<RunOrigin>  $turn
-     * @return MessageResource
-     */
-    private function written(CreateTerminalMessageCommand $command, Option $turn = new None()): MessageResource
-    {
-        foreach ($turn as $origin) {
-            return $this->inboxes->writeTurnReply(
-                $command->inboxId,
-                $origin,
-                $command->data->body,
-                $command->data->files,
-            );
-        }
-
-        return $this->inboxes->createMessage($command->inboxId, $command->data->body, $command->data->files);
     }
 }

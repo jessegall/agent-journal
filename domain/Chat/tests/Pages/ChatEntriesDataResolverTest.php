@@ -14,8 +14,9 @@ use Domain\Chat\Entries\ChatEntryCursor;
 use Domain\Chat\Entries\ChatEntryPager;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
-use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Resources\MessageResource;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\MessageHeader;
+use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -72,9 +73,9 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
 
         $this->asActor($writer, fn () => $this->writeMessages($chatId, 30));
 
-        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes = $this->domain(Inboxes::class);
 
-        $inboxes->read($chatId, $inboxes->unreadMessageIdsOf($chatId, $viewer));
+        $inboxes->findMessages(MessageFilters::inInbox($chatId)->unreadBy($viewer));
 
         $this->asActor($writer, fn () => $this->writeMessages($chatId, ChatEntryPager::PAGE_SIZE + 10, 'New'));
 
@@ -121,7 +122,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
 
         $this->writeMessages($chatId, ChatEntryPager::PAGE_SIZE);
 
-        $this->domain(InboxesApi::class)->createReply($chatId, 'Answer', repliesToMessageId: $first->id);
+        $this->domain(Inboxes::class)->send($chatId, 'Answer', $first->id);
 
         $items = $this->entriesOf($chatId)['items'];
 
@@ -147,18 +148,18 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
      */
     private function chatWith(Actor ...$actors): string
     {
-        return $this->domain(InboxesApi::class)->create(label: 'Talk', members: array_values($actors))->id;
+        return $this->domain(Inboxes::class)->create(label: 'Talk', members: array_values($actors))->id;
     }
 
     /**
      * Writes messages with a number behind the word, and gives back the last.
      */
-    private function writeMessages(string $chatId, int $count, string $word = 'Message'): MessageResource
+    private function writeMessages(string $chatId, int $count, string $word = 'Message'): MessageHeader
     {
-        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes = $this->domain(Inboxes::class);
 
         foreach (self::messageTexts($count, $word) as $text) {
-            $message = $inboxes->createMessage($chatId, body: $text);
+            $message = $inboxes->send($chatId, $text);
         }
 
         return $message;

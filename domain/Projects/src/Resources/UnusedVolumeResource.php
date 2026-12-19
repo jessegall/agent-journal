@@ -9,8 +9,6 @@ use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Options\Option;
-use App\Engine\Projects\Models\ScratchVolume;
-use App\Engine\Projects\Resources\ScratchVolumeResource;
 use Domain\Projects\Enums\VolumeFault;
 use Domain\Projects\Models\Project;
 use Illuminate\Support\Carbon;
@@ -33,7 +31,6 @@ final class UnusedVolumeResource extends JournalResource
      * @param  Option<VolumeInspectionData>  $inspection
      * @param  Option<string>  $agentName
      * @param  Option<ProjectResource>  $project
-     * @param  Option<ScratchVolumeResource>  $scratchVolume
      */
     public function __construct(
         public readonly string $id,
@@ -48,7 +45,5 @@ final class UnusedVolumeResource extends JournalResource
         public readonly Option $agentName,
         #[RelatedResourceOf(Project::class)]
         public readonly Option $project,
-        #[RelatedResourceOf(ScratchVolume::class)]
-        public readonly Option $scratchVolume,
     ) {}
 }

@@ -1,5 +1,4 @@
-import { Icon, DriverMarkData, ReaderSettingData, MenuReferenceData, UsageData, MenuItemData, TextBlockData, DriverRunFileChangeResource, PagePanelData, IconMark, PageActionData, ProcessResource, DriverRunHookCallResource, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderStateData, PageComponentData, CreationFormData, CreationOptionData } from '../core';
-import { MessageResource, InboxResource } from '../inboxes';
+import { Icon, DriverMarkData, ReaderSettingData, MenuReferenceData, UsageData, MenuItemData, TextBlockData, DriverRunFileChangeResource, PagePanelData, IconMark, PageActionData, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderStateData, PageComponentData, CreationFormData, CreationOptionData } from '../core';
 import { CreateProfileData } from '../profiles';
 export type CardSupport = {
 readonly types: string[],
@@ -75,7 +74,6 @@ readonly mark: DriverMarkData | null,
 export type ChatConversationData = {
 readonly key: string,
 readonly title: string,
-readonly firstUnreadKey: string | null,
 readonly reactions: string[],
 readonly messageControls: MenuItemData[],
 readonly emptyText: string,
@@ -117,9 +115,10 @@ readonly chatKey: string,
 readonly items: ChatEntryData[],
 readonly previousPosition: string | null,
 readonly isAtEnd: boolean,
+readonly firstUnreadKey: string | null,
 };
 export type ChatEntryPage = {
-readonly records: (MessageResource | undefined)[],
+readonly records: (undefined | undefined)[],
 readonly previous: undefined | null,
 readonly hasNewer: boolean,
 };
@@ -198,10 +197,6 @@ readonly markKey: string | null,
 readonly version: number,
 readonly occurrence: string | null,
 readonly preview: string | null,
-readonly inbox: InboxResource | null,
-readonly process: ProcessResource | null,
-readonly replyMessage: MessageResource | null,
-readonly toolCall: DriverRunHookCallResource | null,
 };
 export type ChatMarkType = 'working' | 'using' | 'done' | 'failed' | 'activity' | 'stopped' | 'refused' | 'record';
 export type ChatNewPage = {
@@ -446,7 +441,6 @@ readonly closedAt: string | null,
 readonly version: number,
 readonly createdAt: string,
 readonly updatedAt: string,
-readonly inbox: InboxResource | null,
 };
 export type DockItemWaitingData = {
 readonly isWaiting: boolean,

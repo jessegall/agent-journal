@@ -13,8 +13,8 @@ use Domain\Chat\Listeners\MarkTurnDone;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
-use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Facades\DB;
 use Override;
@@ -59,7 +59,7 @@ final class MarkTurnDoneTest extends EngineTestCase
 
         $this->asActor(
             $this->agent,
-            fn () => $this->domain(InboxesApi::class)->createMessage($secondChatId, body: 'FYI'),
+            fn () => $this->domain(Inboxes::class)->send($secondChatId, 'FYI'),
         );
 
         $this->replyOfTurn($runId, $secondChatId, 'Answered over there');
@@ -73,7 +73,7 @@ final class MarkTurnDoneTest extends EngineTestCase
 
         $this->asActor(
             $this->agent,
-            fn () => $this->domain(InboxesApi::class)->createMessage($this->chatId, body: 'An answer'),
+            fn () => $this->domain(Inboxes::class)->send($this->chatId, 'An answer'),
         );
 
         $this->assertSame(0, $this->doneCountIn($this->chatId));
@@ -107,7 +107,7 @@ final class MarkTurnDoneTest extends EngineTestCase
     {
         $members = [$this->user, $this->agent];
 
-        return $this->domain(InboxesApi::class)->create(label: $label, members: $members)->id;
+        return $this->domain(Inboxes::class)->create(label: $label, members: $members)->id;
     }
 
     /**
@@ -119,7 +119,7 @@ final class MarkTurnDoneTest extends EngineTestCase
 
         return $this->asActor(
             $this->agent,
-            fn () => $this->domain(InboxesApi::class)->writeTurnReply($chatId, $origin, $body),
+            fn () => $this->domain(Inboxes::class)->send($chatId, $body, origin: $origin),
         )->id;
     }
 

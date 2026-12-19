@@ -1,5 +1,4 @@
 import { SetupStepLayoutData, DialogPageData, PageComponentData, SetupHeaderData, Icon, PageActionData, CreationFormData, IconMark, MenuReferenceData, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderLineData } from '../core';
-import { ProjectResource } from '../projects';
 export type AddGithubAccountsPage = {
 layout?: SetupStepLayoutData,
 dialog?: DialogPageData,
@@ -383,7 +382,6 @@ readonly attempt: number,
 readonly tokenDigest: string | null,
 readonly note: string | null,
 readonly account: IntegrationAccountResource | null,
-readonly project: ProjectResource | null,
 };
 export type RepositoryImportStatus = 'waiting' | 'cloned' | 'failed';
 export type RepositoryPickerData = {
@@ -412,7 +410,6 @@ readonly tokenDigest: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly account: IntegrationAccountResource | null,
-readonly project: ProjectResource | null,
 };
 export type RepositoryPublicationStatus = 'creating' | 'pushing' | 'published' | 'failed';
 export type RepositoryVisibility = 'private' | 'public';

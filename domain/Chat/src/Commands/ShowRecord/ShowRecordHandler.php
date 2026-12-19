@@ -14,24 +14,24 @@ use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Dto\MarkWriter;
 use Domain\Chat\Jobs\DockRecordWhenReady;
 use Domain\Chat\Models\ChatMark;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Generator;
 
 #[Handles(ShowRecordCommand::class)]
 final readonly class ShowRecordHandler extends CommandHandler
 {
-    public function __construct(private CurrentRun $run, private InboxesApi $inboxes) {}
+    public function __construct(private CurrentRun $run) {}
 
     /**
      * Creates the record's mark, and offers its card once the mark is committed.
      *
      * @param  ShowRecordCommand  $command
      * @param  Actor  $actor
+     * @param  InboxContract  $inbox
      * @return Generator<int, BusMessage, mixed, ChatMark>
      */
-    public function handle(ShowRecordCommand $command, Actor $actor): Generator
+    public function handle(ShowRecordCommand $command, Actor $actor, InboxContract $inbox): Generator
     {
-        $inbox = $this->inboxes->lockedInboxOf($command->inboxId);
         $data = CreateChatMarkData::from($command->dockable);
         $writer = new MarkWriter($this->run->subject());
 

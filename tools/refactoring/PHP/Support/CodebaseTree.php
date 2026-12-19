@@ -268,7 +268,7 @@ final class CodebaseTree
     /**
      * Whether the path is a file of the codebase the tree holds, walked or generated.
      */
-    private function holds(string|null $path): bool
+    private function holds(string|null $path = null): bool
     {
         return $path !== null && (in_array($path, $this->paths, true) || in_array($path, $this->generatedPaths, true));
     }

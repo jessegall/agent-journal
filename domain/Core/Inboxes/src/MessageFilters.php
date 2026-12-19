@@ -1,0 +1,146 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Inboxes;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\ChronologicalPosition;
+use App\Engine\Domains\ModelQuery;
+use App\Engine\Domains\ResourceFilters;
+use Carbon\CarbonInterface;
+use Domain\Core\Inboxes\Models\Message;
+
+/**
+ * Which messages to read, and what comes with them.
+ *
+ * @extends ResourceFilters<Message>
+ */
+final readonly class MessageFilters extends ResourceFilters
+{
+    /**
+     * The messages of every inbox, the oldest first.
+     */
+    public static function acrossInboxes(): self
+    {
+        return new self()->inOrder(static fn (ModelQuery $query): ModelQuery => $query->oldestFirst());
+    }
+
+    /**
+     * The messages of the inbox, the oldest first.
+     */
+    public static function inInbox(string $inboxId): self
+    {
+        return self::acrossInboxes()->where(static fn (ModelQuery $query): ModelQuery => $query->inInbox($inboxId));
+    }
+
+    /**
+     * Keeps the messages of the inboxes the actor is a member of.
+     */
+    public function forActor(Actor $actor): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->inInboxOf($actor));
+    }
+
+    /**
+     * Keeps the messages another actor wrote that the actor has not read.
+     */
+    public function unreadBy(Actor $actor): self
+    {
+        return $this->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->unreadBy($actor));
+    }
+
+    /**
+     * Keeps the messages that wait for the actor: unread, and written since it joined their inbox.
+     */
+    public function waitingFor(Actor $actor): self
+    {
+        return $this->unreadBy($actor)->where(
+            static fn (ModelQuery $query): ModelQuery => $query->writtenSinceJoinedBy($actor),
+        );
+    }
+
+    /**
+     * Keeps the messages the actor wrote or has read.
+     */
+    public function seenBy(Actor $actor): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->readBy($actor));
+    }
+
+    /**
+     * Keeps the messages written after the time.
+     */
+    public function since(CarbonInterface $time): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->writtenSince($time));
+    }
+
+    /**
+     * Keeps the messages numbered above the number.
+     */
+    public function afterNumber(int $number): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->numberedAbove($number));
+    }
+
+    /**
+     * Keeps the messages before the position.
+     */
+    public function before(ChronologicalPosition $position): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->writtenBefore($position));
+    }
+
+    /**
+     * Keeps the messages after the position.
+     */
+    public function after(ChronologicalPosition $position): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->writtenAfter($position));
+    }
+
+    /**
+     * The first of the messages, at most this many.
+     */
+    public function first(int $most): self
+    {
+        return $this->limit($most)->inOrder(static fn (ModelQuery $query): ModelQuery => $query->firstUpTo($most));
+    }
+
+    /**
+     * The last of the messages, at most this many, the oldest of them first.
+     */
+    public function last(int $most): self
+    {
+        return $this->limit($most)->inOrder(
+            static fn (ModelQuery $query): ModelQuery => $query->lastUpTo($most),
+            isReversed: true,
+        );
+    }
+
+    /**
+     * Gives each message with the message it replies to and its files.
+     */
+    public function withQuoteAndFiles(): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->with(['repliesToMessage', 'uploads']));
+    }
+
+    /**
+     * Gives each message with the reactions it got.
+     */
+    public function withReactions(): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->with('reactions'));
+    }
+
+    /**
+     * Gives each message with how far it came to others than the viewer: whether one replied, and whether one has not
+     * read it.
+     */
+    public function withDelivery(Actor $viewer): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->withDelivery($viewer));
+    }
+}

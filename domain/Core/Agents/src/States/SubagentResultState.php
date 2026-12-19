@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\DriverRunStore;
@@ -17,9 +18,11 @@ use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\States\Concerns\ForgetsReadMessages;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
-use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Resources\MessageResource;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\MessageContract;
+use Domain\Core\Inboxes\MessageFilters;
 use Generator;
+use Illuminate\Support\Collection;
 use Override;
 
 /**
@@ -48,7 +51,11 @@ final class SubagentResultState extends ActorState
      */
     public array $replies = [];
 
-    public function __construct(private readonly DriverRunStore $runs, private readonly InboxesApi $inboxes) {}
+    public function __construct(
+        private readonly DriverRunStore $runs,
+        private readonly Inboxes $inboxes,
+        private readonly CurrentActor $current,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -134,43 +141,24 @@ final class SubagentResultState extends ActorState
     }
 
     /**
-     * The answers of the page in the order they were written, read an inbox at a time; an answer deleted since is left
-     * out.
+     * The answers of the page in the order they were written; an answer deleted since is left out. Looking them up opens
+     * nothing: the parent has read them once it was given them.
      *
      * @param  array<string, string>  $page
-     * @return list<MessageResource>
+     * @return Collection<string, covariant MessageContract>
      */
-    private function messagesOf(array $page): array
+    private function messagesOf(array $page): Collection
     {
-        $idsByInbox = [];
+        $messageIds = array_map(strval(...), array_keys($page));
+        $quotable = MessageFilters::acrossInboxes()->only($messageIds);
 
-        foreach ($page as $messageId => $inboxId) {
-            $idsByInbox[$inboxId][] = $messageId;
-        }
-
-        $byId = [];
-
-        foreach ($idsByInbox as $inboxId => $messageIds) {
-            foreach ($this->inboxes->messagesOf($inboxId, $messageIds) as $message) {
-                $byId[$message->id] = $message;
-            }
-        }
-
-        $messages = [];
-
-        foreach (array_keys($page) as $messageId) {
-            if (array_key_exists($messageId, $byId)) {
-                $messages[] = $byId[$messageId];
-            }
-        }
-
-        return $messages;
+        return $this->current->withoutActor(fn (): Collection => $this->inboxes->findMessages($quotable));
     }
 
     /**
      * The answer as the parent reads it: which subagent wrote it, when it is still there, where, and what it says.
      */
-    private function quoteOf(MessageResource $message): string
+    private function quoteOf(MessageContract $message): string
     {
         $child = Agent::query()->forActorId($message->actorId)->option();
 

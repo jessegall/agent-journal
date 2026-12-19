@@ -6,7 +6,7 @@ namespace Domain\Core\Inboxes\Mcp\Tools;
 
 use App\Mcp\JournalTool;
 use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Core\Inboxes\Models\Upload;
+use Domain\Core\Inboxes\Resources\UploadResource;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Str;
 use Laravel\Mcp\Request;
@@ -42,7 +42,7 @@ final class ReadUploadTool extends JournalTool
             return $this->mediaResponse($upload, $content);
         }
 
-        $refusal = __('inboxes.mcp.tools.read_upload.unreadable', ['mime_type' => $upload->mime_type]);
+        $refusal = __('inboxes.mcp.tools.read_upload.unreadable', ['mime_type' => $upload->mimeType]);
 
         return Response::error($refusal);
     }
@@ -50,12 +50,12 @@ final class ReadUploadTool extends JournalTool
     /**
      * The file the arguments name, in the inbox they name.
      */
-    private static function uploadOf(Request $request): Upload
+    private static function uploadOf(Request $request): UploadResource
     {
         $inbox = Inbox::query()->findOrFail($request->string('inbox')->toString());
         $uploadId = $request->string('upload')->toString();
 
-        return $inbox->getUpload($uploadId);
+        return $inbox->getUpload($uploadId)->asResource();
     }
 
     /**
@@ -77,14 +77,14 @@ final class ReadUploadTool extends JournalTool
     /**
      * The image or the sound as the agent is given it.
      */
-    private function mediaResponse(Upload $upload, string $content): Response
+    private function mediaResponse(UploadResource $upload, string $content): Response
     {
-        $isAudio = Str::startsWith($upload->mime_type, self::AUDIO_MIME_PREFIX);
+        $isAudio = Str::startsWith($upload->mimeType, self::AUDIO_MIME_PREFIX);
 
         if ($isAudio) {
-            return Response::audio($content, $upload->mime_type);
+            return Response::audio($content, $upload->mimeType);
         }
 
-        return Response::image($content, $upload->mime_type);
+        return Response::image($content, $upload->mimeType);
     }
 }

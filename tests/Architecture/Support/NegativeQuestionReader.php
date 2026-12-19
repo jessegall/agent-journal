@@ -178,7 +178,7 @@ final class NegativeQuestionReader
      * The positive name of a question with this question word and rest, which negates the asked name, such as equals for
      * doesNotEqual; none when the name is not surely negative.
      */
-    private static function positiveNameOf(string $questionWord, string $rest, string|null $calledName): string|null
+    private static function positiveNameOf(string $questionWord, string $rest, string|null $calledName = null): string|null
     {
         $isNotName = preg_match(self::NOT_NAME, $rest, $positive) === 1;
 

@@ -80,7 +80,7 @@ final readonly class MarkRegistry
         foreach (InboxSubject::inboxIdOf($source->origin->subject) as $inboxId) {
             $write = $this->writeOf($toolMark, $source, $inboxId, $content);
 
-            return new Some(new WriteChatMarkCommand($source->origin->actorId, $inboxId, $write));
+            return new Some(new WriteChatMarkCommand($source->origin->actorId, $write, new Some($inboxId)));
         }
 
         return None::create();

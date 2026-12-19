@@ -5,12 +5,9 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Resources;
 
 use App\Engine\Attributes\Generated;
-use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
-use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Core\Inboxes\Resources\InboxResource;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -33,7 +30,6 @@ final class TurnDeliveryResource extends JournalResource
      * @param  Option<string>  $reason
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
-     * @param  Option<InboxResource>  $inbox
      */
     public function __construct(
         public readonly string $id,
@@ -46,7 +42,5 @@ final class TurnDeliveryResource extends JournalResource
         public readonly Option $reason,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
-        #[RelatedResourceOf(Inbox::class)]
-        public readonly Option $inbox,
     ) {}
 }

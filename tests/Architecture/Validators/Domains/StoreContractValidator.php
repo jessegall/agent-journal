@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
+use App\Engine\Domains\Contracts\DomainApi;
+use App\Engine\Domains\Contracts\ResourceStore;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
@@ -34,8 +36,8 @@ final readonly class StoreContractValidator extends CodeValidator
      * The contract of each kind, by the end of its class names.
      */
     public const array CONTRACTS = [
-        'Store' => 'ResourceStore',
-        'Api' => 'DomainApi',
+        'Store' => ResourceStore::class,
+        'Api' => DomainApi::class,
     ];
 
     /**
@@ -72,7 +74,7 @@ final readonly class StoreContractValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'store-contract:3';
+        return 'store-contract:4';
     }
 
     /**
@@ -119,22 +121,21 @@ final readonly class StoreContractValidator extends CodeValidator
     private static function faultsOf(Class_ $class): array
     {
         $name = $class->name?->toString() ?? '';
-        $implements = array_map(static fn (Name $interface): string => $interface->getLast(), $class->implements);
         $line = $class->getStartLine();
         $faults = [];
         $isStore = false;
 
         foreach (self::CONTRACTS as $ending => $contract) {
             $isNamedSo = str_ends_with($name, $ending);
-            $implementsIt = in_array($contract, $implements, true);
+            $implementsIt = self::implementsContract($class, $contract);
             $isStore = $isStore || $isNamedSo || $implementsIt;
 
             if ($isNamedSo && ! $implementsIt) {
-                $faults[] = "{$line}\t{$name} is named {$ending} and does not implement {$contract}";
+                $faults[] = "{$line}\t{$name} is named {$ending} and does not implement ".class_basename($contract);
             }
 
             if ($implementsIt && ! $isNamedSo) {
-                $faults[] = "{$line}\t{$name} implements {$contract} and is not named {$ending}";
+                $faults[] = "{$line}\t{$name} implements ".class_basename($contract)." and is not named {$ending}";
             }
         }
 
@@ -145,7 +146,9 @@ final readonly class StoreContractValidator extends CodeValidator
         $readers = self::readersIn($class);
 
         foreach ($class->getMethods() as $method) {
-            if ($method->name->toString() !== '__construct' && ! self::readsThrough($method, $readers)) {
+            $isOffered = $method->isPublic() && $method->name->toString() !== '__construct';
+
+            if ($isOffered && ! self::readsThrough($method, $readers)) {
                 $faults[] = "{$method->getStartLine()}\t{$name}::{$method->name->toString()} neither queries nor dispatches";
             }
         }
@@ -180,10 +183,37 @@ final readonly class StoreContractValidator extends CodeValidator
         }
 
         return array_any(
-            NodeIndex::findInstanceOf($method->stmts ?? [], MethodCall::class),
-            static fn (MethodCall $call): bool => $call->var instanceof Variable && $call->var->name === 'this'
+            NodeIndex::find($method->stmts ?? [], self::isCallOfItself(...)),
+            static fn (Node $call): bool => ($call instanceof MethodCall || $call instanceof StaticCall)
                 && $call->name instanceof Identifier && in_array($call->name->toString(), $readers, true),
         );
+    }
+
+    /**
+     * Whether the class names the contract, or a domain's own contract that extends the one of an API.
+     *
+     * @param  Class_  $class
+     * @param  class-string  $contract
+     * @return bool
+     */
+    private static function implementsContract(Class_ $class, string $contract): bool
+    {
+        $isNamed = array_any($class->implements, static fn (Name $named): bool => $named->getLast() === class_basename($contract));
+
+        return $isNamed || ($contract === DomainApi::class
+            && ParsedFile::extendsType((string) $class->namespacedName, DomainApi::class));
+    }
+
+    /**
+     * Whether the node calls a method of the class itself, on $this or on self.
+     */
+    private static function isCallOfItself(Node $node): bool
+    {
+        return match (true) {
+            $node instanceof MethodCall => $node->var instanceof Variable && $node->var->name === 'this',
+            $node instanceof StaticCall => $node->class instanceof Name && $node->class->toString() === 'self',
+            default => false,
+        };
     }
 
     /**

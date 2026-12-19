@@ -12,7 +12,7 @@ use App\Http\Menus\RecordMenu;
 use Domain\Chat\Enums\MessageDelivery;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Http\Extensions\TerminalAgentMenuExtension;
 use Domain\Terminals\Models\TerminalChat;
@@ -30,11 +30,11 @@ final class TerminalAgentMenuExtensionTest extends EngineTestCase
         Bus::fake();
 
         $chat = $this->chatOfRun();
-        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes = $this->domain(Inboxes::class);
 
         $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
 
-        $message = $inboxes->createMessage($chat->inbox_id, body: 'Hello');
+        $message = $inboxes->send($chat->inbox_id, 'Hello');
 
         $this->get("/chats/{$chat->inbox_id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('entries.items.0.delivery.state', MessageDelivery::Waiting->value)
@@ -44,7 +44,7 @@ final class TerminalAgentMenuExtensionTest extends EngineTestCase
 
         $agent = $this->domain(ActorsApi::class)->findOrFail($chat->agent_actor_id);
 
-        $this->asActor($agent, fn () => $inboxes->createReply($chat->inbox_id, 'Hi', repliesToMessageId: $message->id));
+        $this->asActor($agent, fn () => $inboxes->send($chat->inbox_id, 'Hi', $message->id));
 
         $this->get("/chats/{$chat->inbox_id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('entries.items.0.delivery.state', MessageDelivery::Replied->value));

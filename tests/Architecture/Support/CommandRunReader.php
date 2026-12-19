@@ -94,7 +94,7 @@ final class CommandRunReader
     /**
      * The new XCommand(...) that a dispatch(...) call sends, or none.
      */
-    private static function sentCommandOf(Expr|null $expression): New_|null
+    private static function sentCommandOf(Expr|null $expression = null): New_|null
     {
         $isDispatch = $expression instanceof MethodCall && $expression->name instanceof Identifier
             && $expression->name->toString() === 'dispatch' && count($expression->args) === 1 && $expression->args[0] instanceof Arg;

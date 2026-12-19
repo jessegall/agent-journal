@@ -10,8 +10,6 @@ use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
 use App\Http\Pages\Contracts\CreatedNotice;
-use Domain\Core\Actors\Models\Actor;
-use Domain\Core\Actors\Resources\ActorResource;
 use Domain\Skills\Models\SkillReader;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -41,7 +39,6 @@ final class SkillResource extends JournalResource implements ActionNotice, Creat
      * @param  Option<string>  $textDigest
      * @param  string  $folderName
      * @param  Collection<int, SkillReaderResource>  $readers
-     * @param  Option<ActorResource>  $textActor
      */
     public function __construct(
         public readonly string $id,
@@ -59,8 +56,6 @@ final class SkillResource extends JournalResource implements ActionNotice, Creat
         #[RelatedResourceOf(SkillReader::class)]
         #[DataCollectionOf(SkillReaderResource::class)]
         public readonly Collection $readers,
-        #[RelatedResourceOf(Actor::class)]
-        public readonly Option $textActor,
     ) {}
 
     /**

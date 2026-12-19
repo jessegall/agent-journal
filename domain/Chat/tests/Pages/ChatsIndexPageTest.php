@@ -7,8 +7,8 @@ namespace Domain\Chat\Tests\Pages;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Pages\ChatsIndexPage;
-use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Inertia\Testing\AssertableInertia;
 
 #[PageTest(ChatsIndexPage::class)]
@@ -31,11 +31,11 @@ final class ChatsIndexPageTest extends EngineTestCase
     {
         $different = $this->actor();
         $viewer = $this->actor();
-        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes = $this->domain(Inboxes::class);
         $chat = $inboxes->create(label: 'Talk', members: [$different, $viewer]);
 
-        $this->asActor($different, fn () => $inboxes->createMessage($chat->id, body: 'One'));
-        $this->asActor($different, fn () => $inboxes->createMessage($chat->id, body: 'Two'));
+        $this->asActor($different, fn () => $inboxes->send($chat->id, 'One'));
+        $this->asActor($different, fn () => $inboxes->send($chat->id, 'Two'));
 
         $this->get('/chats')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.items.0.key', $chat->id)
@@ -43,10 +43,10 @@ final class ChatsIndexPageTest extends EngineTestCase
             ->where('frame.itemComponent.path', 'components/list/ChatItem'));
     }
 
-    private function chat(): InboxResource
+    private function chat(): InboxContract
     {
         $actor = $this->actor();
 
-        return $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        return $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor]);
     }
 }

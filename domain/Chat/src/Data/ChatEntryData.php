@@ -18,7 +18,7 @@ use Domain\Chat\Enums\ChatEntryType;
 use Domain\Chat\Enums\MessageDelivery;
 use Domain\Chat\Http\Menus\MarkMenu;
 use Domain\Chat\Http\Menus\MessageMenu;
-use Domain\Core\Inboxes\Resources\MessageResource;
+use Domain\Core\Inboxes\Contracts\MessageContract;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -95,7 +95,7 @@ final class ChatEntryData extends JournalData implements Contextual
     /**
      * The entry of a message, its Markdown text drawn as safe HTML.
      *
-     * @param  MessageResource  $message
+     * @param  MessageContract  $message
      * @param  ChatAuthorData  $author
      * @param  bool  $isByViewer
      * @param  Option<ChatReplyData>  $replyTo
@@ -105,7 +105,7 @@ final class ChatEntryData extends JournalData implements Contextual
      * @return self
      */
     public static function ofMessage(
-        MessageResource $message,
+        MessageContract $message,
         ChatAuthorData $author,
         bool $isByViewer,
         Option $replyTo,

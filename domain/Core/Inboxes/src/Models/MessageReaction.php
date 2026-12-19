@@ -31,7 +31,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorAndReaction(\App\Engine\Actors\Contracts\Actor $actor, \Domain\Core\Inboxes\Enums\Reaction $reaction)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
- * @method static \App\Engine\Domains\ModelQuery<static> forMessages(list<string> $messageIds)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -101,18 +100,6 @@ final class MessageReaction extends ChildModel
     }
 
     // ----------[ Scopes ]----------
-
-    /**
-     * Limits the query to those of these messages.
-     *
-     * @param  Builder<self>  $query
-     * @param  list<string>  $messageIds
-     */
-    #[Scope]
-    protected function forMessages(Builder $query, array $messageIds): void
-    {
-        $query->whereIn($this->qualifyColumn('message_id'), $messageIds);
-    }
 
     /**
      * Limits the query to the actor's reactions of the kind.

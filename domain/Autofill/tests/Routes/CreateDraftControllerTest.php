@@ -13,7 +13,7 @@ use App\Http\Enums\DialogDraftStatus;
 use Domain\Autofill\Http\Controllers\CreateDraftController;
 use Domain\Autofill\Models\Draft;
 use Domain\Autofill\Tests\Support\SeedsDrafts;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 
 #[Tests(CreateDraftController::class)]
 final class CreateDraftControllerTest extends EngineTestCase
@@ -61,7 +61,7 @@ final class CreateDraftControllerTest extends EngineTestCase
         $chatId = $this->chatIdOf($actor);
 
         $this->draftIn($chatId);
-        $this->domain(InboxesApi::class)->delete($chatId);
+        $this->dispatch(new DeleteInboxCommand($chatId));
 
         $this->from('/tasks')->post('/drafts', self::draftInput());
 

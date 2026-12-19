@@ -12,7 +12,7 @@ use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Menus\MenuRequest;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Illuminate\Support\Str;
 use Override;
 
@@ -23,7 +23,7 @@ use Override;
  */
 abstract readonly class ChatItemMenu implements ContextMenu, LazyMenu
 {
-    public function __construct(private InboxesApi $inboxes) {}
+    public function __construct(private Inboxes $inboxes) {}
 
     /**
      * The item the key names among those of the chat's runs, by the chat's subject.

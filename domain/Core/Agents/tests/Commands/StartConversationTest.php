@@ -14,7 +14,8 @@ use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Commands\StartConversation\StartConversationCommand;
 use Domain\Core\Agents\Data\StartConversationData;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\InboxFilters;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 #[CommandTest(StartConversationCommand::class)]
@@ -28,7 +29,7 @@ final class StartConversationTest extends EngineTestCase
 
         $conversation = $this->dispatch(new StartConversationCommand($this->accountId(), $this->conversationData()));
 
-        $members = $this->domain(InboxesApi::class)->memberIdsOf($conversation->inboxId);
+        $members = $this->domain(Inboxes::class)->findOrFail($conversation->inboxId, InboxFilters::all()->withMembers())->memberActorIds();
 
         $this->assertEqualsCanonicalizing([$user->getKey(), $conversation->agentActorId], $members);
         $this->assertTrue($this->domain(AgentsApi::class)->isAgent($conversation->agentActorId));
@@ -66,7 +67,7 @@ final class StartConversationTest extends EngineTestCase
             ModelNotFoundException::class,
         );
 
-        $this->assertCount(0, $this->domain(InboxesApi::class)->forActor($user));
+        $this->assertCount(0, $this->domain(Inboxes::class)->findMany(InboxFilters::forActor($user)));
         $this->assertDatabaseCount('agents', 0);
     }
 

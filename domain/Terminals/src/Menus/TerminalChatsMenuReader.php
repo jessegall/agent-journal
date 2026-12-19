@@ -7,8 +7,8 @@ namespace Domain\Terminals\Menus;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
-use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Projects\Resources\ProjectResource;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Menus\Actions\ContinueChat;
@@ -25,7 +25,7 @@ final readonly class TerminalChatsMenuReader
      */
     private const int SHOWN_CHATS = 100;
 
-    public function __construct(private ChatAgentReader $chatAgents, private InboxesApi $inboxes) {}
+    public function __construct(private ChatAgentReader $chatAgents, private Inboxes $inboxes) {}
 
     /**
      * The screen of the owner's latest conversations in the project, newest first, with their times in the zone; only those on
@@ -104,7 +104,7 @@ final readonly class TerminalChatsMenuReader
     /**
      * One conversation: its name and when it was last used, or that another terminal has it open.
      */
-    private static function itemOf(TerminalChat $chat, InboxResource $inbox, string $timeZone): TerminalMenuItemData
+    private static function itemOf(TerminalChat $chat, InboxContract $inbox, string $timeZone): TerminalMenuItemData
     {
         $line = self::lineOf($chat, $timeZone);
         $item = TerminalMenuItemData::of($chat->id, $inbox->label)->withDetail($line);

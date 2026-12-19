@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Data;
 
-use App\Engine\Data\JournalData;
+use App\Engine\Data\CommandData;
+use App\Engine\Domains\ArgumentReader;
 use App\Engine\Domains\Attributes\ChildValue;
 use Illuminate\Http\UploadedFile;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -13,7 +14,7 @@ use Spatie\LaravelData\Attributes\Validation\RequiredWithout;
 /**
  * What a new message is written with: its body, which may be empty when files come with it.
  */
-final class CreateMessageData extends JournalData
+final class CreateMessageData extends CommandData
 {
     /**
      * @param  string  $body
@@ -25,4 +26,19 @@ final class CreateMessageData extends JournalData
         #[ChildValue]
         public readonly array $files = [],
     ) {}
+
+    /**
+     * The values, checked by their rules.
+     *
+     * @param  string  $body
+     * @param  UploadedFile|list<UploadedFile>  ...$files
+     * @return static
+     */
+    public static function new(string $body, UploadedFile|array ...$files): static
+    {
+        return self::validateAndCreate([
+            'body' => $body,
+            'files' => ArgumentReader::itemsOf($files),
+        ]);
+    }
 }

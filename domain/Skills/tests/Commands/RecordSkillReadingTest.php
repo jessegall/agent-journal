@@ -11,9 +11,10 @@ use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Chat\Data\MarkDialogData;
 use Domain\Chat\Models\ChatMark;
+use Domain\Chat\Resources\ChatMarkResource;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Skills\Commands\RecordSkillReading\RecordSkillReadingCommand;
 use Domain\Skills\Jobs\MarkSkillRead;
 use Domain\Skills\Mcp\Tools\ReadSkillTool;
@@ -58,7 +59,7 @@ final class RecordSkillReadingTest extends EngineTestCase
 
         $members = [$this->user, $this->agent];
 
-        $this->chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: $members)->id;
+        $this->chatId = $this->domain(Inboxes::class)->create(label: 'Talk', members: $members)->id;
     }
 
     public function test_a_read_in_a_chat_run_is_marked_once_with_the_skill_s_name_and_opens_its_body(): void
@@ -170,20 +171,20 @@ final class RecordSkillReadingTest extends EngineTestCase
     /**
      * The marks of skill reads in the chat, the first first.
      *
-     * @return list<ChatMark>
+     * @return list<ChatMarkResource>
      */
     private function readMarks(): array
     {
         return array_values(array_filter(
             ChatMark::query()->inInbox($this->chatId)->firstUpTo(20)->get()->all(),
-            static fn (ChatMark $mark): bool => $mark->mark_key->getOrElse('') === MarkSkillRead::KEY,
+            static fn (ChatMarkResource $mark): bool => $mark->markKey->getOrElse('') === MarkSkillRead::KEY,
         ));
     }
 
     /**
      * What the mark opens.
      */
-    private function dialogOf(ChatMark $mark): MarkDialogData
+    private function dialogOf(ChatMarkResource $mark): MarkDialogData
     {
         return $this->app->make(MarkRegistry::class)->read($mark);
     }

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
-use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Questions\QuestionsApi;
 use Domain\Questions\Resources\QuestionResource;
 
@@ -18,9 +18,9 @@ trait SeedsChatQuestions
     /**
      * A chat the actor works in, so a question the actor asks shows there.
      */
-    private function chatOf(Actor $actor): InboxResource
+    private function chatOf(Actor $actor): InboxContract
     {
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $chat = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor]);
 
         $this->workInRun($actor, $chat->id);
 

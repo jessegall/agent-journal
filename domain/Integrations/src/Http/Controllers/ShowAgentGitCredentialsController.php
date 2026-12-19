@@ -9,7 +9,8 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Middleware\ActAsDriverRun;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Http\Requests\GitCredentialRequest;
 use Domain\Integrations\IntegrationRegistry;
@@ -37,7 +38,7 @@ final readonly class ShowAgentGitCredentialsController
         private IntegrationSecretReader $credentials,
         private IntegrationRegistry $services,
         private ActorResolver $actors,
-        private InboxesApi $inboxes,
+        private Inboxes $inboxes,
     ) {}
 
     /**
@@ -67,7 +68,8 @@ final readonly class ShowAgentGitCredentialsController
      */
     private function connectedAccountNear(Actor $agent): Option
     {
-        $memberIds = $this->inboxes->fellowMemberIdsOf($agent);
+        $chats = $this->inboxes->findMany(InboxFilters::forActor($agent)->withMembers());
+        $memberIds = $chats->flatMap->memberActorIds()->unique()->values()->all();
 
         foreach ($this->services->find(IntegrationManifestData::GITHUB) as $github) {
             return IntegrationAccount::query()->forAnyActor($memberIds)->approvedFor($github)->option();

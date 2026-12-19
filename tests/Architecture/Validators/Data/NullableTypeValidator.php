@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Data;
 
+use App\Engine\Domains\Contracts\DomainApi;
 use Illuminate\Support\Str;
 use Override;
 use PhpParser\Node;
@@ -16,7 +17,7 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\NullableType;
 use PhpParser\Node\Param;
-use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Property;
 use PhpParser\Node\UnionType;
@@ -43,7 +44,7 @@ final readonly class NullableTypeValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'nullable-type:2';
+        return 'nullable-type:3';
     }
 
     /**
@@ -121,7 +122,7 @@ final readonly class NullableTypeValidator extends CodeValidator
     /**
      * Whether the type is written with null in it.
      */
-    private static function allowsNull(Identifier|Name|ComplexType|null $type): bool
+    private static function allowsNull(Identifier|Name|ComplexType|null $type = null): bool
     {
         if ($type instanceof NullableType) {
             return true;
@@ -138,9 +139,9 @@ final readonly class NullableTypeValidator extends CodeValidator
     {
         $class = $function->getAttribute('parent');
         $taken = $parameter->type instanceof UnionType ? $parameter->type->types : [];
-        $implemented = $class instanceof Class_ ? $class->implements : [];
+        $name = $class instanceof ClassLike ? (string) $class->namespacedName : '';
 
-        return self::isAnyNamed($implemented, 'DomainApi') && self::isAnyNamed($taken, 'Option');
+        return self::isAnyNamed($taken, 'Option') && ParsedFile::extendsType($name, DomainApi::class);
     }
 
     /**

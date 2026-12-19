@@ -6,9 +6,9 @@ namespace Domain\Core\Agents\Uploads;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Dto\Mount;
-use Domain\Core\Inboxes\Dto\UploadFolder;
-use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Resources\UploadResource;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\UploadContract;
+use Domain\Core\Inboxes\Data\UploadFolderData;
 
 /**
  * The folders of uploaded files an agent's container holds, and where it finds one file: the shared folder and the
@@ -21,7 +21,7 @@ final readonly class UploadMountResolver
      */
     private const string CONTAINER_FOLDER = '/uploads';
 
-    public function __construct(private InboxesApi $inboxes) {}
+    public function __construct(private Inboxes $inboxes) {}
 
     /**
      * The mounts for the folders the agent's files lie in; every turn of the agent gives the same, so its container stays
@@ -32,7 +32,7 @@ final readonly class UploadMountResolver
      */
     public function mountsFor(Actor $agent): array
     {
-        $folders = $this->inboxes->uploadFoldersOf($agent);
+        $folders = $this->inboxes->prepareUploadFolders($agent);
 
         return array_map($this->folderMount(...), $folders);
     }
@@ -40,7 +40,7 @@ final readonly class UploadMountResolver
     /**
      * Where the agent's container finds the uploaded file.
      */
-    public function containerPathOf(UploadResource $upload): string
+    public function containerPathOf(UploadContract $upload): string
     {
         return self::CONTAINER_FOLDER.'/'.$upload->storedPath;
     }
@@ -48,7 +48,7 @@ final readonly class UploadMountResolver
     /**
      * The mount of a folder of the uploads volume at the same place under the container's uploads folder.
      */
-    private function folderMount(UploadFolder $folder): Mount
+    private function folderMount(UploadFolderData $folder): Mount
     {
         return Mount::from([
             'source' => $folder->path,

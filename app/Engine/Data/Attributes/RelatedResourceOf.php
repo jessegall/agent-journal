@@ -20,8 +20,7 @@ use Spatie\LaravelData\Support\Skipped;
 
 /**
  * Marks a Resource's property as the relation of its name: an Option of the related model's resource for one record,
- * and for many the related models, which the property's #[DataCollectionOf] makes resources of; filled when the model
- * was given with the relation loaded and empty when it was not.
+ * or their resources for many, filled when the model was given with the relation loaded and empty when it was not.
  */
 #[Attribute(Attribute::TARGET_PROPERTY | Attribute::TARGET_PARAMETER)]
 final readonly class RelatedResourceOf implements InjectsPropertyValue
@@ -65,12 +64,18 @@ final readonly class RelatedResourceOf implements InjectsPropertyValue
      *
      * @param  mixed  $related
      * @param  DataProperty  $property
-     * @return Option<\Spatie\LaravelData\Resource>|Collection<array-key, mixed>
+     * @return Option<\Spatie\LaravelData\Resource>|Option<Collection<int, mixed>>|Collection<array-key, mixed>
      */
     private static function resourcesOf(mixed $related, DataProperty $property): Option|Collection
     {
         if ($related instanceof DomainModel) {
             return new Some($related->asResource());
+        }
+
+        if ($related instanceof Collection && $property->type->acceptsType(Option::class)) {
+            $resources = $related->toBase()->map(static fn (DomainModel $model): Resource => $model->asResource());
+
+            return new Some($resources->values());
         }
 
         if ($related instanceof Collection) {

@@ -13,7 +13,7 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Enums\CodeLanguage;
 use App\Http\Support\SafeMarkdown;
 use Domain\Chat\Enums\FilePreviewType;
-use Domain\Core\Inboxes\Contracts\PreviewableUpload;
+use Domain\Core\Inboxes\Contracts\UploadContract;
 use Illuminate\Support\Number;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -60,7 +60,7 @@ final class FilePreviewData extends JournalData
      * The whole preview of the file: its text read once, the HTML of its Markdown and the notice of a file that shows
      * nothing.
      */
-    public static function of(PreviewableUpload $file, string $contentHref): self
+    public static function of(UploadContract $file, string $contentHref): self
     {
         $text = $file->readableText();
         $preview = self::basedOn($file, $text, $contentHref);
@@ -74,7 +74,7 @@ final class FilePreviewData extends JournalData
     /**
      * The small preview of the file on its tile: the start of its text, or the address of its image.
      */
-    public static function thumbnailOf(PreviewableUpload $file, string $contentHref): self
+    public static function thumbnailOf(UploadContract $file, string $contentHref): self
     {
         $text = $file->textStart(self::THUMBNAIL_LENGTH_LIMIT)->map(self::startOf(...));
 
@@ -84,21 +84,21 @@ final class FilePreviewData extends JournalData
     /**
      * What every preview of the file holds: how it shows, its name, its text, its language and its address.
      *
-     * @param  PreviewableUpload  $file
+     * @param  UploadContract  $file
      * @param  Option<string>  $text
      * @param  string  $contentHref
      * @return self
      */
-    private static function basedOn(PreviewableUpload $file, Option $text, string $contentHref): self
+    private static function basedOn(UploadContract $file, Option $text, string $contentHref): self
     {
         $type = FilePreviewType::of($file, $text);
-        $language = CodeLanguage::ofExtension($file->fileExtension())->map(self::labelOf(...));
+        $language = CodeLanguage::ofExtension($file->extension())->map(self::labelOf(...));
         $isShownAsFile = $type->isOneOf(FilePreviewType::Image, FilePreviewType::Pdf);
 
         return self::from([
             'type' => $type,
-            'name' => $file->fileName(),
-            'extension' => mb_strtoupper($file->fileExtension()),
+            'name' => $file->name,
+            'extension' => mb_strtoupper($file->extension()),
             'text' => $text,
             'language' => $language,
             'contentHref' => Option::fromValue($contentHref)->filter(static fn (): bool => $isShownAsFile),
@@ -145,10 +145,10 @@ final class FilePreviewData extends JournalData
      * Why the file shows nothing: it has no preview, it is too large or its copy is gone; none for a file that shows.
      *
      * @param  FilePreviewType  $type
-     * @param  PreviewableUpload  $file
+     * @param  UploadContract  $file
      * @return Option<PageNoticeData>
      */
-    private static function noticeOf(FilePreviewType $type, PreviewableUpload $file): Option
+    private static function noticeOf(FilePreviewType $type, UploadContract $file): Option
     {
         return match ($type) {
             FilePreviewType::None => new Some(self::noPreviewNotice($file)),
@@ -161,10 +161,10 @@ final class FilePreviewData extends JournalData
     /**
      * The notice of a kind of file that has no preview, with its type and size.
      */
-    private static function noPreviewNotice(PreviewableUpload $file): PageNoticeData
+    private static function noPreviewNotice(UploadContract $file): PageNoticeData
     {
         $typeLabel = FilePreviewType::labelOf($file);
-        $size = Number::fileSize($file->fileSize());
+        $size = Number::fileSize($file->size);
         $title = __('chat.file_preview.notice.none_title');
 
         $text = __('chat.file_preview.notice.none_text', [
@@ -178,13 +178,13 @@ final class FilePreviewData extends JournalData
     /**
      * The notice of a file too large to preview, with its name and size.
      */
-    private static function tooLargeNotice(PreviewableUpload $file): PageNoticeData
+    private static function tooLargeNotice(UploadContract $file): PageNoticeData
     {
-        $size = Number::fileSize($file->fileSize());
+        $size = Number::fileSize($file->size);
         $title = __('chat.file_preview.notice.too_large_title');
 
         $text = __('chat.file_preview.notice.too_large_text', [
-            'name' => $file->fileName(),
+            'name' => $file->name,
             'size' => $size,
         ]);
 

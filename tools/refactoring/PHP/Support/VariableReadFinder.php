@@ -146,7 +146,7 @@ final readonly class VariableReadFinder
      * Whether the read is the variable or the property that is assigned, referenced or bound: by a loop, a list, an
      * unset, a static or global statement or a catch.
      */
-    public static function isWritten(Expr $read, Node|null $parent): bool
+    public static function isWritten(Expr $read, Node|null $parent = null): bool
     {
         $isAssigned = ($parent instanceof Assign || $parent instanceof AssignOp) && $parent->var === $read;
 

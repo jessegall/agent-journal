@@ -18,6 +18,7 @@ use Domain\Core\Inboxes\Dto\TaggedReplyText;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Replies\TaggedReply;
+use Illuminate\Http\UploadedFile;
 
 #[Handles(WriteTurnReplyCommand::class)]
 final readonly class WriteTurnReplyHandler extends CommandHandler
@@ -47,24 +48,31 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
         $tagged = $this->taggedReply->textOf($data->body);
         $writtenReplies = $this->writtenRepliesTo($tagged->replies, $turn);
 
-        $turnData = CreateMessageData::from([
-            'body' => $this->turnBodyOf($tagged, $writtenReplies),
-            'files' => $data->files,
-        ]);
+        $body = $this->turnBodyOf($tagged, $writtenReplies);
 
-        if ($writtenReplies !== [] && self::isBlank($turnData)) {
+        if ($writtenReplies !== [] && self::isBlank($body, $data->files)) {
             return Some::create(array_first($writtenReplies));
         }
 
-        return $inbox->addTurnReply($actor, $run, $given, $turn->reply, $turnData);
+        return $inbox->addTurnReply(
+            $actor,
+            $run,
+            $given,
+            $turn->reply,
+            CreateMessageData::new($body, files: $data->files),
+        );
     }
 
     /**
      * Whether the message would hold no words and no files.
+     *
+     * @param  string  $body
+     * @param  list<UploadedFile>  $files
+     * @return bool
      */
-    private static function isBlank(CreateMessageData $data): bool
+    private static function isBlank(string $body, array $files): bool
     {
-        return $data->files === [] && Option::fromValue(trim($data->body))->isEmpty();
+        return $files === [] && Option::fromValue(trim($body))->isEmpty();
     }
 
     /**
@@ -125,7 +133,7 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
     private function writtenReplyOf(TaggedReplyBody $words, ReplyTurn $turn): Option
     {
         $message = $this->messageNamedBy($words)->filterNot($turn->isSettled(...));
-        $data = CreateMessageData::from(['body' => $words->body]);
+        $data = CreateMessageData::new($words->body);
 
         return $message->map(
             static fn (Message $named): Message => $named->root->addTaggedReply($turn->actor, $named, $data),

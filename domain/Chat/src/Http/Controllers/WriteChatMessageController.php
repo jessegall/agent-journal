@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Controllers;
 
 use Domain\Chat\Http\Requests\WriteChatMessageRequest;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
@@ -15,7 +15,7 @@ use Illuminate\Routing\Redirector;
 final readonly class WriteChatMessageController
 {
     public function __construct(
-        private InboxesApi $inboxes,
+        private Inboxes $inboxes,
         private Redirector $redirect,
     ) {}
 
@@ -24,11 +24,11 @@ final readonly class WriteChatMessageController
      */
     public function __invoke(WriteChatMessageRequest $request): RedirectResponse
     {
-        $this->inboxes->createReply(
+        $this->inboxes->send(
             $request->inboxId(),
             $request->body(),
-            $request->files(),
             $request->repliesToMessageId(),
+            files: $request->files(),
         );
 
         return $this->redirect->back();

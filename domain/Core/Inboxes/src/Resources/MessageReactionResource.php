@@ -8,6 +8,7 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
+use Domain\Core\Inboxes\Contracts\MessageReactionContract;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Models\Message;
 use Illuminate\Support\Carbon;
@@ -19,7 +20,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  */
 #[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
-final class MessageReactionResource extends JournalResource
+final class MessageReactionResource extends JournalResource implements MessageReactionContract
 {
     /**
      * @param  string  $id

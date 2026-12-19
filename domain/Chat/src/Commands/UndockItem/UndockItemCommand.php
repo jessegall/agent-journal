@@ -9,6 +9,7 @@ use Domain\Chat\Commands\ChatCommand;
 use Domain\Chat\Data\UndockItemData;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Resources\DockItemResource;
+use Domain\Core\Inboxes\Models\Inbox;
 
 /**
  * Closes a docked card in one chat, unless it changed since the page showed it.
@@ -18,6 +19,7 @@ use Domain\Chat\Resources\DockItemResource;
 final readonly class UndockItemCommand extends ChatCommand
 {
     public function __construct(
+        #[Target(Inbox::class)]
         public string $inboxId,
         #[Target(DockItem::class)]
         public string $dockItemId,

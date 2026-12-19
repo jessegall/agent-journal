@@ -1,5 +1,4 @@
 import { PageActionData, CreationFormData, Icon, IconMark, MenuReferenceData, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, PublicationReviewData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData } from '../core';
-import { ActorResource } from '../actors';
 export type CreateSkillData = {
 readonly name: string,
 readonly description: string,
@@ -75,7 +74,6 @@ readonly isRequired: boolean,
 readonly textDigest: string | null,
 readonly folderName: string,
 readonly readers: SkillReaderResource[],
-readonly textActor: ActorResource | null,
 };
 export type SkillShowPage = {
 reader?: RecordReaderData,

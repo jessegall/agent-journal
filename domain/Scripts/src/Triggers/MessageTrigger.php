@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace Domain\Scripts\Triggers;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Options\Option;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\InboxesDomain;
-use Domain\Core\Inboxes\Resources\MessageResource;
+use Domain\Core\Inboxes\MessageFilters;
 use Domain\Scripts\Contracts\ScriptTrigger;
 use Override;
 
@@ -17,7 +16,7 @@ use Override;
  */
 abstract readonly class MessageTrigger implements ScriptTrigger
 {
-    public function __construct(private InboxesApi $inboxes) {}
+    public function __construct(protected Inboxes $inboxes) {}
 
     /**
      * {@inheritDoc}
@@ -38,17 +37,10 @@ abstract readonly class MessageTrigger implements ScriptTrigger
     }
 
     /**
-     * The message when the actor is a member of its inbox; none for any other actor and for a message that is gone.
-     *
-     * @param  string  $inboxId
-     * @param  string  $messageId
-     * @param  Actor  $actor
-     * @return Option<MessageResource>
+     * The message while the actor is a member of its inbox.
      */
-    final protected function messageShownTo(string $inboxId, string $messageId, Actor $actor): Option
+    final protected static function messageFor(string $inboxId, string $messageId, Actor $actor): MessageFilters
     {
-        return $this->inboxes
-            ->memberInboxOf($actor, $inboxId)
-            ->flatMap(fn (): Option => $this->inboxes->findMessage($messageId));
+        return MessageFilters::inInbox($inboxId)->forActor($actor)->only($messageId);
     }
 }

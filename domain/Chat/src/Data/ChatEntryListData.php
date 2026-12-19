@@ -6,7 +6,9 @@ namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Domains\ChronologicalPosition;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Data\Contracts\ScrollMetadataProvider;
 use Domain\Chat\Entries\ChatEntryCursor;
 use Domain\Chat\Entries\Dto\ChatEntryPage;
@@ -37,6 +39,7 @@ final class ChatEntryListData extends JournalData implements ScrollMetadataProvi
      * @param  list<ChatEntryData>  $items
      * @param  Option<string>  $previousPosition  the position of the entry just before; null at the start of the chat
      * @param  bool  $isAtEnd
+     * @param  Option<string>  $firstUnreadKey  the first message the viewer had not read when it opened the chat with this page
      */
     public function __construct(
         public readonly string $chatKey,
@@ -44,6 +47,7 @@ final class ChatEntryListData extends JournalData implements ScrollMetadataProvi
         public readonly array $items,
         public readonly Option $previousPosition,
         public readonly bool $isAtEnd,
+        public readonly Option $firstUnreadKey = new None(),
     ) {}
 
     /**
@@ -59,6 +63,14 @@ final class ChatEntryListData extends JournalData implements ScrollMetadataProvi
         $position = $page->previous->map(static fn (ChronologicalPosition $previous): string => $previous->toText());
 
         return new self($chatKey, $items, $position, ! $page->hasNewer);
+    }
+
+    /**
+     * The same entries, with the message the chat opens at.
+     */
+    public function openedAt(string $messageId): self
+    {
+        return clone ($this, ['firstUnreadKey' => new Some($messageId)]);
     }
 
     /**

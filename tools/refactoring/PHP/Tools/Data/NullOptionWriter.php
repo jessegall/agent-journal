@@ -660,7 +660,7 @@ final class NullOptionWriter extends RefactorTool
      *
      * @throws BlankDefaultLeft
      */
-    private static function assertPlain(Identifier|Name|ComplexType|null $type): void
+    private static function assertPlain(Identifier|Name|ComplexType|null $type = null): void
     {
         $types = $type instanceof UnionType ? $type->types : [];
 
@@ -672,7 +672,7 @@ final class NullOptionWriter extends RefactorTool
     /**
      * The type of the Option of a nullable type, as a doc comment writes it.
      */
-    private static function optionTypeOf(Identifier|Name|ComplexType|null $type): string
+    private static function optionTypeOf(Identifier|Name|ComplexType|null $type = null): string
     {
         $held = match (true) {
             $type instanceof NullableType => [$type->type],

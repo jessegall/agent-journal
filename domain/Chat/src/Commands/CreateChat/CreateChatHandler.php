@@ -11,8 +11,8 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use Domain\Chat\Commands\Concerns\StartsChats;
 use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Profiles\ProfilesApi;
 use Generator;
 
@@ -24,7 +24,7 @@ final readonly class CreateChatHandler extends CommandHandler
     public function __construct(
         private AgentsApi $agents,
         private ProfilesApi $profiles,
-        private InboxesApi $inboxes,
+        private Inboxes $inboxes,
         private CommandBus $commands,
     ) {}
 
@@ -34,7 +34,7 @@ final readonly class CreateChatHandler extends CommandHandler
      *
      * @param  CreateChatCommand  $command
      * @param  Account  $account
-     * @return Generator<int, ChatStartedInProject, mixed, InboxResource>
+     * @return Generator<int, ChatStartedInProject, mixed, InboxContract>
      */
     public function handle(CreateChatCommand $command, Account $account): Generator
     {
@@ -49,7 +49,7 @@ final readonly class CreateChatHandler extends CommandHandler
         $inbox = yield from $this->linkChat($conversation, $command->data, $command->project, $command->subject);
 
         foreach ($command->message as $message) {
-            $this->inboxes->createMessage($inbox->id, body: $message->body, files: $message->files);
+            $this->inboxes->send($inbox->id, body: $message->body, files: $message->files);
         }
 
         return $inbox;

@@ -53,7 +53,7 @@ final class JoinedCastReader
     /**
      * The short name of the class an X::class names; empty for anything else.
      */
-    private static function classNameOf(Node|null $node): string
+    private static function classNameOf(Node|null $node = null): string
     {
         $isClassName = $node instanceof ClassConstFetch && $node->class instanceof Name
             && $node->name instanceof Identifier && $node->name->toString() === 'class';

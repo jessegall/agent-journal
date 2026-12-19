@@ -4,17 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Requests;
 
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\Option;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
 use App\Http\Requests\RecordRequest;
 use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Entries\ChatEntryCursor;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Core\Inboxes\Resources\InboxResource;
-use Domain\Core\Inboxes\Resources\MessageResource;
+use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\InboxFilters;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -24,11 +22,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 final class ChatRequest extends RecordRequest
 {
     use ParsesOptionalInput;
-
-    /**
-     * The messages field.
-     */
-    private const string MESSAGES_FIELD = 'messages';
 
     /**
      * The after field.
@@ -43,37 +36,17 @@ final class ChatRequest extends RecordRequest
     /**
      * The inbox the address names, read once for the request.
      *
-     * @var Option<InboxResource>
+     * @var Option<InboxContract>
      */
     private Option $inbox;
-
-    /**
-     * The first message of the chat the viewer has not read, read once for the request.
-     *
-     * @var Option<MessageResource>
-     */
-    private Option $firstUnreadMessage;
 
     /**
      * The inbox the chat is; not found when it does not exist.
      */
     #[Override]
-    public function record(): InboxResource
+    public function record(): InboxContract
     {
         return $this->inbox()->getOrThrow(new NotFoundHttpException());
-    }
-
-    /**
-     * The first message of the chat the viewer has not read; none when they read them all.
-     *
-     * @return Option<MessageResource>
-     */
-    public function firstUnreadMessage(): Option
-    {
-        $viewer = $this->container->make(CurrentActor::class)->actor();
-        $inboxId = $this->record()->id;
-
-        return $this->firstUnreadMessage ??= $this->makeApi(InboxesApi::class)->firstUnreadMessageOf($inboxId, $viewer);
     }
 
     /**
@@ -97,16 +70,6 @@ final class ChatRequest extends RecordRequest
     }
 
     /**
-     * The ids of the messages the viewer was shown; none when the chat was only opened.
-     *
-     * @return list<string>
-     */
-    public function shownMessageIds(): array
-    {
-        return array_values($this->validated(self::MESSAGES_FIELD, []));
-    }
-
-    /**
      * The chat whose tab comes before a moved tab; none for the first place.
      *
      * @return Option<string>
@@ -127,15 +90,13 @@ final class ChatRequest extends RecordRequest
     }
 
     /**
-     * A cursor that is not whole is refused, and so is a list of messages that holds anything but ids.
+     * A cursor that is not whole is refused.
      */
     #[Override]
     public function rules(): array
     {
         return [
             ChatEntryListData::PAGE_NAME => ['nullable', 'regex:'.ChatEntryCursor::PATTERN],
-            self::MESSAGES_FIELD => ['nullable', 'array'],
-            self::MESSAGES_FIELD.'.*' => ['string'],
             self::AFTER_FIELD => ['nullable', 'ulid'],
             self::BEFORE_FIELD => ['nullable', 'ulid'],
         ];
@@ -160,13 +121,14 @@ final class ChatRequest extends RecordRequest
     }
 
     /**
-     * The inbox the address names; none when it does not exist.
+     * The inbox the address names with its members; none when it does not exist.
      *
-     * @return Option<InboxResource>
+     * @return Option<InboxContract>
      */
     private function inbox(): Option
     {
-        return $this->inbox ??= $this->makeApi(InboxesApi::class)->find($this->recordId());
+        return $this->inbox ??= $this->makeApi(Inboxes::class)
+            ->find($this->recordId(), InboxFilters::all()->withMembers());
     }
 
     /**

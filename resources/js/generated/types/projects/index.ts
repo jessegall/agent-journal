@@ -1,6 +1,5 @@
-import { SetupStepLayoutData, DialogPageData, PageComponentData, SetupOptionData, SetupHeaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, Mount, VolumeInspectionData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconMark, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, DeletionData, ScratchVolumeResource } from '../core';
+import { SetupStepLayoutData, DialogPageData, PageComponentData, SetupOptionData, SetupHeaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, Mount, VolumeInspectionData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconMark, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, DeletionData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
-import { InboxResource } from '../inboxes';
 export type AddFolderProjectPage = {
 folderListing?: FolderListingData,
 folder?: FolderPickerData,
@@ -399,7 +398,6 @@ readonly updatedAt: string,
 readonly role: CheckoutRole,
 readonly occurrence: string | null,
 readonly sourceGeneration: string,
-readonly assignmentInbox: InboxResource | null,
 readonly project: ProjectResource | null,
 readonly source: ProjectStorageResource | null,
 readonly storage: ProjectStorageResource | null,
@@ -796,7 +794,6 @@ readonly updatedAt: string,
 readonly inspection: VolumeInspectionData | null,
 readonly agentName: string | null,
 readonly project: ProjectResource | null,
-readonly scratchVolume: ScratchVolumeResource | null,
 };
 export type UpdateProjectData = {
 readonly name?: string,

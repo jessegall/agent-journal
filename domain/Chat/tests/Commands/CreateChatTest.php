@@ -24,7 +24,9 @@ use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\MessageFilters;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\ProfilesApi;
@@ -53,14 +55,14 @@ final class CreateChatTest extends EngineTestCase
 
         $created = $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data));
 
-        $chat = $this->domain(InboxesApi::class)->findOrFail($created->id);
+        $chat = $this->domain(Inboxes::class)->findOrFail($created->id);
         $agent = Agent::query()->firstOrFail();
 
         $this->assertSame(self::LABEL, $chat->label);
 
         $this->assertEqualsCanonicalizing(
             [$viewer->getKey(), $agent->actor_id],
-            $this->domain(InboxesApi::class)->memberIdsOf($chat->id),
+            $this->domain(Inboxes::class)->findOrFail($chat->id, InboxFilters::all()->withMembers())->memberActorIds(),
         );
 
         $this->assertSame([new CodexAccountProvider()->agentDriver(), Model::Luna, Effort::High], [
@@ -129,7 +131,7 @@ final class CreateChatTest extends EngineTestCase
         );
 
         $this->assertSame([], $this->domain(AgentsApi::class)->actorIds());
-        $this->assertCount(0, $this->domain(InboxesApi::class)->forActor($actor));
+        $this->assertCount(0, $this->domain(Inboxes::class)->findMany(InboxFilters::forActor($actor)));
     }
 
     public function test_the_agent_works_by_the_chosen_profile(): void
@@ -226,10 +228,9 @@ final class CreateChatTest extends EngineTestCase
 
         $created = $this->dispatch($this->subjectChat($task->id));
 
-        $inboxes = $this->domain(InboxesApi::class);
-        $message = $inboxes->messagesBefore($created->id, 1)->sole();
-        $messages = $inboxes->messagesOf($created->id, [$message->id]);
-        $read = $this->app->make(MessageTextWriter::class)->textsOf($created->id, $messages, $this->actor());
+        $inboxes = $this->domain(Inboxes::class);
+        $message = $inboxes->findMessages(MessageFilters::inInbox($created->id)->last(1))->values()->sole();
+        $read = $this->app->make(MessageTextWriter::class)->textsOf($created->id, [$message->id], $this->actor());
 
         $agentActorIds = $this->domain(AgentsApi::class)->actorIds();
 

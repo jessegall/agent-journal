@@ -40,7 +40,7 @@ final readonly class NameGrammarValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'name-grammar:3';
+        return 'name-grammar:4';
     }
 
     /**

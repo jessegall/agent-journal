@@ -117,6 +117,7 @@ allow:answered domain/Questions/
 allow:answering domain/Questions/
 allow:answer with:question
 allow:answer with:questions
+allow:answer with:has
 allow:answers with:question
 allow:answers with:questions
 allow:answered with:question

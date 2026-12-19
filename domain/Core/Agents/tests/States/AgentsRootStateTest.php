@@ -19,7 +19,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\States\AgentsRootState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Illuminate\Support\Facades\Queue;
 
 #[StateTest(AgentsRootState::class)]
@@ -79,17 +79,17 @@ final class AgentsRootStateTest extends EngineTestCase
         Queue::fake([ReplyToMessage::class]);
 
         $agent = $this->agentActor();
-        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes = $this->domain(Inboxes::class);
         $inbox = $inboxes->create(label: 'Talk', members: [$this->actor(), $agent]);
-        $question = $inboxes->createMessage($inbox->id, body: 'Ready?');
+        $question = $inboxes->send($inbox->id, 'Ready?');
 
-        $this->asActor($agent, fn () => $inboxes->createReply($inbox->id, 'Yes', repliesToMessageId: $question->id));
+        $this->asActor($agent, fn () => $inboxes->send($inbox->id, 'Yes', $question->id));
 
         $origin = RunOrigin::of($this->workInRun($agent, $inbox->id));
         $command = strtoupper($inbox->id);
         $words = "![reply:inbox={$command},message={$question->number}] Yes";
 
-        $this->asActor($agent, fn () => $inboxes->writeTurnReply($inbox->id, $origin, $words, repliesToMessageId: $question->id));
+        $this->asActor($agent, fn () => $inboxes->send($inbox->id, $words, $question->id, $origin));
 
         $notice = __('agents.states.root.reply_dropped', ['number' => $question->number]);
 

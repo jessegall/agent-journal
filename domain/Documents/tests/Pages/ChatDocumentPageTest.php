@@ -7,7 +7,7 @@ namespace Domain\Documents\Tests\Pages;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\ChatApi;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Documents\Docking\DockableDocument;
 use Domain\Documents\DocumentsApi;
 use Domain\Documents\Http\Pages\ChatDocumentPage;
@@ -32,7 +32,7 @@ final class ChatDocumentPageTest extends EngineTestCase
     public function test_a_card_of_another_chat_is_not_found(): void
     {
         [, $dockItemId] = $this->dockedChat();
-        $secondChatId = $this->domain(InboxesApi::class)->create(label: 'Else', members: [$this->actor()])->id;
+        $secondChatId = $this->domain(Inboxes::class)->create(label: 'Else', members: [$this->actor()])->id;
 
         $this->withExceptionHandling()
             ->get(route('chats.documents.show', [
@@ -50,7 +50,7 @@ final class ChatDocumentPageTest extends EngineTestCase
     private function dockedChat(): array
     {
         $user = $this->actor();
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user])->id;
+        $chatId = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$user])->id;
 
         $document = $this->domain(DocumentsApi::class)->create(
             title: 'Notes',

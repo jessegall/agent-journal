@@ -11,7 +11,7 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Some;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Events\ChatStartedInProject;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Enums\FolderMode;
@@ -26,7 +26,7 @@ final readonly class CreateCheckoutOfNewAgent
     public function __construct(
         private CommandBus $commands,
         private CurrentActor $current,
-        private InboxesApi $inboxes,
+        private Inboxes $inboxes,
     ) {}
 
     /**
@@ -51,7 +51,7 @@ final readonly class CreateCheckoutOfNewAgent
         try {
             $this->commands->dispatch($command);
         } catch (DomainRefusal $refusal) {
-            $this->inboxes->createMessage($event->inboxId, body: $refusal->getMessage());
+            $this->inboxes->send($event->inboxId, $refusal->getMessage());
 
             return false;
         }

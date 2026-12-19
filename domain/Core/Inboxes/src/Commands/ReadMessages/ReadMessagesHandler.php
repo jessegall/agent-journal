@@ -20,7 +20,7 @@ final readonly class ReadMessagesHandler extends CommandHandler
      */
     public function handle(ReadMessagesCommand $command, Inbox $inbox, Actor $actor): Inbox
     {
-        $inbox->readMessages($actor, $inbox->getMessages($command->messageIds));
+        $inbox->readMessages($actor, $command->messageIds);
 
         return $inbox;
     }

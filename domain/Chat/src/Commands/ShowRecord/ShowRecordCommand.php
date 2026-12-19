@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\ShowRecord;
 
+use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Bus\Contracts\InternalCommand;
 use Domain\Chat\Commands\ChatCommand;
 use Domain\Chat\Docking\Contracts\Dockable;
 use Domain\Chat\Resources\ChatMarkResource;
+use Domain\Core\Inboxes\Models\Inbox;
 
 /**
  * Shows a new record in a chat: its mark, and then its card in the chat's dock.
@@ -21,6 +23,7 @@ final readonly class ShowRecordCommand extends ChatCommand implements Authentica
     use HasAuthenticatedActor;
 
     public function __construct(
+        #[Target(Inbox::class)]
         public string $inboxId,
         public Dockable $dockable,
     ) {}

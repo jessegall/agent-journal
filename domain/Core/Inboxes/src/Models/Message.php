@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\HasChronologicalOrder;
+use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRunHookCall;
@@ -27,6 +28,7 @@ use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\Events\MessageReaderRemoved;
 use Domain\Core\Inboxes\Events\MessageUpdated;
 use Domain\Core\Inboxes\Models\Concerns\Api\MessageRelationApi;
+use Domain\Core\Inboxes\Models\Concerns\BelongsToInbox;
 use Domain\Core\Inboxes\Resources\MessageResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -40,6 +42,8 @@ use Override;
 /**
  * A message written in an inbox, numbered within it.
  *
+ * @implements ApiRecordProvider<MessageResource>
+ *
  * @property string $id
  * @property string $inbox_id
  * @property string $actor_id
@@ -51,21 +55,29 @@ use Override;
  * @property ClearableOption<string> $turn_id
  * @property ClearableOption<string> $closing_hook_id
  * @property-read DriverRunHookCall|null $closingHook
+ * @property-read Collection<int, InboxMember> $inboxMembers
+ * @property-read int|null $inbox_members_count
  * @property-read Collection<int, MessageReaction> $reactions
  * @property-read int|null $reactions_count
  * @property-read Collection<int, MessageReader> $readers
  * @property-read int|null $readers_count
  * @property-read Collection<int, MessageReceipt> $receipts
  * @property-read int|null $receipts_count
+ * @property-read Collection<int, Message> $replies
+ * @property-read int|null $replies_count
  * @property-read Message|null $repliesToMessage
  * @property-read Inbox $root
  * @property-read Collection<int, Upload> $uploads
  * @property-read int|null $uploads_count
+ * @property-read bool $has_answer
+ * @property-read bool $awaits_others
  *
  * @method static \App\Engine\Domains\ModelQuery<static> firstUpTo(int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forTurn(string $turnId)
+ * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> inInboxOf(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> lastUpTo(int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> nearestAfter(\App\Engine\Domains\ChronologicalPosition $after, int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> nearestBefore(\App\Engine\Domains\ChronologicalPosition $before, int $limit)
@@ -78,13 +90,13 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> readBy(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> replying()
- * @method static \App\Engine\Domains\ModelQuery<static> replyingTo(list<string> $ids)
  * @method static \App\Engine\Domains\ModelQuery<static> unansweredShownIn(\App\Engine\Actors\Contracts\Actor $actor, \Domain\Core\Inboxes\Dto\TurnPresentation $presentation)
  * @method static \App\Engine\Domains\ModelQuery<static> unreadBy(\App\Engine\Actors\Contracts\Actor $actor)
- * @method static \App\Engine\Domains\ModelQuery<static> unreadByOthersThan(\App\Engine\Actors\Contracts\Actor $viewer)
  * @method static \App\Engine\Domains\ModelQuery<static> unreadFirstFor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> withDelivery(\App\Engine\Actors\Contracts\Actor $viewer)
+ * @method static \App\Engine\Domains\ModelQuery<static> writtenAfter(\App\Engine\Domains\ChronologicalPosition $after)
+ * @method static \App\Engine\Domains\ModelQuery<static> writtenBefore(\App\Engine\Domains\ChronologicalPosition $before)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenByOthersThan(\App\Engine\Actors\Contracts\Actor $actor)
- * @method static \App\Engine\Domains\ModelQuery<static> writtenFrom(\Carbon\CarbonInterface $from)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenSince(\Carbon\CarbonInterface $since)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenSinceJoinedBy(\App\Engine\Actors\Contracts\Actor $actor)
  *
@@ -92,8 +104,9 @@ use Override;
  */
 #[Table('messages')]
 #[SequenceNumber('number')]
-final class Message extends ChildModel
+final class Message extends ChildModel implements ApiRecordProvider
 {
+    use BelongsToInbox;
     use BelongsToOneActor;
     use HasChronologicalOrder;
     use MessageRelationApi;
@@ -108,6 +121,8 @@ final class Message extends ChildModel
             'replies_to_message_id' => ClearableOption::class,
             'turn_id' => ClearableOption::class,
             'closing_hook_id' => ClearableOption::class,
+            'has_answer' => 'boolean',
+            'awaits_others' => 'boolean',
         ];
     }
 
@@ -219,20 +234,6 @@ final class Message extends ChildModel
     }
 
     /**
-     * Adds the actor's reaction, or removes it when the actor gave it before.
-     */
-    public function toggleReaction(Actor $actor, MessageReactionData $data): void
-    {
-        if ($this->hasReactionFrom($actor, $data->reaction)) {
-            $this->removeReaction($actor, $data);
-
-            return;
-        }
-
-        $this->addReaction($actor, $data);
-    }
-
-    /**
      * Gives the message the actor's reaction; a reaction the actor already gave stays as it is.
      */
     public function addReaction(Actor $actor, MessageReactionData $data): void
@@ -333,6 +334,26 @@ final class Message extends ChildModel
     }
 
     /**
+     * The replies to this message.
+     *
+     * @return HasMany<Message, $this>
+     */
+    public function replies(): HasMany
+    {
+        return $this->hasMany(self::class, 'replies_to_message_id');
+    }
+
+    /**
+     * The members of the message's inbox, its writer among them.
+     *
+     * @return HasMany<InboxMember, $this>
+     */
+    public function inboxMembers(): HasMany
+    {
+        return $this->hasMany(InboxMember::class, 'inbox_id', 'inbox_id');
+    }
+
+    /**
      * The replies the actor wrote to this message.
      *
      * @param  Actor  $actor
@@ -340,7 +361,7 @@ final class Message extends ChildModel
      */
     public function repliesBy(Actor $actor): HasMany
     {
-        return $this->hasMany(self::class, 'replies_to_message_id')->forActor($actor);
+        return $this->replies()->forActor($actor);
     }
 
     /**
@@ -480,6 +501,30 @@ final class Message extends ChildModel
         return $message->id;
     }
 
+    /**
+     * Keeps the replies others than the viewer wrote.
+     *
+     * @param  Builder<self>  $replies
+     * @param  Actor  $viewer
+     * @return Builder<self>
+     */
+    private static function writtenByOthers(Builder $replies, Actor $viewer): Builder
+    {
+        return $replies->writtenByOthersThan($viewer);
+    }
+
+    /**
+     * Keeps the members, apart from the writer and the viewer, who have not read the message.
+     *
+     * @param  Builder<InboxMember>  $members
+     * @param  Actor  $viewer
+     * @return Builder<InboxMember>
+     */
+    private static function withoutReading(Builder $members, Actor $viewer): Builder
+    {
+        return $members->notReadersFor($viewer);
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -526,19 +571,6 @@ final class Message extends ChildModel
     protected function writtenSince(Builder $query, CarbonInterface $since): void
     {
         $query->where($this->qualifyColumn('created_at'), '>', $since);
-    }
-
-    /**
-     * Keeps the messages written at the time or later; the time of a row is kept to the second, so a message written in
-     * the second its reader joined counts.
-     *
-     * @param  Builder<self>  $query
-     * @param  CarbonInterface  $from
-     */
-    #[Scope]
-    protected function writtenFrom(Builder $query, CarbonInterface $from): void
-    {
-        $query->where($this->qualifyColumn('created_at'), '>=', $from);
     }
 
     /**
@@ -594,18 +626,6 @@ final class Message extends ChildModel
     }
 
     /**
-     * Limits the query to the replies to these messages.
-     *
-     * @param  Builder<self>  $query
-     * @param  list<string>  $ids
-     */
-    #[Scope]
-    protected function replyingTo(Builder $query, array $ids): void
-    {
-        $query->whereIn('replies_to_message_id', $ids);
-    }
-
-    /**
      * Limits the query to the messages other actors wrote.
      *
      * @param  Builder<self>  $query
@@ -618,27 +638,19 @@ final class Message extends ChildModel
     }
 
     /**
-     * Limits the query to the messages some member has not read, apart from whoever wrote it and the viewer.
+     * Adds to each message how far it came to the others: whether another actor than the viewer replied to it, as
+     * has_answer, and whether another member than its writer and the viewer has not read it, as awaits_others.
      *
      * @param  Builder<self>  $query
      * @param  Actor  $viewer
      */
     #[Scope]
-    protected function unreadByOthersThan(Builder $query, Actor $viewer): void
+    protected function withDelivery(Builder $query, Actor $viewer): void
     {
-        $database = $query->getQuery()->getConnection();
-
-        $readings = $database->table('message_readers')
-            ->whereColumn('message_readers.message_id', 'messages.id')
-            ->whereColumn('message_readers.actor_id', 'inbox_members.actor_id');
-
-        $members = $database->table('inbox_members')
-            ->whereColumn('inbox_members.inbox_id', 'messages.inbox_id')
-            ->whereColumn('inbox_members.actor_id', '!=', 'messages.actor_id')
-            ->where('inbox_members.actor_id', '!=', $viewer->getKey())
-            ->whereNotExists($readings);
-
-        $query->whereExists($members);
+        $query->withExists([
+            'replies as has_answer' => self::writtenByOthers(?, $viewer),
+            'inboxMembers as awaits_others' => self::withoutReading(?, $viewer),
+        ]);
     }
 
     /**

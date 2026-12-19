@@ -1381,7 +1381,6 @@ readonly name: string | null,
 readonly exitCode: number | null,
 readonly workingFolder: string | null,
 readonly driver: string,
-readonly run: DriverRunResource | null,
 };
 export type ProcessStatus = 'running' | 'finished' | 'stopped';
 export type ProgramImageData = {

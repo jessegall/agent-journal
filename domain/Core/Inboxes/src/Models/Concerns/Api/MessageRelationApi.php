@@ -18,6 +18,8 @@ trait MessageRelationApi
     use MessageReadersApi;
     use MessageReadingsByApi;
     use MessageReceiptsApi;
+    use MessageRepliesApi;
+    use MessageInboxMembersApi;
     use MessageRepliesByApi;
     use MessageReceiptsOfApi;
     use MessageReceiptsShownInApi;

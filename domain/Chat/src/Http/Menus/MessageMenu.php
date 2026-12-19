@@ -16,9 +16,10 @@ use Domain\Chat\Http\Menus\Actions\CopyMessageMenuActionData;
 use Domain\Chat\Http\Menus\Actions\QuoteMessageMenuActionData;
 use Domain\Chat\Http\Menus\Actions\ReactToMessageMenuActionData;
 use Domain\Chat\Http\Menus\Actions\ReplyToMessageMenuActionData;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Enums\Reaction;
-use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Resources\MessageResource;
+use Domain\Core\Inboxes\MessageFilters;
 use Override;
 
 /**
@@ -42,7 +43,7 @@ final readonly class MessageMenu implements ContextMenu, LazyMenu
      */
     private const string CLIPBOARD_GROUP = 'clipboard';
 
-    public function __construct(private InboxesApi $inboxes) {}
+    public function __construct(private Inboxes $inboxes) {}
 
     /**
      * {@inheritDoc}
@@ -59,7 +60,9 @@ final readonly class MessageMenu implements ContextMenu, LazyMenu
     #[Override]
     public function open(MenuRequest $request): Option
     {
-        return $this->inboxes->findMessage($request->subject)->map(self::ofMessage(...));
+        $named = $this->inboxes->messageHeaders(MessageFilters::acrossInboxes()->only($request->subject));
+
+        return Option::fromValue($named->first())->map(self::ofMessage(...));
     }
 
     /**
@@ -76,7 +79,7 @@ final readonly class MessageMenu implements ContextMenu, LazyMenu
     /**
      * The menu of the message.
      */
-    private static function ofMessage(MessageResource $message): MenuData
+    private static function ofMessage(MessageHeader $message): MenuData
     {
         $menu = MenuData::forSubject(self::KEY, $message->id, [
             MenuGroupData::items(self::MESSAGE_GROUP, [self::reply(), self::quote(), self::react()]),

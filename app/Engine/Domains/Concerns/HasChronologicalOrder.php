@@ -36,9 +36,31 @@ trait HasChronologicalOrder
     #[Scope]
     protected function nearestBefore(Builder $query, ChronologicalPosition $before, int $limit): void
     {
-        $query->orderByDesc('created_at')->orderByDesc('id')->limit($limit);
+        $query->writtenBefore($before)->lastUpTo($limit);
+    }
 
+    /**
+     * Keeps the records before the position.
+     *
+     * @param  Builder<static>  $query
+     * @param  ChronologicalPosition  $before
+     */
+    #[Scope]
+    protected function writtenBefore(Builder $query, ChronologicalPosition $before): void
+    {
         $query->whereRowValues(['created_at', 'id'], '<', [$before->at, $before->id]);
+    }
+
+    /**
+     * Keeps the records after the position.
+     *
+     * @param  Builder<static>  $query
+     * @param  ChronologicalPosition  $after
+     */
+    #[Scope]
+    protected function writtenAfter(Builder $query, ChronologicalPosition $after): void
+    {
+        $query->whereRowValues(['created_at', 'id'], '>', [$after->at, $after->id]);
     }
 
     /**
@@ -63,8 +85,6 @@ trait HasChronologicalOrder
     #[Scope]
     protected function nearestAfter(Builder $query, ChronologicalPosition $after, int $limit): void
     {
-        $query->orderBy('created_at')->orderBy('id')->limit($limit);
-
-        $query->whereRowValues(['created_at', 'id'], '>', [$after->at, $after->id]);
+        $query->writtenAfter($after)->firstUpTo($limit);
     }
 }

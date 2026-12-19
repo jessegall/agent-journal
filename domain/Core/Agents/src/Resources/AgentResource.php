@@ -7,17 +7,11 @@ namespace Domain\Core\Agents\Resources;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
-use App\Engine\Drivers\Accounts\Models\Account;
-use App\Engine\Drivers\Accounts\Resources\AccountResource;
 use App\Engine\Drivers\Casts\DriverKeyTransformer;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Options\Option;
-use App\Engine\Publishing\Models\AgentPublication;
-use App\Engine\Publishing\Resources\AgentPublicationResource;
-use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Sessions\Resources\DriverRunResource;
 use App\Http\Pages\Contracts\ActionNotice;
 use Domain\Core\Agents\Enums\SubagentType;
 use Domain\Core\Agents\Models\Agent;
@@ -52,12 +46,9 @@ final class AgentResource extends JournalResource implements ActionNotice
      * @param  Option<SubagentType>  $subagentType
      * @param  Option<string>  $originSubject
      * @param  Option<string>  $nativeKey
-     * @param  Option<AccountResource>  $account
      * @param  Collection<int, AgentResource>  $children
      * @param  Option<NativeOccurrenceResource>  $nativeOccurrence
-     * @param  Collection<int, DriverRunResource>  $openRuns
      * @param  Option<AgentResource>  $parent
-     * @param  Option<AgentPublicationResource>  $publication
      * @param  bool  $isNative
      */
     public function __construct(
@@ -76,20 +67,13 @@ final class AgentResource extends JournalResource implements ActionNotice
         public readonly Option $subagentType,
         public readonly Option $originSubject,
         public readonly Option $nativeKey,
-        #[RelatedResourceOf(Account::class)]
-        public readonly Option $account,
         #[RelatedResourceOf(Agent::class)]
         #[DataCollectionOf(AgentResource::class)]
         public readonly Collection $children,
         #[RelatedResourceOf(NativeOccurrence::class)]
         public readonly Option $nativeOccurrence,
-        #[RelatedResourceOf(DriverRun::class)]
-        #[DataCollectionOf(DriverRunResource::class)]
-        public readonly Collection $openRuns,
         #[RelatedResourceOf(Agent::class)]
         public readonly Option $parent,
-        #[RelatedResourceOf(AgentPublication::class)]
-        public readonly Option $publication,
         public readonly bool $isNative = false,
     ) {}
 

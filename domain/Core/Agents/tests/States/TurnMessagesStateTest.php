@@ -22,7 +22,9 @@ use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\States\TurnMessagesState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Illuminate\Support\Facades\Queue;
 use Override;
@@ -71,7 +73,7 @@ final class TurnMessagesStateTest extends EngineTestCase
 
         $this->assertStringContainsString(self::TEXT, $first->context->getOrElse(''));
         $this->assertStringNotContainsString(self::TEXT, $second->context->getOrElse(''));
-        $this->assertSame([], $this->inboxes()->unreadMessageIdsOf($this->inboxId, $this->agent));
+        $this->assertSame([], $this->inboxes()->messageHeaders(MessageFilters::inInbox($this->inboxId)->unreadBy($this->agent))->keys()->all());
     }
 
     public function test_a_message_that_came_after_the_last_tool_keeps_the_agent_working(): void
@@ -99,7 +101,7 @@ final class TurnMessagesStateTest extends EngineTestCase
         $response = $this->listen(HookType::ToolFinished);
 
         $this->assertStringNotContainsString(self::TEXT, $response->context->getOrElse(''));
-        $this->assertCount(1, $this->inboxes()->unreadMessageIdsOf($second->id, $this->agent));
+        $this->assertCount(1, $this->inboxes()->messageHeaders(MessageFilters::inInbox($second->id)->unreadBy($this->agent))->keys()->all());
     }
 
     public function test_a_message_written_while_no_turn_runs_is_left_for_its_turn(): void
@@ -141,7 +143,7 @@ final class TurnMessagesStateTest extends EngineTestCase
         $this->startTurnIn($this->inboxId);
 
         $this->write($this->inboxId);
-        $this->inboxes()->removeMember($this->inboxId, $this->agent);
+        $this->dispatch(new RemoveInboxMemberCommand($this->inboxId, $this->agent->getKey()));
 
         $response = $this->listen(HookType::StopRequested);
 
@@ -174,7 +176,7 @@ final class TurnMessagesStateTest extends EngineTestCase
      */
     private function write(string $inboxId, string $body = self::TEXT): string
     {
-        return $this->inboxes()->createMessage($inboxId, body: $body)->id;
+        return $this->inboxes()->send($inboxId, $body)->id;
     }
 
     /**
@@ -199,10 +201,10 @@ final class TurnMessagesStateTest extends EngineTestCase
     }
 
     /**
-     * @return InboxesApi
+     * @return Inboxes
      */
-    private function inboxes(): InboxesApi
+    private function inboxes(): Inboxes
     {
-        return $this->domain(InboxesApi::class);
+        return $this->domain(Inboxes::class);
     }
 }

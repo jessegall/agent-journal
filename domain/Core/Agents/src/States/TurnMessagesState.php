@@ -21,9 +21,9 @@ use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\States\Concerns\ForgetsLeftInboxes;
 use Domain\Core\Agents\States\Concerns\ForgetsReadMessages;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\Events\MessageDeleted;
-use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Resources\MessageResource;
+use Domain\Core\Inboxes\MessageFilters;
 use Generator;
 use Override;
 
@@ -50,7 +50,7 @@ final class TurnMessagesState extends ActorState
     public array $numbers = [];
 
     public function __construct(
-        private readonly InboxesApi $inboxes,
+        private readonly Inboxes $inboxes,
         private readonly MessageTextWriter $writer,
         private readonly ActorResolver $actors,
     ) {}
@@ -86,11 +86,11 @@ final class TurnMessagesState extends ActorState
     #[Hook(HookType::ToolFinished)]
     public function onToolFinished(HookCall $call): Generator
     {
-        $messages = $this->pendingMessages();
+        $messageIds = $this->pendingIds();
 
-        if ($messages !== []) {
-            yield new ContextLine($this->textAfter(__('agents.states.turn_messages.while_working'), $messages));
-            yield from $this->read($messages);
+        if ($messageIds !== []) {
+            yield new ContextLine($this->textAfter(__('agents.states.turn_messages.while_working'), $messageIds));
+            yield from $this->read($messageIds);
         }
     }
 
@@ -104,13 +104,13 @@ final class TurnMessagesState extends ActorState
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): Generator
     {
-        $messages = $this->pendingMessages();
+        $messageIds = $this->pendingIds();
 
-        if ($messages !== []) {
-            $reason = StateResponse::deny($this->textAfter(__('agents.states.turn_messages.at_a_stop'), $messages));
+        if ($messageIds !== []) {
+            $reason = StateResponse::deny($this->textAfter(__('agents.states.turn_messages.at_a_stop'), $messageIds));
 
             yield $reason;
-            yield new OnDelivery(fn (): Generator => $this->read($messages), Option::fromValue($reason));
+            yield new OnDelivery(fn (): Generator => $this->read($messageIds), Option::fromValue($reason));
         }
     }
 
@@ -159,48 +159,43 @@ final class TurnMessagesState extends ActorState
     /**
      * The messages the agent has not been given yet that are still there, oldest first; none once it left the inbox.
      *
-     * @return list<MessageResource>
+     * @return list<string>
      */
-    private function pendingMessages(): array
+    private function pendingIds(): array
     {
-        $reader = $this->actors->actorOf($this->actorId);
         $numbers = $this->numbers;
 
         asort($numbers);
 
         $messageIds = array_map(strval(...), array_keys($numbers));
+        $reader = $this->actors->actorOf($this->actorId);
+        $pending = MessageFilters::inInbox($this->inboxId)->forActor($reader)->only($messageIds);
 
-        foreach ($this->inboxes->memberInboxOf($reader, $this->inboxId) as $inbox) {
-            return $this->inboxes->messagesOf($inbox->id, $messageIds);
-        }
-
-        return [];
+        return $this->inboxes->messageHeaders($pending)->keys()->values()->all();
     }
 
     /**
      * The opening line and the messages, as the agent reads them.
      *
      * @param  string  $opening
-     * @param  list<MessageResource>  $messages
+     * @param  list<string>  $messageIds
      * @return string
      */
-    private function textAfter(string $opening, array $messages): string
+    private function textAfter(string $opening, array $messageIds): string
     {
         $reader = $this->actors->actorOf($this->actorId);
 
-        return implode("\n\n", [$opening, $this->writer->textsOf($this->inboxId, $messages, $reader)]);
+        return implode("\n\n", [$opening, $this->writer->textsOf($this->inboxId, $messageIds, $reader)]);
     }
 
     /**
      * Records that the agent read the messages it was given.
      *
-     * @param  list<MessageResource>  $messages
+     * @param  list<string>  $messageIds
      * @return Generator<mixed, ReadMessagesCommand>
      */
-    private function read(array $messages): Generator
+    private function read(array $messageIds): Generator
     {
-        $messageIds = array_map(static fn (MessageResource $message): string => $message->id, $messages);
-
         yield new ReadMessagesCommand($this->inboxId, $messageIds);
     }
 

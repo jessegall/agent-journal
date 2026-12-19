@@ -138,7 +138,8 @@ final class ApiResourceWriter extends RefactorTool
     }
 
     /**
-     * Names each model as its resource in the types and doc comments of the code of another domain.
+     * Names each model in the types and doc comments of the code of another domain as its resource, or as the contract
+     * that domain's API gives back.
      */
     #[AllowsEveryFile('any class may use a resource or a model of another domain')]
     private function writeForeignTypes(CodebaseTree $tree): void
@@ -146,7 +147,7 @@ final class ApiResourceWriter extends RefactorTool
         $resources = ResourceTypeMap::of($tree);
         $domains = [];
 
-        foreach (array_keys($resources->resources) as $model) {
+        foreach ([...array_keys($resources->resources), ...array_values($resources->resources)] as $model) {
             $path = $tree->declaringFileOf($model)?->path;
 
             $domains[$model] = $path === null ? null : RelationApiWriter::domainOf($path);
@@ -154,9 +155,10 @@ final class ApiResourceWriter extends RefactorTool
 
         foreach ($tree->files() as $file) {
             $domain = RelationApiWriter::domainOf($file->path);
-            $isSource = str_contains($file->path, '/src/') && ! str_contains($file->path, '/Concerns/Api/');
+            $isSource = str_contains($file->path, '/src/') || str_contains($file->path, '/tests/');
+            $isGenerated = str_contains($file->path, '/Concerns/Api/');
 
-            if ($domain === null || ! $isSource) {
+            if ($domain === null || ! $isSource || $isGenerated) {
                 continue;
             }
 

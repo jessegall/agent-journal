@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Engine\Data\Attributes\RelatedResourceOf;
+use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Options\Option;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -25,7 +26,9 @@ use PHPStan\PhpDocParser\Ast\Type\UnionTypeNode;
 /**
  * Reads the properties a model's Resource holds from the parsed doc block of the model: every column it lets be written
  * and every accessor, unless the model hides it, then every relation, a to-many one as a collection of the related
- * Resources and a single one as an Option of the related Resource, both empty when the relation was not loaded.
+ * Resources and a single one as an Option of the related Resource, both empty when the relation was not loaded. A model
+ * that provides an API record gives a to-many one as an Option, so one that was not loaded never reads as empty. A
+ * relation to a record of another domain is left out: that domain's API gives it.
  */
 final readonly class ResourceShapeReader
 {
@@ -136,6 +139,7 @@ final readonly class ResourceShapeReader
         $hidden = self::hiddenColumnsOf($model);
         $documented = DocumentedPropertyReader::of($model);
         $accessors = self::accessorsOf($model);
+        $isApiRecord = self::providesApiRecord($model);
         $columns = [];
         $related = [];
 
@@ -143,8 +147,16 @@ final readonly class ResourceShapeReader
             $isShown = ! in_array($name, $hidden, true);
             $isColumn = in_array($name, $documented->writable, true) || in_array($name, $accessors, true);
 
+            $isForeign = isset($relations[$name]) && self::isForeignRelation($model, $type, $names);
+
+            if ($isForeign) {
+                continue;
+            }
+
             if (isset($relations[$name])) {
-                array_push($related, ...self::relationPropertyOf($name, $type, $relations[$name], $names));
+                $properties = self::relationPropertyOf($name, $type, $relations[$name], $names);
+
+                array_push($related, ...($isApiRecord ? array_map(self::asOption(...), $properties) : $properties));
             } elseif ($isShown && $isColumn) {
                 $columns[] = self::columnPropertyOf($name, $type, $names);
             } elseif ($isShown && self::isSelectedValue($name, $type, $relations)) {
@@ -157,6 +169,56 @@ final readonly class ResourceShapeReader
         [$ids, $others] = new Collection($columns)->partition(self::isId(...));
 
         return [...$ids->values()->all(), ...$others->values()->all(), ...$related];
+    }
+
+    /**
+     * Whether the relation's type names a model that stands under another Models folder than the model itself.
+     */
+    private static function isForeignRelation(Class_ $model, TypeNode $type, DocumentNameResolver $names): bool
+    {
+        $owner = self::modelsFolderOf((string) $model->namespacedName?->toString());
+
+        return array_any(
+            self::classesIn($type, $names),
+            static fn (string $class): bool => str_contains($class, '\\Models\\') && self::modelsFolderOf($class) !== $owner,
+        );
+    }
+
+    /**
+     * The namespace a model's Models folder stands in.
+     */
+    private static function modelsFolderOf(string $model): string
+    {
+        return Str::before($model, '\\Models\\');
+    }
+
+    /**
+     * Whether the model's Resource is the record its domain's API gives back.
+     */
+    private static function providesApiRecord(Class_ $model): bool
+    {
+        return array_any(
+            $model->implements,
+            static fn (Name $name): bool => $name->getAttribute('resolvedName', $name)->toString() === ApiRecordProvider::class,
+        );
+    }
+
+    /**
+     * The property of a to-many relation as an Option of its collection; any other property as it is.
+     */
+    private static function asOption(ResourceProperty $property): ResourceProperty
+    {
+        if ($property->collectionOf === null) {
+            return $property;
+        }
+
+        return new ResourceProperty(
+            $property->name,
+            'Option',
+            "Option<{$property->documentedType}>",
+            [Option::class, ...$property->imports],
+            relatedModel: $property->relatedModel,
+        );
     }
 
     /**

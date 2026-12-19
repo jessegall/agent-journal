@@ -171,7 +171,7 @@ final readonly class WholeCodebaseReadValidator extends CodeValidator
     /**
      * The words as one text when they are written out, or null when they are worked out.
      */
-    private static function wordsKeyOf(Arg|null $words): string|null
+    private static function wordsKeyOf(Arg|null $words = null): string|null
     {
         $value = $words?->value;
 
@@ -195,7 +195,7 @@ final readonly class WholeCodebaseReadValidator extends CodeValidator
     /**
      * The text of an item written out as a string, or null.
      */
-    private static function textOf(ArrayItem|null $item): string|null
+    private static function textOf(ArrayItem|null $item = null): string|null
     {
         if ($item?->value instanceof String_) {
             return $item->value->value;

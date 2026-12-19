@@ -1,7 +1,4 @@
-import { TerminalMenuItemData, MenuNoticeData, DriverRunResource } from '../core';
-import { ActorResource } from '../actors';
-import { InboxResource } from '../inboxes';
-import { ProjectResource } from '../projects';
+import { TerminalMenuItemData, MenuNoticeData } from '../core';
 export type AllowTerminalChatContinuationData = {
 readonly continueCode: string,
 };
@@ -80,8 +77,4 @@ readonly continueUntil: string | null,
 readonly isContinueAllowed: boolean,
 readonly skipsPermissions: boolean,
 readonly canType: boolean,
-readonly agentActor: ActorResource | null,
-readonly driverRun: DriverRunResource | null,
-readonly inbox: InboxResource | null,
-readonly project: ProjectResource | null,
 };

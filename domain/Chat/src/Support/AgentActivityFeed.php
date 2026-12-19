@@ -8,7 +8,9 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Chat\Broadcasts\ChatAgentActivityShown;
 use Domain\Chat\Data\ChatAgentActivityData;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\InboxFilters;
 use Illuminate\Cache\CacheManager;
 use Illuminate\Contracts\Events\Dispatcher;
 
@@ -34,7 +36,7 @@ final readonly class AgentActivityFeed
      */
     private const int KEPT_SECONDS_LIMIT = 3600;
 
-    public function __construct(private Dispatcher $events, private CacheManager $cache, private InboxesApi $inboxes) {}
+    public function __construct(private Dispatcher $events, private CacheManager $cache, private Inboxes $inboxes) {}
 
     /**
      * Adds the activity to its run's latest and requests a refresh of the open pages of the run's chat.
@@ -90,7 +92,9 @@ final readonly class AgentActivityFeed
      */
     private function announce(string $inboxId, string $actorId): void
     {
-        $viewerIds = array_diff($this->inboxes->memberIdsOf($inboxId), [$actorId]);
+        $viewerIds = $this->inboxes->find($inboxId, InboxFilters::all()->withMembers())
+            ->map(static fn (InboxContract $inbox): array => array_diff($inbox->memberActorIds(), [$actorId]))
+            ->getOrElse([]);
 
         foreach ($viewerIds as $viewerId) {
             $this->events->dispatch(new ChatAgentActivityShown($viewerId, $inboxId));

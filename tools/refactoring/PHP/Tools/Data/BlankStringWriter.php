@@ -1701,7 +1701,7 @@ final class BlankStringWriter extends RefactorTool
     /**
      * The name of the variable or property the node gives its first value, none for any other node.
      */
-    private static function startedNameOf(Node|null $node): string|null
+    private static function startedNameOf(Node|null $node = null): string|null
     {
         $assigned = $node instanceof Assign ? $node->var : null;
 

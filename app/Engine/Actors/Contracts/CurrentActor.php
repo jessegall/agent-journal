@@ -39,4 +39,14 @@ interface CurrentActor
      * @return TResult
      */
     public function actingAs(string $actorId, Closure $work): mixed;
+
+    /**
+     * Does the work as nobody, such as preparing a text an agent may get later, and acts as before once it is done.
+     *
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $work
+     * @return TResult
+     */
+    public function withoutActor(Closure $work): mixed;
 }

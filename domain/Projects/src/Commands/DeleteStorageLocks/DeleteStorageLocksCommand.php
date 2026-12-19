@@ -12,7 +12,7 @@ use Domain\Projects\Resources\StorageLockResource;
 /**
  * Gives back every folder the actor wrote in, once its turns and commands really ended.
  *
- * @extends ProjectCommand<array<int, StorageLockResource>>
+ * @extends ProjectCommand<list<StorageLockResource>>
  */
 final readonly class DeleteStorageLocksCommand extends ProjectCommand
 {

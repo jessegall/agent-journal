@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, IconMark, MenuReferenceData, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ScrollListData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, DriverRunResource, DriverRunHookCallResource } from '../core';
+import { PageActionData, CreationFormData, Icon, IconMark, MenuReferenceData, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ScrollListData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData } from '../core';
 export type CreateInboxData = {
 readonly label: string,
 };
@@ -65,11 +65,11 @@ readonly createdAt: string,
 readonly updatedAt: string,
 readonly unreadCount: number | null,
 readonly tabPosition: number | null,
-readonly members: InboxMemberResource[],
-readonly messages: MessageResource[],
-readonly newestMessages: MessageResource[],
-readonly reactions: MessageReactionResource[],
-readonly uploads: UploadResource[],
+readonly members: InboxMemberResource[] | null,
+readonly messages: MessageResource[] | null,
+readonly newestMessages: MessageResource[] | null,
+readonly reactions: MessageReactionResource[] | null,
+readonly uploads: UploadResource[] | null,
 };
 export type InboxShowPage = {
 reader?: RecordReaderData,
@@ -134,7 +134,6 @@ readonly firstReadAt: string,
 readonly settledAt: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
-readonly lastRun: DriverRunResource | null,
 readonly reply: MessageResource | null,
 readonly root: MessageResource | null,
 };
@@ -149,22 +148,23 @@ readonly number: number,
 readonly body: string,
 readonly createdAt: string,
 readonly updatedAt: string,
-readonly closingHook: DriverRunHookCallResource | null,
-readonly reactions: MessageReactionResource[],
-readonly readers: MessageReaderResource[],
-readonly receipts: MessageReceiptResource[],
+readonly hasAnswer: boolean | null,
+readonly awaitsOthers: boolean | null,
+readonly inboxMembers: InboxMemberResource[] | null,
+readonly reactions: MessageReactionResource[] | null,
+readonly readers: MessageReaderResource[] | null,
+readonly receipts: MessageReceiptResource[] | null,
+readonly replies: MessageResource[] | null,
 readonly repliesToMessage: MessageResource | null,
 readonly root: InboxResource | null,
-readonly uploads: UploadResource[],
-};
-export type MessageWindow = {
-readonly repliedMessages: MessageResource[],
-readonly unreadIds: string[],
-readonly repliedIds: string[],
-readonly uploads: UploadResource[],
-readonly reactions: MessageReactionResource[],
+readonly uploads: UploadResource[] | null,
 };
 export type Reaction = '👍' | '❤️' | '😂' | '🎉' | '👀' | '✅';
+export type ReplyTurn = {
+readonly actor: undefined,
+readonly given: undefined | null,
+readonly reply: TurnReply | null,
+};
 export type TaggedReplyBody = {
 readonly inboxId: string,
 readonly messageNumber: number,
@@ -188,9 +188,6 @@ readonly requiresQuestion: boolean,
 export type UpdateInboxData = {
 readonly label: string,
 };
-export type UpdateInboxMemberData = {
-readonly isHidden: boolean,
-};
 export type UpdateMessageData = {
 readonly body: string,
 };
@@ -210,13 +207,4 @@ readonly storedPath: string,
 readonly createdAt: string,
 readonly message: MessageResource | null,
 readonly root: InboxResource | null,
-readonly isShared: boolean,
-readonly isStored: boolean,
-readonly isImage: boolean,
-};
-export type WaitingMessage = {
-readonly inboxId: string,
-readonly messageId: string,
-readonly writerId: string,
-readonly number: number,
 };

@@ -7,10 +7,10 @@ namespace Domain\Core\Inboxes\Tests\Commands;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Events\MessageReactionAdded;
-use Domain\Core\Inboxes\InboxesApi;
 
 #[CommandTest(AddMessageReactionCommand::class)]
 final class AddMessageReactionTest extends EngineTestCase
@@ -18,10 +18,10 @@ final class AddMessageReactionTest extends EngineTestCase
     public function test_a_reaction_is_given_once_per_actor_and_emoji(): void
     {
         $actor = $this->actor();
-        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes = $this->domain(Inboxes::class);
         $inbox = $inboxes->create(label: 'Team', members: [$actor]);
-        $message = $inboxes->createMessage($inbox->id, body: 'Hello');
-        $data = MessageReactionData::from(Reaction::ThumbsUp);
+        $message = $inboxes->send($inbox->id, 'Hello');
+        $data = MessageReactionData::new(Reaction::ThumbsUp);
 
         $this->recordEvents();
 
@@ -36,10 +36,10 @@ final class AddMessageReactionTest extends EngineTestCase
     {
         $writer = $this->actor();
         $reader = $this->newActor();
-        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes = $this->domain(Inboxes::class);
         $inbox = $inboxes->create(label: 'Team', members: [$writer, $reader]);
-        $message = $inboxes->createMessage($inbox->id, body: 'Hello');
-        $data = MessageReactionData::from(Reaction::ThumbsUp);
+        $message = $inboxes->send($inbox->id, 'Hello');
+        $data = MessageReactionData::new(Reaction::ThumbsUp);
 
         $this->dispatch(new AddMessageReactionCommand($inbox->id, $message->id, $data));
 

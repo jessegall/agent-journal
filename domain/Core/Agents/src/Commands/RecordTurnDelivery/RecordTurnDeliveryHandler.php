@@ -9,22 +9,19 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Models\TurnDelivery;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 
 #[Handles(RecordTurnDeliveryCommand::class)]
 final readonly class RecordTurnDeliveryHandler extends CommandHandler
 {
-    public function __construct(private InboxesApi $inboxes) {}
-
     /**
      * Records the observation on the agent's delivery of the batch, locked first; a batch taken also keeps the earlier
      * waiting deliveries that held its messages to the ones it did not take.
      */
-    public function handle(RecordTurnDeliveryCommand $command, Actor $actor): TurnDelivery
+    public function handle(RecordTurnDeliveryCommand $command, Actor $actor, InboxContract $inbox): TurnDelivery
     {
         $observation = $command->observation;
 
-        $inbox = $this->inboxes->findOrFail($command->inboxId);
         $delivery = TurnDelivery::record($actor, $inbox, $observation);
 
         if ($observation->status->is(TurnDeliveryStatus::Accepted)) {

@@ -5,19 +5,10 @@ declare(strict_types=1);
 namespace Domain\Chat\Resources;
 
 use App\Engine\Attributes\Generated;
-use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
-use App\Engine\Sessions\Models\DriverRunHookCall;
-use App\Engine\Sessions\Resources\DriverRunHookCallResource;
-use App\Engine\Shell\Models\Process;
-use App\Engine\Shell\Resources\ProcessResource;
 use Domain\Chat\Data\ChatMarkDetailData;
 use Domain\Chat\Enums\ChatMarkType;
-use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Core\Inboxes\Models\Message;
-use Domain\Core\Inboxes\Resources\InboxResource;
-use Domain\Core\Inboxes\Resources\MessageResource;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -49,10 +40,6 @@ final class ChatMarkResource extends JournalResource
      * @param  int  $version
      * @param  Option<string>  $occurrence
      * @param  Option<string>  $preview
-     * @param  Option<InboxResource>  $inbox
-     * @param  Option<ProcessResource>  $process
-     * @param  Option<MessageResource>  $replyMessage
-     * @param  Option<DriverRunHookCallResource>  $toolCall
      */
     public function __construct(
         public readonly string $id,
@@ -74,13 +61,5 @@ final class ChatMarkResource extends JournalResource
         public readonly int $version,
         public readonly Option $occurrence,
         public readonly Option $preview,
-        #[RelatedResourceOf(Inbox::class)]
-        public readonly Option $inbox,
-        #[RelatedResourceOf(Process::class)]
-        public readonly Option $process,
-        #[RelatedResourceOf(Message::class)]
-        public readonly Option $replyMessage,
-        #[RelatedResourceOf(DriverRunHookCall::class)]
-        public readonly Option $toolCall,
     ) {}
 }

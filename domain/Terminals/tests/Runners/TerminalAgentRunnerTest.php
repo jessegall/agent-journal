@@ -20,7 +20,8 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\MessageFilters;
 use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
 use Domain\Instructions\Data\CreateUserInstructionData;
 use Domain\Projects\ProjectsApi;
@@ -65,8 +66,8 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $run = $this->dispatch($command);
         $chat = TerminalChat::query()->forAgent($run->actorId)->firstOrFail();
-        $inboxes = $this->domain(InboxesApi::class);
-        $message = $inboxes->createMessage($chat->inbox_id, body: 'Hello');
+        $inboxes = $this->domain(Inboxes::class);
+        $message = $inboxes->send($chat->inbox_id, 'Hello');
 
         $this->app->call([new ReplyToMessage($run->actorId, $chat->inbox_id, $message->id), 'handle']);
         $this->app->call([new ReplyToMessage($run->actorId, $chat->inbox_id, $message->id), 'handle']);
@@ -85,7 +86,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $firstContext = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse('');
         $nextContext = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse('');
 
-        $this->assertSame([$message->id], $inboxes->unreadMessageIdsOf($chat->inbox_id, $agent));
+        $this->assertSame([$message->id], $inboxes->messageHeaders(MessageFilters::inInbox($chat->inbox_id)->unreadBy($agent))->keys()->all());
         $this->assertSame(1, DriverRun::query()->count());
         $this->assertSame(1, substr_count($firstContext, $message->body));
         $this->assertStringNotContainsString($message->body, $nextContext);
@@ -119,7 +120,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $run = $this->dispatch($command);
         $chat = TerminalChat::query()->forAgent($run->actorId)->firstOrFail();
-        $message = $this->domain(InboxesApi::class)->createMessage($chat->inbox_id, body: 'Hello');
+        $message = $this->domain(Inboxes::class)->send($chat->inbox_id, 'Hello');
 
         $this->app->call([new ReplyToMessage($run->actorId, $chat->inbox_id, $message->id), 'handle']);
 
@@ -164,8 +165,8 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $run = $this->dispatch($command);
         $chat = TerminalChat::query()->forAgent($run->actorId)->firstOrFail();
-        $inboxes = $this->domain(InboxesApi::class);
-        $message = $inboxes->createMessage($chat->inbox_id, body: 'Hello');
+        $inboxes = $this->domain(Inboxes::class);
+        $message = $inboxes->send($chat->inbox_id, 'Hello');
 
         $this->app->call([new ReplyToMessage($run->actorId, $chat->inbox_id, $message->id), 'handle']);
 
@@ -190,7 +191,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         );
 
         $this->assertStringContainsString($message->body, $context);
-        $this->assertSame([], $inboxes->unreadMessageIdsOf($chat->inbox_id, $agent));
+        $this->assertSame([], $inboxes->messageHeaders(MessageFilters::inInbox($chat->inbox_id)->unreadBy($agent))->keys()->all());
         $this->assertStringNotContainsString($message->body, $again);
     }
 
@@ -222,14 +223,16 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $run = $this->dispatch($command);
         $chat = TerminalChat::query()->forAgent($run->actorId)->firstOrFail();
-        $inboxes = $this->domain(InboxesApi::class);
-        $message = $inboxes->createMessage($chat->inbox_id, body: 'Hello');
+        $inboxes = $this->domain(Inboxes::class);
+        $message = $inboxes->send($chat->inbox_id, 'Hello');
 
         $this->app->call([new ReplyToMessage($run->actorId, $chat->inbox_id, $message->id), 'handle']);
 
         $agent = $this->domain(ActorsApi::class)->findOrFail($run->actorId);
 
-        $this->asActor($agent, fn () => $inboxes->readMessages($chat->inbox_id, [$message->id]));
+        $this->asActor($agent, fn () => $inboxes->findMessages(MessageFilters::inInbox($chat->inbox_id)->only([
+            $message->id,
+        ])));
 
         $call = new HookCall(
             'UserPromptSubmit',

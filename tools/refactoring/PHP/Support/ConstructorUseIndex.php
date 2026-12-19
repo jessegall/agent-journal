@@ -178,7 +178,7 @@ final class ConstructorUseIndex
      * @param  Node|null  $argument
      * @return array<string, list<array{TreeFile, ArrayItem}>>
      */
-    private static function withItems(array $items, string $className, TreeFile $file, Node|null $argument): array
+    private static function withItems(array $items, string $className, TreeFile $file, Node|null $argument = null): array
     {
         $array = $argument instanceof Arg ? $argument->value : null;
 

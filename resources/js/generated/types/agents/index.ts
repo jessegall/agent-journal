@@ -1,6 +1,4 @@
-import { ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, DriverMarkData, AccountSignInData, Icon, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, DialogReferenceData, CreationFormData, IconMark, UsageData, DeletionData, PagePanelData, AccountResource, DriverRunResource, AgentPublicationResource } from '../core';
-import { ActorResource } from '../actors';
-import { InboxResource, MessageResource } from '../inboxes';
+import { ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, DriverMarkData, AccountSignInData, Icon, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, DialogReferenceData, CreationFormData, IconMark, UsageData, DeletionData, PagePanelData } from '../core';
 export type AccountAgentsPage = {
 addAccount?: AddAccountDialogData,
 results?: ListResultsData,
@@ -151,11 +149,7 @@ readonly inputDigest: string,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly child: AgentResource | null,
-readonly childActor: ActorResource | null,
-readonly inbox: InboxResource | null,
-readonly message: MessageResource | null,
 readonly parent: AgentResource | null,
-readonly parentActor: ActorResource | null,
 };
 export type AgentListFilter = 'all' | 'journal' | 'terminal';
 export type AgentListItemData = {
@@ -219,12 +213,9 @@ readonly effort: string,
 readonly subagentType: SubagentType | null,
 readonly originSubject: string | null,
 readonly nativeKey: string | null,
-readonly account: AccountResource | null,
 readonly children: AgentResource[],
 readonly nativeOccurrence: NativeOccurrenceResource | null,
-readonly openRuns: DriverRunResource[],
 readonly parent: AgentResource | null,
-readonly publication: AgentPublicationResource | null,
 readonly isNative: boolean,
 };
 export type AgentShowPage = {
@@ -331,8 +322,6 @@ readonly sequence: number,
 readonly status: NativeStatus,
 readonly createdAt: string,
 readonly updatedAt: string,
-readonly driverRun: DriverRunResource | null,
-readonly hostActor: ActorResource | null,
 readonly root: AgentResource | null,
 };
 export type NativeStatus = 'running' | 'finished' | 'interrupted';
@@ -376,7 +365,6 @@ readonly version: number,
 readonly reason: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
-readonly inbox: InboxResource | null,
 };
 export type TurnDeliveryStatus = 'waiting' | 'sending' | 'accepted';
 export type UpdateAgentData = {

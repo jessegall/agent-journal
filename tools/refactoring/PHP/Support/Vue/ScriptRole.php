@@ -21,7 +21,7 @@ enum ScriptRole
     /**
      * Whether the name's value has this role; false for a name the script does not explain.
      */
-    public function isRoleOf(ScriptValue|null $value): bool
+    public function isRoleOf(ScriptValue|null $value = null): bool
     {
         return $value instanceof ScriptValue && $value->role->is($this);
     }

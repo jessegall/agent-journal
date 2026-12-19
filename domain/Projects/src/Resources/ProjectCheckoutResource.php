@@ -8,8 +8,6 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
-use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Projects\Enums\CheckoutRole;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
@@ -42,7 +40,6 @@ final class ProjectCheckoutResource extends JournalResource
      * @param  CheckoutRole  $role
      * @param  Option<string>  $occurrence
      * @param  string  $sourceGeneration
-     * @param  Option<InboxResource>  $assignmentInbox
      * @param  Option<ProjectResource>  $project
      * @param  Option<ProjectStorageResource>  $source
      * @param  Option<ProjectStorageResource>  $storage
@@ -67,8 +64,6 @@ final class ProjectCheckoutResource extends JournalResource
         public readonly CheckoutRole $role,
         public readonly Option $occurrence,
         public readonly string $sourceGeneration,
-        #[RelatedResourceOf(Inbox::class)]
-        public readonly Option $assignmentInbox,
         #[RelatedResourceOf(Project::class)]
         public readonly Option $project,
         #[RelatedResourceOf(ProjectStorage::class)]

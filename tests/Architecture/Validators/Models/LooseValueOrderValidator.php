@@ -37,7 +37,7 @@ final readonly class LooseValueOrderValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'loose-value-order:1';
+        return 'loose-value-order:2';
     }
 
     /**

@@ -250,7 +250,7 @@ final class StateQuestionWriter extends RefactorTool
      * @param  list<Param>|null  $parameters
      * @return string|null
      */
-    private static function refusalOf(ClassLike $class, ClassMethod $method, Assign $assign, string $name, array|null $parameters): string|null
+    private static function refusalOf(ClassLike $class, ClassMethod $method, Assign $assign, string $name, array|null $parameters = null): string|null
     {
         $assigned = new NodeFinder()->find($method->stmts ?? [], static fn (Node $node): bool => $node instanceof Assign
             && $node->var instanceof Variable && $node->var->name === $name);
@@ -400,7 +400,7 @@ final class StateQuestionWriter extends RefactorTool
      * @param  Identifier|Node\Name|ComplexType|null  $type
      * @return string
      */
-    private static function nativeTypeOf(Identifier|Node\Name|ComplexType|null $type): string
+    private static function nativeTypeOf(Identifier|Node\Name|ComplexType|null $type = null): string
     {
         if ($type instanceof Node\Name) {
             return $type->getLast();

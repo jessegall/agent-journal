@@ -38,7 +38,7 @@ final readonly class ReplyAfterCommandsEnded
         $actor = $this->actors->actorOf($finished->actorId);
 
         foreach ($this->triggers->triggersFor($actor) as $trigger) {
-            $this->jobs->dispatch(new ReplyToMessage($actor->getKey(), $trigger->inboxId, $trigger->messageId));
+            $this->jobs->dispatch(new ReplyToMessage($actor->getKey(), $trigger->inboxId, $trigger->id));
         }
     }
 

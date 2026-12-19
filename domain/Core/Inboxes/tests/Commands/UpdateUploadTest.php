@@ -8,10 +8,10 @@ use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\Events\UploadShared;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
-use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -26,12 +26,12 @@ final class UpdateUploadTest extends EngineTestCase
         Storage::fake('uploads');
 
         $member = $this->actor();
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$member]);
+        $inbox = $this->domain(Inboxes::class)->create(label: 'Team', members: [$member]);
 
         $upload = $this->dispatch(
             new CreateUploadCommand(
                 $inbox->id,
-                CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)]),
+                CreateUploadData::new(UploadedFile::fake()->create('notes.txt', 2)),
             ),
         );
 
@@ -57,12 +57,12 @@ final class UpdateUploadTest extends EngineTestCase
         Storage::fake('uploads');
 
         $member = $this->actor();
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$member]);
+        $inbox = $this->domain(Inboxes::class)->create(label: 'Team', members: [$member]);
 
         $upload = $this->dispatch(
             new CreateUploadCommand(
                 $inbox->id,
-                CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)]),
+                CreateUploadData::new(UploadedFile::fake()->create('notes.txt', 2)),
             ),
         );
 
@@ -77,8 +77,8 @@ final class UpdateUploadTest extends EngineTestCase
     {
         Storage::fake('uploads');
 
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$this->actor()]);
-        $file = CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)]);
+        $inbox = $this->domain(Inboxes::class)->create(label: 'Team', members: [$this->actor()]);
+        $file = CreateUploadData::new(UploadedFile::fake()->create('notes.txt', 2));
         $upload = $this->dispatch(new CreateUploadCommand($inbox->id, $file));
         $stored = Inbox::query()->findOrFail($inbox->id)->getUpload($upload->id)->stored_path;
 

@@ -21,9 +21,9 @@ use Tests\Fixtures\CommandBuilder\PaintCommand;
 final class CommandBuilderTest extends EngineTestCase
 {
     /**
-     * The data.
+     * The body of the message the input sends.
      */
-    private const array DATA = ['body' => 'Hello'];
+    private const string BODY = 'Hello';
 
     public function test_each_value_is_taken_by_its_name_and_a_data_is_filled_by_its_class(): void
     {
@@ -36,7 +36,7 @@ final class CommandBuilderTest extends EngineTestCase
 
         $this->assertInstanceOf(CreateMessageCommand::class, $command);
         $this->assertSame(['i1', 'm1'], [$command->inboxId, $command->repliesToMessageId->get()]);
-        $this->assertEquals(CreateMessageData::from(self::DATA), $command->data);
+        $this->assertEquals(CreateMessageData::new(self::BODY), $command->data);
     }
 
     public function test_an_option_that_was_left_out_or_sent_empty_is_none(): void
@@ -78,13 +78,13 @@ final class CommandBuilderTest extends EngineTestCase
      */
     private static function inputOf(array $values): CommandInput
     {
-        return new readonly class($values, self::DATA) implements CommandInput
+        return new readonly class($values, CreateMessageData::new(self::BODY)) implements CommandInput
         {
             /**
              * @param  array<string, string>  $values
-             * @param  array<string, string>  $data
+             * @param  Data  $data
              */
-            public function __construct(private array $values, private array $data) {}
+            public function __construct(private array $values, private Data $data) {}
 
             #[Override]
             public function valueFor(ReflectedParameter $parameter): mixed
@@ -95,7 +95,7 @@ final class CommandBuilderTest extends EngineTestCase
             #[Override]
             public function dataOf(string $class): Data
             {
-                return $class::from($this->data);
+                return $this->data;
             }
         };
     }

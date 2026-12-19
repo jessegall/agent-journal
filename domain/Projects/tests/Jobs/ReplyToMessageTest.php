@@ -12,7 +12,8 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
@@ -41,13 +42,13 @@ final class ReplyToMessageTest extends EngineTestCase
         $project = $this->readyProject();
         $agentActor = $this->agentWithCopyOf($project);
 
-        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes = $this->domain(Inboxes::class);
         $inbox = $inboxes->create(label: 'Talk', members: [$user, $agentActor]);
-        $message = $inboxes->createMessage($inbox->id, body: 'Run the tests');
+        $message = $inboxes->send($inbox->id, 'Run the tests');
 
         $this->assertSame([], $this->bodiesWrittenBy($inbox->id, $agentActor->getKey()));
 
-        $this->assertSame([$message->id], $inboxes->unreadMessageIdsOf($inbox->id, $agentActor));
+        $this->assertSame([$message->id], $inboxes->messageHeaders(MessageFilters::inInbox($inbox->id)->unreadBy($agentActor))->keys()->all());
         $this->assertDatabaseMissing('agent_sessions', ['actor_id' => $agentActor->getKey()]);
     }
 
@@ -59,9 +60,9 @@ final class ReplyToMessageTest extends EngineTestCase
         $project = $this->readyProject();
         $agentActor = $this->agentWithCopyOf($project);
 
-        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes = $this->domain(Inboxes::class);
         $inbox = $inboxes->create(label: 'Talk', members: [$user, $agentActor]);
-        $message = $inboxes->createMessage($inbox->id, body: 'Run the tests');
+        $message = $inboxes->send($inbox->id, 'Run the tests');
 
         $this->app->call([new ReplyToMessage($agentActor->getKey(), $inbox->id, $message->id), 'handle']);
         $this->app->call([new ReplyToMessage($agentActor->getKey(), $inbox->id, $message->id, 1), 'handle']);
@@ -69,7 +70,7 @@ final class ReplyToMessageTest extends EngineTestCase
         Queue::assertPushed(ReplyToMessage::class, static fn (ReplyToMessage $job): bool => $job->attempt === 2);
 
         $this->assertCount(1, $this->messagesIn($inbox->id));
-        $this->assertSame([$message->id], $inboxes->unreadMessageIdsOf($inbox->id, $agentActor));
+        $this->assertSame([$message->id], $inboxes->messageHeaders(MessageFilters::inInbox($inbox->id)->unreadBy($agentActor))->keys()->all());
     }
 
     public function test_a_reply_is_tried_less_often_after_a_minute_and_no_more_once_the_wait_is_over(): void
@@ -78,9 +79,9 @@ final class ReplyToMessageTest extends EngineTestCase
 
         $user = $this->actor();
         $agentActor = $this->agentWithCopyOf($this->readyProject());
-        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes = $this->domain(Inboxes::class);
         $inbox = $inboxes->create(label: 'Talk', members: [$user, $agentActor]);
-        $message = $inboxes->createMessage($inbox->id, body: 'Run the tests');
+        $message = $inboxes->send($inbox->id, 'Run the tests');
 
         foreach ([12, 39] as $attempt) {
             $this->app->call([new ReplyToMessage($agentActor->getKey(), $inbox->id, $message->id, $attempt), 'handle']);
@@ -104,10 +105,10 @@ final class ReplyToMessageTest extends EngineTestCase
 
         $job->handle($this->app->make(CommandBus::class));
 
-        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes = $this->domain(Inboxes::class);
         $inbox = $inboxes->create(label: 'Talk', members: [$user, $agentActor]);
 
-        $inboxes->createMessage($inbox->id, body: 'Run the tests');
+        $inboxes->send($inbox->id, 'Run the tests');
 
         $this->assertSame(
             [ProjectRefused::emptyRepository()->getMessage()],

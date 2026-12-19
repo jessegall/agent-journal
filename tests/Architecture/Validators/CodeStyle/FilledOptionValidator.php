@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
+use App\Engine\Bus\Attributes\Target;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
+use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Name;
@@ -64,7 +66,7 @@ final readonly class FilledOptionValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'filled-option:1';
+        return 'filled-option:2';
     }
 
     /**
@@ -183,7 +185,7 @@ final readonly class FilledOptionValidator extends CodeValidator
                 }
 
                 foreach ($method->params as $position => $parameter) {
-                    if (self::isOption($parameter)) {
+                    if (self::isOption($parameter) && ! self::isTarget($parameter)) {
                         $facts[] = [
                             'type' => 'parameter',
                             'target' => self::targetOf($className, $method),
@@ -198,6 +200,17 @@ final readonly class FilledOptionValidator extends CodeValidator
         }
 
         return $facts;
+    }
+
+    /**
+     * Whether the parameter names a record the bus loads: as an Option it gives none for a record that is gone.
+     */
+    private static function isTarget(Param $parameter): bool
+    {
+        return array_any(
+            NodeIndex::findInstanceOf($parameter->attrGroups, Attribute::class),
+            static fn (Attribute $attribute): bool => $attribute->name->getLast() === class_basename(Target::class),
+        );
     }
 
     /**

@@ -9,8 +9,7 @@ use App\Engine\Presence\PresenceReader;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\AgentStatusReader;
 use Domain\Core\Agents\Resources\AgentResource;
-use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 
 /**
  * Reads the one agent a chat shows, so every part of the chat page names the same agent.
@@ -19,7 +18,6 @@ final readonly class ChatAgentReader
 {
     public function __construct(
         private AgentsApi $agents,
-        private InboxesApi $inboxes,
         private AgentStatusReader $statuses,
         private PresenceReader $presence,
     ) {}
@@ -27,21 +25,21 @@ final readonly class ChatAgentReader
     /**
      * The chat's agent, the newest when it has several; none for a chat without one.
      *
-     * @param  InboxResource  $inbox
+     * @param  InboxContract  $inbox
      * @return Option<AgentResource>
      */
-    public function agentOf(InboxResource $inbox): Option
+    public function agentOf(InboxContract $inbox): Option
     {
-        return $this->agents->newestOfActorIds($this->inboxes->memberIdsOf($inbox->id));
+        return $this->agents->newestOfActorIds($inbox->memberActorIds());
     }
 
     /**
      * The chat's agent while it is away; none when it is here or the chat has none.
      *
-     * @param  InboxResource  $inbox
+     * @param  InboxContract  $inbox
      * @return Option<AgentResource>
      */
-    public function awayAgentOf(InboxResource $inbox): Option
+    public function awayAgentOf(InboxContract $inbox): Option
     {
         return $this->agentOf($inbox)->filter($this->isAway(...));
     }

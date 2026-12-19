@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Domain\Scripts\Triggers;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\Option;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\Events\MessageCreated;
-use Domain\Core\Inboxes\Models\Message;
 use Domain\Scripts\Dto\MessageCreatedPayload;
+use Illuminate\Support\Collection;
 use Override;
 
 /**
@@ -16,6 +18,11 @@ use Override;
  */
 final readonly class MessageCreatedTrigger extends MessageTrigger
 {
+    public function __construct(Inboxes $inboxes, private CurrentActor $current)
+    {
+        parent::__construct($inboxes);
+    }
+
     /**
      * {@inheritDoc}
      */
@@ -51,7 +58,9 @@ final readonly class MessageCreatedTrigger extends MessageTrigger
     #[Override]
     public function valuesFor(object $occurrence, Actor $actor): Option
     {
-        return $this->messageShownTo($occurrence->inboxId, $occurrence->messageId, $actor)
-            ->map(MessageCreatedPayload::ofMessage(...));
+        $created = self::messageFor($occurrence->inboxId, $occurrence->messageId, $actor);
+        $messages = $this->current->withoutActor(fn (): Collection => $this->inboxes->findMessages($created));
+
+        return Option::fromValue($messages->first())->map(MessageCreatedPayload::ofMessage(...));
     }
 }

@@ -302,7 +302,7 @@ final readonly class ResourceShapeValidator extends CodeValidator
      * @param  Node|null  $type
      * @return string
      */
-    private static function typeText(Node|null $type): string
+    private static function typeText(Node|null $type = null): string
     {
         return match (true) {
             $type instanceof Identifier => $type->toString(),

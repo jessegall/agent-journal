@@ -20,6 +20,6 @@ final readonly class NegativeQuestion
     public function __construct(
         public ClassMethod $method,
         public string $positiveName,
-        public Expr|null $negated,
+        public Expr|null $negated = null,
     ) {}
 }

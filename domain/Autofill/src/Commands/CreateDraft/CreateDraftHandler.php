@@ -13,13 +13,14 @@ use App\Engine\Options\Some;
 use Domain\Autofill\Data\DrafterChatData;
 use Domain\Autofill\Models\Draft;
 use Domain\Chat\ChatApi;
-use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\InboxFilters;
 
 #[Handles(CreateDraftCommand::class)]
 final readonly class CreateDraftHandler extends CommandHandler
 {
-    public function __construct(private InboxesApi $inboxes, private ChatApi $chat) {}
+    public function __construct(private Inboxes $inboxes, private ChatApi $chat) {}
 
     /**
      * Starts the drafter's chat when there is none, creates the draft, and writes the drafter in it.
@@ -42,12 +43,12 @@ final readonly class CreateDraftHandler extends CommandHandler
      *
      * @param  CreateDraftCommand  $command
      * @param  Actor  $actor
-     * @return Option<InboxResource>
+     * @return Option<InboxContract>
      */
     private function chatOf(CreateDraftCommand $command, Actor $actor): Option
     {
         $memberChat = $command->chatId->flatMap(
-            $this->inboxes->memberInboxOf($actor, ?),
+            $this->inboxes->find(?, InboxFilters::forActor($actor)),
         );
 
         if ($memberChat->isDefined()) {
@@ -66,7 +67,7 @@ final readonly class CreateDraftHandler extends CommandHandler
      */
     private function writeDrafter(string $inboxId, Draft $draft): void
     {
-        $this->inboxes->createMessage($inboxId, body: $draft->prompt());
+        $this->inboxes->send($inboxId, $draft->prompt());
     }
 
     /**

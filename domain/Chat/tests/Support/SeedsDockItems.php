@@ -20,7 +20,7 @@ use Domain\Chat\Data\CreateDockItemData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Resources\DockItemResource;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Memory\MemoryApi;
 use Domain\Questions\Models\Question;
 use Domain\Questions\QuestionsApi;
@@ -35,7 +35,7 @@ trait SeedsDockItems
      */
     private function dockChat(): string
     {
-        return $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()])->id;
+        return $this->domain(Inboxes::class)->create(label: 'Talk', members: [$this->actor()])->id;
     }
 
     /**

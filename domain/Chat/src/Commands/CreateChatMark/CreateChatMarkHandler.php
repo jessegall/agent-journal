@@ -13,29 +13,28 @@ use App\Engine\Sessions\Models\DriverRunHookCall;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Dto\MarkWriter;
 use Domain\Chat\Models\ChatMark;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 
 #[Handles(CreateChatMarkCommand::class)]
 final readonly class CreateChatMarkHandler extends CommandHandler
 {
-    public function __construct(private CurrentRun $run, private InboxesApi $inboxes) {}
+    public function __construct(private CurrentRun $run) {}
 
     /**
      * Creates the chat mark for the actor.
      *
-     * @param  CreateChatMarkCommand  $command
      * @param  Actor  $actor
+     * @param  InboxContract  $inbox
      * @param  Option<DriverRunHookCall>  $toolCall
      * @param  CreateChatMarkData  $data
      * @return ChatMark
      */
     public function handle(
-        CreateChatMarkCommand $command,
         Actor $actor,
+        InboxContract $inbox,
         Option $toolCall,
         CreateChatMarkData $data,
     ): ChatMark {
-        $inbox = $this->inboxes->lockedInboxOf($command->inboxId);
         $writer = new MarkWriter($this->run->subject());
 
         return ChatMark::create($actor, $inbox, $writer, $toolCall, $data);

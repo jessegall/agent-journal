@@ -49,24 +49,24 @@ store.post = (args: { inbox: string | number } | [inbox: string | number ] | str
 })
 
 /**
-* @see \Domain\Chat\Http\Controllers\ToggleChatReactionController::__invoke
+* @see \Domain\Chat\Http\Controllers\ChatReactionController::addReaction
 * @route '/chats/{inbox}/messages/{message}/reactions'
 */
-export const reactions = (args: { inbox: string | number, message: string | number } | [inbox: string | number, message: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: reactions.url(args, options),
+export const addReaction = (args: { inbox: string | number, message: string | number } | [inbox: string | number, message: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: addReaction.url(args, options),
     method: 'post',
 })
 
-reactions.definition = {
+addReaction.definition = {
     methods: ["post"],
     url: '/chats/{inbox}/messages/{message}/reactions',
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \Domain\Chat\Http\Controllers\ToggleChatReactionController::__invoke
+* @see \Domain\Chat\Http\Controllers\ChatReactionController::addReaction
 * @route '/chats/{inbox}/messages/{message}/reactions'
 */
-reactions.url = (args: { inbox: string | number, message: string | number } | [inbox: string | number, message: string | number ], options?: RouteQueryOptions) => {
+addReaction.url = (args: { inbox: string | number, message: string | number } | [inbox: string | number, message: string | number ], options?: RouteQueryOptions) => {
     if (Array.isArray(args)) {
         args = {
             inbox: args[0],
@@ -81,24 +81,73 @@ reactions.url = (args: { inbox: string | number, message: string | number } | [i
         message: args.message,
     }
 
-    return reactions.definition.url
+    return addReaction.definition.url
             .replace('{inbox}', parsedArgs.inbox.toString())
             .replace('{message}', parsedArgs.message.toString())
             .replace(/\/+$/, '') + queryParams(options)
 }
 
 /**
-* @see \Domain\Chat\Http\Controllers\ToggleChatReactionController::__invoke
+* @see \Domain\Chat\Http\Controllers\ChatReactionController::addReaction
 * @route '/chats/{inbox}/messages/{message}/reactions'
 */
-reactions.post = (args: { inbox: string | number, message: string | number } | [inbox: string | number, message: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: reactions.url(args, options),
+addReaction.post = (args: { inbox: string | number, message: string | number } | [inbox: string | number, message: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: addReaction.url(args, options),
     method: 'post',
+})
+
+/**
+* @see \Domain\Chat\Http\Controllers\ChatReactionController::removeReaction
+* @route '/chats/{inbox}/messages/{message}/reactions'
+*/
+export const removeReaction = (args: { inbox: string | number, message: string | number } | [inbox: string | number, message: string | number ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+    url: removeReaction.url(args, options),
+    method: 'delete',
+})
+
+removeReaction.definition = {
+    methods: ["delete"],
+    url: '/chats/{inbox}/messages/{message}/reactions',
+} satisfies RouteDefinition<["delete"]>
+
+/**
+* @see \Domain\Chat\Http\Controllers\ChatReactionController::removeReaction
+* @route '/chats/{inbox}/messages/{message}/reactions'
+*/
+removeReaction.url = (args: { inbox: string | number, message: string | number } | [inbox: string | number, message: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            inbox: args[0],
+            message: args[1],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        inbox: args.inbox,
+        message: args.message,
+    }
+
+    return removeReaction.definition.url
+            .replace('{inbox}', parsedArgs.inbox.toString())
+            .replace('{message}', parsedArgs.message.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Chat\Http\Controllers\ChatReactionController::removeReaction
+* @route '/chats/{inbox}/messages/{message}/reactions'
+*/
+removeReaction.delete = (args: { inbox: string | number, message: string | number } | [inbox: string | number, message: string | number ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+    url: removeReaction.url(args, options),
+    method: 'delete',
 })
 
 const messages = {
     store: Object.assign(store, store),
-    reactions: Object.assign(reactions, reactions),
+    addReaction: Object.assign(addReaction, addReaction),
+    removeReaction: Object.assign(removeReaction, removeReaction),
 }
 
 export default messages

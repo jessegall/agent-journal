@@ -58,7 +58,7 @@ final class EnumCaseFinder
      *
      * @phpstan-assert-if-true String_|Int_ $value
      */
-    private static function isLiteral(Expr|null $value): bool
+    private static function isLiteral(Expr|null $value = null): bool
     {
         return $value instanceof String_ || $value instanceof Int_;
     }

@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Data\JournalData;
 use App\Engine\Data\JournalDto;
 use App\Engine\Data\JournalResource;
+use App\Engine\Domains\Contracts\ApiRecord;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Closure;
@@ -32,6 +33,7 @@ final readonly class LooseValueReader
         Option::class,
         JournalData::class,
         JournalDto::class,
+        ApiRecord::class,
     ];
 
     /**

@@ -10,8 +10,8 @@ use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Events\ChatMarkCreated;
-use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 
 #[CommandTest(CreateChatMarkCommand::class)]
 final class CreateChatMarkTest extends EngineTestCase
@@ -63,10 +63,10 @@ final class CreateChatMarkTest extends EngineTestCase
         $this->assertSame(ChatMarkType::Working, $mark->type);
     }
 
-    private function chat(): InboxResource
+    private function chat(): InboxContract
     {
         $actor = $this->actor();
 
-        return $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        return $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor]);
     }
 }

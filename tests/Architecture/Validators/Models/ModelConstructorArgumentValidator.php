@@ -43,7 +43,7 @@ final readonly class ModelConstructorArgumentValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'model-constructor-arguments:11';
+        return 'model-constructor-arguments:12';
     }
 
     /**

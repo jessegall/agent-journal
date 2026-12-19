@@ -13,7 +13,7 @@ use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Pages\ChatFileEditsPage;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Inertia\Testing\AssertableInertia;
 
 #[PageTest(ChatFileEditsPage::class)]
@@ -24,7 +24,7 @@ final class ChatFileEditsPageTest extends EngineTestCase
     public function test_the_file_edits_panel_lists_each_changed_file_with_its_lines(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $chat = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
 
         $entries = [

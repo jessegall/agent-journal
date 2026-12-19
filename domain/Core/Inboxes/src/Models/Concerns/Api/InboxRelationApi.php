@@ -13,24 +13,14 @@ use App\Engine\Attributes\Generated;
 trait InboxRelationApi
 {
     use InboxReactionsApi;
-    use InboxReactionsOfMessagesApi;
     use InboxMembersApi;
     use InboxMembershipsOfApi;
     use InboxMessagesApi;
     use InboxMessagesNumberedApi;
     use InboxMessagesOfTurnApi;
     use InboxQuestionsShownInApi;
-    use InboxLastMessagesApi;
-    use InboxMessagesBeforeApi;
-    use InboxFirstMessagesApi;
-    use InboxMessagesAfterApi;
     use InboxNewestMessagesApi;
-    use InboxMessagesReadByApi;
-    use InboxMessagesReadBySinceApi;
+    use InboxMessagesUnreadByApi;
     use InboxUnreadMessagesApi;
-    use InboxWaitingMessagesApi;
-    use InboxMessagesAwaitingReadersApi;
-    use InboxReceivedRepliesApi;
     use InboxUploadsApi;
-    use InboxUploadsOfMessagesApi;
 }

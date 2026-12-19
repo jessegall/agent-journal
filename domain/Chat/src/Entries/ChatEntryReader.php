@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Entries;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Drivers\DriverRegistry;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Models\User;
 use Domain\Chat\Data\ChatAuthorData;
 use Domain\Chat\Data\ChatEntryListData;
@@ -16,11 +19,11 @@ use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Support\MarkSummary;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Resources\InboxResource;
-use Domain\Core\Inboxes\Resources\MessageReactionResource;
-use Domain\Core\Inboxes\Resources\MessageResource;
-use Domain\Core\Inboxes\Resources\UploadResource;
+use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\MessageContract;
+use Domain\Core\Inboxes\Contracts\MessageHeader;
+use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Support\Collection;
 
 /**
@@ -36,50 +39,99 @@ final readonly class ChatEntryReader
         private MarkSummary $summaries,
         private DriverRegistry $drivers,
         private ChatAgentReader $chatAgents,
-        private InboxesApi $inboxes,
+        private Inboxes $inboxes,
         private MarkRegistry $marks,
     ) {}
 
     /**
-     * The entries of the page, in their order.
+     * The entries of the page in their order, which opens its messages for the viewer.
      */
-    public function listOf(InboxResource $inbox, ChatEntryPage $page): ChatEntryListData
+    public function listOf(InboxContract $inbox, ChatEntryPage $page): ChatEntryListData
     {
-        $factory = $this->factoryFor($inbox, $page);
-        $items = $page->records->map($factory->entryOf(...))->values()->all();
+        $viewer = $this->current->actor();
+        $messages = $this->messagesOf($inbox, $page, $viewer);
+        $factory = $this->factoryFor($inbox, $page, $messages, $viewer);
+
+        $items = [];
+
+        foreach ($page->records as $record) {
+            foreach (self::shownRecordOf($record, $messages) as $shown) {
+                $items[] = $factory->entryOf($shown);
+            }
+        }
 
         return ChatEntryListData::ofPage($inbox->id, $page, $items);
     }
 
     /**
-     * What the entries of the page are made with.
+     * What the entry of the record is made from: the mark itself, or the whole message; none for a message deleted since.
+     *
+     * @param  MessageHeader|ChatMark  $record
+     * @param  Collection<string, covariant MessageContract>  $messages
+     * @return Option<MessageContract|ChatMark>
      */
-    private function factoryFor(InboxResource $inbox, ChatEntryPage $page): ChatEntryFactory
+    private static function shownRecordOf(MessageHeader|ChatMark $record, Collection $messages): Option
     {
-        $viewer = $this->current->actor();
-        $messages = $page->messages();
+        if ($record instanceof ChatMark) {
+            return new Some($record);
+        }
+
+        return Option::fromValue($messages->get($record->id));
+    }
+
+    /**
+     * The messages of the page with all that shows with them, read at once.
+     *
+     * @param  InboxContract  $inbox
+     * @param  ChatEntryPage  $page
+     * @param  Actor  $viewer
+     * @return Collection<string, covariant MessageContract>
+     */
+    private function messagesOf(InboxContract $inbox, ChatEntryPage $page, Actor $viewer): Collection
+    {
+        $shown = MessageFilters::inInbox($inbox->id)
+            ->only($page->messageIds())
+            ->withQuoteAndFiles()
+            ->withReactions()
+            ->withDelivery($viewer);
+
+        return $this->inboxes->findMessages($shown);
+    }
+
+    /**
+     * What the entries of the page are made with.
+     *
+     * @param  InboxContract  $inbox
+     * @param  ChatEntryPage  $page
+     * @param  Collection<string, covariant MessageContract>  $messages
+     * @param  Actor  $viewer
+     * @return ChatEntryFactory
+     */
+    private function factoryFor(
+        InboxContract $inbox,
+        ChatEntryPage $page,
+        Collection $messages,
+        Actor $viewer,
+    ): ChatEntryFactory {
         $marks = $page->marks();
-        $window = $this->inboxes->windowOf($inbox->id, $viewer, $messages->pluck('id')->values()->all());
-        $replied = $window->repliedMessages;
-        $actorIds = $page->records->concat($replied)->map(self::actorIdOf(...))->unique()->values()->all();
+        $quotes = $messages->flatMap(static fn (MessageContract $message): array => [...$message->quotedMessage()]);
+
+        $actorIds = $messages->concat($quotes)->pluck('actorId')
+            ->concat($marks->pluck('actor_id'))
+            ->unique()
+            ->values()
+            ->all();
+
         $records = $marks->flatMap(static fn (ChatMark $mark): array => [...$mark->record()])->values()->all();
 
         $authorsByActorId = $this->authorsOf($actorIds);
-        $messagesById = $replied->keyBy('id')->all();
-        $unreadIds = $window->unreadIds;
-        $repliedIds = $window->repliedIds;
         $isAgentAway = $this->chatAgents->awayAgentOf($inbox)->isDefined();
 
         return new ChatEntryFactory(
             $authorsByActorId,
             $viewer->getKey(),
-            $messagesById,
-            $unreadIds,
-            $repliedIds,
             $isAgentAway,
-            self::uploadsByMessage($window->uploads),
             $this->cards->cardsOf($records),
-            self::reactionsByMessage($window->reactions),
             $this->summaries,
             $this->marks,
         );
@@ -104,53 +156,5 @@ final readonly class ChatEntryReader
         }
 
         return $authors;
-    }
-
-    /**
-     * The actor who wrote a message or whose work a mark records.
-     */
-    private static function actorIdOf(MessageResource|ChatMark $record): string
-    {
-        if ($record instanceof ChatMark) {
-            return $record->actor_id;
-        }
-
-        return $record->actorId;
-    }
-
-    /**
-     * The reactions, by the message each was given to.
-     *
-     * @param  Collection<int, MessageReactionResource>  $reactions
-     * @return array<string, list<MessageReactionResource>>
-     */
-    private static function reactionsByMessage(Collection $reactions): array
-    {
-        $reactionsByMessage = [];
-
-        foreach ($reactions as $reaction) {
-            $reactionsByMessage[$reaction->messageId][] = $reaction;
-        }
-
-        return $reactionsByMessage;
-    }
-
-    /**
-     * The files, by the message each was given with.
-     *
-     * @param  Collection<int, UploadResource>  $uploads
-     * @return array<string, list<UploadResource>>
-     */
-    private static function uploadsByMessage(Collection $uploads): array
-    {
-        $uploadsByMessage = [];
-
-        foreach ($uploads as $upload) {
-            foreach ($upload->messageId as $messageId) {
-                $uploadsByMessage[$messageId][] = $upload;
-            }
-        }
-
-        return $uploadsByMessage;
     }
 }

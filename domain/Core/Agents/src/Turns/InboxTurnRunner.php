@@ -9,19 +9,18 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Drivers\PromptDelivery;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Projects\WorkingFolderReader;
 use App\Engine\Sessions\SessionRunner;
 use App\Engine\Sessions\SessionSettings;
-use Closure;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Uploads\UploadMountResolver;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\MessageFilters;
 
 /**
  * Runs an agent's turn in an inbox and writes the reply the turn ends with there.
@@ -33,7 +32,7 @@ final readonly class InboxTurnRunner
         private ActorResolver $actors,
         private UploadMountResolver $uploads,
         private WorkingFolderReader $folders,
-        private InboxesApi $inboxes,
+        private Inboxes $inboxes,
         private CommandBus $commands,
     ) {}
 
@@ -59,7 +58,7 @@ final readonly class InboxTurnRunner
      */
     public function refuse(string $inboxId, DomainRefusal $refusal): void
     {
-        $this->reply($inboxId, $refusal->getMessage());
+        $this->inboxes->send($inboxId, $refusal->getMessage());
     }
 
     /**
@@ -104,7 +103,7 @@ final readonly class InboxTurnRunner
         $reply = $this->sessions->request($actor, $settings, $prompt, $delivery);
 
         foreach ($reply as $reply) {
-            $this->inboxes->writeTurnReply($inboxId, $reply->origin, $reply->text, repliesToMessageId: $newestId);
+            $this->inboxes->send($inboxId, $reply->text, $newestId, $reply->origin);
         }
     }
 
@@ -142,16 +141,15 @@ final readonly class InboxTurnRunner
 
         $sendingObservation = $this->observationOf($inboxId, $messageIds, TurnDeliveryStatus::Sending);
         $acceptedObservation = $this->observationOf($inboxId, $messageIds, TurnDeliveryStatus::Accepted);
-        $reading = $this->readingOf($inboxId, $messageIds);
 
         return new PromptDelivery(
             function () use ($actorId, $inboxId, $sendingObservation): void {
                 $this->commands->dispatch(new RecordTurnDeliveryCommand($actorId, $inboxId, $sendingObservation));
             },
-            function () use ($actorId, $inboxId, $acceptedObservation, $reading): void {
+            function () use ($actorId, $inboxId, $acceptedObservation, $messageIds): void {
                 $this->commands->dispatch(new RecordTurnDeliveryCommand($actorId, $inboxId, $acceptedObservation));
 
-                $reading();
+                $this->inboxes->findMessages(MessageFilters::inInbox($inboxId)->only($messageIds));
             },
         );
     }
@@ -184,31 +182,5 @@ final readonly class InboxTurnRunner
         $newestId = (string) array_last($messageIds);
 
         return InboxSubject::of($inboxId).":{$newestId}";
-    }
-
-    /**
-     * The work that records the agent as the reader of the messages, done once its program took them.
-     *
-     * @param  string  $inboxId
-     * @param  list<string>  $messageIds
-     * @return Closure(): void
-     */
-    private function readingOf(string $inboxId, array $messageIds): Closure
-    {
-        return function () use ($inboxId, $messageIds): void {
-            $this->inboxes->readMessages($inboxId, $messageIds);
-        };
-    }
-
-    /**
-     * Writes the agent's reply in the inbox.
-     *
-     * @param  string  $inboxId
-     * @param  string  $text
-     * @param  Option<string>  $repliedMessageId
-     */
-    private function reply(string $inboxId, string $text, Option $repliedMessageId = new None()): void
-    {
-        $this->inboxes->createReply($inboxId, $text, repliesToMessageId: $repliedMessageId);
     }
 }

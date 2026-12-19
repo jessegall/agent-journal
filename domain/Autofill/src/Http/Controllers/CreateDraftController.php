@@ -16,7 +16,8 @@ use Domain\Autofill\Commands\CreateDraft\CreateDraftCommand;
 use Domain\Autofill\Data\DrafterChatData;
 use Domain\Autofill\Http\Requests\CreateDraftRequest;
 use Domain\Autofill\Models\Draft;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\InboxFilters;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 use Illuminate\Routing\UrlGenerator;
@@ -31,7 +32,7 @@ final readonly class CreateDraftController
     public function __construct(
         private CommandBus $commands,
         private CurrentActor $current,
-        private InboxesApi $inboxes,
+        private Inboxes $inboxes,
         private Redirector $redirect,
         private UrlGenerator $urls,
     ) {}
@@ -81,7 +82,7 @@ final readonly class CreateDraftController
      */
     private function isMemberChat(Actor $actor, string $chatId): bool
     {
-        return $this->inboxes->memberInboxOf($actor, $chatId)->isDefined();
+        return $this->inboxes->find($chatId, InboxFilters::forActor($actor))->isDefined();
     }
 
     /**

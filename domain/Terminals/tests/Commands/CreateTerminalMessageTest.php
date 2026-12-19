@@ -7,8 +7,9 @@ namespace Domain\Terminals\Tests\Commands;
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\Data\CreateMessageData;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\MessageFilters;
 use Domain\Terminals\Commands\CreateTerminalMessage\CreateTerminalMessageCommand;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
@@ -23,13 +24,13 @@ final class CreateTerminalMessageTest extends EngineTestCase
     public function test_the_message_is_written_as_its_writer_and_the_readers_have_read_it(): void
     {
         $chat = TerminalChat::query()->forRun($this->startedChat()->id)->firstOrFail();
-        $data = CreateMessageData::from(['body' => self::SAMPLE_TEXT]);
+        $data = CreateMessageData::new(self::SAMPLE_TEXT);
 
         $message = $this->dispatch(new CreateTerminalMessageCommand($chat->owner_id, $chat->inbox_id, $data, [
             $chat->agent_actor_id,
         ]));
 
-        $stored = $this->domain(InboxesApi::class)->messagesAfter($chat->inbox_id, 20)->all();
+        $stored = $this->domain(Inboxes::class)->findMessages(MessageFilters::inInbox($chat->inbox_id)->first(20))->values()->all();
 
         $this->assertCount(1, $stored);
         $this->assertSame($message->id, $stored[0]->id);
@@ -38,6 +39,6 @@ final class CreateTerminalMessageTest extends EngineTestCase
 
         $agentActor = $this->domain(ActorResolver::class)->actorOf($chat->agent_actor_id);
 
-        $this->assertNotContains($message->id, $this->domain(InboxesApi::class)->unreadMessageIdsOf($chat->inbox_id, $agentActor));
+        $this->assertNotContains($message->id, $this->domain(Inboxes::class)->messageHeaders(MessageFilters::inInbox($chat->inbox_id)->unreadBy($agentActor))->keys()->all());
     }
 }

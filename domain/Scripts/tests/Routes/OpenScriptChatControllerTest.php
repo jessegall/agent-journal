@@ -7,7 +7,8 @@ namespace Domain\Scripts\Tests\Routes;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Scripts\Http\Controllers\OpenScriptChatController;
 use Domain\Scripts\Tests\Support\SeedsScripts;
 use Illuminate\Support\Facades\Queue;
@@ -39,7 +40,7 @@ final class OpenScriptChatControllerTest extends EngineTestCase
 
         $this->post(route('scripts.chat.store', $script->id), ['body' => 'Hello']);
 
-        $chat = $this->domain(InboxesApi::class)->forActor($actor)->sole();
+        $chat = $this->domain(Inboxes::class)->findMany(InboxFilters::forActor($actor))->sole();
 
         $this->get(route('scripts.chat', $script->id))
             ->assertRedirect(route('scripts.chat.show', [

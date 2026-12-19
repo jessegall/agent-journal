@@ -276,7 +276,7 @@ final class ValueFlowTracer
      */
     public function typedReadsOf(FlowParameter $property): array
     {
-        return $this->readsOutside($property, fn (string|null $type): bool => $type !== null && $this->isOfClass($type, $property->className));
+        return $this->readsOutside($property, fn (string|null $type = null): bool => $type !== null && $this->isOfClass($type, $property->className));
     }
 
     /**
@@ -287,7 +287,7 @@ final class ValueFlowTracer
      */
     public function untypedReadsOf(FlowParameter $property): array
     {
-        return $this->readsOutside($property, static fn (string|null $type): bool => $type === null);
+        return $this->readsOutside($property, static fn (string|null $type = null): bool => $type === null);
     }
 
     /**

@@ -7,7 +7,7 @@ namespace Domain\Tasks\Tests\Pages;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\ChatApi;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Tasks\Docking\DockableTask;
 use Domain\Tasks\Http\Pages\ChatTaskPage;
 use Domain\Tasks\TasksApi;
@@ -32,7 +32,7 @@ final class ChatTaskPageTest extends EngineTestCase
     public function test_a_card_of_another_chat_is_not_found(): void
     {
         [, $dockItemId] = $this->dockedChat();
-        $secondChatId = $this->domain(InboxesApi::class)->create(label: 'Else', members: [$this->actor()])->id;
+        $secondChatId = $this->domain(Inboxes::class)->create(label: 'Else', members: [$this->actor()])->id;
 
         $this->withExceptionHandling()
             ->get(route('chats.tasks.show', [
@@ -50,7 +50,7 @@ final class ChatTaskPageTest extends EngineTestCase
     private function dockedChat(): array
     {
         $user = $this->actor();
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user])->id;
+        $chatId = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$user])->id;
 
         $task = $this->domain(TasksApi::class)->create(title: 'Socket', brief: 'It drops.');
 

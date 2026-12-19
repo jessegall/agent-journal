@@ -7,11 +7,12 @@ namespace Domain\Core\Inboxes\Resources;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
+use App\Engine\Domains\Exceptions\RelationNotSelected;
 use App\Engine\Options\Option;
-use App\Engine\Sessions\Models\DriverRunHookCall;
-use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Http\Pages\Contracts\ActionNotice;
+use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Models\InboxMember;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Models\MessageReaction;
 use Domain\Core\Inboxes\Models\MessageReader;
@@ -20,7 +21,6 @@ use Domain\Core\Inboxes\Models\Upload;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Override;
-use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
@@ -29,7 +29,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  */
 #[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
-final class MessageResource extends JournalResource implements ActionNotice
+final class MessageResource extends JournalResource implements ActionNotice, MessageContract
 {
     /**
      * @param  string  $id
@@ -42,13 +42,16 @@ final class MessageResource extends JournalResource implements ActionNotice
      * @param  string  $body
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
-     * @param  Option<DriverRunHookCallResource>  $closingHook
-     * @param  Collection<int, MessageReactionResource>  $reactions
-     * @param  Collection<int, MessageReaderResource>  $readers
-     * @param  Collection<int, MessageReceiptResource>  $receipts
+     * @param  Option<bool>  $hasAnswer
+     * @param  Option<bool>  $awaitsOthers
+     * @param  Option<Collection<int, InboxMemberResource>>  $inboxMembers
+     * @param  Option<Collection<int, MessageReactionResource>>  $reactions
+     * @param  Option<Collection<int, MessageReaderResource>>  $readers
+     * @param  Option<Collection<int, MessageReceiptResource>>  $receipts
+     * @param  Option<Collection<int, MessageResource>>  $replies
      * @param  Option<MessageResource>  $repliesToMessage
      * @param  Option<InboxResource>  $root
-     * @param  Collection<int, UploadResource>  $uploads
+     * @param  Option<Collection<int, UploadResource>>  $uploads
      */
     public function __construct(
         public readonly string $id,
@@ -61,25 +64,74 @@ final class MessageResource extends JournalResource implements ActionNotice
         public readonly string $body,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
-        #[RelatedResourceOf(DriverRunHookCall::class)]
-        public readonly Option $closingHook,
+        public readonly Option $hasAnswer,
+        public readonly Option $awaitsOthers,
+        #[RelatedResourceOf(InboxMember::class)]
+        public readonly Option $inboxMembers,
         #[RelatedResourceOf(MessageReaction::class)]
-        #[DataCollectionOf(MessageReactionResource::class)]
-        public readonly Collection $reactions,
+        public readonly Option $reactions,
         #[RelatedResourceOf(MessageReader::class)]
-        #[DataCollectionOf(MessageReaderResource::class)]
-        public readonly Collection $readers,
+        public readonly Option $readers,
         #[RelatedResourceOf(MessageReceipt::class)]
-        #[DataCollectionOf(MessageReceiptResource::class)]
-        public readonly Collection $receipts,
+        public readonly Option $receipts,
+        #[RelatedResourceOf(Message::class)]
+        public readonly Option $replies,
         #[RelatedResourceOf(Message::class)]
         public readonly Option $repliesToMessage,
         #[RelatedResourceOf(Inbox::class)]
         public readonly Option $root,
         #[RelatedResourceOf(Upload::class)]
-        #[DataCollectionOf(UploadResource::class)]
-        public readonly Collection $uploads,
+        public readonly Option $uploads,
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function hasAnswer(): bool
+    {
+        return $this->hasAnswer->getOrThrow(RelationNotSelected::named('hasAnswer'));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function awaitsOthers(): bool
+    {
+        return $this->awaitsOthers->getOrThrow(RelationNotSelected::named('awaitsOthers'));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function quotedMessage(): Option
+    {
+        if ($this->repliesToMessageId->isDefined() && $this->repliesToMessage->isEmpty()) {
+            throw RelationNotSelected::named('repliesToMessage');
+        }
+
+        return $this->repliesToMessage;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function attachedUploads(): Collection
+    {
+        return $this->uploads->getOrThrow(RelationNotSelected::named('uploads'));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function givenReactions(): Collection
+    {
+        return $this->reactions->getOrThrow(RelationNotSelected::named('reactions'));
+    }
 
     /**
      * The notice that says the message is sent.

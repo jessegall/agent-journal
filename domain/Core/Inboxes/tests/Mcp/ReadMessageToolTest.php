@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\Mcp\Tools\ReadMessageTool;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Resources\MessageResource;
@@ -45,7 +45,7 @@ final class ReadMessageToolTest extends EngineTestCase
 
         $message = $this->asActor(
             $writer,
-            fn () => $this->domain(InboxesApi::class)->createMessage($inbox->id, body: 'Hello'),
+            fn () => $this->domain(Inboxes::class)->send($inbox->id, 'Hello'),
         );
 
         return [$inbox, $message];

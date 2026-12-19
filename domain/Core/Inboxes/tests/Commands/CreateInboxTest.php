@@ -8,11 +8,11 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Events\InboxCreated;
 use Domain\Core\Inboxes\Events\InboxMemberAdded;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
-use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\InboxResource;
 
 #[CommandTest(CreateInboxCommand::class)]
@@ -25,7 +25,7 @@ final class CreateInboxTest extends EngineTestCase
         $member = $this->newActor();
 
         $inbox = $this->dispatch(
-            new CreateInboxCommand(CreateInboxData::from(['label' => 'Team']), [$member->getKey()]),
+            new CreateInboxCommand(CreateInboxData::new('Team'), [$member->getKey()]),
         );
 
         $this->assertDatabaseHas('inboxes', [
@@ -46,10 +46,7 @@ final class CreateInboxTest extends EngineTestCase
     {
         $member = $this->newActor();
 
-        $command = new CreateInboxCommand(CreateInboxData::from(['label' => 'Team']), [
-            $member->getKey(),
-            $member->getKey(),
-        ]);
+        $command = new CreateInboxCommand(CreateInboxData::new('Team'), [$member->getKey(), $member->getKey()]);
 
         $this->assertThrows(fn () => $this->dispatch($command), InboxRefused::class);
         $this->assertDatabaseCount('inboxes', 0);
@@ -57,6 +54,6 @@ final class CreateInboxTest extends EngineTestCase
 
     private function inboxWith(Actor ...$members): InboxResource
     {
-        return $this->domain(InboxesApi::class)->create(label: 'Team', members: $members);
+        return $this->domain(Inboxes::class)->create(label: 'Team', members: $members);
     }
 }

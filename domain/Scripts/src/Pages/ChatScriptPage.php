@@ -7,8 +7,8 @@ namespace Domain\Scripts\Pages;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use Domain\Chat\ChatDomain;
-use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Scripts\Contracts\ScriptPage;
 use Domain\Scripts\Dto\ChatPageInput;
 use Override;
@@ -19,7 +19,7 @@ use Override;
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class ChatScriptPage implements ScriptPage
 {
-    public function __construct(private InboxesApi $inboxes) {}
+    public function __construct(private Inboxes $inboxes) {}
 
     /**
      * {@inheritDoc}
@@ -56,6 +56,6 @@ final readonly class ChatScriptPage implements ScriptPage
     #[Override]
     public function addressFor(object $values): Option
     {
-        return $this->inboxes->find($values->inboxId)->map(static fn (InboxResource $inbox): string => route('chats.show', $inbox->id));
+        return $this->inboxes->find($values->inboxId)->map(static fn (InboxContract $inbox): string => route('chats.show', $inbox->id));
     }
 }

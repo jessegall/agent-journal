@@ -12,7 +12,7 @@ use Domain\Chat\Data\MarkDialogData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Marks\SessionDialog;
 use Domain\Chat\Models\ChatMark;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Override;
 
 #[Tests(SessionDialog::class)]
@@ -36,7 +36,7 @@ final class SessionDialogTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->newActor();
-        $inboxId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$agent])->id;
+        $inboxId = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$agent])->id;
 
         $data = CreateChatMarkData::from([
             'type' => ChatMarkType::Working,

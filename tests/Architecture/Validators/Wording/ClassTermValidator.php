@@ -87,10 +87,10 @@ final readonly class ClassTermValidator extends CodeValidator
     ];
 
     /**
-     * A name whose last word is a plural: it ends in s, but not in ss, us, is or ics, and is not Settings, which names one
-     * group of values.
+     * A name whose last word is a plural: it ends in s, but not in ss, us, is or ics, and is not Settings or Filters, which
+     * name one group of values.
      */
-    private const string PLURAL_ENDING = '/[a-z](?<!s|u|i|ic)s(?<!Settings)$/';
+    private const string PLURAL_ENDING = '/[a-z](?<!s|u|i|ic)s(?<!Settings|Filters)$/';
 
     // ----------[ Rule ]----------
 
@@ -100,7 +100,7 @@ final readonly class ClassTermValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'class-term:5';
+        return 'class-term:6';
     }
 
     /**

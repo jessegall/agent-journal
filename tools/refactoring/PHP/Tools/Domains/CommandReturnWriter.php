@@ -144,7 +144,7 @@ final class CommandReturnWriter extends RefactorTool
     /**
      * The doc type of a native return type, its classes in full, void as null.
      */
-    private static function nativeTypeOf(Node|null $type): TypeNode
+    private static function nativeTypeOf(Node|null $type = null): TypeNode
     {
         return match (true) {
             $type instanceof Name => new IdentifierTypeNode(CodebaseTree::resolvedNameOf($type)),

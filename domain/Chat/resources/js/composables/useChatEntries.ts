@@ -1,3 +1,4 @@
+import { router } from "@inertiajs/vue3";
 import { ref, shallowRef, toRaw, watch, type Ref, type ShallowRef } from "vue";
 import { joinEntries } from "../chatEntries";
 import type { ChatEntryData, ChatEntryListData } from "@generated/types/chat";
@@ -9,9 +10,9 @@ interface ChatEntryProps {
 }
 
 /**
- * The entries of one chat: the pages Inertia adds while the reader scrolls, joined by place with the newest entries, which
- * every event reads again. The generation goes up when a page replaced the others; the arrived ids are the entries others
- * added while the chat was open.
+ * The entries of one chat: the pages the reader scrolled to, joined with the newest ones, which every event reads again
+ * once the reader is at the end, as reading an entry opens it. The generation goes up when a page replaced the others;
+ * the arrived ids are the entries others added since the chat was opened.
  */
 export function useChatEntries(props: ChatEntryProps): {
     entries: ShallowRef<ChatEntryData[]>;
@@ -23,13 +24,14 @@ export function useChatEntries(props: ChatEntryProps): {
     const arrivedIds = shallowRef<ReadonlySet<string>>(new Set());
     let isOpen = false;
     let chatKey: string | null = null;
-    let isAtEnd = false;
+    const isAtEnd = ref(false);
+    let isWaiting = false;
     let readItems: ReadonlySet<ChatEntryData> = new Set();
 
     function startWith(list: ChatEntryListData): void {
         arrivedIds.value = new Set();
         entries.value = [...list.items];
-        isAtEnd = list.isAtEnd;
+        isAtEnd.value = list.isAtEnd;
     }
 
     // Inertia hands the pages read before along with a new one, so only what is new in them is joined.
@@ -50,14 +52,13 @@ export function useChatEntries(props: ChatEntryProps): {
         }
 
         entries.value = joined;
-        isAtEnd ||= list.isAtEnd;
+        isAtEnd.value ||= list.isAtEnd;
     }
 
-    // A reader who has not come to the end yet reads the newest entries when the scrolling gets there.
     function takeNewest(list: ChatEntryListData): void {
-        if (list.chatKey !== chatKey) return;
+        if (list.chatKey !== chatKey || !isAtEnd.value) return;
 
-        const joined = isAtEnd ? joinEntries(entries.value, list) : changedOnly(list);
+        const joined = joinEntries(entries.value, list);
 
         if (joined !== null) {
             arrivedIds.value = new Set([...arrivedIds.value, ...arrivalsIn(joined)]);
@@ -70,10 +71,15 @@ export function useChatEntries(props: ChatEntryProps): {
         startWith(list);
     }
 
-    function changedOnly(list: ChatEntryListData): ChatEntryData[] {
-        const newest = new Map(list.items.map((entry) => [entry.id, entry]));
-
-        return entries.value.map((entry) => newest.get(entry.id) ?? entry);
+    // Inertia reads a live prop again only while the page holds it.
+    function followEnd(): void {
+        if (!isAtEnd.value && props.newestEntries !== undefined) {
+            isWaiting = true;
+            router.replaceProp("newestEntries", undefined);
+        } else if (isAtEnd.value && isWaiting) {
+            isWaiting = false;
+            router.reload({ only: ["newestEntries"], preserveErrors: true });
+        }
     }
 
     // What others added below the newest entry shown; your own message replaces the one shown while it was sent.
@@ -95,6 +101,8 @@ export function useChatEntries(props: ChatEntryProps): {
         },
         { immediate: true },
     );
+
+    watch([isAtEnd, () => props.newestEntries], followEnd, { immediate: true, flush: "post" });
 
     isOpen = true;
 

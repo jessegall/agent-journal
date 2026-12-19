@@ -35,10 +35,12 @@ use Domain\Chat\Support\ProjectChoiceReader;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\Events\MessageEvent;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Core\Inboxes\Resources\InboxResource;
+use Illuminate\Support\Collection;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
@@ -151,7 +153,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
             ->noOutputText(__('chat.layout_of.no_output_text'))
             ->newChatLabel(__('chat.layout_of.new_chat_label'))
             ->newChatHref(route('chats.new'))
-            ->offlineNotice($this->offlineNoticeOf($inbox->id))
+            ->offlineNotice($this->offlineNoticeOf($inbox))
             ->build();
     }
 
@@ -203,7 +205,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
     /**
      * The bar under the chat tabs: the panels it offers, the project the chat's agent works in and the chat's own menu.
      */
-    private function toolbarOf(InboxResource $inbox): ChatToolbarData
+    private function toolbarOf(InboxContract $inbox): ChatToolbarData
     {
         $location = $this->agentBars->agent()->flatMap($this->locationOfAgent(...));
         $onToolbar = array_filter($this->childScreens->childrenOf(ChatPanelPageLayout::class), self::isOnToolbar(...));
@@ -282,20 +284,23 @@ abstract class ChatPageLayout extends PageObject implements Screen
      */
     private function tabsOf(Actor $actor, string $openInboxId): array
     {
-        $inboxes = $this->inboxes->lastOpenedWithUnreadCounts($actor, $openInboxId, self::TAB_LIMIT);
+        $open = $this->inboxes->find($openInboxId, self::withTabFacts(InboxFilters::forActor($actor), $actor));
+        $shown = self::withTabFacts(InboxFilters::shownTo($actor), $actor)->except($openInboxId)->limit(self::TAB_LIMIT - 1);
+        $inboxes = new Collection([...$open, ...$this->inboxes->findMany($shown)->values()]);
+
         /**
          * @var list<string> $inboxIds
          */
         $inboxIds = $inboxes->pluck('id')->all();
         $subjects = array_map(InboxSubject::of(...), $inboxIds);
         $workingSubjects = $this->runs->workingSubjectsOf($subjects);
-        $memberIds = $inboxes->flatMap(self::memberIdsIn(...))->unique()->values()->all();
+        $memberIds = $inboxes->flatMap->memberActorIds()->unique()->values()->all();
         $agentsByActorId = $this->agents->forActorIds($memberIds)->keyBy('actorId')->all();
         $onlineActorIds = $this->presence->onlineAmong($memberIds);
         $tabs = [];
 
         foreach ($inboxes->sortBy(self::tabPositionOf(...))->all() as $inbox) {
-            $agent = self::agentOf(self::memberIdsIn($inbox), $agentsByActorId);
+            $agent = self::agentOf($inbox->memberActorIds(), $agentsByActorId);
 
             $mark = $agent->map(
                 fn (AgentResource $chatAgent): DriverMarkData => $this->drivers->markOf($chatAgent->driver),
@@ -313,28 +318,24 @@ abstract class ChatPageLayout extends PageObject implements Screen
     }
 
     /**
-     * The actor ids of the inbox's members.
-     *
-     * @param  InboxResource  $inbox
-     * @return list<string>
+     * The filters with what a tab shows of a chat: its members, how much the actor has not read and where its tab stands.
      */
-    private static function memberIdsIn(InboxResource $inbox): array
+    private static function withTabFacts(InboxFilters $filters, Actor $actor): InboxFilters
     {
-        return $inbox->members->pluck('actorId')->values()->all();
+        return $filters->withMembers()->withUnreadCount($actor)->withTabPosition($actor);
     }
 
     /**
      * What the chat says while its agent works in a terminal that is not open; none otherwise.
      *
-     * @param  string  $inboxId
+     * @param  InboxContract  $inbox
      * @return Option<string>
      */
-    private function offlineNoticeOf(string $inboxId): Option
+    private function offlineNoticeOf(InboxContract $inbox): Option
     {
-        $memberIds = $this->inboxes->memberIdsOf($inboxId);
-        $subject = InboxSubject::of($inboxId);
+        $subject = InboxSubject::of($inbox->id);
 
-        return $this->agents->newestOfActorIds($memberIds)
+        return $this->agents->newestOfActorIds($inbox->memberActorIds())
             ->filter(self::isLocalAgent(...))
             ->filterNot(fn (AgentResource $agent): bool => $this->runs->hasActiveRunIn($agent->actorId, $subject))
             ->map(static fn (): string => __('chat.layout_of.offline_notice'));
@@ -367,7 +368,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
     /**
      * Where the viewer's tab of the inbox stands; last for an inbox read without its position.
      */
-    private static function tabPositionOf(InboxResource $inbox): float
+    private static function tabPositionOf(InboxContract $inbox): float
     {
         return $inbox->tabPosition->getOrElse(INF);
     }

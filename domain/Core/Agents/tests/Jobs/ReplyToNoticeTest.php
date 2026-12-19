@@ -12,7 +12,7 @@ use App\Engine\Testing\RecordedProgram;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Jobs\ReplyToNotice;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 
 #[Tests(ReplyToNotice::class)]
@@ -44,7 +44,7 @@ final class ReplyToNoticeTest extends EngineTestCase
             effort: 'low',
         );
 
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $agent]);
+        $inbox = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$user, $agent]);
 
         $this->app->call([new ReplyToNotice($agent->getKey(), $inbox->id, self::NOTICE), 'handle']);
 

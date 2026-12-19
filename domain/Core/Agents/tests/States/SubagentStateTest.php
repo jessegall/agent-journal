@@ -15,8 +15,8 @@ use Domain\Core\Agents\States\SubagentState;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
+use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Data\CreateMessageData;
-use Domain\Core\Inboxes\Resources\MessageResource;
 use Illuminate\Support\Facades\Queue;
 use Override;
 
@@ -78,7 +78,7 @@ final class SubagentStateTest extends EngineTestCase
 
         $this->assertStringContainsString($followUp, $this->sessionStartOf($child)->context->getOrElse(''));
 
-        $this->asActor($child, fn (): MessageResource => $this->reply($inboxId, $followUpId));
+        $this->asActor($child, fn (): MessageContract => $this->reply($inboxId, $followUpId));
 
         $this->assertStringNotContainsString($followUp, $this->sessionStartOf($child)->context->getOrElse(''));
         Queue::assertNotPushed(ReplyToMessage::class, static fn (ReplyToMessage $reply): bool => $reply->actorId === $parent->getKey());
@@ -89,7 +89,7 @@ final class SubagentStateTest extends EngineTestCase
         [$parent, $child, $inboxId, $briefId] = $this->assignedFamily();
 
         $this->asActor($parent, fn (): string => $this->write($inboxId, 'Also read the tests.'));
-        $this->asActor($child, fn (): MessageResource => $this->reply($inboxId, $briefId));
+        $this->asActor($child, fn (): MessageContract => $this->reply($inboxId, $briefId));
 
         $this->openRun($child, $inboxId);
 
@@ -135,7 +135,7 @@ final class SubagentStateTest extends EngineTestCase
         $triggers = $this->app->make(ReplyTriggerResolver::class);
 
         $this->assertTrue($triggers->isTriggeredBy($parent->getKey(), $inboxId, $child->getKey()));
-        $this->assertSame([$briefId], array_column($triggers->triggersFor($child), 'messageId'));
+        $this->assertSame([$briefId], array_column($triggers->triggersFor($child), 'id'));
 
         $agents->delete($agents->forActor($parent)->get()->id);
 
@@ -158,9 +158,9 @@ final class SubagentStateTest extends EngineTestCase
     /**
      * Writes the signed-in agent's answer to the message on purpose.
      */
-    private function reply(string $inboxId, string $messageId): MessageResource
+    private function reply(string $inboxId, string $messageId): MessageContract
     {
-        $data = CreateMessageData::from(['body' => 'Done.']);
+        $data = CreateMessageData::new('Done.');
 
         return $this->dispatch(new CreateMessageCommand($inboxId, $data, Some::create($messageId)));
     }

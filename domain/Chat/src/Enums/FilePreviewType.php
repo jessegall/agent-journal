@@ -8,7 +8,7 @@ use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Enums\CodeLanguage;
-use Domain\Core\Inboxes\Contracts\PreviewableUpload;
+use Domain\Core\Inboxes\Contracts\UploadContract;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -41,13 +41,13 @@ enum FilePreviewType: string
     /**
      * How the file shows, from whether it is stored, its type, its name and whether its text was read.
      *
-     * @param  PreviewableUpload  $file
+     * @param  UploadContract  $file
      * @param  Option<string>  $text
      * @return self
      */
-    public static function of(PreviewableUpload $file, Option $text = new None()): self
+    public static function of(UploadContract $file, Option $text = new None()): self
     {
-        $language = CodeLanguage::ofExtension($file->fileExtension());
+        $language = CodeLanguage::ofExtension($file->extension());
 
         return match (true) {
             ! $file->isStored() => self::Missing,
@@ -64,10 +64,10 @@ enum FilePreviewType: string
     /**
      * What the file is in a few words, such as PNG image or PHP, from its type and its name.
      */
-    public static function labelOf(PreviewableUpload $file): string
+    public static function labelOf(UploadContract $file): string
     {
-        $extension = mb_strtoupper($file->fileExtension());
-        $language = CodeLanguage::ofExtension($file->fileExtension());
+        $extension = mb_strtoupper($file->extension());
+        $language = CodeLanguage::ofExtension($file->extension());
 
         return match (true) {
             $file->isImage() => __('chat.file_preview.type.image', ['extension' => $extension]),
@@ -83,10 +83,10 @@ enum FilePreviewType: string
     /**
      * Whether the file is Markdown, by its type or by its extension.
      */
-    private static function isMarkdown(PreviewableUpload $file): bool
+    private static function isMarkdown(UploadContract $file): bool
     {
-        $hasMarkdownType = $file->mimeType() === self::MARKDOWN_MIME_TYPE;
+        $hasMarkdownType = $file->mimeType === self::MARKDOWN_MIME_TYPE;
 
-        return $hasMarkdownType || in_array($file->fileExtension(), self::MARKDOWN_EXTENSIONS, true);
+        return $hasMarkdownType || in_array($file->extension(), self::MARKDOWN_EXTENSIONS, true);
     }
 }

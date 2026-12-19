@@ -24,7 +24,8 @@ use Domain\Core\Agents\Events\AgentSwitched;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Support\Facades\Queue;
 
 #[CommandTest(SwitchAgentAccountCommand::class)]
@@ -157,12 +158,12 @@ final class SwitchAgentAccountTest extends EngineTestCase
         $user = $this->actor();
         $agent = $this->claudeAgent();
         $actor = $this->domain(ActorsApi::class)->findOrFail($agent->actorId);
-        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes = $this->domain(Inboxes::class);
         $inbox = $inboxes->create(label: 'Talk', members: [$user, $actor]);
 
-        $inboxes->createMessage($inbox->id, body: 'Hello.');
+        $inboxes->send($inbox->id, 'Hello.');
 
-        $this->asActor($actor, fn () => $inboxes->read($inbox->id, $inboxes->unreadMessageIdsOf($inbox->id, $actor)));
+        $this->asActor($actor, fn () => $inboxes->findMessages(MessageFilters::inInbox($inbox->id)->unreadBy($actor)));
         $this->workInRun($actor, $inbox->id);
 
         $this->assertStringNotContainsString('Hello.', $this->startOf($actor));
@@ -177,7 +178,7 @@ final class SwitchAgentAccountTest extends EngineTestCase
 
         $this->travel(1)->minutes();
 
-        $this->asActor($actor, fn () => $inboxes->createMessage($inbox->id, body: self::COLOUR));
+        $this->asActor($actor, fn () => $inboxes->send($inbox->id, self::COLOUR));
         $this->recordSession($actor, ExecDriver::class, 'codex-1', None::create());
 
         $this->assertStringNotContainsString(self::COLOUR, $this->startOf($actor));

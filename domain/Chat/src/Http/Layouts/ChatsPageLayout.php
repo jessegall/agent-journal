@@ -18,11 +18,12 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
 use App\Http\Menus\RecordMenu;
 use Domain\Chat\Data\ChatListItemData;
+use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\Events\MessageEvent;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Core\Inboxes\Resources\InboxResource;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -30,12 +31,12 @@ use Spatie\LaravelData\Attributes\Hidden;
 /**
  * The inboxes the current actor is in, drawn as chats, newest first: the list every chat page shows.
  *
- * @extends ListPageLayout<InboxResource>
+ * @extends ListPageLayout<InboxContract>
  */
 abstract class ChatsPageLayout extends ListPageLayout
 {
-    #[Hidden, FromContainer(InboxesApi::class)]
-    public InboxesApi $inboxes;
+    #[Hidden, FromContainer(Inboxes::class)]
+    public Inboxes $inboxes;
 
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $current;
@@ -55,9 +56,10 @@ abstract class ChatsPageLayout extends ListPageLayout
     #[Override]
     final protected function query(): ListSource
     {
-        $page = $this->inboxes->paginator($this->current->actor(), self::PAGE_SIZE, $this->searchWords());
+        $actor = $this->current->actor();
+        $filters = InboxFilters::forActor($actor)->labelContains($this->searchWords())->withUnreadCount($actor);
 
-        return new FinishedPage($page);
+        return new FinishedPage($this->inboxes->paginate(self::PAGE_SIZE, $filters));
     }
 
     /**
@@ -72,7 +74,7 @@ abstract class ChatsPageLayout extends ListPageLayout
     /**
      * Draws an inbox as a chat list item with its label and how many of its messages the viewer has not read.
      *
-     * @param  InboxResource  $record
+     * @param  InboxContract  $record
      * @return ChatListItemData
      */
     #[Override]
@@ -83,7 +85,7 @@ abstract class ChatsPageLayout extends ListPageLayout
         $item = ChatListItemData::from([
             'key' => $record->id,
             'label' => $record->label,
-            'count' => $record->unreadCount,
+            'count' => $record->unreadCount(),
             'href' => $href,
         ]);
 

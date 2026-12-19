@@ -18,8 +18,7 @@ use Domain\Chat\Jobs\DockRecordWhenReady;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Chat\Support\ResolvesDock;
-use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Generator;
 
 #[Handles(DockRecordCommand::class)]
@@ -30,7 +29,6 @@ final readonly class DockRecordHandler extends CommandHandler
     public function __construct(
         private RecordCardRegistry $cards,
         private DriverRunStore $runs,
-        private InboxesApi $inboxes,
     ) {}
 
     /**
@@ -38,9 +36,10 @@ final readonly class DockRecordHandler extends CommandHandler
      * again once its wait is over.
      *
      * @param  DockRecordCommand  $command
+     * @param  InboxContract  $inbox
      * @return Generator<int, BusMessage, mixed, Option<DockItem>>
      */
-    public function handle(DockRecordCommand $command): Generator
+    public function handle(DockRecordCommand $command, InboxContract $inbox): Generator
     {
         $delay = $command->dockable->dockDelaySeconds();
 
@@ -50,18 +49,18 @@ final readonly class DockRecordHandler extends CommandHandler
             return None::create();
         }
 
-        return $this->dockNow($command);
+        return $this->dockNow($command, $inbox);
     }
 
     /**
      * The new card of the record that is ready, when it fits quietly, or none.
      *
      * @param  DockRecordCommand  $command
+     * @param  InboxContract  $inbox
      * @return Option<DockItem>
      */
-    private function dockNow(DockRecordCommand $command): Option
+    private function dockNow(DockRecordCommand $command, InboxContract $inbox): Option
     {
-        $inbox = $this->inboxes->lockedInboxOf($command->inboxId);
         $record = $command->dockable->record();
         $cardedTypes = $this->cardedTypesOf($this->cards);
         $dockRestriction = $this->restrictionOf($this->cards, $this->runs, $record);
@@ -73,14 +72,14 @@ final readonly class DockRecordHandler extends CommandHandler
      * The new card when the record fits quietly, or none.
      *
      * @param  DockRecordCommand  $command
-     * @param  InboxResource  $inbox
+     * @param  InboxContract  $inbox
      * @param  CardSupport  $cardedTypes
      * @param  DockRestriction  $dockRestriction
      * @return Option<DockItem>
      */
     private static function offeredItem(
         DockRecordCommand $command,
-        InboxResource $inbox,
+        InboxContract $inbox,
         CardSupport $cardedTypes,
         DockRestriction $dockRestriction,
     ): Option {

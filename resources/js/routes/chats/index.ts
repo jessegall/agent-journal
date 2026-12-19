@@ -36,24 +36,24 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 })
 
 /**
-* @see \Domain\Chat\Http\Controllers\ReadChatController::__invoke
-* @route '/chats/{inbox}/read'
+* @see \Domain\Chat\Http\Controllers\OpenChatController::__invoke
+* @route '/chats/{inbox}/open'
 */
-export const read = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: read.url(args, options),
+export const open = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: open.url(args, options),
     method: 'post',
 })
 
-read.definition = {
+open.definition = {
     methods: ["post"],
-    url: '/chats/{inbox}/read',
+    url: '/chats/{inbox}/open',
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \Domain\Chat\Http\Controllers\ReadChatController::__invoke
-* @route '/chats/{inbox}/read'
+* @see \Domain\Chat\Http\Controllers\OpenChatController::__invoke
+* @route '/chats/{inbox}/open'
 */
-read.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
+open.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { inbox: args }
     }
@@ -70,17 +70,17 @@ read.url = (args: { inbox: string | number } | [inbox: string | number ] | strin
         inbox: args.inbox,
     }
 
-    return read.definition.url
+    return open.definition.url
             .replace('{inbox}', parsedArgs.inbox.toString())
             .replace(/\/+$/, '') + queryParams(options)
 }
 
 /**
-* @see \Domain\Chat\Http\Controllers\ReadChatController::__invoke
-* @route '/chats/{inbox}/read'
+* @see \Domain\Chat\Http\Controllers\OpenChatController::__invoke
+* @route '/chats/{inbox}/open'
 */
-read.post = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: read.url(args, options),
+open.post = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: open.url(args, options),
     method: 'post',
 })
 
@@ -787,7 +787,7 @@ questions.head = (args: { inbox: string | number } | [inbox: string | number ] |
 const chats = {
     store: Object.assign(store, store),
     messages: Object.assign(messages, messages),
-    read: Object.assign(read, read),
+    open: Object.assign(open, open),
     move: Object.assign(move, move),
     close: Object.assign(close, close),
     uploads: Object.assign(uploads, uploads),

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Models;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -20,7 +20,6 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
-use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\CreateUploadData;
@@ -28,7 +27,6 @@ use Domain\Core\Inboxes\Data\InboxActionsData;
 use Domain\Core\Inboxes\Data\InboxListItemData;
 use Domain\Core\Inboxes\Data\InboxReaderData;
 use Domain\Core\Inboxes\Data\UpdateInboxData;
-use Domain\Core\Inboxes\Data\UpdateInboxMemberData;
 use Domain\Core\Inboxes\Dto\TurnPresentation;
 use Domain\Core\Inboxes\Dto\TurnReply;
 use Domain\Core\Inboxes\Events\InboxCreated;
@@ -53,6 +51,8 @@ use Override;
 
 /**
  * A place its members write messages in: the root of the Inboxes domain.
+ *
+ * @implements ApiRecordProvider<InboxResource>
  *
  * @property string $id
  * @property string $label
@@ -89,7 +89,7 @@ use Override;
  */
 #[Table('inboxes')]
 #[ReloadSignal(InboxEvent::class)]
-final class Inbox extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
+final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvider, ListedRecord, ReadableRecord
 {
     use InboxRelationApi;
     use MatchesWords;
@@ -193,15 +193,13 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     /**
-     * Changes the actor's own membership of the inbox.
+     * Hides the inbox from the actor's open inboxes.
      */
-    public function updateMember(Actor $actor, UpdateInboxMemberData $data): void
+    public function hideFrom(Actor $actor): void
     {
         $this->assertMember($actor);
 
-        $member = $this->firstMembershipsOf($actor)->get();
-
-        $member->updateWith($data);
+        $this->firstMembershipsOf($actor)->get()->hide();
     }
 
     /**
@@ -224,18 +222,10 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     /**
-     * Records the actor as a reader of the messages others wrote that it was shown, and, for a member, that it opened the
-     * inbox now.
-     *
-     * @param  Actor  $actor
-     * @param  Collection<int, Message>  $shown
+     * Records that the actor opened the inbox now; nothing for an actor who is no member.
      */
-    public function read(Actor $actor, Collection $shown): void
+    public function open(Actor $actor): void
     {
-        $others = $shown->reject(static fn (Message $message): bool => $message->isWrittenBy($actor));
-
-        $this->readMessages($actor, $others);
-
         foreach ($this->firstMembershipsOf($actor) as $member) {
             $member->open();
         }
@@ -250,14 +240,14 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     /**
-     * Records the actor as a reader of the messages.
+     * Records the actor as a reader of the messages it has not read yet.
      *
      * @param  Actor  $actor
-     * @param  Collection<int, Message>  $messages
+     * @param  list<string>  $messageIds
      */
-    public function readMessages(Actor $actor, Collection $messages): void
+    public function readMessages(Actor $actor, array $messageIds): void
     {
-        foreach ($messages as $message) {
+        foreach ($this->getMessagesUnreadBy($actor, $messageIds) as $message) {
             $message->read($actor);
         }
     }
@@ -328,7 +318,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
         $uploads = [];
 
         foreach ($data->files as $file) {
-            $uploads[] = $this->createUpload($actor, CreateUploadData::from(['file' => $file]));
+            $uploads[] = $this->createUpload($actor, CreateUploadData::new($file));
         }
 
         $message = $this->createMessage($actor, $repliesTo, $turn, $data);
@@ -380,17 +370,6 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     public function reactions(): HasManyThrough
     {
         return $this->hasManyThrough(MessageReaction::class, Message::class);
-    }
-
-    /**
-     * The reactions given to these messages.
-     *
-     * @param  list<string>  $messageIds
-     * @return HasManyThrough<MessageReaction, Message, $this>
-     */
-    public function reactionsOfMessages(array $messageIds): HasManyThrough
-    {
-        return $this->reactions()->forMessages($messageIds);
     }
 
     /**
@@ -460,52 +439,6 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     /**
-     * The last messages, at most the limit, the last first.
-     *
-     * @param  int  $limit
-     * @return HasMany<Message, $this>
-     */
-    public function lastMessages(int $limit): HasMany
-    {
-        return $this->messages()->lastUpTo($limit);
-    }
-
-    /**
-     * The messages nearest before the position, at most the limit, the last first.
-     *
-     * @param  ChronologicalPosition  $position
-     * @param  int  $limit
-     * @return HasMany<Message, $this>
-     */
-    public function messagesBefore(ChronologicalPosition $position, int $limit): HasMany
-    {
-        return $this->messages()->nearestBefore($position, $limit);
-    }
-
-    /**
-     * The first messages, at most the limit, the first first.
-     *
-     * @param  int  $limit
-     * @return HasMany<Message, $this>
-     */
-    public function firstMessages(int $limit): HasMany
-    {
-        return $this->messages()->firstUpTo($limit);
-    }
-
-    /**
-     * The messages nearest after the position, at most the limit, the first first.
-     *
-     * @param  ChronologicalPosition  $position
-     * @param  int  $limit
-     * @return HasMany<Message, $this>
-     */
-    public function messagesAfter(ChronologicalPosition $position, int $limit): HasMany
-    {
-        return $this->messages()->nearestAfter($position, $limit);
-    }
-
-    /**
      * The messages of the inbox, the newest first.
      *
      * @return HasMany<Message, $this>
@@ -516,28 +449,15 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     /**
-     * The newest messages the actor wrote or has read, at most the limit.
+     * Those of the messages that another actor wrote and the actor has not read.
      *
-     * @param  Actor  $reader
-     * @param  int  $limit
+     * @param  Actor  $actor
+     * @param  list<string>  $ids
      * @return HasMany<Message, $this>
      */
-    public function messagesReadBy(Actor $reader, int $limit): HasMany
+    public function messagesUnreadBy(Actor $actor, array $ids): HasMany
     {
-        return $this->newestMessages()->readBy($reader)->limit($limit);
-    }
-
-    /**
-     * The newest messages the actor wrote or has read after the time, at most the limit.
-     *
-     * @param  Actor  $reader
-     * @param  CarbonInterface  $since
-     * @param  int  $limit
-     * @return HasMany<Message, $this>
-     */
-    public function messagesReadBySince(Actor $reader, CarbonInterface $since, int $limit): HasMany
-    {
-        return $this->newestMessages()->readBy($reader)->writtenSince($since)->limit($limit);
+        return $this->messages()->whereKey($ids)->unreadBy($actor);
     }
 
     /**
@@ -552,42 +472,6 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     /**
-     * The messages that wait for the actor: written by another actor since it joined, and not read by it, oldest first.
-     *
-     * @param  Actor  $actor
-     * @param  Carbon  $joinedAt
-     * @return HasMany<Message, $this>
-     */
-    public function waitingMessages(Actor $actor, Carbon $joinedAt): HasMany
-    {
-        return $this->unreadMessages($actor)->writtenFrom($joinedAt);
-    }
-
-    /**
-     * Those of these messages that a member other than the viewer has not read yet.
-     *
-     * @param  Actor  $viewer
-     * @param  list<string>  $ids
-     * @return HasMany<Message, $this>
-     */
-    public function messagesAwaitingReaders(Actor $viewer, array $ids): HasMany
-    {
-        return $this->messages()->whereKey($ids)->unreadByOthersThan($viewer);
-    }
-
-    /**
-     * The replies another actor than the viewer wrote to these messages.
-     *
-     * @param  Actor  $viewer
-     * @param  list<string>  $ids
-     * @return HasMany<Message, $this>
-     */
-    public function receivedReplies(Actor $viewer, array $ids): HasMany
-    {
-        return $this->messages()->replyingTo($ids)->writtenByOthersThan($viewer);
-    }
-
-    /**
      * The inbox's uploads.
      *
      * @return HasMany<Upload, $this>
@@ -595,17 +479,6 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     public function uploads(): HasMany
     {
         return $this->hasMany(Upload::class);
-    }
-
-    /**
-     * The files given with these messages.
-     *
-     * @param  list<string>  $messageIds
-     * @return HasMany<Upload, $this>
-     */
-    public function uploadsOfMessages(array $messageIds): HasMany
-    {
-        return $this->uploads()->forMessages($messageIds);
     }
 
     // ----------[ Predicates ]----------

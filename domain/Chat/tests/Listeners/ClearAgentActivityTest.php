@@ -14,7 +14,7 @@ use Domain\Chat\Listeners\ClearAgentActivity;
 use Domain\Chat\Support\AgentActivityFeed;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 
 #[ListenerTest(ClearAgentActivity::class)]
 final class ClearAgentActivityTest extends EngineTestCase
@@ -29,7 +29,7 @@ final class ClearAgentActivityTest extends EngineTestCase
 
         $members = [$owner, $agent, $other];
 
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: $members)->id;
+        $chatId = $this->domain(Inboxes::class)->create(label: 'Talk', members: $members)->id;
         $subject = InboxSubject::of($chatId);
         $feed = $this->app->make(AgentActivityFeed::class);
         $runs = $this->app->make(DriverRunStore::class);

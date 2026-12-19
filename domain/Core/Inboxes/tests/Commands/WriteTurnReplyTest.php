@@ -135,7 +135,7 @@ final class WriteTurnReplyTest extends EngineTestCase
         [$inbox, $agent, $questionIds] = $this->agentShownQuestions(1);
 
         $target = $this->messageOf($inbox->id, $questionIds[0]);
-        $data = CreateMessageData::from(['body' => 'Done']);
+        $data = CreateMessageData::new('Done');
 
         $firstReply = $this->asActor($agent, fn () => $this->dispatch(new CreateMessageCommand($inbox->id, $data, new Some($target->id))));
 
@@ -174,7 +174,7 @@ final class WriteTurnReplyTest extends EngineTestCase
 
         $this->finishWith($inbox, $agent, 'Still waiting.');
 
-        $data = CreateMessageData::from(['body' => $this->commandFor($inbox->id, $target->number).self::REPLY]);
+        $data = CreateMessageData::new($this->commandFor($inbox->id, $target->number).self::REPLY);
         $command = new WriteTurnReplyCommand($inbox->id, $this->runOf($inbox, $agent)->id, $data, false);
         $reply = $this->asActor($agent, fn () => $this->dispatch($command))->get();
 
@@ -260,7 +260,7 @@ final class WriteTurnReplyTest extends EngineTestCase
         $messageIds = [];
 
         foreach (range(1, $count) as $number) {
-            $messageIds[] = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => "Q{$number}"])))->id;
+            $messageIds[] = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::new("Q{$number}")))->id;
         }
 
         $this->asActor($agent, fn () => $this->dispatch(new PresentMessagesCommand($inbox->id, $this->runOf($inbox, $agent)->id, $messageIds, self::TURN)));
@@ -281,7 +281,7 @@ final class WriteTurnReplyTest extends EngineTestCase
         $command = new WriteTurnReplyCommand(
             $inbox->id,
             $this->runOf($inbox, $agent)->id,
-            CreateMessageData::from(['body' => 'Done']),
+            CreateMessageData::new('Done'),
             $requiresQuestion,
             None::create(),
             new Some(self::TURN),
@@ -317,15 +317,10 @@ final class WriteTurnReplyTest extends EngineTestCase
         string $turnId = self::TURN,
         array $files = [],
     ): Option {
-        $data = CreateMessageData::from([
-            'body' => $words,
-            'files' => $files,
-        ]);
-
         $command = new WriteTurnReplyCommand(
             $inbox->id,
             $this->runOf($inbox, $agent)->id,
-            $data,
+            CreateMessageData::new($words, files: $files),
             false,
             None::create(),
             new Some($turnId),
@@ -368,7 +363,7 @@ final class WriteTurnReplyTest extends EngineTestCase
         $command = new WriteTurnReplyCommand(
             $inbox->id,
             $run->id,
-            CreateMessageData::from(['body' => 'Done']),
+            CreateMessageData::new('Done'),
             false,
             turnId: new Some(self::TURN),
             closingHookId: new Some($hookId),

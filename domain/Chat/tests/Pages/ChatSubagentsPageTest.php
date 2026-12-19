@@ -12,7 +12,7 @@ use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Inertia\Testing\AssertableInertia;
 
 #[PageTest(ChatSubagentsPage::class)]
@@ -24,7 +24,7 @@ final class ChatSubagentsPageTest extends EngineTestCase
     public function test_a_chat_without_subagents_shows_one_empty_notice(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $chat = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor]);
 
         $this->get(
             route('chats.subagents', ['inbox' => $chat->id]),
@@ -79,7 +79,7 @@ final class ChatSubagentsPageTest extends EngineTestCase
         $host = $this->host();
         $hostActor = $this->domain(ActorsApi::class)->findOrFail($host->actorId);
 
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor, $hostActor]);
+        $chat = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor, $hostActor]);
 
         return [$chat->id, $this->startChatRun($hostActor, $chat->id)];
     }

@@ -9,10 +9,10 @@ use App\Engine\Testing\EngineTestCase;
 use App\Http\Support\SafeMarkdown;
 use Domain\Chat\Http\Pages\FileShowPage;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
+use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\UploadContract;
 use Domain\Core\Inboxes\Data\CreateUploadData;
-use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Resources\InboxResource;
-use Domain\Core\Inboxes\Resources\UploadResource;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
@@ -146,10 +146,10 @@ final class FileShowPageTest extends EngineTestCase
         $this->actor();
 
         $stranger = $this->newActor();
-        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes = $this->domain(Inboxes::class);
         $elsewhere = $inboxes->create(label: 'Other', members: [$stranger]);
         $shared = UploadedFile::fake()->create('shared.txt', 1);
-        $upload = $this->asActor($stranger, fn () => $inboxes->createUpload($elsewhere->id, $shared));
+        $upload = $this->asActor($stranger, fn () => $this->dispatch(new CreateUploadCommand($elsewhere->id, CreateUploadData::new($shared))));
 
         $this->get(route('files.show', $upload->id))->assertOk();
         $this->get(route('files.content', $upload->id))->assertOk();
@@ -158,19 +158,19 @@ final class FileShowPageTest extends EngineTestCase
     /**
      * A chat named Talk with the signed-in viewer in it.
      */
-    private function chat(): InboxResource
+    private function chat(): InboxContract
     {
         $viewer = $this->actor();
 
-        return $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$viewer]);
+        return $this->domain(Inboxes::class)->create(label: 'Talk', members: [$viewer]);
     }
 
     /**
      * The file given in the chat.
      */
-    private function upload(InboxResource $chat, UploadedFile $file): UploadResource
+    private function upload(InboxContract $chat, UploadedFile $file): UploadContract
     {
-        $data = CreateUploadData::from(['file' => $file]);
+        $data = CreateUploadData::new($file);
 
         return $this->dispatch(new CreateUploadCommand($chat->id, $data));
     }

@@ -13,10 +13,10 @@ use Domain\Core\Agents\Events\SubagentAssigned;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Models\Concerns\Api\AgentAssignmentRelationApi;
 use Domain\Core\Agents\Resources\AgentAssignmentResource;
+use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
-use Domain\Core\Inboxes\Resources\InboxResource;
-use Domain\Core\Inboxes\Resources\MessageResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -72,8 +72,8 @@ final class AgentAssignment extends RootModel
         Contracts\Actor $parentActor,
         Agent $child,
         Contracts\Actor $childActor,
-        InboxResource $inbox,
-        MessageResource $message,
+        InboxContract $inbox,
+        MessageHeader $message,
         AssignmentReceiptData $data,
     ): self {
         $assignment = new self();

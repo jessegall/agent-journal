@@ -10,8 +10,6 @@ use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
-use Domain\Tasks\Models\Task;
-use Domain\Tasks\Resources\TaskResource;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -33,7 +31,6 @@ final class PhaseTaskResource extends JournalResource
      * @param  Carbon  $updatedAt
      * @param  Option<PhaseResource>  $phase
      * @param  Option<PlanResource>  $root
-     * @param  Option<TaskResource>  $task
      */
     public function __construct(
         public readonly string $id,
@@ -47,7 +44,5 @@ final class PhaseTaskResource extends JournalResource
         public readonly Option $phase,
         #[RelatedResourceOf(Plan::class)]
         public readonly Option $root,
-        #[RelatedResourceOf(Task::class)]
-        public readonly Option $task,
     ) {}
 }

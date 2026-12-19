@@ -68,7 +68,7 @@ final class ClosingWordsState extends ActorState
         foreach (TerminalChat::query()->forAgent($this->actorId)->option() as $chat) {
             $this->writtenWords = new Some($words);
 
-            yield new CreateTerminalMessageCommand($this->actorId, $chat->inbox_id, CreateMessageData::from(['body' => $words]), [], isClosingWords: true);
+            yield new CreateTerminalMessageCommand($this->actorId, $chat->inbox_id, CreateMessageData::new($words), [], isClosingWords: true);
         }
     }
 }

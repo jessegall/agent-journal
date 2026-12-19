@@ -13,9 +13,8 @@ use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
-use Domain\Core\Inboxes\Commands\UpdateInboxMember\UpdateInboxMemberCommand;
-use Domain\Core\Inboxes\Data\UpdateInboxMemberData;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Documents\DocumentsApi;
 use Domain\Documents\Http\DocumentFormFactory;
 use Domain\Profiles\ProfilesApi;
@@ -43,9 +42,9 @@ final class RecordMenuTest extends EngineTestCase
     public function test_an_inbox_its_member_hid_still_gives_its_menu(): void
     {
         $actor = $this->actor();
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Notes', members: [$actor]);
+        $inbox = $this->domain(Inboxes::class)->create(label: 'Notes', members: [$actor]);
 
-        $this->dispatch(new UpdateInboxMemberCommand($inbox->id, UpdateInboxMemberData::from(['isHidden' => true])));
+        $this->dispatch(new HideInboxCommand($inbox->id));
 
         $this->assertTrue($this->open("inbox:{$inbox->id}", $actor)->isDefined());
     }
@@ -53,7 +52,7 @@ final class RecordMenuTest extends EngineTestCase
     public function test_an_inbox_of_others_gives_its_menu_and_a_record_that_is_gone_none(): void
     {
         $member = $this->actor();
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Notes', members: [$member]);
+        $inbox = $this->domain(Inboxes::class)->create(label: 'Notes', members: [$member]);
         $stranger = $this->newActor();
 
         $this->assertTrue($this->open("inbox:{$inbox->id}", $stranger)->isDefined());

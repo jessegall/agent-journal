@@ -8,8 +8,6 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
-use Domain\Core\Actors\Models\Actor;
-use Domain\Core\Actors\Resources\ActorResource;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ToolkitChoice;
 use Domain\Toolkits\Data\ToolkitManifestData;
@@ -40,7 +38,6 @@ final class ToolkitSelectionResource extends JournalResource
      * @param  list<string>  $arrangement
      * @param  Option<string>  $appliedDigest
      * @param  Collection<int, ToolkitChoiceResource>  $choices
-     * @param  Option<ActorResource>  $draftActor
      * @param  Option<ToolkitChoiceResource>  $latestChoice
      * @param  Option<ProfileResource>  $profile
      */
@@ -60,8 +57,6 @@ final class ToolkitSelectionResource extends JournalResource
         #[RelatedResourceOf(ToolkitChoice::class)]
         #[DataCollectionOf(ToolkitChoiceResource::class)]
         public readonly Collection $choices,
-        #[RelatedResourceOf(Actor::class)]
-        public readonly Option $draftActor,
         #[RelatedResourceOf(ToolkitChoice::class)]
         public readonly Option $latestChoice,
         #[RelatedResourceOf(Profile::class)]

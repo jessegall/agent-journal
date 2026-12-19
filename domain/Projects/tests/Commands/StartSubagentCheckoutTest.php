@@ -14,7 +14,7 @@ use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\Resources\AgentResource;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Projects\Commands\StartSubagentCheckout\StartSubagentCheckoutCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Data\StartSubagentCheckoutData;
@@ -199,7 +199,7 @@ final class StartSubagentCheckoutTest extends EngineTestCase
      */
     private function assignmentInbox(Actor $child): string
     {
-        return $this->domain(InboxesApi::class)->create(label: 'Ada', members: [$child])->id;
+        return $this->domain(Inboxes::class)->create(label: 'Ada', members: [$child])->id;
     }
 
     /**

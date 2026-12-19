@@ -249,7 +249,7 @@ final class ResourceShapeWriter extends CodeGenerator
      * The parameter of a property: the one the constructor had when it already says the same, else a new one with
      * its attributes.
      */
-    private static function parameterOf(ResourceProperty $property, Param|null $existing): Param
+    private static function parameterOf(ResourceProperty $property, Param|null $existing = null): Param
     {
         $type = self::typeNodeOf($property->type);
         $groups = array_values(array_filter($existing->attrGroups ?? [], self::isCustomAttribute(...)));
@@ -359,7 +359,7 @@ final class ResourceShapeWriter extends CodeGenerator
      * @param  string|null  $old
      * @return string
      */
-    private static function documentationOf(array $parameters, array $properties, string|null $old): string
+    private static function documentationOf(array $parameters, array $properties, string|null $old = null): string
     {
         $documented = [];
 

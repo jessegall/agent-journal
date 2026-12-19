@@ -7,7 +7,6 @@ import ChatTurn from "./ChatTurn.vue";
 const conversation = {
     key: "01JAAAAAAAAAAAAAAAAAAAAAAA",
     title: "Talk",
-    firstUnreadKey: null,
     reactions: [],
     messageControls: [],
     emptyText: "No messages yet",

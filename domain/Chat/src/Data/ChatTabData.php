@@ -8,7 +8,8 @@ use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use Domain\Core\Inboxes\Resources\InboxResource;
+use App\Engine\Options\Some;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -49,7 +50,7 @@ final class ChatTabData extends JournalData
      * The tab of an inbox's chat, read with its unread count, with its agent's mark and whether that agent works; the
      * open chat's tab shows no unread count, as its messages are read as they arrive.
      *
-     * @param  InboxResource  $inbox
+     * @param  InboxContract  $inbox
      * @param  Option<DriverMarkData>  $mark
      * @param  bool  $isWorking
      * @param  bool  $isOnline
@@ -58,7 +59,7 @@ final class ChatTabData extends JournalData
      * @return self
      */
     public static function ofInbox(
-        InboxResource $inbox,
+        InboxContract $inbox,
         Option $mark,
         bool $isWorking,
         bool $isOnline,
@@ -82,24 +83,16 @@ final class ChatTabData extends JournalData
     /**
      * The messages the viewer has not read; none when every one is read, as in the chat that is open.
      *
-     * @param  InboxResource  $inbox
+     * @param  InboxContract  $inbox
      * @param  bool  $isOpen
      * @return Option<int>
      */
-    private static function unreadCountOf(InboxResource $inbox, bool $isOpen): Option
+    private static function unreadCountOf(InboxContract $inbox, bool $isOpen): Option
     {
-        if ($isOpen) {
+        if ($isOpen || $inbox->unreadCount() === 0) {
             return new None();
         }
 
-        return $inbox->unreadCount->filter(self::isUnread(...));
-    }
-
-    /**
-     * Whether the count names messages the viewer has not read.
-     */
-    private static function isUnread(int $count): bool
-    {
-        return $count > 0;
+        return new Some($inbox->unreadCount());
     }
 }

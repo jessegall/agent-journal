@@ -23,10 +23,11 @@ use Domain\Chat\Data\FilePreviewData;
 use Domain\Chat\Data\FileTileData;
 use Domain\Chat\Enums\FilePreviewType;
 use Domain\Chat\Http\Menus\FileMenu;
-use Domain\Core\Inboxes\Contracts\PreviewableUpload;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\UploadContract;
 use Domain\Core\Inboxes\Enums\FileFilter;
 use Domain\Core\Inboxes\Events\MessageEvent;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\UploadFilters;
 use Illuminate\Support\Number;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -36,7 +37,7 @@ use Spatie\LaravelData\Attributes\Hidden;
  * The files given in the viewer's chats, newest first, as tiles that show a small preview of each, with its size and who
  * uploaded it; a tile opens the file's preview beside the grid.
  *
- * @extends ListPageLayout<PreviewableUpload>
+ * @extends ListPageLayout<UploadContract>
  */
 abstract class FilesPageLayout extends ListPageLayout
 {
@@ -45,8 +46,8 @@ abstract class FilesPageLayout extends ListPageLayout
      */
     private const string VIEW_CHOICE = 'files-view';
 
-    #[Hidden, FromContainer(InboxesApi::class)]
-    public InboxesApi $inboxes;
+    #[Hidden, FromContainer(Inboxes::class)]
+    public Inboxes $inboxes;
 
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $current;
@@ -72,9 +73,9 @@ abstract class FilesPageLayout extends ListPageLayout
         $member = $this->current->actor();
         $words = $this->searchWords();
         $filter = $this->filterIn(FileFilter::class);
-        $page = $this->inboxes->uploadPaginator($member, self::PAGE_SIZE, $words, $filter);
+        $shown = UploadFilters::forActor($member)->matching($filter)->nameContains($words);
 
-        return new FinishedPage($page);
+        return new FinishedPage($this->inboxes->paginateUploads(self::PAGE_SIZE, $shown));
     }
 
     /**
@@ -89,7 +90,7 @@ abstract class FilesPageLayout extends ListPageLayout
     /**
      * The files of one page as tiles, each named by who gave it, the names read once for the page.
      *
-     * @param  list<PreviewableUpload>  $records
+     * @param  list<UploadContract>  $records
      * @return list<FileTileData>
      */
     #[Override]
@@ -100,7 +101,7 @@ abstract class FilesPageLayout extends ListPageLayout
         $tiles = [];
 
         foreach ($records as $record) {
-            $uploader = Option::fromArraysValue($names, $record->uploaderId())->getOrElse($record->uploaderId());
+            $uploader = Option::fromArraysValue($names, $record->actorId)->getOrElse($record->actorId);
 
             $tiles[] = $this->tileOf($record, $uploader);
         }
@@ -111,24 +112,24 @@ abstract class FilesPageLayout extends ListPageLayout
     /**
      * The actor who gave the file.
      */
-    private static function uploaderIdOf(PreviewableUpload $file): string
+    private static function uploaderIdOf(UploadContract $file): string
     {
-        return $file->uploaderId();
+        return $file->actorId;
     }
 
     /**
      * How one file shows as a tile, named by who gave it.
      */
-    private function tileOf(PreviewableUpload $file, string $uploader): FileTileData
+    private function tileOf(UploadContract $file, string $uploader): FileTileData
     {
-        $href = route('files.show', $file->fileId());
-        $contentHref = route('files.content', $file->fileId());
-        $size = Number::fileSize($file->fileSize());
+        $href = route('files.show', $file->id);
+        $contentHref = route('files.content', $file->id);
+        $size = Number::fileSize($file->size);
         $type = FilePreviewType::labelOf($file);
 
         $tile = FileTileData::from([
-            'key' => $file->fileId(),
-            'label' => $file->fileName(),
+            'key' => $file->id,
+            'label' => $file->name,
             'line' => __('chat.files.tile_line', [
                 'type' => $type,
                 'size' => $size,
@@ -139,7 +140,7 @@ abstract class FilesPageLayout extends ListPageLayout
             'thumbnail' => FilePreviewData::thumbnailOf($file, $contentHref),
         ]);
 
-        return $tile->withContextMenu(MenuReferenceData::to(FileMenu::class, $file->fileId()));
+        return $tile->withContextMenu(MenuReferenceData::to(FileMenu::class, $file->id));
     }
 
     /**

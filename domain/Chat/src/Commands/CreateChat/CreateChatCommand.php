@@ -14,13 +14,13 @@ use Domain\Chat\Commands\ChatCommand;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\FirstMessageData;
 use Domain\Chat\Data\HiddenProfileData;
-use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 
 /**
  * Creates a chat: a new agent on the chosen account, model, effort and project, and an inbox between the actor and
  * that agent.
  *
- * @extends ChatCommand<InboxResource>
+ * @extends ChatCommand<InboxContract>
  */
 #[Atomic]
 final readonly class CreateChatCommand extends ChatCommand

@@ -22,6 +22,8 @@ trait MatchesWords
     #[Scope]
     protected function containingWords(Builder $query, string $words): void
     {
-        $query->whereLike(static::WORDS_COLUMN, '%'.$words.'%');
+        $literal = addcslashes($words, '%_\\');
+
+        $query->whereLike(static::WORDS_COLUMN, "%{$literal}%");
     }
 }

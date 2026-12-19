@@ -16,7 +16,8 @@ use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\Support\AgentRunnerResolver;
 use Domain\Core\Agents\Turns\InboxTurnRunner;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Contracts\Queue\Factory;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\Attributes\Connection;
@@ -55,7 +56,7 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
      * reply covered it. An agent that runs in a place of its own gets the message there instead.
      */
     public function handle(
-        InboxesApi $inboxes,
+        Inboxes $inboxes,
         ActorResolver $actors,
         TurnQueue $turns,
         MessageTextWriter $writer,
@@ -77,27 +78,32 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
      */
     private function deliverWaiting(
         AgentRunner $runner,
-        InboxesApi $inboxes,
+        Inboxes $inboxes,
         ActorResolver $actors,
         MessageTextWriter $writer,
     ): void {
         $actor = $actors->actorOf($this->actorId);
-        $waitingIds = $inboxes->waitingMessageIdsOf($this->inboxId, $actor);
+        $waitingIds = $this->waitingIds($inboxes, $actor);
 
         if (in_array($this->messageId, $waitingIds, true)) {
-            $runner->deliver($this->noticeOf($inboxes, $writer, $actor));
+            $messageText = $writer->textsOf($this->inboxId, [$this->messageId], $actor);
+
+            $runner->deliver(InboxMessageNotice::of($this->actorId, $this->inboxId, $this->messageId, $messageText));
         }
     }
 
     /**
-     * The notice of this job's message, carrying the message as the agent reads it.
+     * The messages that wait for the agent in the inbox, the oldest first.
+     *
+     * @param  Inboxes  $inboxes
+     * @param  Actor  $actor
+     * @return list<string>
      */
-    private function noticeOf(InboxesApi $inboxes, MessageTextWriter $writer, Actor $actor): InboxMessageNotice
+    private function waitingIds(Inboxes $inboxes, Actor $actor): array
     {
-        $messages = $inboxes->messagesOf($this->inboxId, [$this->messageId]);
-        $messageText = $writer->textsOf($this->inboxId, $messages, $actor);
+        $waiting = MessageFilters::inInbox($this->inboxId)->waitingFor($actor);
 
-        return InboxMessageNotice::of($this->actorId, $this->inboxId, $this->messageId, $messageText);
+        return $inboxes->messageHeaders($waiting)->keys()->values()->all();
     }
 
     /**
@@ -105,14 +111,14 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
      * covered this job's message already.
      */
     private function reply(
-        InboxesApi $inboxes,
+        Inboxes $inboxes,
         ActorResolver $actors,
         MessageTextWriter $writer,
         InboxTurnRunner $runner,
         Factory $queues,
     ): void {
         $actor = $actors->actorOf($this->actorId);
-        $waitingIds = $this->deliverableIdsOf($inboxes->waitingMessageIdsOf($this->inboxId, $actor));
+        $waitingIds = $this->deliverableIdsOf($this->waitingIds($inboxes, $actor));
 
         if (! in_array($this->messageId, $waitingIds, true)) {
             return;
@@ -132,7 +138,7 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
             return;
         }
 
-        $prompt = $this->promptOf($waitingIds, $inboxes, $writer, $actor);
+        $prompt = $writer->textsOf($this->inboxId, $waitingIds, $actor);
 
         $runner->run($this->actorId, $this->inboxId, $settings, $prompt, $waitingIds);
     }
@@ -208,21 +214,5 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
     private function nextAttempt(): self
     {
         return clone ($this, ['attempt' => $this->attempt + 1]);
-    }
-
-    /**
-     * What the agent is sent: every message that waits for it, oldest first.
-     *
-     * @param  list<string>  $waitingIds
-     * @param  InboxesApi  $inboxes
-     * @param  MessageTextWriter  $writer
-     * @param  Actor  $actor
-     * @return string
-     */
-    private function promptOf(array $waitingIds, InboxesApi $inboxes, MessageTextWriter $writer, Actor $actor): string
-    {
-        $messages = $inboxes->messagesOf($this->inboxId, $waitingIds);
-
-        return $writer->textsOf($this->inboxId, $messages, $actor);
     }
 }

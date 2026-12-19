@@ -11,8 +11,8 @@ use App\Engine\Sessions\Models\DriverRun;
 use Carbon\CarbonInterface;
 use Domain\Core\Actors\Models;
 use Domain\Core\Actors\Resources\ActorResource;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Resources\ProjectResource;
 use Domain\Terminals\Data\AllowTerminalChatContinuationData;
@@ -140,7 +140,7 @@ final class TerminalChat extends RootModel
         Actor $owner,
         ProjectResource $project,
         ActorResource $agent,
-        InboxResource $inbox,
+        InboxContract $inbox,
         DriverRun $run,
         CreateTerminalChatData $data,
     ): self {

@@ -1,5 +1,4 @@
 import { RecordReaderData, PublicationReviewData, InstructionPreviewData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, CreationFormData, Icon, IconMark, MenuReferenceData, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
-import { ActorResource } from '../actors';
 export type CreateUserInstructionData = {
 readonly name: string,
 readonly body: string,
@@ -107,5 +106,4 @@ readonly textDigest: string | null,
 readonly isEnabled: boolean,
 readonly createdAt: string,
 readonly updatedAt: string,
-readonly textActor: ActorResource | null,
 };

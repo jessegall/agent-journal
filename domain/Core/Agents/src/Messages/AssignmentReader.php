@@ -6,14 +6,17 @@ namespace Domain\Core\Agents\Messages;
 
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Models\AgentAssignment;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\MessageFilters;
 
 /**
  * The work a parent gave a subagent, and whether it still stands between the two agents it was given between.
  */
 final readonly class AssignmentReader
 {
-    public function __construct(private InboxesApi $inboxes) {}
+    public function __construct(private Inboxes $inboxes) {}
 
     /**
      * The work in the inbox between the actors, while it still stands; none for another inbox or pair.
@@ -38,12 +41,16 @@ final readonly class AssignmentReader
      */
     public function isActive(AgentAssignment $assignment): bool
     {
-        if (! $assignment->hasOriginalAgents() || $this->inboxes->findMessage($assignment->message_id)->isEmpty()) {
+        $brief = $this->inboxes->messageHeaders(MessageFilters::acrossInboxes()->only($assignment->message_id));
+
+        if (! $assignment->hasOriginalAgents() || $brief->isEmpty()) {
             return false;
         }
 
-        $memberIds = $this->inboxes->memberIdsOf($assignment->inbox_id);
+        $agentIds = [$assignment->parent_actor_id, $assignment->child_actor_id];
 
-        return array_diff([$assignment->parent_actor_id, $assignment->child_actor_id], $memberIds) === [];
+        return $this->inboxes->find($assignment->inbox_id, InboxFilters::all()->withMembers())
+            ->filter(static fn (InboxContract $inbox): bool => array_diff($agentIds, $inbox->memberActorIds()) === [])
+            ->isDefined();
     }
 }

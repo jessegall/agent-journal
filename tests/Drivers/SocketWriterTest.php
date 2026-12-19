@@ -88,6 +88,7 @@ final class SocketWriterTest extends EngineTestCase
      *
      * @param  resource  $stream
      * @param  Closure(): void  $work
+     * @return ProgramSocket
      */
     private function socketOn($stream, Closure $work = static function (): void {}): ProgramSocket
     {

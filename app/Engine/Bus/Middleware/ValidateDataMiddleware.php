@@ -7,6 +7,7 @@ namespace App\Engine\Bus\Middleware;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandCall;
 use App\Engine\Bus\Contracts;
+use App\Engine\Data\CommandData;
 use App\Engine\Data\Validation\DataValidator;
 use Closure;
 use Illuminate\Support\Arr;
@@ -22,7 +23,7 @@ final readonly class ValidateDataMiddleware implements Contracts\CommandMiddlewa
     public function __construct(private DataValidator $validator) {}
 
     /**
-     * Passes the command on when each Data in it is right.
+     * Passes the command on when each Data in it is right; one that is a CommandData was checked where it was made.
      */
     #[Override]
     public function handle(CommandCall $call, Closure $next): mixed
@@ -48,7 +49,7 @@ final readonly class ValidateDataMiddleware implements Contracts\CommandMiddlewa
             foreach (Arr::wrap($value) as $item) {
                 $isData = $item instanceof Data || $item instanceof Dto;
 
-                if ($isData) {
+                if ($isData && ! $item instanceof CommandData) {
                     $found[] = $item;
                 }
             }

@@ -10,8 +10,8 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\PreparedCheckoutData;
 use Domain\Projects\Dto\CheckoutLocation;
@@ -247,7 +247,7 @@ final class ProjectCheckout extends RootModel
      * Links the checkout to the inbox of the journal subagent's assignment it was made for, and to the commit its parent
      * stood on, which it starts from; refused when the parent's folder has no commit yet.
      */
-    public function linkAssignment(InboxResource $inbox, CheckoutStart $start): void
+    public function linkAssignment(InboxContract $inbox, CheckoutStart $start): void
     {
         $this->setAssignmentInbox($inbox);
 

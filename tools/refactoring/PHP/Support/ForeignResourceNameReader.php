@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Support;
 
 /**
- * Which models a file of one domain names as their resources: every model of another domain that has a resource.
+ * What a file of one domain names a model or a resource of another domain: the contract its API gives back, or else the
+ * resource.
  */
 final readonly class ForeignResourceNameReader
 {
     /**
      * @param  ResourceTypeMap  $resources
-     * @param  array<string, string|null>  $domains  the domain folder of each model, by the model's full name
+     * @param  array<string, string|null>  $domains  the domain folder of each model and resource, by its full name
      * @param  TreeFile  $file
      * @param  string  $domain  the domain folder of the file
      */
@@ -23,7 +24,7 @@ final readonly class ForeignResourceNameReader
     ) {}
 
     /**
-     * The resource the file names in place of the model; null for a model of its own domain or a class that is no model.
+     * The class the file names in place of the model or resource; null for one of its own domain and for any other class.
      */
     public function resourceOf(string $model): string|null
     {
@@ -33,7 +34,7 @@ final readonly class ForeignResourceNameReader
             return null;
         }
 
-        return $this->resources->resources[$model];
+        return $this->resources->foreignNameOf($model)->getOrElse(null);
     }
 
     /**

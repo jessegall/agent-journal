@@ -12,7 +12,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Enums\FolderMode;
@@ -86,7 +86,7 @@ final class DockNewCheckoutTest extends EngineTestCase
      */
     private function secondChat(): string
     {
-        return $this->domain(InboxesApi::class)->create(label: 'Other', members: [$this->current()->actor()])->id;
+        return $this->domain(Inboxes::class)->create(label: 'Other', members: [$this->current()->actor()])->id;
     }
 
     /**

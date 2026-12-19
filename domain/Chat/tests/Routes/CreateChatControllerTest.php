@@ -14,7 +14,8 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Controllers\CreateChatController;
 use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Profiles\ProfilesApi;
 use Domain\Projects\ProjectsDomain;
 
@@ -54,7 +55,7 @@ final class CreateChatControllerTest extends EngineTestCase
             'effort' => 'high',
         ]);
 
-        $chat = $this->domain(InboxesApi::class)->forActor($viewer)->first();
+        $chat = $this->domain(Inboxes::class)->findMany(InboxFilters::forActor($viewer))->first();
         $agent = $this->domain(AgentsApi::class)->newestOfActorIds($this->domain(AgentsApi::class)->actorIds())->get();
 
         $response->assertRedirect(route('chats.show', $chat->id));
@@ -63,7 +64,7 @@ final class CreateChatControllerTest extends EngineTestCase
 
         $this->assertEqualsCanonicalizing(
             [$viewer->getKey(), $agent->actorId],
-            $this->domain(InboxesApi::class)->memberIdsOf($chat->id),
+            $this->domain(Inboxes::class)->findOrFail($chat->id, InboxFilters::all()->withMembers())->memberActorIds(),
         );
 
         $this->assertSame([new CodexAccountProvider()->agentDriver(), Model::Luna, Effort::High], [
@@ -122,6 +123,6 @@ final class CreateChatControllerTest extends EngineTestCase
             'effort' => 'high',
         ]);
 
-        $this->assertCount(1, $this->domain(InboxesApi::class)->forActor($viewer));
+        $this->assertCount(1, $this->domain(Inboxes::class)->findMany(InboxFilters::forActor($viewer)));
     }
 }

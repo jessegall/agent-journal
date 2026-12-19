@@ -11,8 +11,6 @@ use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
 use Domain\Integrations\Enums\RepositoryImportStatus;
 use Domain\Integrations\Models\IntegrationAccount;
-use Domain\Projects\Models\Project;
-use Domain\Projects\Resources\ProjectResource;
 use Illuminate\Support\Carbon;
 use Override;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -42,7 +40,6 @@ final class RepositoryImportResource extends JournalResource implements ActionNo
      * @param  Option<string>  $tokenDigest
      * @param  Option<string>  $note
      * @param  Option<IntegrationAccountResource>  $account
-     * @param  Option<ProjectResource>  $project
      */
     public function __construct(
         public readonly string $id,
@@ -62,8 +59,6 @@ final class RepositoryImportResource extends JournalResource implements ActionNo
         public readonly Option $note,
         #[RelatedResourceOf(IntegrationAccount::class)]
         public readonly Option $account,
-        #[RelatedResourceOf(Project::class)]
-        public readonly Option $project,
     ) {}
 
     /**

@@ -108,6 +108,7 @@ use Tests\Architecture\Validators\CodeStyle\UntypedConstantScan;
 use Tests\Architecture\Validators\CodeStyle\UnusedParameterValidator;
 use Tests\Architecture\Validators\Data\BlankStringValidator;
 use Tests\Architecture\Validators\Data\BuildableValueValidator;
+use Tests\Architecture\Validators\Data\CommandDataValidator;
 use Tests\Architecture\Validators\Data\ConstructorValidationValidator;
 use Tests\Architecture\Validators\Data\ContextualDataValidator;
 use Tests\Architecture\Validators\Data\DataClassScan;
@@ -492,6 +493,7 @@ final class CodeValidatorRegistry
         BlankStringValidator::class,
         InstanceComparisonValidator::class,
         KeyedDtoValidator::class,
+        CommandDataValidator::class,
         ApiOrFailValidator::class,
         JoinedCommandValidator::class,
         ConstructorOrderValidator::class,

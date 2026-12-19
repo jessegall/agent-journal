@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Dto;
 
 use App\Engine\Data\JournalDto;
-use Domain\Core\Inboxes\Resources\MessageResource;
+use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Scripts\Attributes\Help;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
@@ -31,7 +31,7 @@ final class MessageReadPayload extends JournalDto
     /**
      * The values of the message and who read it.
      */
-    public static function ofMessage(MessageResource $message, string $readerId): self
+    public static function ofMessage(MessageHeader $message, string $readerId): self
     {
         return new self($message->inboxId, $message->id, $message->number, $readerId);
     }

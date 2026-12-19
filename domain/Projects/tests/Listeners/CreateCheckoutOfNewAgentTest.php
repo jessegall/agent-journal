@@ -11,7 +11,9 @@ use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Chat\Models\DockItem;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\MessageFilters;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Enums\FolderMode;
@@ -33,7 +35,7 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
         $project = $this->readyProject();
         $agent = $this->newActor();
         $agentActorId = $agent->getKey();
-        $inboxId = $this->domain(InboxesApi::class)->create(label: 'Atlas', members: [$agent])->id;
+        $inboxId = $this->domain(Inboxes::class)->create(label: 'Atlas', members: [$agent])->id;
         $event = new ChatStartedInProject($inboxId, $agentActorId, $project->id, new Some(FolderMode::SeparateCopy->value));
 
         $this->app->call([$this->app->make(CreateCheckoutOfNewAgent::class), 'handle'], ['event' => $event]);
@@ -56,13 +58,13 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
         $this->dispatch(new CreateStorageLockCommand($project->id, $storageId, $this->newActor()->getKey(), $data));
 
         $agent = $this->newActor();
-        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes = $this->domain(Inboxes::class);
         $inboxId = $inboxes->create(label: 'Atlas', members: [$agent])->id;
         $event = new ChatStartedInProject($inboxId, $agent->getKey(), $project->id, new Some(FolderMode::ProjectFolder->value));
 
         $this->app->call([$this->app->make(CreateCheckoutOfNewAgent::class), 'handle'], ['event' => $event]);
 
-        $written = $inboxes->messagesBefore($inboxId, 1)->sole();
+        $written = $inboxes->findMessages(MessageFilters::inInbox($inboxId)->last(1))->values()->sole();
 
         $this->assertSame(ProjectRefused::folderLockedBy('Ada')->getMessage(), $written->body);
         $this->assertSame($agent->getKey(), $written->actorId);
@@ -75,7 +77,7 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
 
         $project = $this->readyProject();
         $agent = $this->newActor();
-        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes = $this->domain(Inboxes::class);
         $inboxId = $inboxes->create(label: 'Atlas', members: [$agent])->id;
         $secondChatId = $inboxes->create(label: 'Other', members: [$agent])->id;
         $event = new ChatStartedInProject($inboxId, $agent->getKey(), $project->id, new Some(FolderMode::SeparateCopy->value));
@@ -102,7 +104,7 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
         ]);
 
         $inbox = $this->dispatch(new CreateChatCommand($this->accountId(), $data, new Some($project->id)));
-        $agentActorId = $this->domain(InboxesApi::class)->memberIdsOf($inbox->id);
+        $agentActorId = $this->domain(Inboxes::class)->findOrFail($inbox->id, InboxFilters::all()->withMembers())->memberActorIds();
         $checkout = $project->allCheckouts()->sole();
 
         $this->assertContains($checkout->actor_id, $agentActorId);

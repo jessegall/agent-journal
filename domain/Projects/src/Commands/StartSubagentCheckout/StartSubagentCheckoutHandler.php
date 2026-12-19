@@ -11,7 +11,7 @@ use App\Engine\Docker\Contracts\VolumeDiskReader;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Contracts\InstallationId;
-use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\StartSubagentCheckoutData;
 use Domain\Projects\Dto\CheckoutLocation;
@@ -46,7 +46,7 @@ final readonly class StartSubagentCheckoutHandler extends CommandHandler
      * @param  StartSubagentCheckoutCommand  $command
      * @param  DriverRun  $run
      * @param  Actor  $childActor
-     * @param  InboxResource  $inbox
+     * @param  InboxContract  $inbox
      * @param  StartSubagentCheckoutData  $data
      * @return Generator<mixed, PrepareProjectCheckout, mixed, ProjectCheckout>
      */
@@ -54,7 +54,7 @@ final readonly class StartSubagentCheckoutHandler extends CommandHandler
         StartSubagentCheckoutCommand $command,
         DriverRun $run,
         Actor $childActor,
-        InboxResource $inbox,
+        InboxContract $inbox,
         StartSubagentCheckoutData $data,
     ): Generator {
         $owner = ProjectCheckout::query()

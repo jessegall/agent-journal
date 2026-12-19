@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Dispatches;
 
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Scripts\Contracts\ScriptCommand;
 use Domain\Scripts\Dto\CreateMessageInput;
@@ -15,7 +15,7 @@ use Override;
  */
 final readonly class CreateMessageDispatch implements ScriptCommand
 {
-    public function __construct(private InboxesApi $inboxes) {}
+    public function __construct(private Inboxes $inboxes) {}
 
     /**
      * {@inheritDoc}
@@ -52,6 +52,6 @@ final readonly class CreateMessageDispatch implements ScriptCommand
     #[Override]
     public function run(object $values): void
     {
-        $this->inboxes->createMessage($values->inboxId, $values->body);
+        $this->inboxes->send($values->inboxId, $values->body);
     }
 }

@@ -20,7 +20,8 @@ use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\States\HeldNoticesState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Illuminate\Support\Facades\Queue;
 
 #[StateTest(HeldNoticesState::class)]
@@ -76,9 +77,9 @@ final class HeldNoticesStateTest extends EngineTestCase
         Queue::fake([ReplyToMessage::class]);
 
         $agent = $this->agentActor();
-        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes = $this->domain(Inboxes::class);
         $inbox = $inboxes->create(label: 'Talk', members: [$this->actor(), $agent]);
-        $message = $inboxes->createMessage($inbox->id, body: 'Hello');
+        $message = $inboxes->send($inbox->id, 'Hello');
 
         $data = HoldAgentNoticeData::from([
             'source' => "message:{$message->id}",
@@ -100,9 +101,9 @@ final class HeldNoticesStateTest extends EngineTestCase
         Queue::fake([ReplyToMessage::class]);
 
         $agent = $this->agentActor();
-        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes = $this->domain(Inboxes::class);
         $inbox = $inboxes->create(label: 'Talk', members: [$this->actor(), $agent]);
-        $message = $inboxes->createMessage($inbox->id, body: 'Hello');
+        $message = $inboxes->send($inbox->id, 'Hello');
 
         $data = HoldAgentNoticeData::from([
             'source' => "message:{$message->id}",
@@ -112,7 +113,7 @@ final class HeldNoticesStateTest extends EngineTestCase
 
         $this->dispatch(new HoldAgentNoticeCommand($agent->getKey(), $data));
 
-        $inboxes->removeMember($inbox->id, $agent);
+        $this->dispatch(new RemoveInboxMemberCommand($inbox->id, $agent->getKey()));
 
         $this->assertStringNotContainsString(
             $data->text,

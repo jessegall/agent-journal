@@ -53,7 +53,6 @@ enableAutoUnmount(afterEach);
 const conversation = {
     key: "01JAAAAAAAAAAAAAAAAAAAAAAA",
     title: "Talk",
-    firstUnreadKey: null,
     reactions: ["👍"],
     messageControls: [],
     emptyText: "No messages yet",
@@ -62,7 +61,7 @@ const conversation = {
 };
 
 function list(items: ChatEntryData[] = []): ChatEntryListData {
-    return { chatKey: conversation.key, items, previousPosition: null, isAtEnd: true };
+    return { chatKey: conversation.key, items, previousPosition: null, isAtEnd: true, firstUnreadKey: null };
 }
 
 function entry(id: string, type: ChatEntryData["type"], given: Partial<ChatEntryData> = {}): ChatEntryData {
@@ -171,22 +170,33 @@ it("shows the reply line of a message only when it replies to another than the m
     expect(shown).toEqual([true, false, true, false, true]);
 });
 
-it("tells the server which messages were shown, in the background, once each and never for a mark", async () => {
-    vi.useFakeTimers();
+it("opens the chat once, in the background, when it comes on the screen", async () => {
     post.mockClear();
-    visit.mockClear();
     const page = shallowMount(ChatConversation, {
         props: { conversation, entries: list([entry("a1", "message")]) },
     });
-
+    await nextTick();
     await page.setProps({ entries: list([entry("a1", "message"), entry("b1", "mark")]) });
-    await vi.advanceTimersByTimeAsync(300);
 
-    expect(visit).not.toHaveBeenCalled();
     expect(post).toHaveBeenCalledTimes(1);
-    expect(post.mock.calls[0][1]).toEqual({ messages: ["a1"] });
-    expect(post.mock.calls[0][2]).toMatchObject({ async: true });
-    vi.useRealTimers();
+    expect(post.mock.calls[0][0]).toContain(`/chats/${conversation.key}/open`);
+    expect(post.mock.calls[0][2]).toMatchObject({ async: true, only: ["layout"] });
+});
+
+it("gives a reaction the viewer has not given, and takes back one the viewer gave", async () => {
+    submit.mockClear();
+    const reactions = [{ reaction: "👍", count: 1, isViewers: true }];
+    const page = shallowMount(ChatConversation, {
+        props: { conversation, entries: list([entry("a1", "message", { reactions })]) },
+        global: { renderStubDefaultSlot: true, stubs: { InfiniteScroll: false } },
+    });
+    const turn = page.findComponent(ChatTurn);
+    const message = turn.props("turn").entry;
+
+    await turn.vm.$emit("react", message, "👍");
+    await turn.vm.$emit("react", message, "🎉");
+
+    expect(submit.mock.calls.map(([address]) => address.method)).toEqual(["delete", "post"]);
 });
 
 it("keeps a message whose send was interrupted for the writer to review", async () => {

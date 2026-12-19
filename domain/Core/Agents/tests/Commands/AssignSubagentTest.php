@@ -16,7 +16,7 @@ use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Resources\AgentAssignmentResource;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 
 #[CommandTest(AssignSubagentCommand::class)]
 final class AssignSubagentTest extends EngineTestCase
@@ -121,9 +121,9 @@ final class AssignSubagentTest extends EngineTestCase
         string $work,
         string $request = 'routes',
     ): AgentAssignmentResource {
-        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes = $this->domain(Inboxes::class);
         $inbox = $inboxes->create(label: 'Routes', members: [$this->actor()]);
-        $message = $inboxes->createMessage($inbox->id, body: $work);
+        $message = $inboxes->send($inbox->id, $work);
 
         $data = AssignmentReceiptData::from([
             'subject' => self::SUBJECT,

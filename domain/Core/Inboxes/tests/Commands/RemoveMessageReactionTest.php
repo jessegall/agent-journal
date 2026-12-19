@@ -7,10 +7,10 @@ namespace Domain\Core\Inboxes\Tests\Commands;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\RemoveMessageReaction\RemoveMessageReactionCommand;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Events\MessageReactionRemoved;
-use Domain\Core\Inboxes\InboxesApi;
 
 #[CommandTest(RemoveMessageReactionCommand::class)]
 final class RemoveMessageReactionTest extends EngineTestCase
@@ -18,20 +18,20 @@ final class RemoveMessageReactionTest extends EngineTestCase
     public function test_a_reaction_is_taken_back_and_one_never_given_changes_nothing(): void
     {
         $actor = $this->actor();
-        $inboxes = $this->domain(InboxesApi::class);
+        $inboxes = $this->domain(Inboxes::class);
         $inbox = $inboxes->create(label: 'Team', members: [$actor]);
-        $message = $inboxes->createMessage($inbox->id, body: 'Hello');
+        $message = $inboxes->send($inbox->id, 'Hello');
 
         $inboxes->addReaction($inbox->id, $message->id, Reaction::Heart);
 
         $this->recordEvents();
 
         $this->dispatch(
-            new RemoveMessageReactionCommand($inbox->id, $message->id, MessageReactionData::from(Reaction::Heart)),
+            new RemoveMessageReactionCommand($inbox->id, $message->id, MessageReactionData::new(Reaction::Heart)),
         );
 
         $this->dispatch(
-            new RemoveMessageReactionCommand($inbox->id, $message->id, MessageReactionData::from(Reaction::Eyes)),
+            new RemoveMessageReactionCommand($inbox->id, $message->id, MessageReactionData::new(Reaction::Eyes)),
         );
 
         $this->assertDatabaseCount('message_reactions', 0);

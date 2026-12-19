@@ -16,8 +16,8 @@ use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Enums\FilePreviewType;
 use Domain\Chat\Http\Menus\FileMenu;
 use Domain\Chat\Http\Requests\UploadRequest;
-use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Resources\UploadResource;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Contracts\UploadContract;
 use Illuminate\Support\Number;
 use Override;
 
@@ -31,7 +31,7 @@ final readonly class FileReaderDataResolver implements PageResolver
 {
     public function __construct(
         private UploadRequest $request,
-        private InboxesApi $inboxes,
+        private Inboxes $inboxes,
         private ActorNameReader $names,
         private ContextMenuRegistry $menus,
         private CurrentActor $current,
@@ -45,11 +45,10 @@ final readonly class FileReaderDataResolver implements PageResolver
     {
         $upload = $this->request->record();
         $reference = MenuReferenceData::to(FileMenu::class, $upload->id);
-        $file = $this->request->previewableUpload();
 
         return RecordReaderData::titled($upload->name)
             ->withIcon(Icon::File)
-            ->withMeta(FilePreviewType::labelOf($file))
+            ->withMeta(FilePreviewType::labelOf($upload))
             ->withField(__('chat.files.reader.size'), Number::fileSize($upload->size))
             ->withField(__('chat.files.reader.uploaded_by'), $this->uploaderOf($upload))
             ->withField(__('chat.files.reader.used_in'), $this->locationOf($upload))
@@ -59,7 +58,7 @@ final readonly class FileReaderDataResolver implements PageResolver
     /**
      * Who uploaded the file and when.
      */
-    private function uploaderOf(UploadResource $upload): string
+    private function uploaderOf(UploadContract $upload): string
     {
         $name = $this->names->nameOf($upload->actorId);
         $time = $upload->createdAt->isoFormat(__('chat.files.reader.uploaded_at_format'));
@@ -73,9 +72,9 @@ final readonly class FileReaderDataResolver implements PageResolver
     /**
      * Where the file is used: the shared folder, or the chat it was given in.
      */
-    private function locationOf(UploadResource $upload): string
+    private function locationOf(UploadContract $upload): string
     {
-        if ($upload->isShared) {
+        if ($upload->isShared()) {
             return __('chat.files.reader.shared_folder');
         }
 
@@ -85,7 +84,7 @@ final readonly class FileReaderDataResolver implements PageResolver
     /**
      * The file's menu with what the enabled domains add to it.
      */
-    private function menuOf(UploadResource $upload): MenuData
+    private function menuOf(UploadContract $upload): MenuData
     {
         $request = MenuRequest::of(FileMenu::KEY, $upload->id, $this->current->actor());
 

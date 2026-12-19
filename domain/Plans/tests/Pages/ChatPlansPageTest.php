@@ -7,7 +7,7 @@ namespace Domain\Plans\Tests\Pages;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\ChatApi;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Plans\Docking\DockablePlan;
 use Domain\Plans\Http\Pages\ChatPlansPage;
 use Domain\Plans\PlansApi;
@@ -35,7 +35,7 @@ final class ChatPlansPageTest extends EngineTestCase
 
     public function test_the_tab_is_empty_for_a_chat_without_docked_plans(): void
     {
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()])->id;
+        $chatId = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$this->actor()])->id;
 
         $this->get(route('chats.plans', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('items', 0));
@@ -49,7 +49,7 @@ final class ChatPlansPageTest extends EngineTestCase
     private function dockedChat(): array
     {
         $user = $this->actor();
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user])->id;
+        $chatId = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$user])->id;
 
         $plan = $this->domain(PlansApi::class)->create(title: 'Roadmap', brief: 'All of it.');
 

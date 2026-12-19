@@ -12,7 +12,9 @@ use App\Engine\Records\RecordReference;
 use Domain\Chat\ChatApi;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Questions\Models\Question;
 
 /**
@@ -27,12 +29,14 @@ final readonly class WriteQuestionAnswer implements Job
      * Writes the answer once in the question's chat, so its agent always has it; an answer given by someone outside the
      * chat is written by the chat's user and names who gave it. Nothing for a question with no chat.
      */
-    public function handle(ChatApi $chat, InboxesApi $inboxes, AgentsApi $agents, CurrentActor $current): void
+    public function handle(ChatApi $chat, Inboxes $inboxes, AgentsApi $agents, CurrentActor $current): void
     {
         $record = RecordReference::to(Question::class, $this->questionId);
 
         foreach ($chat->chatIdShowing($record) as $inboxId) {
-            $memberIds = $inboxes->memberIdsOf($inboxId);
+            $memberIds = $inboxes->find($inboxId, InboxFilters::all()->withMembers())
+                ->map(static fn (InboxContract $inbox): array => $inbox->memberActorIds())
+                ->getOrElse([]);
 
             if (in_array($current->actor()->getKey(), $memberIds, true)) {
                 $chat->writeReply($record, body: self::messageOf($this->number, $this->answer));
