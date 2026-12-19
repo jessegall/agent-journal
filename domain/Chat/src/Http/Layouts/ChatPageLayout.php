@@ -11,14 +11,13 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Presence\PresenceReader;
-use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Engine\Shell\Events\ProcessEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageActionData;
 use App\Http\Menus\Data\MenuGroupData;
-use App\Http\Menus\RecordMenu;
+use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Pages\PageObject;
 use App\Http\Screens\Contracts\Screen;
 use App\Http\Screens\Data\ChildScreenTabData;
@@ -31,6 +30,7 @@ use Domain\Chat\Data\ChatToolbarData;
 use Domain\Chat\Data\ProjectLocationData;
 use Domain\Chat\Events\ChatEvent;
 use Domain\Chat\Http\Layouts\Concerns\HasConversation;
+use Domain\Chat\Http\Menus\ChatMenu;
 use Domain\Chat\Support\ProjectChoiceReader;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
@@ -220,7 +220,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
             'label' => __('chat.toolbar.label'),
             'panels' => $panels,
             'location' => $location,
-            'contextMenu' => RecordMenu::referenceTo(RecordReference::to(Inbox::class, $inbox->id)),
+            'contextMenu' => MenuReferenceData::to(ChatMenu::class, $inbox->id),
             'menuSubject' => __('chat.toolbar.menu_subject'),
         ]);
     }

@@ -12,6 +12,7 @@ use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
+use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
 use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
@@ -27,6 +28,7 @@ use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\RemoveMessageReaction\RemoveMessageReactionCommand;
 use Domain\Core\Inboxes\Commands\RemoveMessageReader\RemoveMessageReaderCommand;
+use Domain\Core\Inboxes\Commands\UnarchiveInbox\UnarchiveInboxCommand;
 use Domain\Core\Inboxes\Commands\UpdateInbox\UpdateInboxCommand;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
@@ -90,6 +92,8 @@ final readonly class InboxesDomain implements CoreDomain, ScreenProvider
             CreateInboxCommand::class,
             UpdateInboxCommand::class,
             DeleteInboxCommand::class,
+            ArchiveInboxCommand::class,
+            UnarchiveInboxCommand::class,
             AddInboxMemberCommand::class,
             HideInboxCommand::class,
             MoveInboxMemberCommand::class,

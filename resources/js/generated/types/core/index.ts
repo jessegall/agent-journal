@@ -1286,6 +1286,7 @@ readonly isDownload: boolean,
 readonly isDangerous: boolean,
 readonly disabledReason: string | null,
 readonly method: PageActionMethod,
+readonly confirmLine?: string,
 key: string | null,
 };
 export type PageActionMethod = 'get' | 'post';

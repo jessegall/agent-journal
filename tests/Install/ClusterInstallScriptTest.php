@@ -67,10 +67,12 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $calls = $docker->calls();
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+
         $this->assertContains(
             "save journal/app:$commit journal/credentials:$commit journal/web:$commit",
             $this->withoutRegistry($calls),
         );
+
         $this->assertContains('k3s ctr images import -', $calls);
         $this->assertContains('k3s kubectl config view --raw', $calls);
         $this->assertLessThan($this->stageAt($calls, 'schema'), $this->stageAt($calls, 'data'));
@@ -154,10 +156,12 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $run = $this->install($docker);
 
         $this->assertFalse($run->hasSucceeded());
+
         $this->assertStringContainsString(
             $this->terminalText('install.cluster_silent'),
             $run->output.$run->errorOutput,
         );
+
         $this->assertSame([], $this->builds($docker->calls()));
     }
 
@@ -172,10 +176,12 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $run = $this->install($docker);
 
         $this->assertFalse($run->hasSucceeded());
+
         $this->assertStringContainsString(
             $this->terminalText('install.cluster_images_unloaded'),
             $run->output.$run->errorOutput,
         );
+
         $this->assertNotContains('kubectl --request-timeout=15s create namespace agent-journal', $docker->calls());
     }
 

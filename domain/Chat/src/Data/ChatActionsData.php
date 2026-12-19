@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Data;
+
+use App\Http\Data\CreationFormData;
+use App\Http\Data\DialogReferenceData;
+use App\Http\Data\PageActionData;
+use App\Http\Data\RecordActionsData;
+use Domain\Core\Inboxes\Contracts\InboxContract;
+
+/**
+ * What can be done with a chat, the same in the list of chats and on its page.
+ */
+final class ChatActionsData extends RecordActionsData
+{
+    /**
+     * Renaming the chat and moving it in or out of the archive, and Delete last.
+     */
+    public static function fromChat(InboxContract $chat): self
+    {
+        return self::of([])
+            ->withForm(__('chat.chat_actions.rename'), self::renameFormOf($chat))
+            ->withAction(self::archivingOf($chat))
+            ->withDeleteAction(self::deleteOf($chat));
+    }
+
+    /**
+     * The form that gives the chat another name, filled with the one it has.
+     */
+    private static function renameFormOf(InboxContract $chat): CreationFormData
+    {
+        $address = route('chats.rename', $chat->id);
+
+        return CreationFormData::rename(DialogReferenceData::to(self::class), $chat->label, 'label', $address);
+    }
+
+    /**
+     * Archive for an active chat, Unarchive for one in the archive.
+     */
+    private static function archivingOf(InboxContract $chat): PageActionData
+    {
+        if ($chat->isArchived) {
+            return PageActionData::post(__('chat.chat_actions.unarchive'), route('chats.unarchive', $chat->id));
+        }
+
+        return PageActionData::post(__('chat.chat_actions.archive'), route('chats.archive', $chat->id));
+    }
+
+    /**
+     * Delete, after asking, as the chat and its messages cannot be brought back.
+     */
+    private static function deleteOf(InboxContract $chat): PageActionData
+    {
+        return PageActionData::post(__('core.page_action.delete'), route('chats.delete', $chat->id))
+            ->withConfirm(__('chat.chat_actions.delete_question'))
+            ->withConfirmLine(__('chat.chat_actions.delete_line'));
+    }
+}

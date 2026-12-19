@@ -4,6 +4,10 @@ import WriteChatMessageController from './WriteChatMessageController'
 import OpenChatController from './OpenChatController'
 import MoveChatTabController from './MoveChatTabController'
 import CloseChatTabController from './CloseChatTabController'
+import RenameChatController from './RenameChatController'
+import ArchiveChatController from './ArchiveChatController'
+import UnarchiveChatController from './UnarchiveChatController'
+import DeleteChatController from './DeleteChatController'
 import ChatReactionController from './ChatReactionController'
 import DownloadChatUploadController from './DownloadChatUploadController'
 import ShareChatUploadController from './ShareChatUploadController'
@@ -16,6 +20,10 @@ const Controllers = {
     OpenChatController: Object.assign(OpenChatController, OpenChatController),
     MoveChatTabController: Object.assign(MoveChatTabController, MoveChatTabController),
     CloseChatTabController: Object.assign(CloseChatTabController, CloseChatTabController),
+    RenameChatController: Object.assign(RenameChatController, RenameChatController),
+    ArchiveChatController: Object.assign(ArchiveChatController, ArchiveChatController),
+    UnarchiveChatController: Object.assign(UnarchiveChatController, UnarchiveChatController),
+    DeleteChatController: Object.assign(DeleteChatController, DeleteChatController),
     ChatReactionController: Object.assign(ChatReactionController, ChatReactionController),
     DownloadChatUploadController: Object.assign(DownloadChatUploadController, DownloadChatUploadController),
     ShareChatUploadController: Object.assign(ShareChatUploadController, ShareChatUploadController),

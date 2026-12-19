@@ -1,7 +1,13 @@
-import { Icon, DriverMarkData, ReaderSettingData, MenuReferenceData, UsageData, MenuItemData, TextBlockData, DriverRunFileChangeResource, PagePanelData, IconMark, PageActionData, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderStateData, PageComponentData, CreationFormData, CreationOptionData } from '../core';
+import { PageActionData, CreationFormData, Icon, DriverMarkData, ReaderSettingData, MenuReferenceData, UsageData, MenuItemData, TextBlockData, DriverRunFileChangeResource, PagePanelData, IconMark, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderStateData, PageComponentData, CreationOptionData } from '../core';
 import { CreateProfileData } from '../profiles';
 export type CardSupport = {
 readonly types: string[],
+};
+export type ChatActionsData = {
+readonly actions: PageActionData[],
+readonly primaryActions: PageActionData[],
+readonly forms: CreationFormData[],
+readonly delete: PageActionData | null,
 };
 export type ChatActivityData = {
 readonly key: string,

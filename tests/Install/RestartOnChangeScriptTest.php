@@ -29,7 +29,10 @@ final class RestartOnChangeScriptTest extends EngineTestCase
         File::put("{$folder}/composer.lock", '{}');
 
         $result = Process::path($folder)
-            ->env(['POLL_SECONDS' => '0.1', 'QUIET_SECONDS' => '0.1'])
+            ->env([
+                'POLL_SECONDS' => '0.1',
+                'QUIET_SECONDS' => '0.1',
+            ])
             ->timeout(20)
             ->run([
                 'sh',

@@ -275,7 +275,7 @@
       "get",
       "pods",
       "-l",
-      "journal-role in (postgres, redis)",
+      "journal-role in (postgres,redis)",
       "-o",
       "jsonpath={range .items[*]}{.metadata.name}={.status.containerStatuses[0].ready}{\"\\n\"}{end}"
     ],

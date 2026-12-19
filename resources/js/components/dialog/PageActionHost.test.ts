@@ -118,6 +118,16 @@ describe("PageActionHost", () => {
         });
     });
 
+    it("says below what it asks what a confirmed action does", async () => {
+        await draw({ confirm: "Delete this rule?", confirmLine: "It is gone for good." }).get("button").trigger("click");
+
+        const dialog = document.querySelector("[role=alertdialog]");
+
+        expect(dialog?.textContent).toContain("Delete this rule?");
+        expect(dialog?.textContent).toContain("It is gone for good.");
+        expect(visit).not.toHaveBeenCalled();
+    });
+
     it("hands a dialog no form of the scope answers to the scope", async () => {
         await draw({ href: null, dialog: { key: "agents.add_account" } })
             .get("button")

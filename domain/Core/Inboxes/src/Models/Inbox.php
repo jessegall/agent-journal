@@ -27,11 +27,13 @@ use Domain\Core\Inboxes\Data\InboxActionsData;
 use Domain\Core\Inboxes\Data\InboxListItemData;
 use Domain\Core\Inboxes\Data\InboxReaderData;
 use Domain\Core\Inboxes\Data\UpdateInboxData;
+use Domain\Core\Inboxes\Events\InboxArchived;
 use Domain\Core\Inboxes\Events\InboxCreated;
 use Domain\Core\Inboxes\Events\InboxDeleted;
 use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\Events\InboxMemberAdded;
 use Domain\Core\Inboxes\Events\InboxMemberRemoved;
+use Domain\Core\Inboxes\Events\InboxUnarchived;
 use Domain\Core\Inboxes\Events\InboxUpdated;
 use Domain\Core\Inboxes\Events\TaggedReplyDropped;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
@@ -56,6 +58,7 @@ use Override;
  * @property string $label
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property bool $is_archived
  * @property-read Collection<int, InboxMember> $members
  * @property-read int|null $members_count
  * @property-read Collection<int, Message> $messages
@@ -69,12 +72,14 @@ use Override;
  * @property-read int $unread_count
  * @property-read float $tab_position
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> archived()
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingUploads()
  * @method static \App\Engine\Domains\ModelQuery<static> lastOpenedFirst(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> notArchived()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> shownTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withMember(\App\Engine\Actors\Contracts\Actor $actor)
@@ -95,6 +100,8 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
      */
     protected const string WORDS_COLUMN = 'label';
 
+    protected $attributes = ['is_archived' => false];
+
     /**
      * {@inheritDoc}
      */
@@ -102,6 +109,7 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     protected function casts(): array
     {
         return [
+            'is_archived' => 'boolean',
             'unread_count' => 'integer',
             'tab_position' => 'float',
         ];
@@ -133,6 +141,30 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
         $this->fillFromData($data);
         $this->save();
         $this->raise(new InboxUpdated($this->id));
+    }
+
+    /**
+     * Puts the inbox in the archive; it keeps its members and messages.
+     */
+    public function archive(): void
+    {
+        $this->is_archived = true;
+
+        $this->save();
+
+        $this->raise(new InboxArchived($this->id));
+    }
+
+    /**
+     * Takes the inbox out of the archive.
+     */
+    public function unarchive(): void
+    {
+        $this->is_archived = false;
+
+        $this->save();
+
+        $this->raise(new InboxUnarchived($this->id));
     }
 
     /**
@@ -547,6 +579,28 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     protected function withMember(Builder $query, Actor $actor): void
     {
         $query->whereHas('members', static fn (Builder $members) => $members->where('actor_id', $actor->getKey()));
+    }
+
+    /**
+     * Keeps the inboxes that are in the archive.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function archived(Builder $query): void
+    {
+        $query->where('is_archived', true);
+    }
+
+    /**
+     * Keeps the inboxes that are not in the archive.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function notArchived(Builder $query): void
+    {
+        $query->where('is_archived', false);
     }
 
     /**

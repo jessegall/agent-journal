@@ -1,4 +1,5 @@
 import { PageActionData, CreationFormData, Icon, IconMark, MenuReferenceData, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ScrollListData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData } from '../core';
+export type ArchiveFilter = 'active' | 'archived';
 export type CreateInboxData = {
 readonly label: string,
 };
@@ -63,6 +64,7 @@ readonly id: string,
 readonly label: string,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly isArchived: boolean,
 readonly unreadCount: number | null,
 readonly tabPosition: number | null,
 readonly members: InboxMemberResource[] | null,

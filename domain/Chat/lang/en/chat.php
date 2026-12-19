@@ -69,6 +69,10 @@ return [
 
     'controllers.delete_upload.invoke.after_delete' => 'File deleted.',
     'controllers.share_upload.invoke.back_with_notice' => 'Moved to the shared folder.',
+    'controllers.rename_chat.invoke.back_with_notice' => 'Chat renamed.',
+    'controllers.archive_chat.invoke.back_with_notice' => 'Chat archived.',
+    'controllers.unarchive_chat.invoke.back_with_notice' => 'Chat is active again.',
+    'controllers.delete_chat.invoke.after_delete' => 'Chat deleted.',
 
     // ----------[ Dock ]----------
 
@@ -364,4 +368,17 @@ return [
 
     'toolbar.label' => 'This chat',
     'toolbar.menu_subject' => 'this chat',
+
+    // ----------[ Chat Actions ]----------
+
+    'chat_actions.rename' => 'Rename',
+    'chat_actions.archive' => 'Archive',
+    'chat_actions.unarchive' => 'Unarchive',
+    'chat_actions.delete_question' => 'Delete this chat?',
+    'chat_actions.delete_line' => 'The chat and its messages are gone for good.',
+
+    // ----------[ Archived Notice ]----------
+
+    'archived_notice.title' => 'No archived chats',
+    'archived_notice.text' => 'Archive a chat to keep it out of the list.',
 ];

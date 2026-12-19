@@ -82,6 +82,7 @@ function closeOnNewPath(): void {
         <AlertDialog
             :open="pendingAction !== null"
             :title="shownAction.confirm ?? shownAction.label"
+            :description="shownAction.confirmLine"
             initial-focus="[data-action-cancel]"
             @close="cancel"
         >

@@ -43,6 +43,7 @@ use Domain\Chat\Data\FloatingDockItemsPropsData;
 use Domain\Chat\Http\CommandCard;
 use Domain\Chat\Http\Menus\AgentChatMenuExtension;
 use Domain\Chat\Http\Menus\ChangedFileMenu;
+use Domain\Chat\Http\Menus\ChatMenu;
 use Domain\Chat\Http\Menus\DockCardMenu;
 use Domain\Chat\Http\Menus\DockMenuExtension;
 use Domain\Chat\Http\Menus\FileMenu;
@@ -218,6 +219,7 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Extensio
     public function contextMenus(): array
     {
         return [
+            ChatMenu::class,
             MessageMenu::class,
             MarkMenu::class,
             FileMenu::class,

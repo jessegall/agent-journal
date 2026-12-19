@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\FinishedPage;
 use App\Engine\Options\Option;
-use App\Engine\Records\RecordReference;
+use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageActionData;
@@ -16,10 +16,12 @@ use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
-use App\Http\Menus\RecordMenu;
+use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Chat\Data\ChatListItemData;
+use Domain\Chat\Http\Menus\ChatMenu;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Enums\ArchiveFilter;
 use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\Core\Inboxes\InboxFilters;
@@ -57,9 +59,24 @@ abstract class ChatsPageLayout extends ListPageLayout
     final protected function query(): ListSource
     {
         $actor = $this->current->actor();
-        $filters = InboxFilters::forActor($actor)->labelContains($this->searchWords())->withUnreadCount($actor);
+
+        $filters = InboxFilters::forActor($actor)
+            ->matching($this->filterIn(ArchiveFilter::class))
+            ->labelContains($this->searchWords())
+            ->withUnreadCount($actor);
 
         return new FinishedPage($this->inboxes->paginate(self::PAGE_SIZE, $filters));
+    }
+
+    /**
+     * The active chats first, and those in the archive.
+     *
+     * @return Option<class-string<ArchiveFilter>>
+     */
+    #[Override]
+    final protected function filterType(): Option
+    {
+        return new Some(ArchiveFilter::class);
     }
 
     /**
@@ -89,7 +106,7 @@ abstract class ChatsPageLayout extends ListPageLayout
             'href' => $href,
         ]);
 
-        return $item->withContextMenu(RecordMenu::referenceTo(RecordReference::to(Inbox::class, $record->id)));
+        return $item->withContextMenu(MenuReferenceData::to(ChatMenu::class, $record->id));
     }
 
     /**
@@ -104,11 +121,19 @@ abstract class ChatsPageLayout extends ListPageLayout
     }
 
     /**
-     * The notice shown when there are no chats.
+     * The notice shown when there are no chats, or none in the archive.
      */
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
+        if ($this->filterIn(ArchiveFilter::class)->is(ArchiveFilter::Archived)) {
+            return PageNoticeData::from([
+                'icon' => Icon::Speech,
+                'title' => __('chat.archived_notice.title'),
+                'text' => __('chat.archived_notice.text'),
+            ]);
+        }
+
         return PageNoticeData::from([
             'icon' => Icon::Speech,
             'title' => __('chat.empty_notice.title'),

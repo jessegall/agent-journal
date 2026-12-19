@@ -17,6 +17,7 @@ use App\Http\Pages\Contracts\DownloadableRecord;
 use BackedEnum;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -39,6 +40,7 @@ final class PageActionData extends JournalData
      * @param  bool  $isDownload
      * @param  bool  $isDangerous
      * @param  Option<string>  $disabledReason
+     * @param  string|Optional  $confirmLine
      * @param  PageActionMethod  $method
      */
     public function __construct(
@@ -55,6 +57,7 @@ final class PageActionData extends JournalData
         public readonly bool $isDownload,
         public readonly bool $isDangerous,
         public readonly Option $disabledReason,
+        public readonly string|Optional $confirmLine,
         public readonly PageActionMethod $method = PageActionMethod::Get,
     ) {}
 
@@ -174,7 +177,9 @@ final class PageActionData extends JournalData
      */
     public static function deleteThrough(string $command, string $recordId, string $confirm, string $notice): self
     {
-        return self::ofCommand(__('core.page_action.delete'), $command, $recordId, ['notice' => $notice])->withConfirm($confirm)->asDangerous();
+        return self::ofCommand(__('core.page_action.delete'), $command, $recordId, ['notice' => $notice])
+            ->withConfirm($confirm)
+            ->asDangerous();
     }
 
     /**
@@ -202,6 +207,14 @@ final class PageActionData extends JournalData
     public function withConfirm(string $confirm): self
     {
         return clone ($this, ['confirm' => new Some($confirm)]);
+    }
+
+    /**
+     * The action with a line its confirmation shows below what it asks, such as what is lost.
+     */
+    public function withConfirmLine(string $line): self
+    {
+        return clone ($this, ['confirmLine' => $line]);
     }
 
     /**

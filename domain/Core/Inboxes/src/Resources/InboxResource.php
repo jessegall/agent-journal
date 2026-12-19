@@ -33,6 +33,7 @@ final class InboxResource extends JournalResource implements ActionNotice, Inbox
      * @param  string  $label
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  bool  $isArchived
      * @param  Option<int>  $unreadCount
      * @param  Option<float>  $tabPosition
      * @param  Option<Collection<int, InboxMemberResource>>  $members
@@ -46,6 +47,7 @@ final class InboxResource extends JournalResource implements ActionNotice, Inbox
         public readonly string $label,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        public readonly bool $isArchived,
         public readonly Option $unreadCount,
         public readonly Option $tabPosition,
         #[RelatedResourceOf(InboxMember::class)]

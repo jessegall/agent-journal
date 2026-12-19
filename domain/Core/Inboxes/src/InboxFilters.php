@@ -7,6 +7,7 @@ namespace Domain\Core\Inboxes;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\ResourceFilters;
+use Domain\Core\Inboxes\Enums\ArchiveFilter;
 use Domain\Core\Inboxes\Models\Inbox;
 
 /**
@@ -33,13 +34,23 @@ final readonly class InboxFilters extends ResourceFilters
     }
 
     /**
-     * The inboxes the actor is a member of and has not hidden, the one it opened last first.
+     * The active inboxes the actor is a member of and has not hidden, the one it opened last first.
      */
     public static function shownTo(Actor $actor): self
     {
         return new self()
-            ->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->shownTo($actor))
+            ->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->shownTo($actor)->notArchived())
             ->inOrder(static fn (ModelQuery $query): ModelQuery => $query->lastOpenedFirst($actor));
+    }
+
+    /**
+     * Keeps the inboxes the filter shows: the active ones or those in the archive.
+     */
+    public function matching(ArchiveFilter $filter): self
+    {
+        return $this->where(static function (ModelQuery $query) use ($filter): void {
+            $filter->filter($query);
+        });
     }
 
     /**

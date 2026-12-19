@@ -22,6 +22,8 @@ return [
     'filters.file.label.other' => 'Other',
     'filters.message_list.label.all' => 'All',
     'filters.message_list.label.replies' => 'Replies',
+    'filters.archive.label.active' => 'Active',
+    'filters.archive.label.archived' => 'Archived',
 
     // ----------[ Inbox ]----------
 

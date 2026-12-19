@@ -19,6 +19,11 @@ interface InboxContract extends ApiRecord
     public string $label { get; }
 
     /**
+     * Whether it is in the archive, out of the list of active ones.
+     */
+    public bool $isArchived { get; }
+
+    /**
      * Where the tab of the actor of the filters stands; none for an actor who is no member.
      *
      * @var Option<float>

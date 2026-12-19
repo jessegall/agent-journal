@@ -41,6 +41,26 @@ interface Inboxes extends ResourceApi
     public function create(string $label, Actor|array ...$members): InboxContract;
 
     /**
+     * Gives the inbox another label.
+     */
+    public function rename(string $inboxId, string $label): void;
+
+    /**
+     * Puts the inbox in the archive, out of the list of active ones.
+     */
+    public function archive(string $inboxId): void;
+
+    /**
+     * Takes the inbox out of the archive.
+     */
+    public function unarchive(string $inboxId): void;
+
+    /**
+     * Deletes the inbox with its messages and files.
+     */
+    public function delete(string $inboxId): void;
+
+    /**
      * Shows the inbox among the acting member's open inboxes, as the one it opened last.
      */
     public function open(string $inboxId): void;

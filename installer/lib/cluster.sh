@@ -100,7 +100,7 @@ clear_stuck_data_pods() {
 
 # The names of the database and cache pods that are not ready.
 find_unready_data_pods() {
-    kubectl --request-timeout=15s -n "$1" get pods -l 'journal-role in (postgres, redis)' \
+    kubectl --request-timeout=15s -n "$1" get pods -l 'journal-role in (postgres,redis)' \
         -o jsonpath='{range .items[*]}{.metadata.name}={.status.containerStatuses[0].ready}{"\n"}{end}' |
         sed -n '/=true$/!s/=.*//p'
 }

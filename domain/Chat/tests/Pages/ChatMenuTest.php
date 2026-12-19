@@ -1,0 +1,72 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Tests\Pages;
+
+use App\Engine\Options\Option;
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use App\Http\Menus\ContextMenuRegistry;
+use App\Http\Menus\Data\MenuData;
+use App\Http\Menus\MenuRequest;
+use Domain\Chat\Http\Menus\ChatMenu;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+
+#[Tests(ChatMenu::class)]
+final class ChatMenuTest extends EngineTestCase
+{
+    public function test_a_chat_offers_its_new_name_the_archive_and_delete_after_a_question_in_its_own_words(): void
+    {
+        $chat = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$this->actor()]);
+
+        [$related, $delete] = $this->open($chat->id)->get()->toArray()['groups'];
+
+        $page = $delete['items'][0]['action']['page'];
+
+        $this->assertSame(
+            [__('chat.chat_actions.rename'), __('chat.chat_actions.archive')],
+            array_column($related['items'], 'label'),
+        );
+
+        $this->assertSame(route('chats.archive', $chat->id), $related['items'][1]['action']['page']['href']);
+        $this->assertSame(route('chats.delete', $chat->id), $page['href']);
+        $this->assertSame(__('chat.chat_actions.delete_question'), $page['confirm']);
+        $this->assertSame(__('chat.chat_actions.delete_line'), $page['confirmLine']);
+    }
+
+    public function test_an_archived_chat_offers_to_come_back(): void
+    {
+        $inboxes = $this->domain(Inboxes::class);
+        $chat = $inboxes->create(label: 'Talk', members: [$this->actor()]);
+
+        $inboxes->archive($chat->id);
+
+        [$related] = $this->open($chat->id)->get()->toArray()['groups'];
+
+        $this->assertSame(route('chats.unarchive', $chat->id), $related['items'][1]['action']['page']['href']);
+    }
+
+    public function test_a_chat_that_is_gone_has_no_menu(): void
+    {
+        $inboxes = $this->domain(Inboxes::class);
+        $chat = $inboxes->create(label: 'Talk', members: [$this->actor()]);
+
+        $inboxes->delete($chat->id);
+
+        $this->assertTrue($this->open($chat->id)->isEmpty());
+    }
+
+    /**
+     * The menu of the chat, as the signed-in actor opens it.
+     *
+     * @param  string  $chatId
+     * @return Option<MenuData>
+     */
+    private function open(string $chatId): Option
+    {
+        $request = new MenuRequest(ChatMenu::KEY, $chatId, $this->actor());
+
+        return $this->app->make(ContextMenuRegistry::class)->open($request);
+    }
+}

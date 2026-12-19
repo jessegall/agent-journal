@@ -14,8 +14,10 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Core\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
+use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
 use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
+use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Commands\DeleteUpload\DeleteUploadCommand;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
 use Domain\Core\Inboxes\Commands\MoveInboxMember\MoveInboxMemberCommand;
@@ -23,6 +25,8 @@ use Domain\Core\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use Domain\Core\Inboxes\Commands\PrepareUploadFolders\PrepareUploadFoldersCommand;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Commands\RemoveMessageReaction\RemoveMessageReactionCommand;
+use Domain\Core\Inboxes\Commands\UnarchiveInbox\UnarchiveInboxCommand;
+use Domain\Core\Inboxes\Commands\UpdateInbox\UpdateInboxCommand;
 use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
 use Domain\Core\Inboxes\Commands\WriteTurnReply\WriteTurnReplyCommand;
 use Domain\Core\Inboxes\Contracts\InboxContract;
@@ -33,6 +37,7 @@ use Domain\Core\Inboxes\Contracts\UploadContract;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\MessageReactionData;
+use Domain\Core\Inboxes\Data\UpdateInboxData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
@@ -67,6 +72,42 @@ final readonly class InboxesApi implements Inboxes
         $memberIds = array_map(static fn (Actor $member): string => $member->getKey(), $actors);
 
         return $this->commands->dispatch(new CreateInboxCommand(CreateInboxData::new($label), $memberIds));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function rename(string $inboxId, string $label): void
+    {
+        $this->commands->dispatch(new UpdateInboxCommand($inboxId, UpdateInboxData::new($label)));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function archive(string $inboxId): void
+    {
+        $this->commands->dispatch(new ArchiveInboxCommand($inboxId));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function unarchive(string $inboxId): void
+    {
+        $this->commands->dispatch(new UnarchiveInboxCommand($inboxId));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function delete(string $inboxId): void
+    {
+        $this->commands->dispatch(new DeleteInboxCommand($inboxId));
     }
 
     /**

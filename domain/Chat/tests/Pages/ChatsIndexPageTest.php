@@ -43,6 +43,21 @@ final class ChatsIndexPageTest extends EngineTestCase
             ->where('frame.itemComponent.path', 'components/list/ChatItem'));
     }
 
+    public function test_an_archived_chat_stands_only_among_the_archived_ones(): void
+    {
+        $chat = $this->chat();
+
+        $this->domain(Inboxes::class)->archive($chat->id);
+
+        $this->get('/chats')->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('results.items', 0)
+            ->etc());
+
+        $this->get('/chats?filter=archived')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('results.items.0.key', $chat->id)
+            ->etc());
+    }
+
     private function chat(): InboxContract
     {
         $actor = $this->actor();

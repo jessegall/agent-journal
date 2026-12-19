@@ -183,6 +183,202 @@ close.post = (args: { inbox: string | number } | [inbox: string | number ] | str
 })
 
 /**
+* @see \Domain\Chat\Http\Controllers\RenameChatController::__invoke
+* @route '/chats/{inbox}/rename'
+*/
+export const rename = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: rename.url(args, options),
+    method: 'post',
+})
+
+rename.definition = {
+    methods: ["post"],
+    url: '/chats/{inbox}/rename',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Chat\Http\Controllers\RenameChatController::__invoke
+* @route '/chats/{inbox}/rename'
+*/
+rename.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { inbox: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            inbox: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        inbox: args.inbox,
+    }
+
+    return rename.definition.url
+            .replace('{inbox}', parsedArgs.inbox.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Chat\Http\Controllers\RenameChatController::__invoke
+* @route '/chats/{inbox}/rename'
+*/
+rename.post = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: rename.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Chat\Http\Controllers\ArchiveChatController::__invoke
+* @route '/chats/{inbox}/archive'
+*/
+export const archive = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: archive.url(args, options),
+    method: 'post',
+})
+
+archive.definition = {
+    methods: ["post"],
+    url: '/chats/{inbox}/archive',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Chat\Http\Controllers\ArchiveChatController::__invoke
+* @route '/chats/{inbox}/archive'
+*/
+archive.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { inbox: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            inbox: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        inbox: args.inbox,
+    }
+
+    return archive.definition.url
+            .replace('{inbox}', parsedArgs.inbox.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Chat\Http\Controllers\ArchiveChatController::__invoke
+* @route '/chats/{inbox}/archive'
+*/
+archive.post = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: archive.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Chat\Http\Controllers\UnarchiveChatController::__invoke
+* @route '/chats/{inbox}/unarchive'
+*/
+export const unarchive = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: unarchive.url(args, options),
+    method: 'post',
+})
+
+unarchive.definition = {
+    methods: ["post"],
+    url: '/chats/{inbox}/unarchive',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Chat\Http\Controllers\UnarchiveChatController::__invoke
+* @route '/chats/{inbox}/unarchive'
+*/
+unarchive.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { inbox: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            inbox: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        inbox: args.inbox,
+    }
+
+    return unarchive.definition.url
+            .replace('{inbox}', parsedArgs.inbox.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Chat\Http\Controllers\UnarchiveChatController::__invoke
+* @route '/chats/{inbox}/unarchive'
+*/
+unarchive.post = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: unarchive.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Chat\Http\Controllers\DeleteChatController::__invoke
+* @route '/chats/{inbox}/delete'
+*/
+export const deleteMethod = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: deleteMethod.url(args, options),
+    method: 'post',
+})
+
+deleteMethod.definition = {
+    methods: ["post"],
+    url: '/chats/{inbox}/delete',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Chat\Http\Controllers\DeleteChatController::__invoke
+* @route '/chats/{inbox}/delete'
+*/
+deleteMethod.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { inbox: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            inbox: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        inbox: args.inbox,
+    }
+
+    return deleteMethod.definition.url
+            .replace('{inbox}', parsedArgs.inbox.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Chat\Http\Controllers\DeleteChatController::__invoke
+* @route '/chats/{inbox}/delete'
+*/
+deleteMethod.post = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: deleteMethod.url(args, options),
+    method: 'post',
+})
+
+/**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/chats'
 */
@@ -790,6 +986,10 @@ const chats = {
     open: Object.assign(open, open),
     move: Object.assign(move, move),
     close: Object.assign(close, close),
+    rename: Object.assign(rename, rename),
+    archive: Object.assign(archive, archive),
+    unarchive: Object.assign(unarchive, unarchive),
+    delete: Object.assign(deleteMethod, deleteMethod),
     uploads: Object.assign(uploads, uploads),
     index: Object.assign(index, index),
     new: Object.assign(newMethod, newMethod),

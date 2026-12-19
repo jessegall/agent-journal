@@ -21,6 +21,7 @@ use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Chat\Support\ResolvesDock;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Enums\ArchiveFilter;
 use Domain\Core\Inboxes\InboxFilters;
 use Override;
 
@@ -77,7 +78,7 @@ final readonly class DockMenuExtension implements MenuExtension
      */
     private function chatsOf(MenuRequest $request, RecordReference $record): array
     {
-        $inboxes = $this->inboxes->findMany(InboxFilters::forActor($request->actor));
+        $inboxes = $this->inboxes->findMany(InboxFilters::forActor($request->actor)->matching(ArchiveFilter::Active));
         $dockRestriction = $this->restrictionOf($this->cards, $this->runs, $record);
         $chats = [];
 
