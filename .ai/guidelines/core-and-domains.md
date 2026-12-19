@@ -13,6 +13,9 @@
   2. One domain? It moves into that domain's own `Contracts`. Kept in core it leaks the domain, also when its name stands
      nowhere: the dependency is still there, only hidden from `dependencies()` and from every rule that reads it.
   3. Several domains? It belongs to the domain they are all built on whose subject it is.
+  `SingleDomainUseValidator` lists each contract of the app whose one reader in the end is a domain, while the app itself
+  neither reads nor fills it in, and each class, text and shared component of the app that only one domain uses and that is
+  named after it. A general part with one user today stays in core.
 - A domain that fills in another domain's contract names that domain in `dependencies()`, required or optional, like any
   other use of it. For an optional owner a class of its own marked `#[RequiresOptionalDomain]` fills it in, never the
   domain class.

@@ -172,6 +172,7 @@ use Tests\Architecture\Validators\Domains\RecordVerbValidator;
 use Tests\Architecture\Validators\Domains\RelayCommandValidator;
 use Tests\Architecture\Validators\Domains\RequiredDomainUseValidator;
 use Tests\Architecture\Validators\Domains\ScriptWordValidator;
+use Tests\Architecture\Validators\Domains\SingleDomainUseValidator;
 use Tests\Architecture\Validators\Domains\StoreContractValidator;
 use Tests\Architecture\Validators\Domains\StoreQueryValidator;
 use Tests\Architecture\Validators\Domains\ToolCommandValidator;
@@ -607,6 +608,7 @@ final class CodeValidatorRegistry
         RelationIdsValidator::class,
         RelationHasValidator::class,
         ScriptWordValidator::class,
+        SingleDomainUseValidator::class,
         StoreQueryValidator::class,
         ApiModelReturnValidator::class,
         DomainBoundaryValidator::class,
