@@ -151,8 +151,13 @@ wake_program() {
         channel) wake_by_channel "$2" "$3" ;;
         interrupt) leave_interrupt_for_display ;;
         none) ;;
-        *) start_turn_from_hook "$2" "$3" ;;
+        *) start_turn_from_hook "$2" "$3" || type_behind_display "$3" ;;
     esac
+}
+
+# A program its own way cannot reach yet, such as Codex before its first turn, gets the line typed.
+type_behind_display() {
+    is_behind_display && leave_line_for_display "$1"
 }
 
 # The display types the line once nobody types; it is written whole before the display can see it.

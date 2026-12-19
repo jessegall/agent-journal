@@ -24,9 +24,9 @@ final readonly class HookProtocol extends JsonHookProtocol
     private const string REMINDER_MARK = '<system-reminder>';
 
     /**
-     * The start of a prompt that reports one of Claude's background tasks.
+     * The start of a prompt Claude made itself: the report of a background task, or a line of the journal's channel.
      */
-    private const string TASK_NOTIFICATION_START = '<task-notification>';
+    private const string PROGRAM_PROMPT_PATTERN = '/\A<(task-notification>|channel\s+source="journal-channel")/';
 
     /**
      * Claude's tools by what they do; Bash may read or write.
@@ -76,12 +76,13 @@ final readonly class HookProtocol extends JsonHookProtocol
     }
 
     /**
-     * Claude puts its reminders into a prompt and reports a finished background task as a prompt of its own.
+     * Claude puts its reminders into a prompt, and reports a finished background task or a line of the journal's channel
+     * as a prompt of its own.
      */
     #[Override]
     public static function isProgramFeedback(string $prompt): bool
     {
-        return str_contains($prompt, self::REMINDER_MARK) || str_starts_with($prompt, self::TASK_NOTIFICATION_START);
+        return str_contains($prompt, self::REMINDER_MARK) || preg_match(self::PROGRAM_PROMPT_PATTERN, $prompt) === 1;
     }
 
     /**

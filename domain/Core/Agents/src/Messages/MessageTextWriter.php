@@ -64,7 +64,7 @@ final readonly class MessageTextWriter
     private static function textOf(MessageContract $message, array $files, Option $subject = new None()): string
     {
         $origin = __('agents.messages.text.origin', [
-            'inbox' => strtoupper($message->inboxId),
+            'inbox' => $message->inboxId,
             'number' => $message->number,
         ]);
 
@@ -153,8 +153,8 @@ final readonly class MessageTextWriter
     {
         return __('agents.messages.text.attachment_of.tool_heading', [
             'upload' => $upload->name,
-            'inbox' => strtoupper($upload->inboxId),
-            'id' => strtoupper($upload->id),
+            'inbox' => $upload->inboxId,
+            'id' => $upload->id,
         ]);
     }
 

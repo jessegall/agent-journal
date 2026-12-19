@@ -8,10 +8,11 @@ wake_by_channel() {
     return 1
 }
 
-# Codex takes a queued line as a turn of its own once it is idle and its prompt is empty.
+# Codex takes a queued line as a turn of its own once it is idle and its prompt is empty; it has no thread to queue for
+# before its first turn.
 start_turn_from_hook() {
     local thread
     thread=$(cat "$1/session" 2> /dev/null)
-    [ -n "$thread" ] || return 0
-    env CODEX_HOME="$1" codex queue --thread "$thread" --message "$(cat "$2")" > /dev/null 2>&1 || return 0
+    [ -n "$thread" ] || return 1
+    env CODEX_HOME="$1" codex queue --thread "$thread" --message "$(cat "$2")" > /dev/null 2>&1
 }

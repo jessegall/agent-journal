@@ -49,16 +49,26 @@ final class TaggedReplyTest extends EngineTestCase
         $this->assertSame(strtolower(self::INBOX), $words->inboxId);
     }
 
+    public function test_an_inbox_is_named_in_small_or_in_capital_letters(): void
+    {
+        $inboxId = strtolower(self::INBOX);
+
+        foreach ([$inboxId, self::INBOX] as $inbox) {
+            $words = $this->read("![reply:inbox={$inbox},message=3] ".self::BODY)->get();
+
+            $this->assertSame($inboxId, $words->inboxId);
+        }
+    }
+
     public function test_words_outside_the_exact_grammar_stay_ordinary_words(): void
     {
         $inbox = self::INBOX;
-        $lowercase = strtolower($inbox);
 
         $refused = [
             "[reply:inbox={$inbox},message=3] Done.",
             " ![reply:inbox={$inbox},message=3] Done.",
             "Done. ![reply:inbox={$inbox},message=3] Done.",
-            "![reply:inbox={$lowercase},message=3] Done.",
+            '![reply:inbox=garden,message=3] Done.',
             "![reply:inbox={$inbox},message=03] Done.",
             "![reply:inbox={$inbox},message=0] Done.",
             "![reply:inbox={$inbox},message=3,extra=1] Done.",

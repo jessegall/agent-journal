@@ -44,6 +44,11 @@ final class TerminalChatStateTest extends EngineTestCase
      */
     private const string SAMPLE_TASK_NOTIFICATION = '<task-notification>done</task-notification>';
 
+    /**
+     * The line the journal's channel passed on, as Claude Code 2.1.352 gave it to its hook.
+     */
+    private const string SAMPLE_CHANNEL_LINE = "<channel source=\"journal-channel\">\n[journal] A message is waiting for you in the journal.\n</channel>";
+
     public function test_a_typed_prompt_becomes_the_users_message_and_the_agent_has_read_it(): void
     {
         $chat = $this->chat();
@@ -94,6 +99,7 @@ final class TerminalChatStateTest extends EngineTestCase
         $this->hook($chat, 'UserPromptSubmit', ['prompt' => '[journal] A message is waiting.']);
         $this->hook($chat, 'UserPromptSubmit', ['prompt' => self::SAMPLE_TASK_NOTIFICATION]);
         $this->hook($chat, 'UserPromptSubmit', ['prompt' => self::SAMPLE_REMINDER]);
+        $this->hook($chat, 'UserPromptSubmit', ['prompt' => self::SAMPLE_CHANNEL_LINE]);
         $this->hook($chat, 'UserPromptSubmit', ['prompt' => '  ']);
 
         $this->assertCount(0, $this->messagesOf($chat));

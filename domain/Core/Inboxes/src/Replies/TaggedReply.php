@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Core\Inboxes\Dto\TaggedReplyBody;
 use Domain\Core\Inboxes\Dto\TaggedReplyText;
+use Illuminate\Support\Str;
 
 /**
  * Reads the reply command at the start of an agent's final words or of any line in them, ![reply:inbox=I,message=N] and
@@ -20,11 +21,6 @@ final readonly class TaggedReply
      * The opening of the command.
      */
     private const string OPENING = '![reply:';
-
-    /**
-     * A canonical uppercase ULID.
-     */
-    private const string INBOX_PATTERN = '/\A[0-7][0-9A-HJKMNP-TV-Z]{25}\z/';
 
     /**
      * A positive number without leading zeros.
@@ -167,7 +163,7 @@ final readonly class TaggedReply
      */
     private function replyOf(array $values, string $rest, string $words): Option
     {
-        $namesMessage = preg_match(self::INBOX_PATTERN, $values['inbox']) === 1
+        $namesMessage = Str::isUlid($values['inbox'])
             && preg_match(self::NUMBER_PATTERN, $values['message']) === 1;
 
         $isSeparated = str_starts_with($rest, ' ') || str_starts_with($rest, "\n");

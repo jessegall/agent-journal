@@ -40,8 +40,8 @@ final class MessageTextWriterTest extends EngineTestCase
 
         $heading = __('agents.messages.text.attachment_of.tool_heading', [
             'upload' => $upload->name,
-            'inbox' => strtoupper($upload->inboxId),
-            'id' => strtoupper($upload->id),
+            'inbox' => $upload->inboxId,
+            'id' => $upload->id,
         ]);
 
         $this->assertStringContainsString($heading, $text);

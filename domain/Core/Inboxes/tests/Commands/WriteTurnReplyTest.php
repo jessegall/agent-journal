@@ -97,7 +97,10 @@ final class WriteTurnReplyTest extends EngineTestCase
         $target = $this->messageOf($inbox->id, $questionIds[0]);
         $data = CreateMessageData::new('Done');
 
-        $firstReply = $this->asActor($agent, fn () => $this->dispatch(new CreateMessageCommand($inbox->id, $data, new Some($target->id))));
+        $firstReply = $this->asActor(
+            $agent,
+            fn () => $this->dispatch(new CreateMessageCommand($inbox->id, $data, new Some($target->id))),
+        );
 
         $this->recordEvents();
 
@@ -106,7 +109,11 @@ final class WriteTurnReplyTest extends EngineTestCase
 
         $this->assertSame($firstReply->id, $reply->id);
         $this->assertDatabaseCount('messages', 2);
-        $this->assertRaised(TaggedReplyDropped::class, fn (TaggedReplyDropped $event) => $event->writerId === $agent->getKey());
+
+        $this->assertRaised(
+            TaggedReplyDropped::class,
+            fn (TaggedReplyDropped $event) => $event->writerId === $agent->getKey(),
+        );
     }
 
     public function test_a_turn_that_is_not_known_and_was_given_no_message_still_writes_its_answer(): void
@@ -187,7 +194,9 @@ final class WriteTurnReplyTest extends EngineTestCase
         $messageIds = [];
 
         foreach (range(1, $count) as $number) {
-            $messageIds[] = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::new("Q{$number}")))->id;
+            $messageIds[] = $this->dispatch(
+                new CreateMessageCommand($inbox->id, CreateMessageData::new("Q{$number}")),
+            )->id;
         }
 
         return [$inbox, $agent, $messageIds];
@@ -198,9 +207,7 @@ final class WriteTurnReplyTest extends EngineTestCase
      */
     private function commandFor(string $inboxId, int $number): string
     {
-        $inbox = strtoupper($inboxId);
-
-        return "![reply:inbox={$inbox},message={$number}] ";
+        return "![reply:inbox={$inboxId},message={$number}] ";
     }
 
     /**

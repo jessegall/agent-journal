@@ -497,7 +497,7 @@ final class MessagesStateTest extends EngineTestCase
     private static function presented(string $inboxId, int $number, string $text): string
     {
         $origin = __('agents.messages.text.origin', [
-            'inbox' => strtoupper($inboxId),
+            'inbox' => $inboxId,
             'number' => $number,
         ]);
 

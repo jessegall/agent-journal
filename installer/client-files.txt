@@ -49,6 +49,7 @@ private-files	domain/Projects/resources/terminal/private-files
 project-tools.sh	domain/Projects/resources/terminal/project-tools.sh
 run-process.sh	domain/Terminals/resources/terminal/run-process.sh
 run-provider.sh	domain/Terminals/resources/terminal/run-provider.sh
+run-with-waiter.sh	resources/terminal-programs/codex/run-with-waiter.sh
 screen-address.jq	domain/Terminals/resources/terminal/screen-address.jq
 screen-check.jq	resources/terminal/screen-check.jq
 screen-draw.jq	resources/terminal/screen-draw.jq

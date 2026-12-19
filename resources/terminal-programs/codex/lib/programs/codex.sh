@@ -51,7 +51,7 @@ run_provider() {
     # The bundle supplies the hooks; the program runs in the project, so its AGENTS.md loads; its skills were copied into the chat folder.
     set -- codex --no-daemon --dangerously-bypass-hook-trust --cd "$JOURNAL_PROJECT_ROOT" \
         --model "$model" --config "model_reasoning_effort=\"$effort\"" "$@"
-    # The waiter beside the program queues a line for its conversation when work waits; it ends with the program.
-    sh "$JOURNAL_BUNDLE/wait-for-work.sh" codex "$config" > /dev/null 2>&1 &
-    run_shown env PATH="$JOURNAL_BUNDLE/bin:$PATH" CODEX_HOME="$config" JOURNAL_SESSION_FILE="$config/session" "$@"
+    # The waiter beside the program hands it a line when work waits.
+    run_shown env PATH="$JOURNAL_BUNDLE/bin:$PATH" CODEX_HOME="$config" JOURNAL_SESSION_FILE="$config/session" \
+        sh "$JOURNAL_BUNDLE/run-with-waiter.sh" codex "$config" "$@"
 }

@@ -382,6 +382,15 @@ final class ClientFilesFileTest extends EngineTestCase
         $this->assertStringContainsString(self::QUEUED_FOR_THREAD.self::WAKE_LINE, $queued);
     }
 
+    public function test_the_line_is_typed_for_codex_while_it_has_no_thread_to_queue_for(): void
+    {
+        $result = $this->runWaiter('codex', 'queue', isBehindDisplay: true, hasThread: false);
+
+        $this->assertSame(0, $result->exitCode(), $result->errorOutput());
+        $this->assertFileDoesNotExist("{$this->waiterFolder}/codex.log");
+        $this->assertSame(self::WAKE_LINE, File::get("{$this->waiterFolder}/display/wake-line"));
+    }
+
     public function test_a_channel_named_for_codex_falls_back_to_its_queue_as_codex_has_no_channel(): void
     {
         $result = $this->runWaiter('codex', 'channel', isChannelOpen: true);
@@ -491,8 +500,13 @@ final class ClientFilesFileTest extends EngineTestCase
      * Runs the waiter beside the program against a mock journal that names the way once, with a codex that writes what
      * it was asked into codex.log of the waiter's folder, and with a display folder beside it when it runs behind one.
      */
-    private function runWaiter(string $program, string $deliveryMethod, bool $isChannelOpen = false, bool $isBehindDisplay = false): ProcessResult
-    {
+    private function runWaiter(
+        string $program,
+        string $deliveryMethod,
+        bool $isChannelOpen = false,
+        bool $isBehindDisplay = false,
+        bool $hasThread = true,
+    ): ProcessResult {
         $folder = $this->waiterFolder = sys_get_temp_dir().'/waiter-'.Str::random(8);
 
         File::ensureDirectoryExists($folder);
@@ -503,7 +517,10 @@ final class ClientFilesFileTest extends EngineTestCase
 
         File::ensureDirectoryExists("{$folder}/bin");
 
-        File::put("{$folder}/session", 'thread-1');
+        if ($hasThread) {
+            File::put("{$folder}/session", 'thread-1');
+        }
+
         File::put("{$folder}/bin/codex", "#!/bin/sh\necho \"\$*\" >> {$folder}/codex.log\n");
 
         chmod("{$folder}/bin/codex", 0755);
