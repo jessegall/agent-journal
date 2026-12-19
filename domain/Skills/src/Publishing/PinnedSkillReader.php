@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Publishing;
 
+use App\Engine\Publishing\Contracts\PublishedFileReader;
 use App\Engine\Publishing\Data\PublishedFileData;
-use App\Engine\Publishing\PublishedFileReader;
 use Domain\Skills\Data\SkillReadingData;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Resources\SkillResource;

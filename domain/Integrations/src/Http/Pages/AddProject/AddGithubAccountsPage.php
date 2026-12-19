@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Pages\AddProject;
 
-use App\Engine\Actors\CurrentActor;
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Enums\Icon;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use App\Http\Screens\Attributes\Route;

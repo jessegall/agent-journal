@@ -6,7 +6,7 @@ namespace App\Http\Middleware;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Bus\CommandBus;
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use Closure;
 use Illuminate\Contracts\Cache\Repository;

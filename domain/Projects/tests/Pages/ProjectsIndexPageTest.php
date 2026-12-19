@@ -18,6 +18,7 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Resources\ProjectResource;
 use Domain\Projects\Tests\Support\SeedsLinks;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 
 #[PageTest(ProjectsIndexPage::class)]
@@ -56,6 +57,18 @@ final class ProjectsIndexPageTest extends EngineTestCase
         $this->get('/projects')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.items.0.mark', 'github')
             ->where('results.items.1.mark', 'local'));
+    }
+
+    public function test_the_list_reads_the_database_as_often_for_one_project_as_for_three(): void
+    {
+        $this->project();
+
+        $readsOfOne = $this->readsOfList();
+
+        $this->project();
+        $this->project();
+
+        $this->assertSame($readsOfOne, $this->readsOfList());
     }
 
     public function test_the_page_offers_a_new_project_action(): void
@@ -171,5 +184,18 @@ final class ProjectsIndexPageTest extends EngineTestCase
                 CreateProjectData::new(name: 'Agent journal', folder: '/Users/someone/projects/agent-journal'),
             ),
         );
+    }
+
+    /**
+     * How often the list of projects reads the database.
+     */
+    private function readsOfList(): int
+    {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        $this->get('/projects')->assertOk();
+
+        return count(DB::getQueryLog());
     }
 }

@@ -21,7 +21,6 @@ defineProps<Required<LocalProjectSetupPage>>();
                 <LocalProjectStep
                     :layout="layout"
                     :link-command="linkCommand"
-                    :is-linked="isLinked"
                     :next-href="nextHref"
                 />
             </template>

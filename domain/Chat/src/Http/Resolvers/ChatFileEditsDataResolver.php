@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
-use App\Engine\Sessions\DriverRunStore;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\ChatFileEditData;
 use Domain\Chat\Http\Menus\ChangedFileMenu;

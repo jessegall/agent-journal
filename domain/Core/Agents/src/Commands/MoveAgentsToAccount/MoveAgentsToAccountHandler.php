@@ -6,7 +6,7 @@ namespace Domain\Core\Agents\Commands\MoveAgentsToAccount;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Drivers\Accounts\LoginFileWriter;
+use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Models\Account;
 use Domain\Core\Agents\Models\Agent;
 use Illuminate\Support\Collection;

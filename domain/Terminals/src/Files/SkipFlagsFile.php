@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Files;
 
-use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Http\TerminalMenus\Contracts\PregeneratedFile;
 use Override;
 

@@ -10,12 +10,13 @@ use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use Illuminate\Log\Context\Repository;
+use Override;
 
 /**
  * Keeps the run behind the current request in Laravel's context, hidden from the logs, so a job the request queues carries
  * it too.
  */
-final readonly class CurrentRun
+final readonly class CurrentRun implements Contracts\CurrentRun
 {
     /**
      * The subject.
@@ -35,8 +36,9 @@ final readonly class CurrentRun
     public function __construct(private Repository $context, private CurrentActor $current) {}
 
     /**
-     * Keeps the run as the one the current request came from.
+     * {@inheritDoc}
      */
+    #[Override]
     public function enter(DriverRunResource $run): void
     {
         $this->context->addHidden([
@@ -47,10 +49,9 @@ final readonly class CurrentRun
     }
 
     /**
-     * What the run works for; none outside a run, and none while another actor than the run's acts.
-     *
-     * @return Option<string>
+     * {@inheritDoc}
      */
+    #[Override]
     public function subject(): Option
     {
         $runActorId = $this->context->getHidden(self::ACTOR_ID);
@@ -60,10 +61,9 @@ final readonly class CurrentRun
     }
 
     /**
-     * The run the current request came from; none outside a run, and none while another actor than the run's acts.
-     *
-     * @return Option<RunOrigin>
+     * {@inheritDoc}
      */
+    #[Override]
     public function origin(): Option
     {
         return $this->subject()->flatMap($this->originOf(...));

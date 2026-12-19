@@ -7,7 +7,7 @@ namespace Domain\Scripts\Triggers;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\DriverRunStore;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Scripts\Dto\StopPayload;

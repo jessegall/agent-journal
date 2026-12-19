@@ -6,7 +6,7 @@ namespace Tests\Engine\Sessions;
 
 use App\Drivers\Contracts\LockedFileSource;
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Contracts\ProviderImageDescriber;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Dto\ImageChange;

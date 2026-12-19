@@ -6,9 +6,9 @@ namespace App\Engine\Publishing\Jobs;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
+use App\Engine\Publishing\Contracts\PublishedFileReader;
 use App\Engine\Publishing\Enums\PublicationMode;
-use App\Engine\Publishing\PublishedFileReader;
-use App\Engine\Settings\Settings;
+use App\Engine\Settings\Contracts\Settings;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**

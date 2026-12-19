@@ -6,7 +6,7 @@ namespace Domain\Chat\Entries;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Drivers\DriverRegistry;
+use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Models\User;

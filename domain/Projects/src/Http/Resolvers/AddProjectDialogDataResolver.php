@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Projects\Http\Resolvers;
 
 use App\Http\Pages\Contracts\PageResolver;
+use Domain\Projects\Contracts\SetupOptionReader;
 use Domain\Projects\Data\AddProjectDialogData;
-use Domain\Projects\SetupOptionReader;
 use Override;
 
 /**

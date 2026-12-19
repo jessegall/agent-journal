@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Http\Pages\Setups;
 
 use App\Engine\Options\Option;
-use App\Engine\SystemBridge\SystemBridge;
+use App\Engine\SystemBridge\Contracts\SystemBridge;
 use App\Http\Attributes\DataResolver;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Middleware\RecordSetupStep;

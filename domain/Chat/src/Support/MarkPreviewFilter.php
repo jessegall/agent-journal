@@ -6,9 +6,9 @@ namespace Domain\Chat\Support;
 
 use App\Engine\Options\Option;
 use App\Engine\Parsing\MatchRemover;
+use App\Engine\Shell\Contracts\ShellLineReader;
 use App\Engine\Shell\Parsing\Dto\CommandSegment;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
-use App\Engine\Shell\Parsing\ShellLineReader;
 use Domain\Chat\Dto\PreviewLine;
 
 /**

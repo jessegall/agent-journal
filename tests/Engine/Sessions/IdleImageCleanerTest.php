@@ -8,7 +8,7 @@ use App\Drivers\Contracts\LockedFileSource;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
-use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Contracts\ProviderImageDescriber;
 use App\Engine\Sessions\Dto\ImageDefinition;
 use App\Engine\Sessions\Enums\ProgramImageStatus;

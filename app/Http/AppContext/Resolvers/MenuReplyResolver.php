@@ -6,7 +6,7 @@ namespace App\Http\AppContext\Resolvers;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\Option;
-use App\Http\Menus\ContextMenuRegistry;
+use App\Http\Menus\Contracts\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuReplyData;
 use App\Http\Menus\MenuRequest;

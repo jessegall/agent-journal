@@ -5,15 +5,17 @@ declare(strict_types=1);
 namespace App\Engine\Presence;
 
 use App\Engine\Presence\Models\ActorPresence;
+use Override;
 
 /**
  * Reads whether actors count as online, for pages that show it.
  */
-final readonly class PresenceReader
+final readonly class PresenceReader implements Contracts\PresenceReader
 {
     /**
-     * Whether the actor is online; an actor that never gave a sign is offline.
+     * {@inheritDoc}
      */
+    #[Override]
     public function isOnline(string $actorId): bool
     {
         $presence = ActorPresence::query()->forActor($actorId)->option();
@@ -22,11 +24,9 @@ final readonly class PresenceReader
     }
 
     /**
-     * The actors of the list that are online.
-     *
-     * @param  list<string>  $actorIds
-     * @return list<string>
+     * {@inheritDoc}
      */
+    #[Override]
     public function onlineAmong(array $actorIds): array
     {
         return ActorPresence::query()->onlineActors($actorIds)->pluck('actor_id')->map(strval(...))->values()->all();

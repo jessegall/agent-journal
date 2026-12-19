@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Menus;
 
-use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
@@ -58,16 +57,15 @@ final readonly class SettingsMenuReader
         string $switchKey,
         bool $isWorking,
     ): SettingsMenu {
-        $items = $this->settingsItemsOf($project, $selection);
-        $program = $this->start->providerOf($selection->program)->label();
+        $options = $this->start->optionsFor($project, $selection);
+        $items = $this->settingsItemsOf($options);
         $line = "{$project->name} · {$agent->name}";
-        $chosen = $this->start->valuesOf($project, $this->start->resolved($project, $selection));
 
         return new SettingsMenu(
             $line,
-            $program,
+            $options->provider->label(),
             $items,
-            $chosen,
+            $options->values(),
             $switchKey,
             $isWorking,
         );
@@ -92,16 +90,6 @@ final readonly class SettingsMenuReader
     }
 
     /**
-     * The owner's local account of the chosen program, which keeps how a waiting message reaches it.
-     */
-    public function localAccountOf(ProjectContract $project, StartSelection $chosen): Account
-    {
-        $provider = $this->start->providerOf($chosen->program);
-
-        return Account::query()->localOf($project->actorId, $provider)->firstOrFail();
-    }
-
-    /**
      * The way a waiting message reaches the program of the run's chat; none for a run of no terminal chat.
      *
      * @param  string  $runId
@@ -122,22 +110,21 @@ final readonly class SettingsMenuReader
         $agentSelection = $this->chatAgents->selectionOf($this->chatAgents->agentOf($chat->asResource()));
         $selection = $agentSelection->with(['canType' => $chat->can_type]);
 
-        return $this->start->deliveryMethodFor($project, $selection)->value;
+        return $this->start->optionsFor($project, $selection)->deliveryMethod()->value;
     }
 
     /**
      * The start screen's items the settings show.
      *
-     * @param  ProjectContract  $project
-     * @param  StartSelection  $selection
+     * @param  StartOptions  $options
      * @return list<TerminalMenuItemData>
      */
-    private function settingsItemsOf(ProjectContract $project, StartSelection $selection): array
+    private function settingsItemsOf(StartOptions $options): array
     {
         $address = route('terminals.menus.settings-choose', [], false);
-        $items = $this->start->choiceItemsOf($project, $selection, $address, 'settings');
+        $items = $this->start->choiceItemsOf($options, $options->given, $address, 'settings');
         $settingsItems = array_values(array_filter($items, self::isSettingsItem(...)));
-        $wakeItem = $this->start->wakeItemOf($project, $selection, $address, 'settings');
+        $wakeItem = $this->start->wakeItemOf($options, $address, 'settings');
 
         return [...$settingsItems, $wakeItem];
     }

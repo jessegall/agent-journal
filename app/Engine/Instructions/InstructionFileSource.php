@@ -7,15 +7,15 @@ namespace App\Engine\Instructions;
 use App\Engine\Instructions\Dto\Instruction;
 use App\Engine\Instructions\Dto\PublishedInstructionFile;
 use App\Engine\Options\None;
-use App\Engine\Publishing\AgentEditReader;
+use App\Engine\Publishing\Contracts\AgentEditReader;
 use App\Engine\Publishing\Contracts\AgentFileSource;
+use App\Engine\Publishing\Contracts\PublishedFileReader;
 use App\Engine\Publishing\Dto\AgentFile;
 use App\Engine\Publishing\Dto\EditedText;
 use App\Engine\Publishing\Dto\PublicationPath;
 use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Enums\PublicationRoot;
-use App\Engine\Publishing\PublishedFileReader;
 use Generator;
 use Override;
 

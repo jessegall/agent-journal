@@ -44,6 +44,8 @@ final class ProjectReaderData extends RecordReaderData
      */
     public static function fromProject(Project $project): RecordReaderData
     {
+        $project->load(['link', 'storages', 'readySources', 'lastOperation', 'runningBackup', 'lastBackup']);
+
         $reader = self::titled($project->name)
             ->withIcon(Icon::Project)
             ->withMeta(__('projects.from_project.with_meta', ['number' => $project->number]));
@@ -74,8 +76,8 @@ final class ProjectReaderData extends RecordReaderData
      */
     private static function withNoticesOf(Project $project, RecordReaderData $reader): RecordReaderData
     {
-        $missing = $project->allStorages()->filter(self::isReconnectable(...))->map(self::reconnectNoticeOf(...));
-        $failed = $project->findLastOperation()->filter(self::hasFailed(...))->map(self::failureNoticeOf(...));
+        $missing = $project->storages->filter(self::isReconnectable(...))->map(self::reconnectNoticeOf(...));
+        $failed = self::failedWorkOf($project)->map(self::failureNoticeOf(...));
 
         return $reader->withNotices([...$missing->values()->all(), ...$failed]);
     }
@@ -147,15 +149,15 @@ final class ProjectReaderData extends RecordReaderData
      */
     private static function withFilesOf(Project $project, RecordReaderData $reader): RecordReaderData
     {
-        $storages = $project->allStorages();
+        $storages = $project->storages;
 
         if ($storages->isEmpty()) {
             return self::withoutFilesOf($project, $reader);
         }
 
-        $link = $project->findLink();
+        $link = Option::fromValue($project->link);
 
-        $used = $project->firstReadySource();
+        $used = Option::fromValue($project->readySources->first());
 
         $lines = [];
 
@@ -164,9 +166,9 @@ final class ProjectReaderData extends RecordReaderData
         }
 
         $backupLines = [
-            ...$project->findLastOperation()->filter(self::hasFailed(...))->map(self::failedWorkLineOf(...)),
-            ...$project->findRunningBackup()->map(self::runningBackupLineOf(...)),
-            ...$project->findLastBackup()->map(self::lastBackupLineOf(...)),
+            ...self::failedWorkOf($project)->map(self::failedWorkLineOf(...)),
+            ...Option::fromValue($project->runningBackup)->map(self::runningBackupLineOf(...)),
+            ...Option::fromValue($project->lastBackup)->map(self::lastBackupLineOf(...)),
         ];
 
         $withFiles = $reader->withCountedSection(__('projects.reader.files'), $lines);
@@ -207,7 +209,7 @@ final class ProjectReaderData extends RecordReaderData
      */
     private static function withLastBackupOf(Project $project, RecordReaderData $reader): RecordReaderData
     {
-        foreach ($project->findLastBackup() as $backup) {
+        foreach (Option::fromValue($project->lastBackup) as $backup) {
             return $reader->withFact(__('projects.reader.last_backup', ['time' => $backup->created_at?->ago()]));
         }
 
@@ -224,6 +226,17 @@ final class ProjectReaderData extends RecordReaderData
         }
 
         return $backup->restore_fault->getOrElse(__('projects.reader.backup_not_tested'));
+    }
+
+    /**
+     * The last work on the files when it failed.
+     *
+     * @param  Project  $project
+     * @return Option<StorageOperation>
+     */
+    private static function failedWorkOf(Project $project): Option
+    {
+        return Option::fromValue($project->lastOperation)->filter(self::hasFailed(...));
     }
 
     /**
@@ -367,7 +380,7 @@ final class ProjectReaderData extends RecordReaderData
      */
     private static function withAccessLineOf(Project $project, RecordReaderData $reader): RecordReaderData
     {
-        $isWaiting = $project->allStorages()->contains(
+        $isWaiting = $project->storages->contains(
             static fn (ProjectStorage $storage): bool => $storage->awaitsAccess(),
         );
 
@@ -384,7 +397,7 @@ final class ProjectReaderData extends RecordReaderData
      */
     private static function withAgentWorkOf(Project $project, RecordReaderData $reader): RecordReaderData
     {
-        foreach ($project->findLink()->filter(self::isLinked(...)) as $link) {
+        foreach (Option::fromValue($project->link)->filter(self::isLinked(...)) as $link) {
             return $reader->withField(__('projects.reader.agents'), self::agentWorkOf($link));
         }
 

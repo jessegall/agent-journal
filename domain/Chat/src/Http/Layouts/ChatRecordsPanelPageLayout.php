@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Layouts;
 
 use App\Engine\Domains\RootModel;
-use App\Engine\Records\ReloadSignalReader;
+use App\Engine\Records\Contracts\ReloadSignalReader;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageComponentData;

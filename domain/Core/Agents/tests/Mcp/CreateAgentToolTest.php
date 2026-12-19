@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Mcp;
 
 use App\Drivers\Claude\StreamJsonDriver;
-use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;

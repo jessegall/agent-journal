@@ -5,42 +5,39 @@ declare(strict_types=1);
 namespace Domain\Projects;
 
 use App\Engine\Domains\Contracts\DomainRegistry;
-use App\Http\Data\CreationOptionData;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use Domain\Projects\Contracts\SetupOption;
+use Override;
 
 /**
  * Reads the ways to connect a project from every domain that offers one, in the order the domains are enabled.
  */
-final readonly class SetupOptionReader
+final readonly class SetupOptionReader implements Contracts\SetupOptionReader
 {
     public function __construct(private DomainRegistry $domains) {}
 
     /**
-     * The card of every way in the setup.
-     *
-     * @return list<SetupOptionData>
+     * {@inheritDoc}
      */
+    #[Override]
     public function options(): array
     {
         return array_map(static fn (SetupOption $option): SetupOptionData => $option->option(), $this->offered());
     }
 
     /**
-     * The card of every way in the add project dialog.
-     *
-     * @return list<SetupOptionData>
+     * {@inheritDoc}
      */
+    #[Override]
     public function dialogOptions(): array
     {
         return array_map(static fn (SetupOption $option): SetupOptionData => $option->dialogOption(), $this->offered());
     }
 
     /**
-     * The items a list of projects to start in ends with, from each way it does not offer already.
-     *
-     * @return list<CreationOptionData>
+     * {@inheritDoc}
      */
+    #[Override]
     public function projectListOptions(): array
     {
         $options = [];

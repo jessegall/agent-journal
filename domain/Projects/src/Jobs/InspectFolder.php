@@ -36,9 +36,7 @@ final class InspectFolder implements BusMessage, ShouldQueue
     public function handle(FolderInspector $inspector, CommandBus $commands): void
     {
         foreach (Project::findById($this->projectId) as $project) {
-            $storage = $project->allStorages()->firstWhere('id', $this->storageId);
-
-            if ($storage !== null) {
+            foreach ($project->getStorages([$this->storageId]) as $storage) {
                 $found = $inspector->inspect($storage->asResource());
                 $data = RecordStorageInspectionData::new([self::inspectionOf($storage, $found)]);
 

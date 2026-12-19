@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Bus\Contracts\DisplayDelivery;
 use App\Engine\Bus\Contracts\DisplayOnly;
-use App\Engine\Bus\DisplayDelivery;
-use App\Engine\Sessions\DriverRunStore;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Events\ProcessCreated;
-use App\Engine\Shell\ProcessReader;
 use Domain\Chat\Dto\MarkContent;
 use Domain\Chat\Dto\MarkSource;
 use Domain\Chat\Enums\MarkStep;

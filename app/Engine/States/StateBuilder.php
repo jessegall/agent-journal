@@ -11,12 +11,13 @@ use App\Engine\Reflection\ReflectedProperty;
 use App\Engine\Reflection\Reflector;
 use App\Engine\States\Exceptions\StateRefused;
 use Illuminate\Contracts\Container\Container;
+use Override;
 
 /**
  * Builds a state from its stored values, with its dependencies given by the container, and reads its values back for
  * storing: the one way a state is built.
  */
-final readonly class StateBuilder
+final readonly class StateBuilder implements Contracts\StateBuilder
 {
     /**
      * The actor id.
@@ -26,15 +27,9 @@ final readonly class StateBuilder
     public function __construct(private Container $container, private ReflectorFactory $reflectors) {}
 
     /**
-     * Builds the state of this class from its saved values.
-     *
-     * @template TState of ActorState
-     *
-     * @param  class-string<TState>  $class
-     * @param  array<string, mixed>  $values
-     * @param  string  $actorId
-     * @return TState
+     * {@inheritDoc}
      */
+    #[Override]
     public function build(string $class, array $values, string $actorId): ActorState
     {
         $state = $this->buildWithoutActor($class, $values);
@@ -45,14 +40,9 @@ final readonly class StateBuilder
     }
 
     /**
-     * Builds the state of this class from its saved values for no actor, only to read what it does.
-     *
-     * @template TState of ActorState
-     *
-     * @param  class-string<TState>  $class
-     * @param  array<string, mixed>  $values
-     * @return TState
+     * {@inheritDoc}
      */
+    #[Override]
     public function buildWithoutActor(string $class, array $values = []): ActorState
     {
         $state = $this->container->make($class);

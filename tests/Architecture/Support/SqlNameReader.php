@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use PhpParser\Node;
+use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
@@ -153,8 +154,8 @@ final class SqlNameReader
                 continue;
             }
 
-            foreach ($call->getArgs() as $argument) {
-                if ($argument->value instanceof String_) {
+            foreach ($call->getRawArgs() as $argument) {
+                if ($argument instanceof Arg && $argument->value instanceof String_) {
                     $strings[] = $argument->value;
                 }
             }

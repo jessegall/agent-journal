@@ -8,7 +8,6 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Docker\Exceptions\VolumeRefused;
-use App\Engine\Options\Option;
 use Closure;
 use Domain\Projects\Commands\BreakOffStorageOperation\BreakOffStorageOperationCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
@@ -74,8 +73,10 @@ abstract class StorageJob implements BusMessage, ShouldBeUnique, ShouldQueue
      */
     final public function handle(CommandBus $commands): void
     {
-        foreach ($this->runningOperation() as $running) {
-            $this->run($commands, $running);
+        foreach (Project::findById($this->projectId) as $project) {
+            foreach ($project->getRunningOperations([$this->operationId]) as $running) {
+                $this->run($commands, $project, $running);
+            }
         }
     }
 
@@ -87,8 +88,10 @@ abstract class StorageJob implements BusMessage, ShouldBeUnique, ShouldQueue
         $commands = Container::getInstance()->make(CommandBus::class);
         $data = BreakOffStorageOperationData::new($exception->getMessage());
 
-        foreach ($this->runningOperation() as $running) {
-            $commands->dispatch(new BreakOffStorageOperationCommand($this->projectId, $running->id, $data));
+        foreach (Project::findById($this->projectId) as $project) {
+            foreach ($project->getRunningOperations([$this->operationId]) as $running) {
+                $commands->dispatch(new BreakOffStorageOperationCommand($project->id, $running->id, $data));
+            }
         }
     }
 
@@ -96,9 +99,8 @@ abstract class StorageJob implements BusMessage, ShouldBeUnique, ShouldQueue
      * Runs the steps after the one the operation finished last. Each is saved with what it gave, the last one with the end,
      * so work that broke off goes on at the step whose result is not saved.
      */
-    private function run(CommandBus $commands, StorageOperation $operation): void
+    private function run(CommandBus $commands, Project $project, StorageOperation $operation): void
     {
-        $project = Project::findById($this->projectId)->get();
         $steps = $this->steps();
         $progress = min($operation->progress, count($steps) - 1);
 
@@ -150,36 +152,5 @@ abstract class StorageJob implements BusMessage, ShouldBeUnique, ShouldQueue
         $data = UpdateStorageOperationData::new($state, $result);
 
         $commands->dispatch(new UpdateStorageOperationCommand($this->projectId, $this->operationId, $data));
-    }
-
-    /**
-     * The job's operation; none when it ended or is gone.
-     *
-     * @return Option<StorageOperation>
-     */
-    private function runningOperation(): Option
-    {
-        return Project::findById($this->projectId)->flatMap($this->operationIn(...))->filter(self::isRunning(...));
-    }
-
-    /**
-     * The job's operation in the project.
-     *
-     * @param  Project  $project
-     * @return Option<StorageOperation>
-     */
-    private function operationIn(Project $project): Option
-    {
-        $operation = $project->allOperations()->firstWhere('id', $this->operationId);
-
-        return Option::fromValue($operation);
-    }
-
-    /**
-     * Whether the work still goes on.
-     */
-    private static function isRunning(StorageOperation $operation): bool
-    {
-        return $operation->isRunning();
     }
 }

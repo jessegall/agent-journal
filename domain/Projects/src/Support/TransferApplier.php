@@ -7,7 +7,7 @@ namespace Domain\Projects\Support;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
-use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Illuminate\Container\Attributes\Config;
@@ -107,7 +107,7 @@ final readonly class TransferApplier
      */
     public function pack(string $transferId, string $source): bool
     {
-        $this->files->put($this->archiveOf($transferId), implode([]));
+        $this->files->put($this->archiveOf($transferId), contents: '');
 
         $this->files->chmod($this->archiveOf($transferId), self::WRITABLE_BY_AGENTS);
 

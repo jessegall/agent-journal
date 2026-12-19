@@ -52,6 +52,12 @@ readonly isOnline: boolean,
 readonly createdAt: string,
 readonly updatedAt: string,
 };
+export type ActorResource = {
+readonly id: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly name: string | null,
+};
 export type AgentActivity = {
 readonly isTurnFree: boolean,
 readonly hasOpenRun: boolean,

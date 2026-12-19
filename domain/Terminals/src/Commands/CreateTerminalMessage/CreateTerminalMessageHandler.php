@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Commands\CreateTerminalMessage;
 
-use App\Engine\Actors\CurrentActor;
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\Option;
-use App\Engine\Sessions\CurrentRun;
+use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;

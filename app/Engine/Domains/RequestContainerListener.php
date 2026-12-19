@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains;
 
-use App\Engine\Bus\DisplayDelivery;
+use App\Engine\Bus\Contracts\DisplayDelivery;
 use Closure;
 use Illuminate\Container\Container;
 

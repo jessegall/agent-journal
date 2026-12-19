@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Contracts\RunningWorkSource;
 use App\Engine\Domains\Contracts\RunningWorkSourceProvider;
-use App\Engine\Sessions\DriverRunStore;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use Illuminate\Contracts\Container\Container;
 
 /**

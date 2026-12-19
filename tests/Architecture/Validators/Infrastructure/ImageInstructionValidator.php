@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Infrastructure;
 
-use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;

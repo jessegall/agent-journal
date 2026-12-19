@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Controllers;
 
-use App\Engine\Updates\UpdateFolder;
+use App\Engine\Updates\Contracts\UpdateFolder;
 use Domain\Terminals\Data\ClientCommitData;
 
 /**

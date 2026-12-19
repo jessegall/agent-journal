@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Archives;
 
-use App\Engine\Files\JournalFilesystem;
+use App\Engine\Files\Contracts\JournalFilesystem;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;

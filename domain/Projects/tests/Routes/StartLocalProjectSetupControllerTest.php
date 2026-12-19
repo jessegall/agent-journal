@@ -20,7 +20,7 @@ final class StartLocalProjectSetupControllerTest extends EngineTestCase
 
         $project = Project::query()->newestNumberFirst()->firstOrFail();
 
-        $this->assertTrue($project->linkCommandLine()->isDefined());
+        $this->assertTrue($project->linkCommand()->isDefined());
     }
 
     public function test_the_line_that_links_the_folder_can_open_the_journal_there_at_once(): void

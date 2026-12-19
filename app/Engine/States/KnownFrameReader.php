@@ -8,11 +8,12 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
 use App\Engine\States\Dto\FramePosition;
 use App\Engine\States\Models\ActorFrame;
+use Override;
 
 /**
  * Reads the frames of an actor's stack whose states a running domain registers, and builds their states.
  */
-final readonly class KnownFrameReader
+final readonly class KnownFrameReader implements Contracts\KnownFrameReader
 {
     public function __construct(
         private StateTypeRegistry $types,
@@ -70,11 +71,9 @@ final readonly class KnownFrameReader
     }
 
     /**
-     * The states of the actor's stack, top first, as their frames hold them.
-     *
-     * @param  Actor  $actor
-     * @return list<ActorState>
+     * {@inheritDoc}
      */
+    #[Override]
     public function statesOf(Actor $actor): array
     {
         return array_map($this->stateOf(...), $this->framesOf($actor));

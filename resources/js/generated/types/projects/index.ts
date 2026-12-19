@@ -14,7 +14,6 @@ hasTopBar: boolean,
 };
 export type AddLocalProjectPage = {
 linkCommand?: LinkCommandData,
-isLinked?: boolean,
 nextHref: string,
 layout?: SetupStepLayoutData,
 dialog?: DialogPageData,
@@ -274,6 +273,7 @@ readonly command?: string,
 readonly expiresAt?: string,
 readonly notice?: LinkNoticeData,
 readonly bridgeNote?: string,
+readonly isLinked: boolean,
 };
 export type LinkNoticeData = {
 readonly title: string,
@@ -301,7 +301,6 @@ readonly digest: string,
 };
 export type LocalProjectSetupPage = {
 linkCommand?: LinkCommandData,
-isLinked?: boolean,
 nextHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
@@ -416,12 +415,6 @@ readonly storage: ProjectStorageResource | null,
 readonly isReadOnly: boolean,
 };
 export type ProjectCheckoutStatus = 'preparing' | 'ready' | 'failed' | 'ended';
-export type ProjectConnection = {
-readonly name: string,
-readonly copyState: string,
-readonly page: string,
-readonly folder: string | null,
-};
 export type ProjectDockerData = {
 readonly note: string,
 readonly diskLabel: string,
@@ -520,8 +513,8 @@ readonly foldersAwaitingAccess: ProjectStorageResource[] | null,
 readonly joinedProject: ProjectResource | null,
 readonly lastBackup: ProjectBackupResource | null,
 readonly lastOperation: StorageOperationResource | null,
-readonly link: ProjectLinkResource | null,
-readonly newestVolumeStorage: ProjectStorageResource | null,
+readonly link?: ProjectLinkResource | null,
+readonly newestVolumeStorage?: ProjectStorageResource | null,
 readonly operations: StorageOperationResource[] | null,
 readonly preparingOperation: StorageOperationResource | null,
 readonly readySources: ProjectStorageResource[] | null,
@@ -533,8 +526,6 @@ readonly transfers: ProjectTransferResource[] | null,
 readonly volumeStorages: ProjectStorageResource[] | null,
 readonly workingCheckouts: ProjectCheckoutResource[] | null,
 readonly writtenBackups: ProjectBackupResource[] | null,
-readonly isPublishable: boolean,
-readonly repositoryVolume: string | null,
 readonly folderLocation: string | null,
 };
 export type ProjectShowPage = {

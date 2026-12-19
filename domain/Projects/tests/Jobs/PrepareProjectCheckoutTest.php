@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Jobs;
 
-use App\Engine\Actors\ActorNameReader;
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\Attributes\WritesRecords;

@@ -13,11 +13,12 @@ use App\Engine\Projects\Contracts\WorkingFolderSource;
 use App\Engine\Projects\Contracts\WorkingFolderSourceProvider;
 use App\Engine\Projects\Dto\WorkingFolder;
 use Illuminate\Contracts\Container\Container;
+use Override;
 
 /**
  * The folder an actor works in: the one a domain gives it, otherwise its scratch folder.
  */
-final readonly class WorkingFolderReader
+final readonly class WorkingFolderReader implements Contracts\WorkingFolderReader
 {
     /**
      * The scratch folder every agent's container holds.
@@ -27,8 +28,9 @@ final readonly class WorkingFolderReader
     public function __construct(private DomainRegistry $domains, private Container $container) {}
 
     /**
-     * The actor's folder from the domain that gives one, or its scratch folder with nothing more mounted.
+     * {@inheritDoc}
      */
+    #[Override]
     public function folderOf(Actor $actor): WorkingFolder
     {
         foreach ($this->sources() as $source) {
@@ -41,12 +43,9 @@ final readonly class WorkingFolderReader
     }
 
     /**
-     * The folder on the server whose files the actor works on, to read them without a start; none for an actor that
-     * works in its scratch folder or on a machine of its own.
-     *
-     * @param  Actor  $actor
-     * @return Option<WorkingFolder>
+     * {@inheritDoc}
      */
+    #[Override]
     public function readableFolderOf(Actor $actor): Option
     {
         foreach ($this->sources() as $source) {

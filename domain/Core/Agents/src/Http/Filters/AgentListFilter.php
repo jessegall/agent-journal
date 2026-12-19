@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Http\Filters;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
-use App\Engine\Drivers\DriverRegistry;
+use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Http\Filters\Contracts\ListFilter;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Builder;

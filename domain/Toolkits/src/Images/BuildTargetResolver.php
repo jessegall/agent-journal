@@ -6,8 +6,8 @@ namespace Domain\Toolkits\Images;
 
 use App\Drivers\ImageKeyCalculator;
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\ProgramImageResolver;

@@ -10,7 +10,7 @@ use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Updates\UpdateFolder;
+use App\Engine\Updates\Contracts\UpdateFolder;
 use App\Http\Data\ServiceLogData;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Requests\ServiceLogRequest;

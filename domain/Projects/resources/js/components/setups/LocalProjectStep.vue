@@ -22,7 +22,6 @@ type StepLayout = NonNullable<AddProjectStepPageLayout["layout"]>;
 defineProps<{
     layout: StepLayout;
     linkCommand: LinkCommandData;
-    isLinked: boolean;
     nextHref: string;
 }>();
 
@@ -33,7 +32,7 @@ defineOptions({
 
 <template>
     <div class="p-5">
-        <SetupStepBody :layout="layout" :next-href="isLinked ? nextHref : null">
+        <SetupStepBody :layout="layout" :next-href="linkCommand.isLinked ? nextHref : null">
             <NumberedSteps :steps="linkCommand.steps" />
             <template v-if="linkCommand.command && linkCommand.expiresAt">
                 <WaitingCommand
@@ -56,7 +55,7 @@ defineOptions({
             <template v-if="linkCommand.bridgeNote">
                 <NoteBox data-bridge-note>{{ linkCommand.bridgeNote }}</NoteBox>
             </template>
-            <template v-if="isLinked" #actions>
+            <template v-if="linkCommand.isLinked" #actions>
                 <PrimaryButton :href="nextHref" data-setup-continue>{{ linkCommand.continueLabel }}</PrimaryButton>
             </template>
         </SetupStepBody>

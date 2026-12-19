@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Updates\Console;
 
-use App\Engine\Bus\CommandBus;
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Updates\Commands\NotifyUpdateChange\NotifyUpdateChangeCommand;
 use Illuminate\Console\Command;
 use Override;

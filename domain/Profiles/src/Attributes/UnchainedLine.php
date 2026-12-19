@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Attributes;
 
-use App\Engine\Shell\Parsing\ShellLineReader;
+use App\Engine\Shell\Contracts\ShellLineReader;
 use Attribute;
 use Closure;
 use Illuminate\Container\Container;

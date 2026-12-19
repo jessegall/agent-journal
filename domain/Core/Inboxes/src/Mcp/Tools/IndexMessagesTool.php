@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Mcp\Tools;
 
-use App\Engine\Actors\CurrentActor;
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Mcp\IndexTool;
 use Domain\Core\Inboxes\Http\Filters\MessageListFilter;
 use Domain\Core\Inboxes\Models\Inbox;

@@ -6,7 +6,7 @@ namespace Domain\Scripts\Jobs;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
-use App\Engine\Actors\CurrentActor;
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\Option;
 use Domain\Scripts\Commands\CompileScript\CompileScriptCommand;

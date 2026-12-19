@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Engine\Queue;
 
 use App\Engine\Attributes\ConfigOption;
+use App\Engine\Files\JournalFilesystem;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use Illuminate\Filesystem\Filesystem;
 use Illuminate\Queue\Events\Looping;
 
 /**
@@ -16,11 +16,11 @@ use Illuminate\Queue\Events\Looping;
 final readonly class RecordWorkerHeartbeat
 {
     /**
-     * @param  Filesystem  $files
+     * @param  JournalFilesystem  $files
      * @param  Option<string>  $heartbeat
      */
     public function __construct(
-        private Filesystem $files,
+        private JournalFilesystem $files,
         #[ConfigOption('journal.worker_heartbeat')]
         private Option $heartbeat = new None(),
     ) {}
@@ -43,7 +43,7 @@ final readonly class RecordWorkerHeartbeat
         foreach ($path as $file) {
             $this->files->ensureDirectoryExists(dirname($file));
 
-            $this->files->put($file, implode([]));
+            $this->files->putEmpty($file);
         }
     }
 

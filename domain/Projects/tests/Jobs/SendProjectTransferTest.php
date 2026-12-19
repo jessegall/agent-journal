@@ -7,7 +7,7 @@ namespace Domain\Projects\Tests\Jobs;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
-use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\ApplyProjectTransfer\ApplyProjectTransferCommand;

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Wrapping;
 
 use App\Engine\Options\Option;
+use App\Engine\Shell\Contracts;
 use App\Engine\Shell\Parsing\Dto\CommandSegment;
 use App\Engine\Shell\Parsing\Dto\ShellLine;
 use App\Engine\Shell\Parsing\Enums\Join;
@@ -12,12 +13,13 @@ use App\Engine\Shell\Parsing\Enums\LineOutcome;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use App\Engine\Shell\Wrapping\Dto\WrappedLine;
 use Illuminate\Support\Str;
+use Override;
 
 /**
  * Rewrites a shell line so each segment that runs a program starts with the segment wrapper and its id, leaving the
  * rest of the line as the agent wrote it.
  */
-final readonly class LineWrapper
+final readonly class LineWrapper implements Contracts\LineWrapper
 {
     /**
      * The program in every agent image that times one segment.
@@ -76,9 +78,9 @@ final readonly class LineWrapper
     ];
 
     /**
-     * The line rewritten with every segment that runs a program inside the wrapper; a line that is not complete is
-     * left as it is.
+     * {@inheritDoc}
      */
+    #[Override]
     public function wrap(ShellLine $line): WrappedLine
     {
         if ($line->outcome->isNot(LineOutcome::Complete)) {

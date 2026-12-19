@@ -8,11 +8,12 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 use Illuminate\Support\Str;
 use Inertia\ResponseFactory;
+use Override;
 
 /**
  * The answer to a page's action: back to the page, with a notice the frame shows as a toast.
  */
-final readonly class PageActionResponder
+final readonly class PageActionResponder implements Contracts\PageActionResponder
 {
     /**
      * The flash key the frame shows as a toast.
@@ -25,16 +26,18 @@ final readonly class PageActionResponder
     ) {}
 
     /**
-     * Goes back to the page without a notice.
+     * {@inheritDoc}
      */
+    #[Override]
     public function back(): RedirectResponse
     {
         return $this->redirect->back();
     }
 
     /**
-     * Goes back to the page and shows the notice.
+     * {@inheritDoc}
      */
+    #[Override]
     public function backWithNotice(string $notice): RedirectResponse
     {
         $this->inertia->flash(self::NOTICE, $notice);
@@ -43,9 +46,9 @@ final readonly class PageActionResponder
     }
 
     /**
-     * Goes back and shows the notice, for an action that deleted the record; from the record's own page, which is gone, it
-     * goes to the list above it.
+     * {@inheritDoc}
      */
+    #[Override]
     public function afterDelete(string $recordId, string $notice): RedirectResponse
     {
         $previous = $this->redirect->getUrlGenerator()->previousPath();
@@ -61,8 +64,9 @@ final readonly class PageActionResponder
     }
 
     /**
-     * Goes to another page and shows the notice, such as the page of the record the action created.
+     * {@inheritDoc}
      */
+    #[Override]
     public function redirectWithNotice(string $address, string $notice): RedirectResponse
     {
         $this->inertia->flash(self::NOTICE, $notice);

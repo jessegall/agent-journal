@@ -16,11 +16,12 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Str;
+use Override;
 
 /**
  * Measures the disk a folder or a volume lies on, from the Docker that runs the agents.
  */
-final readonly class DiskSpaceReader
+final readonly class DiskSpaceReader implements Contracts\DiskSpaceReader
 {
     /**
      * The image.
@@ -45,13 +46,9 @@ final readonly class DiskSpaceReader
     public function __construct(private DockerService $docker) {}
 
     /**
-     * The space of the disk under the folder or the volume of that name.
-     *
-     * @param  string  $source
-     * @return DiskSpace
-     *
-     * @throws DiskUnreachable when the agents' Docker does not reach it
+     * {@inheritDoc}
      */
+    #[Override]
     public function read(string $source): DiskSpace
     {
         $this->docker->buildImage(new DockerImage(self::IMAGE, base_path(self::DOCKERFILE)));

@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
+use Override;
+
 /**
  * Computes the logical keys of agent images, each a full SHA-256 of its inputs in one canonical order, so the same
  * inputs always give the same key and one changed byte gives another.
  */
-final readonly class ImageKeyCalculator
+final readonly class ImageKeyCalculator implements Contracts\ImageKeyCalculator
 {
     /**
      * The version of the recipe renderer; a renderer that writes recipes differently gives every key anew.
@@ -16,12 +18,9 @@ final readonly class ImageKeyCalculator
     public const string RENDERER = 'agent-image-renderer:1';
 
     /**
-     * The key of an image: the SHA-256 of its type and its inputs, each array's keys sorted at every level.
-     *
-     * @param  string  $type  what is built, such as provider
-     * @param  array<string, mixed>  $inputs  all that goes into it, such as its platform, recipes and locks
-     * @return string
+     * {@inheritDoc}
      */
+    #[Override]
     public function keyOf(string $type, array $inputs): string
     {
         $canonical = [

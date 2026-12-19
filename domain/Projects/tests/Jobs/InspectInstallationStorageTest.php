@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Jobs;
 
-use App\Engine\Actors\ActorNameReader;
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Projects\ScratchVolumeResolver;
 use App\Engine\Testing\Attributes\Tests;

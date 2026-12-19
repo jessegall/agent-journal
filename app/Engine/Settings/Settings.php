@@ -10,11 +10,12 @@ use App\Engine\Settings\Data\SettingData;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\Exceptions\SettingRefused;
 use App\Engine\Settings\Models\SettingValue;
+use Override;
 
 /**
  * The value of every declared setting: what a user gave it, or its default.
  */
-final readonly class Settings
+final readonly class Settings implements Contracts\Settings
 {
     public function __construct(
         private SettingDeclarationRegistry $declarations,
@@ -35,13 +36,9 @@ final readonly class Settings
     }
 
     /**
-     * The value of a setting that holds a number, its default when none is stored.
-     *
-     * @param  string  $key
-     * @return int
-     *
-     * @throws SettingRefused when the setting holds no number
+     * {@inheritDoc}
      */
+    #[Override]
     public function numberOf(string $key): int
     {
         $value = $this->valueOf($key);
@@ -73,13 +70,9 @@ final readonly class Settings
     }
 
     /**
-     * The value of a setting that is a switch, its default when none is stored.
-     *
-     * @param  string  $key
-     * @return bool
-     *
-     * @throws SettingRefused when the setting is no switch
+     * {@inheritDoc}
      */
+    #[Override]
     public function switchOf(string $key): bool
     {
         $value = $this->valueOf($key);
@@ -92,13 +85,9 @@ final readonly class Settings
     }
 
     /**
-     * The value of a setting that holds a list of whole numbers, its default when none is stored.
-     *
-     * @param  string  $key
-     * @return list<int>
-     *
-     * @throws SettingRefused when the setting holds no list
+     * {@inheritDoc}
      */
+    #[Override]
     public function listOf(string $key): array
     {
         $value = $this->valueOf($key);
@@ -111,29 +100,27 @@ final readonly class Settings
     }
 
     /**
-     * Whether a switch is on; off while no running domain declares it, as a switch of a domain that is off does nothing.
+     * {@inheritDoc}
      */
+    #[Override]
     public function isOn(string $key): bool
     {
         return $this->declarations->find($key)->map($this->dataOf(...))->filter(self::holdsOn(...))->isDefined();
     }
 
     /**
-     * Every declared setting with its value.
-     *
-     * @return list<SettingData>
+     * {@inheritDoc}
      */
+    #[Override]
     public function all(): array
     {
         return $this->of($this->declarations->all());
     }
 
     /**
-     * Every declared setting of the group with its value, in the order they are declared.
-     *
-     * @param  SettingGroup  $group
-     * @return list<SettingData>
+     * {@inheritDoc}
      */
+    #[Override]
     public function ofGroup(SettingGroup $group): array
     {
         $declarations = array_filter($this->declarations->all(), $group->isGroupOf(...));
@@ -142,12 +129,9 @@ final readonly class Settings
     }
 
     /**
-     * The settings the domain declares with their values while it runs; none while it is off, as only a running
-     * domain's settings can change.
-     *
-     * @param  Domain  $domain
-     * @return list<SettingData>
+     * {@inheritDoc}
      */
+    #[Override]
     public function ofDomain(Domain $domain): array
     {
         if ($this->domains->runs($domain::class)) {

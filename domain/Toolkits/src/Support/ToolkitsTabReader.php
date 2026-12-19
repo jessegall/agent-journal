@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Support;
 
-use App\Engine\Domains\DomainObjectResolver;
+use App\Engine\Domains\Contracts\DomainObjectResolver;
 use Domain\Toolkits\Contracts\ToolkitsTab;
 use Domain\Toolkits\Contracts\ToolkitsTabProvider;
 

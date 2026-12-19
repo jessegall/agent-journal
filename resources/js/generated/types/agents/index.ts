@@ -248,6 +248,7 @@ selectedKey: string | null,
 hasTopBar: boolean,
 };
 export type AgentStatus = {
+readonly actorId: string,
 readonly owesReply: boolean,
 readonly runsElsewhere: boolean,
 readonly awaited: string | null,
@@ -353,7 +354,7 @@ readonly agent: CreateAgentData,
 };
 export type StartedConversationData = {
 readonly agentActorId: string,
-readonly inboxId: string,
+readonly inbox: undefined,
 };
 export type SubagentType = 'journal' | 'native';
 export type SwitchAgentAccountData = {

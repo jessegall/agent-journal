@@ -47,6 +47,17 @@ final class InspectFolderTest extends EngineTestCase
         );
     }
 
+    public function test_a_folder_that_is_gone_is_left_alone(): void
+    {
+        $project = $this->project();
+
+        $inspected = count($this->docker->startedContainers);
+
+        $this->app->make(Dispatcher::class)->dispatchSync(new InspectFolder($project->id, (string) Str::ulid()));
+
+        $this->assertCount($inspected, $this->docker->startedContainers);
+    }
+
     public function test_each_fault_shows_the_sentence_of_its_type(): void
     {
         $project = $this->project();

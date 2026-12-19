@@ -9,6 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Http\Pages\Setups\LocalProjectSetupPage;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsLinks;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 
 #[PageTest(LocalProjectSetupPage::class)]
@@ -28,7 +29,7 @@ final class LocalProjectSetupPageTest extends EngineTestCase
             ->where('linkCommand.command', str_contains(?, '/projects/link/'))
             ->has('linkCommand.expiresAt')
             ->missing('linkCommand.notice')
-            ->where('isLinked', false));
+            ->where('linkCommand.isLinked', false));
     }
 
     public function test_the_step_moves_on_once_the_folder_is_linked(): void
@@ -42,7 +43,27 @@ final class LocalProjectSetupPageTest extends EngineTestCase
         $this->get('/setup/local')->assertInertia(fn (AssertableInertia $page) => $page
             ->missing('linkCommand.command')
             ->missing('linkCommand.notice')
-            ->where('isLinked', true));
+            ->where('linkCommand.isLinked', true));
+    }
+
+    public function test_an_update_reads_the_project_and_its_link_once(): void
+    {
+        $this->actor();
+        $this->setupProject();
+
+        $this->get('/setup/local')->assertInertia(static function (AssertableInertia $page): void {
+            DB::enableQueryLog();
+
+            $page->reloadOnly('linkCommand', static fn (AssertableInertia $reload) => $reload->has('linkCommand.command'));
+        });
+
+        $queries = array_column(DB::getQueryLog(), 'query');
+
+        foreach (['projects', 'project_links'] as $table) {
+            $reads = array_filter($queries, static fn (string $query): bool => str_contains($query, "from \"{$table}\""));
+
+            $this->assertCount(1, $reads, implode("\n", $reads));
+        }
     }
 
     public function test_a_command_that_ran_out_offers_a_new_one_instead_of_an_empty_command(): void
@@ -58,7 +79,7 @@ final class LocalProjectSetupPageTest extends EngineTestCase
             ->missing('linkCommand.expiresAt')
             ->where('linkCommand.notice.title', __('projects.pages.setups.local.ended_title'))
             ->where('linkCommand.notice.actions.0.href', route('projects.link', $project->id))
-            ->where('isLinked', false));
+            ->where('linkCommand.isLinked', false));
     }
 
     /**

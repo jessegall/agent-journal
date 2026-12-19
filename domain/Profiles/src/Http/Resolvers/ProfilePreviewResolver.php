@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Resolvers;
 
-use App\Engine\Actors\CurrentActor;
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Instructions\Contracts\InstructionComposer;
 use App\Engine\Instructions\Dto\Instruction;
-use App\Engine\Instructions\InstructionComposer;
 use App\Http\Data\InstructionPreviewData;
-use App\Http\Instructions\InstructionPreviewReader;
+use App\Http\Instructions\Contracts\InstructionPreviewReader;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Profiles\Http\Requests\ProfileRequest;
 use Domain\Profiles\Instructions\ProfileBriefSource;

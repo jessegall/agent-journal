@@ -742,10 +742,7 @@ final class RelationApiWriter
             return false;
         }
 
-        $document = $comment->getText();
-        $quoted = preg_quote($column, '/');
-
-        return preg_match('/@property(?:-read)?\s+(?:\S*\|null|\?\S+|null\|\S+|[\w\\\\]*Option<\S+>)\s+\$'.$quoted.'\b/', $document) === 1;
+        return DocumentationComment::canPropertyBeEmpty($comment->getText(), $column);
     }
 
     /**
@@ -892,9 +889,7 @@ final class RelationApiWriter
         $classes = [];
 
         foreach ($tags as $tag) {
-            preg_match_all('/(?<![\\\\\w$])[A-Z]\w*/', Str::before($tag, '$'), $names);
-
-            foreach ($names[0] as $name) {
+            foreach (DocumentationComment::typeNamesOf("/** {$tag} */") as $name) {
                 $beside = "{$namespace}\\{$name}";
                 $class = $imported[strtolower($name)] ?? $beside;
 
@@ -943,18 +938,10 @@ final class RelationApiWriter
             return [];
         }
 
-        $comment = $document->getText();
-        $tags = [];
+        $names = array_flip(array_map(self::parameterName(...), $parameters));
+        $lines = DocumentationComment::parameterLinesOf($document->getText());
 
-        foreach ($parameters as $parameter) {
-            $name = preg_quote(self::parameterName($parameter), '/');
-
-            if (preg_match('/@param\s+\S.*\$'.$name.'\b.*/', $comment, $match) === 1) {
-                $tags[] = trim($match[0]);
-            }
-        }
-
-        return $tags;
+        return array_values(array_intersect_key($lines, $names));
     }
 
     /**

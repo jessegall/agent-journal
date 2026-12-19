@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Controllers;
 
-use App\Engine\Updates\UpdateFolder;
+use App\Engine\Updates\Contracts\UpdateFolder;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Support\ConnectionFolderResolver;
 use Illuminate\Container\Attributes\Config;

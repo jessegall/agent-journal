@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Enums\Icon;
 use App\Http\Data\RecordReaderData;
-use App\Http\Menus\ContextMenuRegistry;
+use App\Http\Menus\Contracts\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Menus\MenuRequest;

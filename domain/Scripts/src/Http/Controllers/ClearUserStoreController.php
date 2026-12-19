@@ -6,7 +6,7 @@ namespace Domain\Scripts\Http\Controllers;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionResponder;
+use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Scripts\Commands\DeleteActorScriptStoreValues\DeleteActorScriptStoreValuesCommand;
 use Illuminate\Http\RedirectResponse;
 

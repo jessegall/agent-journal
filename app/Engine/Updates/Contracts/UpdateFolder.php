@@ -1,0 +1,103 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Updates\Contracts;
+
+use App\Engine\Options\Option;
+use App\Engine\Updates\Dto\ContainerUsage;
+use App\Engine\Updates\Dto\ReportedContainer;
+use App\Engine\Updates\Dto\UpdateStatus;
+use Carbon\CarbonImmutable;
+
+/**
+ * The folder the journal shares with the host updater (scripts/updater.sh): the journal writes whether it updates by
+ * itself and requests an update there, and reads the status the updater writes.
+ */
+interface UpdateFolder
+{
+    /**
+     * Writes whether the journal updates by itself, as the setting says now.
+     */
+    public function writeAutomatic(): void;
+
+    /**
+     * Writes whether the updater clears the build cache after each update, as the setting says now.
+     */
+    public function writeBuildCache(): void;
+
+    /**
+     * The status the updater last wrote; before it wrote one, only the commit the installer wrote down.
+     */
+    public function status(): UpdateStatus;
+
+    /**
+     * Requests that the updater put the journal back to a bare new installation the next time it looks; refused while an
+     * update runs.
+     */
+    public function requestFactoryReset(CarbonImmutable $now): void;
+
+    /**
+     * Requests that the updater install the newest version of the branch the next time it looks; refused while an
+     * update runs.
+     */
+    public function requestUpdate(CarbonImmutable $now): void;
+
+    /**
+     * Requests that the updater remove the journal from the machine, and Docker too when chosen while it holds nothing
+     * else; refused while an update runs.
+     */
+    public function requestUninstall(bool $removesDocker, CarbonImmutable $now): void;
+
+    /**
+     * Whether Docker holds nothing but this journal and the updater can remove it, as it last wrote.
+     */
+    public function isDockerAlone(): bool;
+
+    /**
+     * Whether an uninstall was requested that the updater has not taken yet.
+     */
+    public function isUninstalling(): bool;
+
+    /**
+     * Every container of the installation as the updater last reported it; none before its first report.
+     *
+     * @return list<ReportedContainer>
+     */
+    public function containers(): array;
+
+    /**
+     * What each container uses now, by its name, as the updater last reported it; none for a container it did not
+     * report.
+     *
+     * @return array<string, ContainerUsage>
+     */
+    public function usages(): array;
+
+    /**
+     * When the updater last reported the containers; none before its first report.
+     *
+     * @return Option<CarbonImmutable>
+     */
+    public function reportedAt(): Option;
+
+    /**
+     * The last lines of the container's log as the updater last wrote them; none when it wrote none.
+     *
+     * @param  string  $container
+     * @return Option<string>
+     */
+    public function logOf(string $container): Option;
+
+    /**
+     * What the last update printed, as the updater kept it; none before the first update.
+     *
+     * @return Option<string>
+     */
+    public function lastLog(): Option;
+
+    /**
+     * Whether the updater kept what an update printed, which it does from the first update on.
+     */
+    public function hasLastLog(): bool;
+}

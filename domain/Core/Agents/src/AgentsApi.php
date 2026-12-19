@@ -10,7 +10,7 @@ use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\Option;
 use App\Engine\States\ActorState;
-use App\Engine\States\KnownFrameReader;
+use App\Engine\States\Contracts\KnownFrameReader;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Commands\StartConversation\StartConversationCommand;

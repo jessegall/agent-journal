@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Projects\Contracts;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Option;
+use App\Engine\Projects\Dto\WorkingFolder;
+
+/**
+ * The folder an actor works in: the one a domain gives it, otherwise its scratch folder.
+ */
+interface WorkingFolderReader
+{
+    /**
+     * The actor's folder from the domain that gives one, or its scratch folder with nothing more mounted.
+     */
+    public function folderOf(Actor $actor): WorkingFolder;
+
+    /**
+     * The folder on the server whose files the actor works on, to read them without a start; none for an actor that
+     * works in its scratch folder or on a machine of its own.
+     *
+     * @param  Actor  $actor
+     * @return Option<WorkingFolder>
+     */
+    public function readableFolderOf(Actor $actor): Option;
+}

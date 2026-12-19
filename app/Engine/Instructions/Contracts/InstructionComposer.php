@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Instructions\Contracts;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Instructions\Dto\Instruction;
+
+/**
+ * Puts an actor's instructions together into one text: every source's pieces the filters leave, sorted by part and key,
+ * each under a line that names it, with the placeholders filled.
+ */
+interface InstructionComposer
+{
+    /**
+     * The pieces the actor reads, in the order it reads them, with the placeholders filled in all but the
+     * files its program reads itself.
+     *
+     * @param  Actor  $actor
+     * @return list<Instruction>
+     */
+    public function readingOrderFor(Actor $actor): array;
+
+    /**
+     * Refuses a text that holds a placeholder nobody fills, naming those that exist.
+     */
+    public function assertPlaceholdersKnown(string $text): void;
+
+    /**
+     * The pieces a new agent would get before any filter, in their order, without the lines that name an agent, its project
+     * or what it may use.
+     *
+     * @param  Actor  $reader
+     * @return list<Instruction>
+     */
+    public function templatePieces(Actor $reader): array;
+
+    /**
+     * What each piece the actor gets that a filter may leave out is called, by its key: the journal's, the domains' and the
+     * users', in the order of their names.
+     *
+     * @param  Actor  $actor
+     * @return array<string, string>
+     */
+    public function switchableLabels(Actor $actor): array;
+
+    /**
+     * The pieces the journal and the domains ship, the same for every actor, in their order.
+     *
+     * @param  Actor  $actor
+     * @return list<Instruction>
+     */
+    public function shippedPieces(Actor $actor): array;
+
+    /**
+     * What every placeholder stands for, by its key.
+     *
+     * @return array<string, string>
+     */
+    public function placeholderDescriptions(): array;
+}

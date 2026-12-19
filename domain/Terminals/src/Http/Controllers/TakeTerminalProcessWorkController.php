@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Controllers;
 
-use App\Drivers\TerminalProcessQueue;
+use App\Drivers\Contracts\TerminalProcessQueue;
 use App\Http\Middleware\ActAsDriverRun;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

@@ -207,6 +207,8 @@ public function assignMessage(Message $message): void
   files and config: a text that may be missing is an `Option<string>` defaulting to `new None()`, asked with
   `isEmpty()` or `isDefined()`, never compared with a blank string (`BlankStringValidator`, `php tools/refactor
   blank-strings --apply`, which lists what it leaves for a hand fix).
+  The contents of a file and the source of a script may be empty on purpose: they are given by name, `contents: ''` and
+  `source: ''`, and a file is emptied with `JournalFilesystem::putEmpty()`.
 - A model column and a value class are given the plain value, and is emptied with `clear()` on the Option it gives (`$this->folder->clear()`), never set to null; only a model names ClearableOption (`ClearableOptionValidator`); a model's `$attributes` never holds null: an empty Option column's default is `Option::NONE`, which the model base turns into an empty column (`NullAttributeValidator`, `php tools/refactor none-attributes --apply`); a model that implements `Resettable` with `ResetsAttributes` puts every column of `$attributes` back with `reset()`; three or more columns are cleared in one `$this->clearAll(...)` of the trait `ClearsOptions`, which every model base uses (`ClearRunValidator`, `php tools/refactor clear-all --apply`) (`NullColumnValidator`, `php tools/refactor option-clears --apply`); the cast makes the `Option`: never
   `new Some(...)`, `None::create()` or `Option::fromValue(...)` written to a column or handed to `::from()`
   (`WrappedOptionValueValidator`, `php tools/refactor option-values --apply`). An `Option` property of a value class

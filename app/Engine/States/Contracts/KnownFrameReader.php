@@ -1,0 +1,22 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\States\Contracts;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\States\ActorState;
+
+/**
+ * Reads the frames of an actor's stack whose states a running domain registers, and builds their states.
+ */
+interface KnownFrameReader
+{
+    /**
+     * The states of the actor's stack, top first, as their frames hold them.
+     *
+     * @param  Actor  $actor
+     * @return list<ActorState>
+     */
+    public function statesOf(Actor $actor): array;
+}

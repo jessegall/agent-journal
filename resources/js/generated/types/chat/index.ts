@@ -1,5 +1,4 @@
 import { PageActionData, CreationFormData, Icon, DriverMarkData, ReaderSettingData, MenuReferenceData, UsageData, MenuItemData, TextBlockData, DriverRunFileChangeResource, PagePanelData, IconMark, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderStateData, PageComponentData, CreationOptionData } from '../core';
-import { CreateProfileData } from '../profiles';
 export type CardSupport = {
 readonly types: string[],
 };
@@ -379,12 +378,6 @@ pendingAction?: PageActionData | null,
 selectedKey: string | null,
 hasTopBar: boolean,
 };
-export type ChosenAccount = {
-readonly accountId: string,
-readonly program: string,
-readonly model: string,
-readonly effort: string,
-};
 export type CommandCardData = {
 readonly emptyText: string,
 readonly isRunning: boolean,
@@ -524,10 +517,6 @@ readonly files: undefined[],
 };
 export type FloatingDockItemsPropsData = {
 floatingDockItems: DockItemData[],
-};
-export type HiddenProfileData = {
-readonly key: string,
-readonly profile: CreateProfileData,
 };
 export type LocalProjectStartData = {
 readonly option: CreationOptionData,

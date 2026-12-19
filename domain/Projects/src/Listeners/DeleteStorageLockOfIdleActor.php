@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Projects\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Sessions\DriverRunStore;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Events\DriverRunEnded;
+use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Events\ProcessFinished;
-use App\Engine\Shell\ProcessReader;
 use Domain\Projects\Commands\DeleteStorageLocks\DeleteStorageLocksCommand;
 use Domain\Projects\Models\Project;
 

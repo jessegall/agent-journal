@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Menus;
 
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use App\Http\TerminalMenus\Actions\OpenPage;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use Domain\Projects\Contracts\ProjectContract;
-use Domain\Projects\SetupOptionReader;
+use Domain\Projects\Contracts\SetupOptionReader;
 use Domain\Terminals\Dto\StartSelection;
 
 /**

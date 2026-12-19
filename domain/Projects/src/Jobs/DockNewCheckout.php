@@ -11,7 +11,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatApi;
-use Domain\Core\Agents\CurrentInbox;
+use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Projects\Docking\DockableProjectFolder;
 
 /**

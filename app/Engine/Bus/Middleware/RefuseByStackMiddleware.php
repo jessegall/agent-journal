@@ -12,7 +12,7 @@ use App\Engine\Bus\Exceptions\CommandRefusedByState;
 use App\Engine\Bus\RefusableCommandRegistry;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\States\Contracts\CommandRequestReceiver;
-use App\Engine\States\KnownFrameReader;
+use App\Engine\States\Contracts\KnownFrameReader;
 use App\Engine\States\StackWalk;
 use Closure;
 use Override;

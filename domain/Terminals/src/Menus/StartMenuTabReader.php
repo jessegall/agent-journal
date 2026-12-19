@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Menus;
 
-use App\Http\Screens\ChildScreenRegistry;
+use App\Http\Screens\Contracts\ChildScreenRegistry;
 use App\Http\TerminalMenus\Actions\FetchMenu;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Enums\MenuTarget;

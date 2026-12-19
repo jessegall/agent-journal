@@ -11,7 +11,7 @@ use App\Engine\Drivers\Accounts\Events\AccountLoginEvent;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
 use App\Engine\Options\Option;
-use App\Engine\Sessions\DriverRunStore;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;

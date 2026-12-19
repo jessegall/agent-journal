@@ -15,7 +15,8 @@ use Tools\Refactoring\PHP\Tools\Data\BlankStringWriter;
 
 /**
  * A blank string literal in the code of the app, the domains or the tools: a value that is not there is an Option,
- * never a blank string. Tests, fixtures, language files and config are left out. Each fault is "line<TAB>place".
+ * never a blank string. The contents of a file and the source of a script may be empty when given by name. Tests,
+ * fixtures, language files and config are left out. Each fault is "line<TAB>place".
  *
  * @extends CodeValidator<string>
  */
@@ -30,7 +31,7 @@ final readonly class BlankStringValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'blank-strings:1';
+        return 'blank-strings:2';
     }
 
     /**
@@ -134,7 +135,7 @@ final readonly class BlankStringValidator extends CodeValidator
                         ],
                     ),
                     new FixtureCase(
-                        'a text with something in it, a blank string in a comment, and the tests, language files and config inside a folder are not found',
+                        'a text with something in it, the empty contents of a file given by name, a blank string in a comment, and the tests, language files and config inside a folder are not found',
                         [
                             'tests/Fixtures/BlankStrings/Kept.php',
                             'tests/Fixtures/BlankStrings/lang',

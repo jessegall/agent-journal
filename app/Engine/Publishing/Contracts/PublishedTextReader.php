@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Publishing\Contracts;
+
+use App\Engine\Options\Option;
+
+/**
+ * Reads the journal's text an agent is given: from the version it has in use, or as it would be composed now when it
+ * has none yet.
+ */
+interface PublishedTextReader
+{
+    /**
+     * The journal's text of the agent; none when it is given none.
+     *
+     * @param  string  $actorId
+     * @return Option<string>
+     */
+    public function textOf(string $actorId): Option;
+
+    /**
+     * The journal's text of the version the agent has in use; none without one.
+     *
+     * @param  string  $actorId
+     * @return Option<string>
+     */
+    public function pinnedTextOf(string $actorId): Option;
+}

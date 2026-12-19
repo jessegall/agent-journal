@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support;
 
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Closure;
+use Illuminate\Support\Str;
 use PHPStan\PhpDocParser\Ast\NodeTraverser;
 use PHPStan\PhpDocParser\Ast\NodeVisitor\CloningVisitor;
 use PHPStan\PhpDocParser\Ast\PhpDoc\GenericTagValueNode;
@@ -163,6 +165,25 @@ final class DocumentationComment
         [$changed] = new NodeTraverser([new DocumentTypeNameVisitor($map)])->traverse($cloned);
 
         return new Printer()->printFormatPreserving($changed, $original, $tokens);
+    }
+
+    /**
+     * Every name the types of the comment hold, such as Option and string of Option<string>.
+     *
+     * @param  string  $comment
+     * @return list<string>
+     */
+    public static function typeNamesOf(string $comment): array
+    {
+        $names = [];
+
+        self::withTypeNames($comment, static function (string $name) use (&$names): string {
+            $names[] = $name;
+
+            return $name;
+        });
+
+        return $names;
     }
 
     /**
@@ -379,6 +400,10 @@ final class DocumentationComment
 
         $types = array_values(array_filter($type->types, static fn (TypeNode $joined): bool => (string) $joined !== 'null'));
 
+        if (count($types) === count($type->types)) {
+            return $type;
+        }
+
         if (count($types) === 1) {
             return $types[0];
         }
@@ -416,6 +441,47 @@ final class DocumentationComment
         }
 
         return $types;
+    }
+
+    /**
+     * The @param line of each parameter the comment describes, by the parameter's name without its $: its type, its name
+     * and its description, which stands on one line.
+     *
+     * @param  string  $comment
+     * @return array<string, string>
+     */
+    public static function parameterLinesOf(string $comment): array
+    {
+        $printer = new Printer();
+        $lines = [];
+
+        foreach (self::parse($comment)->getParamTagValues() as $tag) {
+            $type = $printer->print($tag->type);
+
+            $lines[ltrim($tag->parameterName, '$')] = rtrim("@param  {$type}  {$tag->parameterName}  ".Str::squish($tag->description));
+        }
+
+        return $lines;
+    }
+
+    /**
+     * Whether the comment declares the property as one that may hold nothing: its type is an Option or includes null.
+     */
+    public static function canPropertyBeEmpty(string $comment, string $property): bool
+    {
+        $node = self::parse($comment);
+        $options = [class_basename(Option::class), class_basename(ClearableOption::class)];
+
+        foreach ([...$node->getPropertyTagValues(), ...$node->getPropertyReadTagValues()] as $tag) {
+            if ($tag->propertyName === '$'.$property) {
+                $isOption = $tag->type instanceof GenericTypeNode
+                    && in_array(class_basename((string) $tag->type->type), $options, true);
+
+                return $isOption || self::withoutNull($tag->type) !== $tag->type;
+            }
+        }
+
+        return false;
     }
 
     /**

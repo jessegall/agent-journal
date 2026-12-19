@@ -6,7 +6,7 @@ namespace Domain\Notifications\Http\Controllers;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionResponder;
+use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Notifications\Commands\UpdateNotification\UpdateNotificationCommand;
 use Domain\Notifications\Data\UpdateNotificationData;
 use Domain\Notifications\Enums\NotificationStatus;

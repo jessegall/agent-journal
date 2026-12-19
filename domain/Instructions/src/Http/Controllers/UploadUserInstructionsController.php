@@ -7,7 +7,7 @@ namespace Domain\Instructions\Http\Controllers;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Http\Responses\PageActionResponder;
+use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
 use Domain\Instructions\Data\CreateUserInstructionData;
 use Domain\Instructions\Http\Requests\UploadUserInstructionsRequest;

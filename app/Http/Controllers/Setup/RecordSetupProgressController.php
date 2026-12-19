@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Setup;
 
-use App\Engine\Bus\CommandBus;
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Setups\Commands\RecordSetupProgress\RecordSetupProgressCommand;
 use App\Engine\Setups\Dto\Setup;
 use App\Engine\Setups\Enums\SetupRunChange;

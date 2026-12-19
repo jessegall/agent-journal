@@ -6,7 +6,7 @@ namespace App\Engine\Shell\Commands\StopProcess;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Drivers\DriverRegistry;
+use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Data\StopProcessData;

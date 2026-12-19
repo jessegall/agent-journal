@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Settings;
 
-use App\Engine\Bus\CommandBus;
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Http\Requests\SettingRequest;
-use App\Http\Responses\PageActionResponder;
+use App\Http\Responses\Contracts\PageActionResponder;
 use Illuminate\Http\RedirectResponse;
 
 /**

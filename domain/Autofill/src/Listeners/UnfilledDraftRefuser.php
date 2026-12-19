@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Autofill\Listeners;
 
-use App\Engine\Bus\CommandBus;
-use App\Engine\Sessions\DriverRunStore;
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Http\Enums\DialogDraftStatus;
 use Domain\Autofill\Commands\UpdateDraft\UpdateDraftCommand;

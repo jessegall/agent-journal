@@ -56,18 +56,16 @@ final class ToolFixtureRecorder extends RefactorTool
 
         foreach ($paths as $path) {
             $after = $tree->textFile(ToolFixtureCase::afterPathOf($path));
-            $code = $fixtureTree->codeOf($path)->getOrCall(self::emptyFileText(...));
+            $code = $fixtureTree->codeOf($path);
 
-            $after->rewriteText($code);
+            if ($code->isEmpty()) {
+                $after->rewriteText(contents: '');
+
+                continue;
+            }
+
+            $after->rewriteText($code->get());
         }
-    }
-
-    /**
-     * The text of the copy of a file the tool deleted: a file with nothing in it.
-     */
-    private static function emptyFileText(): string
-    {
-        return implode([]);
     }
 
     // ----------[ Tests ]----------

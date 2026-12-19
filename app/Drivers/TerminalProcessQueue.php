@@ -8,12 +8,13 @@ use App\Drivers\Data\TerminalProcessStartData;
 use App\Drivers\Data\TerminalProcessWorkData;
 use App\Engine\Options\Option;
 use Illuminate\Cache\CacheManager;
+use Override;
 
 /**
  * Keeps in the cache the process starts and stops that wait for the waiter beside an agent's terminal, and what each
  * process printed as the waiter reported it.
  */
-final readonly class TerminalProcessQueue
+final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQueue
 {
     /**
      * How long waiting work and reported output are kept, in seconds.
@@ -44,8 +45,9 @@ final readonly class TerminalProcessQueue
     }
 
     /**
-     * Takes the work waiting for the agent's waiter, so the next take gives only what was added since.
+     * {@inheritDoc}
      */
+    #[Override]
     public function take(string $actorId): TerminalProcessWorkData
     {
         $lock = $this->cache->lock($this->workKey($actorId).':lock', self::LOCK_SECONDS_LIMIT);
@@ -54,8 +56,9 @@ final readonly class TerminalProcessQueue
     }
 
     /**
-     * Keeps the end of what the process printed, as its waiter reported it.
+     * {@inheritDoc}
      */
+    #[Override]
     public function keepOutput(string $processId, string $output): void
     {
         $this->cache->put($this->outputKey($processId), $output, self::KEPT_SECONDS_LIMIT);

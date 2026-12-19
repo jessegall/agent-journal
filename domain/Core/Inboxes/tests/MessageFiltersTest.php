@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests;
 
-use App\Engine\Actors\CurrentActor;
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Exceptions\InvalidSelection;
 use App\Engine\Domains\Exceptions\RelationNotSelected;
 use App\Engine\Options\Some;

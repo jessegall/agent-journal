@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Layouts;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Drivers\Data\DriverMarkData;
-use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Presence\PresenceReader;
-use App\Engine\Sessions\DriverRunStore;
+use App\Engine\Presence\Contracts\PresenceReader;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Engine\Shell\Events\ProcessEvent;
 use App\Http\Attributes\DataResolver;

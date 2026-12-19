@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Pages\AddProject;
 
-use App\Engine\SystemBridge\SystemBridge;
+use App\Engine\SystemBridge\Contracts\SystemBridge;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\Route;
 use Domain\Projects\Data\FolderListingData;

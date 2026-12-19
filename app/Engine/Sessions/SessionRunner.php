@@ -8,13 +8,13 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Drivers\Accounts\Commands\RecordAccountUsage\RecordAccountUsageCommand;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Data\RecordAccountUsageData;
-use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Drivers\AgentImageResolver;
 use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Data\ProgramImageData;
-use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Exceptions\ProgramStartRefused;
 use App\Engine\Drivers\PromptDelivery;
@@ -26,17 +26,17 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionCommand;
 use App\Engine\Sessions\Dto\RunOrigin;
-use App\Engine\Sessions\Dto\TurnReply;
 use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use Illuminate\Support\Str;
+use Override;
 
 /**
  * Sends a prompt to an actor's program: starts the actor's driver, resuming the actor's session on that driver when it
  * has one, sends the prompt, stores the session the run reports and returns the turn's answer.
  */
-final readonly class SessionRunner
+final readonly class SessionRunner implements Contracts\SessionRunner
 {
     /**
      * The variable that names the checked programs of the image a turn runs on, sorted and split by spaces.
@@ -59,9 +59,9 @@ final readonly class SessionRunner
     ) {}
 
     /**
-     * Refuses a turn whose start would cut off what the agent still runs, such as a command in the background of its
-     * container.
+     * {@inheritDoc}
      */
+    #[Override]
     public function assertStartable(Actor $agent, SessionSettings $settings): void
     {
         $provider = $this->providers->ofDriver($settings->driver);
@@ -76,16 +76,9 @@ final readonly class SessionRunner
     }
 
     /**
-     * Sends the agent the prompt and returns its reply with the run it worked in, if it gave one, resuming its session on
-     * the driver when it has one.
-     * The given work is done once the program runs and takes the prompt, so never for a turn that did not start.
-     *
-     * @param  Actor  $agent
-     * @param  SessionSettings  $settings
-     * @param  string  $prompt
-     * @param  PromptDelivery  $delivery  told when the program took the prompt
-     * @return Option<TurnReply>
+     * {@inheritDoc}
      */
+    #[Override]
     public function request(Actor $agent, SessionSettings $settings, string $prompt, PromptDelivery $delivery): Option
     {
         $start = $this->imagedStartOf($agent, $settings)->withInstructions($this->installer->folderInUseOf($agent));

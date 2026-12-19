@@ -7,7 +7,7 @@ namespace Domain\Chat\Data;
 use App\Engine\Data\CommandData;
 use App\Engine\Domains\Attributes\ChildValue;
 use App\Engine\Records\Attributes\RecordReferenceText;
-use App\Engine\Records\RecordTypeRegistry;
+use App\Engine\Records\Contracts\RecordTypeRegistry;
 use Domain\Chat\Attributes\RecordWithCard;
 use Domain\Chat\Docking\Contracts\Dockable;
 use Illuminate\Container\Container;

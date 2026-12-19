@@ -7,7 +7,7 @@ namespace Domain\Core\Agents\States;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Publishing\PublishedTextReader;
+use App\Engine\Publishing\Contracts\PublishedTextReader;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;

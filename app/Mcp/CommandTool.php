@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace App\Mcp;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandBuilder;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Domains\RootModel;
-use App\Engine\Records\RecordTypeRegistry;
-use App\Engine\Sessions\CurrentRun;
+use App\Engine\Records\Contracts\RecordTypeRegistry;
+use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Mcp\Events\ToolRefused;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;

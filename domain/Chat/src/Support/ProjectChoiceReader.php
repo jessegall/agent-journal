@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\DomainRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Records\ReloadSignalReader;
+use App\Engine\Records\Contracts\ReloadSignalReader;
 use Domain\Chat\Contracts\ProjectChoiceSource;
 use Domain\Chat\Data\LocalProjectStartData;
 use Domain\Chat\Data\ProjectChoiceData;

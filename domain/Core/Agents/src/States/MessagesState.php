@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\States;
 
-use App\Engine\Actors\ActorNameReader;
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Models\Actor;
 use App\Engine\Options\Option;
-use App\Engine\Sessions\DriverRunStore;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\State;
-use App\Engine\States\StateBuilder;
+use App\Engine\States\Contracts\StateBuilder;
 use Domain\Core\Agents\Events\SubagentAssigned;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\ReplyToMessage;

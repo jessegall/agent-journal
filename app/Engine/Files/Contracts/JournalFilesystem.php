@@ -1,0 +1,64 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Files\Contracts;
+
+use App\Engine\Options\Option;
+
+/**
+ * Laravel's filesystem with the reads and writes of bytes it lacks: the start or the end of a file, a compressed file
+ * opened to read, and a stream written to a file up to a limit. The journal's code reaches files only through it.
+ */
+interface JournalFilesystem
+{
+    /**
+     * The first bytes of the file; fewer when it is shorter.
+     *
+     * @param  string  $path
+     * @param  int  $bytes
+     * @return string
+     */
+    public function startOf(string $path, int $bytes): string;
+
+    /**
+     * The last bytes of the file, at most the limit.
+     *
+     * @param  string  $path
+     * @param  int  $bytes
+     * @return string
+     */
+    public function endOf(string $path, int $bytes): string;
+
+    /**
+     * Writes the file with nothing in it, emptying the one that is there.
+     */
+    public function putEmpty(string $path): void;
+
+    /**
+     * The gzip-compressed file opened to read its plain bytes; none when it cannot be opened.
+     *
+     * @param  string  $path
+     * @return Option<resource>
+     */
+    public function openCompressed(string $path): Option;
+
+    /**
+     * Writes the stream to the file, at most the bytes given, and gives back how many it wrote; none when the file
+     * cannot be written.
+     *
+     * @param  string  $path
+     * @param  resource  $source
+     * @param  int  $bytesLimit
+     * @return Option<int>
+     */
+    public function writeStream(string $path, mixed $source, int $bytesLimit): Option;
+
+    /**
+     * Where the link at the path points; none when it is no link.
+     *
+     * @param  string  $path
+     * @return Option<string>
+     */
+    public function linkTarget(string $path): Option;
+}

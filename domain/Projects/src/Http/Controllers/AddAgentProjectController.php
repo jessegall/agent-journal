@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Controllers;
 
-use App\Engine\Actors\CurrentActor;
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionResponder;
+use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Http\Requests\AddAgentProjectRequest;
 use Domain\Projects\Http\Requests\AgentProjectsRequest;

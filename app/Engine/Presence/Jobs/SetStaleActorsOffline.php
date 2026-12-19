@@ -6,7 +6,7 @@ namespace App\Engine\Presence\Jobs;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Presence\Commands\UpdateStaleActorPresences\UpdateStaleActorPresencesCommand;
-use App\Engine\Settings\Settings;
+use App\Engine\Settings\Contracts\Settings;
 
 /**
  * Takes offline, once a minute, every actor whose last sign is older than the setting's minutes.

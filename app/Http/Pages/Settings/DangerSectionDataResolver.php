@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Pages\Settings;
 
 use App\Engine\Settings\Commands\ResetSettings\ResetSettingsCommand;
-use App\Engine\Settings\Settings;
+use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Updates\Commands\RequestFactoryReset\RequestFactoryResetCommand;
 use App\Engine\Updates\Commands\RequestUninstall\RequestUninstallCommand;
-use App\Engine\Updates\UpdateFolder;
+use App\Engine\Updates\Contracts\UpdateFolder;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;

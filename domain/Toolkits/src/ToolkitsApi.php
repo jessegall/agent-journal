@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits;
 
-use App\Engine\Bus\CommandBus;
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\Option;
 use Domain\Toolkits\Catalog\CatalogueEntrySource;
 use Domain\Toolkits\Catalog\ToolkitManifestReader;

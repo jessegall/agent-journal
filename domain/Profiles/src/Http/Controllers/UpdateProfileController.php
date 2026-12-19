@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Http\Controllers;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionResponder;
+use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Http\Requests\ProfileFormRequest;
 use Domain\Profiles\Http\Requests\ProfileRequest;

@@ -6,8 +6,8 @@ namespace App\Http\Middleware;
 
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Sessions\CurrentRun;
-use App\Engine\Sessions\DriverRunStore;
+use App\Engine\Sessions\Contracts\CurrentRun;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 use Closure;
 use Illuminate\Http\Request;

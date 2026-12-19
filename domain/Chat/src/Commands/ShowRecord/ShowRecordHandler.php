@@ -9,7 +9,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Options\None;
-use App\Engine\Sessions\CurrentRun;
+use App\Engine\Sessions\Contracts\CurrentRun;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Dto\MarkWriter;
 use Domain\Chat\Jobs\DockRecordWhenReady;

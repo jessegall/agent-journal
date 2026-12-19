@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Contracts\DisplayOnly;
-use App\Engine\Sessions\DriverRunStore;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Shell\Contracts\ShellSegmentReader;
 use App\Engine\Shell\Events\ShellSegmentStarted;
 use Domain\Chat\Data\ChatAgentActivityData;

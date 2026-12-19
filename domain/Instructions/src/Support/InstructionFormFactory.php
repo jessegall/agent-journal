@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Instructions\Support;
 
-use App\Engine\Instructions\InstructionComposer;
+use App\Engine\Instructions\Contracts\InstructionComposer;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;

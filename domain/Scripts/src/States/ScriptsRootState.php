@@ -11,7 +11,7 @@ use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Contracts\AnyEventReceiver;
 use App\Engine\States\Contracts\CommandRequestReceiver;
-use App\Engine\States\StateBuilder;
+use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\StateResponse;
 use Domain\Scripts\Data\ScriptDeliveryData;
 use Domain\Scripts\Runs\ScriptTriggerRunner;

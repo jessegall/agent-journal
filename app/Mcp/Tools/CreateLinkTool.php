@@ -6,7 +6,7 @@ namespace App\Mcp\Tools;
 
 use App\Engine\Bus\Command;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
-use App\Engine\Records\RecordTypeRegistry;
+use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Mcp\CommandTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;

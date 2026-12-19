@@ -6,7 +6,7 @@ namespace Domain\Memory\States;
 
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Some;
-use App\Engine\Settings\Settings;
+use App\Engine\Settings\Contracts\Settings;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;

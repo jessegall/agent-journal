@@ -153,6 +153,7 @@ use Tools\Refactoring\PHP\Tools\Models\SequenceNumberWriter;
 use Tools\Refactoring\PHP\Tools\Models\TimeTextWriter;
 use Tools\Refactoring\PHP\Tools\Models\UnreadLoadRemover;
 use Tools\Refactoring\PHP\Tools\Moves\ClassMover;
+use Tools\Refactoring\PHP\Tools\Moves\ContractExtractor;
 use Tools\Refactoring\PHP\Tools\Moves\ContractTypeWriter;
 use Tools\Refactoring\PHP\Tools\Moves\MoveFrontend;
 use Tools\Refactoring\PHP\Tools\Moves\ReplacePath;
@@ -247,6 +248,7 @@ final class RefactorToolRegistry
         'replace-path' => ReplacePath::class,
         'move-text-keys' => TextKeyMover::class,
         'contract-types' => ContractTypeWriter::class,
+        'extract-contracts' => ContractExtractor::class,
         'move-frontend' => MoveFrontend::class,
         'derived-properties' => DerivedPropertyMover::class,
         'constant-names' => ConstantRenamer::class,

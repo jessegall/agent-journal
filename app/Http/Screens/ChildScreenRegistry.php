@@ -13,12 +13,13 @@ use App\Http\Screens\Contracts\ChildScreen;
 use App\Http\Screens\Data\ChildScreenTabData;
 use App\Http\Screens\Data\PagePanelData;
 use App\Http\Screens\Exceptions\ChildScreenRefused;
+use Override;
 
 /**
  * The child pages each domain registers, by the page they extend, filled once while the journal boots; it holds class names
  * only.
  */
-final class ChildScreenRegistry
+final class ChildScreenRegistry implements Contracts\ChildScreenRegistry
 {
     /**
      * @var array<class-string, list<class-string<ChildScreen>>>
@@ -26,13 +27,9 @@ final class ChildScreenRegistry
     private array $children = [];
 
     /**
-     * Adds a child screen to the children of the page it extends; refused when the page has a child of its key already.
-     *
-     * @param  class-string  $page
-     * @return void
-     *
-     * @throws ChildScreenRefused
+     * {@inheritDoc}
      */
+    #[Override]
     public function add(string $page): void
     {
         $reflector = Reflector::of($page);
@@ -50,13 +47,14 @@ final class ChildScreenRegistry
     }
 
     /**
-     * The child screens registered for a parent page, by their position and then their key.
+     * {@inheritDoc}
      *
      * @template TParent of object
      *
      * @param  class-string<TParent>  $parent
      * @return list<class-string<TParent&ChildScreen>>
      */
+    #[Override]
     public function childrenOf(string $parent): array
     {
         /**
@@ -70,12 +68,9 @@ final class ChildScreenRegistry
     }
 
     /**
-     * The child screens of a parent page as its tabs, each at its address for the parent's route values.
-     *
-     * @param  class-string  $parent
-     * @param  array<string, string>  $parameters
-     * @return list<ChildScreenTabData>
+     * {@inheritDoc}
      */
+    #[Override]
     public function tabsOf(string $parent, array $parameters): array
     {
         $tabs = [];
@@ -88,16 +83,9 @@ final class ChildScreenRegistry
     }
 
     /**
-     * The panel beside a page with its child screens as tabs, for the page's route values, closing to the page alone.
-     *
-     * @param  class-string  $parent
-     * @param  string  $key
-     * @param  string  $label
-     * @param  array<string, string>  $parameters
-     * @param  string  $pageRoute
-     * @param  Option<class-string>  $openPage
-     * @return PagePanelData
+     * {@inheritDoc}
      */
+    #[Override]
     public function panelOf(
         string $parent,
         string $key,

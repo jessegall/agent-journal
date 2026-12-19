@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\States;
 
-use App\Engine\Actors\ActorProgramReader;
+use App\Engine\Actors\Contracts\ActorProgramReader;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
@@ -14,8 +14,8 @@ use App\Engine\Options\Option;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
+use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Enums\HookType;
-use App\Engine\States\StateBuilder;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Terminals\Commands\CreateTerminalMessage\CreateTerminalMessageCommand;

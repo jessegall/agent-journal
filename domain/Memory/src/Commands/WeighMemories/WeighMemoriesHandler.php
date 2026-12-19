@@ -7,7 +7,7 @@ namespace Domain\Memory\Commands\WeighMemories;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Sessions\CurrentRun;
+use App\Engine\Sessions\Contracts\CurrentRun;
 use Domain\Memory\Data\WeighMemoriesData;
 use Domain\Memory\Jobs\MarkMemory;
 use Domain\Memory\Mcp\Tools\WeighMemoriesTool;

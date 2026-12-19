@@ -6,7 +6,7 @@ namespace App\Drivers\Listeners;
 
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Presence\Events\ActorPresenceWentOffline;
-use App\Engine\Sessions\DriverRunStore;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 
 /**

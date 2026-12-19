@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Layouts\Concerns;
 
-use App\Engine\Actors\CurrentActor;
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Presence\Events\PresenceEvent;
 use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Http\Attributes\DataResolver;
-use App\Http\Screens\ChildScreenRegistry;
+use App\Http\Screens\Contracts\ChildScreenRegistry;
 use Domain\Chat\Broadcasts\ChatAgentActivityShown;
 use Domain\Chat\Data\ChatAgentActivityData;
 use Domain\Chat\Data\ChatAgentBarData;

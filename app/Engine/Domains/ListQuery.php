@@ -6,7 +6,7 @@ namespace App\Engine\Domains;
 
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\ListSource;
-use App\Engine\Records\ReloadSignalReader;
+use App\Engine\Records\Contracts\ReloadSignalReader;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;

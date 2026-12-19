@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Attributes;
 
 use App\Engine\Domains\RootModel;
-use App\Engine\Records\ReloadSignalReader;
+use App\Engine\Records\Contracts\ReloadSignalReader;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ReadableRecord;
 use App\Http\Requests\RecordRequest;

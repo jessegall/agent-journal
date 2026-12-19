@@ -490,6 +490,7 @@ readonly chosen: EntryReferenceData[],
 readonly entries: FrozenEntryData[],
 readonly stepKeys: string[],
 readonly digest: string,
+readonly newestVersions: Record<string, number>,
 };
 export type ToolkitPickData = {
 readonly pin: string,

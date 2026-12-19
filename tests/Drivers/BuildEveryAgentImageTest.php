@@ -7,7 +7,7 @@ namespace Tests\Drivers;
 use App\Drivers\Contracts\LockedFileSource;
 use App\Drivers\Jobs\BuildEveryAgentImage;
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Sessions\Models\ProgramImage;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;

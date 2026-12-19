@@ -6,8 +6,8 @@ namespace Domain\Chat\Marks;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Dto\ProcessObservation;
-use App\Engine\Shell\ProcessReader;
 use App\Http\Data\PageComponentData;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Contracts\MarkDialog;

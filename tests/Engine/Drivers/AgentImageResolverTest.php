@@ -7,7 +7,7 @@ namespace Tests\Engine\Drivers;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Contracts\LockedFileSource;
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\AgentImageResolver;
 use App\Engine\Drivers\Data\ProgramImageData;
 use App\Engine\Drivers\Exceptions\ProgramStartRefused;

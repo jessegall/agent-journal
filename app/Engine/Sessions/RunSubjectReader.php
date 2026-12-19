@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions;
 
-use App\Engine\Domains\DomainObjectResolver;
+use App\Engine\Domains\Contracts\DomainObjectResolver;
 use App\Engine\Sessions\Contracts\RunSubjectResolver;
 use App\Engine\Sessions\Contracts\RunSubjectResolverProvider;
 use App\Engine\Sessions\Exceptions\RunSubjectMissing;

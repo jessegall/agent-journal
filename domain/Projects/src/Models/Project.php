@@ -1451,16 +1451,6 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     /**
-     * The line the user runs in a folder to link it; none once no code waits.
-     *
-     * @return Option<string>
-     */
-    public function linkCommandLine(): Option
-    {
-        return $this->linkCommand();
-    }
-
-    /**
      * The project that holds this project's folder: the one it joined when its link reported a folder another project
      * held, else the project itself.
      */
@@ -1476,7 +1466,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function linkCodeExpiry(): Option
     {
-        return $this->findLink()->flatMap(static fn (ProjectLink $link): Option => $link->codeExpiry());
+        return $this->shownLink()->flatMap(static fn (ProjectLink $link): Option => $link->codeExpiry());
     }
 
     /**
@@ -1522,7 +1512,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function linkCommand(): Option
     {
-        return $this->findLink()
+        return $this->shownLink()
             ->flatMap(static fn (ProjectLink $link): Option => $link->oneTimeCode())
             ->map(self::linkCommandFor(...));
     }
@@ -1535,7 +1525,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function linkStatus(): Option
     {
-        return $this->findLink()
+        return $this->shownLink()
             ->filter($this->isLinkUnderWay(...))
             ->map(static fn (ProjectLink $link): ProjectLinkStatus => $link->status);
     }
@@ -1548,7 +1538,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function remoteAddress(): Option
     {
-        $linkRemote = $this->findLink()->flatMap(static fn (ProjectLink $link): Option => $link->remote);
+        $linkRemote = $this->shownLink()->flatMap(static fn (ProjectLink $link): Option => $link->remote);
 
         return $linkRemote->orElse($this->remote);
     }
@@ -1560,7 +1550,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function linkedFolder(): Option
     {
-        return $this->findLink()->flatMap(static fn (ProjectLink $link): Option => $link->folder);
+        return $this->shownLink()->flatMap(static fn (ProjectLink $link): Option => $link->folder);
     }
 
     /**
@@ -1571,7 +1561,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function linkAndOpenCommand(): Option
     {
-        return $this->findLink()
+        return $this->shownLink()
             ->flatMap(static fn (ProjectLink $link): Option => $link->oneTimeCode())
             ->map(self::linkAndOpenCommandFor(...));
     }
@@ -1727,6 +1717,32 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     // ----------[ Internals ]----------
 
     /**
+     * The link as it was loaded with a list or a page, or else as it is stored now.
+     *
+     * @return Option<ProjectLink>
+     */
+    private function shownLink(): Option
+    {
+        if ($this->relationLoaded('link')) {
+            return Option::fromValue($this->link);
+        }
+
+        return $this->findLink();
+    }
+
+    /**
+     * Whether a copy of the files is ready, as loaded with a list or a page, or else as it is stored now.
+     */
+    private function showsReadySources(): bool
+    {
+        if ($this->relationLoaded('readySources')) {
+            return $this->readySources->isNotEmpty();
+        }
+
+        return $this->hasReadySources();
+    }
+
+    /**
      * The folder's own Docker store, made the first time it is requested.
      */
     private function requestedDockerStoreOf(ProjectStorage $storage): FolderDocker
@@ -1865,7 +1881,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
             return true;
         }
 
-        return $link->isWaitingOnCode() && ! $this->hasReadySources();
+        return $link->isWaitingOnCode() && ! $this->showsReadySources();
     }
 
     /**
@@ -2198,7 +2214,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     #[Scope]
     protected function listable(Builder $query): void
     {
-        $query->whereNull('joined_project_id')->with(['link', 'folderStorage']);
+        $query->whereNull('joined_project_id')->with(['link', 'folderStorage', 'readySources']);
     }
 
     /**

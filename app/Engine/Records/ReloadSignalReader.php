@@ -6,20 +6,19 @@ namespace App\Engine\Records;
 
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
+use Override;
 
 /**
  * Reads the event groups classes name in their #[ReloadSignal].
  */
-final readonly class ReloadSignalReader
+final readonly class ReloadSignalReader implements Contracts\ReloadSignalReader
 {
     public function __construct(private ReflectorFactory $reflectors) {}
 
     /**
-     * The event groups the classes name, each once; none for a class without the attribute.
-     *
-     * @param  class-string  ...$classes
-     * @return list<class-string>
+     * {@inheritDoc}
      */
+    #[Override]
     public function signalsOf(string ...$classes): array
     {
         $groups = [];

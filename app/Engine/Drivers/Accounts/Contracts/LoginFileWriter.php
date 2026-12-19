@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Drivers\Accounts\Contracts;
+
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+
+/**
+ * The provider logins in the journal's accounts folder: one folder per account, holding the provider's login file.
+ */
+interface LoginFileWriter
+{
+    /**
+     * Whether the account's folder holds a login of the provider.
+     */
+    public function hasLogin(string $accountId, AccountProvider $provider): bool;
+
+    /**
+     * The account's folder of session transcripts, made on first use and open to the agents' user, so a run resumes a
+     * session an earlier container of the same account wrote.
+     */
+    public function sessionsPathOf(string $accountId): string;
+
+    /**
+     * Writes the provider's login into the account's folder, readable by the agents' user, which mounts it read-only.
+     */
+    public function write(string $accountId, AccountProvider $provider, string $login): void;
+
+    /**
+     * Gives the account the login of a new sign-in and removes the new sign-in's folder.
+     */
+    public function renew(string $accountId, string $loginId, AccountProvider $provider): void;
+
+    /**
+     * Erases the account's login; its sessions stay, so agents moved to another account can take them along.
+     */
+    public function erase(string $accountId, AccountProvider $provider): void;
+
+    /**
+     * Copies the session transcripts of one account to another, so agents moved there resume where they were.
+     */
+    public function copySessions(string $accountId, string $newAccountId): void;
+
+    /**
+     * The path of the account's login file for the provider.
+     */
+    public function loginPathOf(string $accountId, AccountProvider $provider): string;
+}

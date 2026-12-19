@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Http\Resolvers;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use App\Engine\Records\LinkReader;
+use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\RecordReference;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\ChatDomain;

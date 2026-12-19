@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Instructions\Http\Requests;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Instructions\Contracts\InstructionComposer;
 use App\Engine\Instructions\Dto\Instruction;
-use App\Engine\Instructions\InstructionComposer;
 use App\Engine\Options\Option;
 use Illuminate\Foundation\Http\FormRequest;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;

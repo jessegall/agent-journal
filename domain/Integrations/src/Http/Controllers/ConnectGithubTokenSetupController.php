@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Controllers;
 
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Bus\CommandBus;
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;

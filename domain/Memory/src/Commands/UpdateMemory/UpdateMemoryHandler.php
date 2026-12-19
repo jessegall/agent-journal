@@ -6,7 +6,7 @@ namespace Domain\Memory\Commands\UpdateMemory;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Sessions\CurrentRun;
+use App\Engine\Sessions\Contracts\CurrentRun;
 use Domain\Memory\Data\UpdateMemoryData;
 use Domain\Memory\Jobs\MarkMemory;
 use Domain\Memory\Mcp\Tools\UpdateMemoryTool;

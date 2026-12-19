@@ -52,6 +52,8 @@ final class ProjectActionsData extends RecordActionsData
      */
     public static function fromProject(Project $project): self
     {
+        $project->loadMissing(['link', 'storages', 'readySources']);
+
         $link = CreationFormData::of(
             DialogReferenceData::to(CreateProjectLinkCommand::class),
             __('projects.actions.link'),
@@ -114,7 +116,7 @@ final class ProjectActionsData extends RecordActionsData
     {
         $withStorageActions = $actions;
 
-        foreach ($project->allStorages() as $storage) {
+        foreach ($project->storages as $storage) {
             if ($storage->awaitsAccess()) {
                 $withStorageActions = $withStorageActions->withAction(self::cancelActionOf($project, $storage));
             }
@@ -231,7 +233,7 @@ final class ProjectActionsData extends RecordActionsData
      */
     private static function withFilesWorkOf(Project $project, self $actions): self
     {
-        if (! $project->hasReadySources()) {
+        if ($project->readySources->isEmpty()) {
             return $actions;
         }
 
@@ -365,7 +367,7 @@ final class ProjectActionsData extends RecordActionsData
     {
         $hasStorage = $project->folderLocation()->isDefined() || $project->hasVolumeStorages();
 
-        $isLinkedHere = $project->findLink()->filter(self::isLinkedWithoutKeptFiles(...))->isDefined();
+        $isLinkedHere = Option::fromValue($project->link)->filter(self::isLinkedWithoutKeptFiles(...))->isDefined();
 
         if ($isLinkedHere) {
             return [

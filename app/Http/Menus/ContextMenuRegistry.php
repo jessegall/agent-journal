@@ -19,11 +19,12 @@ use App\Http\Menus\Exceptions\ContextMenuRefused;
 use App\Http\Menus\Exceptions\MenuRefused;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Str;
+use Override;
 
 /**
  * Every menu by its key, the core's and those the enabled domains add, with what the domains add to them.
  */
-final readonly class ContextMenuRegistry
+final readonly class ContextMenuRegistry implements Contracts\ContextMenuRegistry
 {
     /**
      * The core menus.
@@ -53,12 +54,9 @@ final readonly class ContextMenuRegistry
     }
 
     /**
-     * The menu the request opens; none for an unknown key, a menu that comes with its page, or a subject the actor may not
-     * open.
-     *
-     * @param  MenuRequest  $request
-     * @return Option<MenuData>
+     * {@inheritDoc}
      */
+    #[Override]
     public function open(MenuRequest $request): Option
     {
         foreach ($this->get($request->key) as $menu) {
@@ -71,8 +69,9 @@ final readonly class ContextMenuRegistry
     }
 
     /**
-     * The menu with what the enabled domains add to menus of its key, each once.
+     * {@inheritDoc}
      */
+    #[Override]
     public function withExtensions(MenuData $menu, MenuRequest $request): MenuData
     {
         $added = $menu;
@@ -85,9 +84,9 @@ final readonly class ContextMenuRegistry
     }
 
     /**
-     * The answer to one opening of the menu a mark names, such as record/document:42; a mark without a key and a subject is
-     * unavailable.
+     * {@inheritDoc}
      */
+    #[Override]
     public function replyTo(string $opening, string $mark, Actor $actor): MenuReplyData
     {
         $request = self::requestOf($mark, $actor);

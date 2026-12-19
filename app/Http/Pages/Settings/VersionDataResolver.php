@@ -8,7 +8,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Updates\CommitFormatter;
-use App\Engine\Updates\UpdateFolder;
+use App\Engine\Updates\Contracts\UpdateFolder;
 use App\Http\Data\PageActionData;
 use App\Http\Data\UpdateLogDialogData;
 use App\Http\Data\VersionData;

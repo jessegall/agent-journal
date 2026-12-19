@@ -7,7 +7,7 @@ namespace Domain\Profiles\Http\Resolvers;
 use App\Engine\Options\Some;
 use App\Http\Data\PublicationReviewData;
 use App\Http\Pages\Contracts\PageResolver;
-use App\Http\Publishing\PublicationReviewReader;
+use App\Http\Publishing\Contracts\PublicationReviewReader;
 use Domain\Profiles\Http\Requests\ProfileRequest;
 use Override;
 

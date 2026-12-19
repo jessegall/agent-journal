@@ -7,9 +7,8 @@ namespace Domain\Autofill\Commands\CreateDraft;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Options\None;
+use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use Domain\Autofill\Data\DrafterChatData;
 use Domain\Autofill\Models\Draft;
 use Domain\Chat\Contracts\ChatApi;
@@ -23,11 +22,11 @@ final readonly class CreateDraftHandler extends CommandHandler
     public function __construct(private InboxesApi $inboxes, private ChatApi $chat) {}
 
     /**
-     * Starts the drafter's chat when there is none, creates the draft, and writes the drafter in it.
+     * Creates the draft in the chat of the actor's drafter, or in a new one, and writes the drafter in it.
      */
     public function handle(CreateDraftCommand $command, Actor $actor): Draft
     {
-        $chat = $this->chatOf($command, $actor);
+        $chat = $this->chatOf($actor);
         $draft = Draft::create($actor, $chat, $command->data);
 
         foreach ($chat as $inbox) {
@@ -38,28 +37,47 @@ final readonly class CreateDraftHandler extends CommandHandler
     }
 
     /**
-     * The chat the draft is written in: the one the command names while the actor is still in it, or a new chat of the
-     * drafter when it requests one.
+     * The chat the drafter goes on in, or a new one; none without either.
      *
-     * @param  CreateDraftCommand  $command
      * @param  Actor  $actor
      * @return Option<InboxContract>
      */
-    private function chatOf(CreateDraftCommand $command, Actor $actor): Option
+    private function chatOf(Actor $actor): Option
     {
-        $memberChat = $command->chatId->flatMap(
-            $this->inboxes->find(?, InboxFilters::forActor($actor)),
-        );
+        $last = $this->lastChatOf($actor);
 
-        if ($memberChat->isDefined()) {
-            return $memberChat;
+        if ($last->isDefined()) {
+            return $last;
         }
 
-        foreach ($command->newChat as $drafterChat) {
-            return new Some($this->startChat($drafterChat));
-        }
+        return $this->newChat();
+    }
 
-        return None::create();
+    /**
+     * The chat the drafter answered the actor in last; none before the first draft, or once the actor left the chat or
+     * it was deleted.
+     *
+     * @param  Actor  $actor
+     * @return Option<InboxContract>
+     */
+    private function lastChatOf(Actor $actor): Option
+    {
+        $drafted = Draft::query()->ownedBy($actor->actorId())->withChat()->newestFirst()->option();
+        $chatId = $drafted->flatMap(static fn (Draft $draft): Option => $draft->inbox_id);
+
+        return $chatId->flatMap($this->inboxes->find(?, InboxFilters::forActor($actor)));
+    }
+
+    /**
+     * A new chat of the drafter on the newest account that holds a sign-in; none without one.
+     *
+     * @return Option<InboxContract>
+     */
+    private function newChat(): Option
+    {
+        $account = Account::query()->held()->newestFirst()->option();
+
+        return $account->map(fn (Account $held): InboxContract => $this->startChat(DrafterChatData::from($held)));
     }
 
     /**

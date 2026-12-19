@@ -4,17 +4,18 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell;
 
-use App\Engine\Drivers\DriverRegistry;
+use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Models\Support\ProcessOutputColumn;
 use App\Engine\Shell\Resources\ProcessResource;
+use Override;
 
 /**
  * Reads the shell commands agents ran.
  */
-final readonly class ProcessReader
+final readonly class ProcessReader implements Contracts\ProcessReader
 {
     /**
      * The most processes listed at once, and the most lines shown of each.
@@ -29,8 +30,9 @@ final readonly class ProcessReader
     public function __construct(private DriverRegistry $drivers) {}
 
     /**
-     * The process with what it printed so far, cut to its last lines.
+     * {@inheritDoc}
      */
+    #[Override]
     public function read(string $processId, int $linesLimit): ProcessResource
     {
         $process = Process::query()->withOutputEnd()->findOrFail($processId);
@@ -39,14 +41,9 @@ final readonly class ProcessReader
     }
 
     /**
-     * The process of the run and its actor with the last lines it printed, as it stands now; none for a process of
-     * another run or actor, or one that is gone.
-     *
-     * @param  string  $processId
-     * @param  string  $runId
-     * @param  string  $actorId
-     * @return Option<ProcessObservation>
+     * {@inheritDoc}
      */
+    #[Override]
     public function observation(string $processId, string $runId, string $actorId): Option
     {
         return Process::query()->withOutputEnd()->forRun($runId, $actorId)->whereKey($processId)->option()
@@ -54,11 +51,9 @@ final readonly class ProcessReader
     }
 
     /**
-     * The command line the process runs; none for a process that is gone.
-     *
-     * @param  string  $processId
-     * @return Option<string>
+     * {@inheritDoc}
      */
+    #[Override]
     public function commandOf(string $processId): Option
     {
         return Process::query()->whereKey($processId)->option()
@@ -66,11 +61,9 @@ final readonly class ProcessReader
     }
 
     /**
-     * The processes with the end of what each printed and their times, read at once.
-     *
-     * @param  list<string>  $processIds
-     * @return list<ProcessObservation>
+     * {@inheritDoc}
      */
+    #[Override]
     public function endsOf(array $processIds): array
     {
         $processes = Process::query()->withOutputEnd()->findMany($processIds);
@@ -91,12 +84,9 @@ final readonly class ProcessReader
     }
 
     /**
-     * One process of the subject that runs or ran in the background, with what it printed; none for another.
-     *
-     * @param  string  $subject
-     * @param  string  $processId
-     * @return Option<ProcessResource>
+     * {@inheritDoc}
      */
+    #[Override]
     public function backgroundProcessOf(string $subject, string $processId): Option
     {
         $process = Process::query()->inBackgroundOf($subject)->whereKey($processId)->option();
@@ -116,23 +106,18 @@ final readonly class ProcessReader
     }
 
     /**
-     * The processes the actor started in the background that still run.
-     *
-     * @param  string  $actorId
-     * @return list<ProcessResource>
+     * {@inheritDoc}
      */
+    #[Override]
     public function runningInBackgroundOf(string $actorId): array
     {
         return Process::query()->forActor($actorId)->runningInBackground()->get()->map->asResource()->values()->all();
     }
 
     /**
-     * The processes agents started in the background while they worked for the subject, each with the last lines it
-     * printed, the newest first.
-     *
-     * @param  string  $subject
-     * @return list<ProcessResource>
+     * {@inheritDoc}
      */
+    #[Override]
     public function inBackgroundOf(string $subject): array
     {
         return Process::query()
@@ -197,12 +182,9 @@ final readonly class ProcessReader
     }
 
     /**
-     * The process of one shell tool call of a run.
-     *
-     * @param  string  $runId
-     * @param  string  $toolCallId
-     * @return Option<Process>
+     * {@inheritDoc}
      */
+    #[Override]
     public function findByToolCall(string $runId, string $toolCallId): Option
     {
         return Process::query()->withToolCall($runId, $toolCallId)->option();

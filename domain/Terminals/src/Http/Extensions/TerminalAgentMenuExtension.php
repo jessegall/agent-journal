@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Terminals\Http\Extensions;
 
 use App\Engine\Options\Option;
+use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
-use App\Engine\Records\RecordTypeRegistry;
 use App\Http\Data\PageActionData;
 use App\Http\Menus\Contracts\MenuExtension;
 use App\Http\Menus\Data\MenuData;

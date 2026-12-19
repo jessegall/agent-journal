@@ -7,18 +7,18 @@ namespace App\Engine\Actors;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorDriverSource;
 use App\Engine\Actors\Contracts\ActorDriverSourceProvider;
-use App\Engine\Domains\DomainObjectResolver;
-use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use App\Engine\Domains\Contracts\DomainObjectResolver;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Override;
 
 /**
  * The program an actor runs on, from the enabled domain that keeps its driver.
  */
-final readonly class ActorProgramReader
+final readonly class ActorProgramReader implements Contracts\ActorProgramReader
 {
     public function __construct(
         private DomainObjectResolver $objects,
@@ -26,23 +26,18 @@ final readonly class ActorProgramReader
     ) {}
 
     /**
-     * The provider of the actor's program; none for an actor that runs no program, such as a user.
-     *
-     * @param  Actor  $actor
-     * @return Option<AccountProvider>
+     * {@inheritDoc}
      */
+    #[Override]
     public function providerOf(Actor $actor): Option
     {
         return $this->driverOf($actor)->map($this->providers->ofDriver(...));
     }
 
     /**
-     * The provider of the actor's program when its driver works in its container, where the journal reads its project's
-     * files; none for an agent on the user's machine, whose files stay there, or an actor that runs no program.
-     *
-     * @param  Actor  $actor
-     * @return Option<AccountProvider>
+     * {@inheritDoc}
      */
+    #[Override]
     public function containerProviderOf(Actor $actor): Option
     {
         return $this->driverOf($actor)->filter(self::worksInAgentContainer(...))->map($this->providers->ofDriver(...));

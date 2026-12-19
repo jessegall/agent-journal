@@ -5,19 +5,16 @@ declare(strict_types=1);
 namespace Domain\Projects\Http\Pages\Setups;
 
 use App\Engine\Options\Option;
-use App\Engine\SystemBridge\SystemBridge;
 use App\Http\Attributes\DataResolver;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Middleware\RecordSetupStep;
 use App\Http\Screens\Attributes\Route;
 use Domain\Projects\Data\LinkCommandData;
 use Domain\Projects\Events\ProjectEvent;
-use Domain\Projects\Http\Resolvers\SetupProjectResolver;
+use Domain\Projects\Http\Resolvers\LinkCommandResolver;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
-use Spatie\LaravelData\Attributes\FromContainer;
-use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -28,28 +25,12 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[Route('/setup/local', 'setup.connect.local', [RecordSetupStep::class])]
 final class LocalProjectSetupPage extends SetupStepPageLayout
 {
-    #[Hidden, FromContainer(SetupProjectResolver::class)]
-    public SetupProjectResolver $setupProject;
-
-    #[Hidden, FromContainer(SystemBridge::class)]
-    public SystemBridge $bridge;
-
     /**
      * The command that links the folder it runs in and when it stops working, or the folder that waits for confirmation
-     * once the command ran, and the step's texts, reloaded when a project changes.
+     * once the command ran, and whether the folder is linked, reloaded when a project changes.
      */
-    #[Computed]
-    public LiveProp|LinkCommandData $linkCommand {
-        get => DataResolver::liveReadOf($this->shownLinkCommand(...), [ProjectEvent::class]);
-    }
-
-    /**
-     * Whether the folder is linked, reloaded when a project changes, so the step moves on once it is.
-     */
-    #[Computed]
-    public LiveProp|bool $isLinked {
-        get => DataResolver::liveReadOf($this->setupProject->isLinked(...), [ProjectEvent::class]);
-    }
+    #[DataResolver(LinkCommandResolver::class, reloadSignals: [ProjectEvent::class])]
+    public LiveProp|LinkCommandData $linkCommand;
 
     /**
      * Where the step moves on to once the folder is linked.
@@ -102,13 +83,5 @@ final class LocalProjectSetupPage extends SetupStepPageLayout
     protected function isWide(): bool
     {
         return true;
-    }
-
-    /**
-     * The command that links the folder, with the note about the system bridge only where it says something.
-     */
-    private function shownLinkCommand(): LinkCommandData
-    {
-        return $this->setupProject->linkCommand()->withBridgeOf($this->bridge);
     }
 }

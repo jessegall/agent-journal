@@ -125,6 +125,22 @@ final class StorageLock extends ChildModel
         return $this->belongsTo(Project::class, 'project_id');
     }
 
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the lock is on the storage's folder, on a folder around it or inside it, or on the same folder reached by
+     * another path: what the scope heldNear keeps.
+     */
+    public function isNear(ProjectStorage $storage): bool
+    {
+        $held = $this->location.'/';
+        $wanted = $storage->location.'/';
+
+        return str_starts_with($held, $wanted)
+            || str_starts_with($wanted, $held)
+            || $storage->identity->flatMap($this->identity->select(...))->isDefined();
+    }
+
     // ----------[ Getters ]----------
 
     /**

@@ -6,6 +6,7 @@ import ReadingDialog from "@components/dialog/ReadingDialog.vue";
 import { translate } from "@shared/translate";
 import ToolkitListMark from "../components/list/ToolkitListMark.vue";
 import { emptyListLine } from "./emptyListLine";
+import { toolkitHasWords } from "./toolkitHasWords";
 import type { AddableToolkitsData, ToolkitEntryListItemData } from "@generated/types/toolkits";
 
 /**
@@ -29,12 +30,12 @@ const words = ref("");
 
 // ----------[ Computed ]----------
 
-const items = computed(() => (props.addable?.items ?? []).filter(matches));
+const items = computed(() => (props.addable?.items ?? []).filter(hasWords));
 
 // ----------[ Methods ]----------
 
-function matches(item: ToolkitEntryListItemData): boolean {
-    return `${item.label} ${item.line}`.toLowerCase().includes(words.value.trim().toLowerCase());
+function hasWords(item: ToolkitEntryListItemData): boolean {
+    return toolkitHasWords(item, words.value);
 }
 </script>
 

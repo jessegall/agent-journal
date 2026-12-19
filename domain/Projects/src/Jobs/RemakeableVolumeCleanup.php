@@ -7,7 +7,7 @@ namespace Domain\Projects\Jobs;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Docker\Dto\VolumeRemoval;
 use App\Engine\Docker\UnchangedVolumeRemover;
-use App\Engine\Settings\Settings;
+use App\Engine\Settings\Contracts\Settings;
 use Domain\Projects\Enums\VolumeFault;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\UnusedVolume;

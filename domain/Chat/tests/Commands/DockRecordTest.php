@@ -26,7 +26,9 @@ use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Jobs\DockRecordWhenReady;
 use Domain\Chat\Models\DockItem;
+use Domain\Chat\Resources\DockItemResource;
 use Domain\Chat\Tests\Support\SeedsDockItems;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Override;
 
@@ -76,6 +78,26 @@ final class DockRecordTest extends EngineTestCase
 
         $this->assertSame(6, DockItem::query()->openIn($inboxId)->count());
         $this->assertDatabaseCount('chat_dock_items', 6);
+    }
+
+    public function test_an_offer_on_a_full_dock_closes_the_oldest_card_and_reads_the_open_cards_once(): void
+    {
+        $inboxId = $this->dockChat();
+        $items = array_map(fn (): DockItemResource => $this->dockTask($inboxId), range(1, 6));
+        $record = $this->taskRecord();
+
+        DB::enableQueryLog();
+
+        $this->offer($inboxId, $record);
+
+        $reads = array_filter(
+            array_column(DB::getQueryLog(), 'query'),
+            static fn (string $query): bool => str_starts_with($query, 'select * from "chat_dock_items"'),
+        );
+
+        $this->assertCount(1, $reads);
+        $this->assertSame(6, DockItem::query()->openIn($inboxId)->count());
+        $this->assertTrue(DockItem::query()->findOrFail($items[0]->id)->closed_at->isDefined());
     }
 
     public function test_a_named_background_command_is_docked_at_once(): void

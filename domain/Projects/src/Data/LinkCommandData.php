@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\SystemBridge\SystemBridge;
+use App\Engine\SystemBridge\Contracts\SystemBridge;
 use Domain\Projects\Models\Project;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Optional;
@@ -68,12 +68,14 @@ final class LinkCommandData extends JournalData
      * @param  string|Optional  $expiresAt  when the command stops working, as an ISO 8601 time, while its code waits
      * @param  LinkNoticeData|Optional  $notice  what shows in the command's place once its code is used or gone
      * @param  string|Optional  $bridgeNote
+     * @param  bool  $isLinked  whether the folder is linked, so the step moves on
      */
     public function __construct(
         public readonly string|Optional $command,
         public readonly string|Optional $expiresAt,
         public readonly LinkNoticeData|Optional $notice,
         public readonly string|Optional $bridgeNote,
+        public readonly bool $isLinked,
     ) {}
 
     /**
@@ -81,12 +83,13 @@ final class LinkCommandData extends JournalData
      */
     public static function fromProject(Project $project): self
     {
-        $command = $project->linkCommandLine()->getOrElse(Optional::create());
+        $command = $project->linkCommand()->getOrElse(Optional::create());
+        $isLinked = $project->isLinked();
         $expiresAt = $project->linkCodeExpiry()->getOrElse(Optional::create());
-        $notice = self::noticeOf($project);
+        $notice = self::noticeOf($project, $command, $isLinked);
         $bridgeNote = __('projects.pages.setups.local.bridge_note');
 
-        return new self($command, $expiresAt, $notice, $bridgeNote);
+        return new self($command, $expiresAt, $notice, $bridgeNote, $isLinked);
     }
 
     /**
@@ -121,11 +124,12 @@ final class LinkCommandData extends JournalData
     /**
      * The end of the link once its command no longer works; none while the command waits or the folder is linked.
      */
-    private static function noticeOf(Project $project): LinkNoticeData|Optional
-    {
-        $isEnded = $project->linkCommandLine()->isEmpty() && ! $project->isLinked();
-
-        if ($isEnded) {
+    private static function noticeOf(
+        Project $project,
+        string|Optional $command,
+        bool $isLinked,
+    ): LinkNoticeData|Optional {
+        if ($command instanceof Optional && ! $isLinked) {
             return LinkNoticeData::ended($project);
         }
 

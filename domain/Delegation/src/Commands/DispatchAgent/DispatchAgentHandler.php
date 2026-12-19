@@ -9,7 +9,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Options\Option;
-use App\Engine\Sessions\CurrentRun;
+use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentAssignmentContract;

@@ -25,12 +25,14 @@ use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
 use PhpParser\NodeFinder;
 use PhpParser\PrettyPrinter\Standard;
+use PHPStan\PhpDocParser\Printer\Printer;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Validators\Models\ModelReadValidator;
 use Tools\Refactoring\PHP\Steps\RenameMembersStep;
 use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\DocumentationComment;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\RelationApiWriter;
 use Tools\Refactoring\PHP\Support\RelationReadNamer;
@@ -399,8 +401,10 @@ final class RelationReadMover extends RefactorTool
 
         $baseComment = $base->getDocComment();
 
-        if ($baseComment !== null && preg_match('/@return\s.*/', $baseComment->getText(), $returned) === 1) {
-            $tags[] = trim($returned[0]);
+        $returned = $baseComment === null ? null : DocumentationComment::returnTypeOf($baseComment->getText());
+
+        if ($returned !== null) {
+            $tags[] = '@return '.new Printer()->print($returned);
         }
 
         $written = [self::commentLineOf("The records of {$base->name->toString()}() that {$scopes} keeps.")];

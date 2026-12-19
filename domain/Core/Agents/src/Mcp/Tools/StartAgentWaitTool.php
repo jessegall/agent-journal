@@ -7,7 +7,7 @@ namespace Domain\Core\Agents\Mcp\Tools;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
-use Domain\Core\Agents\CurrentInbox;
+use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Core\Agents\Data\StartAgentWaitData;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Mcp\Tools;
 
-use App\Engine\Drivers\DriverRegistry;
+use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Mcp\CommandTool;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;

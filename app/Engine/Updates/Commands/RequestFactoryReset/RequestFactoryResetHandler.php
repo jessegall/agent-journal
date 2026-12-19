@@ -6,7 +6,7 @@ namespace App\Engine\Updates\Commands\RequestFactoryReset;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Updates\UpdateFolder;
+use App\Engine\Updates\Contracts\UpdateFolder;
 use Carbon\CarbonImmutable;
 
 #[Handles(RequestFactoryResetCommand::class)]

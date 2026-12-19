@@ -10,7 +10,7 @@ use App\Engine\Publishing\Events\PublicationEvent;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageDialogData;
 use App\Http\Data\PublicationReviewData;
-use App\Http\Publishing\PublicationReviewReader;
+use App\Http\Publishing\Contracts\PublicationReviewReader;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;

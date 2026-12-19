@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
-use App\Engine\Drivers\DriverRegistry;
+use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Presence\PresenceReader;
+use App\Engine\Presence\Contracts\PresenceReader;
 use App\Engine\Records\RecordReference;
-use App\Engine\Sessions\DriverRunStore;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Data\UsageData;
 use App\Http\Menus\RecordMenu;

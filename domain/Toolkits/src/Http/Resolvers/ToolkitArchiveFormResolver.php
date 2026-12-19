@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Http\Resolvers;
 
-use App\Engine\Actors\CurrentActor;
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Toolkits\Data\ToolkitArchiveFormData;
 use Domain\Toolkits\Enums\ArchiveStatus;

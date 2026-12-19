@@ -34,6 +34,13 @@ interface AccountProviderRegistry
     public function keys(): array;
 
     /**
+     * The names of every program's private project files, which nothing the journal moves or reads carries.
+     *
+     * @return list<string>
+     */
+    public function privateFiles(): array;
+
+    /**
      * The drivers of every provider.
      *
      * @return list<class-string<Driver>>

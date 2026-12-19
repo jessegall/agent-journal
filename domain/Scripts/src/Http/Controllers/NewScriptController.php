@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Controllers;
 
-use App\Engine\Bus\CommandBus;
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\None;
-use App\Http\Responses\PageActionResponder;
+use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Illuminate\Http\RedirectResponse;
@@ -23,9 +23,7 @@ final readonly class NewScriptController
      */
     public function __invoke(): RedirectResponse
     {
-        $emptySource = implode([]);
-
-        $data = CreateScriptData::new(__('scripts.new_script.untitled'), $emptySource);
+        $data = CreateScriptData::new(__('scripts.new_script.untitled'), source: '');
 
         $script = $this->commands->dispatch(new CreateScriptCommand(None::create(), $data));
 

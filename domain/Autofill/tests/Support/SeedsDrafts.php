@@ -4,20 +4,29 @@ declare(strict_types=1);
 
 namespace Domain\Autofill\Tests\Support;
 
-use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Options\Some;
+use App\Engine\Drivers\Accounts\Models\Account;
 use Domain\Autofill\Commands\CreateDraft\CreateDraftCommand;
 use Domain\Autofill\Data\CreateDraftData;
 use Domain\Autofill\Resources\DraftResource;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Illuminate\Support\Facades\Queue;
 
 trait SeedsDrafts
 {
+    use SeedsAccounts;
+
     /**
-     * A draft of a form with a title and a brief that waits in the chat.
+     * A draft of a form with a title and a brief that waits in the chat of the signed-in actor's drafter.
      */
-    private function draftIn(string $chatId): DraftResource
+    private function waitingDraft(): DraftResource
     {
+        Queue::fake([ReplyToMessage::class]);
+
+        if (Account::query()->held()->doesntExist()) {
+            $this->codexAccount('Drafter');
+        }
+
         $data = CreateDraftData::new('tasks.create', [
             [
                 'name' => 'title',
@@ -29,14 +38,14 @@ trait SeedsDrafts
             ],
         ], 'Fix the login page by Friday');
 
-        return $this->dispatch(new CreateDraftCommand($data, new Some($chatId)));
+        return $this->dispatch(new CreateDraftCommand($data));
     }
 
     /**
-     * The id of a new chat of the actor with nobody else in it.
+     * A draft that waits in the chat of another actor's drafter.
      */
-    private function chatIdOf(Actor $actor): string
+    private function draftOfAnother(): DraftResource
     {
-        return $this->domain(InboxesApi::class)->create(label: 'Drafter', members: [$actor])->id;
+        return $this->asActor($this->newActor(), $this->waitingDraft(...));
     }
 }

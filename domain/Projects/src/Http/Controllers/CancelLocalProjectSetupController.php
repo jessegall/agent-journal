@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Controllers;
 
-use App\Engine\Bus\CommandBus;
-use App\Http\Responses\PageActionResponder;
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Data\SetupProjectData;

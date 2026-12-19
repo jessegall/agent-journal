@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains;
 
+use App\Engine\Actors;
 use App\Engine\Actors\ActorNameReader;
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts;
@@ -23,16 +24,23 @@ use App\Engine\Docker\EndedContainerCleaner;
 use App\Engine\Domains;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Contracts\ScheduledJobProvider;
+use App\Engine\Drivers;
 use App\Engine\Drivers\Contracts\HookLog;
 use App\Engine\Drivers\Events\AgentContainerStopped;
+use App\Engine\Files;
 use App\Engine\Http;
+use App\Engine\Instructions;
+use App\Engine\Presence;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Presence\Listeners\RecordRunStartSign;
+use App\Engine\Projects;
+use App\Engine\Publishing;
 use App\Engine\Publishing\Contracts\PublishedChangeProvider;
 use App\Engine\Publishing\Jobs\CompareEachPublication;
 use App\Engine\Publishing\Listeners\CompareChange;
 use App\Engine\Publishing\Listeners\PublishChange;
 use App\Engine\Queue\RecordWorkerHeartbeat;
+use App\Engine\Records;
 use App\Engine\Reflection\CachedReflectorFactory;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\ReflectorCache;
@@ -48,11 +56,15 @@ use App\Engine\Sessions\Listeners\RecordRefusedToolCall;
 use App\Engine\Sessions\PreparedStartRegistry;
 use App\Engine\Settings;
 use App\Engine\Settings\Events\SettingUpdated;
+use App\Engine\Shell;
 use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\Listeners\FinishBackgroundProcess;
 use App\Engine\Shell\Listeners\RecordShellCall;
 use App\Engine\Shell\Listeners\StopProcessesOfContainer;
+use App\Engine\States;
 use App\Engine\States\StateEventListener;
+use App\Engine\SystemBridge;
+use App\Engine\Updates;
 use App\Engine\Updates\Console\BuildCacheChoiceWriter;
 use App\Engine\Updates\Console\UpdateChangeNotifier;
 use App\Engine\Updates\Listeners\WriteUpdateSwitch;
@@ -128,11 +140,42 @@ final class EngineServiceProvider extends ServiceProvider
      * @var array<class-string, class-string>
      */
     public array $bindings = [
-        Settings\Contracts\InstallationId::class => Settings\InstallationId::class,
+        Contracts\ActorProgramReader::class => Actors\ActorProgramReader::class,
+        Bus\Contracts\DisplayDelivery::class => Bus\DisplayDelivery::class,
+        Docker\Contracts\DiskSpaceReader::class => Docker\DiskSpaceReader::class,
         Docker\Contracts\VolumeDiskReader::class => Docker\VolumeDiskReader::class,
+        Domains\Contracts\DomainObjectResolver::class => DomainObjectResolver::class,
+        Drivers\Accounts\Contracts\LoginFileWriter::class => Drivers\Accounts\LoginFileWriter::class,
+        Drivers\Contracts\DriverRegistry::class => Drivers\DriverRegistry::class,
+        Files\Contracts\JournalFilesystem::class => Files\JournalFilesystem::class,
         Http\Contracts\DnsHostResolver::class => Http\DnsHostResolver::class,
         Http\Contracts\PrivateHttpClient::class => Http\PrivateHttpClient::class,
+        Instructions\Contracts\InstructionComposer::class => Instructions\InstructionComposer::class,
+        Presence\Contracts\PresenceReader::class => Presence\PresenceReader::class,
+        Projects\Contracts\ScratchVolumeResolver::class => Projects\ScratchVolumeResolver::class,
+        Projects\Contracts\WorkingFolderReader::class => Projects\WorkingFolderReader::class,
+        Publishing\Contracts\AgentEditReader::class => Publishing\AgentEditReader::class,
+        Publishing\Contracts\PublishedFileReader::class => Publishing\PublishedFileReader::class,
+        Publishing\Contracts\PublishedTextReader::class => Publishing\PublishedTextReader::class,
+        Records\Contracts\LinkReader::class => Records\LinkReader::class,
+        Records\Contracts\RecordTypeRegistry::class => Records\RecordTypeRegistry::class,
+        Records\Contracts\ReloadSignalReader::class => Records\ReloadSignalReader::class,
+        Sessions\Contracts\AgentSessionReader::class => Sessions\AgentSessionReader::class,
+        Sessions\Contracts\CurrentRun::class => Sessions\CurrentRun::class,
+        Sessions\Contracts\DriverRunStore::class => Sessions\DriverRunStore::class,
+        Sessions\Contracts\PreparedStartRegistry::class => PreparedStartRegistry::class,
         Sessions\Contracts\ProgramImageResolver::class => Sessions\ProgramImageResolver::class,
+        Sessions\Contracts\SessionRunner::class => Sessions\SessionRunner::class,
+        Settings\Contracts\InstallationId::class => Settings\InstallationId::class,
+        Settings\Contracts\Settings::class => Settings\Settings::class,
+        Shell\Contracts\LineWrapper::class => Shell\Wrapping\LineWrapper::class,
+        Shell\Contracts\ProcessReader::class => Shell\ProcessReader::class,
+        Shell\Contracts\SegmentShape::class => Shell\Classifying\Embedding\SegmentShape::class,
+        Shell\Contracts\ShellLineReader::class => Shell\Parsing\ShellLineReader::class,
+        States\Contracts\KnownFrameReader::class => States\KnownFrameReader::class,
+        States\Contracts\StateBuilder::class => States\StateBuilder::class,
+        SystemBridge\Contracts\SystemBridge::class => SystemBridge\SystemBridge::class,
+        Updates\Contracts\UpdateFolder::class => Updates\UpdateFolder::class,
     ];
 
     /**

@@ -56,6 +56,7 @@ use Domain\Projects\Tests\Support\SeedsDockerWriters;
 use Domain\Projects\Tests\Support\SeedsTransfers;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
@@ -500,6 +501,26 @@ final class ProjectShowPageTest extends EngineTestCase
         $this->get("/projects/{$ready->id}")->assertInertia(
             fn (AssertableInertia $page) => $page->missing('reader.state'),
         );
+    }
+
+    public function test_the_reader_of_a_project_asks_the_database_nothing_twice(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+
+        $this->dispatch(new CreateProjectLinkCommand($project->id));
+
+        DB::enableQueryLog();
+
+        Project::query()->findOrFail($project->id)->toRecordReader();
+
+        $queries = array_map(
+            static fn (array $query): string => $query['query'].json_encode($query['bindings']),
+            DB::getQueryLog(),
+        );
+
+        $this->assertSame([], array_diff_key($queries, array_unique($queries)));
     }
 
     public function test_a_backup_being_made_shows_how_far_it_came(): void

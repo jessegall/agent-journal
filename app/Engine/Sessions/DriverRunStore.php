@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Engine\Sessions;
 
 use App\Engine\Domains\Contracts\ResourceStore;
-use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
@@ -18,12 +17,13 @@ use App\Engine\Shell\Models\Process;
 use Carbon\CarbonInterface;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Collection;
+use Override;
 
 /**
  * The way into the driver runs from outside the engine: the runs that work for one subject, and the tool calls and
  * file changes they hold, the newest first.
  */
-final readonly class DriverRunStore implements ResourceStore
+final readonly class DriverRunStore implements Contracts\DriverRunStore, ResourceStore
 {
     /**
      * The most runs, tool calls and file changes one read gives.
@@ -33,13 +33,9 @@ final readonly class DriverRunStore implements ResourceStore
     public function __construct(private ConnectionInterface $database) {}
 
     /**
-     * The tools of the types the runs of the subject used, such as the commands they ran, the newest first, each with
-     * how it finished.
-     *
-     * @param  string  $subject
-     * @param  list<ToolType>  $types
-     * @return list<DriverRunToolCall>
+     * {@inheritDoc}
      */
+    #[Override]
     public function toolCallsOfTypes(string $subject, array $types): array
     {
         $runs = self::runsOf($subject);
@@ -49,13 +45,9 @@ final readonly class DriverRunStore implements ResourceStore
     }
 
     /**
-     * One tool call of the given types among the newest of the subject's runs; none for one that is not among them.
-     *
-     * @param  string  $subject
-     * @param  list<ToolType>  $types
-     * @param  string  $requestId
-     * @return Option<DriverRunToolCall>
+     * {@inheritDoc}
      */
+    #[Override]
     public function toolCallOf(string $subject, array $types, string $requestId): Option
     {
         $runs = DriverRun::query()->withSubject($subject)->newestFirst()->limit(self::READ_LIMIT)->get();
@@ -67,11 +59,9 @@ final readonly class DriverRunStore implements ResourceStore
     }
 
     /**
-     * The files the runs of the subject changed, the newest first.
-     *
-     * @param  string  $subject
-     * @return list<DriverRunFileChangeResource>
+     * {@inheritDoc}
      */
+    #[Override]
     public function fileChangesOf(string $subject): array
     {
         $changes = self::runsOf($subject)->flatMap->getNewestFileChanges(self::READ_LIMIT);
@@ -80,12 +70,9 @@ final readonly class DriverRunStore implements ResourceStore
     }
 
     /**
-     * One file change among the newest of the subject's runs; none for one that is not among them.
-     *
-     * @param  string  $subject
-     * @param  string  $changeId
-     * @return Option<DriverRunFileChangeResource>
+     * {@inheritDoc}
      */
+    #[Override]
     public function fileChangeOf(string $subject, string $changeId): Option
     {
         $runs = DriverRun::query()->withSubject($subject)->newestFirst()->limit(self::READ_LIMIT)->get();
@@ -97,11 +84,9 @@ final readonly class DriverRunStore implements ResourceStore
     }
 
     /**
-     * The subject of the run the process ran in; none for a process that is gone.
-     *
-     * @param  string  $processId
-     * @return Option<string>
+     * {@inheritDoc}
      */
+    #[Override]
     public function subjectOfProcess(string $processId): Option
     {
         $runId = (string) Process::query()->runIdOf($processId)->value('run_id');
@@ -111,11 +96,9 @@ final readonly class DriverRunStore implements ResourceStore
     }
 
     /**
-     * The run the process ran in, with its actor and the record it worked for; none for a process that is gone.
-     *
-     * @param  string  $processId
-     * @return Option<RunOrigin>
+     * {@inheritDoc}
      */
+    #[Override]
     public function originOfProcess(string $processId): Option
     {
         $runId = (string) Process::query()->runIdOf($processId)->value('run_id');
@@ -125,72 +108,63 @@ final readonly class DriverRunStore implements ResourceStore
     }
 
     /**
-     * When the run started.
+     * {@inheritDoc}
      */
+    #[Override]
     public function startOf(string $runId): CarbonInterface
     {
         return DriverRun::query()->findOrFail($runId)->created_at;
     }
 
     /**
-     * Whether the actor has a run in the subject that has not ended, also one whose turn was stopped.
+     * {@inheritDoc}
      */
+    #[Override]
     public function hasActiveRunIn(string $actorId, string $subject): bool
     {
         return DriverRun::query()->forOrigin($actorId, $subject)->notEnded()->exists();
     }
 
     /**
-     * The run whose turn works for the subject now; none when no turn runs.
-     *
-     * @param  string  $subject
-     * @return Option<DriverRun>
+     * {@inheritDoc}
      */
+    #[Override]
     public function workingRunOf(string $subject): Option
     {
         return DriverRun::query()->withSubject($subject)->working()->option();
     }
 
     /**
-     * The run the token was made for, while it has not ended; none for an unknown or an empty token.
-     *
-     * @param  string  $token
-     * @return Option<DriverRun>
+     * {@inheritDoc}
      */
+    #[Override]
     public function openRunWithToken(string $token): Option
     {
         return DriverRun::query()->withToken($token)->option();
     }
 
     /**
-     * The run the token was made for, also when it has ended: a command it started in the background reports with it later.
-     *
-     * @param  string  $token
-     * @return Option<DriverRun>
+     * {@inheritDoc}
      */
+    #[Override]
     public function runWithToken(string $token): Option
     {
         return DriverRun::query()->issuedToken($token)->option();
     }
 
     /**
-     * The newest run of the actor that has not ended; none while the actor runs nothing.
-     *
-     * @param  string  $actorId
-     * @return Option<DriverRun>
+     * {@inheritDoc}
      */
+    #[Override]
     public function openRunOfActor(string $actorId): Option
     {
         return DriverRun::query()->openOfActor($actorId)->newestFirst()->option();
     }
 
     /**
-     * How full the context is of the newest running run of these actors that reported it, in whole percent; none while
-     * none of them runs or reported it.
-     *
-     * @param  list<string>  $actorIds
-     * @return Option<int>
+     * {@inheritDoc}
      */
+    #[Override]
     public function contextPercentOf(array $actorIds): Option
     {
         $run = DriverRun::query()->forActors($actorIds)->notEnded()->reportingContext()->newestFirst()->option();
@@ -199,35 +173,27 @@ final readonly class DriverRunStore implements ResourceStore
     }
 
     /**
-     * The newest run of the actor, ended or not; none for an actor that never ran.
-     *
-     * @param  string  $actorId
-     * @return Option<DriverRun>
+     * {@inheritDoc}
      */
+    #[Override]
     public function newestRunOf(string $actorId): Option
     {
         return DriverRun::query()->forActors([$actorId])->newestFirst()->option();
     }
 
     /**
-     * The first run in a terminal that began about one of the subjects at or after the time.
-     *
-     * @param  list<string>  $subjects
-     * @param  CarbonInterface  $since
-     * @return Option<DriverRun>
+     * {@inheritDoc}
      */
+    #[Override]
     public function firstTerminalRunForSubjects(array $subjects, CarbonInterface $since): Option
     {
         return DriverRun::query()->withSubjects($subjects)->inTerminalSince($since)->oldest('id')->option();
     }
 
     /**
-     * Where the run that made a shell call works: the run of the saved tool request, or of the background process, of
-     * that id; none for an id the journal does not know.
-     *
-     * @param  string  $callId
-     * @return Option<RunOrigin>
+     * {@inheritDoc}
      */
+    #[Override]
     public function originOfCall(string $callId): Option
     {
         $processRunId = (string) Process::query()->runIdOf($callId)->value('run_id');
@@ -238,16 +204,18 @@ final readonly class DriverRunStore implements ResourceStore
     }
 
     /**
-     * Whether the origin names a run of that actor in that subject, stopped, ended or not.
+     * {@inheritDoc}
      */
+    #[Override]
     public function isRunOf(RunOrigin $origin): bool
     {
         return DriverRun::query()->whereKey($origin->runId)->forOrigin($origin->actorId, $origin->subject)->exists();
     }
 
     /**
-     * Whether the origin names a run of that actor in that subject that nobody requested to stop, ended or not.
+     * {@inheritDoc}
      */
+    #[Override]
     public function isUnstoppedRun(RunOrigin $origin): bool
     {
         return DriverRun::query()
@@ -258,12 +226,9 @@ final readonly class DriverRunStore implements ResourceStore
     }
 
     /**
-     * Where the actor's newest run in the subject works; none when the actor never ran there.
-     *
-     * @param  string  $actorId
-     * @param  string  $subject
-     * @return Option<RunOrigin>
+     * {@inheritDoc}
      */
+    #[Override]
     public function newestOriginOf(string $actorId, string $subject): Option
     {
         return DriverRun::query()->forOrigin($actorId, $subject)->newestFirst()->option()
@@ -271,11 +236,9 @@ final readonly class DriverRunStore implements ResourceStore
     }
 
     /**
-     * The run a request came from, locked, while it has not ended and nobody requested it to stop; none for any other.
-     *
-     * @param  RunOrigin  $origin
-     * @return Option<DriverRun>
+     * {@inheritDoc}
      */
+    #[Override]
     public function active(RunOrigin $origin): Option
     {
         return DriverRun::query()
@@ -287,12 +250,9 @@ final readonly class DriverRunStore implements ResourceStore
     }
 
     /**
-     * The id of the saved request a tool finish answers: the run's one request of that tool with the driver's id, let
-     * through, and finished once, read under the run's lock; none for a missing, reused or older id.
-     *
-     * @param  HookCalled  $call
-     * @return Option<string>
+     * {@inheritDoc}
      */
+    #[Override]
     public function requestFor(HookCalled $call): Option
     {
         return $this->database->transaction(static function () use ($call): Option {
@@ -311,11 +271,9 @@ final readonly class DriverRunStore implements ResourceStore
     }
 
     /**
-     * The files the actor's open run changed, relative to its folder; none while the actor runs nothing.
-     *
-     * @param  string  $actorId
-     * @return list<string>
+     * {@inheritDoc}
      */
+    #[Override]
     public function changedFilesOfActor(string $actorId): array
     {
         $openRun = DriverRun::query()->openOfActor($actorId)->newestFirst()->option();
@@ -335,21 +293,18 @@ final readonly class DriverRunStore implements ResourceStore
     }
 
     /**
-     * The actors in the middle of a turn now: a terminal that is open between turns counts as idle.
-     *
-     * @return list<string>
+     * {@inheritDoc}
      */
+    #[Override]
     public function workingActorIds(): array
     {
         return DriverRun::query()->inTurn()->pluck('actor_id')->unique()->values()->all();
     }
 
     /**
-     * The subjects among these that a turn works for now.
-     *
-     * @param  list<string>  $subjects
-     * @return list<string>
+     * {@inheritDoc}
      */
+    #[Override]
     public function workingSubjectsOf(array $subjects): array
     {
         return DriverRun::query()->withSubjects($subjects)->working()->pluck('subject')->values()->all();

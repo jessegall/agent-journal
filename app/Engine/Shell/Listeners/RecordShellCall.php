@@ -6,11 +6,11 @@ namespace App\Engine\Shell\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\ShellCall;
-use App\Engine\Sessions\DriverRunStore;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
+use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Data\FinishProcessData;
-use App\Engine\Shell\ProcessReader;
 
 /**
  * Finishes the process of a shell command a run's hooks report done: the one process of the request the finish answers,

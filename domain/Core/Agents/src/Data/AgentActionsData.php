@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Data;
 
 use App\Engine\Presence\Commands\MarkActorOffline\MarkActorOfflineCommand;
-use App\Engine\Presence\PresenceReader;
+use App\Engine\Presence\Contracts\PresenceReader;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;

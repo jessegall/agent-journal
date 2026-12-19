@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Http\Controllers;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionResponder;
+use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Http\Requests\AgentRequest;
 use Domain\Scripts\Commands\DeleteActorScriptStoreValues\DeleteActorScriptStoreValuesCommand;

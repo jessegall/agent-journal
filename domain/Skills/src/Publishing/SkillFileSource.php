@@ -6,15 +6,15 @@ namespace Domain\Skills\Publishing;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Publishing\AgentEditReader;
+use App\Engine\Publishing\Contracts\AgentEditReader;
 use App\Engine\Publishing\Contracts\AgentFileSource;
+use App\Engine\Publishing\Contracts\PublishedFileReader;
 use App\Engine\Publishing\Dto\AgentFile;
 use App\Engine\Publishing\Dto\EditedText;
 use App\Engine\Publishing\Dto\PublicationPath;
 use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Enums\PublicationRoot;
-use App\Engine\Publishing\PublishedFileReader;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Resources\SkillResource;
 use Generator;

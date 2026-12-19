@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Engine\Domains\RunningWorkReader;
-use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;

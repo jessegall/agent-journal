@@ -7,7 +7,7 @@ namespace Domain\Core\Agents\States;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\DriverRunStore;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;

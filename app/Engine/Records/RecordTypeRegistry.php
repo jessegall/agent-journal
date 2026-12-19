@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Records;
 
-use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\DomainModel;
 use App\Engine\Domains\ModelQuery;
@@ -17,12 +16,13 @@ use App\Engine\Records\Exceptions\RecordTypeUnknown;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Str;
+use Override;
 
 /**
  * The record types the listed domains offer, by the short name of each: Laravel's enforced morph map, filled by the
  * engine's service provider from each domain's recordTypes().
  */
-final readonly class RecordTypeRegistry
+final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
 {
     /**
      * The scope every numbered record takes from MatchesNumber.
@@ -38,46 +38,36 @@ final readonly class RecordTypeRegistry
     }
 
     /**
-     * The class of the records of a type, refusing a type no domain offers.
-     *
-     * @param  string  $type
-     * @return class-string<RootModel>
+     * {@inheritDoc}
      */
+    #[Override]
     public function classOf(string $type): string
     {
         return $this->findClassOf($type)->getOrThrow(RecordTypeUnknown::for($type));
     }
 
     /**
-     * The class of the records of a type; none for a type no domain offers.
-     *
-     * @param  string  $type
-     * @return Option<class-string<RootModel>>
+     * {@inheritDoc}
      */
+    #[Override]
     public function findClassOf(string $type): Option
     {
         return Option::fromValue(Relation::getMorphedModel($type))->flatMap(self::rootModelOf(...));
     }
 
     /**
-     * The record the reference names; none for a type no domain offers, and for a record that is gone or that its domain
-     * does not offer.
-     *
-     * @param  RecordReference  $reference
-     * @return Option<RootModel>
+     * {@inheritDoc}
      */
+    #[Override]
     public function findRecord(RecordReference $reference): Option
     {
         return Option::fromValue(array_first($this->findRecords([$reference])));
     }
 
     /**
-     * The records the references name, in the order of the references, each type read at once; one that is gone, or that no
-     * domain offers, is left out.
-     *
-     * @param  list<RecordReference>  $references
-     * @return list<RootModel>
+     * {@inheritDoc}
      */
+    #[Override]
     public function findRecords(array $references): array
     {
         $records = $this->recordsByReference($references);
@@ -133,9 +123,9 @@ final readonly class RecordTypeRegistry
     }
 
     /**
-     * The reference the user or an agent writes, type:id or type:number. A number is looked up; it is refused when the type
-     * has no numbers or no record of that number.
+     * {@inheritDoc}
      */
+    #[Override]
     public function referenceOf(string $text): RecordReference
     {
         $reference = RecordReference::fromText($text);
@@ -150,13 +140,9 @@ final readonly class RecordTypeRegistry
     }
 
     /**
-     * The id of the record of the class an agent names by its number or its id; a number is refused when
-     * no record has it. A value of a class without numbers is the id already.
-     *
-     * @param  class-string<RootModel>  $class
-     * @param  string|int  $given
-     * @return string
+     * {@inheritDoc}
      */
+    #[Override]
     public function idOf(string $class, string|int $given): string
     {
         if (! self::isNumberOf($class, $given)) {
@@ -167,14 +153,9 @@ final readonly class RecordTypeRegistry
     }
 
     /**
-     * The id of the child an agent names by its number under its root or by its id; a number is refused when the root has
-     * no child of that number. A value of a class without numbers is the id already.
-     *
-     * @param  class-string<ChildModel>  $class
-     * @param  string  $rootId
-     * @param  string|int  $given
-     * @return string
+     * {@inheritDoc}
      */
+    #[Override]
     public function childIdOf(string $class, string $rootId, string|int $given): string
     {
         if (! self::isNumberOf($class, $given)) {

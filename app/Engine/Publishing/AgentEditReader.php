@@ -13,12 +13,13 @@ use App\Engine\Options\Some;
 use App\Engine\Publishing\Dto\EditedText;
 use App\Engine\Publishing\Models\RemovedText;
 use Closure;
+use Override;
 
 /**
  * Reads which texts of the agents' files an agent wrote or removed last, which wait for a user's review before they
  * publish by themselves.
  */
-final readonly class AgentEditReader
+final readonly class AgentEditReader implements Contracts\AgentEditReader
 {
     public function __construct(private ActorResolver $actors, private UserActorType $users) {}
 
@@ -34,13 +35,9 @@ final readonly class AgentEditReader
     }
 
     /**
-     * The texts a version that publishes by itself gives, by key: each current text, but the published one where an
-     * agent changed it last and none where an agent added it, then the published text of each key an agent removed.
-     *
-     * @param  array<string, EditedText>  $current
-     * @param  Closure(string): Option<string>  $published
-     * @return array<string, string>
+     * {@inheritDoc}
      */
+    #[Override]
     public function textsGiven(array $current, Closure $published): array
     {
         $edited = $this->editedTextsGiven($current, $published);

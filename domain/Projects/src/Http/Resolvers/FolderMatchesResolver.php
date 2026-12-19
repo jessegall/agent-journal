@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Resolvers;
 
+use App\Engine\SystemBridge\Contracts\SystemBridge;
 use App\Engine\SystemBridge\Exceptions\SystemBridgeUnreachable;
-use App\Engine\SystemBridge\SystemBridge;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Projects\Data\FolderMatchesData;
 use Domain\Projects\Http\Requests\FolderBrowseRequest;

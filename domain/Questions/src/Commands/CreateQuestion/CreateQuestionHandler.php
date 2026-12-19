@@ -7,7 +7,7 @@ namespace Domain\Questions\Commands\CreateQuestion;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Sessions\CurrentRun;
+use App\Engine\Sessions\Contracts\CurrentRun;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Dto\QuestionOrigin;
 use Domain\Questions\Jobs\DockCreatedQuestion;

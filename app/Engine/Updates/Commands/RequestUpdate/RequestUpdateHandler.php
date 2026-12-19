@@ -6,8 +6,8 @@ namespace App\Engine\Updates\Commands\RequestUpdate;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Updates\Contracts\UpdateFolder;
 use App\Engine\Updates\Events\UpdateChanged;
-use App\Engine\Updates\UpdateFolder;
 use Carbon\CarbonImmutable;
 use Generator;
 

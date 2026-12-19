@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Skills\Support;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Bus\DisplayDelivery;
-use App\Engine\Sessions\CurrentRun;
+use App\Engine\Bus\Contracts\DisplayDelivery;
+use App\Engine\Sessions\Contracts\CurrentRun;
 use Domain\Skills\Commands\RecordSkillReading\RecordSkillReadingCommand;
 use Domain\Skills\Data\SkillReadingData;
 use Illuminate\Support\Str;

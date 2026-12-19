@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Hooks;
 
-use App\Drivers\TerminalProcessQueue;
+use App\Drivers\Contracts\TerminalProcessQueue;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;

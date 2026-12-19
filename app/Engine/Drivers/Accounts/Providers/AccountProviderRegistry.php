@@ -68,10 +68,9 @@ final readonly class AccountProviderRegistry implements Contracts\AccountProvide
     }
 
     /**
-     * The names of every program's private project files, which nothing the journal moves or reads carries.
-     *
-     * @return list<string>
+     * {@inheritDoc}
      */
+    #[Override]
     public function privateFiles(): array
     {
         $names = [];

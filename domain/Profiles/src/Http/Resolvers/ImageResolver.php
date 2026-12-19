@@ -6,7 +6,7 @@ namespace Domain\Profiles\Http\Resolvers;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Options\Option;
-use App\Engine\Sessions\AgentSessionReader;
+use App\Engine\Sessions\Contracts\AgentSessionReader;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;

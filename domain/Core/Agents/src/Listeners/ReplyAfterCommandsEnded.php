@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Listeners;
 
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Events\ProcessFinished;
-use App\Engine\Shell\ProcessReader;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Agents\Models\Agent;

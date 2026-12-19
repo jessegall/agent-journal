@@ -7,7 +7,7 @@ namespace Domain\Toolkits\Images;
 use App\Drivers\Exceptions\LockedFileMismatch;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
-use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\ProgramImageResolver;
 use App\Engine\Sessions\Dto\SourceImage;

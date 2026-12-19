@@ -276,6 +276,16 @@ final class TreeFile
     }
 
     /**
+     * Whether the file holds a test, or what tests share; a fixture is judged as the code it stands for.
+     */
+    public function isTest(): bool
+    {
+        $segments = explode('\\', $this->namespaceName()->getOrElse('Global'));
+
+        return in_array('Tests', $segments, true) && ! in_array('Fixtures', $segments, true);
+    }
+
+    /**
      * Whether the class stands in the file's namespace, or both stand in none.
      */
     public function sharesNamespaceWith(string $class): bool
@@ -308,13 +318,13 @@ final class TreeFile
      * Replaces the file's code with text a step worked out from committedCode(), such as lines broken at their
      * width. The tree no longer matches the code, so a text step runs after every tree step of the file.
      */
-    public function rewriteText(string $code): void
+    public function rewriteText(string $contents): void
     {
-        if ($this->writtenCode()->isSameAs(new Some($code))) {
+        if ($this->writtenCode()->isSameAs(new Some($contents))) {
             return;
         }
 
-        $this->committedCode = new Some($code);
+        $this->committedCode = new Some($contents);
         $this->isTextRewritten = true;
         $this->isChanged = true;
 

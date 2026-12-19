@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
-use App\Engine\Shell\ProcessReader;
+use App\Engine\Shell\Contracts\ProcessReader;
 use App\Mcp\JournalTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;

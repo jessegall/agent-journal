@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Instructions\Http\Pages;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Instructions\Contracts\InstructionComposer;
 use App\Engine\Instructions\Dto\Instruction;
-use App\Engine\Instructions\InstructionComposer;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Data\ReaderLineData;

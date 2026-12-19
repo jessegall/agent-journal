@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains\Contracts;
 
-use App\Engine\Records\ReloadSignalReader;
+use App\Engine\Records\Contracts\ReloadSignalReader;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;

@@ -6,11 +6,12 @@ namespace Domain\Skills\States;
 
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Some;
-use App\Engine\Settings\Settings;
+use App\Engine\Settings\Contracts\Settings;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Behaviours\ToolUseCountdown;
+use App\Engine\States\Concerns\CountsToolUses;
 use App\Engine\States\Contracts\ToolUseCounter;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\AgentActorType;
@@ -25,17 +26,14 @@ use Override;
 #[State(AgentActorType::class, 'skills.read', uniqueBy: new Some([]))]
 final class ReadSkillsState extends ActorState implements ToolUseCounter
 {
+    use CountsToolUses;
+
     /**
      * The required skills the agent has not read yet.
      *
      * @var list<string>
      */
     public array $unreadIds = [];
-
-    /**
-     * The tools the agent used since the session started.
-     */
-    public int $toolUses = 0;
 
     public function __construct(private readonly Settings $settings) {}
 
@@ -68,7 +66,7 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
     #[Override]
     public function isFinished(): bool
     {
-        return $this->unreadIds === [];
+        return ! $this->isCounting();
     }
 
     /**
@@ -78,24 +76,6 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
     public function isCounting(): bool
     {
         return $this->unreadIds !== [];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function countedToolUses(): int
-    {
-        return $this->toolUses;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function countToolUse(): void
-    {
-        $this->toolUses++;
     }
 
     // ----------[ Hooks ]----------

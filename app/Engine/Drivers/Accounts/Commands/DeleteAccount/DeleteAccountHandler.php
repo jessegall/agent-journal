@@ -6,7 +6,7 @@ namespace App\Engine\Drivers\Accounts\Commands\DeleteAccount;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Drivers\Accounts\LoginFileWriter;
+use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Models\Account;
 
 #[Handles(DeleteAccountCommand::class)]

@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Publishing;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
 use App\Http\Requests\PublishAgentFilesRequest;
-use App\Http\Responses\PageActionResponder;
+use App\Http\Responses\Contracts\PageActionResponder;
 use Illuminate\Http\RedirectResponse;
 
 /**

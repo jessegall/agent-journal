@@ -189,18 +189,17 @@ final readonly class ScriptTester
     }
 
     /**
-     * The empty value of a type: an empty text, no, zero or an empty list.
+     * The empty value of a type: an empty text, no, zero or an empty list; null for any other type.
      */
     private static function emptyOf(string $typeName): mixed
     {
-        return match ($typeName) {
-            'string' => implode([]),
-            'bool' => false,
-            'int' => 0,
-            'float' => 0.0,
-            'array' => [],
-            default => null,
-        };
+        $empty = null;
+
+        if (in_array($typeName, ['string', 'bool', 'int', 'float', 'array'], true)) {
+            settype($empty, $typeName);
+        }
+
+        return $empty;
     }
 
     /**

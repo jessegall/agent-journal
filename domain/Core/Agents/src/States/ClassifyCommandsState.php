@@ -7,12 +7,13 @@ namespace Domain\Core\Agents\States;
 use App\Engine\Actors\Models\Actor;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Some;
-use App\Engine\Settings\Settings;
+use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Shell\Events\ShellClassificationCreated;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Behaviours\ToolUseCountdown;
+use App\Engine\States\Concerns\CountsToolUses;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Contracts\ToolUseCounter;
 use App\Engine\States\Enums\HookType;
@@ -27,17 +28,14 @@ use Override;
 #[State(Actor::class, 'agents.classify_commands', uniqueBy: new Some([]))]
 final class ClassifyCommandsState extends ActorState implements ToolUseCounter
 {
+    use CountsToolUses;
+
     /**
      * The commands still to classify, by their shape.
      *
      * @var array<string, string>
      */
     public array $unclassified = [];
-
-    /**
-     * The tools the agent used since it was first given commands to classify.
-     */
-    public int $toolUses = 0;
 
     /**
      * The commands the agent was not given yet.
@@ -80,7 +78,7 @@ final class ClassifyCommandsState extends ActorState implements ToolUseCounter
     #[Override]
     public function isFinished(): bool
     {
-        return $this->unclassified === [];
+        return ! $this->isCounting();
     }
 
     /**
@@ -90,24 +88,6 @@ final class ClassifyCommandsState extends ActorState implements ToolUseCounter
     public function isCounting(): bool
     {
         return $this->unclassified !== [];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function countedToolUses(): int
-    {
-        return $this->toolUses;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function countToolUse(): void
-    {
-        $this->toolUses++;
     }
 
     // ----------[ Hooks ]----------

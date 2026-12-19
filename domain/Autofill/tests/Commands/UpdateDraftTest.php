@@ -23,7 +23,9 @@ final class UpdateDraftTest extends EngineTestCase
 
     public function test_the_values_fill_the_fields(): void
     {
-        $draft = $this->draftIn($this->chatIdOf($this->actor()));
+        $this->actor();
+
+        $draft = $this->waitingDraft();
 
         $this->recordEvents();
 
@@ -36,7 +38,9 @@ final class UpdateDraftTest extends EngineTestCase
 
     public function test_a_field_the_form_does_not_have_is_refused(): void
     {
-        $draft = $this->draftIn($this->chatIdOf($this->actor()));
+        $this->actor();
+
+        $draft = $this->waitingDraft();
         $command = new UpdateDraftCommand($draft->id, self::titled('colour'));
 
         $this->assertThrows(fn () => $this->dispatch($command), DraftRefused::class);
@@ -49,7 +53,9 @@ final class UpdateDraftTest extends EngineTestCase
 
     public function test_a_draft_is_filled_once(): void
     {
-        $draft = $this->draftIn($this->chatIdOf($this->actor()));
+        $this->actor();
+
+        $draft = $this->waitingDraft();
         $command = new UpdateDraftCommand($draft->id, self::titled('title'));
 
         $this->dispatch($command);
@@ -59,7 +65,9 @@ final class UpdateDraftTest extends EngineTestCase
 
     public function test_a_waiting_draft_left_unfilled_is_refused_with_why(): void
     {
-        $draft = $this->draftIn($this->chatIdOf($this->actor()));
+        $this->actor();
+
+        $draft = $this->waitingDraft();
 
         $refused = $this->dispatch(new UpdateDraftCommand($draft->id, self::unfilled()));
 
@@ -69,7 +77,9 @@ final class UpdateDraftTest extends EngineTestCase
 
     public function test_a_late_refusal_leaves_a_filled_draft_filled(): void
     {
-        $draft = $this->draftIn($this->chatIdOf($this->actor()));
+        $this->actor();
+
+        $draft = $this->waitingDraft();
 
         $this->dispatch(new UpdateDraftCommand($draft->id, self::titled('title')));
 

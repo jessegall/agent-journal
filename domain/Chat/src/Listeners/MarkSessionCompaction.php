@@ -6,9 +6,9 @@ namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\DisplayOnly;
+use App\Engine\Sessions\Contracts\PreparedStartRegistry;
 use App\Engine\Sessions\Dto\PreparedStart;
 use App\Engine\Sessions\Events\SessionReplyPrepared;
-use App\Engine\Sessions\PreparedStartRegistry;
 use Domain\Chat\Dto\MarkContent;
 use Domain\Chat\Dto\MarkSource;
 use Domain\Chat\Enums\MarkStep;

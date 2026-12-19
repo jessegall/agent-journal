@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Instructions\Http\Resolvers;
 
 use App\Http\Data\InstructionPreviewData;
-use App\Http\Instructions\InstructionPreviewReader;
+use App\Http\Instructions\Contracts\InstructionPreviewReader;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;

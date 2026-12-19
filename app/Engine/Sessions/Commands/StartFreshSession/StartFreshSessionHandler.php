@@ -9,11 +9,11 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Domains\TransactionLock;
 use App\Engine\Drivers\Exceptions\ProgramStartRefused;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Data\SessionVersionData;
-use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Dto\AgentActivity;
 use App\Engine\Sessions\Models\AgentSession;
-use App\Engine\Shell\ProcessReader;
+use App\Engine\Shell\Contracts\ProcessReader;
 use Illuminate\Database\ConnectionInterface;
 
 #[Handles(StartFreshSessionCommand::class)]

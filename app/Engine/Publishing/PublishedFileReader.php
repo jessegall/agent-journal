@@ -9,11 +9,12 @@ use App\Engine\Publishing\Contracts\FilePublisher;
 use App\Engine\Publishing\Data\PublishedFileData;
 use App\Engine\Publishing\Dto\PublicationPath;
 use App\Engine\Publishing\Models\AgentPublication;
+use Override;
 
 /**
  * Reads the files of the version an agent has in use, as its program reads them.
  */
-final readonly class PublishedFileReader
+final readonly class PublishedFileReader implements Contracts\PublishedFileReader
 {
     public function __construct(private FilePublisher $publisher) {}
 
@@ -26,21 +27,18 @@ final readonly class PublishedFileReader
     }
 
     /**
-     * The ids of the agents that have a version of their files in use.
-     *
-     * @return list<string>
+     * {@inheritDoc}
      */
+    #[Override]
     public function actorIdsWithVersionInUse(): array
     {
         return AgentPublication::query()->inUse()->pluck('actor_id')->map(strval(...))->values()->all();
     }
 
     /**
-     * The files of the agent's version in use; none without one.
-     *
-     * @param  string  $actorId
-     * @return list<PublishedFileData>
+     * {@inheritDoc}
      */
+    #[Override]
     public function filesInUse(string $actorId): array
     {
         $publication = AgentPublication::query()->forActor($actorId)->option();
@@ -49,23 +47,18 @@ final readonly class PublishedFileReader
     }
 
     /**
-     * The files of the agent's version in use, read once; none before it has one.
-     *
-     * @param  string  $actorId
-     * @return Option<list<PublishedFileData>>
+     * {@inheritDoc}
      */
+    #[Override]
     public function snapshotInUse(string $actorId): Option
     {
         return AgentPublication::query()->forActor($actorId)->option()->flatMap(self::snapshotOf(...));
     }
 
     /**
-     * The text of the file at the path in the agent's version in use; none without that file or a version in use.
-     *
-     * @param  string  $actorId
-     * @param  PublicationPath  $path
-     * @return Option<string>
+     * {@inheritDoc}
      */
+    #[Override]
     public function read(string $actorId, PublicationPath $path): Option
     {
         foreach ($this->digestInUse($actorId) as $digest) {

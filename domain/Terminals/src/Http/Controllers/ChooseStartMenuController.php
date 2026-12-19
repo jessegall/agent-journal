@@ -10,6 +10,7 @@ use Domain\Terminals\Data\StartChatActionData;
 use Domain\Terminals\Enums\StartNotice;
 use Domain\Terminals\Http\Requests\ChooseStartMenuRequest;
 use Domain\Terminals\Menus\StartMenuReader;
+use Domain\Terminals\Menus\StartOptions;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -26,79 +27,58 @@ final readonly class ChooseStartMenuController
      */
     public function __invoke(ChooseStartMenuRequest $request): MenuResponseData|StartChatActionData|Response
     {
-        $isMadeFromCurrent = $this->isMadeFromCurrentOptions($request);
+        $options = $this->reader->optionsFor($request->project(), $request->selection());
 
-        if (! $isMadeFromCurrent) {
-            return $this->refusal($request, StartNotice::Changed, Response::HTTP_CONFLICT);
+        if ($options->revision() !== $request->revision()) {
+            return $this->refusal($request, $options, StartNotice::Changed, Response::HTTP_CONFLICT);
         }
 
-        $isStart = $request->screen() === 'start';
-
-        if ($isStart) {
-            return $this->nextOnStart($request);
+        if ($request->screen() === 'start') {
+            return $this->nextOnStart($request, $options);
         }
 
-        return $this->nextOnList($request);
-    }
-
-    /**
-     * Whether the screen was made from the programs, accounts, models and efforts offered now.
-     */
-    private function isMadeFromCurrentOptions(ChooseStartMenuRequest $request): bool
-    {
-        $project = $request->project();
-        $selection = $request->selection();
-
-        return $this->reader->revisionOf($project, $selection) === $request->revision();
+        return $this->nextOnList($request, $options);
     }
 
     /**
      * An item of the start screen opens its list, Start gives the chat to start, and any other button is refused.
      */
-    private function nextOnStart(ChooseStartMenuRequest $request): MenuResponseData|StartChatActionData|Response
-    {
-        $project = $request->project();
-        $selection = $request->selection();
+    private function nextOnStart(
+        ChooseStartMenuRequest $request,
+        StartOptions $options,
+    ): MenuResponseData|StartChatActionData|Response {
         $button = $request->button();
-        $isChosenItem = in_array($button, StartMenuReader::CHOSEN_ITEMS, true);
 
-        if ($isChosenItem) {
+        if (in_array($button, StartOptions::ITEMS, true)) {
             $address = route('terminals.menus.choose', [], false);
 
-            return $this->reader->choiceMenuOf($project, $selection, $button, $address)->toMenuResponse();
+            return $this->reader->choiceMenuOf($request->project(), $options, $button, $address)->toMenuResponse();
         }
 
-        $isStart = $button === new Start()->name();
-
-        if (! $isStart) {
-            return $this->refusal($request, StartNotice::Refused, Response::HTTP_UNPROCESSABLE_ENTITY);
+        if ($button !== new Start()->name()) {
+            return $this->refusal($request, $options, StartNotice::Refused, Response::HTTP_UNPROCESSABLE_ENTITY);
         }
-
-        $resolved = $this->reader->resolved($project, $selection);
-        $values = $this->reader->valuesOf($project, $resolved);
 
         return StartChatActionData::from([
             'action' => 'start',
-            'values' => $values,
+            'values' => $options->values(),
         ]);
     }
 
     /**
      * An option of a list goes back to the start screen with it chosen, once it is offered.
      */
-    private function nextOnList(ChooseStartMenuRequest $request): MenuResponseData|Response
+    private function nextOnList(ChooseStartMenuRequest $request, StartOptions $options): MenuResponseData|Response
     {
         $project = $request->project();
-        $selection = $request->selection();
         $item = $request->item();
         $option = $request->button();
-        $isOffered = $this->reader->isOffered($project, $selection, $item, $option);
 
-        if (! $isOffered) {
-            return $this->refusal($request, StartNotice::Refused, Response::HTTP_UNPROCESSABLE_ENTITY);
+        if (! $options->offers($item, $option)) {
+            return $this->refusal($request, $options, StartNotice::Refused, Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        $chosen = $this->reader->chosen($project, $selection, $item, $option);
+        $chosen = $this->reader->optionsFor($project, $options->given->with([$item => $option]));
 
         return $this->reader->startMenuOf($project, $chosen)->toMenuResponse();
     }
@@ -106,11 +86,13 @@ final readonly class ChooseStartMenuController
     /**
      * The start screen as the choices stand now, with the notice, answered with the refusal's status.
      */
-    private function refusal(ChooseStartMenuRequest $request, StartNotice $notice, int $status): Response
-    {
-        $project = $request->project();
-        $selection = $request->selection();
-        $menu = $this->reader->noticedMenuOf($project, $selection, $notice)->toMenuResponse();
+    private function refusal(
+        ChooseStartMenuRequest $request,
+        StartOptions $options,
+        StartNotice $notice,
+        int $status,
+    ): Response {
+        $menu = $this->reader->noticedMenuOf($request->project(), $options, $notice)->toMenuResponse();
 
         return $menu->toResponse($request)->setStatusCode($status);
     }

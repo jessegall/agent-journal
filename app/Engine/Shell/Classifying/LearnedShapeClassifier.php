@@ -6,8 +6,8 @@ namespace App\Engine\Shell\Classifying;
 
 use App\Engine\Shell\Classifying\Dto\LineClassification;
 use App\Engine\Shell\Classifying\Dto\SegmentClassification;
-use App\Engine\Shell\Classifying\Embedding\SegmentShape;
 use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
+use App\Engine\Shell\Contracts\SegmentShape;
 use App\Engine\Shell\Models\LearnedClassification;
 use App\Engine\Shell\Parsing\Dto\CommandSegment;
 use App\Engine\Shell\Parsing\Dto\ShellLine;

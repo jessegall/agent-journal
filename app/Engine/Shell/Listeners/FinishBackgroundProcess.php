@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Drivers\DriverRegistry;
+use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Events\ShellSegmentStopped;

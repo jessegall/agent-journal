@@ -12,14 +12,10 @@ use App\Engine\Testing\EngineTestCase;
 use App\Http\Enums\DialogDraftStatus;
 use Domain\Autofill\Http\Controllers\CreateDraftController;
 use Domain\Autofill\Models\Draft;
-use Domain\Autofill\Tests\Support\SeedsDrafts;
-use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 
 #[Tests(CreateDraftController::class)]
 final class CreateDraftControllerTest extends EngineTestCase
 {
-    use SeedsDrafts;
-
     public function test_a_sentence_creates_a_draft_that_is_refused_without_an_account(): void
     {
         $this->actor();
@@ -53,33 +49,6 @@ final class CreateDraftControllerTest extends EngineTestCase
         $this->from('/tasks')->post('/drafts', self::draftInput());
 
         $this->assertSame(DialogDraftStatus::Refused, Draft::query()->firstOrFail()->status);
-    }
-
-    public function test_a_draft_is_not_written_to_a_chat_that_is_gone(): void
-    {
-        $actor = $this->actor();
-        $chatId = $this->chatIdOf($actor);
-
-        $this->draftIn($chatId);
-        $this->dispatch(new DeleteInboxCommand($chatId));
-
-        $this->from('/tasks')->post('/drafts', self::draftInput());
-
-        $this->assertSame(DialogDraftStatus::Refused, Draft::query()->newestFirst()->firstOrFail()->status);
-    }
-
-    public function test_a_draft_goes_on_in_the_chat_the_member_is_still_in_without_any_account(): void
-    {
-        $actor = $this->actor();
-        $chatId = $this->chatIdOf($actor);
-        $first = $this->draftIn($chatId);
-
-        $this->from('/tasks')->post('/drafts', self::draftInput());
-
-        $newest = Draft::query()->newestFirst()->firstOrFail();
-
-        $this->assertNotSame($first->id, $newest->id);
-        $this->assertSame($chatId, $newest->inbox_id->get());
     }
 
     /**

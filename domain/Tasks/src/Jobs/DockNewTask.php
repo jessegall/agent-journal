@@ -9,7 +9,7 @@ use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatApi;
-use Domain\Core\Agents\CurrentInbox;
+use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Tasks\Docking\DockableTask;
 
 /**

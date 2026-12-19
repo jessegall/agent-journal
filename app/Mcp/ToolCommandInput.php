@@ -12,7 +12,7 @@ use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Records\RecordTypeRegistry;
+use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Reflection\ReflectedParameter;
 use Illuminate\Support\Str;
 use Laravel\Mcp\Request;

@@ -6,6 +6,7 @@ namespace App\Engine\Shell\Parsing;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Shell\Contracts;
 use App\Engine\Shell\Parsing\Dto\ShellLine;
 use App\Engine\Shell\Parsing\Enums\Join;
 use App\Engine\Shell\Parsing\Enums\LineOutcome;
@@ -14,11 +15,12 @@ use App\Engine\Shell\Parsing\Enums\ShellLimit;
 use App\Engine\Shell\Parsing\Exceptions\LineRefused;
 use App\Engine\Shell\Parsing\Grammar\ShellParser;
 use App\Engine\Shell\Parsing\Lexing\ShellLexer;
+use Override;
 
 /**
  * Reads a shell line into its segments: it lexes the line, parses the tokens and lists the segments of the tree.
  */
-final readonly class ShellLineReader
+final readonly class ShellLineReader implements Contracts\ShellLineReader
 {
     public function __construct(
         private ShellLexer $lexer,
@@ -26,8 +28,9 @@ final readonly class ShellLineReader
     ) {}
 
     /**
-     * The line read into its segments, or with no segment and the reason when it could not be read whole.
+     * {@inheritDoc}
      */
+    #[Override]
     public function read(string $line, ShellDialect $dialect): ShellLine
     {
         try {
@@ -40,8 +43,9 @@ final readonly class ShellLineReader
     }
 
     /**
-     * Whether the line is one command and nothing more: no second one behind an operator, a pipe or on its own line.
+     * {@inheritDoc}
      */
+    #[Override]
     public function isSingleCommand(string $line): bool
     {
         $command = trim($line);

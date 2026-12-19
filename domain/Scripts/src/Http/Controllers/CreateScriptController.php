@@ -6,7 +6,7 @@ namespace Domain\Scripts\Http\Controllers;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\Option;
-use App\Http\Responses\PageActionResponder;
+use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Illuminate\Http\RedirectResponse;

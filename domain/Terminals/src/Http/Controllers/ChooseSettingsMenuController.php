@@ -7,6 +7,8 @@ namespace Domain\Terminals\Http\Controllers;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Commands\UpdateAccount\UpdateAccountCommand;
 use App\Engine\Drivers\Accounts\Data\UpdateAccountData;
+use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Middleware\ActAsDriverRun;
 use App\Http\TerminalMenus\Data\MenuResponseData;
 use Domain\Core\Agents\Contracts\AgentContract;
@@ -17,6 +19,7 @@ use Domain\Terminals\Exceptions\StartChoiceRefused;
 use Domain\Terminals\Http\Requests\ChooseSettingsMenuRequest;
 use Domain\Terminals\Menus\SettingsMenuReader;
 use Domain\Terminals\Menus\StartMenuReader;
+use Domain\Terminals\Menus\StartOptions;
 use Illuminate\Support\Arr;
 
 /**
@@ -38,72 +41,56 @@ final readonly class ChooseSettingsMenuController
      */
     public function __invoke(ChooseSettingsMenuRequest $request): MenuResponseData
     {
-        $isMadeFromCurrent = $this->isMadeFromCurrentOptions($request);
+        $run = ActAsDriverRun::runOf($request);
+        $project = $this->settings->projectOf($run->asResource());
+        $options = $this->start->optionsFor($project, $request->selection());
 
-        if (! $isMadeFromCurrent) {
+        if ($options->revision() !== $request->revision()) {
             throw StartChoiceRefused::changed();
         }
 
-        $isSettings = $request->screen() === 'settings';
-
-        if ($isSettings) {
-            return $this->listOf($request);
+        if ($request->screen() === 'settings') {
+            return $this->listOf($request, $project, $options);
         }
 
-        return $this->keptOption($request);
-    }
-
-    /**
-     * Whether the screen was made from the accounts, models and efforts offered now.
-     */
-    private function isMadeFromCurrentOptions(ChooseSettingsMenuRequest $request): bool
-    {
-        $run = ActAsDriverRun::runOf($request);
-        $project = $this->settings->projectOf($run->asResource());
-        $selection = $request->selection();
-
-        return $this->start->revisionOf($project, $selection) === $request->revision();
+        return $this->keptOption($request, $run, $project, $options);
     }
 
     /**
      * The list of the item chosen on the settings.
      */
-    private function listOf(ChooseSettingsMenuRequest $request): MenuResponseData
-    {
-        $run = ActAsDriverRun::runOf($request);
-        $project = $this->settings->projectOf($run->asResource());
-        $selection = $request->selection();
-        $item = $request->button();
-
+    private function listOf(
+        ChooseSettingsMenuRequest $request,
+        ProjectContract $project,
+        StartOptions $options,
+    ): MenuResponseData {
         $address = route('terminals.menus.settings-choose', [], false);
 
-        return $this->start->choiceMenuOf($project, $selection, $item, $address)->toMenuResponse();
+        return $this->start->choiceMenuOf($project, $options, $request->button(), $address)->toMenuResponse();
     }
 
     /**
      * Keeps the option chosen on a list for the agent, and answers the settings again.
      */
-    private function keptOption(ChooseSettingsMenuRequest $request): MenuResponseData
-    {
-        $run = ActAsDriverRun::runOf($request);
-        $project = $this->settings->projectOf($run->asResource());
-        $selection = $request->selection();
+    private function keptOption(
+        ChooseSettingsMenuRequest $request,
+        DriverRun $run,
+        ProjectContract $project,
+        StartOptions $options,
+    ): MenuResponseData {
         $item = $request->item();
         $option = $request->button();
-        $isOffered = $this->start->isOffered($project, $selection, $item, $option);
 
-        if (! $isOffered) {
+        if (! $options->offers($item, $option)) {
             throw StartChoiceRefused::notOffered($item);
         }
 
-        $chosen = $this->start->chosen($project, $selection, $item, $option);
-        $agent = $this->settings->agentOfRun($run->asResource());
-        $isDeliveryMethod = $item === 'wake';
+        $chosen = $this->start->optionsFor($project, $options->given->with([$item => $option]));
 
-        if ($isDeliveryMethod) {
+        if ($item === 'wake') {
             $this->keepDeliveryMethod($project, $chosen);
         } else {
-            $this->keep($agent, $chosen);
+            $this->keep($this->settings->agentOfRun($run->asResource()), $chosen->chosen);
         }
 
         $menu = $this->settings->settingsMenuOf(
@@ -145,11 +132,10 @@ final readonly class ChooseSettingsMenuController
     /**
      * Keeps the chosen way to reach the program on the owner's local account of it.
      */
-    private function keepDeliveryMethod(ProjectContract $project, StartSelection $chosen): void
+    private function keepDeliveryMethod(ProjectContract $project, StartOptions $options): void
     {
-        $local = $this->settings->localAccountOf($project, $chosen);
-        $deliveryMethod = $this->start->deliveryMethodFor($project, $chosen);
-        $data = UpdateAccountData::fromDeliveryMethod($deliveryMethod);
+        $local = Account::query()->localOf($project->actorId, $options->provider)->firstOrFail();
+        $data = UpdateAccountData::fromDeliveryMethod($options->deliveryMethod());
 
         $this->commands->dispatch(new UpdateAccountCommand($local->id, $data));
     }

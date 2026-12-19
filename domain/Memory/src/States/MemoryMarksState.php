@@ -6,14 +6,14 @@ namespace Domain\Memory\States;
 
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Some;
-use App\Engine\Settings\Settings;
+use App\Engine\Settings\Contracts\Settings;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
+use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StartWithHook;
-use App\Engine\States\StateBuilder;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Memory\Models\Memory;
 use Generator;

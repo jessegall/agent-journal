@@ -16,6 +16,12 @@
   `SingleDomainUseValidator` lists each contract of the app whose one reader in the end is a domain, while the app itself
   neither reads nor fills it in, and each class, text and shared component of the app that only one domain uses and that is
   named after it. A general part with one user today stays in core.
+- A service of another module is injected as an interface, never as its class: the interface stands in the `Contracts`
+  folder of the module that owns the class, has the same name and holds only the methods other modules call. Core binds
+  it in the `$bindings` of its service provider, a domain with `#[Bind(...)]` on the interface. `php tools/refactor
+  extract-contracts <Class> <Contract> --apply` writes it and names it wherever the class was a type. Inside its own
+  namespace, and in its tests, a class is named itself; a value, such as a Dto or a Resource, needs no interface. The
+  judge's rule `concrete-cross-module-dependency` finds what was missed.
 - A domain that fills in another domain's contract names that domain in `dependencies()`, required or optional, like any
   other use of it. For an optional owner a class of its own marked `#[RequiresOptionalDomain]` fills it in, never the
   domain class.

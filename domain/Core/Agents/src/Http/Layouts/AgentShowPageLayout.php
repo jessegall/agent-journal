@@ -13,7 +13,7 @@ use App\Http\Data\DeletionData;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
-use App\Http\Screens\ChildScreenRegistry;
+use App\Http\Screens\Contracts\ChildScreenRegistry;
 use App\Http\Screens\Data\PagePanelData;
 use App\Http\Support\AgentFilesDialog;
 use Domain\Core\Agents\Http\Requests\AgentRequest;

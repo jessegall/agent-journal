@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\AppContext\Resolvers;
 
 use App\Engine\Updates\CommitFormatter;
-use App\Engine\Updates\UpdateFolder;
+use App\Engine\Updates\Contracts\UpdateFolder;
 use App\Http\AppContext\SystemData;
 use App\Http\Pages\Contracts\PageResolver;
 use Carbon\CarbonImmutable;

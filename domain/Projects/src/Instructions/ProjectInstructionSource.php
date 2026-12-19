@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Instructions;
 
-use App\Engine\Actors\ActorProgramReader;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorProgramReader;
 use App\Engine\Drivers\Accounts\Dto\InstructionFileFormat;
 use App\Engine\Instructions\Contracts\InstructionSource;
 use App\Engine\Instructions\Dto\Instruction;

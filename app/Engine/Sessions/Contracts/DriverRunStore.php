@@ -1,0 +1,210 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Sessions\Contracts;
+
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Options\Option;
+use App\Engine\Sessions\Dto\DriverRunToolCall;
+use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\Events\HookCalled;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
+use Carbon\CarbonInterface;
+
+/**
+ * The way into the driver runs from outside the engine: the runs that work for one subject, and the tool calls and
+ * file changes they hold, the newest first.
+ */
+interface DriverRunStore
+{
+    /**
+     * The tools of the types the runs of the subject used, such as the commands they ran, the newest first, each with
+     * how it finished.
+     *
+     * @param  string  $subject
+     * @param  list<ToolType>  $types
+     * @return list<DriverRunToolCall>
+     */
+    public function toolCallsOfTypes(string $subject, array $types): array;
+
+    /**
+     * One tool call of the given types among the newest of the subject's runs; none for one that is not among them.
+     *
+     * @param  string  $subject
+     * @param  list<ToolType>  $types
+     * @param  string  $requestId
+     * @return Option<DriverRunToolCall>
+     */
+    public function toolCallOf(string $subject, array $types, string $requestId): Option;
+
+    /**
+     * The files the runs of the subject changed, the newest first.
+     *
+     * @param  string  $subject
+     * @return list<DriverRunFileChangeResource>
+     */
+    public function fileChangesOf(string $subject): array;
+
+    /**
+     * One file change among the newest of the subject's runs; none for one that is not among them.
+     *
+     * @param  string  $subject
+     * @param  string  $changeId
+     * @return Option<DriverRunFileChangeResource>
+     */
+    public function fileChangeOf(string $subject, string $changeId): Option;
+
+    /**
+     * The subject of the run the process ran in; none for a process that is gone.
+     *
+     * @param  string  $processId
+     * @return Option<string>
+     */
+    public function subjectOfProcess(string $processId): Option;
+
+    /**
+     * The run the process ran in, with its actor and the record it worked for; none for a process that is gone.
+     *
+     * @param  string  $processId
+     * @return Option<RunOrigin>
+     */
+    public function originOfProcess(string $processId): Option;
+
+    /**
+     * When the run started.
+     */
+    public function startOf(string $runId): CarbonInterface;
+
+    /**
+     * Whether the actor has a run in the subject that has not ended, also one whose turn was stopped.
+     */
+    public function hasActiveRunIn(string $actorId, string $subject): bool;
+
+    /**
+     * The run whose turn works for the subject now; none when no turn runs.
+     *
+     * @param  string  $subject
+     * @return Option<DriverRun>
+     */
+    public function workingRunOf(string $subject): Option;
+
+    /**
+     * The run the token was made for, while it has not ended; none for an unknown or an empty token.
+     *
+     * @param  string  $token
+     * @return Option<DriverRun>
+     */
+    public function openRunWithToken(string $token): Option;
+
+    /**
+     * The run the token was made for, also when it has ended: a command it started in the background reports with it later.
+     *
+     * @param  string  $token
+     * @return Option<DriverRun>
+     */
+    public function runWithToken(string $token): Option;
+
+    /**
+     * The newest run of the actor that has not ended; none while the actor runs nothing.
+     *
+     * @param  string  $actorId
+     * @return Option<DriverRun>
+     */
+    public function openRunOfActor(string $actorId): Option;
+
+    /**
+     * How full the context is of the newest running run of these actors that reported it, in whole percent; none while
+     * none of them runs or reported it.
+     *
+     * @param  list<string>  $actorIds
+     * @return Option<int>
+     */
+    public function contextPercentOf(array $actorIds): Option;
+
+    /**
+     * The newest run of the actor, ended or not; none for an actor that never ran.
+     *
+     * @param  string  $actorId
+     * @return Option<DriverRun>
+     */
+    public function newestRunOf(string $actorId): Option;
+
+    /**
+     * The first run in a terminal that began about one of the subjects at or after the time.
+     *
+     * @param  list<string>  $subjects
+     * @param  CarbonInterface  $since
+     * @return Option<DriverRun>
+     */
+    public function firstTerminalRunForSubjects(array $subjects, CarbonInterface $since): Option;
+
+    /**
+     * Where the run that made a shell call works: the run of the saved tool request, or of the background process, of
+     * that id; none for an id the journal does not know.
+     *
+     * @param  string  $callId
+     * @return Option<RunOrigin>
+     */
+    public function originOfCall(string $callId): Option;
+
+    /**
+     * Whether the origin names a run of that actor in that subject, stopped, ended or not.
+     */
+    public function isRunOf(RunOrigin $origin): bool;
+
+    /**
+     * Whether the origin names a run of that actor in that subject that nobody requested to stop, ended or not.
+     */
+    public function isUnstoppedRun(RunOrigin $origin): bool;
+
+    /**
+     * Where the actor's newest run in the subject works; none when the actor never ran there.
+     *
+     * @param  string  $actorId
+     * @param  string  $subject
+     * @return Option<RunOrigin>
+     */
+    public function newestOriginOf(string $actorId, string $subject): Option;
+
+    /**
+     * The run a request came from, locked, while it has not ended and nobody requested it to stop; none for any other.
+     *
+     * @param  RunOrigin  $origin
+     * @return Option<DriverRun>
+     */
+    public function active(RunOrigin $origin): Option;
+
+    /**
+     * The id of the saved request a tool finish answers: the run's one request of that tool with the driver's id, let
+     * through, and finished once, read under the run's lock; none for a missing, reused or older id.
+     *
+     * @param  HookCalled  $call
+     * @return Option<string>
+     */
+    public function requestFor(HookCalled $call): Option;
+
+    /**
+     * The files the actor's open run changed, relative to its folder; none while the actor runs nothing.
+     *
+     * @param  string  $actorId
+     * @return list<string>
+     */
+    public function changedFilesOfActor(string $actorId): array;
+
+    /**
+     * The actors in the middle of a turn now: a terminal that is open between turns counts as idle.
+     *
+     * @return list<string>
+     */
+    public function workingActorIds(): array;
+
+    /**
+     * The subjects among these that a turn works for now.
+     *
+     * @param  list<string>  $subjects
+     * @return list<string>
+     */
+    public function workingSubjectsOf(array $subjects): array;
+}

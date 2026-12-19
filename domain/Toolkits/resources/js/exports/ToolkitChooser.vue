@@ -8,6 +8,7 @@ import { translate } from "@shared/translate";
 import ToolkitCard from "../components/image/ToolkitCard.vue";
 import { emptyListLine } from "./emptyListLine";
 import { toolkitDrag } from "./toolkitDrag";
+import { toolkitHasWords } from "./toolkitHasWords";
 import { useImageStack } from "./useImageStack";
 import type { AddableToolkitsData, ToolkitEntryListItemData } from "@generated/types/toolkits";
 
@@ -54,11 +55,7 @@ function baseLast(first: ToolkitEntryListItemData, second: ToolkitEntryListItemD
 }
 
 function isShown(item: ToolkitEntryListItemData): boolean {
-    return matches(item) && (shown.value === "all" || isFree(item));
-}
-
-function matches(item: ToolkitEntryListItemData): boolean {
-    return [item.label, ...item.commands].join(" ").toLowerCase().includes(words.value.trim().toLowerCase());
+    return toolkitHasWords(item, words.value) && (shown.value === "all" || isFree(item));
 }
 
 function isFree(item: ToolkitEntryListItemData): boolean {

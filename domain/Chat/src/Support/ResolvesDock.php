@@ -6,7 +6,7 @@ namespace Domain\Chat\Support;
 
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
-use App\Engine\Sessions\DriverRunStore;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Shell\Models\Process;
 use Domain\Chat\Dto\CardSupport;
 use Domain\Chat\Dto\DockRestriction;

@@ -18,6 +18,7 @@ use Domain\Chat\Contracts\ProjectChoiceSource;
 use Domain\Chat\Data\LocalProjectStartData;
 use Domain\Chat\Data\ProjectChoiceData;
 use Domain\Chat\Data\ProjectLocationData;
+use Domain\Projects\Contracts\SetupOptionReader;
 use Domain\Projects\Data\SetupProjectData;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectSourceType;
@@ -28,8 +29,8 @@ use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Models\StorageLock;
-use Domain\Projects\SetupOptionReader;
 use Illuminate\Contracts\Session\Session;
+use Illuminate\Support\Collection;
 use Override;
 
 /**
@@ -124,14 +125,14 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
      */
     private function projectChoicesFor(Actor $actor): array
     {
-        $projects = Project::query()->withReadySource()->get()->all();
+        $readyProjects = Project::query()->withReadySource()->get()->load(['link', 'readySources']);
+        $projects = $readyProjects->sortBy(self::gitFirst(...))->values()->all();
+        $locks = StorageLock::queryUnder(Project::query())->heldByOthersThan($actor->actorId())->get();
 
-        usort($projects, self::gitFirst(...));
+        $localProjects = Project::query()->linkedWithoutReadySource()->get()->load('link')->all();
+        $unreadyProjects = Project::query()->unlinkedWithoutReadySource()->get()->load('runningOperations')->all();
 
-        $localProjects = Project::query()->linkedWithoutReadySource()->get()->all();
-        $unreadyProjects = Project::query()->unlinkedWithoutReadySource()->get()->all();
-
-        $readyChoices = array_map($this->choiceOf(?, $actor), $projects);
+        $readyChoices = array_map(self::choiceOf(?, $locks), $projects);
         $localChoices = array_map(self::localChoiceOf(...), $localProjects);
 
         $unreadyChoices = array_map(self::unreadyChoiceOf(...), $unreadyProjects);
@@ -184,13 +185,17 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
     }
 
     /**
-     * The project as a choice: its source icon and line, and the folders it offers the actor.
+     * The project as a choice: its source icon and line, and the folders it offers beside the locks of other actors.
+     *
+     * @param  Project  $project
+     * @param  Collection<int, StorageLock>  $locks
+     * @return ProjectChoiceData
      */
-    private function choiceOf(Project $project, Actor $actor): ProjectChoiceData
+    private static function choiceOf(Project $project, Collection $locks): ProjectChoiceData
     {
-        $link = $project->findLink();
+        $link = Option::fromValue($project->link);
         $remote = $project->remoteAddress();
-        $isFolderOffered = ! $this->isWrittenInByOthers($project, $actor);
+        $isFolderOffered = ! $locks->contains(self::isLockNear(?, $project->readySources->firstOrFail()));
         $isCopyOffered = self::isCopyOffered($link, $remote);
         $isUnavailable = ! $isFolderOffered && ! $isCopyOffered;
         $sourceLine = self::lineOf($project, $link, $remote);
@@ -280,7 +285,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
      */
     private static function unreadyLineOf(Project $project): string
     {
-        if ($project->hasRunningOperations()) {
+        if ($project->runningOperations->isNotEmpty()) {
             return __('projects.choices.preparing_line');
         }
 
@@ -316,7 +321,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
             return __('projects.choices.source.machine', ['folder' => self::homeShortened($folder)]);
         }
 
-        foreach ($project->firstReadySource()->filter(self::isServerFolder(...)) as $storage) {
+        foreach (self::firstSourceOf($project)->filter(self::isServerFolder(...)) as $storage) {
             return __('projects.choices.source.server', ['folder' => $storage->location]);
         }
 
@@ -344,7 +349,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
             return ProjectSourceType::Machine;
         }
 
-        if ($project->firstReadySource()->filter(self::isServerFolder(...))->isDefined()) {
+        if (self::firstSourceOf($project)->filter(self::isServerFolder(...))->isDefined()) {
             return ProjectSourceType::Server;
         }
 
@@ -412,14 +417,25 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
     }
 
     /**
-     * Orders projects with Git before the others, each group by name.
+     * What puts a project with a Git repository first, and those alike by name.
+     *
+     * @param  Project  $project
+     * @return array{bool, string}
      */
-    private static function gitFirst(Project $first, Project $second): int
+    private static function gitFirst(Project $project): array
     {
-        $firstHasGit = $first->remoteAddress()->isDefined();
-        $secondHasGit = $second->remoteAddress()->isDefined();
+        return [$project->remoteAddress()->isEmpty(), $project->name];
+    }
 
-        return [! $firstHasGit, $first->name] <=> [! $secondHasGit, $second->name];
+    /**
+     * The copy of the project's files that agents work from.
+     *
+     * @param  Project  $project
+     * @return Option<ProjectStorage>
+     */
+    private static function firstSourceOf(Project $project): Option
+    {
+        return Option::fromValue($project->readySources->first());
     }
 
     /**
@@ -461,14 +477,11 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
     }
 
     /**
-     * Whether another actor holds a lock on the project's ready copy or a folder that overlaps it.
+     * Whether the lock is on the folder of the storage or one that overlaps it.
      */
-    private function isWrittenInByOthers(Project $project, Actor $actor): bool
+    private static function isLockNear(StorageLock $lock, ProjectStorage $storage): bool
     {
-        return StorageLock::queryUnder(Project::query())
-            ->heldNear($project->checkoutSource())
-            ->heldByOthersThan($actor->actorId())
-            ->exists();
+        return $lock->isNear($storage);
     }
 
     /**

@@ -6,10 +6,12 @@ namespace Domain\Chat\Commands\CreateDockItem;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
-use App\Engine\Sessions\DriverRunStore;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use Domain\Chat\Data\CreateDockItemData;
+use Domain\Chat\Dto\DockSpace;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Chat\Support\ResolvesDock;
@@ -42,32 +44,38 @@ final readonly class CreateDockItemHandler extends CommandHandler
             'state' => ['isWaiting' => $this->cards->isWaiting($record)],
         ]);
 
-        return $this->dockedItem($inbox, $existing, $docked);
+        $space = DockSpace::in($command->inboxId, $this->cardedTypesOf($this->cards));
+
+        return $this->dockedItem($inbox, $space, $docked, $existing);
     }
 
     /**
      * The closed card shown again, or a new card when the record was never docked in the chat; either only in a chat
      * the record may be docked in.
      *
-     * @param  Option<DockItem>  $existing
      * @param  InboxContract  $inbox
+     * @param  DockSpace  $space
      * @param  CreateDockItemData  $data
+     * @param  Option<DockItem>  $existing
      * @return DockItem
      */
-    private function dockedItem(InboxContract $inbox, Option $existing, CreateDockItemData $data): DockItem
-    {
+    private function dockedItem(
+        InboxContract $inbox,
+        DockSpace $space,
+        CreateDockItemData $data,
+        Option $existing = new None(),
+    ): DockItem {
         $record = RecordReference::fromText($data->record);
-        $cardedTypes = $this->cardedTypesOf($this->cards);
         $dockRestriction = $this->restrictionOf($this->cards, $this->runs, $record);
 
         if ($existing->isDefined()) {
             $item = $existing->get();
 
-            $item->showAgain($inbox, $cardedTypes, $dockRestriction, $data);
+            $item->showAgain($inbox, $space, $dockRestriction, $data);
 
             return $item;
         }
 
-        return DockItem::create($inbox, $cardedTypes, $dockRestriction, $data);
+        return DockItem::create($inbox, $space, $dockRestriction, $data);
     }
 }

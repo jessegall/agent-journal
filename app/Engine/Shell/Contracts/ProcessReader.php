@@ -1,0 +1,83 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Shell\Contracts;
+
+use App\Engine\Options\Option;
+use App\Engine\Shell\Dto\ProcessObservation;
+use App\Engine\Shell\Models\Process;
+use App\Engine\Shell\Resources\ProcessResource;
+
+/**
+ * Reads the shell commands agents ran.
+ */
+interface ProcessReader
+{
+    /**
+     * The process with what it printed so far, cut to its last lines.
+     */
+    public function read(string $processId, int $linesLimit): ProcessResource;
+
+    /**
+     * The process of the run and its actor with the last lines it printed, as it stands now; none for a process of
+     * another run or actor, or one that is gone.
+     *
+     * @param  string  $processId
+     * @param  string  $runId
+     * @param  string  $actorId
+     * @return Option<ProcessObservation>
+     */
+    public function observation(string $processId, string $runId, string $actorId): Option;
+
+    /**
+     * The command line the process runs; none for a process that is gone.
+     *
+     * @param  string  $processId
+     * @return Option<string>
+     */
+    public function commandOf(string $processId): Option;
+
+    /**
+     * The processes with the end of what each printed and their times, read at once.
+     *
+     * @param  list<string>  $processIds
+     * @return list<ProcessObservation>
+     */
+    public function endsOf(array $processIds): array;
+
+    /**
+     * One process of the subject that runs or ran in the background, with what it printed; none for another.
+     *
+     * @param  string  $subject
+     * @param  string  $processId
+     * @return Option<ProcessResource>
+     */
+    public function backgroundProcessOf(string $subject, string $processId): Option;
+
+    /**
+     * The processes the actor started in the background that still run.
+     *
+     * @param  string  $actorId
+     * @return list<ProcessResource>
+     */
+    public function runningInBackgroundOf(string $actorId): array;
+
+    /**
+     * The processes agents started in the background while they worked for the subject, each with the last lines it
+     * printed, the newest first.
+     *
+     * @param  string  $subject
+     * @return list<ProcessResource>
+     */
+    public function inBackgroundOf(string $subject): array;
+
+    /**
+     * The process of one shell tool call of a run.
+     *
+     * @param  string  $runId
+     * @param  string  $toolCallId
+     * @return Option<Process>
+     */
+    public function findByToolCall(string $runId, string $toolCallId): Option;
+}

@@ -6,14 +6,13 @@ namespace Domain\Chat\Models;
 
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
-use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Data\CreateDockItemData;
 use Domain\Chat\Data\UndockItemData;
 use Domain\Chat\Data\UndockItemsData;
 use Domain\Chat\Data\UpdateDockItemData;
-use Domain\Chat\Dto\CardSupport;
 use Domain\Chat\Dto\DockRestriction;
+use Domain\Chat\Dto\DockSpace;
 use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Events\DockItemClosed;
 use Domain\Chat\Events\DockItemCreated;
@@ -98,22 +97,24 @@ final class DockItem extends RootModel
      * Docks the record in the inbox, making room among its open cards when six are there.
      *
      * @param  InboxContract  $inbox
-     * @param  CardSupport  $cardedTypes  the record types whose cards count among the inbox's open cards
+     * @param  DockSpace  $space  the space the open cards of the inbox leave
      * @param  DockRestriction  $dockRestriction  the chats the record may be docked in
      * @param  CreateDockItemData  $data
      * @return self
      */
     public static function create(
         InboxContract $inbox,
-        CardSupport $cardedTypes,
+        DockSpace $space,
         DockRestriction $dockRestriction,
         CreateDockItemData $data,
     ): self {
         self::assertDockableIn($inbox->id, $dockRestriction);
 
-        $openItems = self::query()->openIn($inbox->id)->forCardedTypes($cardedTypes->types)->get()->all();
+        $space->assertAvailable();
 
-        self::closeOldestWhenFull($openItems);
+        foreach ($space->leavingItem() as $oldest) {
+            $oldest->closeNow();
+        }
 
         $item = new self();
 
@@ -143,12 +144,7 @@ final class DockItem extends RootModel
             return;
         }
 
-        $this->closed_at = now();
-        $this->version++;
-
-        $this->save();
-
-        $this->raise(new DockItemClosed($this->inbox_id, $this->id));
+        $this->closeNow();
     }
 
     /**
@@ -156,13 +152,13 @@ final class DockItem extends RootModel
      * inbox; a card that shows stays where it is.
      *
      * @param  InboxContract  $inbox
-     * @param  CardSupport  $cardedTypes  the record types whose cards count among the inbox's open cards
+     * @param  DockSpace  $space  the space the open cards of the inbox leave
      * @param  DockRestriction  $dockRestriction  the chats the record may be docked in
      * @param  CreateDockItemData  $data
      */
     public function showAgain(
         InboxContract $inbox,
-        CardSupport $cardedTypes,
+        DockSpace $space,
         DockRestriction $dockRestriction,
         CreateDockItemData $data,
     ): void {
@@ -172,9 +168,11 @@ final class DockItem extends RootModel
             return;
         }
 
-        $openItems = self::query()->openIn($inbox->id)->forCardedTypes($cardedTypes->types)->get()->all();
+        $space->assertAvailable();
 
-        self::closeOldestWhenFull($openItems);
+        foreach ($space->leavingItem() as $oldest) {
+            $oldest->closeNow();
+        }
 
         $this->fillFromData($data->state);
 
@@ -223,12 +221,7 @@ final class DockItem extends RootModel
 
         $this->assertClosableBy($data->closer);
 
-        $this->closed_at = now();
-        $this->version++;
-
-        $this->save();
-
-        $this->raise(new DockItemClosed($this->inbox_id, $this->id));
+        $this->closeNow();
     }
 
     // ----------[ Relations ]----------
@@ -248,23 +241,16 @@ final class DockItem extends RootModel
     /**
      * Whether an offered record is docked quietly: never when it was docked in the inbox before, belongs to another chat
      * or would push out a pinned or waiting card.
-     *
-     * @param  string  $inboxId
-     * @param  RecordReference  $record
-     * @param  CardSupport  $cardedTypes  the record types whose cards count among the inbox's open cards
-     * @param  DockRestriction  $dockRestriction  the chats the record may be docked in
-     * @return bool
      */
     public static function isOfferedIn(
         string $inboxId,
         RecordReference $record,
-        CardSupport $cardedTypes,
+        DockSpace $space,
         DockRestriction $dockRestriction,
     ): bool {
         $isDocked = self::query()->forRecordIn($inboxId, $record)->exists();
-        $openItems = self::query()->openIn($inboxId)->forCardedTypes($cardedTypes->types)->get()->all();
 
-        return ! $isDocked && $dockRestriction->allows($inboxId) && self::hasSpaceAmong($openItems);
+        return ! $isDocked && $dockRestriction->allows($inboxId) && $space->isAvailable();
     }
 
     // ----------[ Getters ]----------
@@ -342,59 +328,16 @@ final class DockItem extends RootModel
     }
 
     /**
-     * Closes the oldest open card that is neither pinned nor waiting when six are open; fails when none may go.
-     *
-     * @param  array<int, self>  $openItems
+     * Closes the card now.
      */
-    private static function closeOldestWhenFull(array $openItems): void
+    private function closeNow(): void
     {
-        $hasSpace = count($openItems) < self::MAX_OPEN;
+        $this->closed_at = now();
+        $this->version++;
 
-        if ($hasSpace) {
-            return;
-        }
+        $this->save();
 
-        $leaving = array_filter($openItems, self::isLeavable(...));
-
-        usort($leaving, self::compareShownTimes(...));
-
-        $oldest = Option::fromValue($leaving[0] ?? null)->getOrThrow(DockItemRefused::chatFull());
-
-        $oldest->closed_at = now();
-        $oldest->version++;
-
-        $oldest->save();
-
-        $oldest->raise(new DockItemClosed($oldest->inbox_id, $oldest->id));
-    }
-
-    /**
-     * Whether the card may leave to make room: it is neither pinned nor waiting.
-     */
-    private static function isLeavable(self $item): bool
-    {
-        return ! $item->is_pinned && ! $item->is_waiting;
-    }
-
-    /**
-     * The order of two cards by when they were shown, the earliest first.
-     */
-    private static function compareShownTimes(self $first, self $second): int
-    {
-        return $first->shown_at <=> $second->shown_at;
-    }
-
-    /**
-     * Whether one more card fits among the open ones: fewer than six, or one that may leave.
-     *
-     * @param  array<int, self>  $openItems
-     * @return bool
-     */
-    private static function hasSpaceAmong(array $openItems): bool
-    {
-        $isFull = count($openItems) >= self::MAX_OPEN;
-
-        return ! $isFull || array_filter($openItems, self::isLeavable(...)) !== [];
+        $this->raise(new DockItemClosed($this->inbox_id, $this->id));
     }
 
     // ----------[ Scopes ]----------

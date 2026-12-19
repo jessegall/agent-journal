@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Domains;
 
 use App\Engine\Domains\Contracts\ListSource;
-use App\Engine\Records\ReloadSignalReader;
+use App\Engine\Records\Contracts\ReloadSignalReader;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Override;
 

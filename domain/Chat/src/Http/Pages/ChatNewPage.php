@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages;
 
-use App\Engine\Actors\CurrentActor;
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\Events\LinkEvent;
-use App\Engine\Records\LinkReader;
 use App\Engine\Records\RecordReference;
-use App\Engine\Sessions\DriverRunStore;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Attributes\DataResolver;

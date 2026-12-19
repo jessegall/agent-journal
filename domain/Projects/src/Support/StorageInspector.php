@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Support;
 
+use App\Engine\Docker\Contracts\DiskSpaceReader;
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Docker\DiskSpaceReader;
 use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Docker\Enums\VolumeLabel;
 use App\Engine\Docker\Exceptions\DiskUnreachable;

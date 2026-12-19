@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\Casts;
 
 use App\Engine\Drivers\Contracts\Driver;
-use App\Engine\Drivers\DriverRegistry;
+use App\Engine\Drivers\Contracts\DriverRegistry;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Database\Eloquent\Castable;
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;

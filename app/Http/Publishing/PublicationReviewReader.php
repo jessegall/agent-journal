@@ -12,11 +12,11 @@ use App\Engine\Options\Some;
 use App\Engine\Publishing\AgentFileGatherer;
 use App\Engine\Publishing\BehindAgentReader;
 use App\Engine\Publishing\Contracts\AgentFile;
+use App\Engine\Publishing\Contracts\PublishedFileReader;
 use App\Engine\Publishing\Data\PublishedFileData;
 use App\Engine\Publishing\Dto\BehindAgent;
 use App\Engine\Publishing\Dto\PublicationPath;
 use App\Engine\Publishing\Dto\PublicationRequest;
-use App\Engine\Publishing\PublishedFileReader;
 use App\Http\Data\AgentChangesData;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
@@ -24,11 +24,12 @@ use App\Http\Data\PublicationReviewData;
 use App\Http\Data\PublishedFileChangeData;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Number;
+use Override;
 
 /**
  * Compares the files each agent that started before would get now with the version it has in use, file by file.
  */
-final readonly class PublicationReviewReader
+final readonly class PublicationReviewReader implements Contracts\PublicationReviewReader
 {
     public function __construct(
         private AgentFileGatherer $gatherer,
@@ -39,11 +40,9 @@ final readonly class PublicationReviewReader
     ) {}
 
     /**
-     * The agents whose files would change, with the action that publishes to them.
-     *
-     * @param  Option<list<string>>  $among  the only agents to review; every agent without them
-     * @return PublicationReviewData
+     * {@inheritDoc}
      */
+    #[Override]
     public function review(Option $among = new None()): PublicationReviewData
     {
         $behind = $this->behind->agents($among);
@@ -62,11 +61,9 @@ final readonly class PublicationReviewReader
     }
 
     /**
-     * The action that opens the review, named after how many of the user's agents it reaches; none while nothing waits.
-     *
-     * @param  Option<list<string>>  $among
-     * @return Option<PageActionData>
+     * {@inheritDoc}
      */
+    #[Override]
     public function pendingAction(Option $among = new None()): Option
     {
         $behind = $this->behind->agents($among);

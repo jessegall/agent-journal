@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\CodeStyle;
 
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Domains\Contracts\DomainApi;
 use Illuminate\Container\Attributes\Bind;
 use Illuminate\Container\Attributes\Scoped;
 use Override;
@@ -22,7 +21,7 @@ use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * Judges the container bindings the code states: no interface names its implementation with #[Bind], a #[Bind] target
+ * Judges the container bindings the code states: no interface of core names its implementation with #[Bind], a #[Bind] target
  * and a provider's binding implement what they are bound to and belong to its owner, and no singleton keeps a
  * per-request service alive. A closure binding is not judged; the owners come from the running application.
  *
@@ -30,6 +29,11 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class BindingRulesValidator extends CodeValidator
 {
+    /**
+     * The namespace of the domains, which have no service provider, so an interface of a domain names its class.
+     */
+    private const string DOMAINS = 'Domain\\';
+
     /**
      * The owner of a name no area or package of the journal holds, such as a framework's.
      */
@@ -142,7 +146,7 @@ final readonly class BindingRulesValidator extends CodeValidator
     #[Override]
     public function message(): string
     {
-        return 'Bind an interface in its area\'s service provider, or a domain\'s API with #[Bind] on its contract, to a target of the same owner that implements it.';
+        return 'Bind an interface in its area\'s service provider, or that of a domain with #[Bind] on it, to a target of the same owner that implements it.';
     }
 
     /**
@@ -161,7 +165,7 @@ final readonly class BindingRulesValidator extends CodeValidator
         $concreteOwner = self::ownerNameOfClass($definition->concrete, $owners);
 
         if (! str_ends_with($definition->file, 'ServiceProvider.php')
-            && ! ParsedFile::extendsType($definition->abstract, DomainApi::class)
+            && ! str_starts_with($definition->abstract, self::DOMAINS)
             && self::exists($definition->abstract)
             && ParsedFile::reflectionOf($definition->abstract)->isInterface()) {
             return [

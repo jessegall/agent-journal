@@ -38,6 +38,20 @@ use Override;
 final class HttpServiceProvider extends ServiceProvider
 {
     /**
+     * The class that fills each contract of the pages.
+     *
+     * @var array<class-string, class-string>
+     */
+    public array $bindings = [
+        Instructions\Contracts\InstructionPreviewReader::class => Instructions\InstructionPreviewReader::class,
+        Menus\Contracts\ContextMenuRegistry::class => Menus\ContextMenuRegistry::class,
+        Publishing\Contracts\PublicationReviewReader::class => Publishing\PublicationReviewReader::class,
+        Responses\Contracts\PageActionResponder::class => Responses\PageActionResponder::class,
+        Screens\Contracts\ChildScreenRegistry::class => ChildScreenRegistry::class,
+        Contracts\ReadableRecordReader::class => Support\ReadableRecordReader::class,
+    ];
+
+    /**
      * Binds the registries the domains fill while the journal boots.
      */
     #[Override]

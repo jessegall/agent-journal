@@ -10,7 +10,7 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatApi;
-use Domain\Core\Agents\CurrentInbox;
+use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Plans\Docking\DockablePlan;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\Plan;

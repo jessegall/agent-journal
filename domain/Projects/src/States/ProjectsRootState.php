@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\States;
 
 use App\Engine\Drivers\HookCall;
-use App\Engine\Sessions\DriverRunStore;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;

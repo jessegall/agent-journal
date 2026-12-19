@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Http\Controllers;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Http\Responses\PageActionResponder;
+use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Scripts\Commands\CreateScriptTestRun\CreateScriptTestRunCommand;
 use Domain\Scripts\Data\CreateScriptTestRunData;
 use Domain\Scripts\Http\Requests\ScriptTestRunRequest;

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Updates;
 
 use App\Engine\Options\Option;
-use App\Engine\Settings\Settings;
+use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Updates\Dto\ContainerUsage;
 use App\Engine\Updates\Dto\ReportedContainer;
 use App\Engine\Updates\Dto\UpdateStatus;
@@ -13,12 +13,13 @@ use App\Engine\Updates\Exceptions\UpdateRefused;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
+use Override;
 
 /**
  * The folder the journal shares with the host updater (scripts/updater.sh): the journal writes whether it updates by
  * itself and requests an update there, and reads the status the updater writes.
  */
-final readonly class UpdateFolder
+final readonly class UpdateFolder implements Contracts\UpdateFolder
 {
     /**
      * The setting that lets the journal install a newer version of its branch by itself.
@@ -43,16 +44,18 @@ final readonly class UpdateFolder
     ) {}
 
     /**
-     * Writes whether the journal updates by itself, as the setting says now.
+     * {@inheritDoc}
      */
+    #[Override]
     public function writeAutomatic(): void
     {
         $this->writeSwitch(self::AUTOMATIC, 'auto', 'on', 'off');
     }
 
     /**
-     * Writes whether the updater clears the build cache after each update, as the setting says now.
+     * {@inheritDoc}
      */
+    #[Override]
     public function writeBuildCache(): void
     {
         $this->writeSwitch(self::CLEAR_BUILD_CACHE, 'build-cache', 'clear', 'keep');
@@ -71,8 +74,9 @@ final readonly class UpdateFolder
     }
 
     /**
-     * The status the updater last wrote; before it wrote one, only the commit the installer wrote down.
+     * {@inheritDoc}
      */
+    #[Override]
     public function status(): UpdateStatus
     {
         $statusFile = Option::fromValue($this->folder.'/status')->filter($this->files->exists(...))->map($this->files->get(...));
@@ -85,27 +89,27 @@ final readonly class UpdateFolder
     }
 
     /**
-     * Requests that the updater put the journal back to a bare new installation the next time it looks; refused while an
-     * update runs.
+     * {@inheritDoc}
      */
+    #[Override]
     public function requestFactoryReset(CarbonImmutable $now): void
     {
         $this->writeRequest('factory-reset', 'yes', $now);
     }
 
     /**
-     * Requests that the updater install the newest version of the branch the next time it looks; refused while an
-     * update runs.
+     * {@inheritDoc}
      */
+    #[Override]
     public function requestUpdate(CarbonImmutable $now): void
     {
         $this->writeRequest('request', 'yes', $now);
     }
 
     /**
-     * Requests that the updater remove the journal from the machine, and Docker too when chosen while it holds nothing
-     * else; refused while an update runs.
+     * {@inheritDoc}
      */
+    #[Override]
     public function requestUninstall(bool $removesDocker, CarbonImmutable $now): void
     {
         $text = $removesDocker && $this->isDockerAlone() ? 'yes' : 'no';
@@ -114,16 +118,18 @@ final readonly class UpdateFolder
     }
 
     /**
-     * Whether Docker holds nothing but this journal and the updater can remove it, as it last wrote.
+     * {@inheritDoc}
      */
+    #[Override]
     public function isDockerAlone(): bool
     {
         return $this->fileText('docker-alone')->map(trim(...))->select('yes')->isDefined();
     }
 
     /**
-     * Whether an uninstall was requested that the updater has not taken yet.
+     * {@inheritDoc}
      */
+    #[Override]
     public function isUninstalling(): bool
     {
         return $this->files->exists("{$this->folder}/uninstall");
@@ -144,10 +150,9 @@ final readonly class UpdateFolder
     }
 
     /**
-     * Every container of the installation as the updater last reported it; none before its first report.
-     *
-     * @return list<ReportedContainer>
+     * {@inheritDoc}
      */
+    #[Override]
     public function containers(): array
     {
         $containers = [];
@@ -160,11 +165,9 @@ final readonly class UpdateFolder
     }
 
     /**
-     * What each container uses now, by its name, as the updater last reported it; none for a container it did not
-     * report.
-     *
-     * @return array<string, ContainerUsage>
+     * {@inheritDoc}
      */
+    #[Override]
     public function usages(): array
     {
         $usages = [];
@@ -177,21 +180,18 @@ final readonly class UpdateFolder
     }
 
     /**
-     * When the updater last reported the containers; none before its first report.
-     *
-     * @return Option<CarbonImmutable>
+     * {@inheritDoc}
      */
+    #[Override]
     public function reportedAt(): Option
     {
         return $this->fileText('reported')->map(trim(...))->map(self::timeOf(...));
     }
 
     /**
-     * The last lines of the container's log as the updater last wrote them; none when it wrote none.
-     *
-     * @param  string  $container
-     * @return Option<string>
+     * {@inheritDoc}
      */
+    #[Override]
     public function logOf(string $container): Option
     {
         $name = basename($container);
@@ -200,18 +200,18 @@ final readonly class UpdateFolder
     }
 
     /**
-     * What the last update printed, as the updater kept it; none before the first update.
-     *
-     * @return Option<string>
+     * {@inheritDoc}
      */
+    #[Override]
     public function lastLog(): Option
     {
         return $this->fileText(self::LAST_LOG);
     }
 
     /**
-     * Whether the updater kept what an update printed, which it does from the first update on.
+     * {@inheritDoc}
      */
+    #[Override]
     public function hasLastLog(): bool
     {
         return $this->files->exists("{$this->folder}/".self::LAST_LOG);

@@ -7,11 +7,8 @@ namespace Domain\Autofill\Commands\CreateDraft;
 use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
-use App\Engine\Options\None;
-use App\Engine\Options\Option;
 use Domain\Autofill\Commands\DraftCommand;
 use Domain\Autofill\Data\CreateDraftData;
-use Domain\Autofill\Data\DrafterChatData;
 use Domain\Autofill\Resources\DraftResource;
 
 /**
@@ -25,14 +22,5 @@ final readonly class CreateDraftCommand extends DraftCommand implements Authenti
 {
     use HasAuthenticatedActor;
 
-    /**
-     * @param  CreateDraftData  $data
-     * @param  Option<string>  $chatId  the chat of the actor's drafter; none before the first draft
-     * @param  Option<DrafterChatData>  $newChat  the chat to start when there is none; none without an account
-     */
-    public function __construct(
-        public CreateDraftData $data,
-        public Option $chatId = new None(),
-        public Option $newChat = new None(),
-    ) {}
+    public function __construct(public CreateDraftData $data) {}
 }

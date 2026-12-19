@@ -16,10 +16,8 @@ final class MatchRemover
     {
         $pieces = preg_split($pattern, $text);
 
-        if ($pieces === false) {
-            return implode([]);
-        }
+        $kept = $pieces === false ? [] : $pieces;
 
-        return implode($pieces);
+        return implode($kept);
     }
 }

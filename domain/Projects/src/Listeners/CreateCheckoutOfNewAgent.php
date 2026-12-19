@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Listeners;
 
-use App\Engine\Actors\CurrentActor;
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;

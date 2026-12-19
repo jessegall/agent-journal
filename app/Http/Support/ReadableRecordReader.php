@@ -7,25 +7,24 @@ namespace App\Http\Support;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
-use App\Engine\Records\RecordTypeRegistry;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Illuminate\Database\Eloquent\Model;
+use Override;
 
 /**
  * Reads the reader of any record by its reference, for a page that shows a record of a domain it does not know.
  */
-final readonly class ReadableRecordReader
+final readonly class ReadableRecordReader implements Contracts\ReadableRecordReader
 {
     public function __construct(private RecordTypeRegistry $records) {}
 
     /**
-     * The reader of the record the reference points to; none for a record that is gone or shows no reader.
-     *
-     * @param  RecordReference  $record
-     * @return Option<RecordReaderData>
+     * {@inheritDoc}
      */
+    #[Override]
     public function readerOf(RecordReference $record): Option
     {
         return $this->records->findRecord($record)

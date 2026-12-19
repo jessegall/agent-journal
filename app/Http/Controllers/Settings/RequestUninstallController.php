@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Settings;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Updates\Commands\RequestUninstall\RequestUninstallCommand;
 use App\Http\Requests\UninstallJournalRequest;
-use App\Http\Responses\PageActionResponder;
+use App\Http\Responses\Contracts\PageActionResponder;
 use Illuminate\Http\RedirectResponse;
 
 final readonly class RequestUninstallController

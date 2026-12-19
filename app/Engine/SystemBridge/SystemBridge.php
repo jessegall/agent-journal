@@ -9,12 +9,13 @@ use App\Engine\SystemBridge\Exceptions\FolderRefused;
 use App\Engine\SystemBridge\Exceptions\SystemBridgeUnreachable;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
+use Override;
 
 /**
  * Shows the folders of the user's machine that the installer shared with the journal: the folders in one folder, and
  * the folders whose names hold some words. Paths in and out are the machine's own paths.
  */
-final readonly class SystemBridge
+final readonly class SystemBridge implements Contracts\SystemBridge
 {
     /**
      * How deep under the shared folder a search looks.
@@ -67,35 +68,36 @@ final readonly class SystemBridge
     ) {}
 
     /**
-     * Whether the installer shared a folder of the machine with the journal.
+     * {@inheritDoc}
      */
+    #[Override]
     public function isOn(): bool
     {
         return $this->isEnabled && Option::fromValue($this->hostFolder)->isDefined() && $this->isOffered();
     }
 
     /**
-     * Whether the bridge can be turned on at all: never for a journal on a server, which shares no machine of a user.
+     * {@inheritDoc}
      */
+    #[Override]
     public function isOffered(): bool
     {
         return $this->isOnServer === false;
     }
 
     /**
-     * The shared folder, as the machine names it.
+     * {@inheritDoc}
      */
+    #[Override]
     public function homeFolder(): string
     {
         return rtrim($this->hostFolder, '/');
     }
 
     /**
-     * The folders in a folder, by their paths on the machine, in name order; hidden folders are left out.
-     *
-     * @param  string  $path
-     * @return list<string>
+     * {@inheritDoc}
      */
+    #[Override]
     public function foldersIn(string $path): array
     {
         $mounted = $this->mountedPathOf($path);
@@ -107,11 +109,9 @@ final readonly class SystemBridge
     }
 
     /**
-     * The folders under the shared folder whose names hold the words, by their paths on the machine.
-     *
-     * @param  string  $words
-     * @return list<string>
+     * {@inheritDoc}
      */
+    #[Override]
     public function search(string $words): array
     {
         $this->assertReachable();

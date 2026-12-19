@@ -52,6 +52,12 @@ final class BlankStringReader
     private const array JOINS = ['implode', 'join'];
 
     /**
+     * The arguments a blank string may fill when it is given by name: what a file holds and the source of a script, which
+     * may be empty on purpose.
+     */
+    private const array EMPTY_TEXTS = ['contents', 'source'];
+
+    /**
      * The place a literal stands in, by the kind of the node that holds it, for the places one kind says.
      */
     private const array POSITIONS = [
@@ -101,11 +107,21 @@ final class BlankStringReader
     }
 
     /**
-     * Whether the node is a string literal with nothing in it.
+     * Whether the node is a string literal with nothing in it that stands for something missing.
      */
     public static function isBlank(Node $node): bool
     {
-        return $node instanceof String_ && $node->value === '';
+        return $node instanceof String_ && $node->value === '' && ! self::isEmptyText($node);
+    }
+
+    /**
+     * Whether the literal is given by name as a text that may be empty, such as contents: ''.
+     */
+    private static function isEmptyText(String_ $literal): bool
+    {
+        $argument = $literal->getAttribute('parent');
+
+        return $argument instanceof Arg && in_array($argument->name?->toString(), self::EMPTY_TEXTS, true);
     }
 
     /**

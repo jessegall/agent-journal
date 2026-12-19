@@ -19,10 +19,9 @@ final class UpdateDraftToolTest extends EngineTestCase
     public function test_the_agent_fills_a_form_that_waits_in_its_chat(): void
     {
         $actor = $this->actor();
-        $chatId = $this->chatIdOf($actor);
-        $draft = $this->draftIn($chatId);
+        $draft = $this->waitingDraft();
 
-        $this->workInRun($actor, $chatId);
+        $this->workInRun($actor, $draft->inboxId->get());
 
         JournalServer::tool(UpdateDraftTool::class, [
             'draft' => $draft->id,
@@ -38,11 +37,10 @@ final class UpdateDraftToolTest extends EngineTestCase
     public function test_a_form_of_another_chat_and_a_field_it_lacks_are_refused(): void
     {
         $actor = $this->actor();
-        $chatId = $this->chatIdOf($actor);
-        $draft = $this->draftIn($chatId);
-        $elsewhere = $this->draftIn($this->chatIdOf($actor));
+        $draft = $this->waitingDraft();
+        $elsewhere = $this->draftOfAnother();
 
-        $this->workInRun($actor, $chatId);
+        $this->workInRun($actor, $draft->inboxId->get());
 
         JournalServer::tool(UpdateDraftTool::class, [
             'draft' => $elsewhere->id,

@@ -10,12 +10,13 @@ use App\Engine\Publishing\Contracts\AgentFile;
 use App\Engine\Publishing\Dto\PublicationPath;
 use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Engine\Publishing\Enums\PublicationRoot;
+use Override;
 
 /**
  * Reads the journal's text an agent is given: from the version it has in use, or as it would be composed now when it
  * has none yet.
  */
-final readonly class PublishedTextReader
+final readonly class PublishedTextReader implements Contracts\PublishedTextReader
 {
     /**
      * The file name.
@@ -29,11 +30,9 @@ final readonly class PublishedTextReader
     ) {}
 
     /**
-     * The journal's text of the agent; none when it is given none.
-     *
-     * @param  string  $actorId
-     * @return Option<string>
+     * {@inheritDoc}
      */
+    #[Override]
     public function textOf(string $actorId): Option
     {
         $path = PublicationPath::of(PublicationRoot::ProgramHome, self::FILE_NAME);
@@ -46,11 +45,9 @@ final readonly class PublishedTextReader
     }
 
     /**
-     * The journal's text of the version the agent has in use; none without one.
-     *
-     * @param  string  $actorId
-     * @return Option<string>
+     * {@inheritDoc}
      */
+    #[Override]
     public function pinnedTextOf(string $actorId): Option
     {
         $path = PublicationPath::of(PublicationRoot::ProgramHome, self::FILE_NAME);

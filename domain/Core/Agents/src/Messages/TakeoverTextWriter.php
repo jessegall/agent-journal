@@ -7,7 +7,7 @@ namespace Domain\Core\Agents\Messages;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Options\Option;
-use App\Engine\Sessions\AgentSessionReader;
+use App\Engine\Sessions\Contracts\AgentSessionReader;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;

@@ -11,11 +11,12 @@ use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Projects\Commands\ReserveScratchVolume\ReserveScratchVolumeCommand;
 use App\Engine\Projects\Resources\ScratchVolumeResource;
 use App\Engine\Settings\Contracts\InstallationId;
+use Override;
 
 /**
  * Gives the lasting volume behind an actor's scratch folder, making it in the agents' Docker the first time.
  */
-final readonly class ScratchVolumeResolver
+final readonly class ScratchVolumeResolver implements Contracts\ScratchVolumeResolver
 {
     public function __construct(
         private DockerService $docker,
@@ -24,8 +25,9 @@ final readonly class ScratchVolumeResolver
     ) {}
 
     /**
-     * The name of the actor's scratch volume, made when it is missing; called twice, the same volume.
+     * {@inheritDoc}
      */
+    #[Override]
     public function volumeOf(string $actorId): string
     {
         $scratch = $this->commands->dispatch(new ReserveScratchVolumeCommand($actorId));
@@ -41,8 +43,9 @@ final readonly class ScratchVolumeResolver
     }
 
     /**
-     * The name and labels of the scratch volume in the agents' Docker.
+     * {@inheritDoc}
      */
+    #[Override]
     public function reservationOf(ScratchVolumeResource $scratch): VolumeReservation
     {
         return VolumeReservation::of(

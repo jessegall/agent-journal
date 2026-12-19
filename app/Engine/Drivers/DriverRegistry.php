@@ -10,11 +10,12 @@ use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\Exceptions\DriverUnknown;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use Illuminate\Contracts\Container\Container;
+use Override;
 
 /**
  * Every driver by its class, and the class of each key a driver is stored under, as the account providers name them.
  */
-final readonly class DriverRegistry
+final readonly class DriverRegistry implements Contracts\DriverRegistry
 {
     /**
      * @var array<string, class-string<Driver>>
@@ -31,85 +32,72 @@ final readonly class DriverRegistry
     }
 
     /**
-     * The driver of the class.
-     *
-     * @param  class-string<Driver>  $class
-     * @return Driver
+     * {@inheritDoc}
      */
+    #[Override]
     public function driverFor(string $class): Driver
     {
         return $this->container->make($class);
     }
 
     /**
-     * The class of the driver stored under the key.
-     *
-     * @param  string  $key
-     * @return class-string<Driver>
+     * {@inheritDoc}
      */
+    #[Override]
     public function classOf(string $key): string
     {
         return $this->classes[$key] ?? throw DriverUnknown::for($key);
     }
 
     /**
-     * The keys every driver is stored under.
-     *
-     * @return list<string>
+     * {@inheritDoc}
      */
+    #[Override]
     public function keys(): array
     {
         return array_keys($this->classes);
     }
 
     /**
-     * The keys of the drivers whose agent works in its container on the journal's server.
-     *
-     * @return list<string>
+     * {@inheritDoc}
      */
+    #[Override]
     public function containerKeys(): array
     {
         return array_keys(array_filter($this->classes, self::worksInAgentContainer(...)));
     }
 
     /**
-     * The keys of the drivers whose agent works outside the journal's containers, on the user's machine.
-     *
-     * @return list<string>
+     * {@inheritDoc}
      */
+    #[Override]
     public function machineKeys(): array
     {
         return array_keys(array_filter($this->classes, self::worksOnMachine(...)));
     }
 
     /**
-     * The file watcher of the driver.
-     *
-     * @param  class-string<Driver>  $class
-     * @return FileWatcher
+     * {@inheritDoc}
      */
+    #[Override]
     public function fileWatcherFor(string $class): FileWatcher
     {
         return $this->driverFor($class)->fileWatcher();
     }
 
     /**
-     * The launcher that runs the background processes of the driver's runs.
-     *
-     * @param  class-string<Driver>  $class
-     * @return ProcessLauncher
+     * {@inheritDoc}
      */
+    #[Override]
     public function processLauncherFor(string $class): ProcessLauncher
     {
         return $this->container->make($class::processLauncher());
     }
 
     /**
-     * How the driver is shown.
-     *
-     * @param  class-string<Driver>  $class
-     * @return DriverMarkData
+     * {@inheritDoc}
      */
+    #[Override]
     public function markOf(string $class): DriverMarkData
     {
         return $this->driverFor($class)->mark();

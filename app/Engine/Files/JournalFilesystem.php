@@ -8,33 +8,28 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Illuminate\Filesystem\Filesystem;
+use Override;
 use SplFileObject;
 
 /**
  * Laravel's filesystem with the reads and writes of bytes it lacks: the start or the end of a file, a compressed file
  * opened to read, and a stream written to a file up to a limit. The journal's code reaches files only through it.
  */
-class JournalFilesystem extends Filesystem
+class JournalFilesystem extends Filesystem implements Contracts\JournalFilesystem
 {
     /**
-     * The first bytes of the file; fewer when it is shorter.
-     *
-     * @param  string  $path
-     * @param  int  $bytes
-     * @return string
+     * {@inheritDoc}
      */
+    #[Override]
     public function startOf(string $path, int $bytes): string
     {
         return (string) new SplFileObject($path, 'rb')->fread($bytes);
     }
 
     /**
-     * The last bytes of the file, at most the limit.
-     *
-     * @param  string  $path
-     * @param  int  $bytes
-     * @return string
+     * {@inheritDoc}
      */
+    #[Override]
     public function endOf(string $path, int $bytes): string
     {
         $file = new SplFileObject($path, 'rb');
@@ -45,11 +40,18 @@ class JournalFilesystem extends Filesystem
     }
 
     /**
-     * The gzip-compressed file opened to read its plain bytes; none when it cannot be opened.
-     *
-     * @param  string  $path
-     * @return Option<resource>
+     * {@inheritDoc}
      */
+    #[Override]
+    public function putEmpty(string $path): void
+    {
+        $this->put($path, contents: '');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function openCompressed(string $path): Option
     {
         $stream = gzopen($path, 'rb');
@@ -58,14 +60,9 @@ class JournalFilesystem extends Filesystem
     }
 
     /**
-     * Writes the stream to the file, at most the bytes given, and gives back how many it wrote; none when the file
-     * cannot be written.
-     *
-     * @param  string  $path
-     * @param  resource  $source
-     * @param  int  $bytesLimit
-     * @return Option<int>
+     * {@inheritDoc}
      */
+    #[Override]
     public function writeStream(string $path, mixed $source, int $bytesLimit): Option
     {
         $target = fopen($path, 'wb');
@@ -82,11 +79,9 @@ class JournalFilesystem extends Filesystem
     }
 
     /**
-     * Where the link at the path points; none when it is no link.
-     *
-     * @param  string  $path
-     * @return Option<string>
+     * {@inheritDoc}
      */
+    #[Override]
     public function linkTarget(string $path): Option
     {
         $target = readlink($path);

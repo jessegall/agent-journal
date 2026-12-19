@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Pages\AddProject;
 
-use App\Engine\SystemBridge\SystemBridge;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\Route;
 use Domain\Projects\Data\LinkCommandData;
 use Domain\Projects\Events\ProjectEvent;
 use Domain\Projects\Http\Layouts\AddProjectStepPageLayout;
-use Domain\Projects\Http\Resolvers\SetupProjectResolver;
+use Domain\Projects\Http\Resolvers\LinkCommandResolver;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
@@ -26,35 +25,22 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[Route('/projects/add/local', 'projects.add.local')]
 final class AddLocalProjectPage extends AddProjectStepPageLayout
 {
-    #[Hidden, FromContainer(SetupProjectResolver::class)]
-    public SetupProjectResolver $setupProject;
-
-    #[Hidden, FromContainer(SystemBridge::class)]
-    public SystemBridge $bridge;
+    #[Hidden, FromContainer(LinkCommandResolver::class)]
+    public LinkCommandResolver $linkCommandResolver;
 
     /**
      * The command that links the folder it runs in and when it stops working, or the folder that waits for confirmation
-     * once the command ran, and the step's texts, reloaded when a project changes.
+     * once the command ran, and whether the folder is linked, reloaded when a project changes.
      */
-    #[Computed]
-    public LiveProp|LinkCommandData $linkCommand {
-        get => DataResolver::liveReadOf($this->shownLinkCommand(...), [ProjectEvent::class]);
-    }
-
-    /**
-     * Whether the folder is linked, reloaded when a project changes, so the step moves on once it is.
-     */
-    #[Computed]
-    public LiveProp|bool $isLinked {
-        get => DataResolver::liveReadOf($this->setupProject->isLinked(...), [ProjectEvent::class]);
-    }
+    #[DataResolver(LinkCommandResolver::class, reloadSignals: [ProjectEvent::class])]
+    public LiveProp|LinkCommandData $linkCommand;
 
     /**
      * Where the step moves on to once the folder is linked.
      */
     #[Computed]
     public string $nextHref {
-        get => route('projects.add.connected', $this->setupProject->project()->id);
+        get => route('projects.add.connected', $this->linkCommandResolver->projectId());
     }
 
     /**
@@ -91,13 +77,5 @@ final class AddLocalProjectPage extends AddProjectStepPageLayout
     protected function stepBack(): string
     {
         return route('projects.add.folder');
-    }
-
-    /**
-     * The command that links the folder, with the note about the system bridge only where it says something.
-     */
-    private function shownLinkCommand(): LinkCommandData
-    {
-        return $this->setupProject->linkCommand()->withBridgeOf($this->bridge);
     }
 }

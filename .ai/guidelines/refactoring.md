@@ -95,6 +95,8 @@ already does the job, is a fault.
   in a new, an attribute and a call tied by type; a call neither can tie is listed for a hand fix.
 - **A class moved** with every reference and its file, one by one or a whole namespace: `move-classes <Old> <New>`.
   Classes to where their users meet: `place-classes`. Core classes one domain uses: `core-classes-into-their-domains`.
+- **An interface for a class other modules inject**: `extract-contracts <Class> <Contract>`; the interface exists already:
+  `contract-types <Class> <Contract>`.
 - **The keys that fill a Data class** after its property is renamed: `rename-data-keys`.
 - **A command's parameter order** and its callers: `command-parameters`. A call's arguments: `reorder-call-arguments`.
 - **Inline arguments, ternaries, if conditions, nested closures** named as locals or private methods:

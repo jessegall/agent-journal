@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Images;
 
-use App\Drivers\ImageKeyCalculator;
+use App\Drivers\Contracts\ImageKeyCalculator;
 use App\Engine\Sessions\Dto\ImageDefinition;
 use App\Engine\Sessions\Dto\SourceImage;
 use Domain\Toolkits\Data\FrozenEntryData;

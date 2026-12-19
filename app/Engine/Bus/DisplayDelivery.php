@@ -7,6 +7,7 @@ namespace App\Engine\Bus;
 use App\Engine\Bus\Contracts\DisplayOnly;
 use App\Engine\Reflection\Reflector;
 use Closure;
+use Override;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -14,17 +15,14 @@ use Throwable;
  * Runs one delivery of an event or job; a display-only one that fails is logged by its class and the failure's class,
  * and the work it describes goes on.
  */
-final readonly class DisplayDelivery
+final readonly class DisplayDelivery implements Contracts\DisplayDelivery
 {
     public function __construct(private LoggerInterface $log) {}
 
     /**
-     * Runs the delivery to the class; only a display-only class has its failure caught.
-     *
-     * @param  class-string  $class
-     * @param  Closure(): void  $deliver
-     * @return void
+     * {@inheritDoc}
      */
+    #[Override]
     public function attempt(string $class, Closure $deliver): void
     {
         if (! Reflector::matchesType($class, DisplayOnly::class)) {

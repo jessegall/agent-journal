@@ -10,10 +10,9 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\DriverRunStore;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use Domain\Chat\Data\CreateDockItemData;
-use Domain\Chat\Dto\CardSupport;
-use Domain\Chat\Dto\DockRestriction;
+use Domain\Chat\Dto\DockSpace;
 use Domain\Chat\Jobs\DockRecordWhenReady;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Support\RecordCardRegistry;
@@ -62,37 +61,15 @@ final readonly class DockRecordHandler extends CommandHandler
     private function dockNow(DockRecordCommand $command, InboxContract $inbox): Option
     {
         $record = $command->dockable->record();
-        $cardedTypes = $this->cardedTypesOf($this->cards);
+        $space = DockSpace::in($command->inboxId, $this->cardedTypesOf($this->cards));
         $dockRestriction = $this->restrictionOf($this->cards, $this->runs, $record);
 
-        return self::offeredItem($command, $inbox, $cardedTypes, $dockRestriction);
-    }
-
-    /**
-     * The new card when the record fits quietly, or none.
-     *
-     * @param  DockRecordCommand  $command
-     * @param  InboxContract  $inbox
-     * @param  CardSupport  $cardedTypes
-     * @param  DockRestriction  $dockRestriction
-     * @return Option<DockItem>
-     */
-    private static function offeredItem(
-        DockRecordCommand $command,
-        InboxContract $inbox,
-        CardSupport $cardedTypes,
-        DockRestriction $dockRestriction,
-    ): Option {
-        $record = $command->dockable->record();
-
-        if (! DockItem::isOfferedIn($command->inboxId, $record, $cardedTypes, $dockRestriction)) {
+        if (! DockItem::isOfferedIn($command->inboxId, $record, $space, $dockRestriction)) {
             return None::create();
         }
 
-        $createDockItemData = CreateDockItemData::fromDockable($command->dockable);
+        $data = CreateDockItemData::fromDockable($command->dockable);
 
-        $created = DockItem::create($inbox, $cardedTypes, $dockRestriction, $createDockItemData);
-
-        return new Some($created);
+        return new Some(DockItem::create($inbox, $space, $dockRestriction, $data));
     }
 }

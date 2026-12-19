@@ -19,17 +19,16 @@ final class UnfilledDraftRefuserTest extends EngineTestCase
     public function test_a_run_that_ends_refuses_the_drafts_it_left_and_not_a_later_one(): void
     {
         $actor = $this->actor();
-        $chatId = $this->chatIdOf($actor);
-        $left = $this->draftIn($chatId);
-        $elsewhere = $this->draftIn($this->chatIdOf($actor));
+        $left = $this->waitingDraft();
+        $elsewhere = $this->draftOfAnother();
 
         $this->travel(1)->minutes();
 
-        $run = $this->workInRun($actor, $chatId);
+        $run = $this->workInRun($actor, $left->inboxId->get());
 
         $this->travel(1)->minutes();
 
-        $later = $this->draftIn($chatId);
+        $later = $this->waitingDraft();
 
         $this->dispatch(new EndDriverRunCommand($run->id));
 

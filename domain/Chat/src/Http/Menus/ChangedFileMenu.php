@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Menus;
 
 use App\Engine\Options\Option;
-use App\Engine\Sessions\DriverRunStore;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use App\Enums\Icon;
 use App\Http\Menus\Actions\CopyTextMenuActionData;

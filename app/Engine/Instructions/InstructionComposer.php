@@ -18,12 +18,13 @@ use App\Engine\Instructions\Sources\DomainInstructionSource;
 use App\Engine\Instructions\Sources\JournalInstructionSource;
 use Closure;
 use Illuminate\Contracts\Container\Container;
+use Override;
 
 /**
  * Puts an actor's instructions together into one text: every source's pieces the filters leave, sorted by part and key,
  * each under a line that names it, with the placeholders filled.
  */
-final readonly class InstructionComposer
+final readonly class InstructionComposer implements Contracts\InstructionComposer
 {
     /**
      * The engine sources.
@@ -65,12 +66,9 @@ final readonly class InstructionComposer
     }
 
     /**
-     * The pieces the actor reads, in the order it reads them, with the placeholders filled in all but the
-     * files its program reads itself.
-     *
-     * @param  Actor  $actor
-     * @return list<Instruction>
+     * {@inheritDoc}
      */
+    #[Override]
     public function readingOrderFor(Actor $actor): array
     {
         $placeholders = $this->placeholders();
@@ -84,20 +82,18 @@ final readonly class InstructionComposer
     }
 
     /**
-     * Refuses a text that holds a placeholder nobody fills, naming those that exist.
+     * {@inheritDoc}
      */
+    #[Override]
     public function assertPlaceholdersKnown(string $text): void
     {
         $this->filler->assertKnown($text, array_keys($this->placeholders()));
     }
 
     /**
-     * The pieces a new agent would get before any filter, in their order, without the lines that name an agent, its project
-     * or what it may use.
-     *
-     * @param  Actor  $reader
-     * @return list<Instruction>
+     * {@inheritDoc}
      */
+    #[Override]
     public function templatePieces(Actor $reader): array
     {
         $pieces = [];
@@ -110,12 +106,9 @@ final readonly class InstructionComposer
     }
 
     /**
-     * What each piece the actor gets that a filter may leave out is called, by its key: the journal's, the domains' and the
-     * users', in the order of their names.
-     *
-     * @param  Actor  $actor
-     * @return array<string, string>
+     * {@inheritDoc}
      */
+    #[Override]
     public function switchableLabels(Actor $actor): array
     {
         $labels = [];
@@ -130,21 +123,18 @@ final readonly class InstructionComposer
     }
 
     /**
-     * The pieces the journal and the domains ship, the same for every actor, in their order.
-     *
-     * @param  Actor  $actor
-     * @return list<Instruction>
+     * {@inheritDoc}
      */
+    #[Override]
     public function shippedPieces(Actor $actor): array
     {
         return $this->sortedPiecesFor($actor, self::isShipped(...));
     }
 
     /**
-     * What every placeholder stands for, by its key.
-     *
-     * @return array<string, string>
+     * {@inheritDoc}
      */
+    #[Override]
     public function placeholderDescriptions(): array
     {
         return array_map(

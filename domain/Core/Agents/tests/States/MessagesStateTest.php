@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\States;
 
 use App\Drivers\Claude\StreamJsonDriver;
-use App\Engine\Actors\ActorNameReader;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Options\None;
 use App\Engine\States\Models\ActorFrame;

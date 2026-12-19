@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Chat\Mcp\Tools;
 
 use App\Engine\Bus\Command;
-use App\Engine\Records\RecordTypeRegistry;
+use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Mcp\CommandTool;
 use Domain\Chat\Commands\UndockItem\UndockItemCommand;
 use Domain\Chat\Data\UndockItemData;
 use Domain\Chat\Exceptions\DockItemRefused;
 use Domain\Chat\Models\DockItem;
-use Domain\Core\Agents\CurrentInbox;
+use Domain\Core\Agents\Contracts\CurrentInbox;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
+use App\Drivers;
 use App\Drivers\Console\AgentImageBuildStarter;
 use App\Drivers\Contracts\LockedFileSource;
 use App\Drivers\Listeners\StopOfflineAgentContainer;
@@ -40,6 +41,16 @@ final class DriverServiceProvider extends ServiceProvider
      * The providers.
      */
     private const array PROVIDERS = [Claude\ClaudeAccountProvider::class, Codex\CodexAccountProvider::class];
+
+    /**
+     * The class that fills each contract of the drivers.
+     *
+     * @var array<class-string, class-string>
+     */
+    public array $bindings = [
+        Drivers\Contracts\ImageKeyCalculator::class => ImageKeyCalculator::class,
+        Drivers\Contracts\TerminalProcessQueue::class => TerminalProcessQueue::class,
+    ];
 
     /**
      * {@inheritDoc}

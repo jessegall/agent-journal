@@ -6,8 +6,8 @@ namespace Domain\Chat\Support;
 
 use App\Engine\Domains\Contracts\DomainRegistry;
 use App\Engine\Options\Option;
+use App\Engine\Records\Contracts\ReloadSignalReader;
 use App\Engine\Records\RecordReference;
-use App\Engine\Records\ReloadSignalReader;
 use App\Http\Menus\RecordMenu;
 use Domain\Chat\Contracts\RecordCard;
 use Domain\Chat\Data\RecordCardData;

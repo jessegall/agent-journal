@@ -7,11 +7,12 @@ namespace App\Engine\Drivers\Accounts;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
+use Override;
 
 /**
  * The provider logins in the journal's accounts folder: one folder per account, holding the provider's login file.
  */
-final readonly class LoginFileWriter
+final readonly class LoginFileWriter implements Contracts\LoginFileWriter
 {
     /**
      * The sessions folder.
@@ -35,17 +36,18 @@ final readonly class LoginFileWriter
     ) {}
 
     /**
-     * Whether the account's folder holds a login of the provider.
+     * {@inheritDoc}
      */
+    #[Override]
     public function hasLogin(string $accountId, AccountProvider $provider): bool
     {
         return $this->files->exists($this->loginPathOf($accountId, $provider));
     }
 
     /**
-     * The account's folder of session transcripts, made on first use and open to the agents' user, so a run resumes a
-     * session an earlier container of the same account wrote.
+     * {@inheritDoc}
      */
+    #[Override]
     public function sessionsPathOf(string $accountId): string
     {
         $path = "{$this->root}/{$accountId}/".self::SESSIONS_FOLDER;
@@ -58,8 +60,9 @@ final readonly class LoginFileWriter
     }
 
     /**
-     * Writes the provider's login into the account's folder, readable by the agents' user, which mounts it read-only.
+     * {@inheritDoc}
      */
+    #[Override]
     public function write(string $accountId, AccountProvider $provider, string $login): void
     {
         $path = $this->loginPathOf($accountId, $provider);
@@ -70,8 +73,9 @@ final readonly class LoginFileWriter
     }
 
     /**
-     * Gives the account the login of a new sign-in and removes the new sign-in's folder.
+     * {@inheritDoc}
      */
+    #[Override]
     public function renew(string $accountId, string $loginId, AccountProvider $provider): void
     {
         $login = $this->files->get($this->loginPathOf($loginId, $provider));
@@ -82,24 +86,27 @@ final readonly class LoginFileWriter
     }
 
     /**
-     * Erases the account's login; its sessions stay, so agents moved to another account can take them along.
+     * {@inheritDoc}
      */
+    #[Override]
     public function erase(string $accountId, AccountProvider $provider): void
     {
         $this->files->delete($this->loginPathOf($accountId, $provider));
     }
 
     /**
-     * Copies the session transcripts of one account to another, so agents moved there resume where they were.
+     * {@inheritDoc}
      */
+    #[Override]
     public function copySessions(string $accountId, string $newAccountId): void
     {
         $this->files->copyDirectory($this->sessionsPathOf($accountId), $this->sessionsPathOf($newAccountId));
     }
 
     /**
-     * The path of the account's login file for the provider.
+     * {@inheritDoc}
      */
+    #[Override]
     public function loginPathOf(string $accountId, AccountProvider $provider): string
     {
         return "{$this->root}/{$accountId}/{$provider->loginFile()}";

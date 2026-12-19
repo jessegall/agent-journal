@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Http\Requests\Concerns;
 
 use Domain\Terminals\Dto\StartSelection;
-use Domain\Terminals\Menus\StartMenuReader;
+use Domain\Terminals\Menus\StartOptions;
 use Illuminate\Validation\Rule;
 
 /**
@@ -30,7 +30,7 @@ trait ParsesScreenChoice
             'button' => ['required', 'string', 'max:200'],
             'values' => ['required', 'array'],
             'values.revision' => ['required', 'string'],
-            'values.item' => ['nullable', Rule::in(StartMenuReader::CHOSEN_ITEMS)],
+            'values.item' => ['nullable', Rule::in(StartOptions::ITEMS)],
             'values.*' => ['nullable', 'string', 'max:200'],
             'values.program' => ['nullable', 'string', 'max:200'],
             'values.account' => ['nullable', 'string', 'max:200'],

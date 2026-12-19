@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Instructions;
 
-use App\Engine\Actors\ActorProgramReader;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Actors\Contracts\ActorProgramReader;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Instructions\Contracts\InstructionComposer;
 use App\Engine\Instructions\Dto\Instruction;
-use App\Engine\Instructions\InstructionComposer;
 use App\Engine\Options\Option;
 use App\Http\Data\CreationOptionData;
 use App\Http\Data\InstructionPreviewData;
@@ -20,11 +20,12 @@ use App\Http\Pages\Contracts\InstructionPreviewExtensionProvider;
 use App\Http\Requests\InstructionPreviewRequest;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Number;
+use Override;
 
 /**
  * The preview of exactly what an agent reads, from the same composer its turns read; it changes and saves nothing.
  */
-final readonly class InstructionPreviewReader
+final readonly class InstructionPreviewReader implements Contracts\InstructionPreviewReader
 {
     /**
      * The shorten count.
@@ -42,11 +43,9 @@ final readonly class InstructionPreviewReader
     ) {}
 
     /**
-     * What the agent the reload names reads, or the first of them, among the agents to choose from; none without agents.
-     *
-     * @param  list<string>  $actorIds
-     * @return Option<InstructionPreviewData>
+     * {@inheritDoc}
      */
+    #[Override]
     public function previewAmong(array $actorIds): Option
     {
         return $this->chosenAmong($actorIds)->map($this->previewOf(?, $actorIds));

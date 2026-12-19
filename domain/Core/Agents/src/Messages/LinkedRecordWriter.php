@@ -8,10 +8,10 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Records\LinkReader;
+use App\Engine\Records\Contracts\LinkReader;
+use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\Models\Link;
 use App\Engine\Records\RecordReference;
-use App\Engine\Records\RecordTypeRegistry;
 use App\Http\Pages\Contracts\ListedRecord;
 use Domain\Core\Inboxes\Models\Inbox;
 

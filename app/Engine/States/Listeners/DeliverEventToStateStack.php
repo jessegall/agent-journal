@@ -9,8 +9,8 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
 use App\Engine\States\Contracts\AnyEventReceiver;
+use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Models\ActorFrame;
-use App\Engine\States\StateBuilder;
 use App\Engine\States\StateTypeRegistry;
 
 /**

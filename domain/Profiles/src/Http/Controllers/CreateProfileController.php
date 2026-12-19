@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Controllers;
 
-use App\Engine\Bus\CommandBus;
-use App\Http\Responses\PageActionResponder;
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Http\Requests\ProfileFormRequest;
 use Illuminate\Http\RedirectResponse;

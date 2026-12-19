@@ -15,7 +15,7 @@ use App\Http\Data\PublicationReviewData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
 use App\Http\Pages\Concerns\HasPublicationReview;
-use App\Http\Screens\ChildScreenRegistry;
+use App\Http\Screens\Contracts\ChildScreenRegistry;
 use App\Http\Screens\Data\PagePanelData;
 use Domain\Profiles\Http\Requests\ProfileRequest;
 use Domain\Profiles\Http\Resolvers\ProfilePreviewResolver;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Updates;
 
+use App\Engine\Files\JournalFilesystem;
 use Illuminate\Container\Attributes\Config;
-use Illuminate\Filesystem\Filesystem;
 
 /**
  * Whether this app container handed the requests an update holds on to the app that replaces it: the updater hands
@@ -14,7 +14,7 @@ use Illuminate\Filesystem\Filesystem;
 final readonly class UpdateHold
 {
     public function __construct(
-        private Filesystem $files,
+        private JournalFilesystem $files,
         #[Config('journal.updates.hand_over_file')]
         private string $handOverFile,
     ) {}
@@ -24,7 +24,7 @@ final readonly class UpdateHold
      */
     public function handOver(): void
     {
-        $this->files->put($this->handOverFile, implode([]));
+        $this->files->putEmpty($this->handOverFile);
     }
 
     /**

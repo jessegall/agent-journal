@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\SystemBridge\SystemBridge;
+use App\Engine\SystemBridge\Contracts\SystemBridge;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use Domain\Projects\Enums\FolderLinkWay;
 use Spatie\LaravelData\Attributes\Computed;

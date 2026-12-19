@@ -11,6 +11,7 @@ use Domain\Terminals\Http\Controllers\ShowStartMenuController;
 use Domain\Terminals\Menus\Actions\ContinueConversation;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
 use Illuminate\Contracts\Process\ProcessResult;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Process;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -63,6 +64,25 @@ final class ShowStartMenuControllerTest extends EngineTestCase
         $this->assertStringStartsWith('/terminal/menus/v1/project-files?program=', $actions['project-files']['values']['address']);
 
         $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
+    }
+
+    public function test_the_accounts_are_read_once_for_the_rows_the_values_and_the_revision(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+
+        DB::enableQueryLog();
+
+        $this->withToken($key)->getJson('/terminal/menus/v1/start')->assertOk();
+
+        $queries = array_map(
+            static fn (array $query): string => $query['query'].json_encode($query['bindings']),
+            DB::getQueryLog(),
+        );
+
+        $accountReads = array_filter($queries, static fn (string $query): bool => str_contains($query, 'from "accounts"'));
+
+        $this->assertNotSame([], $accountReads);
+        $this->assertSame(array_unique($accountReads), $accountReads);
     }
 
     public function test_the_name_in_the_address_opens_in_the_name_field_and_a_copy_is_offered_only_in_a_git_folder(): void

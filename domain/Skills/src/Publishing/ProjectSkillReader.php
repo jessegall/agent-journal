@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Publishing;
 
-use App\Engine\Actors\ActorProgramReader;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorProgramReader;
 use App\Engine\Projects\Contracts\CheckoutFileReader;
 use Domain\Skills\Support\SkillFolderName;
 

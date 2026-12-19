@@ -21,12 +21,12 @@ final readonly class ShowStartMenuController
     public function __invoke(StartMenuRequest $request): MenuResponseData
     {
         $project = $request->project();
-        $selection = $request->selection();
+        $options = $this->reader->optionsFor($project, $request->selection());
 
         foreach ($request->notice() as $notice) {
-            return $this->reader->noticedMenuOf($project, $selection, $notice)->toMenuResponse();
+            return $this->reader->noticedMenuOf($project, $options, $notice)->toMenuResponse();
         }
 
-        return $this->reader->startMenuOf($project, $selection)->toMenuResponse();
+        return $this->reader->startMenuOf($project, $options)->toMenuResponse();
     }
 }

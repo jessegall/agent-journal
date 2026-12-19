@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Instructions\Attributes;
 
+use App\Engine\Instructions\Contracts\InstructionComposer;
 use App\Engine\Instructions\Exceptions\InstructionRefused;
-use App\Engine\Instructions\InstructionComposer;
 use Attribute;
 use Closure;
 use Illuminate\Container\Container;

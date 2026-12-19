@@ -10,7 +10,12 @@ use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
 use Domain\Chat\Data\ProjectChoiceData;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
+use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
+use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
 use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Data\CreateStorageLockData;
+use Domain\Projects\Data\LinkProjectFolderData;
 use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Http\StoredProjectChoiceSource;
@@ -19,6 +24,7 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\EndsStorageWork;
 use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsStorage;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 
 #[Tests(StoredProjectChoiceSource::class)]
@@ -107,6 +113,85 @@ final class StoredProjectChoiceSourceTest extends EngineTestCase
 
         $this->assertTrue($choice->option->isUnavailable);
         $this->assertSame(__('projects.choices.unready_line'), $choice->option->note->get());
+    }
+
+    public function test_a_project_with_git_stands_before_one_without_and_a_taken_folder_last(): void
+    {
+        $actor = $this->actor();
+        $writer = $this->newActor();
+
+        $plain = $this->readyProject('/projects/apple');
+        $withGit = $this->readyProject('/projects/zebra');
+        $taken = $this->readyProject('/projects/banana');
+
+        $this->linkWithGit($withGit, '/Users/someone/zebra');
+        $this->linkWithoutGit($taken, '/Users/someone/banana');
+
+        $lockData = CreateStorageLockData::new('Ada');
+        $storage = $taken->allReadySources()->sole();
+
+        $this->dispatch(new CreateStorageLockCommand($taken->id, $storage->id, $writer->actorId(), $lockData));
+
+        $choices = array_slice($this->choicesFor($actor), 0, 3);
+
+        $this->assertSame([$withGit->id, $plain->id, $taken->id], array_map(
+            static fn (ProjectChoiceData $choice): string => $choice->option->value,
+            $choices,
+        ));
+
+        $this->assertSame([false, false, true], array_map(
+            static fn (ProjectChoiceData $choice): bool => $choice->option->isUnavailable,
+            $choices,
+        ));
+    }
+
+    public function test_the_choices_read_the_database_as_often_for_one_project_as_for_three(): void
+    {
+        $actor = $this->actor();
+
+        $this->readyProject('/projects/apple');
+
+        $readsOfOne = $this->readsOfChoicesFor($actor);
+
+        $this->readyProject('/projects/zebra');
+        $this->readyProject('/projects/banana');
+
+        $this->assertSame($readsOfOne, $this->readsOfChoicesFor($actor));
+    }
+
+    /**
+     * How often the choices read the database.
+     */
+    private function readsOfChoicesFor(Actor $actor): int
+    {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        $this->choicesFor($actor);
+
+        return count(DB::getQueryLog());
+    }
+
+    /**
+     * Links the project to a folder that reports a Git repository.
+     */
+    private function linkWithGit(Project $project, string $folder): void
+    {
+        $this->dispatch(new CreateProjectLinkCommand($project->id));
+
+        $this->sendReport($project, $this->linkOf($project)->oneTimeCode()->get(), $folder);
+    }
+
+    /**
+     * Links the project to a folder without a Git repository.
+     */
+    private function linkWithoutGit(Project $project, string $folder): void
+    {
+        $this->dispatch(new CreateProjectLinkCommand($project->id));
+
+        $data = LinkProjectFolderData::new($this->linkOf($project)->oneTimeCode()->get(), 'laptop', $folder);
+
+        $this->dispatch(new LinkProjectFolderCommand($project->id, $data));
     }
 
     /**

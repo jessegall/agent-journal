@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Instructions;
 
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Instructions\InstructionComposer;
+use App\Engine\Instructions\Contracts\InstructionComposer;
 use App\Http\Data\CreationOptionData;
 use Illuminate\Container\Container;
 

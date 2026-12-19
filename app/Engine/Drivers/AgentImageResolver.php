@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Drivers;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Domains\DomainObjectResolver;
+use App\Engine\Domains\Contracts\DomainObjectResolver;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\AgentImageSource;
 use App\Engine\Drivers\Contracts\AgentImageSourceProvider;

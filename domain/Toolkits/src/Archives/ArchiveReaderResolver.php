@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Archives;
 
-use App\Engine\Files\JournalFilesystem;
+use App\Engine\Files\Contracts\JournalFilesystem;
 use Domain\Toolkits\Archives\Contracts\ArchiveReader;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
 

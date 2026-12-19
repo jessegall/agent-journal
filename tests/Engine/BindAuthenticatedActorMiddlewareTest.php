@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
-use App\Engine\Actors\CurrentActor;
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\Exceptions\ActorMissing;
-use App\Engine\Bus\CommandBus;
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\ActorTypeRefused;
 use App\Engine\Bus\Middleware\BindAuthenticatedActorMiddleware;
 use App\Engine\Testing\Attributes\EngineTest;

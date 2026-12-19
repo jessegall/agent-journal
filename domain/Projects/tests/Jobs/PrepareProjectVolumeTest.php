@@ -19,6 +19,7 @@ use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use Tests\Drivers\SeenDocker;
 
 #[Tests(PrepareProjectVolume::class)]
@@ -70,6 +71,27 @@ final class PrepareProjectVolumeTest extends EngineTestCase
 
         $this->assertTrue($storage->fresh()->volume->isDefined());
         $this->assertSame(ProjectStorageStatus::Ready, $storage->fresh()->status);
+    }
+
+    public function test_work_that_ended_or_whose_project_is_gone_is_left_alone(): void
+    {
+        $project = $this->preparing();
+        $operation = $project->allOperations()->sole();
+
+        $this->runJob($project);
+
+        $volumes = count($this->docker->volumes);
+
+        $this->runJob($project);
+
+        $this->assertCount($volumes, $this->docker->volumes);
+        $this->assertSame(StorageOperationStatus::Done, $operation->fresh()->status);
+
+        $gone = (string) Str::ulid();
+
+        $this->app->make(Dispatcher::class)->dispatchSync(new PrepareProjectVolume($gone, $operation->id));
+
+        $this->assertCount($volumes, $this->docker->volumes);
     }
 
     public function test_a_volume_of_that_name_with_wrong_labels_is_never_used_and_never_deleted(): void

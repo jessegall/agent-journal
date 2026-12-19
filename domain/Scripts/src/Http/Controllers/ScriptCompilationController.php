@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Controllers;
 
-use App\Http\Responses\PageActionResponder;
+use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Scripts\Data\ScriptCompilationData;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;

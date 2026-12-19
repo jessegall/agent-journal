@@ -10,8 +10,8 @@ use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Projects\Contracts\CheckoutFileReader;
+use App\Engine\Projects\Contracts\WorkingFolderReader;
 use App\Engine\Projects\Dto\WorkingFolder;
-use App\Engine\Projects\WorkingFolderReader;
 use Override;
 
 /**

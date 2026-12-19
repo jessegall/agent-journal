@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Publishing\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Publishing\Enums\PublicationRoot;
 use App\Engine\Publishing\Exceptions\PublicationRefused;
 use Illuminate\Container\Container;

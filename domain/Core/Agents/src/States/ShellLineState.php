@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\States;
 
-use App\Engine\Actors\ActorProgramReader;
+use App\Engine\Actors\Contracts\ActorProgramReader;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Models\Actor;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
@@ -14,20 +14,20 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Classifying\Contracts\CommandClassifier;
 use App\Engine\Shell\Classifying\Dto\SegmentClassification;
-use App\Engine\Shell\Classifying\Embedding\SegmentShape;
 use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
+use App\Engine\Shell\Contracts\LineWrapper;
+use App\Engine\Shell\Contracts\SegmentShape;
+use App\Engine\Shell\Contracts\ShellLineReader;
 use App\Engine\Shell\Parsing\Dto\ShellLine;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
-use App\Engine\Shell\Parsing\ShellLineReader;
-use App\Engine\Shell\Wrapping\LineWrapper;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
+use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\ShellLineRewrite;
 use App\Engine\States\StartWithHook;
-use App\Engine\States\StateBuilder;
 use Generator;
 
 /**

@@ -6,8 +6,8 @@ namespace App\Http\Pages\Settings;
 
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Settings\Enums\SettingGroup;
-use App\Engine\Settings\Settings;
 use App\Http\Layouts\Settings\SettingsPageLayout;
 use App\Http\Pages\Contracts\PageResolver;
 use Override;

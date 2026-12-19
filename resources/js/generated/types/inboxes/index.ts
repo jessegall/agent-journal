@@ -66,7 +66,7 @@ readonly createdAt: string,
 readonly updatedAt: string,
 readonly isArchived: boolean,
 readonly unreadCount: number | null,
-readonly tabPosition: number | null,
+readonly tabPosition?: number | null,
 readonly members: InboxMemberResource[] | null,
 readonly messages: MessageResource[] | null,
 readonly newestMessages: MessageResource[] | null,
@@ -105,6 +105,13 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
 hasTopBar: boolean,
+};
+export type MessageHeaderData = {
+readonly id: string,
+readonly inboxId: string,
+readonly actorId: string,
+readonly number: number,
+readonly createdAt: string,
 };
 export type MessageListFilter = 'all' | 'replies';
 export type MessageReactionData = {
@@ -154,7 +161,7 @@ readonly reactions: MessageReactionResource[] | null,
 readonly readers: MessageReaderResource[] | null,
 readonly receipts: MessageReceiptResource[] | null,
 readonly replies: MessageResource[] | null,
-readonly repliesToMessage: MessageResource | null,
+readonly repliesToMessage?: MessageResource | null,
 readonly root: InboxResource | null,
 readonly uploads: UploadResource[] | null,
 };
