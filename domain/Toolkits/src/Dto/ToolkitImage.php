@@ -15,8 +15,6 @@ use Domain\Toolkits\Data\ImageBlockData;
 use Domain\Toolkits\Data\ImageRepairData;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Images\ImageBlockReader;
-use Domain\Toolkits\Models\ToolkitAttempt;
-use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Support\WordJoiner;
 
 /**
@@ -28,11 +26,13 @@ final class ToolkitImage extends JournalDto
     /**
      * @param  list<FrozenEntryData>  $stack
      * @param  EntryTree  $tree
-     * @param  Option<ToolkitBuild>  $build
+     * @param  list<string>  $baseCommands  the commands every image has, whatever toolkits are on it
+     * @param  Option<ImageBuild>  $build
      */
     public function __construct(
         public readonly array $stack,
         public readonly EntryTree $tree,
+        public readonly array $baseCommands,
         public readonly Option $build,
     ) {}
 
@@ -41,11 +41,16 @@ final class ToolkitImage extends JournalDto
      *
      * @param  list<EntryReferenceData>  $chosen
      * @param  EntryTree  $tree
-     * @param  Option<ToolkitBuild>  $build
+     * @param  list<string>  $baseCommands
+     * @param  Option<ImageBuild>  $build
      * @return self
      */
-    public static function ofPins(array $chosen, EntryTree $tree, Option $build = new None()): self
-    {
+    public static function ofPins(
+        array $chosen,
+        EntryTree $tree,
+        array $baseCommands,
+        Option $build = new None(),
+    ): self {
         $stack = [];
 
         foreach ($chosen as $reference) {
@@ -54,7 +59,7 @@ final class ToolkitImage extends JournalDto
             }
         }
 
-        return new self($stack, $tree->under($stack), $build);
+        return new self($stack, $tree->under($stack), $baseCommands, $build);
     }
 
     /**
@@ -64,7 +69,7 @@ final class ToolkitImage extends JournalDto
      */
     public function buildId(): Option
     {
-        return $this->build->map(static fn (ToolkitBuild $build): string => $build->id);
+        return $this->build->map(static fn (ImageBuild $build): string => $build->id);
     }
 
     /**
@@ -111,7 +116,9 @@ final class ToolkitImage extends JournalDto
      */
     public function repair(int $appliedVersion): Option
     {
-        return $this->incompleteBuild()->map(ImageRepairData::forBuild(?, $appliedVersion));
+        return $this->build
+            ->filter(static fn (ImageBuild $build): bool => $build->problem->isDefined())
+            ->map(ImageRepairData::forBuild(?, $appliedVersion));
     }
 
     /**
@@ -142,18 +149,8 @@ final class ToolkitImage extends JournalDto
         }
 
         return $this->build
-            ->map(static fn (ToolkitBuild $build): BuildStatus => $build->status)
+            ->map(static fn (ImageBuild $build): BuildStatus => $build->status)
             ->getOrElse(BuildStatus::Queued);
-    }
-
-    /**
-     * The build that ended without the whole image, so a user may want to do something about it.
-     *
-     * @return Option<ToolkitBuild>
-     */
-    public function incompleteBuild(): Option
-    {
-        return $this->build->filter(static fn (ToolkitBuild $build): bool => $build->isIncomplete());
     }
 
     /**
@@ -304,10 +301,7 @@ final class ToolkitImage extends JournalDto
      */
     public function finishedSteps(): array
     {
-        return $this->build
-            ->flatMap(static fn (ToolkitBuild $build): Option => $build->newestAttempt())
-            ->map(static fn (ToolkitAttempt $attempt): array => $attempt->steps)
-            ->getOrElse([]);
+        return $this->build->map(static fn (ImageBuild $build): array => $build->finishedSteps)->getOrElse([]);
     }
 
     /**
@@ -346,7 +340,7 @@ final class ToolkitImage extends JournalDto
      */
     public function leftOutCommands(): array
     {
-        return $this->build->map(static fn (ToolkitBuild $build): array => $build->leftOutCommands())->getOrElse([]);
+        return $this->build->map(static fn (ImageBuild $build): array => $build->leftOutCommands)->getOrElse([]);
     }
 
     /**

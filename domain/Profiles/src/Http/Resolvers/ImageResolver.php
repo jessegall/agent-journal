@@ -21,9 +21,10 @@ use Domain\Profiles\Enums\SelectionMode;
 use Domain\Profiles\Http\Requests\ProfileRequest;
 use Domain\Profiles\Images\ProfileImageReader;
 use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Models\ToolkitChoice;
 use Domain\Profiles\Models\ToolkitSelection;
+use Domain\Toolkits\Contracts\Toolkits;
 use Domain\Toolkits\Dto\ToolkitImage;
-use Domain\Toolkits\ToolkitsApi;
 use Override;
 use Spatie\LaravelData\Optional;
 
@@ -44,7 +45,7 @@ final readonly class ImageResolver implements PageResolver
         private ActorNameReader $names,
         private AgentSessionReader $sessions,
         private ProfileImageReader $images,
-        private ToolkitsApi $toolkits,
+        private Toolkits $toolkits,
     ) {}
 
     /**
@@ -77,7 +78,7 @@ final readonly class ImageResolver implements PageResolver
             ->repair($image->repair($appliedVersion)->getOrElse(Optional::create()))
             ->blocks($image->blocks())
             ->baseLine(__('profiles.image.base'))
-            ->baseCommands($this->toolkits->baseCommands())
+            ->baseCommands($image->baseCommands)
             ->saves($selection->map($this->savesOf(...))->getOrElse([]))
             ->version($version)
             ->saveHref(self::saveAddressOf($profile, ['notice' => __('profiles.image.saved')]))
@@ -119,9 +120,11 @@ final readonly class ImageResolver implements PageResolver
     {
         $choices = $selection->getNewestChoices(self::SAVES_LIMIT);
         $names = $this->names->namesOf($choices->pluck('actor_id')->unique()->values()->all());
+        $pins = $choices->map(static fn (ToolkitChoice $choice): array => $choice->manifest->pins())->all();
+        $images = $this->toolkits->imagesOf($pins);
         $saves = [];
 
-        foreach ($choices as $choice) {
+        foreach ($choices as $position => $choice) {
             $saves[] = ImageSaveData::from([
                 'number' => $choice->number,
                 'title' => __('profiles.image.save', [
@@ -131,7 +134,7 @@ final readonly class ImageResolver implements PageResolver
                 'savedAt' => $choice->created_at,
                 'savedBy' => $names[$choice->actor_id],
                 'isInUse' => $choice->number === $selection->applied_version,
-                'blocks' => $this->toolkits->imageOf($choice->manifest->pins())->blocks(),
+                'blocks' => $images[$position]->blocks(),
             ]);
         }
 

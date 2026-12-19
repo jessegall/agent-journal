@@ -13,8 +13,8 @@ use Domain\Toolkits\Enums\EntryOrigin;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Events\ToolkitEntryCreated;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
+use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
-use Domain\Toolkits\ToolkitsApi;
 use Illuminate\Support\Facades\DB;
 
 #[CommandTest(CreateToolkitEntryCommand::class)]
@@ -32,7 +32,7 @@ final class CreateToolkitEntryTest extends EngineTestCase
         $this->assertTrue($search->origin->is(EntryOrigin::Local));
         $this->assertTrue($search->type->is(EntryType::Toolkit));
         $this->assertSame(['rg-files', 'rg', 'search'], $search->firstRevision()->get()->reachable_keys);
-        $this->assertTrue($this->domain(ToolkitsApi::class)->find($search->id)->isDefined());
+        $this->assertTrue(ToolkitEntry::query()->available()->whereKey($search->id)->exists());
 
         $this->assertRaised(
             ToolkitEntryCreated::class,

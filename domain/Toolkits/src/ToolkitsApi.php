@@ -5,27 +5,28 @@ declare(strict_types=1);
 namespace Domain\Toolkits;
 
 use App\Engine\Bus\CommandBus;
-use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Options\Option;
 use Domain\Toolkits\Catalog\CatalogueEntrySource;
 use Domain\Toolkits\Catalog\ToolkitManifestReader;
 use Domain\Toolkits\Commands\RequestToolkitBuild\RequestToolkitBuildCommand;
+use Domain\Toolkits\Contracts\Toolkits;
 use Domain\Toolkits\Data\AddableToolkitsData;
 use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Data\ToolkitEditorData;
 use Domain\Toolkits\Data\ToolkitManifestData;
+use Domain\Toolkits\Dto\EntryTree;
+use Domain\Toolkits\Dto\ImageBuild;
 use Domain\Toolkits\Dto\ToolkitImage;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Models\ToolkitEntry;
-use Domain\Toolkits\Resources\ToolkitBuildResource;
-use Domain\Toolkits\Resources\ToolkitEntryResource;
 use Domain\Toolkits\Support\EntryUsageReader;
+use Override;
 
 /**
- * The reads and writes of the Toolkits domain.
+ * The reads and writes of the toolkits for other domains.
  */
-final readonly class ToolkitsApi implements DomainApi
+final readonly class ToolkitsApi implements Toolkits
 {
     public function __construct(
         private CommandBus $commands,
@@ -35,27 +36,10 @@ final readonly class ToolkitsApi implements DomainApi
     ) {}
 
     /**
-     * The catalogue entry, while it is not archived.
-     *
-     * @param  string  $id
-     * @return Option<ToolkitEntryResource>
+     * {@inheritDoc}
      */
-    public function find(string $id): Option
-    {
-        return ToolkitEntry::query()
-            ->available()
-            ->whereKey($id)
-            ->option()
-            ->map(static fn (ToolkitEntry $entry): ToolkitEntryResource => $entry->asResource());
-    }
-
-    /**
-     * The frozen manifest of a new choice of toolkits, each named by key or as key@version, among those not archived.
-     *
-     * @param  list<string>  $chosen
-     * @return ToolkitManifestData
-     */
-    public function chosenManifestOf(array $chosen): ToolkitManifestData
+    #[Override]
+    public function manifestOf(array $chosen): ToolkitManifestData
     {
         $found = ToolkitEntry::query()->available()->withKeys($chosen)->get();
 
@@ -63,72 +47,37 @@ final readonly class ToolkitsApi implements DomainApi
     }
 
     /**
-     * The image of the toolkits of the pins, in their order, with the newest build of the applied digest when one is given.
-     *
-     * @param  list<string>  $pins
-     * @param  string|Option<string>|null  $appliedDigest
-     * @return ToolkitImage
+     * {@inheritDoc}
      */
-    public function imageOf(array $pins, string|Option|null $appliedDigest = null): ToolkitImage
+    #[Override]
+    public function imagesOf(array $pins, array $appliedDigests = []): array
     {
-        $appliedDigests = Option::ensure($appliedDigest)
-            ->map(static fn (string $digest): array => [$digest])
-            ->getOrElse([]);
-
-        return $this->imagesOf([$pins], $appliedDigests)[0];
-    }
-
-    /**
-     * The image of each list of pins, under the list's key, with the newest build of the applied digest under that key.
-     *
-     * @template TKey of array-key
-     *
-     * @param  array<TKey, list<string>>  $pins
-     * @param  array<TKey, string>  $appliedDigests
-     * @return array<TKey, ToolkitImage>
-     */
-    public function imagesOf(array $pins, array $appliedDigests): array
-    {
-        $references = array_map(
-            static fn (array $chosen): array => array_values(EntryReferenceData::collect($chosen)),
-            $pins,
-        );
-
-        $tree = $this->catalogue->treeOfPins(array_merge(...array_values($references)));
-
-        $builds = ToolkitBuild::query()
-            ->forSelections(array_values($appliedDigests))
-            ->newestPerSelection()
-            ->get()
-            ->keyBy('selection_digest');
-
+        $references = array_map(self::referencesOf(...), $pins);
+        $tree = $this->treeOf($references);
+        $builds = self::newestBuildsOf($appliedDigests);
+        $baseCommands = self::baseCommands();
         $images = [];
 
         foreach ($references as $key => $chosen) {
-            $build = Option::fromArraysValue($appliedDigests, $key)
-                ->flatMap(static fn (string $digest): Option => Option::fromValue($builds->get($digest)));
-
-            $images[$key] = ToolkitImage::ofPins($chosen, $tree, $build);
+            $images[$key] = ToolkitImage::ofPins($chosen, $tree, $baseCommands, Option::fromArraysValue($builds, $key));
         }
 
         return $images;
     }
 
     /**
-     * The commands every image has, from the steps of the base.
-     *
-     * @return list<string>
+     * {@inheritDoc}
      */
-    public function baseCommands(): array
+    #[Override]
+    public function newestVersionsOf(array $keys): array
     {
-        $steps = ToolkitEntry::query()->available()->forType(EntryType::Step)->get();
-
-        return CatalogueEntrySource::commandsOfBase($steps->values()->all());
+        return ToolkitEntry::query()->available()->withKeys($keys)->pluck('version', 'key')->all();
     }
 
     /**
-     * The toolkits that can be added to an image, by name, with how many images use each.
+     * {@inheritDoc}
      */
+    #[Override]
     public function addableToolkits(): AddableToolkitsData
     {
         $toolkits = ToolkitEntry::query()->available()->forType(EntryType::Toolkit)->orderedByName()->get();
@@ -141,25 +90,70 @@ final readonly class ToolkitsApi implements DomainApi
     }
 
     /**
-     * The newest version of each of the keys not archived, by key.
-     *
-     * @param  list<string>  $keys
-     * @return array<string, int>
+     * {@inheritDoc}
      */
-    public function headsOf(array $keys): array
+    #[Override]
+    public function requestBuild(array $pins, string $providerKey): void
     {
-        return ToolkitEntry::query()->available()->withKeys($keys)->pluck('version', 'key')->all();
+        $this->commands->dispatch(new RequestToolkitBuildCommand($pins, $providerKey));
     }
 
     /**
-     * Makes or finds the build of the toolkits for the provider's target, and queues a new one.
+     * The commands every image has, from the steps of the base.
+     *
+     * @return list<string>
+     */
+    private static function baseCommands(): array
+    {
+        $steps = ToolkitEntry::query()->available()->forType(EntryType::Step)->get();
+
+        return CatalogueEntrySource::commandsOfBase($steps->values()->all());
+    }
+
+    /**
+     * The toolkits the pins name, in their order.
      *
      * @param  list<string>  $pins
-     * @param  string  $providerKey
-     * @return Option<ToolkitBuildResource>
+     * @return list<EntryReferenceData>
      */
-    public function requestBuild(array $pins, string $providerKey): Option
+    private static function referencesOf(array $pins): array
     {
-        return $this->commands->dispatch(new RequestToolkitBuildCommand($pins, $providerKey));
+        return array_values(EntryReferenceData::collect($pins));
+    }
+
+    /**
+     * The toolkits of every list with everything they reach, read at once.
+     *
+     * @param  array<array-key, list<EntryReferenceData>>  $references
+     * @return EntryTree
+     */
+    private function treeOf(array $references): EntryTree
+    {
+        $lists = array_values($references);
+
+        return $this->catalogue->treeOfPins(array_merge(...$lists));
+    }
+
+    /**
+     * The newest build of each digest that has one, under the digest's key.
+     *
+     * @template TKey of array-key
+     *
+     * @param  array<TKey, string>  $digests
+     * @return array<TKey, ImageBuild>
+     */
+    private static function newestBuildsOf(array $digests): array
+    {
+        $builds = ToolkitBuild::query()
+            ->forSelections(array_values($digests))
+            ->newestPerSelection()
+            ->get()
+            ->keyBy('selection_digest')
+            ->map(ImageBuild::fromBuild(...))
+            ->all();
+
+        $built = array_filter($digests, static fn (string $digest): bool => isset($builds[$digest]));
+
+        return array_map(static fn (string $digest): ImageBuild => $builds[$digest], $built);
     }
 }

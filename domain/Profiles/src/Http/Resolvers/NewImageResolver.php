@@ -7,8 +7,8 @@ namespace Domain\Profiles\Http\Resolvers;
 use App\Http\Data\PageLinkData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Profiles\Data\NewImageData;
+use Domain\Profiles\Images\ProfileImageReader;
 use Domain\Profiles\Models\Profile;
-use Domain\Toolkits\ToolkitsApi;
 use Override;
 
 /**
@@ -18,7 +18,7 @@ use Override;
  */
 final readonly class NewImageResolver implements PageResolver
 {
-    public function __construct(private ToolkitsApi $toolkits) {}
+    public function __construct(private ProfileImageReader $images) {}
 
     /**
      * The profiles without toolkits, in the order of the profiles, and the base every image stands on.
@@ -41,7 +41,7 @@ final readonly class NewImageResolver implements PageResolver
             'profiles' => $profiles,
             'newProfile' => PageLinkData::of(__('profiles.images.new.new_profile'), route('profiles.index'), false),
             'baseLine' => __('profiles.image.base'),
-            'baseCommands' => $this->toolkits->baseCommands(),
+            'baseCommands' => $this->images->imageOf()->baseCommands,
         ]);
     }
 }

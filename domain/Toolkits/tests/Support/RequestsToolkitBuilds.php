@@ -7,10 +7,10 @@ namespace Domain\Toolkits\Tests\Support;
 use App\Drivers\Contracts\LockedFileSource;
 use App\Engine\Docker\Contracts\DockerService;
 use Domain\Toolkits\Catalog\ToolkitManifestReader;
+use Domain\Toolkits\Commands\RequestToolkitBuild\RequestToolkitBuildCommand;
 use Domain\Toolkits\Images\BuildTargetResolver;
 use Domain\Toolkits\Jobs\RunToolkitBuild;
 use Domain\Toolkits\Models\ToolkitBuild;
-use Domain\Toolkits\ToolkitsApi;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Queue;
 use Tests\Drivers\SeenDocker;
@@ -54,7 +54,7 @@ trait RequestsToolkitBuilds
      */
     protected function requestBuild(array $pins, string $providerKey = 'claude'): void
     {
-        $this->domain(ToolkitsApi::class)->requestBuild($pins, $providerKey);
+        $this->dispatch(new RequestToolkitBuildCommand($pins, $providerKey));
     }
 
     /**

@@ -10,8 +10,8 @@ use Domain\Profiles\Enums\SelectionMode;
 use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\Models\ToolkitSelection;
 use Domain\Profiles\Resources\ProfileResource;
+use Domain\Toolkits\Contracts\Toolkits;
 use Domain\Toolkits\Data\ToolkitManifestData;
-use Domain\Toolkits\ToolkitsApi;
 use Illuminate\Support\Str;
 use Spatie\LaravelData\Optional;
 
@@ -21,7 +21,7 @@ use Spatie\LaravelData\Optional;
  */
 final readonly class SelectionReviewer
 {
-    public function __construct(private ToolkitsApi $toolkits) {}
+    public function __construct(private Toolkits $toolkits) {}
 
     /**
      * The review of the Save for the profile, of the kits it chose as their names were resolved; a Save without the
@@ -34,7 +34,7 @@ final readonly class SelectionReviewer
     public function review(ProfileResource $profile, SaveToolkitSelectionData $data): SelectionReview
     {
         $manifest = $this->manifestOf($profile, $data);
-        $heads = $this->toolkits->headsOf($manifest->keys());
+        $newestVersions = $this->toolkits->newestVersionsOf($manifest->keys());
 
         $fingerprint = self::digestOf([
             'mode' => $data->mode,
@@ -42,7 +42,7 @@ final readonly class SelectionReviewer
             'version' => $data->version,
             'restore' => $data->restoreVersion,
             'manifest' => $manifest->digest,
-            'heads' => $heads,
+            'newestVersions' => $newestVersions,
         ]);
 
         $givenFingerprint = $data->preview instanceof Optional ? $fingerprint : $data->preview;
@@ -78,7 +78,7 @@ final readonly class SelectionReviewer
             SelectionMode::Restore => self::restoredPins($profile, $data->restoreVersion),
         };
 
-        return $this->toolkits->chosenManifestOf($kept);
+        return $this->toolkits->manifestOf($kept);
     }
 
     /**

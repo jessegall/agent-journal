@@ -9,8 +9,8 @@ use App\Engine\Options\Option;
 use Domain\Profiles\Dto\NamedImage;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ToolkitSelection;
+use Domain\Toolkits\Contracts\Toolkits;
 use Domain\Toolkits\Dto\ToolkitImage;
-use Domain\Toolkits\ToolkitsApi;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final readonly class ProfileImageReader
 {
-    public function __construct(private ToolkitsApi $toolkits) {}
+    public function __construct(private Toolkits $toolkits) {}
 
     /**
      * The images in the order of the profiles; a profile that never had a toolkit has only the base.
@@ -97,9 +97,20 @@ final readonly class ProfileImageReader
     public function imageOf(Option $selection = new None()): ToolkitImage
     {
         $pins = $selection->map(self::pinsOf(...))->getOrElse([]);
-        $appliedDigest = $selection->flatMap(self::appliedDigestOf(...));
+        $appliedDigests = iterator_to_array($selection->flatMap(self::appliedDigestOf(...)), false);
 
-        return $this->toolkits->imageOf($pins, $appliedDigest);
+        return $this->toolkits->imagesOf([$pins], $appliedDigests)[0];
+    }
+
+    /**
+     * The image the toolkits of the pins would make, without a build.
+     *
+     * @param  list<string>  $pins
+     * @return ToolkitImage
+     */
+    public function imageOfPins(array $pins): ToolkitImage
+    {
+        return $this->toolkits->imagesOf([$pins])[0];
     }
 
     /**

@@ -7,8 +7,8 @@ namespace Domain\Toolkits\Data;
 use App\Engine\Data\JournalData;
 use App\Http\Data\PageActionData;
 use Domain\Toolkits\Commands\RetryToolkitBuild\RetryToolkitBuildCommand;
+use Domain\Toolkits\Dto\ImageBuild;
 use Domain\Toolkits\Enums\BuildStatus;
-use Domain\Toolkits\Models\ToolkitBuild;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -32,17 +32,23 @@ final class ImageRepairData extends JournalData
     /**
      * What can be done about the build that ended without the whole image, of the Save with the number.
      */
-    public static function forBuild(ToolkitBuild $build, int $appliedVersion): self
+    public static function forBuild(ImageBuild $build, int $appliedVersion): self
     {
         $values = [
             'version' => $build->version,
             'notice' => __('toolkits.image.retried'),
         ];
 
-        $retry = PageActionData::ofCommand(__('toolkits.image.retry'), RetryToolkitBuildCommand::class, $build->id, $values);
+        $retry = PageActionData::ofCommand(
+            __('toolkits.image.retry'),
+            RetryToolkitBuildCommand::class,
+            $build->id,
+            $values,
+        );
+
         $hasNothing = $build->status->is(BuildStatus::Failed) && $appliedVersion > 1;
         $previousSave = $hasNothing ? $appliedVersion - 1 : Optional::create();
 
-        return new self($retry, $previousSave, $build->problemText());
+        return new self($retry, $previousSave, $build->problem->get());
     }
 }

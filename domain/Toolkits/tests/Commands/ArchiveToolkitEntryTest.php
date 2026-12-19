@@ -14,7 +14,6 @@ use Domain\Toolkits\Events\ToolkitEntryArchived;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
-use Domain\Toolkits\ToolkitsApi;
 use Illuminate\Support\Facades\DB;
 
 #[CommandTest(ArchiveToolkitEntryCommand::class)]
@@ -33,7 +32,7 @@ final class ArchiveToolkitEntryTest extends EngineTestCase
         );
 
         $this->assertSame(2, $archived->version);
-        $this->assertTrue($this->domain(ToolkitsApi::class)->find($search->id)->isEmpty());
+        $this->assertTrue(ToolkitEntry::query()->available()->whereKey($search->id)->doesntExist());
 
         $this->assertTrue(
             $this->app->make(RecordTypeRegistry::class)

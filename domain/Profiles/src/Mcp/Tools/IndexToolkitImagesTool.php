@@ -8,7 +8,6 @@ use App\Mcp\JournalTool;
 use Domain\Profiles\Dto\NamedImage;
 use Domain\Profiles\Images\ProfileImageReader;
 use Domain\Toolkits\Data\FrozenEntryData;
-use Domain\Toolkits\ToolkitsApi;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
 
@@ -21,10 +20,10 @@ final class IndexToolkitImagesTool extends JournalTool
      * Gives the commands every image has, then the image of every profile: its toolkits, the commands they add and where
      * its build is.
      */
-    public function handle(ProfileImageReader $images, ToolkitsApi $toolkits): Response
+    public function handle(ProfileImageReader $images): Response
     {
         return Response::json([
-            'baseCommands' => $toolkits->baseCommands(),
+            'baseCommands' => $images->imageOf()->baseCommands,
             'items' => array_map(self::itemOf(...), $images->all()),
         ]);
     }

@@ -7,7 +7,6 @@ namespace Domain\Toolkits\Tests;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Toolkits\ToolkitsApi;
 use Domain\Toolkits\ToolkitsDomain;
 use Illuminate\Support\Facades\Schema;
 
@@ -21,10 +20,5 @@ final class ToolkitsDomainTest extends EngineTestCase
         $this->assertContains(ToolkitsDomain::class, $classes);
         $this->assertTrue(Schema::hasTable('toolkit_entries'));
         $this->assertTrue(Schema::hasTable('toolkit_revisions'));
-    }
-
-    public function test_an_entry_that_is_not_in_the_catalogue_is_not_found(): void
-    {
-        $this->assertTrue($this->domain(ToolkitsApi::class)->find('01JNOSUCHENTRYAAAAAAAAAAAA')->isEmpty());
     }
 }

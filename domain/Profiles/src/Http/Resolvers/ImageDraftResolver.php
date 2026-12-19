@@ -18,7 +18,6 @@ use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Models\ToolkitSelection;
 use Domain\Profiles\Support\SelectionReviewer;
 use Domain\Toolkits\Dto\ToolkitImage;
-use Domain\Toolkits\ToolkitsApi;
 use Override;
 
 /**
@@ -33,7 +32,6 @@ final readonly class ImageDraftResolver implements PageResolver
         private ImageDraftRequest $draft,
         private SelectionReviewer $reviewer,
         private ProfileImageReader $images,
-        private ToolkitsApi $toolkits,
     ) {}
 
     /**
@@ -45,7 +43,7 @@ final readonly class ImageDraftResolver implements PageResolver
         $profile = $this->request->record();
         $pins = $this->draft->chosen();
         $found = $profile->findToolkitSelection();
-        $image = $this->toolkits->imageOf($pins);
+        $image = $this->images->imageOfPins($pins);
 
         $values = [
             'chosen' => $pins,
@@ -72,9 +70,8 @@ final readonly class ImageDraftResolver implements PageResolver
      */
     private function commandChanges(ToolkitImage $saved, ToolkitImage $image): array
     {
-        $base = $this->toolkits->baseCommands();
-        $now = array_diff($image->commands(), $base);
-        $before = array_diff($saved->commands(), $base);
+        $now = array_diff($image->commands(), $image->baseCommands);
+        $before = array_diff($saved->commands(), $saved->baseCommands);
 
         return [
             'added' => array_values(array_diff($now, $before)),
