@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\ScriptWords;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Scripting\Contracts\ScriptTrigger;
+use Domain\Scripts\Contracts\ScriptTrigger;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
@@ -17,6 +17,11 @@ final readonly class WeatherTrigger implements ScriptTrigger
     public static function key(): string
     {
         return 'WeatherChanged';
+    }
+
+    public static function domain(): string
+    {
+        return GardenDomain::class;
     }
 
     public function source(): string

@@ -5,18 +5,18 @@ declare(strict_types=1);
 namespace Domain\Scripts\Tests\Language;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Scripting\Contracts\ScriptKeyword;
-use App\Engine\Scripting\Enums\SyntaxPieceType;
-use App\Engine\Scripting\ScriptNode;
-use App\Engine\Scripting\ScriptRegistry;
-use App\Engine\Scripting\SyntaxPiece;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Scripts\Contracts\ScriptKeyword;
 use Domain\Scripts\Data\CompiledScriptData;
+use Domain\Scripts\Enums\SyntaxPieceType;
 use Domain\Scripts\Language\Grammar\ScriptParser;
+use Domain\Scripts\Language\ScriptNode;
+use Domain\Scripts\Language\ScriptRegistry;
+use Domain\Scripts\Language\SyntaxPiece;
 use Domain\Scripts\Nodes\IfNode;
+use Domain\Scripts\Tests\Fixtures\EchoWordsDomain;
 use Override;
-use Tests\Engine\Fixtures\EchoWordsDomain;
 
 #[Tests(CompiledScriptData::class)]
 final class CompiledScriptDataTest extends EngineTestCase

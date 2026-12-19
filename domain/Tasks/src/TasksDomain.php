@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace Domain\Tasks;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
-use App\Engine\Scripting\Contracts\ScriptEnumProvider;
-use App\Engine\Scripting\Contracts\ScriptTriggerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Menus\Contracts\MenuExtensionProvider;
@@ -19,6 +18,7 @@ use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
+use Domain\Scripts\ScriptsDomain;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
@@ -44,7 +44,7 @@ use Override;
 /**
  * The Tasks domain: units of work and their logs.
  */
-final readonly class TasksDomain implements Domain, MenuExtensionProvider, RecordCardProvider, ScreenProvider, ScriptEnumProvider, ScriptTriggerProvider
+final readonly class TasksDomain implements Domain, ExtensionProvider, MenuExtensionProvider, RecordCardProvider, ScreenProvider
 {
     #[Override]
     public function title(): string
@@ -63,7 +63,7 @@ final readonly class TasksDomain implements Domain, MenuExtensionProvider, Recor
     {
         return new DependencyDeclaration(
             required: [AgentsDomain::class, ActorsDomain::class],
-            optional: [ChatDomain::class],
+            optional: [ChatDomain::class, ScriptsDomain::class],
         );
     }
 
@@ -169,14 +169,8 @@ final readonly class TasksDomain implements Domain, MenuExtensionProvider, Recor
     }
 
     #[Override]
-    public function scriptTriggers(): array
+    public function extensions(): array
     {
-        return [TaskCreatedTrigger::class];
-    }
-
-    #[Override]
-    public function scriptEnums(): array
-    {
-        return [StatusEnum::class];
+        return [TaskCreatedTrigger::class, StatusEnum::class];
     }
 }

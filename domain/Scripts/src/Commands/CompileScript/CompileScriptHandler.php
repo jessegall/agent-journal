@@ -6,13 +6,11 @@ namespace Domain\Scripts\Commands\CompileScript;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Options\Some;
-use App\Engine\Scripting\ScriptDelivery;
-use App\Engine\Scripting\ScriptRegistry;
+use Domain\Scripts\Data\ScriptDeliveryData;
 use Domain\Scripts\Dto\ScriptVocabulary;
 use Domain\Scripts\Jobs\RaiseCompiledScriptsVersion;
-use Domain\Scripts\Language\ScriptEvaluation;
-use Domain\Scripts\Language\ScriptNameResolver;
+use Domain\Scripts\Jobs\SendScriptText;
+use Domain\Scripts\Language\ScriptRegistry;
 use Domain\Scripts\Models\Script;
 use Generator;
 
@@ -59,15 +57,10 @@ final readonly class CompileScriptHandler extends CommandHandler
 
         $occurrenceKey = 'missing:'.$command->scriptId.':'.implode(',', $script->missing);
 
-        $objects = ['actor' => ['id' => $script->actor_id]];
-
-        $names = ScriptNameResolver::ofRegistry($this->registry);
-        $scriptDelivery = ScriptDelivery::forOccurrence($occurrenceKey)->forScript($script->name);
+        $delivery = ScriptDeliveryData::forOccurrence($occurrenceKey)->forScript($script->name);
 
         foreach ($command->writerType->flatMap($this->registry->recipientOf(...)) as $recipient) {
-            $run = new ScriptEvaluation($objects, $names, $scriptDelivery, [], new Some($recipient));
-
-            yield $recipient->send($run, $text);
+            yield new SendScriptText($recipient::class, $script->actor_id, $delivery, $text);
         }
     }
 }

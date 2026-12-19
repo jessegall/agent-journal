@@ -8,10 +8,10 @@ use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Scripts\Mcp\Tools\ReadScriptTool;
+use Domain\Scripts\Tests\Fixtures\EchoKeyword;
+use Domain\Scripts\Tests\Fixtures\EchoWordsDomain;
 use Domain\Scripts\Tests\Support\SeedsScripts;
 use Override;
-use Tests\Engine\Fixtures\EchoKeyword;
-use Tests\Engine\Fixtures\EchoWordsDomain;
 
 #[ToolTest(ReadScriptTool::class)]
 final class ReadScriptToolTest extends EngineTestCase

@@ -7,10 +7,9 @@ namespace Domain\Scripts\Language\Grammar\Parsers;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Scripting\Contracts\ScriptComparison;
-use App\Engine\Scripting\Contracts\ScriptCondition;
-use App\Engine\Scripting\Contracts\ScriptPredicate;
-use App\Engine\Scripting\ScriptRegistry;
+use Domain\Scripts\Contracts\ScriptComparison;
+use Domain\Scripts\Contracts\ScriptCondition;
+use Domain\Scripts\Contracts\ScriptPredicate;
 use Domain\Scripts\Enums\ScriptGrammarWord;
 use Domain\Scripts\Language\Grammar\Nodes\AndNode;
 use Domain\Scripts\Language\Grammar\Nodes\ComparisonNode;
@@ -20,6 +19,7 @@ use Domain\Scripts\Language\Grammar\Nodes\OperandNode;
 use Domain\Scripts\Language\Grammar\Nodes\OrNode;
 use Domain\Scripts\Language\Grammar\Nodes\PredicateNode;
 use Domain\Scripts\Language\Grammar\ParseCursor;
+use Domain\Scripts\Language\ScriptRegistry;
 use LogicException;
 
 /**

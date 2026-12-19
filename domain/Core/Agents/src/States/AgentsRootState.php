@@ -14,11 +14,11 @@ use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateBuilder;
+use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\CurrentInbox;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\Messages\TakeoverTextWriter;
-use Domain\Core\Agents\Scripting\AgentRecipient;
 use Domain\Core\Inboxes\Events\TaggedReplyDropped;
 use Generator;
 use Override;
@@ -27,7 +27,7 @@ use Override;
  * The state every agent starts with: it gives an agent back from another program what it missed, and pushes a small
  * state for each piece of its work.
  */
-#[State(AgentRecipient::class, 'agents.root', isRoot: true)]
+#[State(AgentActorType::class, 'agents.root', isRoot: true)]
 final class AgentsRootState extends ActorState
 {
     public function __construct(

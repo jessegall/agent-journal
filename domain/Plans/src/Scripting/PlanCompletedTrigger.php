@@ -5,16 +5,20 @@ declare(strict_types=1);
 namespace Domain\Plans\Scripting;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
-use App\Engine\Scripting\Contracts\ScriptTrigger;
 use Domain\Plans\Dto\PlanCompletedPayload;
 use Domain\Plans\Events\PlanCompleted;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\PlansDomain;
+use Domain\Scripts\Contracts\ScriptTrigger;
+use Domain\Scripts\ScriptsDomain;
 use Override;
 
 /**
  * A plan that was completed, for agents and users alike.
  */
+#[RequiresOptionalDomain(ScriptsDomain::class)]
 final readonly class PlanCompletedTrigger implements ScriptTrigger
 {
     /**
@@ -24,6 +28,15 @@ final readonly class PlanCompletedTrigger implements ScriptTrigger
     public static function key(): string
     {
         return 'PlanCompleted';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function domain(): string
+    {
+        return PlansDomain::class;
     }
 
     /**

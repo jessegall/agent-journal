@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Scripts\Keywords;
 
 use App\Engine\Actors\UserActorType;
-use App\Engine\Scripting\Contracts\ScriptKeyword;
-use App\Engine\Scripting\KeywordSyntax;
+use Domain\Scripts\Contracts\ScriptKeyword;
+use Domain\Scripts\Language\KeywordSyntax;
 use Domain\Scripts\Nodes\RedirectNode;
 use Override;
 
@@ -24,7 +24,7 @@ final readonly class RedirectKeyword implements ScriptKeyword
     #[Override]
     public function syntax(): KeywordSyntax
     {
-        return KeywordSyntax::line()->withName('page')->withValue('value');
+        return KeywordSyntax::line()->withName('page')->withValue();
     }
 
     #[Override]

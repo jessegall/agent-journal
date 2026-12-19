@@ -7,13 +7,13 @@ namespace Domain\Scripts\States;
 use App\Engine\Actors\Contracts;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\BusMessage;
-use App\Engine\Scripting\ScriptDelivery;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Contracts\AnyEventReceiver;
 use App\Engine\States\Contracts\CommandRequestReceiver;
 use App\Engine\States\StateBuilder;
 use App\Engine\States\StateResponse;
+use Domain\Scripts\Data\ScriptDeliveryData;
 use Domain\Scripts\Runs\ScriptTriggerRunner;
 use Generator;
 use Override;
@@ -71,7 +71,12 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
         }
 
         try {
-            yield from $this->scripts->evaluate($this->actorId, $command::class, $command, ScriptDelivery::inReply());
+            yield from $this->scripts->evaluate(
+                $this->actorId,
+                $command::class,
+                $command,
+                ScriptDeliveryData::inReply(),
+            );
         } catch (Throwable $failure) {
             report($failure);
 
@@ -96,7 +101,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
 
         $occurrenceKey = $event::class.':'.hash('sha256', serialize($event));
 
-        $delivery = ScriptDelivery::forOccurrence($occurrenceKey);
+        $delivery = ScriptDeliveryData::forOccurrence($occurrenceKey);
 
         return $this->scripts->evaluate($this->actorId, $event::class, $event, $delivery);
     }

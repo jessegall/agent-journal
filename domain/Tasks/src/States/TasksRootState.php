@@ -10,7 +10,7 @@ use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
-use Domain\Core\Agents\Scripting\AgentRecipient;
+use Domain\Core\Agents\AgentActorType;
 use Domain\Tasks\Models\Task;
 use Generator;
 
@@ -18,7 +18,7 @@ use Generator;
  * Holds an agent's stop once while it has a task started, asking it to log, close or block the task first; the stop
  * right after passes, so an agent is never stuck.
  */
-#[State(AgentRecipient::class, 'tasks.root', isRoot: true)]
+#[State(AgentActorType::class, 'tasks.root', isRoot: true)]
 final class TasksRootState extends ActorState
 {
 

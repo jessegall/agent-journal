@@ -7,11 +7,11 @@ namespace Domain\Scripts\States;
 use App\Engine\Actors\Contracts;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Some;
-use App\Engine\Scripting\ScriptDelivery;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
+use Domain\Scripts\Data\ScriptDeliveryData;
 use Domain\Scripts\Runs\ScriptTriggerRunner;
 use Generator;
 
@@ -120,7 +120,7 @@ final class ScriptHooksState extends ActorState
     public function onSessionEnded(HookCall $call): Generator
     {
         $occurrenceKey = HookType::SessionEnded->value.':'.hash('sha256', serialize($call));
-        $delivery = ScriptDelivery::forOccurrence($occurrenceKey);
+        $delivery = ScriptDeliveryData::forOccurrence($occurrenceKey);
 
         yield from $this->scripts->evaluate($this->actorId, HookType::SessionEnded, $call, $delivery);
     }
@@ -136,6 +136,6 @@ final class ScriptHooksState extends ActorState
      */
     private function inReply(HookType $hookType, HookCall $call): Generator
     {
-        yield from $this->scripts->evaluate($this->actorId, $hookType, $call, ScriptDelivery::inReply());
+        yield from $this->scripts->evaluate($this->actorId, $hookType, $call, ScriptDeliveryData::inReply());
     }
 }

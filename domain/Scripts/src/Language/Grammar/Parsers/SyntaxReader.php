@@ -7,15 +7,15 @@ namespace Domain\Scripts\Language\Grammar\Parsers;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Scripting\Enums\SyntaxPieceType;
-use App\Engine\Scripting\ScriptNode;
-use App\Engine\Scripting\SyntaxPiece;
 use Domain\Scripts\Enums\ScriptGrammarWord;
+use Domain\Scripts\Enums\SyntaxPieceType;
 use Domain\Scripts\Language\Grammar\Nodes\ArgumentNode;
 use Domain\Scripts\Language\Grammar\Nodes\LiteralNode;
 use Domain\Scripts\Language\Grammar\Nodes\OperandNode;
 use Domain\Scripts\Language\Grammar\ParseCursor;
 use Domain\Scripts\Language\Lexing\ScriptTokenType;
+use Domain\Scripts\Language\ScriptNode;
+use Domain\Scripts\Language\SyntaxPiece;
 
 /**
  * Reads the pieces that follow a word of the script language into the values of its node, each under its name.

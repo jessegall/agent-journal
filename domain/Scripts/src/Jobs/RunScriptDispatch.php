@@ -4,36 +4,30 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Jobs;
 
-use App\Engine\Bus\Command;
-use App\Engine\Bus\Contracts\BusMessage;
-use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Bus\Contracts\Job;
+use Domain\Scripts\Contracts\ScriptCommand;
 use Domain\Scripts\Runs\ScriptChain;
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\ValidationException;
 
 /**
- * Runs a command a script dispatched, as the actor the script ran for; a refusal is logged and never fails what the
- * script ran on.
+ * Runs the command a script dispatched, as the actor the script ran for.
  */
-final readonly class RunScriptDispatch implements BusMessage, ShouldQueue
+final readonly class RunScriptDispatch implements Job, ShouldQueue
 {
-    public function __construct(public Command $command) {}
+    /**
+     * @param  class-string<ScriptCommand>  $command
+     * @param  object  $values
+     */
+    public function __construct(public string $command, public object $values) {}
 
     /**
-     * Dispatches the command, and logs why the journal refused it or could not find what it names.
+     * Runs the command one step deeper in the chain of scripts.
      */
-    public function handle(CommandBus $commands, ScriptChain $chain): void
+    public function handle(Container $container, ScriptChain $chain): void
     {
-        try {
-            $chain->deeper(fn (): mixed => $commands->dispatch($this->command));
-        } catch (DomainRefusal|ValidationException|ModelNotFoundException $refusal) {
-            Log::info('A command a script dispatched was refused', [
-                'command' => $this->command::class,
-                'reason' => $refusal->getMessage(),
-            ]);
-        }
+        $command = $container->make($this->command);
+
+        $chain->attempt($command::key(), fn () => $command->run($this->values));
     }
 }

@@ -7,7 +7,7 @@ namespace Domain\Core\Agents\Commands;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\ScopedAuthenticatedCommand;
-use Domain\Core\Agents\Scripting\AgentRecipient;
+use Domain\Core\Agents\AgentActorType;
 use Override;
 
 /**
@@ -27,6 +27,6 @@ abstract readonly class AgentAuthenticatedCommand extends Command implements Sco
     #[Override]
     public static function actorType(): string
     {
-        return AgentRecipient::class;
+        return AgentActorType::class;
     }
 }

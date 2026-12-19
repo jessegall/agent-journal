@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Runs;
 
 use App\Engine\Bus\Contracts\RefusableCommandSource;
-use App\Engine\Scripting\ScriptRegistry;
+use Domain\Scripts\Language\ScriptRegistry;
 use Override;
 
 /**

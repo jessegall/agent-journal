@@ -17,6 +17,7 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\NullableType;
 use PhpParser\Node\Param;
+use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\CodeValidator;
@@ -45,7 +46,7 @@ final readonly class ForeignUseValidator extends CodeValidator
      * What a domain offers: its root classes, events, contracts with the traits that fill them, the values its API takes
      * and gives back, the layouts and requests a child page extends, its script words, and its models as a type.
      */
-    private const string OFFERED = '/^(?:\w+|(?:\w+\\\\)?(?:Events|Contracts|Concerns|Data|Dto|Resources|Enums|Exceptions|Scripting|Models|Attributes)\\\\.+|Http\\\\(?:Layouts|Requests)\\\\.+)$/';
+    private const string OFFERED = '/^(?:\w+|(?:\w+\\\\)?(?:Events|Contracts|Concerns|Data|Dto|Resources|Enums|Exceptions|Models|Attributes)\\\\.+|Http\\\\(?:Layouts|Requests)\\\\.+)$/';
 
     /**
      * The one read of another domain's form request a domain may make: the id of the record its address names.
@@ -79,6 +80,11 @@ final readonly class ForeignUseValidator extends CodeValidator
      */
     private const string STATE_CLASS = 'ActorState';
 
+    /**
+     * The contract of a trigger of the script language, which may name the command a script waits for.
+     */
+    private const string TRIGGER_CONTRACT = 'ScriptTrigger';
+
     // ----------[ Rule ]----------
 
     /**
@@ -87,7 +93,7 @@ final readonly class ForeignUseValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'foreign-use:2';
+        return 'foreign-use:3';
     }
 
     /**
@@ -192,13 +198,14 @@ final readonly class ForeignUseValidator extends CodeValidator
     private static function usesOf(ClassLike $class, string $domain): array
     {
         $isState = ($class->extends ?? null) instanceof Name && $class->extends->getLast() === self::STATE_CLASS;
+        $isCommandUser = $isState || self::isTrigger($class);
         $facts = [];
 
         foreach (NodeIndex::findInstanceOf($class, Name::class) as $name) {
             $full = DomainDependencyReader::fullNameOf($name);
             [$usedDomain, $path] = self::pathOf($full);
 
-            if ($usedDomain === '' || $usedDomain === $domain || ($isState && str_starts_with($path, 'Commands\\'))) {
+            if ($usedDomain === '' || $usedDomain === $domain || ($isCommandUser && str_starts_with($path, 'Commands\\'))) {
                 continue;
             }
 
@@ -208,6 +215,16 @@ final readonly class ForeignUseValidator extends CodeValidator
         }
 
         return $facts;
+    }
+
+    /**
+     * Whether the class is a trigger of the script language, whose source may be a command of another domain.
+     */
+    private static function isTrigger(ClassLike $class): bool
+    {
+        $contracts = $class instanceof Class_ ? $class->implements : [];
+
+        return array_any($contracts, static fn (Name $contract): bool => $contract->getLast() === self::TRIGGER_CONTRACT);
     }
 
     /**
@@ -537,7 +554,7 @@ final readonly class ForeignUseValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a helper, a status, a command, a relation to a domain not required and a read below a record, also through a method of the record, a nullable record and a request\'s record, are found, and so is any read of a request but its id; the API, an event, a value, a record\'s own column, a relation to a required domain and a command a state yields are not',
+                        'a helper, a status, a command, a relation to a domain not required and a read below a record, also through a method of the record, a nullable record and a request\'s record, are found, and so is any read of a request but its id; the API, an event, a value, a record\'s own column, a relation to a required domain, a command a state yields and one a trigger of a script waits for are not',
                         ['tests/Fixtures/ForeignUses'],
                         [
                             "16\tShades relates its records to Lamps's Lamp, a domain it does not require",

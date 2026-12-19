@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language\Grammar\Parsers;
 
-use App\Engine\Scripting\ScriptRegistry;
 use Domain\Scripts\Enums\ScriptGrammarWord;
 use Domain\Scripts\Language\Grammar\Nodes\DifferenceNode;
 use Domain\Scripts\Language\Grammar\Nodes\FieldNode;
@@ -15,6 +14,7 @@ use Domain\Scripts\Language\Grammar\Nodes\SumNode;
 use Domain\Scripts\Language\Grammar\ParseCursor;
 use Domain\Scripts\Language\Lexing\ScriptToken;
 use Domain\Scripts\Language\Lexing\ScriptTokenType;
+use Domain\Scripts\Language\ScriptRegistry;
 
 /**
  * Parses a value, a field or a list of values in parentheses.

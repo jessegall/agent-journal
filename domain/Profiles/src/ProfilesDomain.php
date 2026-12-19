@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Profiles;
 
 use App\Engine\Domains\Contracts\Domain;
-use App\Engine\Domains\Contracts\ScriptBindingProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
@@ -56,7 +55,6 @@ use Domain\Profiles\Mcp\Tools\SaveToolkitSelectionTool;
 use Domain\Profiles\Mcp\Tools\UpdateProfileTool;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Publishing\HiddenProfileAgentSource;
-use Domain\Profiles\Scripting\ProfileScriptBinding;
 use Domain\Profiles\States\ProfileRootState;
 use Domain\Profiles\States\ValidateChangesState;
 use Domain\Profiles\Support\ProfileDockerAccess;
@@ -70,7 +68,7 @@ use Override;
  * The Profiles domain: the settings an agent starts with: which program and model it runs on, and the brief it starts
  * from.
  */
-final readonly class ProfilesDomain implements DockerAccessProvider, Domain, InstructionFilterProvider, InstructionPlaceholderProvider, InstructionSourceProvider, InternalAgentSourceProvider, PublishedChangeProvider, ScreenProvider, ScriptBindingProvider, ToolkitChoiceSourceProvider, ToolkitsTabProvider
+final readonly class ProfilesDomain implements DockerAccessProvider, Domain, InstructionFilterProvider, InstructionPlaceholderProvider, InstructionSourceProvider, InternalAgentSourceProvider, PublishedChangeProvider, ScreenProvider, ToolkitChoiceSourceProvider, ToolkitsTabProvider
 {
     #[Override]
     public function title(): string
@@ -206,12 +204,6 @@ final readonly class ProfilesDomain implements DockerAccessProvider, Domain, Ins
     public function publishedChangeEvents(): array
     {
         return [ProfileUpdated::class, ProfileHiddenValuesUpdated::class, ProfileAgentAdded::class];
-    }
-
-    #[Override]
-    public function scriptBindings(): array
-    {
-        return [ProfileScriptBinding::class];
     }
 
     #[Override]

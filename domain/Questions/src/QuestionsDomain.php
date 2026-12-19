@@ -8,7 +8,6 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
-use App\Engine\Scripting\Contracts\ScriptTriggerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Http\Menus\Contracts\MenuExtensionProvider;
 use App\Http\Pages\Contracts\RecordCardProvider;
@@ -33,12 +32,13 @@ use Domain\Questions\Mcp\Tools\IndexQuestionsTool;
 use Domain\Questions\Mcp\Tools\UpdateQuestionTool;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Scripting\QuestionCreatedTrigger;
+use Domain\Scripts\ScriptsDomain;
 use Override;
 
 /**
  * The Questions domain: a choice only the user can make, put with its context and answered once.
  */
-final readonly class QuestionsDomain implements Domain, ExtensionProvider, MenuExtensionProvider, RecordCardProvider, ScreenProvider, ScriptTriggerProvider
+final readonly class QuestionsDomain implements Domain, ExtensionProvider, MenuExtensionProvider, RecordCardProvider, ScreenProvider
 {
     #[Override]
     public function title(): string
@@ -57,7 +57,7 @@ final readonly class QuestionsDomain implements Domain, ExtensionProvider, MenuE
     {
         return new DependencyDeclaration(
             required: [AgentsDomain::class, InboxesDomain::class],
-            optional: [ChatDomain::class],
+            optional: [ChatDomain::class, ScriptsDomain::class],
         );
     }
 
@@ -157,14 +157,8 @@ final readonly class QuestionsDomain implements Domain, ExtensionProvider, MenuE
     }
 
     #[Override]
-    public function scriptTriggers(): array
-    {
-        return [QuestionCreatedTrigger::class];
-    }
-
-    #[Override]
     public function extensions(): array
     {
-        return [NewQuestionMark::class];
+        return [NewQuestionMark::class, QuestionCreatedTrigger::class];
     }
 }

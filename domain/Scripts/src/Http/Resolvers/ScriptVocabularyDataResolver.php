@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Resolvers;
 
-use App\Engine\Scripting\ScriptRegistry;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Scripts\Data\ScriptVocabularyData;
+use Domain\Scripts\Language\ScriptRegistry;
 use Override;
 
 /**

@@ -323,9 +323,9 @@ code. Read it before writing or changing a domain.
 
 ## What a domain adds to others
 
-- Everything a domain adds to a page, a menu, a chat or a script follows one pattern: a class says one thing, and the
-  domain class only names it. The interface of the class is the thing (`ReaderExtension`, `RecordCard`,
-  `ScriptTrigger`), the interface of the domain is that name with `Provider` (`ReaderExtensionProvider::readerExtensions()`),
+- Everything a domain adds to a page, a menu or a chat follows one pattern: a class says one thing, and the
+  domain class only names it. The interface of the class is the thing (`ReaderExtension`,
+  `RecordCard`), the interface of the domain is that name with `Provider` (`ReaderExtensionProvider::readerExtensions()`),
   and `DomainRegistry::providing()` finds the domains. Never a verb phrase (`PublishesFiles`), and never a domain class
   that reads records itself. These interfaces live with whoever reads them: in core when core itself does, in the domain
   that reads them otherwise, which the filling domain then names in `dependencies()` (see "Core or domain").
@@ -338,8 +338,12 @@ code. Read it before writing or changing a domain.
 - What follows in one domain from an event of another is an ordinary listener in `listeners()` that dispatches a command.
   Never a listener of a special kind, and never a contract of the engine that stands in for the other domain's command.
 - A contract takes one base type, never a list of its kinds: `AgentNotice`, not `InboxMessageNotice|FinishedWaitNotice`.
-- A name a script uses is `Journal.<Domain>.<Events or Commands>.<key>`. A domain gives only the key, the last part, which
-  may have dots of its own to make groups; the journal puts the rest in front. Nothing that is not registered has a name.
+- The script language belongs to Scripts, and every word of it is a class in `extensions()`: a `ScriptTrigger`, a
+  `ScriptCommand`, a `ScriptEnum`. A domain that knows of Scripts, such as Tasks, gives the words about itself; Scripts gives
+  those about the domains it is built on and about Chat, Profiles and Notifications, which do not know it. A word says its
+  key and the domain it is about, and its full name follows from that: `Journal.<Domain>.<Events or Commands>.<key>`. What a
+  script sends out goes through the API of that domain, from a job of Scripts. A trigger may name a command of a domain
+  Scripts requires as what it waits for.
 - One record has one card: the same `RecordCard` shows in a chat and beside it. No place makes a card class of its own.
 - The chat an agent works in comes from its run. The newest chat of an actor is never taken for it.
 - A domain that only has something extra for another one names it as `optional` in its `dependencies()`, and each class that needs it is

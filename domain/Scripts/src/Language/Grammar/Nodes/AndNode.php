@@ -6,7 +6,7 @@ namespace Domain\Scripts\Language\Grammar\Nodes;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Scripting\Contracts\ScriptRun;
+use Domain\Scripts\Contracts\ScriptRun;
 use Domain\Scripts\Enums\ScriptGrammarWord;
 use Override;
 

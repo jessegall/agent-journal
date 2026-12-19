@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Scripting\Enums\ScriptType;
+use Domain\Scripts\Enums\ScriptType;
 use Domain\Scripts\Language\Grammar\ScriptParser;
 use Domain\Scripts\Nodes\BlockNode;
 use Domain\Scripts\Nodes\StoreNode;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Keywords;
 
-use App\Engine\Scripting\Contracts\ScriptKeyword;
-use App\Engine\Scripting\KeywordSyntax;
+use Domain\Scripts\Contracts\ScriptKeyword;
+use Domain\Scripts\Language\KeywordSyntax;
 use Domain\Scripts\Nodes\DenyNode;
 use Override;
 
@@ -23,7 +23,7 @@ final readonly class DenyKeyword implements ScriptKeyword
     #[Override]
     public function syntax(): KeywordSyntax
     {
-        return KeywordSyntax::line()->withValue('value');
+        return KeywordSyntax::line()->withValue();
     }
 
     #[Override]

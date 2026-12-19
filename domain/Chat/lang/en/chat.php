@@ -293,10 +293,6 @@ return [
 
     'panel_of.label' => 'Panels',
 
-    // ----------[ Scripting ]----------
-
-    'scripting.chat_page_input.inbox_id' => 'The id of the chat to open, such as event.inboxId.',
-
     // ----------[ Stop ]----------
 
     'stop.label' => 'Stop',

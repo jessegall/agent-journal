@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Runs;
 
-use App\Engine\Scripting\ScriptRegistry;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Scripts\Language\ScriptRegistry;
 use Domain\Scripts\Nodes\SendNode;
 use Domain\Scripts\Runs\CachedBlock;
 use Domain\Scripts\Runs\CompiledScriptCache;

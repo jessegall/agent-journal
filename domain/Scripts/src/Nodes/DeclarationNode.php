@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Nodes;
 
-use App\Engine\Scripting\Contracts\ScriptRun;
-use App\Engine\Scripting\Contracts\ScriptValidation;
-use App\Engine\Scripting\ScriptNode;
+use Domain\Scripts\Contracts\ScriptRun;
+use Domain\Scripts\Contracts\ScriptValidation;
+use Domain\Scripts\Language\ScriptNode;
 use Override;
 
 /**

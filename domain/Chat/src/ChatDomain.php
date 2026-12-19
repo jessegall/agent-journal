@@ -10,7 +10,6 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Instructions\Contracts\InstructionSourceProvider;
-use App\Engine\Scripting\Contracts\ScriptPageProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
 use App\Engine\Sessions\Events\DriverRunStarted;
@@ -79,7 +78,6 @@ use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
 use Domain\Chat\Mcp\Tools\CreateDockItemTool;
 use Domain\Chat\Mcp\Tools\DeleteChatMarkTool;
 use Domain\Chat\Mcp\Tools\UndockItemTool;
-use Domain\Chat\Scripting\ChatScriptPage;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Events\AgentWaitEvent;
@@ -91,7 +89,7 @@ use Override;
 /**
  * The Chat domain: an inbox drawn as a chat, with the marks of what its actors are doing.
  */
-final readonly class ChatDomain implements ContextMenuProvider, Domain, InstructionSourceProvider, LandingWayProvider, MenuExtensionProvider, RecordCardProvider, ScreenProvider, ScriptPageProvider, SharedPropsProvider
+final readonly class ChatDomain implements ContextMenuProvider, Domain, InstructionSourceProvider, LandingWayProvider, MenuExtensionProvider, RecordCardProvider, ScreenProvider, SharedPropsProvider
 {
     #[Override]
     public function title(): string
@@ -276,11 +274,5 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
     public function sharedProps(): array
     {
         return [FloatingDockItemsPropsData::from([])];
-    }
-
-    #[Override]
-    public function scriptPages(): array
-    {
-        return [ChatScriptPage::class];
     }
 }

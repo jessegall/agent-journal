@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Language;
 
-use App\Engine\Scripting\ScriptRegistry;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Data\CompiledScriptData;
@@ -12,10 +11,11 @@ use Domain\Scripts\Data\ScriptNameData;
 use Domain\Scripts\Data\ScriptTestCaseData;
 use Domain\Scripts\Data\ScriptVocabularyData;
 use Domain\Scripts\Data\ScriptWordData;
+use Domain\Scripts\Language\ScriptRegistry;
 use Domain\Scripts\Language\ScriptTester;
+use Domain\Scripts\Tests\Fixtures\StartsWithout;
+use Domain\Scripts\Tests\Fixtures\WorkspaceWordsDomain;
 use Override;
-use Tests\Engine\Fixtures\StartsWithout;
-use Tests\Engine\Fixtures\WorkspaceWordsDomain;
 
 #[Tests(ScriptVocabularyData::class)]
 final class ScriptVocabularyDataTest extends EngineTestCase

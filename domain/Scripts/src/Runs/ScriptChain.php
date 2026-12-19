@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Runs;
 
+use App\Engine\Bus\Exceptions\DomainRefusal;
 use Closure;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Log\Context\Repository;
+use Illuminate\Validation\ValidationException;
+use Psr\Log\LoggerInterface;
 
 /**
  * How deep a chain of scripts that answer each other is, and which scripts are in it, kept in Laravel's Context so it
@@ -33,7 +37,7 @@ final readonly class ScriptChain
      */
     private const string NOTIFIED_KEY = 'scripts.chain.notified';
 
-    public function __construct(private Repository $context) {}
+    public function __construct(private Repository $context, private LoggerInterface $log) {}
 
     /**
      * Whether the chain is as deep as a chain may go.
@@ -95,6 +99,24 @@ final readonly class ScriptChain
             return $work();
         } finally {
             $this->context->addHidden(self::DEPTH_KEY, $depth);
+        }
+    }
+
+    /**
+     * Does what a script sends out one step deeper in the chain; a refusal of the journal is written to the log.
+     *
+     * @param  string  $name  what is done, for the log
+     * @param  Closure(): void  $work
+     */
+    public function attempt(string $name, Closure $work): void
+    {
+        try {
+            $this->deeper($work);
+        } catch (DomainRefusal|ValidationException|ModelNotFoundException $refusal) {
+            $this->log->info('What a script sent was refused', [
+                'name' => $name,
+                'reason' => $refusal->getMessage(),
+            ]);
         }
     }
 

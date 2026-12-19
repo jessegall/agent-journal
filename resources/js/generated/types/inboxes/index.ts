@@ -6,14 +6,6 @@ export type CreateMessageData = {
 readonly body: string,
 readonly files: undefined[],
 };
-export type CreateMessageInput = {
-readonly inboxId: string,
-readonly body: string,
-};
-export type CreateMessageRequestedPayload = {
-readonly inboxId: string,
-readonly body: string,
-};
 export type CreateUploadData = {
 readonly file: undefined,
 };
@@ -118,13 +110,6 @@ pendingAction?: PageActionData | null,
 selectedKey: string | null,
 hasTopBar: boolean,
 };
-export type MessageCreatedPayload = {
-readonly inboxId: string,
-readonly messageId: string,
-readonly number: number,
-readonly authorId: string,
-readonly body: string,
-};
 export type MessageListFilter = 'all' | 'replies';
 export type MessageReactionData = {
 readonly reaction: Reaction,
@@ -136,12 +121,6 @@ readonly actorId: string,
 readonly reaction: Reaction,
 readonly createdAt: string,
 readonly root: MessageResource | null,
-};
-export type MessageReadPayload = {
-readonly inboxId: string,
-readonly messageId: string,
-readonly number: number,
-readonly readerId: string,
 };
 export type MessageReaderResource = {
 readonly id: string,
@@ -192,9 +171,6 @@ readonly uploads: UploadResource[],
 readonly reactions: MessageReactionResource[],
 };
 export type Reaction = '👍' | '❤️' | '😂' | '🎉' | '👀' | '✅';
-export type ReadMessageInput = {
-readonly messageId: string,
-};
 export type TaggedReplyBody = {
 readonly inboxId: string,
 readonly messageNumber: number,

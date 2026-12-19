@@ -6,7 +6,7 @@ namespace Domain\Scripts\Nodes;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
-use App\Engine\Scripting\ScriptNode;
+use Domain\Scripts\Language\ScriptNode;
 use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 

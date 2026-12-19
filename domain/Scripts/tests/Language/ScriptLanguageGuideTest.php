@@ -9,9 +9,9 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Language\Grammar\ScriptParser;
 use Domain\Scripts\Language\ScriptLanguageGuide;
 use Domain\Scripts\Language\ScriptValidator;
+use Domain\Scripts\Tests\Fixtures\EchoKeyword;
+use Domain\Scripts\Tests\Fixtures\EchoWordsDomain;
 use Override;
-use Tests\Engine\Fixtures\EchoKeyword;
-use Tests\Engine\Fixtures\EchoWordsDomain;
 
 #[Tests(ScriptLanguageGuide::class)]
 final class ScriptLanguageGuideTest extends EngineTestCase

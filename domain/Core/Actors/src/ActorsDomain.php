@@ -9,23 +9,18 @@ use App\Engine\Actors\Contracts\ActorSourceProvider;
 use App\Engine\Domains\Contracts\CoreDomain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
-use App\Engine\Scripting\Contracts\ScriptScopeProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
 use Domain\Core\Actors\Commands\CreateActor\CreateActorCommand;
 use Domain\Core\Actors\Commands\UpdateActor\UpdateActorCommand;
 use Domain\Core\Actors\Models\Actor;
-use Domain\Core\Actors\Scripting\AgentScope;
-use Domain\Core\Actors\Scripting\AnyScope;
-use Domain\Core\Actors\Scripting\MeScope;
-use Domain\Core\Actors\Scripting\UserScope;
 use Domain\Core\Actors\Support\ActorsNameSource;
 use Override;
 
 /**
  * The Actors domain: who acts.
  */
-final readonly class ActorsDomain implements ActorNameSourceProvider, ActorSourceProvider, CoreDomain, ScriptScopeProvider
+final readonly class ActorsDomain implements ActorNameSourceProvider, ActorSourceProvider, CoreDomain
 {
     #[Override]
     public function title(): string
@@ -121,11 +116,5 @@ final readonly class ActorsDomain implements ActorNameSourceProvider, ActorSourc
     public function actorSources(): array
     {
         return [ActorsApi::class];
-    }
-
-    #[Override]
-    public function scriptScopes(): array
-    {
-        return [AgentScope::class, UserScope::class, MeScope::class, AnyScope::class];
     }
 }

@@ -6,14 +6,7 @@ namespace Domain\Scripts\Language;
 
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Scripting\Contracts\RegisteredName;
-use App\Engine\Scripting\RegisteredDispatch;
-use App\Engine\Scripting\RegisteredEnum;
-use App\Engine\Scripting\RegisteredPage;
-use App\Engine\Scripting\RegisteredScope;
-use App\Engine\Scripting\RegisteredTrigger;
-use App\Engine\Scripting\ScriptNode;
-use App\Engine\Scripting\ScriptRegistry;
+use Domain\Scripts\Contracts\RegisteredName;
 use Domain\Scripts\Nodes\UseNode;
 use Illuminate\Support\Collection;
 

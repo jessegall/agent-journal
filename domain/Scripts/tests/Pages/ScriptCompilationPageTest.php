@@ -9,10 +9,10 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Http\Pages\ScriptCompilationPage;
 use Domain\Scripts\Resources\ScriptResource;
 use Domain\Scripts\ScriptsApi;
+use Domain\Scripts\Tests\Fixtures\EchoWordsDomain;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Override;
-use Tests\Engine\Fixtures\EchoWordsDomain;
 
 #[PageTest(ScriptCompilationPage::class)]
 final class ScriptCompilationPageTest extends EngineTestCase

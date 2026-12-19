@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Engine\Scripting\ScriptRegistry;
+use Domain\Scripts\Language\ScriptRegistry;
 use Illuminate\Container\Container;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;

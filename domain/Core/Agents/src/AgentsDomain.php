@@ -13,8 +13,6 @@ use App\Engine\Domains\NavigationSection;
 use App\Engine\Drivers\Accounts\Events\AccountEvent;
 use App\Engine\Instructions\Contracts\InstructionPlaceholderProvider;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
-use App\Engine\Scripting\Contracts\ScriptRecipientProvider;
-use App\Engine\Scripting\Contracts\ScriptTriggerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Sessions\Contracts\RunSubjectResolverProvider;
 use App\Engine\Sessions\Events\DriverRunEnded;
@@ -57,16 +55,6 @@ use Domain\Core\Agents\Mcp\Tools\IndexAgentsTool;
 use Domain\Core\Agents\Mcp\Tools\StartAgentWaitTool;
 use Domain\Core\Agents\Mcp\Tools\UpdateAgentTool;
 use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Agents\Scripting\AgentRecipient;
-use Domain\Core\Agents\Scripting\PromptSubmittedTrigger;
-use Domain\Core\Agents\Scripting\SessionEndedTrigger;
-use Domain\Core\Agents\Scripting\SessionResumedTrigger;
-use Domain\Core\Agents\Scripting\SessionStartedTrigger;
-use Domain\Core\Agents\Scripting\StopRequestedTrigger;
-use Domain\Core\Agents\Scripting\SubagentStartedTrigger;
-use Domain\Core\Agents\Scripting\SubagentStoppedTrigger;
-use Domain\Core\Agents\Scripting\ToolFinishedTrigger;
-use Domain\Core\Agents\Scripting\ToolRequestedTrigger;
 use Domain\Core\Agents\States\AgentsRootState;
 use Domain\Core\Agents\States\ClassifyCommandsState;
 use Domain\Core\Agents\States\HeldNoticesState;
@@ -86,7 +74,7 @@ use Override;
 /**
  * The Agents domain: the named, numbered profiles of actors.
  */
-final readonly class AgentsDomain implements ActorDriverSourceProvider, ContextMenuProvider, CoreDomain, InstructionPlaceholderProvider, RunSubjectResolverProvider, ScreenProvider, ScriptRecipientProvider, ScriptTriggerProvider
+final readonly class AgentsDomain implements ActorDriverSourceProvider, ContextMenuProvider, CoreDomain, InstructionPlaceholderProvider, RunSubjectResolverProvider, ScreenProvider
 {
     #[Override]
     public function title(): string
@@ -279,27 +267,5 @@ final readonly class AgentsDomain implements ActorDriverSourceProvider, ContextM
     public function instructionPlaceholders(): array
     {
         return [AgentNamePlaceholder::class];
-    }
-
-    #[Override]
-    public function scriptTriggers(): array
-    {
-        return [
-            SessionStartedTrigger::class,
-            SessionResumedTrigger::class,
-            PromptSubmittedTrigger::class,
-            ToolRequestedTrigger::class,
-            ToolFinishedTrigger::class,
-            StopRequestedTrigger::class,
-            SessionEndedTrigger::class,
-            SubagentStartedTrigger::class,
-            SubagentStoppedTrigger::class,
-        ];
-    }
-
-    #[Override]
-    public function scriptRecipients(): array
-    {
-        return [AgentRecipient::class];
     }
 }

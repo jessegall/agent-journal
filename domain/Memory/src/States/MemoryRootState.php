@@ -12,7 +12,7 @@ use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateBuilder;
-use Domain\Core\Agents\Scripting\AgentRecipient;
+use Domain\Core\Agents\AgentActorType;
 use Domain\Memory\Commands\FadeMemories\FadeMemoriesCommand;
 use Domain\Memory\Models\Memory;
 use Generator;
@@ -22,7 +22,7 @@ use Override;
  * The state every agent starts with for its memories: it shows them at the start of a session and pushes the states in
  * which the agent keeps and weighs them.
  */
-#[State(AgentRecipient::class, 'memory.root', isRoot: true)]
+#[State(AgentActorType::class, 'memory.root', isRoot: true)]
 final class MemoryRootState extends ActorState
 {
     /**

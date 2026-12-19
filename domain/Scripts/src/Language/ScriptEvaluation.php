@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language;
 
-use App\Engine\Bus\Command;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Reflection\Reflector;
-use App\Engine\Scripting\Contracts\ScriptPage;
-use App\Engine\Scripting\Contracts\ScriptRecipient;
-use App\Engine\Scripting\Contracts\ScriptRun;
-use App\Engine\Scripting\RegisteredDispatch;
-use App\Engine\Scripting\ScriptDelivery;
 use App\Engine\States\ContextLine;
 use App\Engine\States\StateResponse;
 use Domain\Scripts\Commands\OpenScriptPage\OpenScriptPageCommand;
+use Domain\Scripts\Contracts\ScriptPage;
+use Domain\Scripts\Contracts\ScriptRecipient;
+use Domain\Scripts\Contracts\ScriptRun;
 use Domain\Scripts\Data\OpenScriptPageData;
+use Domain\Scripts\Data\ScriptDeliveryData;
 use Domain\Scripts\Exceptions\ScriptValidatorBroken;
+use Domain\Scripts\Jobs\RunScriptDispatch;
+use Domain\Scripts\Jobs\SendScriptText;
 use Domain\Scripts\Language\Grammar\Nodes\ArgumentNode;
 use Generator;
 use Illuminate\Validation\ValidationException;
@@ -28,7 +28,7 @@ use Spatie\LaravelData\Exceptions\CannotCreateData;
 /**
  * What a script reads while it runs, and what its statements give: lines, refusals and commands.
  *
- * @phpstan-type ScriptOutput ContextLine|StateResponse|Command
+ * @phpstan-type ScriptOutput ContextLine|StateResponse|RunScriptDispatch|SendScriptText|OpenScriptPageCommand
  */
 final class ScriptEvaluation implements ScriptRun
 {
@@ -48,13 +48,13 @@ final class ScriptEvaluation implements ScriptRun
      * @param  array<string, mixed>  $objects
      * @param  Option<ScriptRecipient>  $recipient  the type of actor the run is for; none in a test
      * @param  ScriptNameResolver  $names  the names the script knows, its commands among them
-     * @param  ScriptDelivery  $scriptDelivery  whether the actor reads the run's text in its reply, or later
+     * @param  ScriptDeliveryData  $scriptDelivery  whether the actor reads the run's text in its reply, or later
      * @param  array<string, mixed>  $storeStarts  the first value of each store, by the name the script calls it
      */
     public function __construct(
         private readonly array $objects,
         public readonly ScriptNameResolver $names,
-        public readonly ScriptDelivery $scriptDelivery,
+        public readonly ScriptDeliveryData $scriptDelivery,
         private readonly array $storeStarts,
         public readonly Option $recipient = new None(),
     ) {}
@@ -100,7 +100,7 @@ final class ScriptEvaluation implements ScriptRun
      * {@inheritDoc}
      */
     #[Override]
-    public function delivery(): ScriptDelivery
+    public function delivery(): ScriptDeliveryData
     {
         return $this->scriptDelivery;
     }
@@ -118,17 +118,30 @@ final class ScriptEvaluation implements ScriptRun
      * {@inheritDoc}
      */
     #[Override]
-    public function send(string $text): ContextLine|Command
+    public function send(string $text): ContextLine|SendScriptText
     {
-        return $this->recipient->map(fn (ScriptRecipient $recipient): ContextLine|Command => $recipient->send($this, $text))
-            ->getOrCall(fn (): ContextLine => $this->lineOf($text));
+        foreach ($this->recipient->filterNot($this->readsHere(...)) as $recipient) {
+            $actorId = (string) $this->valueAt(['actor', 'id']);
+
+            return new SendScriptText($recipient::class, $actorId, $this->scriptDelivery, $text);
+        }
+
+        return $this->lineOf($text);
+    }
+
+    /**
+     * Whether the recipient reads the run's text in the answer to its own hook call.
+     */
+    private function readsHere(ScriptRecipient $recipient): bool
+    {
+        return $this->scriptDelivery->isReadInReply && $recipient->readsReplies();
     }
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function commandOf(string $name, array $values): Command|ContextLine
+    public function commandOf(string $name, array $values): RunScriptDispatch|ContextLine
     {
         $registered = $this->names->commandOf($name);
 
@@ -180,7 +193,7 @@ final class ScriptEvaluation implements ScriptRun
      * The command that opens the address on the page the actor has open, as the list the line gives.
      *
      * @param  string  $address
-     * @return list<Command>
+     * @return list<OpenScriptPageCommand>
      */
     private static function openingsOf(string $address): array
     {
@@ -188,19 +201,19 @@ final class ScriptEvaluation implements ScriptRun
     }
 
     /**
-     * The command of the journal the values make, one value without a name given to the only value it takes.
+     * The command with the values, one value without a name given to the only value it takes.
      *
      * @param  RegisteredDispatch  $registered
      * @param  array<string, mixed>  $values
-     * @return Command
+     * @return RunScriptDispatch
      */
-    private function commandWith(RegisteredDispatch $registered, array $values): Command
+    private function commandWith(RegisteredDispatch $registered, array $values): RunScriptDispatch
     {
         $valuesClass = $registered->command->values();
         $named = self::namedValues($valuesClass, $values);
         $input = $valuesClass::from($named);
 
-        return $registered->command->commandFor($input);
+        return new RunScriptDispatch($registered->command::class, $input);
     }
 
     /**

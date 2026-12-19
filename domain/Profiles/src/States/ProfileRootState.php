@@ -14,7 +14,7 @@ use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateBuilder;
 use App\Engine\States\StateResponse;
-use Domain\Core\Agents\Scripting\AgentRecipient;
+use Domain\Core\Agents\AgentActorType;
 use Domain\Profiles\Models\Profile;
 use Generator;
 
@@ -22,7 +22,7 @@ use Generator;
  * Holds an agent to its profile's access: refuses the tools it does not allow, and starts the checks of its requirements
  * when it changes files. The profile counts as it is at each call.
  */
-#[State(AgentRecipient::class, 'profiles.root', isRoot: true)]
+#[State(AgentActorType::class, 'profiles.root', isRoot: true)]
 final class ProfileRootState extends ActorState
 {
     public function __construct(private readonly StateBuilder $states) {}

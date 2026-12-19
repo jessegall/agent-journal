@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language\Grammar\Nodes;
 
-use App\Engine\Scripting\Contracts\ScriptPredicate;
-use App\Engine\Scripting\Contracts\ScriptRun;
-use App\Engine\Scripting\Contracts\ScriptValidation;
-use App\Engine\Scripting\Enums\ScriptType;
+use Domain\Scripts\Contracts\ScriptPredicate;
+use Domain\Scripts\Contracts\ScriptRun;
+use Domain\Scripts\Contracts\ScriptValidation;
+use Domain\Scripts\Enums\ScriptType;
 use Override;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\MapInputName;

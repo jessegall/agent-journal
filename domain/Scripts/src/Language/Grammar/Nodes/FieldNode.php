@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Scripts\Language\Grammar\Nodes;
 
 use App\Engine\Options\Option;
-use App\Engine\Scripting\Contracts\ScriptRun;
-use App\Engine\Scripting\Contracts\ScriptValidation;
+use Domain\Scripts\Contracts\ScriptRun;
+use Domain\Scripts\Contracts\ScriptValidation;
 use Domain\Scripts\Language\Lexing\SourcePositionData;
 use Override;
 

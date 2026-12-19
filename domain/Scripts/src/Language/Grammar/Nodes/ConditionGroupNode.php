@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language\Grammar\Nodes;
 
-use App\Engine\Scripting\Contracts\ScriptValidation;
+use Domain\Scripts\Contracts\ScriptValidation;
 use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 

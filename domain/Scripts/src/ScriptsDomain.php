@@ -12,15 +12,16 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Domains\ScheduledJob;
-use App\Engine\Scripting\Contracts\ScriptComparisonProvider;
-use App\Engine\Scripting\Contracts\ScriptKeywordProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
+use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
+use Domain\Notifications\NotificationsDomain;
 use Domain\Profiles\ProfilesDomain;
+use Domain\Scripts\Bindings\ProfileScriptBinding;
 use Domain\Scripts\Commands\CompileScript\CompileScriptCommand;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Commands\CreateScriptTestRun\CreateScriptTestRunCommand;
@@ -43,6 +44,8 @@ use Domain\Scripts\Comparisons\LessThanComparison;
 use Domain\Scripts\Comparisons\MembershipComparison;
 use Domain\Scripts\Comparisons\PrefixComparison;
 use Domain\Scripts\Comparisons\SuffixComparison;
+use Domain\Scripts\Dispatches\CreateMessageDispatch;
+use Domain\Scripts\Dispatches\ReadMessageDispatch;
 use Domain\Scripts\Http\Pages\AgentStorePage;
 use Domain\Scripts\Http\Pages\ProfileScriptsPage;
 use Domain\Scripts\Http\Pages\ScriptChatPage;
@@ -79,17 +82,103 @@ use Domain\Scripts\Mcp\Tools\DeleteScriptTool;
 use Domain\Scripts\Mcp\Tools\ReadScriptTool;
 use Domain\Scripts\Mcp\Tools\UpdateScriptTool;
 use Domain\Scripts\Models\Script;
+use Domain\Scripts\Pages\ChatScriptPage;
+use Domain\Scripts\Recipients\AgentRecipient;
+use Domain\Scripts\Recipients\UserRecipient;
 use Domain\Scripts\Runs\ScriptCommandSource;
+use Domain\Scripts\Scopes\AgentScope;
+use Domain\Scripts\Scopes\AnyScope;
+use Domain\Scripts\Scopes\MeScope;
+use Domain\Scripts\Scopes\UserScope;
 use Domain\Scripts\States\ScriptHooksState;
 use Domain\Scripts\States\ScriptsRootState;
 use Domain\Scripts\States\ScriptStopState;
+use Domain\Scripts\Triggers\CreateMessageRequestedTrigger;
+use Domain\Scripts\Triggers\MessageCreatedTrigger;
+use Domain\Scripts\Triggers\MessageReadTrigger;
+use Domain\Scripts\Triggers\PromptSubmittedTrigger;
+use Domain\Scripts\Triggers\SessionEndedTrigger;
+use Domain\Scripts\Triggers\SessionResumedTrigger;
+use Domain\Scripts\Triggers\SessionStartedTrigger;
+use Domain\Scripts\Triggers\StopRequestedTrigger;
+use Domain\Scripts\Triggers\SubagentStartedTrigger;
+use Domain\Scripts\Triggers\SubagentStoppedTrigger;
+use Domain\Scripts\Triggers\ToolFinishedTrigger;
+use Domain\Scripts\Triggers\ToolRequestedTrigger;
 use Override;
 
 /**
  * The Scripts domain: scripts in the script language, run for every agent's hooks and events.
  */
-final readonly class ScriptsDomain implements Domain, ExtensionProvider, ScheduledJobProvider, ScreenProvider, ScriptComparisonProvider, ScriptKeywordProvider
+final readonly class ScriptsDomain implements Domain, ExtensionProvider, ScheduledJobProvider, ScreenProvider
 {
+    /**
+     * The keywords of the language.
+     */
+    private const array KEYWORDS = [
+        UseKeyword::class,
+        GlobalScopeKeyword::class,
+        LocalScopeKeyword::class,
+        OnKeyword::class,
+        IfKeyword::class,
+        SendKeyword::class,
+        RedirectKeyword::class,
+        DenyKeyword::class,
+        StopKeyword::class,
+        RequireKeyword::class,
+        DispatchKeyword::class,
+        VarKeyword::class,
+        ForEachKeyword::class,
+        LocalStoreKeyword::class,
+        ActorStoreKeyword::class,
+        GlobalStoreKeyword::class,
+        SetKeyword::class,
+        ClearKeyword::class,
+    ];
+
+    /**
+     * What a condition of a script can check.
+     */
+    private const array CONDITIONS = [
+        EqualityComparison::class,
+        InequalityComparison::class,
+        EmptyValuePredicate::class,
+        FilledValuePredicate::class,
+        MembershipComparison::class,
+        ContainmentComparison::class,
+        PrefixComparison::class,
+        SuffixComparison::class,
+        GreaterThanComparison::class,
+        AtLeastComparison::class,
+        LessThanComparison::class,
+        AtMostComparison::class,
+    ];
+
+    /**
+     * What a script names of the domains the language is built on, and of Chat while it runs.
+     */
+    private const array NAMES = [
+        SessionStartedTrigger::class,
+        SessionResumedTrigger::class,
+        PromptSubmittedTrigger::class,
+        ToolRequestedTrigger::class,
+        ToolFinishedTrigger::class,
+        StopRequestedTrigger::class,
+        SessionEndedTrigger::class,
+        SubagentStartedTrigger::class,
+        SubagentStoppedTrigger::class,
+        MessageCreatedTrigger::class,
+        MessageReadTrigger::class,
+        CreateMessageRequestedTrigger::class,
+        AgentScope::class,
+        UserScope::class,
+        MeScope::class,
+        AnyScope::class,
+        CreateMessageDispatch::class,
+        ReadMessageDispatch::class,
+        ChatScriptPage::class,
+    ];
+
     #[Override]
     public function title(): string
     {
@@ -106,8 +195,8 @@ final readonly class ScriptsDomain implements Domain, ExtensionProvider, Schedul
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [AgentsDomain::class, InboxesDomain::class],
-            optional: [ProfilesDomain::class, ChatDomain::class],
+            required: [AgentsDomain::class, InboxesDomain::class, ActorsDomain::class],
+            optional: [ProfilesDomain::class, ChatDomain::class, NotificationsDomain::class],
         );
     }
 
@@ -215,50 +304,6 @@ final readonly class ScriptsDomain implements Domain, ExtensionProvider, Schedul
     }
 
     #[Override]
-    public function scriptKeywords(): array
-    {
-        return [
-            UseKeyword::class,
-            GlobalScopeKeyword::class,
-            LocalScopeKeyword::class,
-            OnKeyword::class,
-            IfKeyword::class,
-            SendKeyword::class,
-            RedirectKeyword::class,
-            DenyKeyword::class,
-            StopKeyword::class,
-            RequireKeyword::class,
-            DispatchKeyword::class,
-            VarKeyword::class,
-            ForEachKeyword::class,
-            LocalStoreKeyword::class,
-            ActorStoreKeyword::class,
-            GlobalStoreKeyword::class,
-            SetKeyword::class,
-            ClearKeyword::class,
-        ];
-    }
-
-    #[Override]
-    public function scriptComparisons(): array
-    {
-        return [
-            EqualityComparison::class,
-            InequalityComparison::class,
-            EmptyValuePredicate::class,
-            FilledValuePredicate::class,
-            MembershipComparison::class,
-            ContainmentComparison::class,
-            PrefixComparison::class,
-            SuffixComparison::class,
-            GreaterThanComparison::class,
-            AtLeastComparison::class,
-            LessThanComparison::class,
-            AtMostComparison::class,
-        ];
-    }
-
-    #[Override]
     public function scheduledJobs(): array
     {
         return [new ScheduledJob(CompileScriptsAgain::class, 1)];
@@ -267,6 +312,14 @@ final readonly class ScriptsDomain implements Domain, ExtensionProvider, Schedul
     #[Override]
     public function extensions(): array
     {
-        return [ScriptCommandSource::class];
+        return [
+            ScriptCommandSource::class,
+            AgentRecipient::class,
+            UserRecipient::class,
+            ProfileScriptBinding::class,
+            ...self::KEYWORDS,
+            ...self::CONDITIONS,
+            ...self::NAMES,
+        ];
     }
 }

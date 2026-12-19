@@ -4,14 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language;
 
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Reflection\Reflector;
-use App\Engine\Scripting\RegisteredScope;
-use App\Engine\Scripting\RegisteredTrigger;
-use App\Engine\Scripting\ScriptDelivery;
-use App\Engine\Scripting\ScriptRegistry;
 use Domain\Scripts\Data\CompiledScriptData;
+use Domain\Scripts\Data\ScriptDeliveryData;
 use Domain\Scripts\Data\ScriptTestCaseData;
 use Domain\Scripts\Data\ScriptTestResultData;
 use Domain\Scripts\Dto\ActorPayload;
@@ -104,7 +100,7 @@ final readonly class ScriptTester
         ];
 
         $names = ScriptNameResolver::ofRegistry($this->registry);
-        $results = $this->runner->run($blocks, $names, $objects, ScriptDelivery::inReply(), $starts);
+        $results = $this->runner->run($blocks, $names, $objects, ScriptDeliveryData::inReply(), $starts);
         $given = [];
 
         foreach ($results as $line => $value) {

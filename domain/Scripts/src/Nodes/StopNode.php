@@ -6,11 +6,11 @@ namespace Domain\Scripts\Nodes;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Scripting\Contracts\ScriptRun;
-use App\Engine\Scripting\Contracts\ScriptValidation;
-use App\Engine\Scripting\ScriptNode;
 use App\Engine\States\StateResponse;
+use Domain\Scripts\Contracts\ScriptRun;
+use Domain\Scripts\Contracts\ScriptValidation;
 use Domain\Scripts\Keywords\StopKeyword;
+use Domain\Scripts\Language\ScriptNode;
 use Generator;
 use Override;
 

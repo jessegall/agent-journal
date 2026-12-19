@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Language;
 
-use App\Engine\Scripting\Enums\ScriptType;
 use App\Engine\States\Enums\HookType;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Comparisons\InequalityComparison;
+use Domain\Scripts\Enums\ScriptType;
 use Domain\Scripts\Language\Grammar\Nodes\AndNode;
 use Domain\Scripts\Language\Grammar\Nodes\ComparisonNode;
 use Domain\Scripts\Language\Grammar\Nodes\ConditionNode;
@@ -19,9 +19,9 @@ use Domain\Scripts\Language\Grammar\ScriptParser;
 use Domain\Scripts\Language\ScriptValidator;
 use Domain\Scripts\Nodes\DispatchNode;
 use Domain\Scripts\Nodes\IfNode;
+use Domain\Scripts\Tests\Fixtures\EchoWordsDomain;
+use Domain\Scripts\Tests\Fixtures\StartsWithout;
 use Override;
-use Tests\Engine\Fixtures\EchoWordsDomain;
-use Tests\Engine\Fixtures\StartsWithout;
 
 #[Tests(ScriptParser::class)]
 final class ScriptParserTest extends EngineTestCase

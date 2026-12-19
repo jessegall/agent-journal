@@ -11,7 +11,7 @@ use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
-use Domain\Core\Agents\Scripting\AgentRecipient;
+use Domain\Core\Agents\AgentActorType;
 use Domain\Memory\Events\MemoriesWeighed;
 use Domain\Memory\Models\Memory;
 use Override;
@@ -19,7 +19,7 @@ use Override;
 /**
  * Holds an agent's stop until it weighed every memory it holds, once its context passed a mark; a compaction lets it go.
  */
-#[State(AgentRecipient::class, 'memory.weigh', uniqueBy: new Some([]))]
+#[State(AgentActorType::class, 'memory.weigh', uniqueBy: new Some([]))]
 final class WeighMemoriesState extends ActorState
 {
     /**

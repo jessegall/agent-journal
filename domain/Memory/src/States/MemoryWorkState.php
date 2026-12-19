@@ -12,14 +12,14 @@ use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
-use Domain\Core\Agents\Scripting\AgentRecipient;
+use Domain\Core\Agents\AgentActorType;
 use Domain\Memory\Events\MemoriesWeighed;
 use Domain\Memory\Events\MemoryCreated;
 
 /**
  * Counts an agent's tools since it last kept or weighed a memory, and refuses its stop once after enough work.
  */
-#[State(AgentRecipient::class, 'memory.work', uniqueBy: new Some([]))]
+#[State(AgentActorType::class, 'memory.work', uniqueBy: new Some([]))]
 final class MemoryWorkState extends ActorState
 {
     /**

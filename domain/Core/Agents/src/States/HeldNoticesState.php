@@ -15,7 +15,7 @@ use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use Carbon\CarbonImmutable;
-use Domain\Core\Agents\Scripting\AgentRecipient;
+use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\States\Concerns\ForgetsLeftInboxes;
 use Domain\Core\Agents\States\Concerns\ForgetsReadMessages;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
@@ -26,7 +26,7 @@ use Override;
 /**
  * Keeps the notices held for an agent until its next turn or tool, and signals its program once for them.
  */
-#[State(AgentRecipient::class, 'agents.held_notices', uniqueBy: new Some([]))]
+#[State(AgentActorType::class, 'agents.held_notices', uniqueBy: new Some([]))]
 final class HeldNoticesState extends ActorState
 {
     /**

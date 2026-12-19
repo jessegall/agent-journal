@@ -360,13 +360,6 @@ readonly sequence: number,
 readonly status: NativeStatus,
 readonly sessionDigest: string,
 };
-export type PromptPayload = {
-readonly event: string,
-readonly prompt: string,
-};
-export type SessionPayload = {
-readonly event: string,
-};
 export type StartAgentWaitData = {
 readonly command: string,
 readonly title: string,
@@ -379,12 +372,6 @@ export type StartedConversationData = {
 readonly agentActorId: string,
 readonly inboxId: string,
 };
-export type StopPayload = {
-readonly event: string,
-readonly closingWords: string,
-readonly isAfterRefusedStop: boolean,
-readonly changedFiles: string[],
-};
 export type SubagentType = 'journal' | 'native';
 export type SwitchAgentAccountData = {
 readonly model: string,
@@ -395,11 +382,6 @@ export type TextNotice = {
 readonly agentActorId: string,
 readonly inboxId: string,
 readonly notice: string,
-};
-export type ToolPayload = {
-readonly event: string,
-readonly tool: string,
-readonly command: string,
 };
 export type TurnDeliveryResource = {
 readonly id: string,

@@ -7,8 +7,8 @@ namespace Domain\Scripts\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Engine\Reflection\ReflectedProperty;
-use App\Engine\Scripting\Attributes\Help;
-use App\Engine\Scripting\Enums\ScriptType;
+use Domain\Scripts\Attributes\Help;
+use Domain\Scripts\Enums\ScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**

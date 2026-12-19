@@ -15,7 +15,7 @@ use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateBuilder;
-use Domain\Core\Agents\Scripting\AgentRecipient;
+use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Terminals\Commands\CreateTerminalMessage\CreateTerminalMessageCommand;
 use Domain\Terminals\Models\TerminalChat;
@@ -26,7 +26,7 @@ use Override;
  * The root state of every agent for chats started in a terminal: what the user types in the program becomes a message
  * of the user in the chat, and the state beside it writes the agent's closing words of a turn.
  */
-#[State(AgentRecipient::class, 'terminals.root', isRoot: true)]
+#[State(AgentActorType::class, 'terminals.root', isRoot: true)]
 final class TerminalChatState extends ActorState
 {
     public function __construct(

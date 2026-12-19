@@ -5,18 +5,26 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Domains;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Options\Option;
 use App\Engine\Reflection\ReflectedProperty;
-use App\Engine\Scripting\Attributes\Help;
-use App\Engine\Scripting\Contracts\ScriptKeyword;
-use App\Engine\Scripting\Contracts\ScriptTrigger;
+use Domain\Scripts\Attributes\Help;
+use Domain\Scripts\Contracts\ScriptBinding;
+use Domain\Scripts\Contracts\ScriptCommand;
+use Domain\Scripts\Contracts\ScriptCondition;
+use Domain\Scripts\Contracts\ScriptEnum;
+use Domain\Scripts\Contracts\ScriptKeyword;
+use Domain\Scripts\Contracts\ScriptPage;
+use Domain\Scripts\Contracts\ScriptRecipient;
+use Domain\Scripts\Contracts\ScriptScope;
+use Domain\Scripts\Contracts\ScriptTrigger;
 use Override;
+use PhpParser\Node;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
-use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -25,7 +33,7 @@ use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * Every class of a script contract that has a Provider is named by exactly one domain, a keyword's words stand only in
+ * Every class that gives the script language a word is listed by exactly one domain, a keyword's words stand only in
  * its class, and every value a trigger gives a script has its Help and a type a script can read.
  *
  * @phpstan-type Fact array{type: string, class: string, value: string, where: string}
@@ -35,14 +43,19 @@ use Tests\Support\ScanCache\ParsedFile;
 final readonly class ScriptWordValidator extends CodeValidator
 {
     /**
-     * The namespace of the engine's scripting contracts.
+     * The contracts whose classes the script language reads from the domains.
      */
-    private const string CONTRACTS = 'App\\Engine\\Scripting\\Contracts\\';
-
-    /**
-     * The interface a domain class implements to name the classes of a contract.
-     */
-    private const string PROVIDER_SUFFIX = 'Provider';
+    private const array CONTRACTS = [
+        ScriptKeyword::class,
+        ScriptTrigger::class,
+        ScriptCondition::class,
+        ScriptScope::class,
+        ScriptCommand::class,
+        ScriptPage::class,
+        ScriptEnum::class,
+        ScriptRecipient::class,
+        ScriptBinding::class,
+    ];
 
     /**
      * A text that could be a word of the language: capital letters, words split by one space.
@@ -62,7 +75,7 @@ final readonly class ScriptWordValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'script-words:2';
+        return 'script-words:3';
     }
 
     /**
@@ -111,13 +124,13 @@ final readonly class ScriptWordValidator extends CodeValidator
     #[Override]
     public function message(): string
     {
-        return 'Name each script class in the provider method of one domain class, and read a word of the language from its keyword, as IfKeyword::words().';
+        return 'List each script class in extensions() of one domain class, and read a word of the language from its keyword, as IfKeyword::words().';
     }
 
     // ----------[ Internals ]----------
 
     /**
-     * What one class says: the contracts it fills, the classes it names as a provider, its words as a keyword, and the
+     * What one class says: the contracts it fills, the classes it lists for other domains, its words as a keyword, and the
      * texts it writes that could be words.
      *
      * @param  ParsedFile  $file
@@ -154,17 +167,11 @@ final readonly class ScriptWordValidator extends CodeValidator
      */
     private static function factsOfInterface(ParsedFile $file, Class_ $class, string $name, string $interface): array
     {
-        if (! str_starts_with($interface, self::CONTRACTS)) {
-            return [];
+        if ($interface === ExtensionProvider::class) {
+            return self::namedBy($class, $name);
         }
 
-        if (str_ends_with($interface, self::PROVIDER_SUFFIX)) {
-            return self::namedBy($file, $class, $name, $interface);
-        }
-
-        $hasProvider = $file->reflectorOf($interface.self::PROVIDER_SUFFIX)->isDefined();
-
-        if (! $hasProvider) {
+        if (! in_array($interface, self::CONTRACTS, true)) {
             return [];
         }
 
@@ -178,43 +185,29 @@ final readonly class ScriptWordValidator extends CodeValidator
     }
 
     /**
-     * The classes the provider methods of the class name.
+     * Every class the domain class names, among them those it lists in its extensions.
      *
-     * @param  ParsedFile  $file
      * @param  Class_  $class
      * @param  string  $name
-     * @param  string  $provider
      * @return list<Fact>
      */
-    private static function namedBy(ParsedFile $file, Class_ $class, string $name, string $provider): array
+    private static function namedBy(Class_ $class, string $name): array
     {
-        $facts = [];
-        $methods = $file->reflectorOf($provider)->map(static fn ($reflector): array => $reflector->methods())->getOrElse([]);
-
-        foreach ($methods as $method) {
-            $declared = $class->getMethod($method->name());
-
-            foreach (self::classesReturnedBy($declared) as $named) {
-                $facts[] = self::fact('named', $named, $name, $name);
-            }
-        }
-
-        return $facts;
+        return array_map(
+            static fn (string $named): array => self::fact('named', $named, $name, $name),
+            array_values(array_unique(self::classesNamedIn($class))),
+        );
     }
 
     /**
-     * The classes a method returns by their ::class names; none for a method the class does not declare.
+     * The classes the code names by their ::class names.
      *
-     * @param  ClassMethod|null  $method
+     * @param  Node  $code
      * @return list<string>
      */
-    private static function classesReturnedBy(ClassMethod|null $method = null): array
+    private static function classesNamedIn(Node $code): array
     {
-        if ($method === null) {
-            return [];
-        }
-
-        $fetches = NodeIndex::findInstanceOf($method, ClassConstFetch::class);
+        $fetches = NodeIndex::findInstanceOf($code, ClassConstFetch::class);
         $classFetches = array_filter($fetches, self::isClassName(...));
 
         return array_values(array_map(self::classOf(...), $classFetches));
@@ -276,7 +269,9 @@ final readonly class ScriptWordValidator extends CodeValidator
     {
         $faults = [];
 
-        foreach (self::classesReturnedBy($class->getMethod('values')) as $values) {
+        $method = $class->getMethod('values');
+
+        foreach ($method === null ? [] : self::classesNamedIn($method) as $values) {
             $properties = $file->reflectorOf($values)->map(static fn ($reflector): array => $reflector->properties())->getOrElse([]);
 
             foreach ($properties as $property) {
@@ -417,7 +412,7 @@ final readonly class ScriptWordValidator extends CodeValidator
             $contract = class_basename($fact['value']);
 
             if ($namers === []) {
-                $findings[] = "{$fact['class']} fills {$contract}, but no domain names it: name it in the provider method of its domain class";
+                $findings[] = "{$fact['class']} fills {$contract}, but no domain names it: list it in extensions() of its domain class";
             }
 
             if (count($namers) > 1) {
@@ -521,7 +516,7 @@ final readonly class ScriptWordValidator extends CodeValidator
                         'a keyword no domain names, one two domains name, a word written outside its keyword and values a script cannot read are found',
                         ['tests/Fixtures/ScriptWords'],
                         [
-                            'Tests\\Fixtures\\ScriptWords\\LooseKeyword fills ScriptKeyword, but no domain names it: name it in the provider method of its domain class',
+                            'Tests\\Fixtures\\ScriptWords\\LooseKeyword fills ScriptKeyword, but no domain names it: list it in extensions() of its domain class',
                             'Tests\\Fixtures\\ScriptWords\\SharedKeyword is named by Tests\\Fixtures\\ScriptWords\\GardenDomain and Tests\\Fixtures\\ScriptWords\\OrchardDomain: name it in one domain class',
                             'tests/Fixtures/ScriptWords/WordParser.php:17 writes SHOUT outside ShoutKeyword: read it from ShoutKeyword::words()',
                             'WeatherValues::$rain has no Help: say what it holds with #[Help]',

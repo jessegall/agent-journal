@@ -6,8 +6,8 @@ namespace Domain\Scripts\Dto;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Data\JournalDto;
-use App\Engine\Scripting\Attributes\Help;
-use App\Engine\Scripting\RegisteredScope;
+use Domain\Scripts\Attributes\Help;
+use Domain\Scripts\Language\RegisteredScope;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**

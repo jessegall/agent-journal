@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Dto;
 
 use App\Engine\Data\JournalDto;
-use App\Engine\Scripting\ScriptRegistry;
+use Domain\Scripts\Language\ScriptRegistry;
 
 /**
  * Every word and full name the journal holds for scripts now, which a compiled script's uses are checked against.

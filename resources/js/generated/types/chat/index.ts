@@ -209,9 +209,6 @@ title: string,
 form?: NewChatFormData,
 hasTopBar: boolean,
 };
-export type ChatPageInput = {
-readonly inboxId: string,
-};
 export type ChatPageLayout = {
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,

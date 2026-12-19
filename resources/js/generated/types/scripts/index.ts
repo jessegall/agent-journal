@@ -1,4 +1,4 @@
-import { RecordReaderData, DeletionData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, ScriptNode, PublicationReviewData, InstructionPreviewData, ListPageItemData, CreationFormData, Icon, IconMark, MenuReferenceData, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, DomainSwitchData, SettingGroupData, SectionLinkGroupData, PageComponentData, SettingSearchSectionData } from '../core';
+import { RecordReaderData, DeletionData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, PublicationReviewData, InstructionPreviewData, ListPageItemData, CreationFormData, Icon, IconMark, MenuReferenceData, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, DomainSwitchData, SettingGroupData, SectionLinkGroupData, PageComponentData, SettingSearchSectionData } from '../core';
 import { AddAccountDialogData } from '../agents';
 import { ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, MarkDialogData, ChatDockData, ChatAgentMenuData, ChatConversationData, ChatStartData } from '../chat';
 export type ActorPayload = {
@@ -52,6 +52,9 @@ readonly valuesName: string,
 readonly children: ScriptNode[],
 readonly line: number,
 };
+export type ChatPageInput = {
+readonly inboxId: string,
+};
 export type ClearNode = {
 readonly store: string,
 readonly name: string,
@@ -74,6 +77,14 @@ type: string,
 };
 export type ConditionNode = {
 type: string,
+};
+export type CreateMessageInput = {
+readonly inboxId: string,
+readonly body: string,
+};
+export type CreateMessageRequestedPayload = {
+readonly inboxId: string,
+readonly body: string,
 };
 export type CreateScriptData = {
 readonly name: string,
@@ -168,8 +179,26 @@ readonly line: number,
 readonly alias: string | null,
 type: string,
 };
+export type MessageCreatedPayload = {
+readonly inboxId: string,
+readonly messageId: string,
+readonly number: number,
+readonly authorId: string,
+readonly body: string,
+};
+export type MessageReadPayload = {
+readonly inboxId: string,
+readonly messageId: string,
+readonly number: number,
+readonly readerId: string,
+};
 export type MissingConditionNode = {
 readonly words: string,
+type: string,
+};
+export type MissingStatementNode = {
+readonly words: string,
+readonly line: number,
 type: string,
 };
 export type NotNode = {
@@ -217,6 +246,13 @@ readonly binding: string,
 readonly nameLabel: string,
 readonly sourceLabel: string,
 readonly createLabel: string,
+};
+export type PromptPayload = {
+readonly event: string,
+readonly prompt: string,
+};
+export type ReadMessageInput = {
+readonly messageId: string,
 };
 export type RedirectNode = {
 readonly page: string,
@@ -308,6 +344,11 @@ pendingAction?: PageActionData | null,
 selectedKey: string | null,
 hasTopBar: boolean,
 };
+export type ScriptDeliveryData = {
+readonly isReadInReply: boolean,
+readonly occurrenceKey: string | null,
+readonly scriptName: string | null,
+};
 export type ScriptFixData = {
 readonly label: string,
 readonly line: number,
@@ -363,6 +404,15 @@ readonly name: string,
 readonly key: string,
 readonly values: ScriptValueData[],
 readonly valuesName: string | null,
+};
+export type ScriptNode = {
+type: string,
+line: number,
+};
+export type ScriptNotice = {
+readonly agentActorId: string,
+readonly occurrenceKey: string,
+readonly notice: string,
 };
 export type ScriptPanelPageLayout = {
 reader?: RecordReaderData,
@@ -561,6 +611,7 @@ readonly createdAt: string,
 readonly updatedAt: string,
 readonly root: ScriptResource | null,
 };
+export type ScriptType = 'text' | 'number' | 'yes_no' | 'list';
 export type ScriptValueData = {
 readonly name: string,
 readonly type: string,
@@ -646,6 +697,9 @@ readonly value: OperandNode,
 readonly line: number,
 type: string,
 };
+export type SessionPayload = {
+readonly event: string,
+};
 export type SetNode = {
 readonly name: string,
 readonly value: OperandNode,
@@ -665,6 +719,12 @@ export type StopNode = {
 readonly line: number,
 type: string,
 };
+export type StopPayload = {
+readonly event: string,
+readonly closingWords: string,
+readonly isAfterRefusedStop: boolean,
+readonly changedFiles: string[],
+};
 export type StoreNode = {
 readonly name: string,
 readonly start: OperandNode,
@@ -681,7 +741,13 @@ readonly right: OperandNode,
 readonly position: SourcePositionData,
 type: string,
 };
+export type SyntaxPieceType = 'text' | 'value' | 'condition' | 'name' | 'arguments' | 'else' | 'new_name' | 'assigned_value' | 'list' | 'alias' | 'choice';
 export type TestedSource = object;
+export type ToolPayload = {
+readonly event: string,
+readonly tool: string,
+readonly command: string,
+};
 export type UpdateScriptData = {
 readonly name?: string,
 readonly source?: string,

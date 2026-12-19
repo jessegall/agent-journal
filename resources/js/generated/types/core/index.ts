@@ -1250,11 +1250,6 @@ readonly lines: string[],
 readonly look: MenuTextLook,
 };
 export type MenuTextLook = 'plain' | 'lead' | 'greeting' | 'strong' | 'note' | 'boxed';
-export type MissingStatementNode = {
-readonly words: string,
-readonly line: number,
-type: string,
-};
 export type Mount = {
 readonly type: MountType | null,
 readonly target: string,
@@ -1822,16 +1817,6 @@ export type ScreenRead = {
 readonly isOpen: boolean,
 readonly painted: string | null,
 };
-export type ScriptDelivery = {
-readonly isReadInReply: boolean,
-readonly occurrenceKey: string | null,
-readonly scriptName: string | null,
-};
-export type ScriptNode = {
-type: string,
-line: number,
-};
-export type ScriptType = 'text' | 'number' | 'yes_no' | 'list';
 export type ScrollListData = {
 readonly title: string,
 readonly items: ReaderLineData[],
@@ -2191,7 +2176,6 @@ readonly isCore: boolean,
 readonly required: string[],
 readonly runningWork: string[],
 };
-export type SyntaxPieceType = 'text' | 'value' | 'condition' | 'name' | 'arguments' | 'else' | 'new_name' | 'assigned_value' | 'list' | 'alias' | 'choice';
 export type SystemData = {
 readonly version: string,
 readonly isUpdating: boolean,

@@ -6,7 +6,6 @@ namespace Domain\Scripts\Language;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Scripting\ScriptNode;
 use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
 use Domain\Scripts\Nodes\GlobalScopeNode;
 use Domain\Scripts\Nodes\LocalScopeNode;

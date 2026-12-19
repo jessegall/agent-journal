@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Comparisons;
 
-use App\Engine\Scripting\ComparisonSignature;
-use App\Engine\Scripting\Contracts\ScriptComparison;
+use Domain\Scripts\Contracts\ScriptComparison;
+use Domain\Scripts\Language\ComparisonSignature;
 use Override;
 
 /**

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\Edits;
 
 use App\Engine\Options\Option;
+use InvalidArgumentException;
 use Override;
-use PhpParser\Node;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
@@ -33,7 +33,7 @@ final class RemoveInterface extends RefactorTool implements ArgumentReceiver
     // ----------[ Steps ]----------
 
     /**
-     * @param  list<string>  $interfaces  the interfaces to take off
+     * @param  non-empty-list<string>  $interfaces  the interfaces to take off
      */
     public function __construct(private readonly array $interfaces) {}
 
@@ -45,7 +45,13 @@ final class RemoveInterface extends RefactorTool implements ArgumentReceiver
     {
         $interfaces = array_map(static fn (string $argument) => ltrim(trim($argument), '\\'), $arguments);
 
-        return new self(array_values(array_filter($interfaces)));
+        $named = array_values(array_filter($interfaces));
+
+        if ($named === []) {
+            throw new InvalidArgumentException('Name the interface to take off.');
+        }
+
+        return new self($named);
     }
 
     /**
@@ -58,59 +64,65 @@ final class RemoveInterface extends RefactorTool implements ArgumentReceiver
     }
 
     /**
-     * @param  CodebaseTree  $tree
-     * @return void
+     * Takes the interfaces off every file that names one of them.
      */
     private function removeInterfaces(CodebaseTree $tree): void
     {
-        foreach ($this->interfaces as $interface) {
-            $short = ClassNameText::shortName($interface);
+        $shortNames = array_map(ClassNameText::shortName(...), $this->interfaces);
 
-            foreach ($tree->files($short) as $file) {
-                if ($file->hasNewCode()) {
-                    continue;
-                }
+        foreach ($tree->files($shortNames) as $file) {
+            $code = $file->committedCode();
+            $cuts = [];
 
-                $code = $file->committedCode();
-                $cuts = self::cutsOf($file->statements, $code, $interface);
+            foreach (new NodeFinder()->findInstanceOf($file->statements, ClassLike::class) as $declaration) {
+                $cuts = [...$cuts, ...$this->cutsOf($declaration, $code)];
+            }
 
-                if ($cuts !== []) {
-                    $file->rewriteText(TextCutter::applied($code, $cuts));
-                }
+            if ($cuts !== []) {
+                $file->rewriteText(TextCutter::applied($code, $cuts));
             }
         }
     }
 
     /**
-     * The spans of the file's text that name the interface in an implements or extends list: the name with its comma,
-     * or the whole clause when it is the only name.
+     * The spans of the declaration's implements or extends list that go: each name with the comma beside it that no
+     * name that stays needs, or the whole clause when no name stays.
      *
-     * @param  list<Node>  $statements
+     * @param  ClassLike  $declaration
      * @param  string  $code
-     * @param  string  $interface
      * @return list<array{int, int}>
      */
-    private static function cutsOf(array $statements, string $code, string $interface): array
+    private function cutsOf(ClassLike $declaration, string $code): array
     {
+        $names = array_values(self::interfaceNamesOf($declaration));
+        $kept = array_keys(array_filter($names, $this->stays(...)));
+
+        if (count($kept) === count($names)) {
+            return [];
+        }
+
+        if ($kept === []) {
+            return [self::clauseOf($code, $names[0]->getStartFilePos(), array_last($names)->getEndFilePos())];
+        }
+
+        $lastKept = array_last($kept);
         $cuts = [];
 
-        $declarations = new NodeFinder()->findInstanceOf($statements, ClassLike::class);
-
-        foreach ($declarations as $declaration) {
-            $names = self::interfaceNamesOf($declaration);
-
-            foreach ($names as $name) {
-                if (CodebaseTree::resolvedNameOf($name) !== $interface) {
-                    continue;
-                }
-
-                $cuts[] = count($names) === 1
-                    ? self::clauseOf($code, $name->getStartFilePos(), $name->getEndFilePos())
-                    : TextCutter::listItemOf($code, $name->getStartFilePos(), $name->getEndFilePos());
-            }
+        foreach (array_diff_key($names, array_flip($kept)) as $position => $name) {
+            $cuts[] = $position < $lastKept
+                ? [$name->getStartFilePos(), $names[$position + 1]->getStartFilePos() - 1]
+                : [$names[$position - 1]->getEndFilePos() + 1, $name->getEndFilePos()];
         }
 
         return $cuts;
+    }
+
+    /**
+     * Whether the name is none of the interfaces to take off.
+     */
+    private function stays(Name $name): bool
+    {
+        return ! in_array(CodebaseTree::resolvedNameOf($name), $this->interfaces, true);
     }
 
     /**
@@ -133,8 +145,7 @@ final class RemoveInterface extends RefactorTool implements ArgumentReceiver
     }
 
     /**
-     * The span of an implements or extends clause holding one name: from the space before its keyword to the name's
-     * end.
+     * The span of an implements or extends clause: from the space before its keyword to the end of its last name.
      *
      * @param  string  $code
      * @param  int  $start
@@ -155,7 +166,7 @@ final class RemoveInterface extends RefactorTool implements ArgumentReceiver
     // ----------[ Tests ]----------
 
     /**
-     * The tool on a class implementing the interface beside another one.
+     * The tool on a class implementing one interface to take off, or two, beside one that stays.
      */
     #[Override]
     public static function tests(): RefactorToolTestCase
@@ -175,6 +186,14 @@ final class RemoveInterface extends RefactorTool implements ArgumentReceiver
                             'Tests\\Fixtures\\RefactorTools\\RemoveInterface\\Support\\Dropped',
                         ]),
                         ['tests/Fixtures/RefactorTools/RemoveInterface/Crate.php'],
+                    ),
+                    new ToolFixtureCase(
+                        'two interfaces side by side both go in one run',
+                        RemoveInterface::fromArguments([
+                            'Tests\\Fixtures\\RefactorTools\\RemoveInterface\\Support\\Dropped',
+                            'Tests\\Fixtures\\RefactorTools\\RemoveInterface\\Support\\Unused',
+                        ]),
+                        ['tests/Fixtures/RefactorTools/RemoveInterface/Barrel.php'],
                     ),
                 ];
             }

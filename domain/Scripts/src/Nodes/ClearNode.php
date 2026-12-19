@@ -6,10 +6,10 @@ namespace Domain\Scripts\Nodes;
 
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Scripting\Contracts\ScriptRun;
-use App\Engine\Scripting\Contracts\ScriptValidation;
-use App\Engine\Scripting\ScriptNode;
+use Domain\Scripts\Contracts\ScriptRun;
+use Domain\Scripts\Contracts\ScriptValidation;
 use Domain\Scripts\Keywords\ClearKeyword;
+use Domain\Scripts\Language\ScriptNode;
 use Domain\Scripts\Runs\StoreClear;
 use Generator;
 use Override;

@@ -4,26 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ScriptWords;
 
-use App\Engine\Scripting\Contracts\ScriptKeywordProvider;
-use App\Engine\Scripting\Contracts\ScriptTriggerProvider;
+use App\Engine\Domains\Contracts\ExtensionProvider;
 
 /**
  * A domain that names its words.
  */
-final readonly class GardenDomain implements ScriptKeywordProvider, ScriptTriggerProvider
+final readonly class GardenDomain implements ExtensionProvider
 {
-    public function scriptKeywords(): array
+    public function extensions(): array
     {
-        return [
-            ShoutKeyword::class,
-            SharedKeyword::class,
-        ];
-    }
-
-    public function scriptTriggers(): array
-    {
-        return [
-            WeatherTrigger::class,
-        ];
+        return [ShoutKeyword::class, SharedKeyword::class, WeatherTrigger::class];
     }
 }

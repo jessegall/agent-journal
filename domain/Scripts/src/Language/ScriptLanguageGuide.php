@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language;
 
-use App\Engine\Scripting\ScriptRegistry;
 use Domain\Scripts\Data\ScriptNameData;
 use Domain\Scripts\Data\ScriptValueData;
 use Domain\Scripts\Data\ScriptVocabularyData;

@@ -12,13 +12,13 @@ use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
-use Domain\Core\Agents\Scripting\AgentRecipient;
+use Domain\Core\Agents\AgentActorType;
 use Override;
 
 /**
  * Stops a turn at the agent's next tool, once, when the user requested it; a new turn or the end of the run lets it go.
  */
-#[State(AgentRecipient::class, 'agents.stop_turn', uniqueBy: new Some(['runId']))]
+#[State(AgentActorType::class, 'agents.stop_turn', uniqueBy: new Some(['runId']))]
 final class StopTurnState extends ActorState
 {
     /**

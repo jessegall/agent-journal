@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace Domain\Tasks\Dto;
 
 use App\Engine\Data\JournalDto;
-use App\Engine\Scripting\Attributes\Help;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use Domain\Scripts\Attributes\Help;
+use Domain\Scripts\ScriptsDomain;
 use Domain\Tasks\Models\Task;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * What a script reads as event when a task is created.
  */
+#[RequiresOptionalDomain(ScriptsDomain::class)]
 final class TaskCreatedPayload extends JournalDto
 {
     public function __construct(

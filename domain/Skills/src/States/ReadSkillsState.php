@@ -13,7 +13,7 @@ use App\Engine\States\Attributes\State;
 use App\Engine\States\Behaviours\ToolUseCountdown;
 use App\Engine\States\Contracts\ToolUseCounter;
 use App\Engine\States\Enums\HookType;
-use Domain\Core\Agents\Scripting\AgentRecipient;
+use Domain\Core\Agents\AgentActorType;
 use Domain\Skills\Events\SkillDeleted;
 use Domain\Skills\Events\SkillRead;
 use Override;
@@ -22,7 +22,7 @@ use Override;
  * Holds an agent's tools after a few uses until it read the skills its pins require; it leaves after the last read, and
  * the next session replaces the list.
  */
-#[State(AgentRecipient::class, 'skills.read', uniqueBy: new Some([]))]
+#[State(AgentActorType::class, 'skills.read', uniqueBy: new Some([]))]
 final class ReadSkillsState extends ActorState implements ToolUseCounter
 {
     /**

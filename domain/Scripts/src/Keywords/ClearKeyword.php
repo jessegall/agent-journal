@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Keywords;
 
-use App\Engine\Scripting\Contracts\ScriptKeyword;
-use App\Engine\Scripting\KeywordSyntax;
+use Domain\Scripts\Contracts\ScriptKeyword;
+use Domain\Scripts\Language\KeywordSyntax;
 use Domain\Scripts\Nodes\ClearNode;
 use Override;
 
@@ -25,7 +25,7 @@ final readonly class ClearKeyword implements ScriptKeyword
     {
         $stores = [LocalStoreKeyword::words(), ActorStoreKeyword::words(), GlobalStoreKeyword::words()];
 
-        return KeywordSyntax::line()->withChoice('store', $stores)->withNewName('name');
+        return KeywordSyntax::line()->withChoice('store', $stores)->withNewName();
     }
 
     #[Override]

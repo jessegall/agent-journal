@@ -7,8 +7,6 @@ namespace Domain\Scripts\Language;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Scripting\RegisteredScope;
-use App\Engine\Scripting\ScriptNode;
 use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
 use Domain\Scripts\Nodes\BlockNode;
 use Domain\Scripts\Nodes\GlobalScopeNode;

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Keywords;
 
-use App\Engine\Scripting\Contracts\ScriptKeyword;
-use App\Engine\Scripting\KeywordSyntax;
-use Domain\Core\Agents\Scripting\AgentRecipient;
+use Domain\Scripts\Contracts\ScriptKeyword;
+use Domain\Scripts\Language\KeywordSyntax;
 use Domain\Scripts\Nodes\StopNode;
+use Domain\Scripts\Recipients\AgentRecipient;
 use Override;
 
 /**

@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Scripts\Tests\Language;
 
 use App\Engine\Drivers\Enums\HookDecision;
-use App\Engine\Scripting\ScriptDelivery;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
+use Domain\Scripts\Data\ScriptDeliveryData;
+use Domain\Scripts\Dispatches\CreateMessageDispatch;
 use Domain\Scripts\Language\Grammar\ScriptParser;
 use Domain\Scripts\Language\ParsedScript;
 use Domain\Scripts\Language\ScriptRunner;
@@ -57,8 +57,8 @@ final class ScriptRunnerTest extends EngineTestCase
     {
         $yields = $this->runScript(HookType::StopRequested, ['closingWords' => 'done']);
 
-        $this->assertInstanceOf(CreateMessageCommand::class, $yields[0]);
-        $this->assertSame('done', $yields[0]->data->body);
+        $this->assertSame(CreateMessageDispatch::class, $yields[0]->command);
+        $this->assertSame('done', $yields[0]->values->body);
     }
 
     public function test_every_comparison_holds_as_it_says(): void
@@ -90,7 +90,7 @@ final class ScriptRunnerTest extends EngineTestCase
                     self::blocksOf($script, HookType::StopRequested),
                     $script->names,
                     ['hook' => $hook],
-                    ScriptDelivery::inReply(),
+                    ScriptDeliveryData::inReply(),
                     [],
                 ),
             ];
@@ -110,7 +110,7 @@ final class ScriptRunnerTest extends EngineTestCase
                 $handlers,
                 $script->names,
                 ['hook' => ['command' => 'git push --force']],
-                ScriptDelivery::inReply(),
+                ScriptDeliveryData::inReply(),
                 [],
             ),
         ];
@@ -120,7 +120,7 @@ final class ScriptRunnerTest extends EngineTestCase
                 $handlers,
                 $script->names,
                 ['hook' => ['command' => 'git push']],
-                ScriptDelivery::inReply(),
+                ScriptDeliveryData::inReply(),
                 [],
             ),
         ];
@@ -140,14 +140,14 @@ final class ScriptRunnerTest extends EngineTestCase
             ...new ScriptRunner()->run($handlers, $script->names, ['hook' => [
                 'closingWords' => '',
                 'isAfterRefusedStop' => false,
-            ]], ScriptDelivery::inReply(), []),
+            ]], ScriptDeliveryData::inReply(), []),
         ];
 
         $again = [
             ...new ScriptRunner()->run($handlers, $script->names, ['hook' => [
                 'closingWords' => '',
                 'isAfterRefusedStop' => true,
-            ]], ScriptDelivery::inReply(), []),
+            ]], ScriptDeliveryData::inReply(), []),
         ];
 
         $this->assertSame([], ScriptValidator::problemsOf($script));
@@ -164,7 +164,7 @@ final class ScriptRunnerTest extends EngineTestCase
                 self::blocksOf($script, HookType::SessionStarted),
                 $script->names,
                 ['hook' => []],
-                ScriptDelivery::inReply(),
+                ScriptDeliveryData::inReply(),
                 [],
             ),
         ];
@@ -206,7 +206,7 @@ final class ScriptRunnerTest extends EngineTestCase
             ...new ScriptRunner()->run(self::blocksOf($script, HookType::ToolRequested), $script->names, ['hook' => [
                 'command' => 'ls',
                 'tool' => 'Bash',
-            ]], ScriptDelivery::inReply(), []),
+            ]], ScriptDeliveryData::inReply(), []),
         ];
 
         $this->assertEquals([new ContextLine('You ran ls with Bash.')], $yields);
@@ -221,7 +221,7 @@ final class ScriptRunnerTest extends EngineTestCase
                 self::blocksOf($script, HookType::ToolRequested),
                 $script->names,
                 ['hook' => []],
-                ScriptDelivery::inReply(),
+                ScriptDeliveryData::inReply(),
                 [],
             ),
         ];
@@ -242,7 +242,7 @@ final class ScriptRunnerTest extends EngineTestCase
             self::blocksOf($script, $hookType),
             $script->names,
             ['hook' => $hook],
-            ScriptDelivery::inReply(),
+            ScriptDeliveryData::inReply(),
             [],
         );
 
@@ -279,6 +279,6 @@ final class ScriptRunnerTest extends EngineTestCase
 
         $objects = ['hook' => ['files' => $files]];
 
-        return [...new ScriptRunner()->run($blocks, $script->names, $objects, ScriptDelivery::inReply(), [])];
+        return [...new ScriptRunner()->run($blocks, $script->names, $objects, ScriptDeliveryData::inReply(), [])];
     }
 }

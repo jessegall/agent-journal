@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language\Grammar\Nodes;
 
-use App\Engine\Scripting\Contracts\ScriptRun;
+use Domain\Scripts\Contracts\ScriptRun;
 use Domain\Scripts\Enums\ScriptGrammarWord;
 use Override;
 

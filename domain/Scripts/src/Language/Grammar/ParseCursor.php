@@ -9,7 +9,6 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Parsing\SourceSpan;
 use App\Engine\Parsing\TokenCursor;
-use App\Engine\Scripting\ScriptNode;
 use Domain\Scripts\Enums\ScriptGrammarWord;
 use Domain\Scripts\Language\Grammar\Nodes\ConditionNode;
 use Domain\Scripts\Language\Grammar\Nodes\OperandNode;
@@ -17,6 +16,7 @@ use Domain\Scripts\Language\Lexing\ScriptSource;
 use Domain\Scripts\Language\Lexing\ScriptToken;
 use Domain\Scripts\Language\Lexing\ScriptTokenType;
 use Domain\Scripts\Language\Lexing\SourcePositionData;
+use Domain\Scripts\Language\ScriptNode;
 use Domain\Scripts\Language\ScriptSyntaxError;
 use Override;
 

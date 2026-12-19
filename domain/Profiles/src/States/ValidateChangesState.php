@@ -17,7 +17,7 @@ use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
 use App\Engine\States\StateResponse;
-use Domain\Core\Agents\Scripting\AgentRecipient;
+use Domain\Core\Agents\AgentActorType;
 use Domain\Notifications\Commands\CreateNotification\CreateNotificationCommand;
 use Domain\Notifications\Data\CreateNotificationData;
 use Domain\Profiles\Data\ProfileRequirementData;
@@ -30,7 +30,7 @@ use Override;
  * Holds an agent that changed files to its profile's requirements: refuses a stop until each passed since the last change,
  * and lets the agent stop after a few refusals, notifying the profile's owner. One per agent, beside the profile's root.
  */
-#[State(AgentRecipient::class, 'profiles.validate_changes', uniqueBy: new Some([]))]
+#[State(AgentActorType::class, 'profiles.validate_changes', uniqueBy: new Some([]))]
 final class ValidateChangesState extends ActorState
 {
     /**

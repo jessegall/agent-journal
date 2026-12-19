@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language;
 
-use App\Engine\Bus\Command;
 use App\Engine\States\ContextLine;
 use App\Engine\States\StateResponse;
 use Domain\Scripts\Data\ScriptTestCaseData;
 use Domain\Scripts\Data\ScriptTestResultData;
 use Domain\Scripts\Enums\ScriptTestOutcome;
+use Domain\Scripts\Jobs\RunScriptDispatch;
 
 /**
  * What a script gave in one case of a test, each with the line of the statement that gave it, and what its stores hold
@@ -29,7 +29,7 @@ final readonly class TriedCase
     public function resultOf(ScriptTestCaseData $case): ScriptTestResultData
     {
         $values = array_column($this->given, 'value');
-        $commands = array_map(class_basename(...), self::ofType(Command::class, $values));
+        $commands = array_map(self::commandOf(...), self::ofType(RunScriptDispatch::class, $values));
         $responses = self::ofType(StateResponse::class, $values);
         $refusals = array_merge(...array_map(self::reasonsOf(...), $responses));
         $lines = array_column(self::ofType(ContextLine::class, $values), 'text');
@@ -91,5 +91,13 @@ final readonly class TriedCase
     private static function ofType(string $type, array $values): array
     {
         return array_values(array_filter($values, static fn (mixed $value): bool => $value instanceof $type));
+    }
+
+    /**
+     * The name a script gives the command it dispatched, such as CreateMessage.
+     */
+    private static function commandOf(RunScriptDispatch $dispatch): string
+    {
+        return $dispatch->command::key();
     }
 }

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language\Grammar;
 
-use App\Engine\Scripting\ScriptNode;
-use App\Engine\Scripting\ScriptRegistry;
 use Domain\Scripts\Keywords\OnKeyword;
 use Domain\Scripts\Language\Grammar\Nodes\ConditionNode;
 use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
@@ -18,6 +16,8 @@ use Domain\Scripts\Language\Lexing\ScriptLexer;
 use Domain\Scripts\Language\Lexing\ScriptSource;
 use Domain\Scripts\Language\ParsedScript;
 use Domain\Scripts\Language\ScriptNameResolver;
+use Domain\Scripts\Language\ScriptNode;
+use Domain\Scripts\Language\ScriptRegistry;
 use Domain\Scripts\Language\ScriptSyntaxError;
 use Illuminate\Container\Container;
 

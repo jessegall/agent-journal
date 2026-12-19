@@ -36,7 +36,6 @@ use App\Engine\Reflection\CachedReflectorFactory;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\Reflector;
 use App\Engine\Reflection\ReflectorCache;
-use App\Engine\Scripting\ScriptRegistry;
 use App\Engine\Sessions;
 use App\Engine\Sessions\AbandonedTurnCleaner;
 use App\Engine\Sessions\Console\TurnDispatcherRunner;
@@ -285,7 +284,6 @@ final class EngineServiceProvider extends ServiceProvider
     {
         $this->app->singleton(DomainRegistry::class);
         $this->app->bind(Domains\Contracts\DomainRegistry::class, DomainRegistry::class);
-        $this->app->singleton(ScriptRegistry::class);
 
         $this->app->when(DomainRegistry::class)->needs('$classes')->giveConfig('journal.domains', []);
         $this->app->when(DomainRegistry::class)->needs('$coreFolder')->give(base_path('domain/Core'));

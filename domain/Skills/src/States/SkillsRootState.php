@@ -11,7 +11,7 @@ use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateBuilder;
-use Domain\Core\Agents\Scripting\AgentRecipient;
+use Domain\Core\Agents\AgentActorType;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Publishing\PinnedSkillReader;
 use Generator;
@@ -20,7 +20,7 @@ use Generator;
  * The state every agent starts with for its skills: at each session start it names the skills its pins require and
  * pushes the state that holds its tools until it read them.
  */
-#[State(AgentRecipient::class, 'skills.root', isRoot: true)]
+#[State(AgentActorType::class, 'skills.root', isRoot: true)]
 final class SkillsRootState extends ActorState
 {
     /**

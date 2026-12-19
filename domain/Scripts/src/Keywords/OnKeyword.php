@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Keywords;
 
-use App\Engine\Scripting\Contracts\ScriptKeyword;
-use App\Engine\Scripting\KeywordSyntax;
+use Domain\Scripts\Contracts\ScriptKeyword;
 use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
+use Domain\Scripts\Language\KeywordSyntax;
 use Override;
 
 /**

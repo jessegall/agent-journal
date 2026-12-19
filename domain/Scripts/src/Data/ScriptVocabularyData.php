@@ -6,15 +6,15 @@ namespace Domain\Scripts\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Reflection\Reflector;
-use App\Engine\Scripting\Contracts\ScriptCondition;
-use App\Engine\Scripting\Contracts\ScriptKeyword;
-use App\Engine\Scripting\RegisteredDispatch;
-use App\Engine\Scripting\RegisteredEnum;
-use App\Engine\Scripting\RegisteredPage;
-use App\Engine\Scripting\RegisteredScope;
-use App\Engine\Scripting\RegisteredTrigger;
-use App\Engine\Scripting\ScriptRegistry;
+use Domain\Scripts\Contracts\ScriptCondition;
+use Domain\Scripts\Contracts\ScriptKeyword;
 use Domain\Scripts\Enums\ScriptGrammarWord;
+use Domain\Scripts\Language\RegisteredDispatch;
+use Domain\Scripts\Language\RegisteredEnum;
+use Domain\Scripts\Language\RegisteredPage;
+use Domain\Scripts\Language\RegisteredScope;
+use Domain\Scripts\Language\RegisteredTrigger;
+use Domain\Scripts\Language\ScriptRegistry;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

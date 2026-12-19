@@ -12,7 +12,7 @@ use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
-use Domain\Core\Agents\Scripting\AgentRecipient;
+use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Terminals\Commands\CreateTerminalMessage\CreateTerminalMessageCommand;
 use Domain\Terminals\Models\TerminalChat;
@@ -22,7 +22,7 @@ use Generator;
  * Writes the agent's closing words of a turn in its terminal chat, once a turn; the next prompt starts a turn that may
  * close with the same words.
  */
-#[State(AgentRecipient::class, 'terminals.closing_words', uniqueBy: new Some([]))]
+#[State(AgentActorType::class, 'terminals.closing_words', uniqueBy: new Some([]))]
 final class ClosingWordsState extends ActorState
 {
     /**

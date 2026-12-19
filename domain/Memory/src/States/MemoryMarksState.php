@@ -14,14 +14,14 @@ use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StartWithHook;
 use App\Engine\States\StateBuilder;
-use Domain\Core\Agents\Scripting\AgentRecipient;
+use Domain\Core\Agents\AgentActorType;
 use Domain\Memory\Models\Memory;
 use Generator;
 
 /**
  * Has an agent weigh its memories when its context passes a mark, once per mark until the next compaction.
  */
-#[State(AgentRecipient::class, 'memory.marks', uniqueBy: new Some([]))]
+#[State(AgentActorType::class, 'memory.marks', uniqueBy: new Some([]))]
 final class MemoryMarksState extends ActorState
 {
     /**

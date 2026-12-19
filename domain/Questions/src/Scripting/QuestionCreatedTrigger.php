@@ -5,16 +5,20 @@ declare(strict_types=1);
 namespace Domain\Questions\Scripting;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
-use App\Engine\Scripting\Contracts\ScriptTrigger;
 use Domain\Questions\Dto\QuestionCreatedPayload;
 use Domain\Questions\Events\QuestionCreated;
 use Domain\Questions\Models\Question;
+use Domain\Questions\QuestionsDomain;
+use Domain\Scripts\Contracts\ScriptTrigger;
+use Domain\Scripts\ScriptsDomain;
 use Override;
 
 /**
  * A question that was created, with the chat it was created in, for agents and users alike.
  */
+#[RequiresOptionalDomain(ScriptsDomain::class)]
 final readonly class QuestionCreatedTrigger implements ScriptTrigger
 {
     /**
@@ -24,6 +28,15 @@ final readonly class QuestionCreatedTrigger implements ScriptTrigger
     public static function key(): string
     {
         return 'QuestionCreated';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function domain(): string
+    {
+        return QuestionsDomain::class;
     }
 
     /**

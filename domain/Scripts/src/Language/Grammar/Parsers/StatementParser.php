@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language\Grammar\Parsers;
 
-use App\Engine\Scripting\Contracts\ScriptKeyword;
-use App\Engine\Scripting\ScriptNode;
-use App\Engine\Scripting\ScriptRegistry;
+use Domain\Scripts\Contracts\ScriptKeyword;
 use Domain\Scripts\Language\Grammar\ParseCursor;
 use Domain\Scripts\Language\Lexing\SourcePositionData;
+use Domain\Scripts\Language\ScriptNode;
+use Domain\Scripts\Language\ScriptRegistry;
 
 /**
  * Parses a statement: the registry names the keyword of its first word, and the keyword's syntax says what follows.

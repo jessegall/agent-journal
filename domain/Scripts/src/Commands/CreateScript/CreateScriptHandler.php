@@ -8,10 +8,10 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Records\RecordReference;
-use App\Engine\Scripting\ScriptBindingRegistry;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Dto\ScriptBindingPresence;
 use Domain\Scripts\Jobs\RaiseCompiledScriptsVersion;
+use Domain\Scripts\Language\ScriptBindingRegistry;
 use Domain\Scripts\Models\Script;
 use Generator;
 

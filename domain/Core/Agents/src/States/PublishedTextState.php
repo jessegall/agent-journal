@@ -13,14 +13,14 @@ use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
+use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Agents\Scripting\AgentRecipient;
 
 /**
  * Gives an agent that runs in a place of its own the journal's text at the start of each turn, and a newer pinned text
  * at its next tool.
  */
-#[State(AgentRecipient::class, 'agents.published_text', uniqueBy: new Some([]))]
+#[State(AgentActorType::class, 'agents.published_text', uniqueBy: new Some([]))]
 final class PublishedTextState extends ActorState
 {
     /**

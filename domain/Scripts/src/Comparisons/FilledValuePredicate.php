@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Comparisons;
 
 use App\Engine\Options\Option;
-use App\Engine\Scripting\Contracts\ScriptPredicate;
+use Domain\Scripts\Contracts\ScriptPredicate;
 use Override;
 
 /**

@@ -373,4 +373,39 @@ return [
     // ----------[ Landing ]----------
 
     'landing.way_line' => 'Write a script that runs when something happens.',
+
+    // ----------[ Values ]----------
+
+    'values.session_values.event' => 'The name the driver gives the hook.',
+    'values.prompt_values.event' => 'The name the driver gives the hook.',
+    'values.prompt_values.prompt' => 'The text the user sent.',
+    'values.tool_values.event' => 'The name the driver gives the hook.',
+    'values.tool_values.tool' => 'The name of the tool, such as Bash.',
+    'values.tool_values.command' => 'The shell command the tool runs; empty when it runs none.',
+    'values.stop_values.event' => 'The name the driver gives the hook.',
+    'values.stop_values.changed_files' => 'The files the agent changed in this run, relative to its folder.',
+    'values.stop_values.closing_words' => 'The last thing the agent wrote before it wanted to stop.',
+    'values.stop_values.is_after_refused_stop' => 'Whether a stop was refused just before.',
+    'values.create_message_input.body' => 'The text of the message.',
+    'values.create_message_input.inbox_id' => 'The chat to write in.',
+    'values.create_message_requested_payload.body' => 'The text of the message about to be sent.',
+    'values.create_message_requested_payload.inbox_id' => 'The id of the chat the message goes to.',
+    'values.message_created_values.author_id' => 'Who wrote it.',
+    'values.message_created_values.body' => 'Its text.',
+    'values.message_created_values.inbox_id' => 'The chat it was written in.',
+    'values.message_created_values.message_id' => 'The message itself.',
+    'values.message_created_values.number' => 'Its place in the chat, from 1.',
+    'values.message_read_values.inbox_id' => 'The chat it stands in.',
+    'values.message_read_values.message_id' => 'The message itself.',
+    'values.message_read_values.number' => 'Its place in the chat, from 1.',
+    'values.message_read_values.reader_id' => 'Who read it.',
+    'values.read_message_input.message_id' => 'The message to mark read.',
+    'values.chat_page_input.inbox_id' => 'The id of the chat to open, such as event.inboxId.',
+
+    // ----------[ Enums ]----------
+
+    'enums.script_type.list' => 'list',
+    'enums.script_type.number' => 'number',
+    'enums.script_type.text' => 'text',
+    'enums.script_type.yes_no' => 'yes or no',
 ];

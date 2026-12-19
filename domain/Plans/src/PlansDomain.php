@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Plans;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
-use App\Engine\Scripting\Contracts\ScriptTriggerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Pages\Contracts\RecordCardProvider;
@@ -39,13 +39,14 @@ use Domain\Plans\Mcp\Tools\RemovePlanTaskTool;
 use Domain\Plans\Mcp\Tools\UpdatePlanTool;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Scripting\PlanCompletedTrigger;
+use Domain\Scripts\ScriptsDomain;
 use Domain\Tasks\TasksDomain;
 use Override;
 
 /**
  * The Plans domain: goals with phases holding tasks in order.
  */
-final readonly class PlansDomain implements Domain, RecordCardProvider, ScreenProvider, ScriptTriggerProvider
+final readonly class PlansDomain implements Domain, ExtensionProvider, RecordCardProvider, ScreenProvider
 {
     #[Override]
     public function title(): string
@@ -64,7 +65,7 @@ final readonly class PlansDomain implements Domain, RecordCardProvider, ScreenPr
     {
         return new DependencyDeclaration(
             required: [TasksDomain::class, AgentsDomain::class],
-            optional: [ChatDomain::class],
+            optional: [ChatDomain::class, ScriptsDomain::class],
         );
     }
 
@@ -170,7 +171,7 @@ final readonly class PlansDomain implements Domain, RecordCardProvider, ScreenPr
     }
 
     #[Override]
-    public function scriptTriggers(): array
+    public function extensions(): array
     {
         return [PlanCompletedTrigger::class];
     }

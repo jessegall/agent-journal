@@ -46,13 +46,13 @@ final class CreateScriptTestRunTest extends EngineTestCase
             'situation' => 'a finished stop',
             'actorType' => 'Agent',
             'expected' => 'output',
-            'expectedText' => 'CreateMessageCommand',
+            'expectedText' => 'CreateMessage',
             'values' => ['closingWords' => 'done'],
         ];
 
         $run = $this->testRunOf($this->script(), [$case]);
 
-        $this->assertSame(['CreateMessageCommand'], $run->results[0]->commands);
+        $this->assertSame(['CreateMessage'], $run->results[0]->commands);
         $this->assertSame(1, $run->passed);
         $this->assertSame([], $this->domain(TasksApi::class)->firstOpen(10, []));
     }

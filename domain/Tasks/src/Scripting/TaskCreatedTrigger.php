@@ -5,16 +5,20 @@ declare(strict_types=1);
 namespace Domain\Tasks\Scripting;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
-use App\Engine\Scripting\Contracts\ScriptTrigger;
+use Domain\Scripts\Contracts\ScriptTrigger;
+use Domain\Scripts\ScriptsDomain;
 use Domain\Tasks\Dto\TaskCreatedPayload;
 use Domain\Tasks\Events\TaskCreated;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\TasksDomain;
 use Override;
 
 /**
  * A task that was created, for agents and users alike.
  */
+#[RequiresOptionalDomain(ScriptsDomain::class)]
 final readonly class TaskCreatedTrigger implements ScriptTrigger
 {
     /**
@@ -24,6 +28,15 @@ final readonly class TaskCreatedTrigger implements ScriptTrigger
     public static function key(): string
     {
         return 'TaskCreated';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function domain(): string
+    {
+        return TasksDomain::class;
     }
 
     /**

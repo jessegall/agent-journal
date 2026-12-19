@@ -7,13 +7,13 @@ namespace Domain\Scripts\States;
 use App\Engine\Actors\Contracts;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Some;
-use App\Engine\Scripting\ScriptDelivery;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
+use Domain\Scripts\Data\ScriptDeliveryData;
 use Domain\Scripts\Runs\ScriptTriggerRunner;
 use Generator;
 
@@ -60,7 +60,12 @@ final class ScriptStopState extends ActorState
     {
         $lines = [];
 
-        $given = $this->scripts->evaluate($this->actorId, HookType::StopRequested, $call, ScriptDelivery::inReply());
+        $given = $this->scripts->evaluate(
+            $this->actorId,
+            HookType::StopRequested,
+            $call,
+            ScriptDeliveryData::inReply(),
+        );
 
         foreach ($given as $effect) {
             if ($effect instanceof ContextLine) {

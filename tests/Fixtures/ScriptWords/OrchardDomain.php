@@ -4,17 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ScriptWords;
 
-use App\Engine\Scripting\Contracts\ScriptKeywordProvider;
+use App\Engine\Domains\Contracts\ExtensionProvider;
 
 /**
  * A second domain that names a word the first names too.
  */
-final readonly class OrchardDomain implements ScriptKeywordProvider
+final readonly class OrchardDomain implements ExtensionProvider
 {
-    public function scriptKeywords(): array
+    public function extensions(): array
     {
-        return [
-            SharedKeyword::class,
-        ];
+        return [SharedKeyword::class];
     }
 }

@@ -7,22 +7,22 @@ namespace Domain\Scripts\Tests\Commands;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Options\Some;
-use App\Engine\Scripting\ScriptRegistry;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Notifications\Tests\Support\ResolvesNotifications;
 use Domain\Scripts\Commands\CompileScript\CompileScriptCommand;
 use Domain\Scripts\Events\ScriptCompiled;
 use Domain\Scripts\Jobs\CompileScriptsAgain;
+use Domain\Scripts\Language\ScriptRegistry;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Runs\CompiledScriptCache;
 use Domain\Scripts\ScriptsApi;
+use Domain\Scripts\Tests\Fixtures\EchoKeyword;
+use Domain\Scripts\Tests\Fixtures\EchoWordsDomain;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Support\Facades\DB;
 use Override;
 use RuntimeException;
-use Tests\Engine\Fixtures\EchoKeyword;
-use Tests\Engine\Fixtures\EchoWordsDomain;
 
 #[CommandTest(CompileScriptCommand::class)]
 final class CompileScriptTest extends EngineTestCase

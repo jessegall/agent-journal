@@ -7,23 +7,20 @@ namespace Domain\Scripts\Runs;
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts;
 use App\Engine\Bus\AtomicCommandBatch;
-use App\Engine\Bus\Command;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
-use App\Engine\Scripting\Contracts\ScriptRecipient;
-use App\Engine\Scripting\RegisteredScope;
-use App\Engine\Scripting\RegisteredTrigger;
-use App\Engine\Scripting\ScriptBindingRegistry;
-use App\Engine\Scripting\ScriptDelivery;
-use App\Engine\Scripting\ScriptRegistry;
 use App\Engine\States\Enums\HookType;
 use Domain\Scripts\Commands\DeleteScriptStoreValue\DeleteScriptStoreValueCommand;
 use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
+use Domain\Scripts\Contracts\ScriptRecipient;
+use Domain\Scripts\Data\ScriptDeliveryData;
 use Domain\Scripts\Data\SetScriptStoreValueData;
 use Domain\Scripts\Dto\ActorPayload;
-use Domain\Scripts\Jobs\RunScriptDispatch;
-use Domain\Scripts\Language\ScriptEvaluation;
+use Domain\Scripts\Jobs\SendScriptText;
+use Domain\Scripts\Language\RegisteredScope;
+use Domain\Scripts\Language\RegisteredTrigger;
+use Domain\Scripts\Language\ScriptBindingRegistry;
 use Domain\Scripts\Language\ScriptNameResolver;
+use Domain\Scripts\Language\ScriptRegistry;
 use Domain\Scripts\Language\ScriptRunner;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Models\ScriptStoreValue;
@@ -68,14 +65,14 @@ final readonly class ScriptTriggerRunner
      * @param  string  $actorId
      * @param  string|HookType  $source
      * @param  object  $occurrence
-     * @param  ScriptDelivery  $delivery
+     * @param  ScriptDeliveryData  $delivery
      * @return Generator<mixed, mixed>
      */
     public function evaluate(
         string $actorId,
         string|HookType $source,
         object $occurrence,
-        ScriptDelivery $delivery,
+        ScriptDeliveryData $delivery,
     ): Generator {
         if ($this->chain->isAtLimit()) {
             yield from $this->chainNotices();
@@ -98,7 +95,7 @@ final readonly class ScriptTriggerRunner
      * @param  string  $actorId
      * @param  string|HookType  $source
      * @param  object  $occurrence
-     * @param  ScriptDelivery  $delivery
+     * @param  ScriptDeliveryData  $delivery
      * @param  StoreChangeRecorder  $changes
      * @return Generator<mixed, mixed>
      */
@@ -106,7 +103,7 @@ final readonly class ScriptTriggerRunner
         string $actorId,
         string|HookType $source,
         object $occurrence,
-        ScriptDelivery $delivery,
+        ScriptDeliveryData $delivery,
         StoreChangeRecorder $changes,
     ): Generator {
         $actor = $this->actors->actorOf($actorId);
@@ -159,16 +156,11 @@ final readonly class ScriptTriggerRunner
     private function noticeTo(string $actorId, string $scriptNames, string $text): Generator
     {
         $writer = $this->actors->actorOf($actorId);
-        $names = ScriptNameResolver::ofRegistry($this->registry);
-        $scriptDelivery = ScriptDelivery::forOccurrence('chain:'.$actorId)->forScript($scriptNames);
+        $delivery = ScriptDeliveryData::forOccurrence('chain:'.$actorId)->forScript($scriptNames);
 
         foreach ($this->typeOf($writer) as $type) {
-            $objects = ['actor' => ActorPayload::ofActor($writer, $type)];
-
             foreach ($this->registry->recipientOf($type->key()) as $recipient) {
-                $run = new ScriptEvaluation($objects, $names, $scriptDelivery, [], new Some($recipient));
-
-                yield self::toleratedOf($recipient->send($run, $text));
+                yield new SendScriptText($recipient::class, $actorId, $delivery, $text);
             }
         }
     }
@@ -181,7 +173,7 @@ final readonly class ScriptTriggerRunner
      * @param  object  $occurrence
      * @param  Contracts\Actor  $actor
      * @param  RegisteredScope  $type
-     * @param  ScriptDelivery  $delivery
+     * @param  ScriptDeliveryData  $delivery
      * @param  StoreChangeRecorder  $changes
      * @return Generator<mixed, mixed>
      */
@@ -191,7 +183,7 @@ final readonly class ScriptTriggerRunner
         object $occurrence,
         Contracts\Actor $actor,
         RegisteredScope $type,
-        ScriptDelivery $delivery,
+        ScriptDeliveryData $delivery,
         StoreChangeRecorder $changes,
     ): Generator {
         $payload = ActorPayload::ofActor($actor, $type);
@@ -230,7 +222,7 @@ final readonly class ScriptTriggerRunner
                     continue;
                 }
 
-                yield $line => self::toleratedOf($given);
+                yield $line => $given;
             }
         }
     }
@@ -370,18 +362,6 @@ final readonly class ScriptTriggerRunner
         $isInScope = $holdingScope->isDefined();
 
         return $isInScope && in_array($type->key(), $trigger->trigger->recipients(), true);
-    }
-
-    /**
-     * A command a script gives, handed to a job that tolerates its refusal; anything else as it is.
-     */
-    private static function toleratedOf(mixed $value): mixed
-    {
-        if (! $value instanceof Command) {
-            return $value;
-        }
-
-        return new RunScriptDispatch($value);
     }
 
     /**
