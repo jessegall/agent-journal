@@ -281,7 +281,7 @@ abstract class ListPageLayout extends PageObject implements Screen
         $landing = ListLandingData::from([
             'title' => $this->title(),
             'line' => $line,
-            'ways' => [...$this->ways(), ...$this->landingWays->waysOf($this)],
+            'ways' => [...$this->ways(), ...$this->draftWay(), ...$this->landingWays->waysOf($this)],
             'sections' => array_values(array_filter($this->landingSections(), self::hasLines(...))),
         ]);
 
@@ -694,6 +694,23 @@ abstract class ListPageLayout extends PageObject implements Screen
     protected function layoutMenuGroups(): array
     {
         return [];
+    }
+
+    /**
+     * The card that has an agent draft the dialog of the page's primary action; none for an action that is not drafted or
+     * while no domain drafts.
+     *
+     * @return Option<WayData>
+     */
+    private function draftWay(): Option
+    {
+        $primary = $this->actions()->primary;
+
+        if ($primary instanceof Optional || ! $primary->isDrafted) {
+            return new None();
+        }
+
+        return $primary->dialog->flatMap($this->dialogDrafts->wayTo(...));
     }
 
     /**

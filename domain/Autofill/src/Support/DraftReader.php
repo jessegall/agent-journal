@@ -10,8 +10,10 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Data\DialogDraftData;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\DraftingOffData;
 use App\Http\Data\PageLinkData;
+use App\Http\Data\WayData;
 use App\Http\Pages\Contracts\DialogDraftReader;
 use Domain\Autofill\Models\Draft;
 use Override;
@@ -58,6 +60,15 @@ final readonly class DraftReader implements DialogDraftReader
         ]);
 
         return new Some($reason);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function way(DialogReferenceData $dialog): WayData
+    {
+        return WayData::draft($dialog, __('autofill.way.label'), __('autofill.way.line'));
     }
 
     /**

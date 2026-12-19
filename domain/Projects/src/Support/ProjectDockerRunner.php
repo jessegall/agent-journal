@@ -11,7 +11,6 @@ use App\Engine\Docker\Dto\Mount;
 use App\Engine\Domains\Contracts\DomainRegistry;
 use App\Engine\Drivers\ProgramStartOptions;
 use App\Engine\Options\Option;
-use App\Engine\Projects\Contracts\DockerAccessProvider;
 use App\Engine\Projects\Contracts\ProjectDocker;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Shell\ProcessReader;
@@ -19,6 +18,7 @@ use Carbon\CarbonImmutable;
 use Domain\Projects\Commands\GrantProjectDocker\GrantProjectDockerCommand;
 use Domain\Projects\Commands\RefuseProjectDocker\RefuseProjectDockerCommand;
 use Domain\Projects\Commands\ReleaseProjectDocker\ReleaseProjectDockerCommand;
+use Domain\Projects\Contracts\DockerAccess;
 use Domain\Projects\Data\DockerStoreFolderData;
 use Domain\Projects\Data\ReleaseProjectDockerData;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
@@ -26,7 +26,6 @@ use Domain\Projects\Models\FolderDocker;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Illuminate\Container\Attributes\Config;
-use Illuminate\Contracts\Container\Container;
 use Illuminate\Filesystem\Filesystem;
 use Override;
 
@@ -42,7 +41,6 @@ final readonly class ProjectDockerRunner implements ProjectDocker
 
     public function __construct(
         private DomainRegistry $domains,
-        private Container $container,
         private CommandBus $commands,
         private ProjectDockerDaemonLauncher $daemons,
         private LinkKeyFinder $keys,
@@ -234,15 +232,10 @@ final readonly class ProjectDockerRunner implements ProjectDocker
      */
     private function isAllowed(string $actorId): bool
     {
-        foreach ($this->domains->providing(DockerAccessProvider::class) as $domain) {
-            $access = $this->container->make($domain->dockerAccess());
-
-            if ($access->allowsDocker($actorId)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(
+            $this->domains->extensionsOf(DockerAccess::class),
+            static fn (DockerAccess $access): bool => $access->allowsDocker($actorId),
+        );
     }
 
     /**

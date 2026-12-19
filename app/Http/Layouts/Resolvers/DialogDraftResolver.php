@@ -10,7 +10,9 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Data\DialogDraftData;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\DraftingOffData;
+use App\Http\Data\WayData;
 use App\Http\Pages\Contracts\DialogDraftProvider;
 use App\Http\Pages\Contracts\DialogDraftReader;
 use App\Http\Pages\Contracts\PageResolver;
@@ -74,6 +76,17 @@ final readonly class DialogDraftResolver implements PageResolver
     public function offReason(): Option
     {
         return $this->reader()->flatMap(self::offReasonOf(...));
+    }
+
+    /**
+     * The card that has an agent draft the dialog; none when no domain drafts.
+     *
+     * @param  DialogReferenceData  $dialog
+     * @return Option<WayData>
+     */
+    public function wayTo(DialogReferenceData $dialog): Option
+    {
+        return $this->reader()->map(static fn (DialogDraftReader $reader): WayData => $reader->way($dialog));
     }
 
     /**

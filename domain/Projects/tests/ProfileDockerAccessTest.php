@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Domain\Profiles\Tests\Api;
+namespace Domain\Projects\Tests;
 
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Data\ProfileAccessData;
-use Domain\Profiles\Support\ProfileDockerAccess;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
+use Domain\Projects\Support\ProfileDockerAccess;
 use Illuminate\Support\Str;
 use Override;
 

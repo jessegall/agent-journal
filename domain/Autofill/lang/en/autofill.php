@@ -34,4 +34,9 @@ return [
 
     'drafting_off.link_label' => 'Connect an account',
     'drafting_off.text' => 'No account connected. Connect an account first.',
+
+    // ----------[ Way ]----------
+
+    'way.label' => 'Ask an agent',
+    'way.line' => 'Say what you want; an agent fills in the form for you to check.',
 ];

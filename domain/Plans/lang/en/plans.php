@@ -45,8 +45,6 @@ return [
     'landing.open' => 'Open',
     'landing.plan_line' => 'Plan :number · :progress',
     'landing.started' => 'Started',
-    'landing.ask.label' => 'Ask an agent',
-    'landing.ask.line' => 'Say what you want; an agent drafts the plan for you to check.',
     'landing.write.label' => 'Write a plan',
     'landing.write.line' => 'Put the tasks toward one goal in order, phase by phase.',
 

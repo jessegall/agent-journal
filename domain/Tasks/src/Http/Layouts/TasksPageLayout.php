@@ -91,17 +91,16 @@ abstract class TasksPageLayout extends ListPageLayout
     }
 
     /**
-     * Writing a task, or asking an agent to draft one, on the start and landing pages.
+     * Writing a task, on the landing page.
      */
     #[Override]
     final protected function ways(): array
     {
         $dialog = DialogReferenceData::to(CreateTaskCommand::class);
 
-        return [
-            WayData::dialog(Icon::Todos, $dialog, __('tasks.landing.write.label'), __('tasks.landing.write.line')),
-            WayData::draft($dialog, __('tasks.landing.ask.label'), __('tasks.landing.ask.line')),
-        ];
+        $way = WayData::dialog(Icon::Todos, $dialog, __('tasks.landing.write.label'), __('tasks.landing.write.line'));
+
+        return [$way];
     }
 
     /**

@@ -115,17 +115,16 @@ abstract class PlansPageLayout extends ListPageLayout
     }
 
     /**
-     * Writing a plan, or asking an agent to draft one, on the start and landing pages.
+     * Writing a plan, on the landing page.
      */
     #[Override]
     final protected function ways(): array
     {
         $dialog = DialogReferenceData::to(CreatePlanCommand::class);
 
-        return [
-            WayData::dialog(Icon::Flag, $dialog, __('plans.landing.write.label'), __('plans.landing.write.line')),
-            WayData::draft($dialog, __('plans.landing.ask.label'), __('plans.landing.ask.line')),
-        ];
+        $way = WayData::dialog(Icon::Flag, $dialog, __('plans.landing.write.label'), __('plans.landing.write.line'));
+
+        return [$way];
     }
 
     /**

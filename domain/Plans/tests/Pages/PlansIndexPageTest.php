@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Pages;
 
+use App\Engine\Domains\DomainRegistry;
 use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
+use Domain\Autofill\AutofillDomain;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Http\Pages\PlansIndexPage;
@@ -37,6 +39,19 @@ final class PlansIndexPageTest extends EngineTestCase
             ->where('results.items.0.key', $newest->id));
     }
 
+    public function test_without_autofill_the_landing_page_offers_no_agent(): void
+    {
+        $this->actor();
+
+        config(['journal.domains' => array_values(array_diff(config('journal.domains'), [AutofillDomain::class]))]);
+
+        $this->app->forgetInstance(DomainRegistry::class);
+
+        $this->get('/plans')->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('landing.ways', 1)
+            ->where('landing.ways.0.title', __('plans.landing.write.label')));
+    }
+
     public function test_the_page_offers_a_new_plan_and_sends_its_form(): void
     {
         $this->actor();
@@ -51,8 +66,8 @@ final class PlansIndexPageTest extends EngineTestCase
             ->where('frame.empty.title', __('plans.empty_notice.title'))
             ->where('landing.ways.0.action.dialog.key', DialogReferenceData::to(CreatePlanCommand::class)->key)
             ->where('landing.ways.0.line', __('plans.landing.write.line'))
-            ->where('landing.ways.1.title', __('plans.landing.ask.label'))
-            ->where('landing.ways.1.line', __('plans.landing.ask.line'))
+            ->where('landing.ways.1.title', __('autofill.way.label'))
+            ->where('landing.ways.1.line', __('autofill.way.line'))
             ->where('landing.ways.1.action.isDrafted', true));
     }
 

@@ -140,6 +140,17 @@ final readonly class ProfilesApi implements DomainApi
     }
 
     /**
+     * Whether the profile of the actor's agent lets it write anywhere and run commands, as using Docker takes; an agent
+     * without a profile may not.
+     */
+    public function allowsDocker(string $actorId): bool
+    {
+        return Profile::query()->forAgent($actorId)->option()
+            ->filter(static fn (Profile $profile): bool => $profile->access->allowsDocker())
+            ->isDefined();
+    }
+
+    /**
      * The offered profile, locked until the caller's transaction ends; none for a hidden or missing one.
      *
      * @param  string  $id

@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Pages;
 
+use App\Engine\Domains\DomainRegistry;
 use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
+use Domain\Autofill\AutofillDomain;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Http\Pages\TasksIndexPage;
@@ -32,6 +34,19 @@ final class TasksIndexPageTest extends EngineTestCase
             ->has('results.items', 2)
             ->where('results.items.0.key', $newest->id)
             ->where('results.items.0.line', 'Open'));
+    }
+
+    public function test_without_autofill_the_landing_page_offers_no_agent(): void
+    {
+        $this->actor();
+
+        config(['journal.domains' => array_values(array_diff(config('journal.domains'), [AutofillDomain::class]))]);
+
+        $this->app->forgetInstance(DomainRegistry::class);
+
+        $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('landing.ways', 1)
+            ->where('landing.ways.0.title', __('tasks.landing.write.label')));
     }
 
     public function test_an_empty_list_sends_its_start_page_with_the_ways_to_add(): void

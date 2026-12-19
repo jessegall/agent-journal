@@ -48,8 +48,6 @@ return [
 
     // ----------[ Landing ]----------
 
-    'landing.ask.label' => 'Ask an agent',
-    'landing.ask.line' => 'Say what you want; an agent writes the task for you to check.',
     'landing.finished' => 'Finished last',
     'landing.line.blocked' => ':count blocked',
     'landing.line.open' => ':count open',

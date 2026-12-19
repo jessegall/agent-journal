@@ -35,6 +35,7 @@ use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Events\NativeOccurrenceChanged;
 use Domain\Core\Inboxes\InboxesDomain;
+use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\Commands\ApplyProjectTransfer\ApplyProjectTransferCommand;
 use Domain\Projects\Commands\BreakOffStorageOperation\BreakOffStorageOperationCommand;
 use Domain\Projects\Commands\CancelFolderAccess\CancelFolderAccessCommand;
@@ -121,6 +122,7 @@ use Domain\Projects\Mcp\Tools\RestoreProjectBackupTool;
 use Domain\Projects\Mcp\Tools\UpdateProjectTool;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
+use Domain\Projects\Support\ProfileDockerAccess;
 use Domain\Projects\Support\ProjectDockerRunner;
 use Domain\Projects\Support\ProjectFolderSource;
 use Domain\Projects\Support\RunningStorageWork;
@@ -154,7 +156,7 @@ final readonly class ProjectsDomain implements Domain, ExtensionProvider, Instru
     {
         return new DependencyDeclaration(
             required: [AgentsDomain::class, InboxesDomain::class],
-            optional: [ChatDomain::class, CommentsDomain::class],
+            optional: [ChatDomain::class, CommentsDomain::class, ProfilesDomain::class],
         );
     }
 
@@ -383,6 +385,11 @@ final readonly class ProjectsDomain implements Domain, ExtensionProvider, Instru
     #[Override]
     public function extensions(): array
     {
-        return [ProjectCard::class, ProjectCheckoutCard::class, ProjectCommentTarget::class];
+        return [
+            ProjectCard::class,
+            ProjectCheckoutCard::class,
+            ProjectCommentTarget::class,
+            ProfileDockerAccess::class,
+        ];
     }
 }

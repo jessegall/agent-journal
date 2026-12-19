@@ -7,7 +7,9 @@ namespace App\Http\Pages\Contracts;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
 use App\Http\Data\DialogDraftData;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\DraftingOffData;
+use App\Http\Data\WayData;
 
 /**
  * Reads the drafts an agent made of the creation dialogs.
@@ -34,4 +36,9 @@ interface DialogDraftReader
      * @return Option<DraftingOffData>
      */
     public function offReason(): Option;
+
+    /**
+     * The card on a landing page that has an agent draft the dialog.
+     */
+    public function way(DialogReferenceData $dialog): WayData;
 }
