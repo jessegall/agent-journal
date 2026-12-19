@@ -13,7 +13,6 @@ use Domain\Plans\Commands\RemovePlanTask\RemovePlanTaskCommand;
 use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Events\PlanTaskRemoved;
-use Domain\Plans\PlansApi;
 use Domain\Plans\Resources\PhaseResource;
 use Domain\Plans\Resources\PlanResource;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
@@ -78,7 +77,6 @@ final class RemovePlanTaskTest extends EngineTestCase
     {
         $this->actor();
 
-        $plans = $this->domain(PlansApi::class);
         $tasks = $this->domain(TasksApi::class);
         $plan = $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'First', brief: 'One.')));
 

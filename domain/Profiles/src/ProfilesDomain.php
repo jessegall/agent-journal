@@ -5,14 +5,11 @@ declare(strict_types=1);
 namespace Domain\Profiles;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
-use App\Engine\Instructions\Contracts\InstructionFilterProvider;
-use App\Engine\Instructions\Contracts\InstructionPlaceholderProvider;
-use App\Engine\Instructions\Contracts\InstructionSourceProvider;
-use App\Engine\Publishing\Contracts\InternalAgentSourceProvider;
 use App\Engine\Publishing\Contracts\PublishedChangeProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
@@ -55,8 +52,6 @@ use Domain\Profiles\Publishing\HiddenProfileAgentSource;
 use Domain\Profiles\States\ProfileRootState;
 use Domain\Profiles\States\ValidateChangesState;
 use Domain\Profiles\Support\ProfileToolkitChoiceSource;
-use Domain\Toolkits\Contracts\ToolkitChoiceSourceProvider;
-use Domain\Toolkits\Contracts\ToolkitsTabProvider;
 use Domain\Toolkits\ToolkitsDomain;
 use Override;
 
@@ -64,20 +59,29 @@ use Override;
  * The Profiles domain: the settings an agent starts with: which program and model it runs on, and the brief it starts
  * from.
  */
-final readonly class ProfilesDomain implements Domain, InstructionFilterProvider, InstructionPlaceholderProvider, InstructionSourceProvider, InternalAgentSourceProvider, PublishedChangeProvider, ScreenProvider, ToolkitChoiceSourceProvider, ToolkitsTabProvider
+final readonly class ProfilesDomain implements Domain, ExtensionProvider, PublishedChangeProvider, ScreenProvider
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function title(): string
     {
         return __('profiles.domain.title');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function description(): string
     {
         return __('profiles.domain.description');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
@@ -86,12 +90,19 @@ final readonly class ProfilesDomain implements Domain, InstructionFilterProvider
         );
     }
 
-    #[Override]
+    /**
+     * The one class other domains read and write it through.
+     *
+     * @return class-string<Contracts\ProfilesApi>
+     */
     public function api(): string
     {
         return ProfilesApi::class;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function commands(): array
     {
@@ -107,6 +118,9 @@ final readonly class ProfilesDomain implements Domain, InstructionFilterProvider
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function tools(): array
     {
@@ -121,48 +135,72 @@ final readonly class ProfilesDomain implements Domain, InstructionFilterProvider
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function listeners(): array
     {
         return [UserCreated::class => [ShippedProfileCreator::class]];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function migrations(): string
     {
         return dirname(__DIR__).'/database/migrations';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function routes(): array
     {
         return [dirname(__DIR__).'/routes/web.php'];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function recordTypes(): array
     {
         return ['profile' => Profile::class];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function searchProvider(): SearchProvider
     {
         return new ProfileSearch();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function settings(): array
     {
         return [];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function states(): array
     {
         return [ProfileRootState::class, ValidateChangesState::class];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function navigation(): Navigation
     {
@@ -177,36 +215,18 @@ final readonly class ProfilesDomain implements Domain, InstructionFilterProvider
         );
     }
 
-    #[Override]
-    public function instructionSources(): array
-    {
-        return [ProfileBriefSource::class];
-    }
-
-    #[Override]
-    public function instructionPlaceholders(): array
-    {
-        return [ProfileNamePlaceholder::class, ProfileToolsPlaceholder::class];
-    }
-
-    #[Override]
-    public function internalAgentSources(): array
-    {
-        return [HiddenProfileAgentSource::class];
-    }
-
-    #[Override]
-    public function instructionFilters(): array
-    {
-        return [ProfileInstructionFilter::class];
-    }
-
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function publishedChangeEvents(): array
     {
         return [ProfileUpdated::class, ProfileHiddenValuesUpdated::class, ProfileAgentAdded::class];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function screens(): array
     {
@@ -220,15 +240,20 @@ final readonly class ProfilesDomain implements Domain, InstructionFilterProvider
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
-    public function toolkitChoiceSources(): array
+    public function extensions(): array
     {
-        return [ProfileToolkitChoiceSource::class];
-    }
-
-    #[Override]
-    public function toolkitsTabs(): array
-    {
-        return [ImagesTab::class];
+        return [
+            ProfileBriefSource::class,
+            ProfileNamePlaceholder::class,
+            ProfileToolsPlaceholder::class,
+            HiddenProfileAgentSource::class,
+            ProfileInstructionFilter::class,
+            ProfileToolkitChoiceSource::class,
+            ImagesTab::class,
+        ];
     }
 }

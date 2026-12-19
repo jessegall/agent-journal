@@ -32,7 +32,6 @@ use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Data\UpdateSkillData;
 use Domain\Skills\Publishing\SkillFileSource;
 use Domain\Skills\Resources\SkillResource;
-use Domain\Skills\SkillsApi;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
@@ -115,8 +114,6 @@ final class SkillFileSourceTest extends EngineTestCase
 
         $this->actor();
 
-        $skills = $this->domain(SkillsApi::class);
-
         $edited = $this->dispatch(
             new CreateSkillCommand(
                 CreateSkillData::new(name: 'Deploy', description: 'Read before deploying.', body: 'deploy-v1'),
@@ -182,8 +179,6 @@ final class SkillFileSourceTest extends EngineTestCase
         config(['journal.publishing.root' => $root]);
 
         $this->actor();
-
-        $skills = $this->domain(SkillsApi::class);
 
         $byAgent = $this->dispatch(
             new CreateSkillCommand(

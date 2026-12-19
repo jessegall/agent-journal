@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Delegation;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
-use App\Engine\Instructions\Contracts\InstructionFilterProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
 use Domain\Core\Agents\AgentsDomain;
@@ -22,7 +22,7 @@ use Override;
 /**
  * Agents start subagents of their own on a profile, each with one job, in their project folder or a copy of it.
  */
-final readonly class DelegationDomain implements Domain, InstructionFilterProvider
+final readonly class DelegationDomain implements Domain, ExtensionProvider
 {
     #[Override]
     public function title(): string
@@ -42,12 +42,6 @@ final readonly class DelegationDomain implements Domain, InstructionFilterProvid
         return new DependencyDeclaration(
             required: [AgentsDomain::class, InboxesDomain::class, ProfilesDomain::class, ProjectsDomain::class],
         );
-    }
-
-    #[Override]
-    public function api(): string
-    {
-        return DelegationApi::class;
     }
 
     #[Override]
@@ -111,7 +105,7 @@ final readonly class DelegationDomain implements Domain, InstructionFilterProvid
     }
 
     #[Override]
-    public function instructionFilters(): array
+    public function extensions(): array
     {
         return [SubagentInstructionFilter::class];
     }

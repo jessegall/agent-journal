@@ -31,96 +31,145 @@ use Override;
  */
 final readonly class NotificationsDomain implements Domain, ScreenProvider, SharedPropsProvider
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function title(): string
     {
         return __('notifications.domain.title');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function description(): string
     {
         return __('notifications.domain.description');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration();
     }
 
-    #[Override]
+    /**
+     * The one class other domains read and write it through.
+     *
+     * @return class-string<Contracts\NotificationsApi>
+     */
     public function api(): string
     {
         return NotificationsApi::class;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function commands(): array
     {
         return [CreateNotificationCommand::class, UpdateNotificationCommand::class, DeleteNotificationCommand::class];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function tools(): array
     {
         return [CreateNotificationTool::class, UpdateNotificationTool::class, DeleteNotificationTool::class];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function listeners(): array
     {
         return [];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function migrations(): string
     {
         return dirname(__DIR__).'/database/migrations';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function routes(): array
     {
         return [dirname(__DIR__).'/routes/web.php'];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function screens(): array
     {
         return [NotificationsIndexPage::class, NotificationShowPage::class];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function recordTypes(): array
     {
         return ['notification' => Notification::class];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function searchProvider(): SearchProvider
     {
         return new ModelSearch(Notification::class);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function settings(): array
     {
         return [];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function states(): array
     {
         return [];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function navigation(): Navigation
     {
         return Navigation::of(new NavigationItem('notifications.index', __('notifications.navigation.label'), Icon::Bell, section: NavigationSection::Main, position: 50));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function sharedProps(): array
     {

@@ -58,30 +58,46 @@ use Override;
  */
 final readonly class InboxesDomain implements CoreDomain, ScreenProvider
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function title(): string
     {
         return __('inboxes.domain.title');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function description(): string
     {
         return __('inboxes.domain.description');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration();
     }
 
-    #[Override]
+    /**
+     * The one class other domains read and write it through.
+     *
+     * @return class-string<Contracts\InboxesApi>
+     */
     public function api(): string
     {
         return InboxesApi::class;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function commands(): array
     {
@@ -112,6 +128,9 @@ final readonly class InboxesDomain implements CoreDomain, ScreenProvider
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function tools(): array
     {
@@ -134,54 +153,81 @@ final readonly class InboxesDomain implements CoreDomain, ScreenProvider
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function listeners(): array
     {
         return [];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function migrations(): string
     {
         return dirname(__DIR__).'/database/migrations';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function routes(): array
     {
         return [];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function screens(): array
     {
         return [InboxesIndexPage::class, InboxShowPage::class];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function recordTypes(): array
     {
         return ['inbox' => Inbox::class];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function searchProvider(): SearchProvider
     {
         return new ModelSearch(Inbox::class);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function settings(): array
     {
         return [];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function states(): array
     {
         return [];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function navigation(): Navigation
     {

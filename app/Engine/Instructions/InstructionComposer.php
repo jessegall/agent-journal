@@ -7,10 +7,8 @@ namespace App\Engine\Instructions;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Instructions\Contracts\InstructionFilter;
-use App\Engine\Instructions\Contracts\InstructionFilterProvider;
 use App\Engine\Instructions\Contracts\InstructionPlaceholder;
-use App\Engine\Instructions\Contracts\InstructionPlaceholderProvider;
-use App\Engine\Instructions\Contracts\InstructionSourceProvider;
+use App\Engine\Instructions\Contracts\InstructionSource;
 use App\Engine\Instructions\Dto\Instruction;
 use App\Engine\Instructions\Enums\InstructionSection;
 use App\Engine\Instructions\Placeholders\JournalToolsPlaceholder;
@@ -145,10 +143,7 @@ final readonly class InstructionComposer implements Contracts\InstructionCompose
      */
     private function piecesFor(Actor $actor): array
     {
-        $sources = $this->domains->classesOf(
-            InstructionSourceProvider::class,
-            static fn (InstructionSourceProvider $domain): array => $domain->instructionSources(),
-        );
+        $sources = $this->domains->extensionClassesOf(InstructionSource::class);
 
         $pieces = $this->reader->shippedPieces($this->domains->domains());
 
@@ -219,10 +214,7 @@ final readonly class InstructionComposer implements Contracts\InstructionCompose
      */
     private function refusedKeysFor(Actor $actor): array
     {
-        $classes = $this->domains->classesOf(
-            InstructionFilterProvider::class,
-            static fn (InstructionFilterProvider $domain): array => $domain->instructionFilters(),
-        );
+        $classes = $this->domains->extensionClassesOf(InstructionFilter::class);
 
         $keys = [];
 
@@ -251,10 +243,7 @@ final readonly class InstructionComposer implements Contracts\InstructionCompose
      */
     private function placeholders(): array
     {
-        $classes = $this->domains->classesOf(
-            InstructionPlaceholderProvider::class,
-            static fn (InstructionPlaceholderProvider $domain): array => $domain->instructionPlaceholders(),
-        );
+        $classes = $this->domains->extensionClassesOf(InstructionPlaceholder::class);
 
         $placeholders = [];
 

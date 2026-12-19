@@ -6,7 +6,6 @@ namespace Domain\Integrations;
 
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Contracts\ExtensionProvider;
-use App\Engine\Domains\Contracts\ReleaseValidatorProvider;
 use App\Engine\Domains\Contracts\RunningWorkSourceProvider;
 use App\Engine\Domains\Contracts\ScheduledJobProvider;
 use App\Engine\Domains\DependencyDeclaration;
@@ -17,8 +16,6 @@ use App\Engine\Domains\ScheduledJob;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\ModelSearch;
 use App\Enums\Icon;
-use App\Http\Menus\Contracts\MenuExtensionProvider;
-use App\Http\Pages\Contracts\ReaderExtensionProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
@@ -72,7 +69,7 @@ use Override;
  * The Integrations domain: an actor's accounts with outside services, GitHub first, and the repositories cloned into
  * projects through them.
  */
-final readonly class IntegrationsDomain implements Domain, ExtensionProvider, MenuExtensionProvider, ReaderExtensionProvider, ReleaseValidatorProvider, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider
+final readonly class IntegrationsDomain implements Domain, ExtensionProvider, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider
 {
     #[Override]
     public function title(): string
@@ -92,12 +89,6 @@ final readonly class IntegrationsDomain implements Domain, ExtensionProvider, Me
         return new DependencyDeclaration(
             required: [InboxesDomain::class, ProjectsDomain::class],
         );
-    }
-
-    #[Override]
-    public function api(): string
-    {
-        return IntegrationsApi::class;
     }
 
     #[Override]
@@ -213,27 +204,9 @@ final readonly class IntegrationsDomain implements Domain, ExtensionProvider, Me
     }
 
     #[Override]
-    public function readerExtensions(): array
-    {
-        return [RepositoryImportReaderExtension::class, AccountRecipientReaderExtension::class];
-    }
-
-    #[Override]
     public function scheduledJobs(): array
     {
         return [new ScheduledJob(ResumeCloneWork::class, 1)];
-    }
-
-    #[Override]
-    public function menuExtensions(): array
-    {
-        return [RecloneMenuExtension::class, PublishProjectMenuExtension::class];
-    }
-
-    #[Override]
-    public function releaseValidators(): array
-    {
-        return [ServiceFileValidator::class];
     }
 
     #[Override]
@@ -245,6 +218,13 @@ final readonly class IntegrationsDomain implements Domain, ExtensionProvider, Me
     #[Override]
     public function extensions(): array
     {
-        return [GithubSetupOption::class];
+        return [
+            GithubSetupOption::class,
+            ServiceFileValidator::class,
+            RecloneMenuExtension::class,
+            PublishProjectMenuExtension::class,
+            RepositoryImportReaderExtension::class,
+            AccountRecipientReaderExtension::class,
+        ];
     }
 }

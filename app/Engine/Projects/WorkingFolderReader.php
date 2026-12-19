@@ -10,9 +10,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Projects\Contracts\WorkingFolderSource;
-use App\Engine\Projects\Contracts\WorkingFolderSourceProvider;
 use App\Engine\Projects\Dto\WorkingFolder;
-use Illuminate\Contracts\Container\Container;
 use Override;
 
 /**
@@ -25,7 +23,7 @@ final readonly class WorkingFolderReader implements Contracts\WorkingFolderReade
      */
     public const string SCRATCH_FOLDER = '/projects/scratch';
 
-    public function __construct(private DomainRegistry $domains, private Container $container) {}
+    public function __construct(private DomainRegistry $domains) {}
 
     /**
      * {@inheritDoc}
@@ -64,12 +62,6 @@ final readonly class WorkingFolderReader implements Contracts\WorkingFolderReade
      */
     private function sources(): array
     {
-        $sources = [];
-
-        foreach ($this->domains->providing(WorkingFolderSourceProvider::class) as $domain) {
-            $sources[] = $this->container->make($domain->workingFolderSource());
-        }
-
-        return $sources;
+        return $this->domains->extensionsOf(WorkingFolderSource::class);
     }
 }

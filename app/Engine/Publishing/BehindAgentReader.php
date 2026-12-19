@@ -8,7 +8,6 @@ use App\Engine\Domains\DomainRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Publishing\Contracts\InternalAgentSource;
-use App\Engine\Publishing\Contracts\InternalAgentSourceProvider;
 use App\Engine\Publishing\Dto\BehindAgent;
 use App\Engine\Publishing\Models\AgentPublication;
 use Illuminate\Contracts\Container\Container;
@@ -49,7 +48,7 @@ final readonly class BehindAgentReader
      */
     private function internalActorIds(): array
     {
-        $classes = $this->domains->classesOf(InternalAgentSourceProvider::class, self::sourcesOf(...));
+        $classes = $this->domains->extensionClassesOf(InternalAgentSource::class);
         $actorIds = [];
 
         foreach ($classes as $class) {
@@ -57,16 +56,5 @@ final readonly class BehindAgentReader
         }
 
         return $actorIds;
-    }
-
-    /**
-     * The sources a domain lists.
-     *
-     * @param  InternalAgentSourceProvider  $domain
-     * @return list<class-string<InternalAgentSource>>
-     */
-    private static function sourcesOf(InternalAgentSourceProvider $domain): array
-    {
-        return $domain->internalAgentSources();
     }
 }

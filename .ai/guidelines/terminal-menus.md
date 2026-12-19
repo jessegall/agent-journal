@@ -24,8 +24,8 @@ made by the backend. The shell only draws it.
 - `php artisan terminal:files` refuses a screen that names a step or screen the release does not hold where the screen
   runs; a step of a screen the client installs lies in a `resources/terminal` folder.
 - The client holds the files of three such folders: the menu library in the app's own, the journal command in Terminals and
-  the sending of a project's files in Projects. A domain lists its screens written ahead of time in `pregeneratedMenus()`
-  and its other files in `pregeneratedFiles()`, and the texts its scripts print stand under `terminal_texts` in its own
+  the sending of a project's files in Projects. A domain lists its screens written ahead of time
+  and its other files in `extensions()`, and the texts its scripts print stand under `terminal_texts` in its own
   language file.
 - A key hint is an action on a key, never two texts: a `MenuAction` holds what the scripts call it, its label, its usual
   `MenuKey` and its values, and every screen takes the same makers (`Menu::keys([MenuAction::choose(),

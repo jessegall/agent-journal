@@ -6,8 +6,7 @@ namespace App\Engine\Actors;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorDriverSource;
-use App\Engine\Actors\Contracts\ActorDriverSourceProvider;
-use App\Engine\Domains\Contracts\DomainObjectResolver;
+use App\Engine\Domains\Contracts\DomainRegistry;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\None;
@@ -21,7 +20,7 @@ use Override;
 final readonly class ActorProgramReader implements Contracts\ActorProgramReader
 {
     public function __construct(
-        private DomainObjectResolver $objects,
+        private DomainRegistry $domains,
         private AccountProviderRegistry $providers,
     ) {}
 
@@ -78,17 +77,6 @@ final readonly class ActorProgramReader implements Contracts\ActorProgramReader
      */
     private function sources(): array
     {
-        return $this->objects->objectsOf(ActorDriverSourceProvider::class, self::driversOf(...));
-    }
-
-    /**
-     * The sources of actor drivers the domain offers.
-     *
-     * @param  ActorDriverSourceProvider  $domain
-     * @return list<class-string<ActorDriverSource>>
-     */
-    private static function driversOf(ActorDriverSourceProvider $domain): array
-    {
-        return $domain->actorDriverSources();
+        return $this->domains->extensionsOf(ActorDriverSource::class);
     }
 }

@@ -10,7 +10,6 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\ModelSearch;
-use App\Http\Menus\Contracts\MenuExtensionProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -38,7 +37,7 @@ use Override;
 /**
  * The Questions domain: a choice only the user can make, put with its context and answered once.
  */
-final readonly class QuestionsDomain implements Domain, ExtensionProvider, MenuExtensionProvider, ScreenProvider
+final readonly class QuestionsDomain implements Domain, ExtensionProvider, ScreenProvider
 {
     #[Override]
     public function title(): string
@@ -59,12 +58,6 @@ final readonly class QuestionsDomain implements Domain, ExtensionProvider, MenuE
             required: [AgentsDomain::class, InboxesDomain::class],
             optional: [ChatDomain::class, ScriptsDomain::class],
         );
-    }
-
-    #[Override]
-    public function api(): string
-    {
-        return QuestionsApi::class;
     }
 
     #[Override]
@@ -115,12 +108,6 @@ final readonly class QuestionsDomain implements Domain, ExtensionProvider, MenuE
     }
 
     #[Override]
-    public function menuExtensions(): array
-    {
-        return [QuestionChatMenuExtension::class];
-    }
-
-    #[Override]
     public function recordTypes(): array
     {
         return ['question' => Question::class];
@@ -153,6 +140,11 @@ final readonly class QuestionsDomain implements Domain, ExtensionProvider, MenuE
     #[Override]
     public function extensions(): array
     {
-        return [NewQuestionMark::class, QuestionCreatedTrigger::class, QuestionCard::class];
+        return [
+            NewQuestionMark::class,
+            QuestionCreatedTrigger::class,
+            QuestionCard::class,
+            QuestionChatMenuExtension::class,
+        ];
     }
 }

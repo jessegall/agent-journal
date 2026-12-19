@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Fixtures;
 
-use App\Engine\Actors\Contracts\ActorDriverSourceProvider;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
@@ -15,7 +14,7 @@ use Override;
 /**
  * A test domain that requires the test domain and offers names of actors, of which it has none.
  */
-final readonly class BoxLabelsDomain implements ActorDriverSourceProvider, Domain
+final readonly class BoxLabelsDomain implements Domain
 {
     /**
      * {@inheritDoc}
@@ -44,15 +43,6 @@ final readonly class BoxLabelsDomain implements ActorDriverSourceProvider, Domai
         return new DependencyDeclaration(
             required: [TestDomain::class],
         );
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function api(): string
-    {
-        return TestDomainApi::class;
     }
 
     /**
@@ -143,14 +133,5 @@ final readonly class BoxLabelsDomain implements ActorDriverSourceProvider, Domai
     public function navigation(): Navigation
     {
         return Navigation::none();
-    }
-
-    /**
-     * No names.
-     */
-    #[Override]
-    public function actorDriverSources(): array
-    {
-        return [];
     }
 }

@@ -22,9 +22,6 @@ use App\Engine\Shell\Events\ShellSegmentStarted;
 use App\Engine\Shell\Models\Process;
 use App\Enums\Icon;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
-use App\Http\Layouts\Contracts\LandingWayProvider;
-use App\Http\Menus\Contracts\ContextMenuProvider;
-use App\Http\Menus\Contracts\MenuExtensionProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
 use App\Mcp\Events\ToolRefused;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
@@ -87,20 +84,29 @@ use Override;
 /**
  * The Chat domain: an inbox drawn as a chat, with the marks of what its actors are doing.
  */
-final readonly class ChatDomain implements ContextMenuProvider, Domain, ExtensionProvider, LandingWayProvider, MenuExtensionProvider, ScreenProvider, SharedPropsProvider
+final readonly class ChatDomain implements Domain, ExtensionProvider, ScreenProvider, SharedPropsProvider
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function title(): string
     {
         return __('chat.domain.title');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function description(): string
     {
         return __('chat.domain.description');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
@@ -109,12 +115,19 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Extensio
         );
     }
 
-    #[Override]
+    /**
+     * The one class other domains read and write it through.
+     *
+     * @return class-string<Contracts\ChatApi>
+     */
     public function api(): string
     {
         return ChatApi::class;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function commands(): array
     {
@@ -134,12 +147,18 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Extensio
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function tools(): array
     {
         return [CreateDockItemTool::class, UndockItemTool::class, CreateChatMarkTool::class, DeleteChatMarkTool::class];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function listeners(): array
     {
@@ -157,42 +176,63 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Extensio
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function migrations(): string
     {
         return dirname(__DIR__).'/database/migrations';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function routes(): array
     {
         return [dirname(__DIR__).'/routes/web.php'];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function recordTypes(): array
     {
         return ['command' => Process::class];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function searchProvider(): SearchProvider
     {
         return new NothingToSearch();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function settings(): array
     {
         return [];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function states(): array
     {
         return [];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function navigation(): Navigation
     {
@@ -214,33 +254,9 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Extensio
         );
     }
 
-    #[Override]
-    public function contextMenus(): array
-    {
-        return [
-            ChatMenu::class,
-            MessageMenu::class,
-            MarkMenu::class,
-            FileMenu::class,
-            ChangedFileMenu::class,
-            TerminalCommandMenu::class,
-            DockCardMenu::class,
-            FloatingCardMenu::class,
-        ];
-    }
-
-    #[Override]
-    public function menuExtensions(): array
-    {
-        return [AgentChatMenuExtension::class, DockMenuExtension::class];
-    }
-
-    #[Override]
-    public function landingWays(): array
-    {
-        return [NewChatLandingWay::class];
-    }
-
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function screens(): array
     {
@@ -257,15 +273,34 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Extensio
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function sharedProps(): array
     {
         return [FloatingDockItemsPropsData::from([])];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function extensions(): array
     {
-        return [CommandCard::class];
+        return [
+            CommandCard::class,
+            ChatMenu::class,
+            MessageMenu::class,
+            MarkMenu::class,
+            FileMenu::class,
+            ChangedFileMenu::class,
+            TerminalCommandMenu::class,
+            DockCardMenu::class,
+            FloatingCardMenu::class,
+            AgentChatMenuExtension::class,
+            DockMenuExtension::class,
+            NewChatLandingWay::class,
+        ];
     }
 }

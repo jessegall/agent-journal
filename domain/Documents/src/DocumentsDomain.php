@@ -61,12 +61,6 @@ final readonly class DocumentsDomain implements Domain, ExtensionProvider, Scree
     }
 
     #[Override]
-    public function api(): string
-    {
-        return DocumentsApi::class;
-    }
-
-    #[Override]
     public function commands(): array
     {
         return [CreateDocumentCommand::class, UpdateDocumentCommand::class, DeleteDocumentCommand::class];

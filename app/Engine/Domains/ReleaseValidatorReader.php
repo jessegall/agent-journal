@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Engine\Domains;
 
 use App\Engine\Domains\Contracts\ReleaseValidator;
-use App\Engine\Domains\Contracts\ReleaseValidatorProvider;
 use Illuminate\Contracts\Container\Container;
 
 /**
@@ -27,22 +26,11 @@ final readonly class ReleaseValidatorReader
     {
         $problems = [];
 
-        foreach ($this->domains->classesOf(ReleaseValidatorProvider::class, self::validatorsOf(...)) as $validator) {
+        foreach ($this->domains->extensionClassesOf(ReleaseValidator::class) as $validator) {
             $problems = [...$problems, ...$this->validatorOf($validator)->problems()];
         }
 
         return $problems;
-    }
-
-    /**
-     * The domain's checks of a release.
-     *
-     * @param  ReleaseValidatorProvider  $domain
-     * @return list<class-string<ReleaseValidator>>
-     */
-    private static function validatorsOf(ReleaseValidatorProvider $domain): array
-    {
-        return $domain->releaseValidators();
     }
 
     /**

@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace App\Engine\Drivers;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Domains\Contracts\DomainObjectResolver;
+use App\Engine\Domains\Contracts\DomainRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\AgentImageSource;
-use App\Engine\Drivers\Contracts\AgentImageSourceProvider;
 use App\Engine\Drivers\Data\ProgramImageData;
 use App\Engine\Drivers\Exceptions\ProgramStartRefused;
 use App\Engine\Options\None;
@@ -24,7 +23,7 @@ final readonly class AgentImageResolver
 {
     public function __construct(
         private ProgramImageResolver $images,
-        private DomainObjectResolver $objects,
+        private DomainRegistry $domains,
     ) {}
 
     /**
@@ -126,18 +125,7 @@ final readonly class AgentImageResolver
      */
     private function sources(): array
     {
-        return $this->objects->objectsOf(AgentImageSourceProvider::class, self::sourcesOf(...));
-    }
-
-    /**
-     * The image sources a domain gives.
-     *
-     * @param  AgentImageSourceProvider  $domain
-     * @return list<class-string<AgentImageSource>>
-     */
-    private static function sourcesOf(AgentImageSourceProvider $domain): array
-    {
-        return $domain->agentImageSources();
+        return $this->domains->extensionsOf(AgentImageSource::class);
     }
 
     /**

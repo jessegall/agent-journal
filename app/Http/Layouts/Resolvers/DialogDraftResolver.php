@@ -8,16 +8,13 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Http\Data\DialogDraftData;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\DraftingOffData;
 use App\Http\Data\WayData;
-use App\Http\Pages\Contracts\DialogDraftProvider;
 use App\Http\Pages\Contracts\DialogDraftReader;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Requests\DialogDraftRequest;
-use Illuminate\Contracts\Container\Container;
 use Override;
 
 /**
@@ -35,7 +32,6 @@ final readonly class DialogDraftResolver implements PageResolver
 
     public function __construct(
         private DomainRegistry $domains,
-        private Container $container,
         private CurrentActor $current,
         private DialogDraftRequest $request,
     ) {}
@@ -107,10 +103,6 @@ final readonly class DialogDraftResolver implements PageResolver
      */
     private function reader(): Option
     {
-        foreach ($this->domains->providing(DialogDraftProvider::class) as $domain) {
-            return new Some($this->container->make($domain->dialogDraftReader()));
-        }
-
-        return None::create();
+        return Option::fromArraysValue($this->domains->extensionsOf(DialogDraftReader::class), 0);
     }
 }

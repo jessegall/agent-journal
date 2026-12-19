@@ -49,12 +49,6 @@ final readonly class RemindersDomain implements Domain, ScreenProvider
     }
 
     #[Override]
-    public function api(): string
-    {
-        return RemindersApi::class;
-    }
-
-    #[Override]
     public function commands(): array
     {
         return [CreateReminderCommand::class, UpdateReminderCommand::class, DeleteReminderCommand::class];

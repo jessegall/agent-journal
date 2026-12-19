@@ -321,13 +321,13 @@ public function assignMessage(Message $message): void
 ## The domain class and the API
 
 - Each domain has one `<Name>Domain` class implementing `App\Engine\Domains\Contracts\Domain`, which only registers the
-  domain: the domains it stands on (`dependencies()`, a `DependencyDeclaration` object with the `required` and the `optional` ones), its API (`api()`), its commands (`commands()`; the bus finds each one's handler beside
+  domain: the domains it stands on (`dependencies()`, a `DependencyDeclaration` object with the `required` and the `optional` ones), its API when it has one (`api()`), its commands (`commands()`; the bus finds each one's handler beside
   it, `CommandHandlerPairValidator`), MCP tools, listeners, migrations, the routes of its controllers, record types, search
   provider, settings, states, its pages and the screens it adds to another page (`screens()`, through `ScreenProvider`) and its `navigation()` (a `Navigation` of
   `NavigationItem`s and `NavigationGroup`s).
   Nothing is discovered.
-- Each domain has exactly one API, also when it is still empty, and its domain class declares it in `api()`
-  (`DomainApiValidator`). It is for access from outside the domain only: another domain, or core, reads and writes the
+- A domain has an API only when another one asks something of it: exactly one, which its domain class names in `api()`
+  (`DomainApiValidator`). A domain nobody asks anything of has neither. An API is for access from outside the domain only: another domain, or core, reads and writes the
   domain through it and nothing else. What it exposes and how it is built stands in "A domain's API exposes only what
   others need".
 - A domain that is not rebuilt to that shape yet has only its class, `TasksApi`. Its reads return the Resources of the
@@ -360,9 +360,10 @@ public function assignMessage(Message $message): void
 ## What a domain adds to others
 
 - Everything a domain adds to a page, a menu or a chat follows one pattern: a class says one thing, and the
-  domain class only names it. The interface of the class is the thing (`ReaderExtension`), the
-  interface of the domain is that name with `Provider` (`ReaderExtensionProvider::readerExtensions()`),
-  and `DomainRegistry::providing()` finds the domains. Never a verb phrase (`PublishesFiles`), and never a domain class
+  domain class names it in its one list, `extensions()` (`ExtensionProvider`), whatever its interface is, such as
+  `ReaderExtension`, `ContextMenu` or `InstructionFilter`. Whoever reads them asks
+  `DomainRegistry::extensionsOf(ReaderExtension::class)`, or `extensionClassesOf()` when it needs no object of each; no
+  interface of a domain gives a list of its own for one kind. Never a verb phrase (`PublishesFiles`), and never a domain class
   that reads records itself. These interfaces live with whoever reads them: in core when core itself does, in the domain
   that reads them otherwise, which the filling domain then names in `dependencies()` (see "Core or domain").
 - A domain fills in the contract of a domain it names as optional with a class of its own, marked

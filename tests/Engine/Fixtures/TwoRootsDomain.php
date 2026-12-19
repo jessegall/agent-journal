@@ -35,12 +35,6 @@ final readonly class TwoRootsDomain implements Domain
     }
 
     #[Override]
-    public function api(): string
-    {
-        return TestDomainApi::class;
-    }
-
-    #[Override]
     public function commands(): array
     {
         return [];

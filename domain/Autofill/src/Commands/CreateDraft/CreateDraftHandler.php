@@ -9,7 +9,6 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Options\Option;
-use Domain\Autofill\Data\DrafterChatData;
 use Domain\Autofill\Models\Draft;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Core\Inboxes\Contracts\InboxContract;
@@ -77,7 +76,7 @@ final readonly class CreateDraftHandler extends CommandHandler
     {
         $account = Account::query()->held()->newestFirst()->option();
 
-        return $account->map(fn (Account $held): InboxContract => $this->startChat(DrafterChatData::from($held)));
+        return $account->map($this->startChat(...));
     }
 
     /**
@@ -89,15 +88,18 @@ final readonly class CreateDraftHandler extends CommandHandler
     }
 
     /**
-     * Starts the drafter's chat, working in no project, and gives back its inbox.
+     * Starts the drafter's chat on the account's cheapest model and lowest effort, working in no project, and gives back
+     * its inbox.
      */
-    private function startChat(DrafterChatData $newChat): InboxContract
+    private function startChat(Account $account): InboxContract
     {
+        $provider = $account->provider;
+
         $conversation = $this->chat->createChat(
-            $newChat->accountId,
+            $account->id,
             label: __('autofill.commands.create_draft.drafter'),
-            model: $newChat->model,
-            effort: $newChat->effort,
+            model: $provider->cheapestModel()->key(),
+            effort: $provider->lowestEffort()->key(),
         );
 
         return $conversation->inbox;

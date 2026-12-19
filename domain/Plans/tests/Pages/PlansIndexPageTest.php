@@ -17,7 +17,6 @@ use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Http\Pages\PlansIndexPage;
 use Domain\Plans\Models\Plan;
-use Domain\Plans\PlansApi;
 use Domain\Plans\Resources\PhaseResource;
 use Domain\Plans\Resources\PlanResource;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
@@ -116,7 +115,6 @@ final class PlansIndexPageTest extends EngineTestCase
     {
         $plan = $this->plan();
         $phase = $this->phaseOf($plan);
-        $plans = $this->domain(PlansApi::class);
         $done = $this->task();
 
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $done->id));

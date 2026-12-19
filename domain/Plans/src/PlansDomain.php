@@ -72,12 +72,6 @@ final readonly class PlansDomain implements Domain, ExtensionProvider, ScreenPro
     }
 
     #[Override]
-    public function api(): string
-    {
-        return PlansApi::class;
-    }
-
-    #[Override]
     public function commands(): array
     {
         return [

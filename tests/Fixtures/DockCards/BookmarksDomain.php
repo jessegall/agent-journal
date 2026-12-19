@@ -38,12 +38,6 @@ final readonly class BookmarksDomain implements Domain, ExtensionProvider
     }
 
     #[Override]
-    public function api(): string
-    {
-        return BookmarksApi::class;
-    }
-
-    #[Override]
     public function commands(): array
     {
         return [

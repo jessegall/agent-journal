@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Support;
 
-use App\Engine\Domains\Contracts\DomainObjectResolver;
+use App\Engine\Domains\Contracts\DomainRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\ReaderLineData;
 use Domain\Toolkits\Contracts\ToolkitChoiceSource;
-use Domain\Toolkits\Contracts\ToolkitChoiceSourceProvider;
 use Domain\Toolkits\Contracts\ToolkitHolder;
 
 /**
@@ -17,7 +16,7 @@ use Domain\Toolkits\Contracts\ToolkitHolder;
  */
 final readonly class ToolkitChoiceReader
 {
-    public function __construct(private DomainObjectResolver $objects) {}
+    public function __construct(private DomainRegistry $domains) {}
 
     /**
      * How many records use each of the entries, by key.
@@ -145,17 +144,6 @@ final readonly class ToolkitChoiceReader
      */
     private function sources(): array
     {
-        return $this->objects->objectsOf(ToolkitChoiceSourceProvider::class, self::sourcesOf(...));
-    }
-
-    /**
-     * The source classes the domain gives.
-     *
-     * @param  ToolkitChoiceSourceProvider  $domain
-     * @return list<class-string<ToolkitChoiceSource>>
-     */
-    private static function sourcesOf(ToolkitChoiceSourceProvider $domain): array
-    {
-        return $domain->toolkitChoiceSources();
+        return $this->domains->extensionsOf(ToolkitChoiceSource::class);
     }
 }

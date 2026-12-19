@@ -142,7 +142,6 @@ final class EngineServiceProvider extends ServiceProvider
         Bus\Contracts\DisplayDelivery::class => Bus\DisplayDelivery::class,
         Docker\Contracts\DiskSpaceReader::class => Docker\DiskSpaceReader::class,
         Docker\Contracts\VolumeDiskReader::class => Docker\VolumeDiskReader::class,
-        Domains\Contracts\DomainObjectResolver::class => DomainObjectResolver::class,
         Drivers\Accounts\Contracts\LoginFileWriter::class => Drivers\Accounts\LoginFileWriter::class,
         Drivers\Contracts\DriverRegistry::class => Drivers\DriverRegistry::class,
         Files\Contracts\JournalFilesystem::class => Files\JournalFilesystem::class,

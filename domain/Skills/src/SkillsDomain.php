@@ -10,14 +10,12 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
-use App\Engine\Publishing\Contracts\AgentFileSourceProvider;
 use App\Engine\Publishing\Contracts\PublishedChangeProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\ModelSearch;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
-use App\Http\Pages\Contracts\InstructionPreviewExtensionProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -47,7 +45,7 @@ use Override;
 /**
  * The Skills domain: instructions an agent reads before a kind of work: a name, when to read it, and its Markdown body.
  */
-final readonly class SkillsDomain implements AgentFileSourceProvider, Domain, ExtensionProvider, InstructionPreviewExtensionProvider, PublishedChangeProvider, ScreenProvider
+final readonly class SkillsDomain implements Domain, ExtensionProvider, PublishedChangeProvider, ScreenProvider
 {
     #[Override]
     public function title(): string
@@ -68,12 +66,6 @@ final readonly class SkillsDomain implements AgentFileSourceProvider, Domain, Ex
             required: [AgentsDomain::class],
             optional: [ChatDomain::class],
         );
-    }
-
-    #[Override]
-    public function api(): string
-    {
-        return SkillsApi::class;
     }
 
     #[Override]
@@ -164,18 +156,6 @@ final readonly class SkillsDomain implements AgentFileSourceProvider, Domain, Ex
     }
 
     #[Override]
-    public function agentFileSources(): array
-    {
-        return [SkillFileSource::class];
-    }
-
-    #[Override]
-    public function instructionPreviewExtensions(): array
-    {
-        return [ReplacedSkillPreviewExtension::class];
-    }
-
-    #[Override]
     public function publishedChangeEvents(): array
     {
         return [SkillCreated::class, SkillUpdated::class, SkillDeleted::class];
@@ -184,6 +164,6 @@ final readonly class SkillsDomain implements AgentFileSourceProvider, Domain, Ex
     #[Override]
     public function extensions(): array
     {
-        return [ReadSkillMark::class];
+        return [ReadSkillMark::class, SkillFileSource::class, ReplacedSkillPreviewExtension::class];
     }
 }

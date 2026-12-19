@@ -15,6 +15,24 @@ abstract class RoomsDomain implements Domain
     }
 }
 
-final readonly class RoomsApi implements DomainApi {}
+final readonly class RoomsApi implements DomainApi
+{
+    /**
+     * Its name.
+     */
+    public function name(): string
+    {
+        return 'rooms';
+    }
+}
 
-final readonly class RoomsSecondApi implements DomainApi {}
+final readonly class RoomsSecondApi implements DomainApi
+{
+    /**
+     * Its name.
+     */
+    public function name(): string
+    {
+        return 'second';
+    }
+}

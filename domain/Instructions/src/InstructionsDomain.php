@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Instructions;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
-use App\Engine\Instructions\Contracts\InstructionSourceProvider;
 use App\Engine\Publishing\Contracts\PublishedChangeProvider;
 use App\Engine\Publishing\Jobs\PublishAgentFilesAutomatically;
 use App\Engine\Search\Contracts\SearchProvider;
@@ -38,7 +38,7 @@ use Override;
 /**
  * Registers the Instructions domain: the pieces of instructions a user writes for every agent.
  */
-final readonly class InstructionsDomain implements Domain, InstructionSourceProvider, PublishedChangeProvider, ScreenProvider
+final readonly class InstructionsDomain implements Domain, ExtensionProvider, PublishedChangeProvider, ScreenProvider
 {
     #[Override]
     public function title(): string
@@ -58,12 +58,6 @@ final readonly class InstructionsDomain implements Domain, InstructionSourceProv
         return new DependencyDeclaration(
             required: [AgentsDomain::class],
         );
-    }
-
-    #[Override]
-    public function api(): string
-    {
-        return InstructionsApi::class;
     }
 
     #[Override]
@@ -146,14 +140,14 @@ final readonly class InstructionsDomain implements Domain, InstructionSourceProv
     }
 
     #[Override]
-    public function instructionSources(): array
-    {
-        return [UserInstructionSource::class];
-    }
-
-    #[Override]
     public function publishedChangeEvents(): array
     {
         return [UserInstructionCreated::class, UserInstructionUpdated::class, UserInstructionDeleted::class];
+    }
+
+    #[Override]
+    public function extensions(): array
+    {
+        return [UserInstructionSource::class];
     }
 }

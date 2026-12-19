@@ -13,7 +13,6 @@ use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Data\UpdateSkillData;
 use Domain\Skills\Mcp\Tools\ReadSkillTool;
-use Domain\Skills\SkillsApi;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
@@ -53,7 +52,6 @@ final class ReadSkillToolTest extends EngineTestCase
         config(['journal.publishing.root' => $root]);
 
         $actor = $this->actor();
-        $skills = $this->domain(SkillsApi::class);
 
         $skill = $this->dispatch(
             new CreateSkillCommand(

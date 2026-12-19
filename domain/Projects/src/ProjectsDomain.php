@@ -13,9 +13,6 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Domains\ScheduledJob;
-use App\Engine\Instructions\Contracts\InstructionPlaceholderProvider;
-use App\Engine\Instructions\Contracts\InstructionSourceProvider;
-use App\Engine\Projects\Contracts\WorkingFolderSourceProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\ModelSearch;
 use App\Engine\Sessions\Events\DriverRunEnded;
@@ -24,11 +21,7 @@ use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Enums\Icon;
-use App\Http\Menus\Contracts\MenuExtensionProvider;
-use App\Http\Pages\Contracts\ReaderExtensionProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
-use App\Http\TerminalMenus\Contracts\PregeneratedFileProvider;
-use App\Http\TerminalMenus\Contracts\PregeneratedMenuProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Comments\CommentsDomain;
@@ -146,20 +139,29 @@ use Override;
 /**
  * The Projects domain: a codebase the journal works in: its name and the folder it lives in on the host.
  */
-final readonly class ProjectsDomain implements Domain, ExtensionProvider, InstructionPlaceholderProvider, InstructionSourceProvider, MenuExtensionProvider, PregeneratedFileProvider, PregeneratedMenuProvider, ReaderExtensionProvider, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider, WorkingFolderSourceProvider
+final readonly class ProjectsDomain implements Domain, ExtensionProvider, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function title(): string
     {
         return __('projects.domain.title');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function description(): string
     {
         return __('projects.domain.description');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
@@ -169,12 +171,19 @@ final readonly class ProjectsDomain implements Domain, ExtensionProvider, Instru
         );
     }
 
-    #[Override]
+    /**
+     * The one class other domains read and write it through.
+     *
+     * @return class-string<Contracts\ProjectsApi>
+     */
     public function api(): string
     {
         return ProjectsApi::class;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function commands(): array
     {
@@ -226,6 +235,9 @@ final readonly class ProjectsDomain implements Domain, ExtensionProvider, Instru
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function tools(): array
     {
@@ -240,6 +252,9 @@ final readonly class ProjectsDomain implements Domain, ExtensionProvider, Instru
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function listeners(): array
     {
@@ -252,18 +267,27 @@ final readonly class ProjectsDomain implements Domain, ExtensionProvider, Instru
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function migrations(): string
     {
         return dirname(__DIR__).'/database/migrations';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function routes(): array
     {
         return [dirname(__DIR__).'/routes/web.php'];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function screens(): array
     {
@@ -287,6 +311,9 @@ final readonly class ProjectsDomain implements Domain, ExtensionProvider, Instru
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function recordTypes(): array
     {
@@ -296,12 +323,18 @@ final readonly class ProjectsDomain implements Domain, ExtensionProvider, Instru
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function searchProvider(): SearchProvider
     {
         return new ModelSearch(Project::class);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function settings(): array
     {
@@ -317,18 +350,27 @@ final readonly class ProjectsDomain implements Domain, ExtensionProvider, Instru
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function runningWorkSources(): array
     {
         return [RunningStorageWork::class];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function states(): array
     {
         return [ProjectsRootState::class];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function navigation(): Navigation
     {
@@ -343,24 +385,9 @@ final readonly class ProjectsDomain implements Domain, ExtensionProvider, Instru
         );
     }
 
-    #[Override]
-    public function instructionPlaceholders(): array
-    {
-        return [ProjectNamePlaceholder::class, ProjectFolderPlaceholder::class];
-    }
-
-    #[Override]
-    public function instructionSources(): array
-    {
-        return [ProjectInstructionSource::class];
-    }
-
-    #[Override]
-    public function readerExtensions(): array
-    {
-        return [ProjectAgentsReaderExtension::class];
-    }
-
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function scheduledJobs(): array
     {
@@ -372,38 +399,9 @@ final readonly class ProjectsDomain implements Domain, ExtensionProvider, Instru
         ];
     }
 
-    #[Override]
-    public function pregeneratedMenus(): array
-    {
-        return [
-            ChooseServerMenu::class,
-            ConfirmGetMenu::class,
-            ConfirmSendMenu::class,
-            FolderNotConnectedMenu::class,
-            LinkConfirmMenu::class,
-            TransferComparingMenu::class,
-            TransferMovingMenu::class,
-        ];
-    }
-
-    #[Override]
-    public function pregeneratedFiles(): array
-    {
-        return [PrivateFilesFile::class];
-    }
-
-    #[Override]
-    public function menuExtensions(): array
-    {
-        return [ProjectChatMenuExtension::class, ProjectCheckoutMenuExtension::class];
-    }
-
-    #[Override]
-    public function workingFolderSource(): string
-    {
-        return ProjectFolderSource::class;
-    }
-
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function extensions(): array
     {
@@ -417,6 +415,21 @@ final readonly class ProjectsDomain implements Domain, ExtensionProvider, Instru
             AgentProjectSetting::class,
             FolderSetupOption::class,
             NewProjectSetupOption::class,
+            ProjectInstructionSource::class,
+            ProjectNamePlaceholder::class,
+            ProjectFolderPlaceholder::class,
+            ProjectFolderSource::class,
+            ProjectChatMenuExtension::class,
+            ProjectCheckoutMenuExtension::class,
+            ProjectAgentsReaderExtension::class,
+            ChooseServerMenu::class,
+            ConfirmGetMenu::class,
+            ConfirmSendMenu::class,
+            FolderNotConnectedMenu::class,
+            LinkConfirmMenu::class,
+            TransferComparingMenu::class,
+            TransferMovingMenu::class,
+            PrivateFilesFile::class,
         ];
     }
 }

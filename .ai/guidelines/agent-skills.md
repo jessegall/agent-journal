@@ -41,4 +41,4 @@ Keep these author instructions out of the shipped text. Put the journal's Markdo
 
 The journal reads the folder of every running domain by itself, so a switched-off domain takes its pieces away. Each domain
 writes about its own tools only; the journal's own pieces name none of them. A piece an agent may not always get is left out
-by an `InstructionFilter`, named in the domain class's `instructionFilters()`. A text may use the placeholders the journal and the domains register, such as `{{ agent.name }}` and `{{ journal.tools }}`; text in a code example is left as it is.
+by an `InstructionFilter`, named in the domain class's `extensions()`. A text may use the placeholders the journal and the domains register, such as `{{ agent.name }}` and `{{ journal.tools }}`; text in a code example is left as it is.

@@ -65,12 +65,6 @@ final readonly class MemoryDomain implements Domain, ExtensionProvider, ScreenPr
     }
 
     #[Override]
-    public function api(): string
-    {
-        return MemoryApi::class;
-    }
-
-    #[Override]
     public function commands(): array
     {
         return [

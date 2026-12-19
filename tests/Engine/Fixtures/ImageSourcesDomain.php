@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Fixtures;
 
+use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\DependencyDeclaration;
-use App\Engine\Drivers\Contracts\AgentImageSourceProvider;
 use Override;
 
 /**
  * A domain that gives agents images through two sources, whose answers a test sets.
  */
-final readonly class ImageSourcesDomain extends CircleTestDomain implements AgentImageSourceProvider
+final readonly class ImageSourcesDomain extends CircleTestDomain implements ExtensionProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -20,7 +20,7 @@ final readonly class ImageSourcesDomain extends CircleTestDomain implements Agen
     }
 
     #[Override]
-    public function agentImageSources(): array
+    public function extensions(): array
     {
         return [FirstImageSource::class, SecondImageSource::class];
     }

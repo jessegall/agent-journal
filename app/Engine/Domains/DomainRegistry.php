@@ -230,7 +230,7 @@ final class DomainRegistry implements Contracts\DomainRegistry
     }
 
     /**
-     * The classes the domain lists for the contracts of other domains.
+     * The classes the domain adds to others.
      *
      * @param  ExtensionProvider  $domain
      * @return list<class-string>
@@ -246,16 +246,37 @@ final class DomainRegistry implements Contracts\DomainRegistry
      * @template TContract of object
      *
      * @param  class-string<TContract>  $contract
+     * @return list<class-string<TContract>>
+     */
+    #[Override]
+    public function extensionClassesOf(string $contract): array
+    {
+        $matching = [];
+
+        foreach ($this->classesOf(ExtensionProvider::class, self::providedExtensionsOf(...)) as $class) {
+            if ($this->reflectors->make($class)->is($contract)) {
+                /**
+                 * @var class-string<TContract> $class
+                 */
+                $matching[] = $class;
+            }
+        }
+
+        return $matching;
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @template TContract of object
+     *
+     * @param  class-string<TContract>  $contract
      * @return list<TContract>
      */
     #[Override]
     public function extensionsOf(string $contract): array
     {
-        $extensions = $this->classesOf(ExtensionProvider::class, self::providedExtensionsOf(...));
-
-        $matching = array_filter($extensions, $this->reflectors->is(?, $contract));
-
-        return array_map(Container::getInstance()->make(...), array_values($matching));
+        return array_map(Container::getInstance()->make(...), $this->extensionClassesOf($contract));
     }
 
     /**

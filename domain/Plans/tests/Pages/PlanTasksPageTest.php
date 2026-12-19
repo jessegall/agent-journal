@@ -12,7 +12,6 @@ use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Http\Pages\PlanTasksPage;
-use Domain\Plans\PlansApi;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Resources\TaskResource;
@@ -25,7 +24,6 @@ final class PlanTasksPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $plans = $this->domain(PlansApi::class);
         $plan = $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'Ship it', brief: 'Release 6.')));
 
         $phase = $this->dispatch(

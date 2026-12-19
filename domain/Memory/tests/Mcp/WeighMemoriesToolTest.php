@@ -10,14 +10,12 @@ use App\Mcp\JournalServer;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Mcp\Tools\WeighMemoriesTool;
-use Domain\Memory\MemoryApi;
 
 #[ToolTest(WeighMemoriesTool::class)]
 final class WeighMemoriesToolTest extends EngineTestCase
 {
     public function test_memories_are_weighed_by_number(): void
     {
-        $store = $this->domain(MemoryApi::class);
         $actor = $this->actor();
 
         $first = $this->dispatch(

@@ -8,8 +8,6 @@ use App\Engine\Domains\DomainRegistry;
 use App\Engine\Reflection\Reflector;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Contracts\PregeneratedFile;
-use App\Http\TerminalMenus\Contracts\PregeneratedFileProvider;
-use App\Http\TerminalMenus\Contracts\PregeneratedMenuProvider;
 use App\Http\TerminalMenus\Exceptions\MenuNotPregenerated;
 use App\Http\TerminalMenus\Files\TerminalTextsFile;
 use App\Http\TerminalMenus\Offline\DockerAccessMenu;
@@ -188,13 +186,7 @@ final class TerminalFileWriter extends Command
             $contents[self::pathOf($menu)] = self::jsonOf($menu);
         }
 
-        foreach (self::FILES as $class) {
-            $file = $container->make($class);
-
-            $contents[$file->path()] = $file->contents();
-        }
-
-        foreach ($domains->classesOf(PregeneratedFileProvider::class, self::filesOf(...)) as $class) {
+        foreach ([...self::FILES, ...$domains->extensionClassesOf(PregeneratedFile::class)] as $class) {
             $file = $container->make($class);
 
             $contents[$file->path()] = $file->contents();
@@ -211,18 +203,7 @@ final class TerminalFileWriter extends Command
      */
     private static function menusOf(DomainRegistry $domains): array
     {
-        return [...self::MENUS, ...$domains->classesOf(PregeneratedMenuProvider::class, self::menusGivenBy(...))];
-    }
-
-    /**
-     * The screens a domain gives.
-     *
-     * @param  PregeneratedMenuProvider  $domain
-     * @return list<class-string<TerminalMenu>>
-     */
-    private static function menusGivenBy(PregeneratedMenuProvider $domain): array
-    {
-        return $domain->pregeneratedMenus();
+        return [...self::MENUS, ...$domains->extensionClassesOf(TerminalMenu::class)];
     }
 
     /**
@@ -437,16 +418,5 @@ final class TerminalFileWriter extends Command
     private static function screenOf(string $menu): array
     {
         return new $menu()->toMenuResponse()->toArray();
-    }
-
-    /**
-     * The files the domain writes ahead of time.
-     *
-     * @param  PregeneratedFileProvider  $domain
-     * @return list<class-string<PregeneratedFile>>
-     */
-    private static function filesOf(PregeneratedFileProvider $domain): array
-    {
-        return $domain->pregeneratedFiles();
     }
 }

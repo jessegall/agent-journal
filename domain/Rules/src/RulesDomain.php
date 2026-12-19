@@ -57,12 +57,6 @@ final readonly class RulesDomain implements Domain, ExtensionProvider, ScreenPro
     }
 
     #[Override]
-    public function api(): string
-    {
-        return RulesApi::class;
-    }
-
-    #[Override]
     public function commands(): array
     {
         return [CreateRuleCommand::class, UpdateRuleCommand::class, DeleteRuleCommand::class];

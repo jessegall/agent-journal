@@ -34,15 +34,6 @@ abstract readonly class CircleTestDomain implements Domain
     }
 
     /**
-     * No handlers.
-     */
-    #[Override]
-    public function api(): string
-    {
-        return TestDomainApi::class;
-    }
-
-    /**
      * {@inheritDoc}
      */
     #[Override]

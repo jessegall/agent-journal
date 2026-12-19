@@ -16,7 +16,6 @@ use Domain\Rules\Commands\UpdateRule\UpdateRuleCommand;
 use Domain\Rules\Data\CreateRuleData;
 use Domain\Rules\Data\UpdateRuleData;
 use Domain\Rules\Enums\RuleStatus;
-use Domain\Rules\RulesApi;
 use Domain\Rules\States\RulesRootState;
 
 #[StateTest(RulesRootState::class)]
@@ -27,7 +26,6 @@ final class RulesRootStateTest extends EngineTestCase
     public function test_a_starting_session_gets_every_rule_that_holds_oldest_first(): void
     {
         $user = $this->actor();
-        $rules = $this->domain(RulesApi::class);
         $first = $this->dispatch(new CreateRuleCommand(CreateRuleData::new(text: 'Run the judge before a commit.')));
 
         $this->dispatch(new CreateRuleCommand(CreateRuleData::new(text: 'Never push on Fridays.')));

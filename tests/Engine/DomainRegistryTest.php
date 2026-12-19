@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
-use App\Engine\Actors\Contracts\ActorDriverSourceProvider;
 use App\Engine\Bus\CommandBus;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
@@ -16,6 +15,7 @@ use App\Engine\DomainSwitches\Data\UpdateDomainSwitchData;
 use App\Engine\DomainSwitches\Jobs\ReloadServer;
 use App\Engine\DomainSwitches\SwitchedOffDomainReader;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
+use App\Engine\Sessions\Contracts\RunSubjectResolver;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\AgentsDomain;
@@ -26,6 +26,7 @@ use Tests\Engine\Fixtures\BookendsDomain;
 use Tests\Engine\Fixtures\BookendTool;
 use Tests\Engine\Fixtures\BoxedBookendTool;
 use Tests\Engine\Fixtures\BoxLabelsDomain;
+use Tests\Engine\Fixtures\BoxRunSubjectResolver;
 use Tests\Engine\Fixtures\CircleFirstDomain;
 use Tests\Engine\Fixtures\CircleSecondDomain;
 use Tests\Engine\Fixtures\CircleThirdDomain;
@@ -153,20 +154,22 @@ final class DomainRegistryTest extends EngineTestCase
         $this->registryOf(SelfOptionalDomain::class)->domains();
     }
 
-    public function test_only_the_domains_that_offer_a_contract_are_given(): void
+    public function test_the_extensions_of_a_contract_come_from_the_domains_that_run(): void
     {
         $registry = $this->registryOf(TestDomain::class, BoxLabelsDomain::class);
 
-        $providers = $registry->providing(ActorDriverSourceProvider::class);
-
-        $this->assertSame([BoxLabelsDomain::class], array_map(get_class(...), $providers));
+        $this->assertSame([BoxRunSubjectResolver::class], $registry->extensionClassesOf(RunSubjectResolver::class));
+        $this->assertContainsOnlyInstancesOf(
+            BoxRunSubjectResolver::class,
+            $registry->extensionsOf(RunSubjectResolver::class),
+        );
     }
 
     public function test_a_domain_left_out_takes_what_it_offers_along(): void
     {
         $registry = $this->registryOf(BoxLabelsDomain::class);
 
-        $this->assertSame([], $registry->providing(ActorDriverSourceProvider::class));
+        $this->assertSame([], $registry->extensionClassesOf(RunSubjectResolver::class));
     }
 
     public function test_the_domains_are_made_once(): void

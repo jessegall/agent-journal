@@ -9,10 +9,8 @@ use App\Engine\Domains\DomainRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Menus\Contracts\ContextMenu;
-use App\Http\Menus\Contracts\ContextMenuProvider;
 use App\Http\Menus\Contracts\LazyMenu;
 use App\Http\Menus\Contracts\MenuExtension;
-use App\Http\Menus\Contracts\MenuExtensionProvider;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuReplyData;
 use App\Http\Menus\Exceptions\ContextMenuRefused;
@@ -105,7 +103,7 @@ final readonly class ContextMenuRegistry implements Contracts\ContextMenuRegistr
      */
     private function classesByKey(): array
     {
-        $provided = $this->domains->classesOf(ContextMenuProvider::class, static fn (ContextMenuProvider $domain): array => $domain->contextMenus());
+        $provided = $this->domains->extensionClassesOf(ContextMenu::class);
         $classes = [];
 
         foreach ([...self::CORE_MENUS, ...$provided] as $class) {
@@ -180,10 +178,7 @@ final readonly class ContextMenuRegistry implements Contracts\ContextMenuRegistr
      */
     private function extensionsTo(string $key): array
     {
-        $classes = $this->domains->classesOf(
-            MenuExtensionProvider::class,
-            static fn (MenuExtensionProvider $domain): array => $domain->menuExtensions(),
-        );
+        $classes = $this->domains->extensionClassesOf(MenuExtension::class);
 
         $matching = array_filter($classes, static fn (string $class): bool => $class::menuKey() === $key);
 

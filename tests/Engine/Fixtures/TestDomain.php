@@ -11,7 +11,6 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
-use App\Engine\Sessions\Contracts\RunSubjectResolverProvider;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
@@ -20,7 +19,7 @@ use Override;
 /**
  * The engine's own test domain: boxes and their books.
  */
-final readonly class TestDomain implements Domain, ExtensionProvider, RunSubjectResolverProvider
+final readonly class TestDomain implements Domain, ExtensionProvider
 {
     #[Override]
     public function title(): string
@@ -38,12 +37,6 @@ final readonly class TestDomain implements Domain, ExtensionProvider, RunSubject
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration();
-    }
-
-    #[Override]
-    public function api(): string
-    {
-        return TestDomainApi::class;
     }
 
     #[Override]
@@ -137,14 +130,8 @@ final readonly class TestDomain implements Domain, ExtensionProvider, RunSubject
     }
 
     #[Override]
-    public function runSubjectResolvers(): array
-    {
-        return [BoxRunSubjectResolver::class];
-    }
-
-    #[Override]
     public function extensions(): array
     {
-        return [BoxCommandSource::class];
+        return [BoxCommandSource::class, BoxRunSubjectResolver::class];
     }
 }

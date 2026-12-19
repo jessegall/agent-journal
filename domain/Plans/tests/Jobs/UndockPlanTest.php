@@ -15,7 +15,6 @@ use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Data\UpdatePlanData;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Jobs\UndockPlan;
-use Domain\Plans\PlansApi;
 
 #[Tests(UndockPlan::class)]
 final class UndockPlanTest extends EngineTestCase
@@ -25,7 +24,6 @@ final class UndockPlanTest extends EngineTestCase
     public function test_a_deleted_plan_leaves_the_dock(): void
     {
         $chatId = $this->workingChat();
-        $plans = $this->domain(PlansApi::class);
 
         $planId = $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'Dock', brief: 'Cards.')))->id;
 

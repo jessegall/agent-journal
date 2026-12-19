@@ -8,7 +8,6 @@ use App\Engine\Domains\DomainRegistry;
 use App\Engine\Reflection\Reflector;
 use App\Http\Data\WayData;
 use App\Http\Layouts\Contracts\LandingWay;
-use App\Http\Layouts\Contracts\LandingWayProvider;
 use Illuminate\Contracts\Container\Container;
 
 /**
@@ -26,10 +25,7 @@ final readonly class LandingWayReader
      */
     public function waysOf(ListPageLayout $page): array
     {
-        $classes = $this->domains->classesOf(
-            LandingWayProvider::class,
-            static fn (LandingWayProvider $domain): array => $domain->landingWays(),
-        );
+        $classes = $this->domains->extensionClassesOf(LandingWay::class);
 
         $ways = [];
 

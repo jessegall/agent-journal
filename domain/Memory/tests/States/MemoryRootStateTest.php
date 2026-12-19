@@ -20,7 +20,6 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Enums\MemoryStatus;
-use Domain\Memory\MemoryApi;
 use Domain\Memory\Models\Memory;
 use Domain\Memory\Resources\MemoryResource;
 use Domain\Memory\States\MemoryRootState;
@@ -78,8 +77,6 @@ final class MemoryRootStateTest extends EngineTestCase
         ]);
 
         $this->assertSame($expected, $lines);
-
-        $store = $this->domain(MemoryApi::class);
 
         $this->assertSame(2, Memory::query()->findOrFail($kept->id)->asResource()->weight);
         $this->assertSame(MemoryStatus::Faded, Memory::query()->findOrFail($gone->id)->asResource()->status);

@@ -17,7 +17,7 @@ decides which command an item runs.
 - Write one class that implements `App\Http\Menus\Contracts\ContextMenu` with a `KEY` constant, such as
   `Domain\Chat\Http\Menus\MessageMenu` with `chat.message`. A menu read when it opens also implements `LazyMenu`:
   `open(MenuRequest)` returns the menu, or none when its subject is gone. Never throw for that.
-- Name the class in the domain class's `contextMenus()` (`ContextMenuProvider`).
+- Name the class in the domain class's `extensions()` (`ExtensionProvider`).
 - The data the page sends carries the menu as a `MenuReferenceData::to(MessageMenu::class, $message->id)` by implementing `App\Http\Menus\Contracts\Contextual`. The
   shared parts read that mark: a list row and a reader do it themselves.
 - An element of your own marks itself with `data-context-menu="<key>/<subject>"`. A mounted component that lends
@@ -30,7 +30,7 @@ decides which command an item runs.
 
 - Write a class that implements `App\Http\Menus\Contracts\MenuExtension`: `menuKey()` names the menu, such as `record`
   for every record's menu, and `addTo(MenuData, MenuRequest)` gives the menu with its items. Name it in the domain
-  class's `menuExtensions()` (`MenuExtensionProvider`). It is the one way, for a record's menu too.
+  class's `extensions()` (`ExtensionProvider`). It is the one way, for a record's menu too.
 - Add with `MenuData::withGroup` or `withForm`: they put the new group before the delete, so Delete stays last.
 - The registry adds them once to a menu read when it opens, and the reader's menu gets them the same way. A domain that
   is off adds nothing.

@@ -20,7 +20,7 @@ Check these questions in order for each method and stop at the first yes.
 4. Does it do a step of something larger? The larger thing is the one method.
 5. Otherwise it stays, named for what the caller wants.
 
-A domain nobody asks anything of has an empty API.
+A domain nobody asks anything of has no API; write it with the first question another domain has.
 
 ## What always holds
 

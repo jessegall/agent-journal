@@ -8,7 +8,6 @@ use App\Engine\Domains\DomainRegistry;
 use App\Engine\Instructions\InstructionFileSource;
 use App\Engine\Publishing\Contracts\AgentFile;
 use App\Engine\Publishing\Contracts\AgentFileSource;
-use App\Engine\Publishing\Contracts\AgentFileSourceProvider;
 use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Engine\Publishing\Exceptions\PublicationRefused;
 use Illuminate\Contracts\Container\Container;
@@ -72,19 +71,8 @@ final readonly class AgentFileGatherer
      */
     private function sources(): array
     {
-        $domainSources = $this->domains->classesOf(AgentFileSourceProvider::class, self::sourcesOf(...));
+        $domainSources = $this->domains->extensionClassesOf(AgentFileSource::class);
 
         return array_map($this->container->make(...), [...self::ENGINE_SOURCES, ...$domainSources]);
-    }
-
-    /**
-     * The sources a domain lists.
-     *
-     * @param  AgentFileSourceProvider  $domain
-     * @return list<class-string<AgentFileSource>>
-     */
-    private static function sourcesOf(AgentFileSourceProvider $domain): array
-    {
-        return $domain->agentFileSources();
     }
 }

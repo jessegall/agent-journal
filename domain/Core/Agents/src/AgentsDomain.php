@@ -4,25 +4,22 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents;
 
-use App\Engine\Actors\Contracts\ActorDriverSourceProvider;
 use App\Engine\Domains\Contracts\CoreDomain;
+use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Drivers\Accounts\Events\AccountEvent;
-use App\Engine\Instructions\Contracts\InstructionPlaceholderProvider;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\ModelSearch;
-use App\Engine\Sessions\Contracts\RunSubjectResolverProvider;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Enums\Icon;
-use App\Http\Menus\Contracts\ContextMenuProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
@@ -74,20 +71,29 @@ use Override;
 /**
  * The Agents domain: the named, numbered profiles of actors.
  */
-final readonly class AgentsDomain implements ActorDriverSourceProvider, ContextMenuProvider, CoreDomain, InstructionPlaceholderProvider, RunSubjectResolverProvider, ScreenProvider
+final readonly class AgentsDomain implements CoreDomain, ExtensionProvider, ScreenProvider
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function title(): string
     {
         return __('agents.domain.title');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function description(): string
     {
         return __('agents.domain.description');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
@@ -96,12 +102,19 @@ final readonly class AgentsDomain implements ActorDriverSourceProvider, ContextM
         );
     }
 
-    #[Override]
+    /**
+     * The one class other domains read and write it through.
+     *
+     * @return class-string<Contracts\AgentsApi>
+     */
     public function api(): string
     {
         return AgentsApi::class;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function commands(): array
     {
@@ -121,6 +134,9 @@ final readonly class AgentsDomain implements ActorDriverSourceProvider, ContextM
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function tools(): array
     {
@@ -133,6 +149,9 @@ final readonly class AgentsDomain implements ActorDriverSourceProvider, ContextM
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function listeners(): array
     {
@@ -144,18 +163,27 @@ final readonly class AgentsDomain implements ActorDriverSourceProvider, ContextM
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function migrations(): string
     {
         return dirname(__DIR__).'/database/migrations';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function routes(): array
     {
         return [];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function screens(): array
     {
@@ -170,18 +198,27 @@ final readonly class AgentsDomain implements ActorDriverSourceProvider, ContextM
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function recordTypes(): array
     {
         return ['agent' => Agent::class];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function searchProvider(): SearchProvider
     {
         return new ModelSearch(Agent::class);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function settings(): array
     {
@@ -205,6 +242,9 @@ final readonly class AgentsDomain implements ActorDriverSourceProvider, ContextM
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function states(): array
     {
@@ -224,6 +264,9 @@ final readonly class AgentsDomain implements ActorDriverSourceProvider, ContextM
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function navigation(): Navigation
     {
@@ -245,27 +288,12 @@ final readonly class AgentsDomain implements ActorDriverSourceProvider, ContextM
         );
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
-    public function contextMenus(): array
+    public function extensions(): array
     {
-        return [AccountMenu::class];
-    }
-
-    #[Override]
-    public function actorDriverSources(): array
-    {
-        return [AgentDriverSource::class];
-    }
-
-    #[Override]
-    public function runSubjectResolvers(): array
-    {
-        return [InboxSubject::class];
-    }
-
-    #[Override]
-    public function instructionPlaceholders(): array
-    {
-        return [AgentNamePlaceholder::class];
+        return [AgentDriverSource::class, AgentNamePlaceholder::class, InboxSubject::class, AccountMenu::class];
     }
 }

@@ -20,7 +20,17 @@ interface DomainRegistry
     public function providing(string $contract): array;
 
     /**
-     * One object of each class the running domains list for the contract of another domain, in the order they start.
+     * Each class of the contract the running domains list as an extension, in the order they start.
+     *
+     * @template TContract of object
+     *
+     * @param  class-string<TContract>  $contract
+     * @return list<class-string<TContract>>
+     */
+    public function extensionClassesOf(string $contract): array;
+
+    /**
+     * One object of each class of the contract the running domains list as an extension, in the order they start.
      *
      * @template TContract of object
      *

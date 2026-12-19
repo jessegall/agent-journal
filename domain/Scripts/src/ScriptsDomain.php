@@ -202,12 +202,6 @@ final readonly class ScriptsDomain implements Domain, ExtensionProvider, Schedul
     }
 
     #[Override]
-    public function api(): string
-    {
-        return ScriptsApi::class;
-    }
-
-    #[Override]
     public function commands(): array
     {
         return [

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Http\Layouts;
 
+use App\Engine\Domains\Contracts\DomainRegistry;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
@@ -26,7 +27,6 @@ use Domain\Toolkits\Http\Resolvers\ToolkitEditorResolver;
 use Domain\Toolkits\Http\Resolvers\ToolkitEditorReviewResolver;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Support\EntryUsageReader;
-use Domain\Toolkits\Support\ToolkitsTabReader;
 use Illuminate\Database\Eloquent\Model;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
@@ -68,8 +68,8 @@ abstract class ToolkitsPageLayout extends ListPageLayout
     #[DataResolver(ToolkitArchiveFormResolver::class, reloadSignals: [ToolkitArchiveEvent::class])]
     public LiveProp|ToolkitArchiveFormData $archive;
 
-    #[Hidden, FromContainer(ToolkitsTabReader::class)]
-    public ToolkitsTabReader $addedTabs;
+    #[Hidden, FromContainer(DomainRegistry::class)]
+    public DomainRegistry $domains;
 
     #[Hidden, FromContainer(EntryUsageReader::class)]
     public EntryUsageReader $usage;
@@ -117,7 +117,7 @@ abstract class ToolkitsPageLayout extends ListPageLayout
         $toolCount = ToolkitEntry::query()->available()->forType(EntryType::Tool)->count();
 
         return [
-            ...array_map($this->addedTabOf(...), $this->addedTabs->tabs()),
+            ...array_map($this->addedTabOf(...), $this->domains->extensionsOf(ToolkitsTab::class)),
             $this->tabOf(__('toolkits.views.toolkits'), 'toolkits.index', EntryType::Toolkit->icon(), $toolkitCount),
             $this->tabOf(__('toolkits.views.tools'), 'toolkits.tools', EntryType::Tool->icon(), $toolCount),
         ];
@@ -132,7 +132,7 @@ abstract class ToolkitsPageLayout extends ListPageLayout
     final protected function ways(): array
     {
         return [
-            ...array_map(self::addedWayOf(...), $this->addedTabs->tabs()),
+            ...array_map(self::addedWayOf(...), $this->domains->extensionsOf(ToolkitsTab::class)),
             WayData::of(EntryType::Toolkit->icon(), self::newToolkitAction(), __('toolkits.landing.way_line')),
             WayData::of(EntryType::Tool->icon(), self::newToolAction(), __('toolkits.tools.way_line')),
         ];

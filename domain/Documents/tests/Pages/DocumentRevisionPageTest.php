@@ -11,7 +11,6 @@ use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Data\UpdateDocumentData;
-use Domain\Documents\DocumentsApi;
 use Domain\Documents\Http\Pages\DocumentRevisionPage;
 use Inertia\Testing\AssertableInertia;
 
@@ -25,7 +24,6 @@ final class DocumentRevisionPageTest extends EngineTestCase
     public function test_a_revision_opens_from_the_history_with_its_own_text_number_and_who_saved_it(): void
     {
         $actor = $this->actor();
-        $documents = $this->domain(DocumentsApi::class);
 
         $document = $this->dispatch(
             new CreateDocumentCommand(

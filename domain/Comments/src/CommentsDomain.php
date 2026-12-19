@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace Domain\Comments;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\ModelSearch;
-use App\Http\Menus\Contracts\MenuExtensionProvider;
-use App\Http\Pages\Contracts\ReaderExtensionProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Commands\DeleteComment\DeleteCommentCommand;
@@ -29,7 +28,7 @@ use Override;
 /**
  * The Comments domain: a remark written on a record of any domain, such as a task or a document.
  */
-final readonly class CommentsDomain implements Domain, MenuExtensionProvider, ReaderExtensionProvider, ScreenProvider
+final readonly class CommentsDomain implements Domain, ExtensionProvider, ScreenProvider
 {
     #[Override]
     public function title(): string
@@ -47,12 +46,6 @@ final readonly class CommentsDomain implements Domain, MenuExtensionProvider, Re
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration();
-    }
-
-    #[Override]
-    public function api(): string
-    {
-        return CommentsApi::class;
     }
 
     #[Override]
@@ -122,14 +115,8 @@ final readonly class CommentsDomain implements Domain, MenuExtensionProvider, Re
     }
 
     #[Override]
-    public function readerExtensions(): array
+    public function extensions(): array
     {
-        return [CommentsReaderExtension::class];
-    }
-
-    #[Override]
-    public function menuExtensions(): array
-    {
-        return [CommentMenuExtension::class];
+        return [CommentMenuExtension::class, CommentsReaderExtension::class];
     }
 }

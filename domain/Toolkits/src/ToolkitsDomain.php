@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\Contracts\RunningWorkSourceProvider;
 use App\Engine\Domains\Contracts\ScheduledJobProvider;
 use App\Engine\Domains\DependencyDeclaration;
@@ -12,7 +13,6 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Domains\ScheduledJob;
-use App\Engine\Drivers\Contracts\AgentImageSourceProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Screens\Contracts\ScreenProvider;
@@ -49,32 +49,48 @@ use Override;
 /**
  * Toolkits: the command-line programs agents run, from a catalogue of kits and tools, and the images built with them.
  */
-final readonly class ToolkitsDomain implements AgentImageSourceProvider, Domain, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider
+final readonly class ToolkitsDomain implements Domain, ExtensionProvider, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function title(): string
     {
         return __('toolkits.domain.title');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function description(): string
     {
         return __('toolkits.domain.description');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration();
     }
 
-    #[Override]
+    /**
+     * The one class other domains read and write it through.
+     *
+     * @return class-string<Contracts\ToolkitsApi>
+     */
     public function api(): string
     {
         return ToolkitsApi::class;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function commands(): array
     {
@@ -95,24 +111,27 @@ final readonly class ToolkitsDomain implements AgentImageSourceProvider, Domain,
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function scheduledJobs(): array
     {
         return [new ScheduledJob(ToolkitCatalogueRefresh::class, 1), new ScheduledJob(ToolkitBuildRecovery::class, 1)];
     }
 
-    #[Override]
-    public function agentImageSources(): array
-    {
-        return [ToolkitImageSource::class];
-    }
-
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function runningWorkSources(): array
     {
         return [RunningToolkitWork::class];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function tools(): array
     {
@@ -126,59 +145,95 @@ final readonly class ToolkitsDomain implements AgentImageSourceProvider, Domain,
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function listeners(): array
     {
         return [];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function migrations(): string
     {
         return dirname(__DIR__).'/database/migrations';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function routes(): array
     {
         return [];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function screens(): array
     {
         return [ToolkitsIndexPage::class, ToolsPage::class, ToolShowPage::class, ToolkitEntryShowPage::class];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function recordTypes(): array
     {
         return ['toolkit' => ToolkitEntry::class];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function searchProvider(): SearchProvider
     {
         return new ToolkitSearch();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function settings(): array
     {
         return [];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function states(): array
     {
         return [];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function navigation(): Navigation
     {
         return Navigation::of(
             new NavigationItem('toolkits.index', __('toolkits.title'), Icon::Toolbox, section: NavigationSection::Knowledge, position: 50),
         );
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function extensions(): array
+    {
+        return [ToolkitImageSource::class];
     }
 }

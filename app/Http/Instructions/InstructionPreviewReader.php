@@ -16,7 +16,6 @@ use App\Engine\Options\Option;
 use App\Http\Data\CreationOptionData;
 use App\Http\Data\InstructionPreviewData;
 use App\Http\Pages\Contracts\InstructionPreviewExtension;
-use App\Http\Pages\Contracts\InstructionPreviewExtensionProvider;
 use App\Http\Requests\InstructionPreviewRequest;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Number;
@@ -113,10 +112,7 @@ final readonly class InstructionPreviewReader implements Contracts\InstructionPr
      */
     private function withExtensionsTo(InstructionPreviewData $preview, Actor $agent): InstructionPreviewData
     {
-        $classes = $this->domains->classesOf(
-            InstructionPreviewExtensionProvider::class,
-            static fn (InstructionPreviewExtensionProvider $domain): array => $domain->instructionPreviewExtensions(),
-        );
+        $classes = $this->domains->extensionClassesOf(InstructionPreviewExtension::class);
 
         $added = $preview;
 
