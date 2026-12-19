@@ -338,6 +338,7 @@ return [
     'frontend.shared.format.today' => 'Today :time',
     'frontend.shared.format.yesterday' => 'Yesterday :time',
     'frontend.shared.shortcuts.menus_and_lists' => 'Menus and lists',
+    'frontend.shared.text_edits.paste_refused' => 'Your browser keeps the clipboard closed here. Paste with Ctrl+V, or ⌘V on a Mac.',
     'frontend.shared.use_copy.could_not_copy_try' => 'Could not copy. Try again.',
     'frontend.shell.app_sidebar.sidebar' => 'Sidebar',
     'frontend.shell.keyboard_help.keyboard_shortcuts' => 'Keyboard shortcuts',

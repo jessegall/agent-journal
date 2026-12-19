@@ -1,4 +1,6 @@
 import type { TextEdit } from "@/generated/types/core";
+import { showToast } from "@shared/toasts";
+import { translate } from "@shared/translate";
 import { useCopy } from "@shared/useCopy";
 
 /** A field whose text and selection the page reads and changes itself. */
@@ -39,6 +41,16 @@ function selectAll(element: HTMLElement): void {
     document.execCommand("selectAll");
 }
 
+/** Pastes the clipboard's text in the field, or names the keys where the browser does not let a page read it. */
+async function paste(element: HTMLElement): Promise<void> {
+    try {
+        replaceSelection(element, await navigator.clipboard.readText());
+    } catch {
+        element.focus();
+        showToast(translate("core.frontend.shared.text_edits.paste_refused"), "danger");
+    }
+}
+
 /** Cuts, copies, pastes or selects the text of a field, or copies the text selected when the menu opened. */
 export async function editText(edit: TextEdit, element: HTMLElement, selectedText: string): Promise<void> {
     const selected = selectionOf(element, selectedText);
@@ -52,5 +64,5 @@ export async function editText(edit: TextEdit, element: HTMLElement, selectedTex
         return replaceSelection(element, "");
     }
 
-    replaceSelection(element, await navigator.clipboard.readText());
+    await paste(element);
 }
