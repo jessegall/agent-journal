@@ -12,7 +12,7 @@ use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Projects\Dto\ListedFolder;
-use Domain\Projects\Models\ProjectStorage;
+use Domain\Projects\Resources\ProjectStorageResource;
 
 /**
  * Lists the files of a project's storage through the agents' Docker, as the agents' user, without changing a file.
@@ -49,11 +49,11 @@ final readonly class FileLister
      * The storage's files, with the files of the base commit when one is given and the storage holds it; none when the
      * listing did not end in time.
      *
-     * @param  ProjectStorage  $storage
+     * @param  ProjectStorageResource  $storage
      * @param  Option<string>  $base
      * @return Option<ListedFolder>
      */
-    public function listOf(ProjectStorage $storage, Option $base = new None()): Option
+    public function listOf(ProjectStorageResource $storage, Option $base = new None()): Option
     {
         $environment = new EnvironmentVariableBag()
             ->with('FOLDER', self::MOUNTED_FOLDER)

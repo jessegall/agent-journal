@@ -54,23 +54,20 @@ final readonly class ProjectDeletionResolver implements PageResolver
         $isProjectShown = $recordId === $project->id;
 
         if ($isProjectShown) {
-            return $this->projectDeletionOf($project, $this->storageContents->volumeContentsOf($project));
+            return $this->projectDeletionOf($project);
         }
 
         $storage = $project->deletableStorage($project->getStorage($recordId));
-        $contents = $this->storageContents->contentsOf($storage);
 
-        return self::storageDeletionOf($project, $storage, $contents);
+        return $this->storageDeletionOf($project, $storage);
     }
 
     /**
      * What would be lost with the copy, and the Delete that agrees to exactly that.
      */
-    private static function storageDeletionOf(
-        Project $project,
-        ProjectStorage $storage,
-        StorageContentsData $contents,
-    ): DeletionData {
+    private function storageDeletionOf(Project $project, ProjectStorage $storage): DeletionData
+    {
+        $contents = $this->storageContents->contentsOf($storage->asResource());
         $hasTestedBackup = $project->hasTestedBackupsOf($storage->id);
         $tested = __('projects.storage_delete_dialog.tested_backup');
         $untested = __('projects.storage_delete_dialog.no_tested_backup');
@@ -99,13 +96,10 @@ final readonly class ProjectDeletionResolver implements PageResolver
     /**
      * The agents that work in the project, what only each of its volumes holds and its backups, with the Delete that
      * agrees to lose exactly that.
-     *
-     * @param  Project  $project
-     * @param  array<string, StorageContentsData>  $contents
-     * @return DeletionData
      */
-    private function projectDeletionOf(Project $project, array $contents): DeletionData
+    private function projectDeletionOf(Project $project): DeletionData
     {
+        $contents = $this->storageContents->contentsOfEach($project->allVolumeStorages());
         $actorIds = $project->allWorkingCheckouts()->map(self::actorOf(...))->unique()->values()->all();
         $names = $this->actorNames->namesOf($actorIds);
         $agentLines = [];

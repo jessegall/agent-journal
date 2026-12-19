@@ -22,7 +22,7 @@ final class SkillReaderData extends RecordReaderData
     public static function fromSkill(Skill $skill): RecordReaderData
     {
         $toggle = SkillRequirement::of($skill->is_required);
-        $destination = SkillFileSource::pathOf($skill)->key();
+        $destination = SkillFileSource::pathOf($skill->asResource())->key();
         $holders = AgentPublication::query()->inUse()->holdingFile($destination)->count();
 
         $meta = __('skills.from_skill.with_meta', [

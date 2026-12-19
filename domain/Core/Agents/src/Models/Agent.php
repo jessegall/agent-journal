@@ -650,7 +650,7 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
             return $account->provider->agentDriver();
         }
 
-        return $this->driver::driverOn($account)
+        return $this->driver::driverOn($account->asResource())
             ->getOrThrow(AgentRefused::accountUnusable($this->name, $account->label));
     }
 

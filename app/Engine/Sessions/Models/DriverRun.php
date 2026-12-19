@@ -13,6 +13,7 @@ use App\Engine\Drivers\Data\NativeSubagentData;
 use App\Engine\Drivers\Data\ProgramImageData;
 use App\Engine\Drivers\Dto\HookToolUse;
 use App\Engine\Drivers\Dto\NativeSubagentSighting;
+use App\Engine\Drivers\Enums\BusyPeriod;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ProviderHooksRegistry;
@@ -26,6 +27,7 @@ use App\Engine\Sessions\Dto\CreateDriverRunData;
 use App\Engine\Sessions\Dto\CreateDriverRunHookCallData;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\Dto\ObservedHookCall;
+use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunStarted;
@@ -100,7 +102,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> reportingContext()
  * @method static \App\Engine\Domains\ModelQuery<static> withHookCall(string $hookCallId)
- * @method static \App\Engine\Domains\ModelQuery<static> withOrigin(string $actorId, string $subject)
+ * @method static \App\Engine\Domains\ModelQuery<static> forOrigin(string $actorId, string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> withSubject(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> withSubjects(list<string> $subjects)
  * @method static \App\Engine\Domains\ModelQuery<static> withToken(string $token)
@@ -454,6 +456,14 @@ final class DriverRun extends RootModel
     // ----------[ Getters ]----------
 
     /**
+     * Where the run works: its own id, its actor and its subject.
+     */
+    public function origin(): RunOrigin
+    {
+        return new RunOrigin($this->id, $this->actor_id, $this->subject);
+    }
+
+    /**
      * The receipt of the image the run ran on, for the session of the actor on the driver; none when the run has
      * ended, is another actor's or ran on another driver.
      *
@@ -487,13 +497,20 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Why the run keeps its agent busy, as its driver says; none when it does not.
+     * Why the run keeps its agent busy, for as long as its driver says; none when it does not.
      *
      * @return Option<string>
      */
     public function busyNotice(): Option
     {
-        return $this->driver::busyNotice($this);
+        $period = $this->driver::busyWhile();
+
+        $isBusy = match ($period) {
+            BusyPeriod::Turn => $this->isTurnOpen(),
+            BusyPeriod::Terminal => $this->isActive(),
+        };
+
+        return Option::when($isBusy, $period->notice());
     }
 
     /**
@@ -713,7 +730,7 @@ final class DriverRun extends RootModel
     private function toolCallOf(DriverRunHookCall $request, ToolCallMatcher $matcher): DriverRunToolCall
     {
         $toolUse = $this->toolUseOf($request->payload);
-        $finish = $matcher->finishOf($request)->map($this->toolUseOfCall(...));
+        $finish = $matcher->finishOf($request->asResource())->map($this->toolUseOfCall(...));
 
         $output = $finish->map(static fn (HookToolUse $finished): string => $finished->output);
         $printed = $finish->flatMap(static fn (HookToolUse $finished): Option => $finished->printed);
@@ -904,7 +921,7 @@ final class DriverRun extends RootModel
      * @param  string  $subject
      */
     #[Scope]
-    protected function withOrigin(Builder $query, string $actorId, string $subject): void
+    protected function forOrigin(Builder $query, string $actorId, string $subject): void
     {
         $query->withSubject($subject)->where('actor_id', $actorId);
     }

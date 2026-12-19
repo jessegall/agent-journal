@@ -10,8 +10,9 @@ use Domain\Projects\Dto\GitFolder;
 use Domain\Projects\Enums\StoragePurpose;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
-use Domain\Projects\Models\ProjectStorage;
+use Domain\Projects\Resources\ProjectStorageResource;
 use Illuminate\Container\Attributes\Config;
 
 /**
@@ -30,7 +31,7 @@ final readonly class FolderSourceResolver
      * Where the checkout script finds the storage with its Git: a writer's worktree beside the repository it was made
      * from, any other storage on its own.
      */
-    public function gitFolderOf(ProjectStorage $storage): GitFolder
+    public function gitFolderOf(ProjectStorageResource $storage): GitFolder
     {
         $source = $this->sourceOf($storage);
 
@@ -38,13 +39,13 @@ final readonly class FolderSourceResolver
             return GitFolder::plain($source);
         }
 
-        $project = $storage->root;
+        $project = Project::query()->findOrFail($storage->projectId);
 
         $shared = $project->firstStorageCheckoutsOf($storage->id)
             ->flatMap(static fn (ProjectCheckout $checkout): Option => Option::fromValue($checkout->source))
             ->getOrThrow(ProjectRefused::sourceUnreachable());
 
-        $common = $this->sourceOf($shared);
+        $common = $this->sourceOf($shared->asResource());
         $branch = WorktreeLayout::branchOf($project->number, $storage->id);
 
         return GitFolder::worktree($common, $source, $storage->id, $branch);
@@ -54,7 +55,7 @@ final readonly class FolderSourceResolver
      * The storage's place in the agents' Docker: a volume by its name, a folder by its path there; a folder is refused
      * where the installation has no host folders.
      */
-    public function sourceOf(ProjectStorage $storage): string
+    public function sourceOf(ProjectStorageResource $storage): string
     {
         StorageFormat::assertKnown($storage->format);
 

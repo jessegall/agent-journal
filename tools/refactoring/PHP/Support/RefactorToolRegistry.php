@@ -145,6 +145,7 @@ use Tools\Refactoring\PHP\Tools\Models\RelationHasWriter;
 use Tools\Refactoring\PHP\Tools\Models\RelationReadMover;
 use Tools\Refactoring\PHP\Tools\Models\RelationScopeWriter;
 use Tools\Refactoring\PHP\Tools\Models\RepeatedConditionWriter;
+use Tools\Refactoring\PHP\Tools\Models\ResourceParameterWriter;
 use Tools\Refactoring\PHP\Tools\Models\ResourceShapeWriter;
 use Tools\Refactoring\PHP\Tools\Models\ScopeStubWriter;
 use Tools\Refactoring\PHP\Tools\Models\SequenceNumberWriter;
@@ -308,6 +309,7 @@ final class RefactorToolRegistry
         'api-or-fails' => ApiOrFailWriter::class,
         'constructor-orders' => ConstructorOrderWriter::class,
         'loose-values-after-data' => LooseValueMover::class,
+        'resource-parameters' => ResourceParameterWriter::class,
         'relation-scopes' => RelationScopeWriter::class,
         'handed-reads' => HandedReadMover::class,
         'option-cast-names' => OptionCastNameWriter::class,

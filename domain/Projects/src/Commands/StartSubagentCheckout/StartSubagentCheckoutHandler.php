@@ -67,7 +67,7 @@ final readonly class StartSubagentCheckoutHandler extends CommandHandler
             return ProjectCheckout::createShare($childActor, $owner, CheckoutLocation::reader($command->inboxId));
         }
 
-        $parentFolder = $this->folderSources->gitFolderOf($owner->storage);
+        $parentFolder = $this->folderSources->gitFolderOf($owner->storage->asResource());
         $start = $this->git->read($parentFolder);
 
         $copy = $owner->project->startCheckoutFor(

@@ -74,7 +74,7 @@ final readonly class ModelMutationArgumentValidator extends CodeValidator
     /**
      * Whether the method changes the model: public, not static, and saving, deleting or raising an event.
      */
-    private static function isMutation(ClassMethod $method): bool
+    public static function isMutation(ClassMethod $method): bool
     {
         if ($method->isStatic() || ! $method->isPublic() || $method->name->toString() === '__construct') {
             return false;

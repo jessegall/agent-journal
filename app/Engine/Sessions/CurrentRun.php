@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\RunOrigin;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Resources\DriverRunResource;
 use Illuminate\Log\Context\Repository;
 
 /**
@@ -37,11 +37,11 @@ final readonly class CurrentRun
     /**
      * Keeps the run as the one the current request came from.
      */
-    public function enter(DriverRun $run): void
+    public function enter(DriverRunResource $run): void
     {
         $this->context->addHidden([
             self::SUBJECT => $run->subject,
-            self::ACTOR_ID => $run->actor_id,
+            self::ACTOR_ID => $run->actorId,
             self::RUN_ID => $run->id,
         ]);
     }

@@ -35,6 +35,6 @@ final readonly class MarkDialogResolver implements PageResolver
         $inbox = $this->request->record();
         $mark = ChatMark::query()->inInbox($inbox->id)->findOrFail($this->dialog->recordId());
 
-        return $this->marks->read($mark);
+        return $this->marks->read($mark->asResource(), $mark->sealedContent());
     }
 }

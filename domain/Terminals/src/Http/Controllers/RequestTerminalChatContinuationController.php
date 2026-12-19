@@ -45,7 +45,7 @@ final readonly class RequestTerminalChatContinuationController
             'secret' => $secret,
             'address' => route('projects.show', $chat->project_id),
             'version' => $chat->version,
-            'values' => $this->chatAgents->valuesOf($chat),
+            'values' => $this->chatAgents->valuesOf($chat->asResource()),
         ]);
     }
 }

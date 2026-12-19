@@ -21,7 +21,7 @@ final readonly class DeleteSkillHandler extends CommandHandler
      */
     public function handle(Skill $skill): void
     {
-        $removal = CreateRemovedTextCommand::ofKey(SkillFileSource::pathOf($skill)->relative);
+        $removal = CreateRemovedTextCommand::ofKey(SkillFileSource::pathOf($skill->asResource())->relative);
 
         $skill->delete();
 

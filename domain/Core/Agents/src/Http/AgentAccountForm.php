@@ -44,7 +44,7 @@ final readonly class AgentAccountForm
     public static function of(Agent $agent): Option
     {
         $accounts = Account::query()->held()->newestFirst()->get()
-            ->filter(static fn (Account $account): bool => $agent->driver::driverOn($account)->isDefined())
+            ->filter(self::canMoveTo($agent, ?))
             ->values();
 
         if ($accounts->isEmpty()) {
@@ -128,5 +128,13 @@ final readonly class AgentAccountForm
         }
 
         return $options;
+    }
+
+    /**
+     * Whether the agent's driver can work on the account.
+     */
+    private static function canMoveTo(Agent $agent, Account $account): bool
+    {
+        return $agent->driver::driverOn($account->asResource())->isDefined();
     }
 }

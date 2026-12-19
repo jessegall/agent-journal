@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Models\ChatMark;
-use Domain\Chat\Support\MarkRegistry;
+use Domain\Chat\Tests\Support\OpensMarks;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
@@ -26,6 +26,7 @@ use Override;
 #[Tests(MarkMemory::class)]
 final class MarkMemoryTest extends EngineTestCase
 {
+    use OpensMarks;
     use SeedsToolCalls;
 
     /**
@@ -184,8 +185,6 @@ final class MarkMemoryTest extends EngineTestCase
      */
     private function factsOf(ChatMark $mark): array
     {
-        $dialog = $this->app->make(MarkRegistry::class)->read($mark);
-
-        return array_column($dialog->toArray()['facts'], 'value');
+        return array_column($this->dialogOf($mark)->toArray()['facts'], 'value');
     }
 }

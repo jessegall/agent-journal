@@ -10,7 +10,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageComponentData;
-use Domain\Chat\Models\ChatMark;
+use Domain\Chat\Resources\ChatMarkResource;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -48,11 +48,11 @@ final class MarkDialogData extends JournalData
     /**
      * The mark opened as a list of facts, each a label and its value.
      *
-     * @param  ChatMark  $mark
+     * @param  ChatMarkResource  $mark
      * @param  array<string, string>  $facts  each value by its label
      * @return self
      */
-    public static function facts(ChatMark $mark, array $facts): self
+    public static function facts(ChatMarkResource $mark, array $facts): self
     {
         return new self(
             $mark->id,
@@ -67,14 +67,14 @@ final class MarkDialogData extends JournalData
     /**
      * The mark opened as the content its domain's component draws, with an action to go on with when there is one.
      *
-     * @param  ChatMark  $mark
+     * @param  ChatMarkResource  $mark
      * @param  PageComponentData  $component
      * @param  JournalData  $content
      * @param  Option<PageActionData>  $action
      * @return self
      */
     public static function content(
-        ChatMark $mark,
+        ChatMarkResource $mark,
         PageComponentData $component,
         JournalData $content,
         Option $action,
@@ -92,7 +92,7 @@ final class MarkDialogData extends JournalData
     /**
      * The mark opened as its summary alone, with the one line that says its content cannot be shown.
      */
-    public static function unavailable(ChatMark $mark): self
+    public static function unavailable(ChatMarkResource $mark): self
     {
         $label = __('chat.mark_dialog.unavailable_label');
         $notice = __('chat.mark_dialog.unavailable');

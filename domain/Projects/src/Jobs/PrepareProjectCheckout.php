@@ -60,13 +60,13 @@ final class PrepareProjectCheckout extends StorageJob
 
             $base = self::baseOf($checkout);
 
-            self::gitRunner()->addWorktree(self::folderSources()->gitFolderOf($storage), $base);
+            self::gitRunner()->addWorktree(self::folderSources()->gitFolderOf($storage->asResource()), $base);
         }
 
         if ($checkout->mode->is(FolderMode::SeparateCopy)) {
             $reservation = $project->getStorage($checkout->storage_id)->reservation(self::installation());
             $volume = self::docker()->ensureVolume($reservation);
-            $source = self::folderSources()->gitFolderOf($project->getStorage($checkout->source_id));
+            $source = self::folderSources()->gitFolderOf($project->getStorage($checkout->source_id)->asResource());
 
             self::gitRunner()->copy($source, $volume->name, self::branchOf($project, $checkout));
         }
@@ -81,7 +81,7 @@ final class PrepareProjectCheckout extends StorageJob
     {
         $checkout = self::checkoutOf($project, $operation);
         $storage = $project->getStorage($checkout->storage_id);
-        $start = self::gitRunner()->read(self::folderSources()->gitFolderOf($storage));
+        $start = self::gitRunner()->read(self::folderSources()->gitFolderOf($storage->asResource()));
 
         $prepared = PreparedCheckoutData::from([
             'commit' => $start->commit,
@@ -117,7 +117,7 @@ final class PrepareProjectCheckout extends StorageJob
             return $commit;
         }
 
-        $repository = self::folderSources()->gitFolderOf($checkout->sharedStorage());
+        $repository = self::folderSources()->gitFolderOf($checkout->sharedStorage()->asResource());
 
         return self::gitRunner()->read($repository)->commit->getOrThrow(ProjectRefused::emptyRepository());
     }

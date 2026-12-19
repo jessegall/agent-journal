@@ -9,7 +9,7 @@ use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
 use Domain\Projects\Dto\FolderInspection;
-use Domain\Projects\Models\ProjectStorage;
+use Domain\Projects\Resources\ProjectStorageResource;
 use Illuminate\Http\Client\RequestException;
 
 /**
@@ -45,7 +45,7 @@ final readonly class FolderInspector
     /**
      * What the inspection found in the connected folder, named in its findings by its place on the server.
      */
-    public function inspect(ProjectStorage $storage): FolderInspection
+    public function inspect(ProjectStorageResource $storage): FolderInspection
     {
         $source = $this->folderSources->sourceOf($storage);
 

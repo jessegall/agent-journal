@@ -23,7 +23,7 @@ final readonly class ImportToolkitArchiveHandler extends CommandHandler
     {
         $archive->finish();
 
-        foreach ($this->drafter->entriesOf($archive) as $entry) {
+        foreach ($this->drafter->entriesOf($archive->asResource()) as $entry) {
             ToolkitEntry::create($this->reviewer->checked($entry));
         }
 

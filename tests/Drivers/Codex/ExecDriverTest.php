@@ -31,7 +31,18 @@ final class ExecDriverTest extends EngineTestCase
         $events = new EventRecorder();
         $driver = new ExecDriver($launcher);
 
-        $run = $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Luna, '/work', 'unused', accountId: None::create(), effort: None::create(), resumedSessionId: None::create()), $events);
+        $run = $driver->start(
+            new DriverStartOptions(
+                '01JACTORAAAAAAAAAAAAAAAAAA',
+                Model::Luna,
+                '/work',
+                'unused',
+                accountId: None::create(),
+                effort: None::create(),
+                resumedSessionId: None::create(),
+            ),
+            $events,
+        );
 
         $run->send('Reply with exactly the word: apple', PromptDelivery::unfollowed());
         $run->send('Now reply with exactly the word: banana', PromptDelivery::unfollowed());
@@ -51,7 +62,18 @@ final class ExecDriverTest extends EngineTestCase
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-exec-effort.jsonl'));
         $driver = new ExecDriver($launcher);
 
-        $run = $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Luna, '/work', 'unused', accountId: None::create(), effort: new Some(Effort::High), resumedSessionId: None::create()), new EventRecorder());
+        $run = $driver->start(
+            new DriverStartOptions(
+                '01JACTORAAAAAAAAAAAAAAAAAA',
+                Model::Luna,
+                '/work',
+                'unused',
+                accountId: None::create(),
+                effort: new Some(Effort::High),
+                resumedSessionId: None::create(),
+            ),
+            new EventRecorder(),
+        );
 
         $run->send('Reply with exactly the word: apple', PromptDelivery::unfollowed());
 
@@ -62,10 +84,22 @@ final class ExecDriverTest extends EngineTestCase
 
     public function test_published_instructions_leave_the_project_instruction_files_unread(): void
     {
-        $start = new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Luna, '/work', 'unused', accountId: None::create(), effort: None::create(), resumedSessionId: None::create());
+        $start = new DriverStartOptions(
+            '01JACTORAAAAAAAAAAAAAAAAAA',
+            Model::Luna,
+            '/work',
+            'unused',
+            accountId: None::create(),
+            effort: None::create(),
+            resumedSessionId: None::create(),
+        );
 
         $this->assertSame([], HookProtocol::instructionArguments($start));
-        $this->assertContains('project_doc_max_bytes=0', HookProtocol::instructionArguments($start->withInstructions('/srv/journal/instructions/01jactor')));
+
+        $this->assertContains(
+            'project_doc_max_bytes=0',
+            HookProtocol::instructionArguments($start->withInstructions('/srv/journal/instructions/01jactor')),
+        );
     }
 
     public function test_its_agent_moves_to_the_journals_own_driver_of_any_account(): void
@@ -75,8 +109,8 @@ final class ExecDriverTest extends EngineTestCase
         $machine = Account::query()->findOrFail($this->accountId());
         $held = Account::query()->findOrFail($this->codexAccount('Work'));
 
-        $this->assertSame($machine->provider->agentDriver(), ExecDriver::driverOn($machine)->get());
-        $this->assertSame(ExecDriver::class, ExecDriver::driverOn($held)->get());
+        $this->assertSame($machine->provider->agentDriver(), ExecDriver::driverOn($machine->asResource())->get());
+        $this->assertSame(ExecDriver::class, ExecDriver::driverOn($held->asResource())->get());
     }
 
     public function test_its_agent_works_in_its_container(): void

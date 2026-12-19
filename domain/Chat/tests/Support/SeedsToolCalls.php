@@ -32,7 +32,13 @@ trait SeedsToolCalls
      */
     protected function startChatRun(Actor $actor, string $inboxId, string $token = 'token'): string
     {
-        $command = new CreateDriverRunCommand($actor->getKey(), $inboxId, DriverRun::hashOf($token), StreamJsonDriver::class, workingFolder: new Some(self::RUN_FOLDER));
+        $command = new CreateDriverRunCommand(
+            $actor->getKey(),
+            $inboxId,
+            DriverRun::hashOf($token),
+            StreamJsonDriver::class,
+            workingFolder: new Some(self::RUN_FOLDER),
+        );
 
         return $this->dispatch($command)->id;
     }
@@ -42,7 +48,7 @@ trait SeedsToolCalls
      */
     protected function enterChatRun(string $runId): void
     {
-        $this->app->make(CurrentRun::class)->enter(DriverRun::query()->findOrFail($runId));
+        $this->app->make(CurrentRun::class)->enter(DriverRun::query()->findOrFail($runId)->asResource());
     }
 
     /**
@@ -55,7 +61,14 @@ trait SeedsToolCalls
         string|null $detail = null,
         HookDecision $decision = HookDecision::Neutral,
     ): string {
-        $call = new HookCall('PreToolUse', [], $type, toolName: new Some($toolName), toolSummary: Option::fromValue($detail));
+        $call = new HookCall(
+            'PreToolUse',
+            [],
+            $type,
+            toolName: new Some($toolName),
+            toolSummary: Option::fromValue($detail),
+        );
+
         $response = new HookResponse($decision);
 
         return $this->dispatch(new RecordHookCallCommand($runId, $call, $response))->id;
@@ -89,7 +102,14 @@ trait SeedsToolCalls
             'tool_response' => $response,
         ];
 
-        $requestCall = new HookCall('PreToolUse', $requestPayload, $type, toolName: new Some($toolName), toolSummary: Option::fromArraysValue($input, 'command'));
+        $requestCall = new HookCall(
+            'PreToolUse',
+            $requestPayload,
+            $type,
+            toolName: new Some($toolName),
+            toolSummary: Option::fromArraysValue($input, 'command'),
+        );
+
         $finishCall = new HookCall('PostToolUse', $finishPayload, $type, toolName: new Some($toolName));
 
         $this->dispatch(new RecordHookCallCommand($runId, $requestCall, HookResponse::neutral()));

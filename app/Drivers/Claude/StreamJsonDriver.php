@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Claude;
 
 use App\Drivers\FolderScanWatcher;
-use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\Resources\AccountResource;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\FileWatcher;
@@ -13,10 +13,10 @@ use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\RunningDriver;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverStartOptions;
+use App\Engine\Drivers\Enums\BusyPeriod;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use Override;
 
@@ -132,16 +132,16 @@ final readonly class StreamJsonDriver implements Driver
      * {@inheritDoc}
      */
     #[Override]
-    public static function busyNotice(DriverRun $run): Option
+    public static function busyWhile(): BusyPeriod
     {
-        return Option::fromValue(__('core.drivers.busy_working'))->filter($run->isTurnOpen(...));
+        return BusyPeriod::Turn;
     }
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public static function driverOn(Account $account): Option
+    public static function driverOn(AccountResource $account): Option
     {
         return Some::create($account->provider->agentDriver());
     }

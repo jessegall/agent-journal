@@ -120,7 +120,8 @@ final readonly class DriverRunStore implements ResourceStore
     {
         $runId = (string) Process::query()->runIdOf($processId)->value('run_id');
 
-        return DriverRun::query()->whereKey($runId)->option()->map(RunOrigin::of(...));
+        return DriverRun::query()->whereKey($runId)->option()
+            ->map(static fn (DriverRun $run): RunOrigin => $run->origin());
     }
 
     /**
@@ -136,7 +137,7 @@ final readonly class DriverRunStore implements ResourceStore
      */
     public function hasActiveRunIn(string $actorId, string $subject): bool
     {
-        return DriverRun::query()->withOrigin($actorId, $subject)->notEnded()->exists();
+        return DriverRun::query()->forOrigin($actorId, $subject)->notEnded()->exists();
     }
 
     /**
@@ -232,7 +233,8 @@ final readonly class DriverRunStore implements ResourceStore
         $processRunId = (string) Process::query()->runIdOf($callId)->value('run_id');
         $processRun = DriverRun::query()->whereKey($processRunId)->option();
 
-        return DriverRun::query()->withHookCall($callId)->option()->orElse($processRun)->map(RunOrigin::of(...));
+        return DriverRun::query()->withHookCall($callId)->option()->orElse($processRun)
+            ->map(static fn (DriverRun $run): RunOrigin => $run->origin());
     }
 
     /**
@@ -240,7 +242,7 @@ final readonly class DriverRunStore implements ResourceStore
      */
     public function isRunOf(RunOrigin $origin): bool
     {
-        return DriverRun::query()->whereKey($origin->runId)->withOrigin($origin->actorId, $origin->subject)->exists();
+        return DriverRun::query()->whereKey($origin->runId)->forOrigin($origin->actorId, $origin->subject)->exists();
     }
 
     /**
@@ -250,7 +252,7 @@ final readonly class DriverRunStore implements ResourceStore
     {
         return DriverRun::query()
             ->whereKey($origin->runId)
-            ->withOrigin($origin->actorId, $origin->subject)
+            ->forOrigin($origin->actorId, $origin->subject)
             ->notStopRequested()
             ->exists();
     }
@@ -264,7 +266,8 @@ final readonly class DriverRunStore implements ResourceStore
      */
     public function newestOriginOf(string $actorId, string $subject): Option
     {
-        return DriverRun::query()->withOrigin($actorId, $subject)->newestFirst()->option()->map(RunOrigin::of(...));
+        return DriverRun::query()->forOrigin($actorId, $subject)->newestFirst()->option()
+            ->map(static fn (DriverRun $run): RunOrigin => $run->origin());
     }
 
     /**
@@ -277,7 +280,7 @@ final readonly class DriverRunStore implements ResourceStore
     {
         return DriverRun::query()
             ->whereKey($origin->runId)
-            ->withOrigin($origin->actorId, $origin->subject)
+            ->forOrigin($origin->actorId, $origin->subject)
             ->active()
             ->lockForUpdate()
             ->option();
@@ -295,7 +298,7 @@ final readonly class DriverRunStore implements ResourceStore
         return $this->database->transaction(static function () use ($call): Option {
             $lockedRun = DriverRun::query()
                 ->whereKey($call->runId)
-                ->withOrigin($call->actorId, $call->subject)
+                ->forOrigin($call->actorId, $call->subject)
                 ->lockForUpdate()
                 ->option();
 

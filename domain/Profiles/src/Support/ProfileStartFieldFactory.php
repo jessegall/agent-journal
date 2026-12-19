@@ -10,7 +10,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationOptionData;
-use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Resources\ProfileResource;
 use Illuminate\Container\Container;
 
 /**
@@ -51,7 +51,7 @@ final readonly class ProfileStartFieldFactory
     /**
      * The fields with the values of the profile.
      */
-    public static function ofProfile(Profile $profile): self
+    public static function ofProfile(ProfileResource $profile): self
     {
         $providers = self::offered();
 

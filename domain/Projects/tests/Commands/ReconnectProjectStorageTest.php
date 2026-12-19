@@ -94,7 +94,7 @@ final class ReconnectProjectStorageTest extends EngineTestCase
         $this->actor();
 
         $project = $this->projectIn($folder);
-        $inspection = StorageInspectionData::of($project->getFolderStorage(), $status, None::create());
+        $inspection = StorageInspectionData::of($project->getFolderStorage()->asResource(), $status, None::create());
         $data = RecordStorageInspectionData::new([$inspection]);
 
         $this->dispatch(new RecordStorageInspectionCommand($project->id, $data));

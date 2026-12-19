@@ -9,7 +9,7 @@ use App\Engine\Docker\Dto\DiskSpace;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Projects\Enums\ProjectStorageStatus;
-use Domain\Projects\Models\ProjectStorage;
+use Domain\Projects\Resources\ProjectStorageResource;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
@@ -40,14 +40,14 @@ final class StorageInspectionData extends JournalData
     /**
      * The inspection of a storage that stands so, on a disk with the space, none when it was not measured, and why in words.
      *
-     * @param  ProjectStorage  $storage
+     * @param  ProjectStorageResource  $storage
      * @param  ProjectStorageStatus  $status
      * @param  Option<DiskSpace>  $space
      * @param  Option<string>  $note
      * @return self
      */
     public static function of(
-        ProjectStorage $storage,
+        ProjectStorageResource $storage,
         ProjectStorageStatus $status,
         Option $space,
         Option $note = new None(),

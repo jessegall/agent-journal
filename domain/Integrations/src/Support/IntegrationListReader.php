@@ -9,6 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Integrations\Data\IntegrationToolData;
 use Domain\Integrations\Dto\IntegrationItem;
+use Domain\Integrations\Dto\IntegrationReadAccess;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -44,23 +45,21 @@ final readonly class IntegrationListReader
         $account = IntegrationAccount::query()->forActor($actor->getKey())->forProvider($provider)->option()
             ->getOrThrow($missing);
 
-        return $this->itemsOf($account, $tool, $words);
+        return $this->itemsOf(IntegrationReadAccess::of($account), $tool, $words);
     }
 
     /**
-     * The items of the account's list that hold the words, or all of them without words; refused unless the account's
-     * reads are approved.
+     * The items of the list that hold the words, or all of them without words, read with the access an account gives.
      *
-     * @param  IntegrationAccount  $account
+     * @param  IntegrationReadAccess  $access
      * @param  IntegrationToolData  $tool
      * @param  Option<string>  $words
      * @return list<IntegrationItem>
      */
-    public function itemsOf(IntegrationAccount $account, IntegrationToolData $tool, Option $words = new None()): array
+    public function itemsOf(IntegrationReadAccess $access, IntegrationToolData $tool, Option $words = new None()): array
     {
-        $reference = $account->readReference();
-        $token = $this->credentials->open($reference, $account->secretOwner());
-        $items = $this->client->itemsOf($account->service(), $tool, $token);
+        $token = $this->credentials->open($access->tokenReference, $access->tokenOwner);
+        $items = $this->client->itemsOf($access->service, $tool, $token);
 
         foreach ($words as $held) {
             $items = array_filter($items, static fn (IntegrationItem $item): bool => $item->matches($held));

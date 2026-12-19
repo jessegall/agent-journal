@@ -246,6 +246,7 @@ use Tests\Architecture\Validators\Models\EnumColumnValueValidator;
 use Tests\Architecture\Validators\Models\FirstWrappedInOptionValidator;
 use Tests\Architecture\Validators\Models\ForeignEventValidator;
 use Tests\Architecture\Validators\Models\GivenDataValidator;
+use Tests\Architecture\Validators\Models\HandedModelValidator;
 use Tests\Architecture\Validators\Models\HandedPieceValidator;
 use Tests\Architecture\Validators\Models\HandWrittenLinkTypeValidator;
 use Tests\Architecture\Validators\Models\IdRelationValidator;
@@ -255,6 +256,7 @@ use Tests\Architecture\Validators\Models\LinkSetterValidator;
 use Tests\Architecture\Validators\Models\LooseValueOrderValidator;
 use Tests\Architecture\Validators\Models\ModelAccessorValidator;
 use Tests\Architecture\Validators\Models\ModelAssignCallValidator;
+use Tests\Architecture\Validators\Models\ModelChangeCallerValidator;
 use Tests\Architecture\Validators\Models\ModelClauseValidator;
 use Tests\Architecture\Validators\Models\ModelCommandBoundaryValidator;
 use Tests\Architecture\Validators\Models\ModelConstructorArgumentValidator;
@@ -510,6 +512,8 @@ final class CodeValidatorRegistry
         SingleEventValidator::class,
         ChangeEventValidator::class,
         ModelConstructorArgumentValidator::class,
+        HandedModelValidator::class,
+        ModelChangeCallerValidator::class,
         ModelMutationArgumentValidator::class,
         LooseValueOrderValidator::class,
         CheckedRecordsValidator::class,

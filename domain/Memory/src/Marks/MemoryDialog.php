@@ -8,7 +8,7 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\MarkDialog;
 use Domain\Chat\Data\MarkDialogData;
-use Domain\Chat\Models\ChatMark;
+use Domain\Chat\Resources\ChatMarkResource;
 use Override;
 
 /**
@@ -30,7 +30,7 @@ final readonly class MemoryDialog implements MarkDialog
      * {@inheritDoc}
      */
     #[Override]
-    public function read(ChatMark $mark, array $payload): MarkDialogData
+    public function read(ChatMarkResource $mark, array $payload): MarkDialogData
     {
         $text = $payload['text'] ?? null;
         $isReadable = is_int($payload['number'] ?? null) && is_string($text);

@@ -13,7 +13,7 @@ use App\Engine\Reflection\Reflector;
 use App\Http\Screens\ChildScreenRegistry;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Layouts\ChatRecordsPanelPageLayout;
-use Domain\Chat\Models\DockItem;
+use Domain\Chat\Resources\DockItemResource;
 
 /**
  * The tabs the domains add beside a chat for their docked records, and the address a docked card opens in the panel.
@@ -42,10 +42,10 @@ final readonly class RecordPanelRegistry
     /**
      * The address that opens the docked record in the panel of its chat; none for a record no domain gives a tab.
      *
-     * @param  DockItem  $item
+     * @param  DockItemResource  $item
      * @return Option<string>
      */
-    public function addressOf(DockItem $item): Option
+    public function addressOf(DockItemResource $item): Option
     {
         $record = RecordReference::fromText($item->record);
 
@@ -53,7 +53,7 @@ final readonly class RecordPanelRegistry
             foreach ($this->listPages() as $page) {
                 if ($page::recordClass() === $class) {
                     $parameters = [
-                        'inbox' => $item->inbox_id,
+                        'inbox' => $item->inboxId,
                         'dock' => $item->id,
                     ];
 

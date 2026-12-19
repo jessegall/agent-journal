@@ -12,7 +12,6 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
-use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -276,7 +275,7 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     {
         $message = $this->addMessage($actor, $repliesTo, $data);
 
-        $this->raise(new TurnReplyWritten($this->id, RunOrigin::of($run), $message->id));
+        $this->raise(new TurnReplyWritten($this->id, $run->origin(), $message->id));
 
         return $message;
     }

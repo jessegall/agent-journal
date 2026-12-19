@@ -10,6 +10,7 @@ use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\Agents;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Resources\TerminalChatResource;
 
 /**
  * Reads the agent of a terminal conversation and what it runs on: its program, account, model and effort.
@@ -21,9 +22,9 @@ final readonly class ChatAgentReader
     /**
      * The agent of the conversation.
      */
-    public function agentOf(TerminalChat $chat): AgentContract
+    public function agentOf(TerminalChatResource $chat): AgentContract
     {
-        return $this->agents->findMany(AgentFilters::forActors($chat->agent_actor_id))->sole();
+        return $this->agents->findMany(AgentFilters::forActors($chat->agentActorId))->sole();
     }
 
     /**
@@ -64,15 +65,15 @@ final readonly class ChatAgentReader
      * The program, account, model and effort the conversation's agent runs on, and its program's own flag to skip
      * permission questions when the chat was started without them, as a new chat starts with it.
      *
-     * @param  TerminalChat  $chat
+     * @param  TerminalChatResource  $chat
      * @return array<string, string>
      */
-    public function valuesOf(TerminalChat $chat): array
+    public function valuesOf(TerminalChatResource $chat): array
     {
         $agent = $this->agentOf($chat);
         $values = $this->selectionOf($agent)->values();
 
-        foreach ($this->providers->ofDriver($agent->driver)->skipFlagWhen($chat->skips_permissions) as $skipFlag) {
+        foreach ($this->providers->ofDriver($agent->driver)->skipFlagWhen($chat->skipsPermissions) as $skipFlag) {
             $values['skipFlag'] = $skipFlag;
         }
 
@@ -82,7 +83,7 @@ final readonly class ChatAgentReader
     /**
      * The name of the program the conversation's agent runs on.
      */
-    public function programLabelOf(TerminalChat $chat): string
+    public function programLabelOf(TerminalChatResource $chat): string
     {
         $agent = $this->agentOf($chat);
 

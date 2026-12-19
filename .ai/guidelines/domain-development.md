@@ -83,7 +83,8 @@ code. Read it before writing or changing a domain.
   (`LinkSetterValidator`, `php tools/refactor link-setters --apply`).
 - Only a handler of the model's own domain, or the model itself (a parent making its child), calls a model's `create`
   and change methods. Every other class that needs a model's values, such as a service, a calculator or a formatter,
-  takes the model's Resource, so it cannot change the record.
+  takes the model's Resource, so it cannot change the record (`ModelChangeCallerValidator`, `HandedModelValidator`,
+  `php tools/refactor resource-parameters api-resources --apply`).
 - Every model's Resource is generated whole and marked `#[Generated('resource-shapes')]`: the id and every other id
   first, then its other columns and accessors, then its relations, each marked `#[RelatedResourceOf(Model::class)]`, a
   to-many one a collection of the related Resources and a single one an Option of the related Resource, both empty when

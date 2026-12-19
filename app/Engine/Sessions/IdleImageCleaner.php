@@ -52,7 +52,7 @@ final readonly class IdleImageCleaner
 
         foreach ($idle->lazyById(self::PAGE_SIZE) as $image) {
             try {
-                $this->images->removeUnless($image, fn (): bool => $this->isNeeded($image, $time));
+                $this->images->removeUnless($image->asResource(), fn (): bool => $this->isNeeded($image, $time));
             } catch (RequestException $refusal) {
                 report($refusal);
             }

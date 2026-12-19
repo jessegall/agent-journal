@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Messages;
 
 use App\Engine\Options\Option;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
+use Domain\Core\Agents\Resources\AgentAssignmentResource;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\InboxFilters;
@@ -33,24 +35,36 @@ final readonly class AssignmentReader
             ->forParentActor($parentActorId)
             ->forChildActor($childActorId)
             ->option()
-            ->filter($this->isActive(...));
+            ->filter(fn (AgentAssignment $found): bool => $this->isActive($found->asResource()));
     }
 
     /**
      * Whether the work still stands: both original agents are there and in its inbox, and its brief was not deleted.
      */
-    public function isActive(AgentAssignment $assignment): bool
+    public function isActive(AgentAssignmentResource $assignment): bool
     {
-        $brief = $this->inboxes->messageHeaders(MessageFilters::acrossInboxes()->only($assignment->message_id));
+        $brief = $this->inboxes->messageHeaders(MessageFilters::acrossInboxes()->only($assignment->messageId));
 
-        if (! $assignment->hasOriginalAgents() || $brief->isEmpty()) {
+        if (! self::hasOriginalAgents($assignment) || $brief->isEmpty()) {
             return false;
         }
 
-        $agentIds = [$assignment->parent_actor_id, $assignment->child_actor_id];
+        $agentIds = [$assignment->parentActorId, $assignment->childActorId];
 
-        return $this->inboxes->find($assignment->inbox_id, InboxFilters::all()->withMembers())
+        return $this->inboxes->find($assignment->inboxId, InboxFilters::all()->withMembers())
             ->filter(static fn (InboxContract $inbox): bool => array_diff($agentIds, $inbox->memberActorIds()) === [])
+            ->isDefined();
+    }
+
+    /**
+     * Whether the child is still there as the subagent of the same parent; an agent deleted since leaves its actor, which
+     * another agent may have taken.
+     */
+    private static function hasOriginalAgents(AgentAssignmentResource $assignment): bool
+    {
+        return Agent::query()->whereKey($assignment->childId)->option()
+            ->flatMap(static fn (Agent $child): Option => $child->parent_id)
+            ->select($assignment->parentId)
             ->isDefined();
     }
 }

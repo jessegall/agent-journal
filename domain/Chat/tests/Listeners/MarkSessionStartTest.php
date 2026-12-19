@@ -13,10 +13,10 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Data\MarkDialogData;
 use Domain\Chat\Listeners\MarkSessionStart;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\MarkRegistry;
+use Domain\Chat\Tests\Support\OpensMarks;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
@@ -27,6 +27,7 @@ use Domain\Scripts\Data\CreateScriptData;
 #[ListenerTest(MarkSessionStart::class)]
 final class MarkSessionStartTest extends EngineTestCase
 {
+    use OpensMarks;
     use SeedsAccounts;
 
     /**
@@ -200,14 +201,6 @@ final class MarkSessionStartTest extends EngineTestCase
     private function marksIn(string $chatId): array
     {
         return ChatMark::query()->inInbox($chatId)->firstUpTo(20)->get()->values()->all();
-    }
-
-    /**
-     * What the mark opens.
-     */
-    private function dialogOf(ChatMark $mark): MarkDialogData
-    {
-        return $this->app->make(MarkRegistry::class)->read($mark);
     }
 
     /**

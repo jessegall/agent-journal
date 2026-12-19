@@ -10,7 +10,7 @@ use App\Http\Data\PageComponentData;
 use Domain\Chat\Contracts\MarkDialog;
 use Domain\Chat\Data\MarkDialogData;
 use Domain\Chat\Data\SessionMarkData;
-use Domain\Chat\Models\ChatMark;
+use Domain\Chat\Resources\ChatMarkResource;
 use Override;
 
 /**
@@ -37,7 +37,7 @@ final readonly class SessionDialog implements MarkDialog
      * {@inheritDoc}
      */
     #[Override]
-    public function read(ChatMark $mark, array $payload): MarkDialogData
+    public function read(ChatMarkResource $mark, array $payload): MarkDialogData
     {
         $component = PageComponentData::ofPage(self::class, self::COMPONENT);
 

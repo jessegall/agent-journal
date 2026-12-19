@@ -9,7 +9,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Chat\Contracts\ToolMark;
 use Domain\Chat\Data\ChatMarkDetailData;
-use Domain\Chat\Models\ChatMark;
+use Domain\Chat\Resources\ChatMarkResource;
 
 /**
  * The one safe summary of a mark, which its line, its details and its Copy all show: a known tool's words, a filtered
@@ -26,24 +26,28 @@ final readonly class MarkSummary
     /**
      * The title the mark's line shows and Copy gives: a used tool's words when the tool is known, a plain line for an
      * unknown tool, and otherwise the mark's own words, filtered; an activity line is written by the journal itself.
+     *
+     * @param  string  $text  the mark's own words
+     * @param  Option<string>  $usedTool  the tool the mark shows the use of
+     * @return string
      */
-    public function title(ChatMark $mark): string
+    public function title(string $text, Option $usedTool = new None()): string
     {
-        if ($mark->usedTool()->isDefined()) {
-            return $this->toolTitle($mark->usedTool()->get());
+        if ($usedTool->isDefined()) {
+            return $this->toolTitle($usedTool->get());
         }
 
-        return $this->previews->title($mark->text());
+        return $this->previews->title($text);
     }
 
     /**
      * The details the mark's line and dialog show: the safe words its action wrote beside it, what a tool answered in its
      * own few words, and a refusal as a plain line; a tool's input and any other detail are left out.
      *
-     * @param  ChatMark  $mark
+     * @param  ChatMarkResource  $mark
      * @return list<ChatMarkDetailData>
      */
-    public function publicDetails(ChatMark $mark): array
+    public function publicDetails(ChatMarkResource $mark): array
     {
         $details = [];
 
@@ -54,7 +58,7 @@ final readonly class MarkSummary
             ]);
         }
 
-        foreach ($mark->shownDetails() as $detail) {
+        foreach ($mark->details as $detail) {
             foreach ($this->publicValueOf($detail) as $value) {
                 $details[] = ChatMarkDetailData::from([
                     'label' => $detail->label,

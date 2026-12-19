@@ -10,7 +10,6 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Models\ActorFrame;
@@ -70,7 +69,12 @@ final class AgentsRootStateTest extends EngineTestCase
         ])->count();
 
         $this->assertSame(2, $converted);
-        $this->assertSame(JournalPrompt::of(__('agents.states.held_notices.wake')), $this->wakeOf($actorId)->context->getOrElse(''));
+
+        $this->assertSame(
+            JournalPrompt::of(__('agents.states.held_notices.wake')),
+            $this->wakeOf($actorId)->context->getOrElse(''),
+        );
+
         $this->assertStringContainsString($notice, $this->toolRequestOf($actorId)->context->getOrElse(''));
     }
 
@@ -85,7 +89,7 @@ final class AgentsRootStateTest extends EngineTestCase
 
         $this->asActor($agent, fn () => $inboxes->send($inbox->id, 'Yes', $question->id));
 
-        $origin = RunOrigin::of($this->workInRun($agent, $inbox->id));
+        $origin = $this->workInRun($agent, $inbox->id)->origin();
         $command = strtoupper($inbox->id);
         $words = "![reply:inbox={$command},message={$question->number}] Yes";
 

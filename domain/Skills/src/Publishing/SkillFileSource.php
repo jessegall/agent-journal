@@ -16,6 +16,7 @@ use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Enums\PublicationRoot;
 use App\Engine\Publishing\PublishedFileReader;
 use Domain\Skills\Models\Skill;
+use Domain\Skills\Resources\SkillResource;
 use Generator;
 use Override;
 use Symfony\Component\Yaml\Yaml;
@@ -67,9 +68,9 @@ final readonly class SkillFileSource implements AgentFileSource
     /**
      * Where the skill's SKILL.md lies in the program's home folder.
      */
-    public static function pathOf(Skill $skill): PublicationPath
+    public static function pathOf(SkillResource $skill): PublicationPath
     {
-        return self::pathForFolder($skill->folder_name);
+        return self::pathForFolder($skill->folderName);
     }
 
     /**
@@ -107,7 +108,10 @@ final readonly class SkillFileSource implements AgentFileSource
                 continue;
             }
 
-            $current[self::pathOf($skill)->relative] = new EditedText(self::textOf($skill), $skill->text_actor_id);
+            $published = $skill->asResource();
+            $path = self::pathOf($published)->relative;
+
+            $current[$path] = new EditedText(self::textOf($published), $published->textActorId);
         }
 
         return $current;
@@ -159,10 +163,10 @@ final readonly class SkillFileSource implements AgentFileSource
     /**
      * The skill's SKILL.md: its name and description as YAML front matter, then its body as it is.
      */
-    private static function textOf(Skill $skill): string
+    private static function textOf(SkillResource $skill): string
     {
         $frontMatter = Yaml::dump([
-            'name' => $skill->folder_name,
+            'name' => $skill->folderName,
             'description' => $skill->description,
         ]);
 

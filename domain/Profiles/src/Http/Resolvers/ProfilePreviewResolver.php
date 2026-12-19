@@ -60,7 +60,7 @@ final readonly class ProfilePreviewResolver implements PageResolver
             }
         }
 
-        foreach (ProfileBriefSource::briefOf($profile) as $brief) {
+        foreach (ProfileBriefSource::briefOf($profile->asResource()) as $brief) {
             $pieces[] = $brief;
         }
 

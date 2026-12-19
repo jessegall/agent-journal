@@ -67,7 +67,7 @@ abstract class AgentContainerTestCase extends EngineTestCase
             ),
         )->id;
 
-        $this->app->make(CurrentRun::class)->enter(DriverRun::query()->whereKey($runId)->sole());
+        $this->app->make(CurrentRun::class)->enter(DriverRun::query()->whereKey($runId)->sole()->asResource());
 
         $start = new ProgramStartOptions(
             $actorId,

@@ -58,7 +58,7 @@ final readonly class ActAsDriverRun
 
             $this->current->actAs($this->actors->actorOf($found->actor_id));
 
-            $this->currentRun->enter($found);
+            $this->currentRun->enter($found->asResource());
 
             return $next($request);
         }

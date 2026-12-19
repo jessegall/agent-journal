@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Models;
 
+use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Projects\Data\ApplyProjectTransferData;
 use Domain\Projects\Data\ChooseProjectTransferData;
 use Domain\Projects\Data\CreateProjectTransferData;
@@ -24,6 +26,7 @@ use Domain\Projects\Events\ProjectTransferCreated;
 use Domain\Projects\Events\ProjectTransferFailed;
 use Domain\Projects\Events\ProjectTransferUpdated;
 use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Jobs\PackProjectTransfer;
 use Domain\Projects\Models\Concerns\Api\ProjectTransferRelationApi;
 use Domain\Projects\Resources\ProjectTransferResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -305,6 +308,23 @@ final class ProjectTransfer extends ChildModel
     public function machineFiles(): ListedFolder
     {
         return ListedFolder::fromPrinted($this->machine_list);
+    }
+
+    /**
+     * The job that moves the chosen files: sending writes them into a copy of the project's files, getting packs them for
+     * the machine to download.
+     *
+     * @param  Project  $project
+     * @return Option<BusMessage>
+     */
+    public function jobOf(Project $project): Option
+    {
+        return match ($this->direction) {
+            TransferDirection::Send => $this->operation_id->flatMap(
+                static fn (string $operationId): Option => $project->getOperation($operationId)->jobOf($project),
+            ),
+            TransferDirection::Get => new Some(new PackProjectTransfer($project->id, $this->id)),
+        };
     }
 
     // ----------[ Asserts ]----------

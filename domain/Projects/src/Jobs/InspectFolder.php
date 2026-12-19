@@ -39,7 +39,7 @@ final class InspectFolder implements BusMessage, ShouldQueue
             $storage = $project->allStorages()->firstWhere('id', $this->storageId);
 
             if ($storage !== null) {
-                $found = $inspector->inspect($storage);
+                $found = $inspector->inspect($storage->asResource());
                 $data = RecordStorageInspectionData::new([self::inspectionOf($storage, $found)]);
 
                 $commands->dispatch(new RecordStorageInspectionCommand($project->id, $data));
@@ -54,7 +54,7 @@ final class InspectFolder implements BusMessage, ShouldQueue
     {
         if (! $found->isFinished) {
             return StorageInspectionData::of(
-                $storage,
+                $storage->asResource(),
                 ProjectStorageStatus::NotChecked,
                 None::create(),
                 new Some(__('projects.folder_check.slow')),
@@ -62,13 +62,13 @@ final class InspectFolder implements BusMessage, ShouldQueue
         }
 
         if ($found->faults === []) {
-            return StorageInspectionData::of($storage, ProjectStorageStatus::Ready, None::create())
+            return StorageInspectionData::of($storage->asResource(), ProjectStorageStatus::Ready, None::create())
                 ->withIdentity($found->identity);
         }
 
         $note = new Some(implode(' ', $found->faults));
 
-        return StorageInspectionData::of($storage, ProjectStorageStatus::Refused, None::create(), $note)
+        return StorageInspectionData::of($storage->asResource(), ProjectStorageStatus::Refused, None::create(), $note)
             ->withIdentity($found->identity);
     }
 }

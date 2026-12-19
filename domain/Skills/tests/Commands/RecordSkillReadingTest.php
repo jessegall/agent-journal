@@ -9,9 +9,8 @@ use App\Engine\Publishing\AgentFileInstaller;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Chat\Data\MarkDialogData;
 use Domain\Chat\Models\ChatMark;
-use Domain\Chat\Support\MarkRegistry;
+use Domain\Chat\Tests\Support\OpensMarks;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
@@ -31,6 +30,7 @@ use Override;
 #[CommandTest(RecordSkillReadingCommand::class)]
 final class RecordSkillReadingTest extends EngineTestCase
 {
+    use OpensMarks;
     use SeedsToolCalls;
 
     /**
@@ -182,13 +182,5 @@ final class RecordSkillReadingTest extends EngineTestCase
             ChatMark::query()->inInbox($this->chatId)->firstUpTo(20)->get()->all(),
             static fn (ChatMark $mark): bool => $mark->mark_key->getOrElse('') === MarkSkillRead::KEY,
         ));
-    }
-
-    /**
-     * What the mark opens.
-     */
-    private function dialogOf(ChatMark $mark): MarkDialogData
-    {
-        return $this->app->make(MarkRegistry::class)->read($mark);
     }
 }

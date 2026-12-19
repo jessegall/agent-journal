@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Projects\Support;
 
 use Domain\Projects\Data\StorageContentsData;
-use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectStorage;
+use Domain\Projects\Resources\ProjectStorageResource;
 
 /**
  * Reads with Git what would be lost with a folder or volume of a project: what only it holds.
@@ -18,23 +18,23 @@ final readonly class StorageContentsReader
     /**
      * What only the storage's folder or volume holds.
      */
-    public function contentsOf(ProjectStorage $storage): StorageContentsData
+    public function contentsOf(ProjectStorageResource $storage): StorageContentsData
     {
         return $this->git->contentsOf($this->folderSources->gitFolderOf($storage));
     }
 
     /**
-     * What only each volume of the project holds, by the id of its storage.
+     * What only each of the storages holds, by its id.
      *
-     * @param  Project  $project
+     * @param  iterable<ProjectStorage>  $storages
      * @return array<string, StorageContentsData>
      */
-    public function volumeContentsOf(Project $project): array
+    public function contentsOfEach(iterable $storages): array
     {
         $contents = [];
 
-        foreach ($project->allVolumeStorages() as $storage) {
-            $contents[$storage->id] = $this->contentsOf($storage);
+        foreach ($storages as $storage) {
+            $contents[$storage->id] = $this->contentsOf($storage->asResource());
         }
 
         return $contents;

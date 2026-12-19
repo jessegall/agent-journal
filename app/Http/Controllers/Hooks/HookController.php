@@ -68,7 +68,7 @@ final readonly class HookController
      */
     private function replyToStart(ProviderHookProtocol $hooks, DriverRun $run, HookCall $call, string $hookId): array
     {
-        $origin = RunOrigin::of($run);
+        $origin = $run->origin();
 
         $this->starts->admit($origin, $hookId);
 

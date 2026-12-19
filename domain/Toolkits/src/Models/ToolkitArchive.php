@@ -11,7 +11,6 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use Domain\Toolkits\Data\ArchiveFileData;
 use Domain\Toolkits\Data\ArchiveFindingsData;
-use Domain\Toolkits\Data\InstallStepData;
 use Domain\Toolkits\Data\VerifyToolkitArchiveData;
 use Domain\Toolkits\Enums\ArchiveStatus;
 use Domain\Toolkits\Events\ToolkitArchiveChanged;
@@ -136,14 +135,6 @@ final class ToolkitArchive extends RootModel
     }
 
     // ----------[ Getters ]----------
-
-    /**
-     * The install step that unpacks the archive's programs into a folder of the key, for the drafter to save.
-     */
-    public function installStep(string $key): InstallStepData
-    {
-        return InstallStepData::ofArchive($key, $this->url, $this->sha256, $this->platform, $this->programList());
-    }
 
     /**
      * {@inheritDoc}

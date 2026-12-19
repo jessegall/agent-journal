@@ -134,7 +134,7 @@ final class StartTerminalSessionTest extends EngineTestCase
         $run = $this->dispatch($command);
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
 
-        $this->app->make(CurrentRun::class)->enter(DriverRun::query()->findOrFail($run->id));
+        $this->app->make(CurrentRun::class)->enter(DriverRun::query()->findOrFail($run->id)->asResource());
 
         $inboxId = $this->asActor($run->actorId, fn (): string => $this->app->make(CurrentInbox::class)->id()->get());
 

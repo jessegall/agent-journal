@@ -34,7 +34,7 @@ final class PackProjectTransfer implements BusMessage, ShouldQueue
     {
         foreach (Project::findById($this->projectId) as $project) {
             $transfer = $project->getTransfer($this->transferId);
-            $source = $folderSources->sourceOf($project->checkoutSource());
+            $source = $folderSources->sourceOf($project->checkoutSource()->asResource());
 
             $applier->stage($transfer->id, $transfer->chosen_paths, None::create());
 

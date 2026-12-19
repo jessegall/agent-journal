@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Notices;
 
-use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Resources\ProfileResource;
 
 /**
  * What the owner of a profile reads when one of its agents stopped before its requirements passed.
@@ -22,11 +22,11 @@ final readonly class FailedRequirementsNotice
     /**
      * The text of the notification, which names the profile and the requirements that did not pass.
      *
-     * @param  Profile  $profile
+     * @param  ProfileResource  $profile
      * @param  list<string>  $requirementNames
      * @return string
      */
-    public static function textOf(Profile $profile, array $requirementNames): string
+    public static function textOf(ProfileResource $profile, array $requirementNames): string
     {
         $requirements = implode(', ', $requirementNames);
 

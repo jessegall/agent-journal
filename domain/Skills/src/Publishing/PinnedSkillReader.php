@@ -57,11 +57,14 @@ final readonly class PinnedSkillReader
      */
     private function publishedIdsOf(array $files, array $skills): array
     {
-        $destinations = array_flip(array_map(static fn (PublishedFileData $file): string => $file->destination, $files));
+        $destinations = array_flip(
+            array_map(static fn (PublishedFileData $file): string => $file->destination, $files),
+        );
+
         $publishedIds = [];
 
         foreach ($skills as $skill) {
-            if (isset($destinations[SkillFileSource::pathOf($skill)->key()])) {
+            if (isset($destinations[SkillFileSource::pathOf($skill->asResource())->key()])) {
                 $publishedIds[] = $skill->id;
             }
         }

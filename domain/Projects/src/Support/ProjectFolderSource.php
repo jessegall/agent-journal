@@ -107,7 +107,7 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
         }
 
         $mount = Mount::from([
-            'source' => $this->folderSources->sourceOf($storage),
+            'source' => $this->folderSources->sourceOf($storage->asResource()),
             'target' => self::FOLDER,
             'isReadOnly' => $checkout->isReadOnly(),
         ]);
@@ -120,8 +120,8 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
      */
     private function worktreeFolderOf(ProjectCheckout $checkout, ProjectStorage $storage): WorkingFolder
     {
-        $source = $this->folderSources->sourceOf($checkout->sharedStorage());
-        $volume = $this->folderSources->sourceOf($storage);
+        $source = $this->folderSources->sourceOf($checkout->sharedStorage()->asResource());
+        $volume = $this->folderSources->sourceOf($storage->asResource());
         $mounts = WorktreeLayout::mountsOf($source, $volume, $storage->id, $checkout->isReadOnly());
 
         return self::folderAt(WorktreeLayout::folderOf($storage->id), $mounts, $checkout);
@@ -203,7 +203,7 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
         ProjectStorage $storage,
         ProjectStorageStatus $status,
     ): void {
-        $inspection = StorageInspectionData::of($storage, $status, None::create());
+        $inspection = StorageInspectionData::of($storage->asResource(), $status, None::create());
         $data = RecordStorageInspectionData::new([$inspection]);
 
         $this->commands->dispatch(new RecordStorageInspectionCommand($checkout->project_id, $data));

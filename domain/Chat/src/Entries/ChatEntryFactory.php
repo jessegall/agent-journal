@@ -172,10 +172,10 @@ final readonly class ChatEntryFactory
         $author = $this->authorOf($mark->actor_id);
         $isByViewer = $this->isViewer($mark->actor_id);
         $at = $mark->created_at->toIso8601String();
-        $text = $this->summaries->title($mark);
+        $text = $this->summaries->title($mark->text(), $mark->usedTool());
         $icon = $mark->shownIcon();
-        $details = $this->summaries->publicDetails($mark);
-        $isBoundary = $this->marks->isBoundary($mark);
+        $details = $this->summaries->publicDetails($mark->asResource());
+        $isBoundary = $this->marks->isBoundary($mark->asResource());
 
         $position = ChronologicalPosition::of($mark)->toText();
 

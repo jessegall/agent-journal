@@ -58,7 +58,10 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->hook($chat, 'UserPromptSubmit', ['prompt' => 'Go on.']);
         $this->hook($chat, 'Stop', ['last_assistant_message' => self::SAMPLE_CLOSING_WORDS]);
 
-        $closing = array_filter($this->messagesOf($chat), static fn ($message): bool => $message->body === self::SAMPLE_CLOSING_WORDS);
+        $closing = array_filter(
+            $this->messagesOf($chat),
+            static fn ($message): bool => $message->body === self::SAMPLE_CLOSING_WORDS,
+        );
 
         $this->assertCount(2, $closing);
     }
@@ -104,7 +107,10 @@ final class ClosingWordsStateTest extends EngineTestCase
 
         $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => self::SAMPLE_CLOSING_WORDS]);
 
-        Event::assertDispatched(TurnReplyWritten::class, static fn (TurnReplyWritten $written): bool => $written->inboxId === $chat->inbox_id);
+        Event::assertDispatched(
+            TurnReplyWritten::class,
+            static fn (TurnReplyWritten $written): bool => $written->inboxId === $chat->inbox_id,
+        );
     }
 
     public function test_a_stack_saved_before_the_split_keeps_the_words_it_wrote(): void
@@ -142,7 +148,10 @@ final class ClosingWordsStateTest extends EngineTestCase
      */
     private function messagesOf(TerminalChat $chat): array
     {
-        return $this->domain(Inboxes::class)->findMessages(MessageFilters::inInbox($chat->inbox_id)->first(20))->values()->all();
+        return $this->domain(Inboxes::class)
+            ->findMessages(MessageFilters::inInbox($chat->inbox_id)->first(20))
+            ->values()
+            ->all();
     }
 
     /**
@@ -171,7 +180,7 @@ final class ClosingWordsStateTest extends EngineTestCase
         $agent = $this->domain(ActorResolver::class)->actorOf($chat->agent_actor_id);
 
         $this->asActor($agent, function () use ($runId, $call): void {
-            $this->app->make(CurrentRun::class)->enter(DriverRun::query()->findOrFail($runId));
+            $this->app->make(CurrentRun::class)->enter(DriverRun::query()->findOrFail($runId)->asResource());
 
             $this->dispatch(new ReceiveHookCallCommand($runId, $call));
         });

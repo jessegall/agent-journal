@@ -37,7 +37,7 @@ final readonly class DeleteProjectHandler extends CommandHandler
         Project $project,
         DeleteProjectData $data,
     ): Generator {
-        $contents = $this->storageContents->volumeContentsOf($project);
+        $contents = $this->storageContents->contentsOfEach($project->allVolumeStorages());
         $deleted = ProjectLeftover::create($actor, $project, $project->leftovers($contents));
         $folders = $project->dockerFolders();
 

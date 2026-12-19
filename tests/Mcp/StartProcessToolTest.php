@@ -45,7 +45,11 @@ final class StartProcessToolTest extends AgentContainerTestCase
         $this->assertSame(ProcessStatus::Running, $process->status);
         $this->assertContains($process->id, $this->lastExec()->command);
         $this->assertSame($process->id, $segments->awaitableSegmentOf($actorId, self::COMMAND)->get()->id);
-        $this->assertRaised(ProcessCreated::class, fn (ProcessCreated $created): bool => $created->processId === $process->id);
+
+        $this->assertRaised(
+            ProcessCreated::class,
+            fn (ProcessCreated $created): bool => $created->processId === $process->id,
+        );
     }
 
     public function test_an_agent_that_runs_nothing_starts_no_process(): void
@@ -103,10 +107,18 @@ final class StartProcessToolTest extends AgentContainerTestCase
     {
         $actorId = $this->actor()->getKey();
         $token = 'token-of-the-terminal-run';
-        $command = new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf($token), TerminalDriver::class, workingFolder: None::create());
+
+        $command = new CreateDriverRunCommand(
+            $actorId,
+            'chat',
+            DriverRun::hashOf($token),
+            TerminalDriver::class,
+            workingFolder: None::create(),
+        );
+
         $runId = $this->dispatch($command)->id;
 
-        $this->app->make(CurrentRun::class)->enter(DriverRun::query()->whereKey($runId)->firstOrFail());
+        $this->app->make(CurrentRun::class)->enter(DriverRun::query()->whereKey($runId)->firstOrFail()->asResource());
 
         JournalServer::tool(StartProcessTool::class, [
             'name' => 'tests',

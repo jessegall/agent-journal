@@ -12,6 +12,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Resources\ProfileResource;
 use Override;
 
 /**
@@ -26,10 +27,8 @@ final readonly class ProfileBriefSource implements InstructionSource
     #[Override]
     public function instructionsFor(Actor $actor): array
     {
-        $briefs = Profile::query()->forAgent($actor->getKey())->option()->flatMap(self::briefOf(...));
-
-        foreach ($briefs as $brief) {
-            return [$brief];
+        foreach (Profile::query()->forAgent($actor->getKey())->option() as $profile) {
+            return iterator_to_array(self::briefOf($profile->asResource()), false);
         }
 
         return [];
@@ -38,10 +37,10 @@ final readonly class ProfileBriefSource implements InstructionSource
     /**
      * The profile's brief as a piece of instructions; none while it is empty.
      *
-     * @param  Profile  $profile
+     * @param  ProfileResource  $profile
      * @return Option<Instruction>
      */
-    public static function briefOf(Profile $profile): Option
+    public static function briefOf(ProfileResource $profile): Option
     {
         $isEmpty = Option::fromValue(trim($profile->brief))->isEmpty();
 
@@ -49,7 +48,7 @@ final readonly class ProfileBriefSource implements InstructionSource
             return None::create();
         }
 
-        $brief = new Instruction('profile', InstructionSection::Brief, $profile->brief, $profile->text_actor_id);
+        $brief = new Instruction('profile', InstructionSection::Brief, $profile->brief, $profile->textActorId);
 
         return new Some($brief);
     }

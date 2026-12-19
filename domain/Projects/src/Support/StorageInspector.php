@@ -7,6 +7,7 @@ namespace Domain\Projects\Support;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\DiskSpaceReader;
 use App\Engine\Docker\Dto\VolumeInspection;
+use App\Engine\Docker\Enums\VolumeLabel;
 use App\Engine\Docker\Exceptions\DiskUnreachable;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
@@ -14,7 +15,7 @@ use App\Engine\Settings\Contracts\InstallationId;
 use Domain\Projects\Data\StorageInspectionData;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageType;
-use Domain\Projects\Models\ProjectStorage;
+use Domain\Projects\Resources\ProjectStorageResource;
 
 /**
  * Looks at a storage through the agents' Docker and says how it stands; it changes and deletes nothing.
@@ -32,7 +33,7 @@ final readonly class StorageInspector
     /**
      * How the storage stands now, with the space on its disk.
      */
-    public function inspect(ProjectStorage $storage): StorageInspectionData
+    public function inspect(ProjectStorageResource $storage): StorageInspectionData
     {
         return match ($storage->type) {
             StorageType::Folder => $this->inspectFolder($storage),
@@ -44,9 +45,9 @@ final readonly class StorageInspector
      * A folder the agents' Docker reaches is ready. One it does not reach is gone when it lies in the shared projects folder, and
      * not checked anywhere else; one that waits for the server's access keeps waiting.
      */
-    private function inspectFolder(ProjectStorage $storage): StorageInspectionData
+    private function inspectFolder(ProjectStorageResource $storage): StorageInspectionData
     {
-        if ($storage->awaitsAccess()) {
+        if ($storage->awaitsAccess) {
             return StorageInspectionData::of($storage, ProjectStorageStatus::WaitingForAccess, None::create());
         }
 
@@ -62,7 +63,7 @@ final readonly class StorageInspector
     /**
      * How a folder the agents' Docker does not reach stands: gone in the shared projects folder, not checked elsewhere.
      */
-    private function unreachedStatusOf(ProjectStorage $storage): ProjectStorageStatus
+    private function unreachedStatusOf(ProjectStorageResource $storage): ProjectStorageStatus
     {
         if ($this->sharedFolder->contains($storage->location)) {
             return ProjectStorageStatus::Missing;
@@ -75,7 +76,7 @@ final readonly class StorageInspector
      * A volume is ready when its name and labels are the ones it was made with. Its disk is only measured then, as Docker makes
      * an empty volume for a name it does not know.
      */
-    private function inspectVolume(ProjectStorage $storage): StorageInspectionData
+    private function inspectVolume(ProjectStorageResource $storage): StorageInspectionData
     {
         $volumes = $this->docker->volumes($this->installation->value());
 
@@ -88,7 +89,12 @@ final readonly class StorageInspector
             return StorageInspectionData::of($storage, ProjectStorageStatus::Missing, None::create());
         }
 
-        if (! $storage->isHeldBy($found)) {
+        $labels = [
+            VolumeLabel::Storage->value => $storage->id,
+            VolumeLabel::Generation->value => $storage->generation,
+        ];
+
+        if (! $found->hasLabels($labels)) {
             return StorageInspectionData::of($storage, ProjectStorageStatus::Changed, None::create());
         }
 

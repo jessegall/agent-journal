@@ -35,7 +35,7 @@ final readonly class ProjectChangesResolver implements PageResolver
         $project = $this->request->record();
         $checkout = $project->getWorkingCheckout($this->dialog->recordId());
         $storage = $project->getStorage($checkout->storage_id);
-        $files = $this->git->changedFiles($this->folderSources->gitFolderOf($storage));
+        $files = $this->git->changedFiles($this->folderSources->gitFolderOf($storage->asResource()));
 
         return CheckoutChangesData::from([
             'checkoutId' => $checkout->id,

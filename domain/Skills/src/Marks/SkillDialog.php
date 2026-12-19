@@ -11,7 +11,7 @@ use App\Http\Data\PageComponentData;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\MarkDialog;
 use Domain\Chat\Data\MarkDialogData;
-use Domain\Chat\Models\ChatMark;
+use Domain\Chat\Resources\ChatMarkResource;
 use Domain\Skills\Data\SkillMarkData;
 use Domain\Skills\Models\Skill;
 use Illuminate\Support\Str;
@@ -42,7 +42,7 @@ final readonly class SkillDialog implements MarkDialog
      * {@inheritDoc}
      */
     #[Override]
-    public function read(ChatMark $mark, array $payload): MarkDialogData
+    public function read(ChatMarkResource $mark, array $payload): MarkDialogData
     {
         $id = $payload['id'] ?? null;
         $number = $payload['number'] ?? null;

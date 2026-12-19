@@ -27,7 +27,10 @@ final class FolderSourceResolverTest extends EngineTestCase
 
         config(['projects.host_folders' => false]);
 
-        $this->assertSame($volume->location, $this->app->make(FolderSourceResolver::class)->sourceOf($volume));
+        $this->assertSame(
+            $volume->location,
+            $this->app->make(FolderSourceResolver::class)->sourceOf($volume->asResource()),
+        );
     }
 
     public function test_a_folder_is_refused_where_the_installation_has_no_host_folders(): void
@@ -42,7 +45,7 @@ final class FolderSourceResolverTest extends EngineTestCase
 
         $this->expectExceptionObject(ProjectRefused::hostFoldersUnavailable());
 
-        $this->app->make(FolderSourceResolver::class)->sourceOf($folder);
+        $this->app->make(FolderSourceResolver::class)->sourceOf($folder->asResource());
     }
 
     public function test_a_folder_in_the_shared_projects_folder_resolves_by_its_path_with_host_folders(): void
@@ -55,6 +58,9 @@ final class FolderSourceResolverTest extends EngineTestCase
 
         $folder = $this->projectIn('/projects/atlas')->getFolderStorage();
 
-        $this->assertSame('/projects/atlas', $this->app->make(FolderSourceResolver::class)->sourceOf($folder));
+        $this->assertSame(
+            '/projects/atlas',
+            $this->app->make(FolderSourceResolver::class)->sourceOf($folder->asResource()),
+        );
     }
 }

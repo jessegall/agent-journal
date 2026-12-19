@@ -20,13 +20,13 @@ use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Chat\Data\MarkDialogData;
 use Domain\Chat\Enums\ProcessOutcome;
 use Domain\Chat\Jobs\DockRecordWhenReady;
 use Domain\Chat\Listeners\DockProcessOfChat;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Support\MarkRegistry;
+use Domain\Chat\Tests\Support\OpensMarks;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
@@ -34,6 +34,7 @@ use Illuminate\Support\Str;
 #[ListenerTest(DockProcessOfChat::class)]
 final class DockProcessOfChatTest extends EngineTestCase
 {
+    use OpensMarks;
     use SeedsDockItems;
 
     public function test_a_command_of_a_run_in_a_chat_is_offered_to_that_chats_dock(): void
@@ -72,7 +73,7 @@ final class DockProcessOfChatTest extends EngineTestCase
 
         $this->workInRun($actor, $newerChatId);
 
-        $this->app->make(CurrentRun::class)->enter($olderRun);
+        $this->app->make(CurrentRun::class)->enter($olderRun->asResource());
 
         $data = CreateBackgroundProcessData::new('Count to 30', 'sleep 30');
 
@@ -175,13 +176,5 @@ final class DockProcessOfChatTest extends EngineTestCase
         return $marks->firstOrFail(
             static fn (ChatMark $mark): bool => $mark->mark_key->getOrElse('') === MarkRegistry::PROCESS,
         );
-    }
-
-    /**
-     * What the mark opens.
-     */
-    private function dialogOf(ChatMark $mark): MarkDialogData
-    {
-        return $this->app->make(MarkRegistry::class)->read($mark);
     }
 }

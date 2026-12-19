@@ -32,6 +32,7 @@ final class AccountResource extends JournalResource
      * @param  Option<DeliveryMethod>  $deliveryMethod
      * @param  Option<string>  $usageWeek
      * @param  int  $usedTokens
+     * @param  bool  $isLocal
      */
     public function __construct(
         public readonly string $id,
@@ -43,6 +44,7 @@ final class AccountResource extends JournalResource
         public readonly Option $deliveryMethod,
         public readonly Option $usageWeek,
         public readonly int $usedTokens,
+        public readonly bool $isLocal,
     ) {}
 
     /**

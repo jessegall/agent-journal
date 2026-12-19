@@ -28,7 +28,7 @@ final readonly class DeleteProjectStorageHandler extends CommandHandler
     ): Generator {
         $found = $project->getStorage($command->storageId);
         $storage = $project->deletableStorage($found);
-        $contents = $this->storageContents->contentsOf($storage);
+        $contents = $this->storageContents->contentsOf($storage->asResource());
         $operation = $project->startDeletionOf($storage, $contents, $data);
 
         yield new DeleteProjectVolume($command->projectId, $operation->id);

@@ -311,7 +311,7 @@ final class DispatchAgentToolTest extends EngineTestCase
         $hostActor = $this->domain(Actors::class)->findOrFail($host->actorId);
 
         return $this->asActor($hostActor, function () use ($runId, $arguments): TestResponse {
-            $this->app->make(CurrentRun::class)->enter(DriverRun::query()->findOrFail($runId));
+            $this->app->make(CurrentRun::class)->enter(DriverRun::query()->findOrFail($runId)->asResource());
 
             return JournalServer::tool(DispatchAgentTool::class, $arguments);
         });

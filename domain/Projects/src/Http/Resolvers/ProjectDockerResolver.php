@@ -79,7 +79,7 @@ final readonly class ProjectDockerResolver implements PageResolver
             return __('projects.docker.refused');
         }
 
-        if ($this->docker->isRunning($store)) {
+        if ($this->docker->isRunning($store->asResource())) {
             return __('projects.docker.running');
         }
 

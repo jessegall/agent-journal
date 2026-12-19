@@ -43,7 +43,7 @@ final readonly class ReconnectTerminalChatController
 
         return new JsonResponse([
             'session' => strtolower($run->id),
-            'programLabel' => $this->chatAgents->programLabelOf($chat),
+            'programLabel' => $this->chatAgents->programLabelOf($chat->asResource()),
             'deliveryMethod' => $this->settings->deliveryMethodOf($run->id)->get(),
         ]);
     }
@@ -53,7 +53,7 @@ final readonly class ReconnectTerminalChatController
      */
     private function reconnect(ReconnectTerminalChatRequest $request, TerminalChat $chat): DriverRunResource
     {
-        $driver = $this->chatAgents->agentOf($chat)->driver;
+        $driver = $this->chatAgents->agentOf($chat->asResource())->driver;
         $tokenHash = $request->tokenHash();
         $proof = $request->proof();
         $command = new ReconnectTerminalChatCommand($chat->id, $chat->project_id, $tokenHash, $driver, $proof);

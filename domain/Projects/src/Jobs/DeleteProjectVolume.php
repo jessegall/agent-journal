@@ -38,7 +38,7 @@ final class DeleteProjectVolume extends StorageJob
     {
         $storage = $project->getStorage($operation->storage_id);
         $agreed = $operation->agreed_files->getOrThrow(ProjectRefused::filesChangedSinceLooked());
-        $folder = self::container(FolderSourceResolver::class)->gitFolderOf($storage);
+        $folder = self::container(FolderSourceResolver::class)->gitFolderOf($storage->asResource());
         $contents = self::container(CheckoutGitRunner::class)->contentsOf($folder);
 
         $contents->assertAgreed($agreed->fingerprint);

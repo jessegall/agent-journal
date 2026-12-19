@@ -52,8 +52,10 @@ final readonly class ProfileForm
         $title = __('profiles.form.for_edit.title', ['number' => $profile->number]);
         $url = route('profiles.update', $profile->id);
 
+        $start = ProfileStartFieldFactory::ofProfile($profile->asResource());
+
         $fields = self::fieldsOf(
-            ProfileStartFieldFactory::ofProfile($profile),
+            $start,
             $profile->access,
             $profile->requirements->items(),
             new Some($profile->name),

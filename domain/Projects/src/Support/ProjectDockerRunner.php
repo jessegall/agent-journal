@@ -26,6 +26,7 @@ use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Models\FolderDocker;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
+use Domain\Projects\Resources\FolderDockerResource;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 use Override;
@@ -142,7 +143,7 @@ final readonly class ProjectDockerRunner implements ContainerExtension
         $held = FolderDocker::queryUnder(Project::query())->heldBy($containerId)->get();
 
         foreach ($held as $store) {
-            $this->daemons->stop($this->storeFolderOf($store));
+            $this->daemons->stop($this->storeFolderOf($store->asResource()));
         }
 
         $this->commands->dispatch(
@@ -158,7 +159,7 @@ final readonly class ProjectDockerRunner implements ContainerExtension
         $stores = Project::query()->findOrFail($projectId)->dockerStores;
 
         foreach ($stores as $store) {
-            $this->daemons->stop($this->storeFolderOf($store));
+            $this->daemons->stop($this->storeFolderOf($store->asResource()));
         }
     }
 
@@ -188,14 +189,14 @@ final readonly class ProjectDockerRunner implements ContainerExtension
         $unused = FolderDocker::queryUnder(Project::query())->heldAndUnusedSince($quietSince)->get();
 
         foreach ($unused->reject($this->isInUse(...)) as $store) {
-            $this->daemons->stop($this->storeFolderOf($store));
+            $this->daemons->stop($this->storeFolderOf($store->asResource()));
         }
     }
 
     /**
      * Whether the daemon of the store's folder runs now.
      */
-    public function isRunning(FolderDocker $store): bool
+    public function isRunning(FolderDockerResource $store): bool
     {
         return $this->daemons->isRunning($this->storeFolderOf($store));
     }
@@ -293,9 +294,9 @@ final readonly class ProjectDockerRunner implements ContainerExtension
     /**
      * Where the store's folder generation keeps its own Docker.
      */
-    private function storeFolderOf(FolderDocker $store): ProjectDockerFolder
+    private function storeFolderOf(FolderDockerResource $store): ProjectDockerFolder
     {
-        return $this->folderAt($store->storage_id, $store->generation);
+        return $this->folderAt($store->storageId, $store->generation);
     }
 
     /**

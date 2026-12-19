@@ -49,7 +49,7 @@ final class DispatchAgentTest extends EngineTestCase
         $hostActor = $this->domain(Actors::class)->findOrFail($host->actorId);
 
         $receipt = $this->asActor($hostActor, function () use ($runId, $profile, $data): DispatchedAgentData {
-            $this->app->make(CurrentRun::class)->enter(DriverRun::query()->findOrFail($runId));
+            $this->app->make(CurrentRun::class)->enter(DriverRun::query()->findOrFail($runId)->asResource());
 
             return $this->dispatch(new DispatchAgentCommand($profile->id, $data));
         });

@@ -24,6 +24,7 @@ use Domain\Chat\Dto\MarkBinding;
 use Domain\Chat\Dto\MarkWrite;
 use Domain\Chat\Dto\MarkWriteContext;
 use Domain\Chat\Dto\MarkWriter;
+use Domain\Chat\Dto\SealedContent;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Events\ChatMarkCreated;
 use Domain\Chat\Events\ChatMarkDeleted;
@@ -272,17 +273,17 @@ final class ChatMark extends RootModel
     }
 
     /**
-     * What the mark's sealed content is bound to; none for a mark from before marks kept their source.
+     * The mark's sealed content with what it is bound to; none for a mark from before marks kept their source.
      *
-     * @return Option<MarkBinding>
+     * @return Option<SealedContent>
      */
-    public function binding(): Option
+    public function sealedContent(): Option
     {
         if (! $this->isKeyed()) {
             return None::create();
         }
 
-        return new Some(new MarkBinding(
+        $binding = new MarkBinding(
             $this->owner->get(),
             $this->mark_key->get(),
             $this->version,
@@ -290,7 +291,9 @@ final class ChatMark extends RootModel
             $this->actor_id,
             $this->run_id->get(),
             $this->inbox_id,
-        ));
+        );
+
+        return new Some(new SealedContent($binding, $this->snapshot));
     }
 
     // ----------[ Relations ]----------

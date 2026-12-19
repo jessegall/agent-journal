@@ -59,7 +59,7 @@ final readonly class ChooseSettingsMenuController
     private function isMadeFromCurrentOptions(ChooseSettingsMenuRequest $request): bool
     {
         $run = ActAsDriverRun::runOf($request);
-        $project = $this->settings->projectOf($run);
+        $project = $this->settings->projectOf($run->asResource());
         $selection = $request->selection();
 
         return $this->start->revisionOf($project, $selection) === $request->revision();
@@ -71,7 +71,7 @@ final readonly class ChooseSettingsMenuController
     private function listOf(ChooseSettingsMenuRequest $request): MenuResponseData
     {
         $run = ActAsDriverRun::runOf($request);
-        $project = $this->settings->projectOf($run);
+        $project = $this->settings->projectOf($run->asResource());
         $selection = $request->selection();
         $item = $request->button();
 
@@ -86,7 +86,7 @@ final readonly class ChooseSettingsMenuController
     private function keptOption(ChooseSettingsMenuRequest $request): MenuResponseData
     {
         $run = ActAsDriverRun::runOf($request);
-        $project = $this->settings->projectOf($run);
+        $project = $this->settings->projectOf($run->asResource());
         $selection = $request->selection();
         $item = $request->item();
         $option = $request->button();
@@ -97,7 +97,7 @@ final readonly class ChooseSettingsMenuController
         }
 
         $chosen = $this->start->chosen($project, $selection, $item, $option);
-        $agent = $this->settings->agentOfRun($run);
+        $agent = $this->settings->agentOfRun($run->asResource());
         $isDeliveryMethod = $item === 'wake';
 
         if ($isDeliveryMethod) {
@@ -106,7 +106,14 @@ final readonly class ChooseSettingsMenuController
             $this->keep($agent, $chosen);
         }
 
-        return $this->settings->settingsMenuOf($run, $request->switchKey(), $request->canType())->toMenuResponse();
+        $menu = $this->settings->settingsMenuOf(
+            $run->asResource(),
+            $run->isTurnOpen(),
+            $request->switchKey(),
+            $request->canType(),
+        );
+
+        return $menu->toMenuResponse();
     }
 
     /**

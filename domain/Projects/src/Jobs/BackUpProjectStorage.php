@@ -52,7 +52,7 @@ final class BackUpProjectStorage extends StorageJob
     {
         $backup = $project->firstBackupsOfOperation($operation->id)->getOrThrow(ProjectRefused::backupUnsaved());
         $storage = $project->getStorage($operation->storage_id);
-        $source = self::container(FolderSourceResolver::class)->sourceOf($storage);
+        $source = self::container(FolderSourceResolver::class)->sourceOf($storage->asResource());
         $report = self::container(ProjectBackupRunner::class)->backUp($source, $backup->id);
 
         $report->assertWritten();
@@ -93,7 +93,7 @@ final class BackUpProjectStorage extends StorageJob
     private static function restoreFaultOf(Project $project, ProjectBackup $backup): Option
     {
         $storage = $project->getStorage($backup->storage_id);
-        $source = self::container(FolderSourceResolver::class)->sourceOf($storage);
+        $source = self::container(FolderSourceResolver::class)->sourceOf($storage->asResource());
         $keyReference = $backup->key_reference->getOrThrow(ProjectRefused::backupUnsaved());
 
         try {

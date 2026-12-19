@@ -6,10 +6,11 @@ namespace App\Engine\Drivers\Contracts;
 
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Accounts\Resources\AccountResource;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverStartOptions;
+use App\Engine\Drivers\Enums\BusyPeriod;
 use App\Engine\Options\Option;
-use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 
 /**
@@ -60,21 +61,18 @@ interface Driver
     public static function settingsNote(): Option;
 
     /**
-     * Why the run keeps its agent busy, such as a terminal that is still open or a turn that works; none when it does not.
-     *
-     * @param  DriverRun  $run
-     * @return Option<string>
+     * How long a run of the driver keeps its agent busy.
      */
-    public static function busyNotice(DriverRun $run): Option;
+    public static function busyWhile(): BusyPeriod;
 
     /**
      * The driver an agent of this driver works on once it moves to the account, in the same place it works now; none
      * when it cannot work on that account there.
      *
-     * @param  Account  $account
+     * @param  AccountResource  $account
      * @return Option<class-string<Driver>>
      */
-    public static function driverOn(Account $account): Option;
+    public static function driverOn(AccountResource $account): Option;
 
     /**
      * Whether the driver's agent works in its container on the journal's server, so its turn, its background processes

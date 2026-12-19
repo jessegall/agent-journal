@@ -21,18 +21,53 @@ final readonly class ImportToolkitCatalogueHandler extends CommandHandler
      */
     public function handle(): array
     {
+        $changed = $this->saveChanges();
+        $retired = $this->retireEntries();
+
+        return [...$changed, ...$retired];
+    }
+
+    /**
+     * Saves each change of the release as a new shipped entry, or as the next revision of the one it replaces.
+     *
+     * @return list<ToolkitEntry>
+     */
+    private function saveChanges(): array
+    {
         $changed = [];
 
         foreach ($this->catalogue->reviewInstalledRelease() as $change) {
-            $changed[] = $change->save();
-        }
+            if ($change->previous->isEmpty()) {
+                $changed[] = ToolkitEntry::create($change->review);
 
-        foreach ($this->catalogue->retiredEntries() as $entry) {
-            $entry->retire();
+                continue;
+            }
+
+            $entry = $change->previous->get();
+
+            $entry->releaseRevision($change->review);
 
             $changed[] = $entry;
         }
 
         return $changed;
+    }
+
+    /**
+     * Withdraws the shipped entries the release no longer ships.
+     *
+     * @return list<ToolkitEntry>
+     */
+    private function retireEntries(): array
+    {
+        $retired = [];
+
+        foreach ($this->catalogue->retiredEntries() as $entry) {
+            $entry->retire();
+
+            $retired[] = $entry;
+        }
+
+        return $retired;
     }
 }

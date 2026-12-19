@@ -60,7 +60,7 @@ final class MarkSessionCompactionTest extends EngineTestCase
     private function keptStart(string $chatId, bool $isAfterCompaction): RunOrigin
     {
         $run = $this->workInRun($this->current()->actor(), $chatId);
-        $origin = RunOrigin::of($run);
+        $origin = $run->origin();
 
         $this->app->make(PreparedStartRegistry::class)->keep($origin, self::HOOK_ID, $isAfterCompaction);
 

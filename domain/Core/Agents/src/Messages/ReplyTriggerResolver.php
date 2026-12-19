@@ -40,7 +40,7 @@ final readonly class ReplyTriggerResolver
             ->option();
 
         return $assignment
-            ->map($this->assignments->isActive(...))
+            ->map($this->isActive(...))
             ->getOrCall(static fn (): bool => Agent::query()->forActorIds([$writerId])->doesntExist());
     }
 
@@ -94,7 +94,7 @@ final readonly class ReplyTriggerResolver
     {
         $agentIds = $this->agentWriterIdsOf($page);
         $assignment = AgentAssignment::query()->forChildActor($readerId)->option();
-        $isActive = $assignment->filter($this->assignments->isActive(...))->isDefined();
+        $isActive = $assignment->filter($this->isActive(...))->isDefined();
         $triggers = [];
 
         foreach ($page as $message) {
@@ -136,5 +136,13 @@ final readonly class ReplyTriggerResolver
             $message->inboxId,
             $message->actorId,
         );
+    }
+
+    /**
+     * Whether the work of the assignment still stands.
+     */
+    private function isActive(AgentAssignment $assignment): bool
+    {
+        return $this->assignments->isActive($assignment->asResource());
     }
 }

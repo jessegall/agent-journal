@@ -58,7 +58,13 @@ final class TerminalChatStateTest extends EngineTestCase
 
         $agent = $this->domain(ActorResolver::class)->actorOf($chat->agent_actor_id);
 
-        $this->assertSame([], $this->domain(Inboxes::class)->messageHeaders(MessageFilters::inInbox($chat->inbox_id)->unreadBy($agent))->keys()->all());
+        $this->assertSame(
+            [],
+            $this->domain(Inboxes::class)
+                ->messageHeaders(MessageFilters::inInbox($chat->inbox_id)->unreadBy($agent))
+                ->keys()
+                ->all(),
+        );
     }
 
     public function test_the_line_the_journal_typed_to_wake_the_program_is_not_written(): void
@@ -133,7 +139,10 @@ final class TerminalChatStateTest extends EngineTestCase
      */
     private function messagesOf(TerminalChat $chat): array
     {
-        return $this->domain(Inboxes::class)->findMessages(MessageFilters::inInbox($chat->inbox_id)->first(20))->values()->all();
+        return $this->domain(Inboxes::class)
+            ->findMessages(MessageFilters::inInbox($chat->inbox_id)->first(20))
+            ->values()
+            ->all();
     }
 
     /**
@@ -162,7 +171,7 @@ final class TerminalChatStateTest extends EngineTestCase
         $agent = $this->domain(ActorResolver::class)->actorOf($chat->agent_actor_id);
 
         $this->asActor($agent, function () use ($runId, $call): void {
-            $this->app->make(CurrentRun::class)->enter(DriverRun::query()->findOrFail($runId));
+            $this->app->make(CurrentRun::class)->enter(DriverRun::query()->findOrFail($runId)->asResource());
 
             $this->dispatch(new ReceiveHookCallCommand($runId, $call));
         });

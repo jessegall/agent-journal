@@ -98,7 +98,7 @@ class CopyFilesIntoVolume extends StorageJob
     {
         $sourceId = $operation->source_id->getOrThrow(ProjectRefused::sourceUnreachable());
 
-        return self::folderSources()->sourceOf($project->getStorage($sourceId));
+        return self::folderSources()->sourceOf($project->getStorage($sourceId)->asResource());
     }
 
     /**

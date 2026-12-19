@@ -8,6 +8,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRunHookCall;
+use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use Illuminate\Support\Collection;
 
 /**
@@ -41,13 +42,13 @@ final readonly class ToolCallMatcher
     /**
      * The finish that answers the request; none while it runs, and when the two are no pair.
      *
-     * @param  DriverRunHookCall  $request
+     * @param  DriverRunHookCallResource  $request
      * @return Option<DriverRunHookCall>
      */
-    public function finishOf(DriverRunHookCall $request): Option
+    public function finishOf(DriverRunHookCallResource $request): Option
     {
-        foreach ($request->tool_name as $toolName) {
-            foreach ($request->driver_call_id as $driverCallId) {
+        foreach ($request->toolName as $toolName) {
+            foreach ($request->driverCallId as $driverCallId) {
                 if ($this->isPaired($toolName, $driverCallId)) {
                     return new Some($this->finishesOf($toolName, $driverCallId)[0]);
                 }

@@ -11,6 +11,7 @@ use App\Http\Pages\Contracts\PageResolver;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\IntegrationToolData;
 use Domain\Integrations\Dto\IntegrationItem;
+use Domain\Integrations\Dto\IntegrationReadAccess;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Http\Requests\IntegrationRequest;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -80,7 +81,7 @@ final readonly class IntegrationListResolver implements PageResolver
         IntegrationToolData $tool,
     ): RecordReaderData {
         try {
-            $items = $this->lists->itemsOf($account, $tool);
+            $items = $this->lists->itemsOf(IntegrationReadAccess::of($account), $tool);
         } catch (IntegrationAccountRefused $refusal) {
             return $reader->withFact($refusal->getMessage());
         }

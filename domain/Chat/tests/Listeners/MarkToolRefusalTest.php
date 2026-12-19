@@ -81,8 +81,6 @@ final class MarkToolRefusalTest extends EngineTestCase
      */
     private function originIn(string $chatId): RunOrigin
     {
-        $run = $this->workInRun($this->current()->actor(), $chatId);
-
-        return RunOrigin::of($run);
+        return $this->workInRun($this->current()->actor(), $chatId)->origin();
     }
 }

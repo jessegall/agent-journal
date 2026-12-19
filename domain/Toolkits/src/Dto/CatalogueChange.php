@@ -21,18 +21,4 @@ final class CatalogueChange extends JournalDto
         public readonly Option $previous,
         public readonly EntryReview $review,
     ) {}
-
-    /**
-     * Saves the change: a new shipped entry, or the next revision of the one it replaces.
-     */
-    public function save(): ToolkitEntry
-    {
-        foreach ($this->previous as $entry) {
-            $entry->releaseRevision($this->review);
-
-            return $entry;
-        }
-
-        return ToolkitEntry::create($this->review);
-    }
 }

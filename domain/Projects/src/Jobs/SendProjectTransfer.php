@@ -104,7 +104,7 @@ class SendProjectTransfer extends CopyFilesIntoVolume
     {
         $storage = $project->getStorage($operation->storage_id);
 
-        return self::lister()->listOf($storage, None::create())->getOrThrow(ProjectRefused::copyFailed());
+        return self::lister()->listOf($storage->asResource(), None::create())->getOrThrow(ProjectRefused::copyFailed());
     }
 
     /**

@@ -61,7 +61,10 @@ final readonly class DockItemCardReader
 
             if ($card !== null) {
                 $framedCard = $card->withoutContextMenu();
-                $panelCard = $this->panels->addressOf($item)->map($framedCard->withHref(...))->getOrElse($framedCard);
+
+                $panelCard = $this->panels->addressOf($item->asResource())
+                    ->map($framedCard->withHref(...))
+                    ->getOrElse($framedCard);
 
                 $shown[] = DockItemData::ofItem($item, $chats[$item->inbox_id], $panelCard);
             }

@@ -6,7 +6,7 @@ namespace Domain\Terminals\Menus;
 
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Options\Option;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Resources\DriverRunResource;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Projects\Contracts\ProjectContract;
@@ -35,14 +35,17 @@ final readonly class SettingsMenuReader
      * The settings screen of the run's conversation, naming the key its terminal switches back with and offering typing
      * only when that terminal can type.
      */
-    public function settingsMenuOf(DriverRun $run, string $switchKey, bool $canType): SettingsMenu
-    {
-        $chat = self::chatOfRun($run);
-        $agent = $this->chatAgents->agentOf($chat);
-        $project = $this->projects->findOrFail($chat->project_id);
+    public function settingsMenuOf(
+        DriverRunResource $run,
+        bool $isWorking,
+        string $switchKey,
+        bool $canType,
+    ): SettingsMenu {
+        $agent = $this->agentOfRun($run);
+        $project = $this->projectOf($run);
         $selection = $this->chatAgents->selectionOf($agent)->with(['canType' => $canType]);
 
-        return $this->menuOf($project, $agent, $selection, $switchKey, $run->isTurnOpen());
+        return $this->menuOf($project, $agent, $selection, $switchKey, $isWorking);
     }
 
     /**
@@ -73,7 +76,7 @@ final readonly class SettingsMenuReader
     /**
      * The project the run's conversation works in.
      */
-    public function projectOf(DriverRun $run): ProjectContract
+    public function projectOf(DriverRunResource $run): ProjectContract
     {
         return $this->projects->findOrFail(self::chatOfRun($run)->project_id);
     }
@@ -81,9 +84,11 @@ final readonly class SettingsMenuReader
     /**
      * The agent of the run's conversation.
      */
-    public function agentOfRun(DriverRun $run): AgentContract
+    public function agentOfRun(DriverRunResource $run): AgentContract
     {
-        return $this->chatAgents->agentOf(self::chatOfRun($run));
+        $chat = self::chatOfRun($run);
+
+        return $this->chatAgents->agentOf($chat->asResource());
     }
 
     /**
@@ -114,7 +119,7 @@ final readonly class SettingsMenuReader
     private function deliveryMethodOfChat(TerminalChat $chat): string
     {
         $project = $this->projects->findOrFail($chat->project_id);
-        $agentSelection = $this->chatAgents->selectionOf($this->chatAgents->agentOf($chat));
+        $agentSelection = $this->chatAgents->selectionOf($this->chatAgents->agentOf($chat->asResource()));
         $selection = $agentSelection->with(['canType' => $chat->can_type]);
 
         return $this->start->deliveryMethodFor($project, $selection)->value;
@@ -140,7 +145,7 @@ final readonly class SettingsMenuReader
     /**
      * The conversation the run belongs to.
      */
-    private static function chatOfRun(DriverRun $run): TerminalChat
+    private static function chatOfRun(DriverRunResource $run): TerminalChat
     {
         return TerminalChat::query()->forRun($run->id)->firstOrFail();
     }

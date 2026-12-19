@@ -17,9 +17,10 @@ use Domain\Chat\Dto\MarkBinding;
 use Domain\Chat\Dto\MarkContent;
 use Domain\Chat\Dto\MarkSource;
 use Domain\Chat\Dto\MarkWrite;
+use Domain\Chat\Dto\SealedContent;
 use Domain\Chat\Enums\MarkStep;
 use Domain\Chat\Exceptions\ChatMarkRefused;
-use Domain\Chat\Models\ChatMark;
+use Domain\Chat\Resources\ChatMarkResource;
 use Domain\Core\Agents\InboxSubject;
 use Illuminate\Contracts\Container\Container;
 
@@ -90,14 +91,15 @@ final readonly class MarkRegistry
      * What the mark opens: its public facts, and the content of its action's dialog when the action is
      * installed in the same version and the content opens; the summary alone when it does not. A mark from before marks
      * kept their source opens with its public facts.
+     *
+     * @param  ChatMarkResource  $mark
+     * @param  Option<SealedContent>  $sealed  the content the mark keeps sealed; none for one from before marks kept a source
+     * @return MarkDialogData
      */
-    public function read(ChatMark $mark): MarkDialogData
+    public function read(ChatMarkResource $mark, Option $sealed = new None()): MarkDialogData
     {
         $public = $this->summary->publicDetails($mark);
-
-        $dialog = $mark->binding()->map(
-            $this->dialogOf($mark, ?),
-        );
+        $dialog = $sealed->map($this->dialogOf($mark, ?));
 
         return $dialog->getOrCall(static fn (): MarkDialogData => MarkDialogData::facts($mark, []))
             ->withPublicFacts($public);
@@ -106,9 +108,10 @@ final readonly class MarkRegistry
     /**
      * Whether the mark is the chat's own line of a compaction, which stands across the whole conversation.
      */
-    public function isBoundary(ChatMark $mark): bool
+    public function isBoundary(ChatMarkResource $mark): bool
     {
-        return $mark->isOfAction(ChatDomain::class, self::COMPACT);
+        return $mark->owner->select(ChatDomain::class)->isDefined()
+            && $mark->markKey->select(self::COMPACT)->isDefined();
     }
 
     /**
@@ -220,8 +223,10 @@ final readonly class MarkRegistry
      * What the dialog of the mark's action reads; the summary alone when the action is gone or changed,
      * its dialog does not read this version, or the content does not open.
      */
-    private function dialogOf(ChatMark $mark, MarkBinding $binding): MarkDialogData
+    private function dialogOf(ChatMarkResource $mark, SealedContent $sealed): MarkDialogData
     {
+        $binding = $sealed->binding;
+
         $toolMark = $this->toolMarks->markWithKey($binding->key)->filter(
             $this->isInstalledFor(?, $binding),
         );
@@ -233,9 +238,7 @@ final readonly class MarkRegistry
 
             $reader = $this->container->make($installed->dialog()->get());
 
-            $payload = $mark->snapshot->flatMap(
-                $this->seal->opened(?, $binding),
-            );
+            $payload = $sealed->snapshot->flatMap($this->seal->opened(?, $binding));
 
             $isReadable = $reader instanceof MarkDialog
                 && $reader->version() === $binding->version

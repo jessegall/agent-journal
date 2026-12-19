@@ -20,6 +20,7 @@ use Domain\Chat\Listeners\MarkSessionStart;
 use Domain\Chat\Listeners\MarkTurnDone;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\MarkRegistry;
+use Domain\Chat\Tests\Support\OpensMarks;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\Inboxes;
@@ -29,6 +30,7 @@ use Override;
 #[Tests(MarkRegistry::class)]
 final class MarkRegistryTest extends EngineTestCase
 {
+    use OpensMarks;
     use SeedsToolCalls;
 
     private Actor $user;
@@ -84,7 +86,7 @@ final class MarkRegistryTest extends EngineTestCase
 
         DB::table('chat_marks')->where('id', $mark->id)->update(['snapshot' => 'damaged']);
 
-        $dialog = $this->app->make(MarkRegistry::class)->read(ChatMark::query()->findOrFail($mark->id));
+        $dialog = $this->dialogOf(ChatMark::query()->findOrFail($mark->id));
 
         $this->assertTrue($dialog->content->isEmpty());
         $this->assertSame(__('chat.mark_dialog.unavailable'), $dialog->facts[0]->value);
@@ -96,7 +98,7 @@ final class MarkRegistryTest extends EngineTestCase
 
         $written = $this->dispatch(new CreateChatMarkCommand($this->chatId, $data));
 
-        $dialog = $this->app->make(MarkRegistry::class)->read(ChatMark::query()->findOrFail($written->id));
+        $dialog = $this->dialogOf(ChatMark::query()->findOrFail($written->id));
 
         $this->assertTrue($dialog->content->isEmpty());
         $this->assertSame([], $dialog->facts);

@@ -39,6 +39,7 @@ final class ProjectStorageResource extends JournalResource
      * @param  StoragePurpose  $purpose
      * @param  int  $format
      * @param  Option<ProjectResource>  $root
+     * @param  bool  $awaitsAccess
      */
     public function __construct(
         public readonly string $id,
@@ -59,5 +60,6 @@ final class ProjectStorageResource extends JournalResource
         public readonly int $format,
         #[RelatedResourceOf(Project::class)]
         public readonly Option $root,
+        public readonly bool $awaitsAccess,
     ) {}
 }

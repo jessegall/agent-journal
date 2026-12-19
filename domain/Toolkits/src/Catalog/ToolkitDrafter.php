@@ -12,6 +12,7 @@ use Domain\Toolkits\Data\CreateToolkitEntryData;
 use Domain\Toolkits\Data\EntryDefinitionData;
 use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Data\FrozenEntryData;
+use Domain\Toolkits\Data\InstallStepData;
 use Domain\Toolkits\Data\NewToolData;
 use Domain\Toolkits\Data\ToolDefinitionData;
 use Domain\Toolkits\Data\UpdateToolkitEntryData;
@@ -21,8 +22,8 @@ use Domain\Toolkits\Dto\EntryCreation;
 use Domain\Toolkits\Enums\EntryOrigin;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
-use Domain\Toolkits\Models\ToolkitArchive;
 use Domain\Toolkits\Models\ToolkitEntry;
+use Domain\Toolkits\Resources\ToolkitArchiveResource;
 use Domain\Toolkits\Resources\ToolkitEntryResource;
 use Generator;
 use Illuminate\Database\Eloquent\Collection;
@@ -145,15 +146,15 @@ final readonly class ToolkitDrafter
      * The entries a checked archive becomes: the install step that puts its programs in a folder of their own, then a tool
      * for each program.
      *
-     * @param  ToolkitArchive  $archive
+     * @param  ToolkitArchiveResource  $archive
      * @return Generator<int, FrozenEntryData>
      */
-    public function entriesOf(ToolkitArchive $archive): Generator
+    public function entriesOf(ToolkitArchiveResource $archive): Generator
     {
         $name = $archive->name;
-        $programs = $archive->programList();
+        $programs = $archive->programs;
         $stepKey = $this->freeKeyFor("{$name}-files");
-        $step = $archive->installStep($stepKey);
+        $step = InstallStepData::ofArchive($stepKey, $archive->url, $archive->sha256, $archive->platform, $programs);
 
         yield FrozenEntryData::at($stepKey, 1, $name, EntryOrigin::Local, EntryDefinitionData::of($step));
 

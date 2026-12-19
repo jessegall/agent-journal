@@ -25,6 +25,7 @@ use App\Engine\Sessions\Dto\SourceImage;
 use App\Engine\Sessions\Enums\ImageOperation;
 use App\Engine\Sessions\Exceptions\ProgramImageInterrupted;
 use App\Engine\Sessions\Models\ProgramImage;
+use App\Engine\Sessions\Resources\ProgramImageResource;
 use App\Engine\Settings\Contracts\InstallationId;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -190,11 +191,11 @@ final readonly class ProgramImageResolver implements Contracts\ProgramImageResol
      * Removes the tag of the image from Docker, unless another process works on its key now or it turns out to be needed
      * once nobody can. The removal is recorded only when Docker holds the tag no more.
      *
-     * @param  ProgramImage  $image
+     * @param  ProgramImageResource  $image
      * @param  Closure(): bool  $isNeeded
      * @return void
      */
-    public function removeUnless(ProgramImage $image, Closure $isNeeded): void
+    public function removeUnless(ProgramImageResource $image, Closure $isNeeded): void
     {
         $change = ImageChange::removalOf($image);
         $lock = $this->keyLock($change, self::LOCK_MARGIN_SECONDS);
@@ -302,7 +303,7 @@ final readonly class ProgramImageResolver implements Contracts\ProgramImageResol
                 return new Some($winner);
             }
 
-            $this->commands->dispatch(new RecordProgramImageCommand(ImageChange::retirementOf($winner)));
+            $this->commands->dispatch(new RecordProgramImageCommand(ImageChange::retirementOf($winner->asResource())));
         }
 
         return None::create();
@@ -316,7 +317,9 @@ final readonly class ProgramImageResolver implements Contracts\ProgramImageResol
         $expiresAt = CarbonImmutable::now()->addMinutes(self::HOLD_MINUTES_LIMIT);
         $useKey = 'start:'.strtolower((string) Str::ulid());
 
-        $this->commands->dispatch(new RecordProgramImageCommand(ImageChange::holdOf($winner, $useKey, $expiresAt)));
+        $change = ImageChange::holdOf($winner->asResource(), $useKey, $expiresAt);
+
+        $this->commands->dispatch(new RecordProgramImageCommand($change));
 
         return self::sourceOf($definition, $winner);
     }

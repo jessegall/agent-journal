@@ -14,7 +14,7 @@ use Domain\Chat\Contracts\MarkDialog;
 use Domain\Chat\Data\MarkDialogData;
 use Domain\Chat\Data\ProcessMarkData;
 use Domain\Chat\Enums\ProcessOutcome;
-use Domain\Chat\Models\ChatMark;
+use Domain\Chat\Resources\ChatMarkResource;
 use Override;
 
 /**
@@ -43,9 +43,9 @@ final readonly class ProcessDialog implements MarkDialog
      * {@inheritDoc}
      */
     #[Override]
-    public function read(ChatMark $mark, array $payload): MarkDialogData
+    public function read(ChatMarkResource $mark, array $payload): MarkDialogData
     {
-        $processId = $mark->process_id->filter(static fn (string $id): bool => $id === ($payload['id'] ?? null));
+        $processId = $mark->processId->filter(static fn (string $id): bool => $id === ($payload['id'] ?? null));
         $observation = $processId->flatMap($this->observationOf($mark, ?));
 
         foreach ($observation as $seen) {
@@ -58,19 +58,19 @@ final readonly class ProcessDialog implements MarkDialog
     /**
      * The process as it stands now in the mark's run; none for a mark without a run.
      *
-     * @param  ChatMark  $mark
+     * @param  ChatMarkResource  $mark
      * @param  string  $processId
      * @return Option<ProcessObservation>
      */
-    private function observationOf(ChatMark $mark, string $processId): Option
+    private function observationOf(ChatMarkResource $mark, string $processId): Option
     {
-        return $mark->run_id->flatMap($this->processes->observation($processId, ?, $mark->actor_id));
+        return $mark->runId->flatMap($this->processes->observation($processId, ?, $mark->actorId));
     }
 
     /**
      * The dialog of the command as it stands now.
      */
-    private function dialogOf(ChatMark $mark, ProcessObservation $seen): MarkDialogData
+    private function dialogOf(ChatMarkResource $mark, ProcessObservation $seen): MarkDialogData
     {
         $outcome = ProcessOutcome::of($seen->process);
         $content = ProcessMarkData::fromObservation($seen, CarbonImmutable::now());

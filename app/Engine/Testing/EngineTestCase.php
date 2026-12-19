@@ -205,7 +205,7 @@ abstract class EngineTestCase extends TestCase
         $runId = $this->dispatch($command)->id;
         $run = DriverRun::query()->whereKey($runId)->firstOrFail();
 
-        $this->app->make(CurrentRun::class)->enter($run);
+        $this->app->make(CurrentRun::class)->enter($run->asResource());
 
         return $run;
     }

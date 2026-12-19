@@ -31,7 +31,19 @@ final class AppServerDriverTest extends EngineTestCase
     public function test_each_prompt_is_taken_once_after_it_was_written(): void
     {
         $counted = new CountedDelivery();
-        $run = new AppServerDriver($this->recordedCodex())->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Luna, 'fake-cwd', 'unused', accountId: None::create(), effort: None::create(), resumedSessionId: None::create()), new EventRecorder());
+
+        $run = new AppServerDriver($this->recordedCodex())->start(
+            new DriverStartOptions(
+                '01JACTORAAAAAAAAAAAAAAAAAA',
+                Model::Luna,
+                'fake-cwd',
+                'unused',
+                accountId: None::create(),
+                effort: None::create(),
+                resumedSessionId: None::create(),
+            ),
+            new EventRecorder(),
+        );
 
         $run->send('Reply with exactly the word: apple', $counted->delivery());
 
@@ -43,7 +55,19 @@ final class AppServerDriverTest extends EngineTestCase
         $counted = new CountedDelivery();
         $events = new EventRecorder();
         $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-app-server-refused-turn.jsonl'));
-        $run = new AppServerDriver($program)->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Luna, 'fake-cwd', 'unused', accountId: None::create(), effort: None::create(), resumedSessionId: None::create()), $events);
+
+        $run = new AppServerDriver($program)->start(
+            new DriverStartOptions(
+                '01JACTORAAAAAAAAAAAAAAAAAA',
+                Model::Luna,
+                'fake-cwd',
+                'unused',
+                accountId: None::create(),
+                effort: None::create(),
+                resumedSessionId: None::create(),
+            ),
+            $events,
+        );
 
         $run->send('Reply with exactly the word: apple', $counted->delivery());
 
@@ -56,11 +80,26 @@ final class AppServerDriverTest extends EngineTestCase
         $events = new EventRecorder();
         $driver = new AppServerDriver($this->recordedCodex());
 
-        $run = $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Luna, 'fake-cwd', 'unused', accountId: None::create(), effort: None::create(), resumedSessionId: None::create()), $events);
+        $run = $driver->start(
+            new DriverStartOptions(
+                '01JACTORAAAAAAAAAAAAAAAAAA',
+                Model::Luna,
+                'fake-cwd',
+                'unused',
+                accountId: None::create(),
+                effort: None::create(),
+                resumedSessionId: None::create(),
+            ),
+            $events,
+        );
 
         $run->send('Reply with exactly the word: apple', PromptDelivery::unfollowed());
         $run->send('Reply with exactly the word: banana', PromptDelivery::unfollowed());
-        $run->send('Count slowly from 1 to 200, one number per line, with no other words.', PromptDelivery::unfollowed());
+
+        $run->send(
+            'Count slowly from 1 to 200, one number per line, with no other words.',
+            PromptDelivery::unfollowed(),
+        );
 
         $run->stop();
         $run->stop();
@@ -81,13 +120,38 @@ final class AppServerDriverTest extends EngineTestCase
         $launcher = $this->recordedCodex();
         $driver = new AppServerDriver($launcher);
 
-        $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Luna, 'fake-cwd', 'unused', accountId: None::create(), effort: None::create(), resumedSessionId: None::create()), new EventRecorder());
+        $driver->start(
+            new DriverStartOptions(
+                '01JACTORAAAAAAAAAAAAAAAAAA',
+                Model::Luna,
+                'fake-cwd',
+                'unused',
+                accountId: None::create(),
+                effort: None::create(),
+                resumedSessionId: None::create(),
+            ),
+            new EventRecorder(),
+        );
 
         $events = new EventRecorder();
 
-        $run = $driver->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Luna, 'fake-cwd', 'unused', accountId: None::create(), effort: None::create(), resumedSessionId: new Some(self::THREAD)), $events);
+        $run = $driver->start(
+            new DriverStartOptions(
+                '01JACTORAAAAAAAAAAAAAAAAAA',
+                Model::Luna,
+                'fake-cwd',
+                'unused',
+                accountId: None::create(),
+                effort: None::create(),
+                resumedSessionId: new Some(self::THREAD),
+            ),
+            $events,
+        );
 
-        $run->send('Which fruit word did you reply with first? Reply with that one word only.', PromptDelivery::unfollowed());
+        $run->send(
+            'Which fruit word did you reply with first? Reply with that one word only.',
+            PromptDelivery::unfollowed(),
+        );
 
         $this->assertSame(['app-server', '--stdio'], $launcher->starts[1]->arguments);
         $this->assertSame(['apple', 'apple'], $events->texts);
@@ -101,7 +165,16 @@ final class AppServerDriverTest extends EngineTestCase
     public function test_an_effort_is_passed_to_the_app_server_as_its_reasoning_effort(): void
     {
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-app-server-effort.jsonl'));
-        $start = new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Luna, 'fake-cwd', 'unused', accountId: None::create(), effort: new Some(Effort::High), resumedSessionId: None::create());
+
+        $start = new DriverStartOptions(
+            '01JACTORAAAAAAAAAAAAAAAAAA',
+            Model::Luna,
+            'fake-cwd',
+            'unused',
+            accountId: None::create(),
+            effort: new Some(Effort::High),
+            resumedSessionId: None::create(),
+        );
 
         new AppServerDriver($launcher)->start($start, new EventRecorder());
 
@@ -115,8 +188,8 @@ final class AppServerDriverTest extends EngineTestCase
         $machine = Account::query()->findOrFail($this->accountId());
         $held = Account::query()->findOrFail($this->codexAccount('Work'));
 
-        $this->assertSame($machine->provider->agentDriver(), AppServerDriver::driverOn($machine)->get());
-        $this->assertSame(ExecDriver::class, AppServerDriver::driverOn($held)->get());
+        $this->assertSame($machine->provider->agentDriver(), AppServerDriver::driverOn($machine->asResource())->get());
+        $this->assertSame(ExecDriver::class, AppServerDriver::driverOn($held->asResource())->get());
     }
 
     public function test_its_agent_works_in_its_container(): void
