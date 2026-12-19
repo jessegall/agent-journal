@@ -22,7 +22,6 @@ use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
 use Domain\Core\Inboxes\Commands\MoveInboxMember\MoveInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use Domain\Core\Inboxes\Commands\PrepareUploadFolders\PrepareUploadFoldersCommand;
-use Domain\Core\Inboxes\Commands\PresentMessages\PresentMessagesCommand;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
@@ -100,7 +99,6 @@ final readonly class InboxesDomain implements CoreDomain, ScreenProvider
             OpenInboxCommand::class,
             ReadMessageCommand::class,
             ReadMessagesCommand::class,
-            PresentMessagesCommand::class,
             AddMessageReactionCommand::class,
             RemoveMessageReactionCommand::class,
             UpdateMessageCommand::class,

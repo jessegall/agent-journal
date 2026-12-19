@@ -95,7 +95,7 @@ final class MarkTurnDoneTest extends EngineTestCase
         $origin = new RunOrigin($runId, $this->agent->getKey(), InboxSubject::of($this->chatId));
         $messageId = $this->replyOfTurn($runId, $this->chatId, 'Done it');
 
-        $this->app->make(Dispatcher::class)->dispatch(new TurnReplyWritten($this->chatId, $origin, $messageId, []));
+        $this->app->make(Dispatcher::class)->dispatch(new TurnReplyWritten($this->chatId, $origin, $messageId));
 
         $this->assertSame(1, $this->doneCountIn($this->chatId));
     }

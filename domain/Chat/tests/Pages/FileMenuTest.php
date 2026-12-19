@@ -54,6 +54,22 @@ final class FileMenuTest extends EngineTestCase
         $this->assertSame('notes.txt', $copy['items'][0]['action']['text']);
     }
 
+    public function test_delete_reads_the_whole_page_again_so_an_open_file_leaves_it(): void
+    {
+        Storage::fake('uploads');
+
+        $actor = $this->actor();
+        $chat = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor]);
+        $data = CreateUploadData::new(UploadedFile::fake()->create('notes.txt', 2));
+        $upload = $this->dispatch(new CreateUploadCommand($chat->id, $data));
+
+        $groups = $this->open($upload->id, $actor)->get()->toArray()['groups'];
+        $delete = array_last(array_last($groups)['items'])['action']['page'];
+
+        $this->assertSame(route('chats.uploads.delete', [$chat->id, $upload->id]), $delete['href']);
+        $this->assertSame([], $delete['only']);
+    }
+
     public function test_a_file_whose_copy_is_gone_offers_no_download(): void
     {
         Storage::fake('uploads');

@@ -11,14 +11,12 @@ use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\HasChronologicalOrder;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Sessions\Models\DriverRunHookCall;
 use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
-use Domain\Core\Inboxes\Dto\TurnPresentation;
-use Domain\Core\Inboxes\Dto\TurnReply;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\MessageDeleted;
@@ -53,9 +51,8 @@ use Override;
  * @property ClearableOption<string> $replies_to_message_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property ClearableOption<string> $turn_id
- * @property ClearableOption<string> $closing_hook_id
- * @property-read DriverRunHookCall|null $closingHook
+ * @property string|null $turn_id
+ * @property string|null $closing_hook_id
  * @property-read Collection<int, InboxMember> $inboxMembers
  * @property-read int|null $inbox_members_count
  * @property-read Collection<int, MessageReaction> $reactions
@@ -76,7 +73,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> firstUpTo(int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
- * @method static \App\Engine\Domains\ModelQuery<static> forTurn(string $turnId)
  * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> inInboxOf(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> lastUpTo(int $limit)
@@ -91,7 +87,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> readBy(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> replying()
- * @method static \App\Engine\Domains\ModelQuery<static> unansweredShownIn(\App\Engine\Actors\Contracts\Actor $actor, \Domain\Core\Inboxes\Dto\TurnPresentation $presentation)
  * @method static \App\Engine\Domains\ModelQuery<static> unreadBy(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> unreadFirstFor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withDelivery(\App\Engine\Actors\Contracts\Actor $viewer)
@@ -120,8 +115,6 @@ final class Message extends ChildModel implements ApiRecordProvider
     {
         return [
             'replies_to_message_id' => ClearableOption::class,
-            'turn_id' => ClearableOption::class,
-            'closing_hook_id' => ClearableOption::class,
             'replies_by_others_count' => 'integer',
             'awaited_readers_count' => 'integer',
         ];
@@ -136,7 +129,6 @@ final class Message extends ChildModel implements ApiRecordProvider
      * @param  Inbox  $inbox
      * @param  Actor  $actor
      * @param  Option<Message>  $repliesTo
-     * @param  Option<TurnReply>  $turn  the turn the message ends; none for a message written on its own
      * @param  CreateMessageData  $data
      * @return self
      */
@@ -144,7 +136,6 @@ final class Message extends ChildModel implements ApiRecordProvider
         Inbox $inbox,
         Actor $actor,
         Option $repliesTo,
-        Option $turn,
         CreateMessageData $data,
     ): self {
         $message = new self();
@@ -153,25 +144,20 @@ final class Message extends ChildModel implements ApiRecordProvider
 
         $message->setInbox($inbox);
         $message->setRepliesToMessage($repliesTo);
-        $message->setClosingHook($turn->flatMap(self::closingHookOf(...)));
 
         $message->fillFromData($data);
 
-        $message->turn_id = $turn->map(self::turnIdOf(...));
-
         $message->save();
 
-        $deliberateTarget = $repliesTo->filter(static fn (): bool => $turn->isEmpty());
         $writerId = $actor->getKey();
-        $deliberateTargetId = $deliberateTarget->map(self::idOf(...));
+        $repliesToMessageId = $repliesTo->map(self::idOf(...));
 
         $message->raise(new MessageCreated(
             $inbox->id,
             $message->id,
             $message->number,
             $writerId,
-            $deliberateTargetId,
-            $message->turn_id,
+            $repliesToMessageId,
         ));
 
         return $message;
@@ -408,18 +394,6 @@ final class Message extends ChildModel implements ApiRecordProvider
     }
 
     /**
-     * The actor's receipts of the message that say the turn was shown it last.
-     *
-     * @param  Actor  $actor
-     * @param  TurnPresentation  $presentation
-     * @return HasMany<MessageReceipt, $this>
-     */
-    public function receiptsShownIn(Actor $actor, TurnPresentation $presentation): HasMany
-    {
-        return $this->receiptsOf($actor)->lastShownIn($presentation);
-    }
-
-    /**
      * The message's uploads.
      *
      * @return HasMany<Upload, $this>
@@ -439,17 +413,19 @@ final class Message extends ChildModel implements ApiRecordProvider
         return $this->belongsTo(Message::class);
     }
 
-    /**
-     * The hook call that closed the turn the message ends, when one did.
-     *
-     * @return BelongsTo<DriverRunHookCall, $this>
-     */
-    public function closingHook(): BelongsTo
-    {
-        return $this->belongsTo(DriverRunHookCall::class, 'closing_hook_id');
-    }
-
     // ----------[ Predicates ]----------
+
+    /**
+     * Whether the actor answered the message before the turn that was given this message.
+     *
+     * @param  Actor  $actor
+     * @param  Option<Message>  $given
+     * @return bool
+     */
+    public function isSettledBefore(Actor $actor, Option $given = new None()): bool
+    {
+        return $this->hasRepliesBy($actor) && $given->filter($this->is(...))->isEmpty();
+    }
 
     /**
      * Whether the actor gave the message the reaction.
@@ -507,25 +483,6 @@ final class Message extends ChildModel implements ApiRecordProvider
     }
 
     // ----------[ Internals ]----------
-
-    /**
-     * The turn the reply ends.
-     */
-    private static function turnIdOf(TurnReply $turn): string
-    {
-        return $turn->turnId;
-    }
-
-    /**
-     * The hook call that closed the turn, when one did.
-     *
-     * @param  TurnReply  $turn
-     * @return Option<DriverRunHookCall>
-     */
-    private static function closingHookOf(TurnReply $turn): Option
-    {
-        return $turn->closingHook;
-    }
 
     /**
      * The id of the message.
@@ -629,34 +586,6 @@ final class Message extends ChildModel implements ApiRecordProvider
     protected function numbered(Builder $query, int $number): void
     {
         $query->where('number', $number);
-    }
-
-    /**
-     * Limits the query to the message the actor wrote as the reply that ended the turn.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $turnId
-     */
-    #[Scope]
-    protected function forTurn(Builder $query, string $turnId): void
-    {
-        $query->where('turn_id', $turnId);
-    }
-
-    /**
-     * Limits the query to the messages last shown to the actor in the run's turn that it has not answered.
-     *
-     * @param  Builder<self>  $query
-     * @param  Actor  $actor
-     * @param  TurnPresentation  $presentation
-     */
-    #[Scope]
-    protected function unansweredShownIn(Builder $query, Actor $actor, TurnPresentation $presentation): void
-    {
-        $query->whereHas(
-            'receipts',
-            static fn (Builder $receipts) => $receipts->forActor($actor)->unansweredShownIn($presentation),
-        );
     }
 
     /**

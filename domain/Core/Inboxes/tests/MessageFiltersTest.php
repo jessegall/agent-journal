@@ -1,0 +1,230 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Inboxes\Tests;
+
+use App\Engine\Actors\CurrentActor;
+use App\Engine\Domains\Exceptions\RelationNotSelected;
+use App\Engine\Options\Some;
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
+use Domain\Core\Inboxes\Commands\RemoveMessageReader\RemoveMessageReaderCommand;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Enums\Reaction;
+use Domain\Core\Inboxes\Events\MessageRead;
+use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+use InvalidArgumentException;
+
+#[Tests(MessageFilters::class)]
+final class MessageFiltersTest extends EngineTestCase
+{
+    use SeedsInbox;
+
+    public function test_a_read_without_a_bound_and_a_limit_below_one_are_refused(): void
+    {
+        $inboxes = $this->domain(Inboxes::class);
+
+        $this->assertThrows(fn () => $inboxes->findMessages(MessageFilters::acrossInboxes()), InvalidArgumentException::class);
+        $this->assertThrows(fn () => $inboxes->findMessages(MessageFilters::inInbox('one')->last(-1)), InvalidArgumentException::class);
+        $this->assertCount(0, $inboxes->findMessages(MessageFilters::acrossInboxes()->only([])));
+    }
+
+    public function test_a_message_of_another_inbox_is_not_given_and_stays_unread(): void
+    {
+        $inboxes = $this->domain(Inboxes::class);
+        $asker = $this->actor();
+        $reader = $this->newActor();
+        $inbox = $this->inboxWith($asker, $reader);
+        $secondInbox = $this->inboxWith($asker, $reader);
+        $message = $inboxes->send($inbox->id, 'Hello');
+
+        $found = $this->asActor($reader, fn () => $inboxes->findMessage($message->id, MessageFilters::inInbox($secondInbox->id)));
+
+        $this->assertTrue($found->isEmpty());
+        $this->assertDatabaseCount('message_readers', 0);
+    }
+
+    public function test_messages_come_once_in_the_order_of_their_ids_and_one_that_is_gone_is_left_out(): void
+    {
+        $inboxes = $this->domain(Inboxes::class);
+        $inbox = $this->inboxWith($this->actor());
+        $first = $inboxes->send($inbox->id, 'A');
+        $second = $inboxes->send($inbox->id, 'B');
+
+        $found = $inboxes->findMessages(MessageFilters::acrossInboxes()->only($second->id, 'gone', $first->id, $second->id));
+
+        $this->assertSame([$second->id, $first->id], $found->keys()->all());
+    }
+
+    public function test_a_colleague_who_fetches_a_message_has_read_it_once_and_headers_open_nothing(): void
+    {
+        $inboxes = $this->domain(Inboxes::class);
+        $reader = $this->newActor();
+        $inbox = $this->inboxWith($this->actor(), $reader);
+        $message = $inboxes->send($inbox->id, 'Hello');
+        $here = MessageFilters::inInbox($inbox->id)->last(5);
+
+        $this->recordEvents();
+
+        $inboxes = $this->domain(Inboxes::class);
+
+        $this->asActor($reader, fn () => $inboxes->messageHeaders($here));
+
+        $this->assertNotRaised(MessageRead::class);
+
+        $this->asActor($reader, fn () => $inboxes->findMessages($here));
+        $this->asActor($reader, fn () => $inboxes->findMessages($here));
+
+        $this->assertRaisedTimes(MessageRead::class, 1);
+
+        $this->assertDatabaseHas('message_receipts', [
+            'message_id' => $message->id,
+            'actor_id' => $reader->getKey(),
+        ]);
+    }
+
+    public function test_the_writer_and_the_journal_itself_open_nothing(): void
+    {
+        $inboxes = $this->domain(Inboxes::class);
+        $inbox = $this->inboxWith($this->actor(), $this->newActor());
+        $message = $inboxes->send($inbox->id, 'Hello');
+
+        $inboxes->findMessage($message->id);
+
+        $this->app->make(CurrentActor::class)->withoutActor(fn () => $inboxes->findMessage($message->id));
+
+        $this->assertDatabaseCount('message_readers', 0);
+    }
+
+    public function test_a_message_marked_unread_is_read_again_and_keeps_its_first_receipt(): void
+    {
+        $inboxes = $this->domain(Inboxes::class);
+        $reader = $this->newActor();
+        $inbox = $this->inboxWith($this->actor(), $reader);
+        $message = $inboxes->send($inbox->id, 'Hello');
+
+        $this->asActor($reader, fn () => $inboxes->findMessage($message->id));
+        $this->asActor($reader, fn () => $this->dispatch(new RemoveMessageReaderCommand($inbox->id, $message->id)));
+        $this->asActor($reader, fn () => $inboxes->findMessage($message->id));
+
+        $this->assertDatabaseCount('message_readers', 1);
+        $this->assertDatabaseCount('message_receipts', 1);
+    }
+
+    public function test_a_quoted_message_comes_with_the_reply_and_stays_unread(): void
+    {
+        $inboxes = $this->domain(Inboxes::class);
+        $reader = $this->newActor();
+        $inbox = $this->inboxWith($this->actor(), $reader);
+        $question = $inboxes->send($inbox->id, 'Why?');
+        $reply = $inboxes->send($inbox->id, 'So', new Some($question->id));
+        $selection = MessageFilters::inInbox($inbox->id)->withQuoteAndFiles();
+
+        $found = $this->asActor($reader, fn () => $inboxes->findMessage($reply->id, $selection))->get();
+
+        $this->assertSame('Why?', $found->quotedMessage()->get()->body);
+
+        $this->assertDatabaseMissing('message_readers', ['message_id' => $question->id]);
+    }
+
+    public function test_what_was_not_selected_fails_when_it_is_read(): void
+    {
+        $inboxes = $this->domain(Inboxes::class);
+        $viewer = $this->actor();
+        $inbox = $this->inboxWith($viewer, $this->newActor());
+        $message = $inboxes->send($inbox->id, 'Hello');
+        $plain = $inboxes->findMessage($message->id)->get();
+
+        $this->assertThrows(fn () => $plain->awaitsOthers(), RelationNotSelected::class);
+        $this->assertThrows(fn () => $plain->attachedUploads(), RelationNotSelected::class);
+
+        $here = MessageFilters::inInbox($inbox->id);
+
+        $this->assertTrue($inboxes->findMessage($message->id, $here->withDelivery($viewer))->get()->awaitsOthers());
+    }
+
+    public function test_a_message_waits_for_a_member_from_when_it_joined_until_it_read_it(): void
+    {
+        $inboxes = $this->domain(Inboxes::class);
+        $agent = $this->newActor();
+        $inbox = $this->inboxWith($this->actor());
+
+        $inboxes->send($inbox->id, 'Before it came');
+
+        $this->travel(1)->minutes();
+
+        $this->dispatch(new AddInboxMemberCommand($inbox->id, $agent->getKey()));
+
+        $first = $inboxes->send($inbox->id, 'First');
+        $second = $inboxes->send($inbox->id, 'Second');
+        $waiting = MessageFilters::inInbox($inbox->id)->waitingFor($agent);
+
+        $this->assertSame([$first->id, $second->id], $inboxes->messageHeaders($waiting)->keys()->all());
+        $this->assertSame([$second->id], $inboxes->messageHeaders($waiting->afterNumber($first->number))->keys()->all());
+
+        $this->asActor($agent, fn () => $inboxes->findMessage($first->id));
+
+        $this->assertSame([$second->id], $inboxes->messageHeaders($waiting)->keys()->all());
+    }
+
+    public function test_a_reply_to_a_message_of_another_inbox_is_refused_and_null_starts_a_new_thread(): void
+    {
+        Storage::fake('uploads');
+
+        $inboxes = $this->domain(Inboxes::class);
+        $actor = $this->actor();
+        $inbox = $this->inboxWith($actor);
+        $foreignMessage = $inboxes->send($this->inboxWith($actor)->id, 'Elsewhere');
+        $file = UploadedFile::fake()->create('plan.txt', 1);
+
+        $this->assertThrows(fn () => $inboxes->send($inbox->id, 'So', $foreignMessage->id, files: $file), ModelNotFoundException::class);
+        $this->assertThrows(fn () => $inboxes->send($inbox->id, 'So', new Some($foreignMessage->id)), ModelNotFoundException::class);
+        $this->assertDatabaseCount('uploads', 0);
+
+        $this->assertSame(1, $inboxes->send($inbox->id, 'New', null)->number);
+    }
+
+    public function test_two_files_sent_together_come_in_their_order_and_belong_to_the_inbox_alone(): void
+    {
+        Storage::fake('uploads');
+
+        $inboxes = $this->domain(Inboxes::class);
+        $inbox = $this->inboxWith($this->actor());
+        $files = [UploadedFile::fake()->create('one.txt', 1), UploadedFile::fake()->create('two.txt', 1)];
+        $message = $inboxes->send($inbox->id, 'Both', files: $files);
+        $selection = MessageFilters::inInbox($inbox->id)->withQuoteAndFiles();
+        $uploads = $inboxes->findMessage($message->id, $selection)->get()->attachedUploads();
+
+        $this->assertSame(['one.txt', 'two.txt'], $uploads->map(static fn ($upload): string => $upload->name)->values()->all());
+        $this->assertFalse($uploads->contains(static fn ($upload): bool => $upload->isShared()));
+    }
+
+    public function test_words_past_the_limit_are_refused_and_shorter_ones_are_sent(): void
+    {
+        $inboxes = $this->domain(Inboxes::class);
+        $inbox = $this->inboxWith($this->actor());
+
+        $this->assertThrows(fn () => $inboxes->send($inbox->id, str_repeat('a', 20001)), ValidationException::class);
+        $this->assertSame(1, $inboxes->send($inbox->id, str_repeat('a', 20000))->number);
+    }
+
+    public function test_a_reaction_given_and_taken_back_answers_with_the_same_message(): void
+    {
+        $inboxes = $this->domain(Inboxes::class);
+        $inbox = $this->inboxWith($this->actor());
+        $message = $inboxes->send($inbox->id, 'Hello');
+
+        $added = $inboxes->addReaction($inbox->id, $message->id, Reaction::cases()[0]);
+        $removed = $inboxes->removeReaction($inbox->id, $message->id, Reaction::cases()[0]);
+
+        $this->assertSame([$message->id, $message->id], [$added->id, $removed->id]);
+        $this->assertTrue($added->createdAt->equalTo($removed->createdAt));
+    }
+}

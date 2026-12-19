@@ -83,7 +83,6 @@ function closeOnNewPath(): void {
             :open="pendingAction !== null"
             :title="shownAction.confirm ?? shownAction.label"
             initial-focus="[data-action-cancel]"
-            data-action-confirm
             @close="cancel"
         >
             <template #mark><Icon name="warning" :size="16" /></template>

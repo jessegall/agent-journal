@@ -10,7 +10,8 @@ main() {
     local stamp quiet child relations
     stamp=$(mktemp)
     quiet=$(mktemp)
-    child=$(start_command "$@")
+    start_command "$@"
+    child=$!
     relations=
     if [ "${WATCH_RELATION_API:-0}" = 1 ]; then
         sh "$dev_scripts/watch-relation-api.sh" &
@@ -22,29 +23,21 @@ main() {
         sleep "${POLL_SECONDS:-2}"
 
         if ! is_running "$child"; then
-            child=$(start_command "$@")
+            start_command "$@"
+            child=$!
         elif has_changes "$stamp"; then
             wait_for_quiet has_changes touch "$quiet"
             touch "$stamp"
-            child=$(apply_change "$child" "$@")
+            stop_command "$child"
+            start_command "$@"
+            child=$!
         fi
     done
 }
 
-# The command runs in the background, printing to the container's own output, and its process id is printed.
+# The command runs in the background as a child of this shell, never of a subshell, so stop_command can wait for it.
 start_command() {
-    "$@" >/proc/1/fd/1 2>/proc/1/fd/2 &
-    echo "$!"
-}
-
-# The process is started again with the changed code. Its new id is printed.
-apply_change() {
-    local child
-    child=$1
-    shift
-
-    stop_command "$child"
-    start_command "$@"
+    "$@" &
 }
 
 has_changes() {

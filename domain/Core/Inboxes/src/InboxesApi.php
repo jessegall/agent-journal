@@ -156,9 +156,9 @@ final readonly class InboxesApi implements Inboxes
         $data = CreateMessageData::new($body, files: ArgumentReader::itemsOf($files));
 
         foreach (Option::ensure($origin) as $run) {
-            $reply = new WriteTurnReplyCommand($inboxId, $run->runId, $data, false, $repliesTo);
+            $reply = new WriteTurnReplyCommand($inboxId, $run->runId, $data, $repliesTo);
 
-            return $this->commands->dispatch($reply)->get();
+            return $this->commands->dispatch($reply);
         }
 
         return $this->commands->dispatch(new CreateMessageCommand($inboxId, $data, $repliesTo));

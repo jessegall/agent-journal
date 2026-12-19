@@ -7,7 +7,6 @@ namespace Domain\Core\Inboxes\Commands\CreateMessage;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Options\None;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
@@ -22,6 +21,6 @@ final readonly class CreateMessageHandler extends CommandHandler
     {
         $repliesTo = $command->repliesToMessageId->map($inbox->getMessage(...));
 
-        return $inbox->addMessage($actor, $repliesTo, None::create(), $data);
+        return $inbox->addMessage($actor, $repliesTo, $data);
     }
 }

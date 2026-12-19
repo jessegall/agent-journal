@@ -45,7 +45,6 @@ return [
 
     'inbox_refused.already_member' => ':actor_id is already a member of inbox :inbox_id.',
     'inbox_refused.not_member' => ':actor_id is not a member of inbox :inbox_id.',
-    'inbox_refused.presented_to_another' => 'Messages can only be shown to the agent of the run that showed them.',
     'inbox_refused.upload_shared' => 'File :upload_id is already shared.',
 
     // ----------[ Inbox Resource ]----------

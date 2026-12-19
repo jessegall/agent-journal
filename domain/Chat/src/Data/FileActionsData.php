@@ -34,12 +34,13 @@ final class FileActionsData extends RecordActionsData
     }
 
     /**
-     * Delete, after asking, as the file and its stored copy cannot be brought back.
+     * Delete, after asking, as the file and its stored copy cannot be brought back; the whole page is read again, so an
+     * open file leaves it.
      */
     private static function deleteOf(UploadContract $upload): PageActionData
     {
         $href = route('chats.uploads.delete', [$upload->inboxId, $upload->id]);
-        $delete = PageActionData::post(__('core.page_action.delete'), $href, ['results', 'reader']);
+        $delete = PageActionData::post(__('core.page_action.delete'), $href);
 
         return $delete->withConfirm(__('chat.file_actions.delete_confirm'));
     }

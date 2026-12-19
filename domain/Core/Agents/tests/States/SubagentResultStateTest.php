@@ -10,6 +10,7 @@ use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\States\SubagentResultState;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\Contracts\Inboxes;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -68,6 +69,24 @@ final class SubagentResultStateTest extends EngineTestCase
         $this->openRun($parent, self::INBOX_ID);
 
         $this->assertStringNotContainsString(self::REPLY, $this->toolRequestOf($parent)->context->getOrElse(''));
+    }
+
+    #[TimeLimit(seconds: 10, reason: 'A subagent writes 26 messages, one more than the parent is quoted at once.')]
+    public function test_a_page_of_deleted_answers_is_let_go_whole_so_the_next_one_is_reached(): void
+    {
+        [$parent, $child, $inboxId] = $this->assignedFamily();
+        $messageIds = [];
+
+        foreach (range(1, 26) as $number) {
+            $messageIds[] = $this->asActor($child, fn (): string => $this->write($inboxId, "Answer {$number}."));
+        }
+
+        DB::table('messages')->whereIn('id', array_slice($messageIds, 0, 25))->delete();
+
+        $this->openRun($parent, self::INBOX_ID);
+
+        $this->assertStringNotContainsString('Answer', $this->toolRequestOf($parent)->context->getOrElse(''));
+        $this->assertStringContainsString('Answer 26.', $this->toolRequestOf($parent)->context->getOrElse(''));
     }
 
     #[TimeLimit(seconds: 10, reason: 'A subagent writes 26 messages, one more than the parent is quoted at once.')]

@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Attributes\Generated;
 use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Data\CreateMessageData;
-use Domain\Core\Inboxes\Dto\TurnReply;
 use Domain\Core\Inboxes\Models\Message;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -104,12 +103,11 @@ trait InboxMessagesApi
      *
      * @param  Actor  $actor
      * @param  Option<Message>  $repliesTo
-     * @param  Option<TurnReply>  $turn  the turn the message ends; none for a message written on its own
      * @param  CreateMessageData  $data
      * @return Message
      */
-    protected function createMessage(Actor $actor, Option $repliesTo, Option $turn, CreateMessageData $data): Message
+    protected function createMessage(Actor $actor, Option $repliesTo, CreateMessageData $data): Message
     {
-        return Message::create($this, $actor, $repliesTo, $turn, $data);
+        return Message::create($this, $actor, $repliesTo, $data);
     }
 }

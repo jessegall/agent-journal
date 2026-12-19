@@ -36,7 +36,7 @@ trait EndsWhenReplied
     abstract private function owedMessageId(): string;
 
     /**
-     * Ends the state once a reply of the agent's turn covered the owed message.
+     * Ends the state once the agent ended a turn with a reply in the inbox after it took the owed message.
      *
      * @param  TurnReplyWritten  $event
      * @return list<never>
@@ -51,24 +51,24 @@ trait EndsWhenReplied
     }
 
     /**
-     * Whether it is covered.
+     * Whether the reply is this agent's, in the inbox of the owed message it took.
      */
     private function isCovered(TurnReplyWritten $event): bool
     {
         return $event->origin->actorId === $this->actorId
             && $event->inboxId === $this->inboxId
-            && in_array($this->owedMessageId(), $event->coveredIds, true);
+            && $this->isTaken;
     }
 
     /**
-     * Ends the state once the agent answered the owed message on purpose.
+     * Ends the state once the agent answered the owed message.
      *
      * @param  MessageCreated  $event
      * @return list<never>
      */
     public function onMessageCreated(MessageCreated $event): array
     {
-        $isOwedReply = $event->deliberateTargetId->filter($this->isOwedMessage(...))->isDefined();
+        $isOwedReply = $event->repliesToMessageId->filter($this->isOwedMessage(...))->isDefined();
 
         if ($event->writerId === $this->actorId && $isOwedReply) {
             $this->isDone = true;

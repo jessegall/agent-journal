@@ -9,10 +9,8 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Inboxes\Data\CreateMessageData;
-use Domain\Core\Inboxes\Dto\ReplyTurn;
 use Domain\Core\Inboxes\Dto\TaggedReplyBody;
 use Domain\Core\Inboxes\Dto\TaggedReplyText;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -23,15 +21,15 @@ use Illuminate\Http\UploadedFile;
 final readonly class WriteTurnReplyHandler extends CommandHandler
 {
     /**
-     * Creates the actor's reply in the inbox once per turn, and the reply to each message a command names; gives the
-     * turn's reply, the first of the others when it has none, or none when it must settle a question and was shown none.
+     * Creates the actor's reply in the inbox, and the reply to each message a command names; gives the turn's reply, or
+     * the first of the others when it has none.
      *
      * @param  WriteTurnReplyCommand  $command
      * @param  Inbox  $inbox
      * @param  DriverRun  $run
      * @param  Actor  $actor
      * @param  CreateMessageData  $data
-     * @return Option<Message>
+     * @return Message
      */
     public function handle(
         WriteTurnReplyCommand $command,
@@ -39,25 +37,18 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
         DriverRun $run,
         Actor $actor,
         CreateMessageData $data,
-    ): Option {
+    ): Message {
         $given = $command->repliesToMessageId->map($inbox->getMessage(...));
-        $turn = new ReplyTurn($actor, $given, $command->turnReplyIn($run));
         $tagged = $command->taggedText();
-        $writtenReplies = $this->writtenRepliesTo($tagged->replies, $turn);
+        $writtenReplies = $this->writtenRepliesTo($tagged->replies, $actor, $given);
 
         $body = $this->turnBodyOf($tagged, $writtenReplies);
 
         if ($writtenReplies !== [] && self::isBlank($body, $data->files)) {
-            return Some::create(array_first($writtenReplies));
+            return array_first($writtenReplies);
         }
 
-        return $inbox->addTurnReply(
-            $actor,
-            $run,
-            $given,
-            $turn->reply,
-            CreateMessageData::new($body, files: $data->files),
-        );
+        return $inbox->addTurnReply($actor, $run, $given, CreateMessageData::new($body, files: $data->files));
     }
 
     /**
@@ -77,15 +68,16 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
      * settled in an earlier turn, has none.
      *
      * @param  list<TaggedReplyBody>  $replies
-     * @param  ReplyTurn  $turn
+     * @param  Actor  $actor
+     * @param  Option<Message>  $given
      * @return array<int, Message>
      */
-    private function writtenRepliesTo(array $replies, ReplyTurn $turn): array
+    private function writtenRepliesTo(array $replies, Actor $actor, Option $given = new None()): array
     {
         $writtenReplies = [];
 
         foreach ($replies as $position => $reply) {
-            foreach ($this->writtenReplyOf($reply, $turn) as $writtenReply) {
+            foreach ($this->writtenReplyOf($reply, $actor, $given) as $writtenReply) {
                 $writtenReplies[$position] = $writtenReply;
             }
         }
@@ -124,16 +116,20 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
      * settled it in an earlier turn.
      *
      * @param  TaggedReplyBody  $words
-     * @param  ReplyTurn  $turn
+     * @param  Actor  $actor
+     * @param  Option<Message>  $given
      * @return Option<Message>
      */
-    private function writtenReplyOf(TaggedReplyBody $words, ReplyTurn $turn): Option
+    private function writtenReplyOf(TaggedReplyBody $words, Actor $actor, Option $given = new None()): Option
     {
-        $message = $this->messageNamedBy($words)->filterNot($turn->isSettled(...));
+        $message = $this->messageNamedBy($words)->filterNot(
+            static fn (Message $named): bool => $named->isSettledBefore($actor, $given),
+        );
+
         $data = CreateMessageData::new($words->body);
 
         return $message->map(
-            static fn (Message $named): Message => $named->root->addTaggedReply($turn->actor, $named, $data),
+            static fn (Message $named): Message => $named->root->addTaggedReply($actor, $named, $data),
         );
     }
 

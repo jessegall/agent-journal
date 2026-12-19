@@ -89,7 +89,7 @@ final class ApiResourceWriter extends RefactorTool
 
     /**
      * Makes each question asked of a resource as its model's method, such as $upload->isShared(), read the property the
-     * resource declares for it.
+     * resource declares for it; a method of that name on the resource itself stays a call.
      */
     #[AllowsEveryFile('any class may use a resource or a model of another domain')]
     private function writeResourceQuestions(CodebaseTree $tree): void
@@ -113,7 +113,9 @@ final class ApiResourceWriter extends RefactorTool
 
             $properties[$type] ??= self::propertiesOf($tree, $type);
 
-            if (in_array($question, $properties[$type], true)) {
+            $isDeclared = $tree->classDeclaration($type)?->getMethod($question) !== null;
+
+            if (! $isDeclared && in_array($question, $properties[$type], true)) {
                 $file->replace($call, new PropertyFetch($call->var, $question));
             }
         }
@@ -139,7 +141,7 @@ final class ApiResourceWriter extends RefactorTool
 
     /**
      * Names each model in the types and doc comments of the code of another domain as its resource, or as the contract
-     * that domain's API gives back.
+     * that domain's API gives back. A test keeps the model it names.
      */
     #[AllowsEveryFile('any class may use a resource or a model of another domain')]
     private function writeForeignTypes(CodebaseTree $tree): void
@@ -155,7 +157,7 @@ final class ApiResourceWriter extends RefactorTool
 
         foreach ($tree->files() as $file) {
             $domain = RelationApiWriter::domainOf($file->path);
-            $isSource = str_contains($file->path, '/src/') || str_contains($file->path, '/tests/');
+            $isSource = str_contains($file->path, '/src/');
             $isGenerated = str_contains($file->path, '/Concerns/Api/');
 
             if ($domain === null || ! $isSource || $isGenerated) {

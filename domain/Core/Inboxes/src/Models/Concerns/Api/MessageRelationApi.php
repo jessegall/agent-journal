@@ -22,8 +22,6 @@ trait MessageRelationApi
     use MessageInboxMembersApi;
     use MessageRepliesByApi;
     use MessageReceiptsOfApi;
-    use MessageReceiptsShownInApi;
     use MessageUploadsApi;
     use MessageRepliesToMessageApi;
-    use MessageClosingHookApi;
 }

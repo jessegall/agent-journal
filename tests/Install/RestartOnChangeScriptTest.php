@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Install;
+
+use App\Engine\Testing\Attributes\ScriptTest;
+use App\Engine\Testing\EngineTestCase;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Str;
+
+#[ScriptTest('.docker/dev/restart-on-change.sh')]
+final class RestartOnChangeScriptTest extends EngineTestCase
+{
+    /**
+     * The folders the watcher looks in.
+     */
+    private const array WATCHED_FOLDERS = ['app', 'domain', 'config', 'routes', 'database'];
+
+    public function test_a_changed_file_starts_the_command_again_only_after_the_running_one_ended(): void
+    {
+        $folder = sys_get_temp_dir().'/watcher-'.Str::random(8);
+
+        foreach (self::WATCHED_FOLDERS as $watched) {
+            File::ensureDirectoryExists("{$folder}/{$watched}");
+        }
+
+        File::put("{$folder}/composer.lock", '{}');
+
+        $result = Process::path($folder)
+            ->env(['POLL_SECONDS' => '0.1', 'QUIET_SECONDS' => '0.1'])
+            ->timeout(20)
+            ->run([
+                'sh',
+                base_path('tests/Fixtures/Development/change-a-file.sh'),
+                base_path('.docker/dev/restart-on-change.sh'),
+                base_path('tests/Fixtures/Development/slow-command.sh'),
+            ]);
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+
+        $this->assertSame(['started', 'ended', 'started', 'ended'], file("{$folder}/events", FILE_IGNORE_NEW_LINES));
+
+        File::deleteDirectory($folder);
+    }
+}

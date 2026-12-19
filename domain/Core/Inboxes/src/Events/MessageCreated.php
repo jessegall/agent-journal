@@ -17,15 +17,13 @@ final readonly class MessageCreated implements MessageEvent
      * @param  string  $messageId
      * @param  int  $number
      * @param  string  $writerId
-     * @param  Option<string>  $deliberateTargetId  the message it answers on purpose; none for a turn's reply or none
-     * @param  Option<string>  $turnId  the turn the message ends; none for a message written on its own
+     * @param  Option<string>  $repliesToMessageId  the message it answers; none when it answers none
      */
     public function __construct(
         public string $inboxId,
         public string $messageId,
         public int $number,
         public string $writerId,
-        public Option $deliberateTargetId = new None(),
-        public Option $turnId = new None(),
+        public Option $repliesToMessageId = new None(),
     ) {}
 }
