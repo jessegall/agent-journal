@@ -24,7 +24,7 @@ final readonly class LineWrapper implements Contracts\LineWrapper
     /**
      * The program in every agent image that times one segment.
      */
-    public const string WRAPPER = 'journal-segment';
+    public const string WRAPPER = 'journal-command-executor';
 
     /**
      * The wrapper's option for a segment the line runs in the background: the wrapper starts it in a session of its own

@@ -29,7 +29,7 @@ final class ShellLineStateTest extends EngineTestCase
     /**
      * The sample wrapped pipeline.
      */
-    private const string SAMPLE_WRAPPED_PIPELINE = '/^cd src && journal-segment (\w+) npm test \| journal-segment (\w+) tee log\.txt$/';
+    private const string SAMPLE_WRAPPED_PIPELINE = '/^cd src && journal-command-executor (\w+) npm test \| journal-command-executor (\w+) tee log\.txt$/';
 
     /**
      * The sample npm ci.
@@ -200,7 +200,7 @@ final class ShellLineStateTest extends EngineTestCase
      */
     private function startSegmentsOf(HookResponse $reply): void
     {
-        preg_match_all('/journal-segment (\w+) /', $reply->shellCommand->get(), $matches);
+        preg_match_all('/journal-command-executor (\w+) /', $reply->shellCommand->get(), $matches);
 
         foreach ($matches[1] as $segmentId) {
             $this->app->make(ShellSegmentCache::class)->start($segmentId, microtime(true));

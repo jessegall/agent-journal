@@ -81,6 +81,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> notArchived()
+ * @method static \App\Engine\Domains\ModelQuery<static> onlyBetween(\App\Engine\Actors\Contracts\Actor $actor, \App\Engine\Actors\Contracts\Actor $other)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> shownTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withMember(\App\Engine\Actors\Contracts\Actor $actor)

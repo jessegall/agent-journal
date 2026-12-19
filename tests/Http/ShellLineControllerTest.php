@@ -44,7 +44,7 @@ final class ShellLineControllerTest extends EngineTestCase
     /**
      * The wrapped.
      */
-    private const string WRAPPED = 'journal-segment 01JSEGMENTAAAAAAAAAAAAAAAA npm ci && npm test';
+    private const string WRAPPED = 'journal-command-executor 01JSEGMENTAAAAAAAAAAAAAAAA npm ci && npm test';
 
     public function test_a_requested_command_gets_the_line_it_was_rewritten_to(): void
     {

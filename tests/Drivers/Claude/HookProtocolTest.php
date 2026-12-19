@@ -20,7 +20,7 @@ final class HookProtocolTest extends EngineTestCase
 
     private const string SAMPLE_READ_THE_NOTE = 'Read the note';
 
-    private const string SAMPLE_WRAPPED_LS = 'journal-segment 1 ls';
+    private const string SAMPLE_WRAPPED_LS = 'journal-command-executor 1 ls';
 
     private const string SAMPLE_LIST_FILES = 'List files';
 

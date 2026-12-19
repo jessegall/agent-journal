@@ -10,7 +10,6 @@ use App\Engine\Bus\CommandBuilder;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\HandlerRegistry;
 use App\Engine\Data\Validation\DataValidator;
-use App\Engine\Options\Option;
 use App\Engine\Reflection\Reflector;
 use App\Http\Actions\PageCommandInput;
 use App\Http\Pages\Contracts\ActionNotice;
@@ -27,11 +26,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final readonly class RunReaderActionController
 {
-    /**
-     * The notice of an action whose command gives back nothing that says one.
-     */
-    private const string DONE = 'Done.';
-
     /**
      * The action word every command that deletes a record starts with.
      */
@@ -59,7 +53,7 @@ final readonly class RunReaderActionController
         $class = $this->handlers->commandNamed($command)->getOrThrow(new NotFoundHttpException());
         $built = $this->builder->build($class, new PageCommandInput($request, $this->validator));
         $result = $this->commands->dispatch($built);
-        $notice = $this->noticeOf($command, $result, $request);
+        $notice = self::noticeOf($command, $result, $request);
 
         return $this->responseTo($class, $request, $notice, $result);
     }
@@ -88,10 +82,6 @@ final readonly class RunReaderActionController
 
         if ($deletesRecord) {
             return $this->responder->afterDelete($target, $notice);
-        }
-
-        if (Option::fromValue($notice)->isEmpty()) {
-            return $this->responder->back();
         }
 
         return $this->responder->backWithNotice($notice);
@@ -123,10 +113,10 @@ final readonly class RunReaderActionController
     }
 
     /**
-     * What the action did: the notice of the record it made, the one the action names, which is empty for one that says
-     * nothing, the one of the record it changed, or that it is done.
+     * What the action did: the notice of the record it made, the one the action names or the one of the record it
+     * changed; empty for an action that says nothing.
      */
-    private function noticeOf(string $command, mixed $result, Request $request): string
+    private static function noticeOf(string $command, mixed $result, Request $request): string
     {
         $isCreated = $result instanceof CreatedNotice && self::createsRecord($command);
 
@@ -134,22 +124,10 @@ final readonly class RunReaderActionController
             return $result->createdNotice();
         }
 
-        if (! $request->has('notice')) {
-            return self::changedNoticeOf($result);
-        }
-
-        return $request->string('notice')->toString();
-    }
-
-    /**
-     * The notice of the record the action changed, or that it is done.
-     */
-    private static function changedNoticeOf(mixed $result): string
-    {
-        if ($result instanceof ActionNotice) {
+        if ($result instanceof ActionNotice && ! $request->has('notice')) {
             return $result->actionNotice();
         }
 
-        return self::DONE;
+        return $request->string('notice')->toString();
     }
 }

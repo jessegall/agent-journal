@@ -59,7 +59,7 @@ final class ProcessScriptTest extends EngineTestCase
 
         Process::env($this->environmentIn($folder))->run([
             'sh',
-            "{$folder}/bin/journal-segment",
+            "{$folder}/bin/journal-command-executor",
             'segment-1',
             'true',
         ])->throw();
@@ -86,7 +86,7 @@ final class ProcessScriptTest extends EngineTestCase
 
         $result = Process::env($this->environmentIn($folder))->run([
             'sh',
-            "{$folder}/bin/journal-segment",
+            "{$folder}/bin/journal-command-executor",
             '--detach',
             'segment-1',
             'sh',
@@ -161,10 +161,10 @@ final class ProcessScriptTest extends EngineTestCase
         File::put("{$folder}/origin", "http://journal.test\n");
         File::put("{$folder}/bin/curl", "#!/bin/sh\n{ printf '%s ' \"\$@\"; cat; echo; } >> \"{$folder}/curl.log\"\n");
 
-        File::copy(base_path(self::SCRIPTS.'/journal-segment.sh'), "{$folder}/bin/journal-segment");
+        File::copy(base_path(self::SCRIPTS.'/journal-command-executor.sh'), "{$folder}/bin/journal-command-executor");
 
         File::chmod("{$folder}/bin/curl", 0755);
-        File::chmod("{$folder}/bin/journal-segment", 0755);
+        File::chmod("{$folder}/bin/journal-command-executor", 0755);
 
         $this->beforeApplicationDestroyed(static fn () => File::deleteDirectory($folder));
 

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { useImageStack, useLastImage, useUnsavedImages } from "./useImageStack";
+import { useImageStack, useUnsavedImages } from "./useImageStack";
 import type { ImageBlockData } from "@generated/types/toolkits";
 
 function block(key: string, version = 1): ImageBlockData {
@@ -76,7 +76,6 @@ describe("useImageStack", () => {
         stack.remove("python");
         stack.close();
 
-        expect(unsaved.isUnsaved("reviewer")).toBe(true);
         expect(unsaved.hasUnsaved()).toBe(true);
 
         stack.open("reviewer", [block("python"), block("search")]);
@@ -84,34 +83,10 @@ describe("useImageStack", () => {
         expect(stack.pins.value).toEqual(["search@1"]);
     });
 
-    it("puts a toolkit dropped on a closed image on it once that opens", () => {
-        stack.close();
-        stack.addOnOpen("writer", block("data"));
-        stack.open("writer", [block("python")]);
-
-        expect(stack.pins.value).toEqual(["data@1", "python@1"]);
-    });
-
     it("counts a newer version as a change", () => {
         stack.renew("python", 2);
 
         expect(stack.isChanged.value).toBe(true);
         expect(stack.takenOut.value).toEqual([]);
-    });
-
-    it("remembers the image that was open last with what is on it, until all images show again", () => {
-        const last = useLastImage();
-
-        stack.remove("python");
-        stack.close();
-
-        expect(last.lastId.value).toBe("reviewer");
-        expect(last.holds("reviewer", "python")).toBe(false);
-        expect(last.holds("reviewer", "search")).toBe(true);
-        expect(last.holds("writer", "search")).toBeUndefined();
-
-        last.forget();
-
-        expect(last.lastId.value).toBeNull();
     });
 });

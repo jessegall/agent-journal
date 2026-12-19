@@ -6,12 +6,12 @@ namespace Domain\Toolkits;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\Option;
+use App\Http\Data\PageActionData;
 use Domain\Toolkits\Catalog\CatalogueEntrySource;
 use Domain\Toolkits\Catalog\ToolkitManifestReader;
 use Domain\Toolkits\Commands\RequestToolkitBuild\RequestToolkitBuildCommand;
 use Domain\Toolkits\Data\AddableToolkitsData;
 use Domain\Toolkits\Data\EntryReferenceData;
-use Domain\Toolkits\Data\ToolkitEditorData;
 use Domain\Toolkits\Data\ToolkitManifestData;
 use Domain\Toolkits\Dto\EntryTree;
 use Domain\Toolkits\Dto\ImageBuild;
@@ -77,7 +77,7 @@ final readonly class ToolkitsApi implements Contracts\ToolkitsApi
 
         return AddableToolkitsData::from([
             'title' => __('toolkits.chooser.title'),
-            'newToolkit' => ToolkitEditorData::action(ToolkitEditorData::CREATE),
+            'openToolkits' => PageActionData::visit(__('toolkits.chooser.open_toolkits'), route('toolkits.index')),
             'items' => $this->usage->itemsOf($toolkits->values()->all()),
         ]);
     }

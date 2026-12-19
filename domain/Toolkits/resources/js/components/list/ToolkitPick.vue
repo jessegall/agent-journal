@@ -30,7 +30,9 @@ const emit = defineEmits<{
             <span class="font-medium text-text">{{ pick.name }}</span>
             <span class="truncate font-mono text-small text-text-3">{{ pick.source }}</span>
         </span>
-        <span class="grid size-6.5 place-items-center rounded-button text-text-3 group-hover/pick:bg-hover group-hover/pick:text-text">
+        <span
+            class="grid size-6.5 place-items-center rounded-button text-text-3 group-hover/pick:bg-hover group-hover/pick:text-text"
+        >
             <Icon name="plus" :size="14" />
         </span>
     </BaseButton>

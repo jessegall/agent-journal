@@ -1,7 +1,7 @@
 import { PageActionData, ReaderStateData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, CreationFormData, Icon, IconMark, MenuReferenceData, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
 export type AddableToolkitsData = {
 readonly title: string,
-readonly newToolkit: PageActionData,
+readonly openToolkits: PageActionData,
 readonly items: ToolkitEntryListItemData[],
 };
 export type ArchiveFileData = {
@@ -180,12 +180,6 @@ readonly status: BuildStatus,
 readonly finishedSteps: string[],
 readonly leftOutCommands: string[],
 readonly problem: string | null,
-};
-export type ImageChoiceData = {
-readonly recordId: string,
-readonly name: string,
-readonly href: string,
-readonly hasToolkit: boolean,
 };
 export type ImageCommandData = {
 readonly name: string,
@@ -464,7 +458,6 @@ readonly revisions: ToolkitRevisionResource[],
 };
 export type ToolkitEntryShowPage = {
 reader?: RecordReaderData,
-position?: ToolkitPositionData,
 editor?: ToolkitEditorData,
 editorReview?: ToolkitEditorReviewData,
 toolEditor?: ToolEditorData,
@@ -499,10 +492,6 @@ readonly type: string,
 readonly source: string,
 readonly commands: string[],
 readonly isTool: boolean,
-};
-export type ToolkitPositionData = {
-readonly block?: ImageBlockData,
-readonly images: ImageChoiceData[],
 };
 export type ToolkitProbeResource = {
 readonly id: string,

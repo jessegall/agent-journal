@@ -8,16 +8,12 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\AgentSessionReader;
 use App\Http\Actions\ReaderActionAddress;
-use App\Http\Data\PageActionData;
-use App\Http\Data\PageActionSetData;
-use App\Http\Data\PageMenuData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Profiles\Commands\ArrangeToolkitSelection\ArrangeToolkitSelectionCommand;
 use Domain\Profiles\Commands\SaveToolkitSelection\SaveToolkitSelectionCommand;
 use Domain\Profiles\Data\ImageData;
 use Domain\Profiles\Data\ImageSaveData;
 use Domain\Profiles\Data\ImageStepsData;
-use Domain\Profiles\Enums\SelectionMode;
 use Domain\Profiles\Http\Requests\ProfileRequest;
 use Domain\Profiles\Images\ProfileImageReader;
 use Domain\Profiles\Models\Profile;
@@ -64,13 +60,8 @@ final readonly class ImageResolver implements PageResolver
             static fn (ToolkitSelection $found): int => $found->applied_version,
         )->getOrElse(0);
 
-        $arrangeHref = ReaderActionAddress::withoutRecord(ArrangeToolkitSelectionCommand::class, [
-            'profile' => $profile->id,
-        ]);
-
         return ImageData::builder()
             ->profileId($profile->id)
-            ->name($profile->name)
             ->state($image->state())
             ->statusLine($image->statusLine())
             ->runningLine(trans_choice('profiles.image.keeping', $keeping))
@@ -81,9 +72,8 @@ final readonly class ImageResolver implements PageResolver
             ->baseCommands($image->baseCommands)
             ->saves($selection->map($this->savesOf(...))->getOrElse([]))
             ->version($version)
-            ->saveHref(self::saveAddressOf($profile, ['notice' => __('profiles.image.saved')]))
-            ->arrangeHref($arrangeHref)
-            ->actions(self::actionsOf($profile, $image, $version))
+            ->saveHref(self::saveAddressOf($profile))
+            ->arrangeHref(self::arrangeAddressOf($profile))
             ->build();
     }
 
@@ -142,50 +132,21 @@ final readonly class ImageResolver implements PageResolver
     }
 
     /**
-     * The menu of the image: its profile, and Delete while it holds a toolkit, which saves it with none.
+     * The address that saves the profile's toolkits.
      */
-    private static function actionsOf(Profile $profile, ToolkitImage $image, int $version): PageActionSetData
+    private static function saveAddressOf(Profile $profile): string
     {
-        $openProfile = PageActionData::visit(__('profiles.image.open_profile'), route('profiles.show', $profile->id));
-        $actions = [$openProfile];
-
-        if ($image->toolkitNames() !== []) {
-            $address = self::saveAddressOf($profile, [
-                'version' => $version,
-                'mode' => SelectionMode::Save->value,
-                'notice' => __('profiles.image.deleted', ['name' => $profile->name]),
-            ]);
-
-            $confirm = __('profiles.image.delete_confirm', ['name' => $profile->name]);
-
-            $actions[] = PageActionData::post(__('profiles.image.delete'), $address)
-                ->withConfirm($confirm)
-                ->asDangerous();
-        }
-
-        $menu = PageMenuData::from([
-            'label' => __('profiles.image.menu', ['name' => $profile->name]),
-            'actions' => $actions,
-        ]);
-
-        return PageActionSetData::from([
-            'primary' => Optional::create(),
-            'menu' => $menu,
+        return ReaderActionAddress::withoutRecord(SaveToolkitSelectionCommand::class, [
+            'profile' => $profile->id,
+            'notice' => __('profiles.image.saved'),
         ]);
     }
 
     /**
-     * The address that saves the profile's image with the values given.
-     *
-     * @param  Profile  $profile
-     * @param  array<string, string|int>  $values
-     * @return string
+     * The address that keeps the order of the profile's toolkits.
      */
-    private static function saveAddressOf(Profile $profile, array $values): string
+    private static function arrangeAddressOf(Profile $profile): string
     {
-        return ReaderActionAddress::withoutRecord(SaveToolkitSelectionCommand::class, [
-            'profile' => $profile->id,
-            ...$values,
-        ]);
+        return ReaderActionAddress::withoutRecord(ArrangeToolkitSelectionCommand::class, ['profile' => $profile->id]);
     }
 }

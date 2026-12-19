@@ -69,7 +69,7 @@ function isFree(item: ToolkitEntryListItemData): boolean {
             <h2 class="text-body font-semibold text-text">{{ addable.title }}</h2>
             <span class="text-small text-text-3">{{ addable.items.length }}</span>
             <span class="flex-1" />
-            <PageActionButton :action="addable.newToolkit" />
+            <PageActionButton :action="addable.openToolkits" />
         </div>
         <div class="flex flex-none flex-wrap items-center gap-2 border-b border-line px-6 pb-3.5">
             <SearchField
@@ -93,7 +93,7 @@ function isFree(item: ToolkitEntryListItemData): boolean {
             <template v-if="items.length === 0">
                 <div class="flex flex-col items-center gap-2.5 px-4 py-8 text-center text-field text-text-3">
                     <p>{{ emptyListLine(words) }}</p>
-                    <PageActionButton :action="addable.newToolkit" />
+                    <PageActionButton :action="addable.openToolkits" />
                 </div>
             </template>
         </div>

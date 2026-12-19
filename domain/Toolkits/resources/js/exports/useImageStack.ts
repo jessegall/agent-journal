@@ -23,13 +23,7 @@ class Stack {
 /** The images that were opened, by the record they belong to; one with changes stays until it is saved or they are discarded. */
 const stacks = shallowReactive(new Map<string, Stack>());
 
-/** A toolkit dropped on an image that is not open yet, put on it once it opens. */
-const waiting = new Map<string, ImageBlockData>();
-
 const openId = ref<string | null>(null);
-
-/** The image a user came from, until they go back to all images. */
-const lastId = ref<string | null>(null);
 
 export function pinOf(block: ImageBlockData): string {
     return `${block.key}@${block.version}`;
@@ -77,27 +71,14 @@ export function useImageStack() {
         /** Opens the image with the toolkits it was saved with; changes made to it before stay. */
         open(recordId: string, saved: readonly ImageBlockData[]): void {
             const known = stacks.get(recordId);
-            const dropped = waiting.get(recordId);
 
             stacks.set(recordId, new Stack(saved, known?.isChanged ? known.blocks : saved));
             openId.value = recordId;
-            lastId.value = recordId;
-            waiting.delete(recordId);
-
-            if (dropped) add(dropped);
         },
 
         close(): void {
             openId.value = null;
         },
-
-        /** Hands the toolkits of the open image to another record's image, to be saved there once that opens. */
-        moveTo(recordId: string): void {
-            stacks.set(recordId, new Stack([], blocks.value));
-        },
-
-        /** Puts the toolkit on an image once that opens. */
-        addOnOpen: (recordId: string, block: ImageBlockData) => waiting.set(recordId, block),
 
         has: (key: string): boolean => blocks.value.some((block) => block.key === key),
 
@@ -128,20 +109,9 @@ export function useImageStack() {
     };
 }
 
-/** The image that was open last, and whether an image has a toolkit on it, saved or not; unknown for one never opened. */
-export function useLastImage() {
-    return {
-        lastId: readonly(lastId),
-        holds: (recordId: string, key: string): boolean | undefined =>
-            stacks.get(recordId)?.blocks.some((block) => block.key === key),
-        forget: (): void => void (lastId.value = null),
-    };
-}
-
 /** Which images have changes that are not saved. */
 export function useUnsavedImages() {
     return {
-        isUnsaved: (recordId: string): boolean => stacks.get(recordId)?.isChanged ?? false,
         hasUnsaved: (): boolean => [...stacks.values()].some((held) => held.isChanged),
         forget: (): void => stacks.clear(),
     };

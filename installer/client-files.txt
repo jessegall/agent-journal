@@ -1,4 +1,4 @@
-bin/journal-segment	app/Drivers/resources/journal-segment.sh
+bin/journal-command-executor	app/Drivers/resources/journal-command-executor.sh
 browser/open-page.json	resources/terminal/browser/open-page.json
 chat-values.jq	domain/Terminals/resources/terminal/chat-values.jq
 claude-channel.json	resources/terminal-programs/claude/claude-channel.json

@@ -90,6 +90,7 @@ use Override;
  * @property ClearableOption<string> $origin_subject
  * @property ClearableOption<string> $native_key
  * @property-read Account $account
+ * @property-read \App\Engine\Actors\Models\Actor $actor
  * @property-read Collection<int, Agent> $children
  * @property-read int|null $children_count
  * @property-read NativeOccurrence|null $nativeOccurrence

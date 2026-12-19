@@ -7,6 +7,7 @@ namespace Domain\Profiles\Http\Layouts;
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
 use App\Engine\Instructions\Contracts\InstructionComposer;
+use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
@@ -76,5 +77,11 @@ abstract class ProfilesPageLayout extends ListPageLayout
     final protected function wayLine(): string
     {
         return __('profiles.landing.way_line');
+    }
+
+    #[Override]
+    final protected function topComponent(): Option
+    {
+        return self::relativeComponent('components/image/UnsavedToolkits');
     }
 }

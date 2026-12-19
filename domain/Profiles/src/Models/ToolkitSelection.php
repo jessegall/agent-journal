@@ -250,6 +250,14 @@ final class ToolkitSelection extends RootModel
     }
 
     /**
+     * The names of the toolkits of the latest choice, as one line.
+     */
+    public function toolkitNames(): string
+    {
+        return implode(', ', array_map(static fn (FrozenEntryData $toolkit): string => $toolkit->name, $this->stack()));
+    }
+
+    /**
      * The toolkits of the applied choice from the top of the image down, in the order their owner gave them; one without
      * a place yet stands on top.
      *

@@ -8,12 +8,10 @@ use App\Drivers\Contracts\LockedFileSource;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\Data\DialogReferenceData;
-use Domain\Profiles\Http\Pages\ImageShowPage;
+use Domain\Profiles\Http\Pages\ProfileToolkitsPage;
 use Domain\Profiles\Resources\ProfileResource;
 use Domain\Profiles\Tests\Support\SavesToolkitChoices;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
-use Domain\Toolkits\Data\ToolkitEditorData;
 use Domain\Toolkits\Exceptions\ReleaseFileRefused;
 use Domain\Toolkits\Tests\Support\RefusingFileSource;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
@@ -21,8 +19,8 @@ use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
 use Inertia\Testing\AssertableInertia;
 use Override;
 
-#[PageTest(ImageShowPage::class)]
-final class ImageShowPageTest extends EngineTestCase
+#[PageTest(ProfileToolkitsPage::class)]
+final class ProfileToolkitsPageTest extends EngineTestCase
 {
     use SavesToolkitChoices;
     use SeedsProfiles;
@@ -50,7 +48,6 @@ final class ImageShowPageTest extends EngineTestCase
     public function test_an_image_without_toolkits_is_only_the_base_and_ready(): void
     {
         $this->openImage(fn (AssertableInertia $page) => $page
-            ->where('image.name', 'Researcher')
             ->where('image.state.label', __('toolkits.states.ready'))
             ->has('image.blocks', 0)
             ->has('image.saves', 0)
@@ -170,17 +167,13 @@ final class ImageShowPageTest extends EngineTestCase
                 ->where('draft.removed', ['demo'])));
     }
 
-    public function test_the_image_takes_the_whole_page_with_every_toolkit_to_add_beside_it(): void
+    public function test_the_tab_stands_beside_the_profile_with_every_toolkit_to_add(): void
     {
         $this->get(
-            route('profiles.images.show', $this->profile->id),
+            route('profiles.toolkits', $this->profile->id),
         )->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('frame.isListHidden', true)
-            ->missing('frame.phoneTabs')
-            ->where(
-                'addable.newToolkit.dialog.key',
-                DialogReferenceData::to(ToolkitEditorData::class)->for(ToolkitEditorData::CREATE)->key,
-            )
+            ->where('panel.openKey', 'toolkits')
+            ->where('addable.openToolkits.href', route('toolkits.index'))
             ->where(
                 'addable.items',
                 static fn ($items): bool => collect($items)->pluck('block.key')->contains('demo-kit'),
@@ -209,29 +202,11 @@ final class ImageShowPageTest extends EngineTestCase
                 ->where('draft.blocks.0.commands.0.isClashing', true)));
     }
 
-    public function test_delete_saves_the_image_with_no_toolkits_and_its_menu_opens_the_profile(): void
-    {
-        $this->saveKits($this->profile, 0, ['demo-kit@1']);
-
-        $actions = $this->get(
-            route('profiles.images.show', $this->profile->id),
-        )->inertiaProps('image.actions.menu.actions');
-
-        $this->assertSame(route('profiles.show', $this->profile->id), $actions[0]['href']);
-        $this->assertTrue($actions[1]['isDangerous']);
-
-        $this->post($actions[1]['href'])->assertRedirect();
-
-        $this->openImage(fn (AssertableInertia $page) => $page
-            ->where('image.blocks', [])
-            ->has('image.actions.menu.actions', 1));
-    }
-
     public function test_a_hidden_profile_has_no_image_page(): void
     {
         $hidden = $this->hiddenProfile('toolkits.try');
 
-        $this->withExceptionHandling()->get(route('profiles.images.show', $hidden->id))->assertNotFound();
+        $this->withExceptionHandling()->get(route('profiles.toolkits', $hidden->id))->assertNotFound();
     }
 
     /**
@@ -242,7 +217,7 @@ final class ImageShowPageTest extends EngineTestCase
      */
     private function draftAddress(array $chosen): string
     {
-        return route('profiles.images.show', [
+        return route('profiles.toolkits', [
             'profile' => $this->profile->id,
             'chosen' => $chosen,
         ]);
@@ -255,6 +230,6 @@ final class ImageShowPageTest extends EngineTestCase
      */
     private function openImage(callable $probe): void
     {
-        $this->get(route('profiles.images.show', $this->profile->id))->assertInertia($probe);
+        $this->get(route('profiles.toolkits', $this->profile->id))->assertInertia($probe);
     }
 }

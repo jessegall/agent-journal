@@ -22,7 +22,7 @@ use Illuminate\Container\Container;
 final class ProfileActionsData extends RecordActionsData
 {
     /**
-     * Editing the profile, reading what its agents read, duplicating it, showing its agents, then deleting it.
+     * Editing the profile, choosing its toolkits, reading what its agents read, duplicating it, showing its agents, then deleting it.
      */
     public static function fromProfile(Profile $profile): self
     {
@@ -33,7 +33,9 @@ final class ProfileActionsData extends RecordActionsData
         $duplicate = PageActionData::ofCommand($label, DuplicateProfileCommand::class, $profile->id, $values);
         $agents = PageActionData::visit(__('profiles.actions.show_agents'), route('profiles.agents', $profile->id));
 
-        return self::of([$preview, $duplicate, $agents])
+        $toolkits = PageActionData::visit(__('profiles.actions.choose_toolkits'), route('profiles.toolkits', $profile->id));
+
+        return self::of([$toolkits, $preview, $duplicate, $agents])
             ->withPrimaryForm(__('profiles.form.edit_label'), $edit)
             ->withDelete(
                 DeleteProfileCommand::class,

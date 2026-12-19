@@ -35,7 +35,7 @@ final class NamedImage extends JournalDto implements ToolkitHolder
             $profile->id,
             $profile->number,
             $profile->name,
-            route('profiles.images.show', $profile->id),
+            route('profiles.toolkits', $profile->id),
             $version,
             $image,
         );

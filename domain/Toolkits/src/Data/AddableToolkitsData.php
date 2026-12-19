@@ -17,12 +17,12 @@ final class AddableToolkitsData extends JournalData
 {
     /**
      * @param  string  $title
-     * @param  PageActionData  $newToolkit  opens the dialog of a new toolkit over the page
+     * @param  PageActionData  $openToolkits  goes to the page where toolkits are made
      * @param  list<ToolkitEntryListItemData>  $items
      */
     public function __construct(
         public readonly string $title,
-        public readonly PageActionData $newToolkit,
+        public readonly PageActionData $openToolkits,
         #[DataCollectionOf(ToolkitEntryListItemData::class)]
         public readonly array $items,
     ) {}

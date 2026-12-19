@@ -1,5 +1,5 @@
-import { ReaderStateData, PageActionSetData, Icon, IconMark, MenuReferenceData, PageActionData, UsageData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageLinkData, ToolType, CreationFormData, RecordReaderData, PublicationReviewData, InstructionPreviewData, PagePanelData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
-import { ImageRepairData, ImageBlockData, AddableToolkitsData, ToolkitEditorData, ToolkitEditorReviewData, ToolEditorData, ToolkitArchiveFormData, ToolkitImage, ToolkitManifestData } from '../toolkits';
+import { ReaderStateData, ToolType, PageActionData, CreationFormData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, Icon, IconMark, MenuReferenceData, UsageData, RecordReaderData, PublicationReviewData, InstructionPreviewData, PagePanelData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
+import { ImageRepairData, ImageBlockData, ToolkitImage, AddableToolkitsData, ToolkitManifestData } from '../toolkits';
 import { AddAccountDialogData } from '../agents';
 export type AgentProfileResource = {
 readonly id: string,
@@ -29,7 +29,6 @@ readonly excludedInstructions?: string[],
 };
 export type ImageData = {
 readonly profileId: string,
-readonly name: string,
 readonly state: ReaderStateData,
 readonly runningLine: string,
 readonly steps?: ImageStepsData,
@@ -41,7 +40,6 @@ readonly saves: ImageSaveData[],
 readonly version: number,
 readonly saveHref: string,
 readonly arrangeHref: string,
-readonly actions: PageActionSetData,
 readonly statusLine: string | null,
 };
 export type ImageDraftData = {
@@ -52,18 +50,6 @@ readonly removed: string[],
 readonly problem: string | null,
 readonly preview: string | null,
 };
-export type ImageListItemData = {
-readonly key: string,
-readonly label: string,
-readonly line: string | null,
-readonly icon: Icon,
-readonly mark: IconMark | null,
-readonly markLabel: string | null,
-readonly contextMenu: MenuReferenceData | null,
-readonly actions: PageActionData[],
-readonly usageBar?: UsageData,
-readonly href: string | null,
-};
 export type ImageSaveData = {
 readonly number: number,
 readonly title: string,
@@ -72,55 +58,10 @@ readonly savedBy: string,
 readonly isInUse: boolean,
 readonly blocks: ImageBlockData[],
 };
-export type ImageShowPage = {
-image?: ImageData,
-draft?: ImageDraftData,
-addable?: AddableToolkitsData,
-editor?: ToolkitEditorData,
-editorReview?: ToolkitEditorReviewData,
-toolEditor?: ToolEditorData,
-archive?: ToolkitArchiveFormData,
-results?: ListResultsData,
-frame?: ListFrameData,
-landing?: ListLandingData | null,
-filters?: ListFiltersData,
-dialogDraft?: DialogDraftData | null,
-pendingAction?: PageActionData | null,
-selectedKey: string | null,
-hasTopBar: boolean,
-};
 export type ImageStepsData = {
 readonly count: number,
 readonly done: number,
 readonly line: string,
-};
-export type ImagesPage = {
-editor?: ToolkitEditorData,
-editorReview?: ToolkitEditorReviewData,
-toolEditor?: ToolEditorData,
-archive?: ToolkitArchiveFormData,
-results?: ListResultsData,
-frame?: ListFrameData,
-landing?: ListLandingData | null,
-filters?: ListFiltersData,
-dialogDraft?: DialogDraftData | null,
-pendingAction?: PageActionData | null,
-selectedKey: string | null,
-hasTopBar: boolean,
-};
-export type ImagesPageLayout = {
-editor?: ToolkitEditorData,
-editorReview?: ToolkitEditorReviewData,
-toolEditor?: ToolEditorData,
-archive?: ToolkitArchiveFormData,
-results?: ListResultsData,
-frame?: ListFrameData,
-landing?: ListLandingData | null,
-filters?: ListFiltersData,
-dialogDraft?: DialogDraftData | null,
-pendingAction?: PageActionData | null,
-selectedKey: string | null,
-hasTopBar: boolean,
 };
 export type NamedImage = {
 readonly profileId: string,
@@ -129,33 +70,6 @@ readonly name: string,
 readonly href: string,
 readonly version: number,
 readonly image: ToolkitImage,
-};
-export type NewImageData = {
-readonly title: string,
-readonly profileLabel: string,
-readonly profilePlaceholder: string,
-readonly profileHint: string,
-readonly listHref: string,
-readonly profiles: PageLinkData[],
-readonly newProfile: PageLinkData,
-readonly baseLine: string,
-readonly baseCommands: string[],
-};
-export type NewImagePage = {
-newImage?: NewImageData,
-addable?: AddableToolkitsData,
-editor?: ToolkitEditorData,
-editorReview?: ToolkitEditorReviewData,
-toolEditor?: ToolEditorData,
-archive?: ToolkitArchiveFormData,
-results?: ListResultsData,
-frame?: ListFrameData,
-landing?: ListLandingData | null,
-filters?: ListFiltersData,
-dialogDraft?: DialogDraftData | null,
-pendingAction?: PageActionData | null,
-selectedKey: string | null,
-hasTopBar: boolean,
 };
 export type ProfileAccessData = {
 readonly tools: ToolType[],
@@ -268,6 +182,23 @@ selectedKey: string | null,
 hasTopBar: boolean,
 };
 export type ProfileShowPageLayout = {
+reader?: RecordReaderData,
+review?: PublicationReviewData,
+preview?: InstructionPreviewData,
+panel?: PagePanelData,
+results?: ListResultsData,
+frame?: ListFrameData,
+landing?: ListLandingData | null,
+filters?: ListFiltersData,
+dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
+selectedKey: string | null,
+hasTopBar: boolean,
+};
+export type ProfileToolkitsPage = {
+image?: ImageData,
+draft?: ImageDraftData,
+addable?: AddableToolkitsData,
 reader?: RecordReaderData,
 review?: PublicationReviewData,
 preview?: InstructionPreviewData,

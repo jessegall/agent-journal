@@ -66,7 +66,13 @@ function leave(): void {
 
 <template>
     <template v-if="wantedAddress">
-        <AlertDialog :open="true" v-bind="prompt" initial-focus="[data-leave-stay]" data-leave-confirmation @close="stay">
+        <AlertDialog
+            :open="true"
+            v-bind="prompt"
+            initial-focus="[data-leave-stay]"
+            data-leave-confirmation
+            @close="stay"
+        >
             <template #mark><Icon name="warning" :size="16" /></template>
             <template #footer>
                 <GhostButton data-leave-stay @click="stay">

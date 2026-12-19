@@ -28,13 +28,10 @@ use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Events\ProfileAgentAdded;
 use Domain\Profiles\Events\ProfileHiddenValuesUpdated;
 use Domain\Profiles\Events\ProfileUpdated;
-use Domain\Profiles\Http\Pages\ImageShowPage;
-use Domain\Profiles\Http\Pages\ImagesPage;
-use Domain\Profiles\Http\Pages\NewImagePage;
 use Domain\Profiles\Http\Pages\ProfileAgentsPage;
 use Domain\Profiles\Http\Pages\ProfileShowPage;
 use Domain\Profiles\Http\Pages\ProfilesIndexPage;
-use Domain\Profiles\Http\Tabs\ImagesTab;
+use Domain\Profiles\Http\Pages\ProfileToolkitsPage;
 use Domain\Profiles\Instructions\ProfileBriefSource;
 use Domain\Profiles\Instructions\ProfileInstructionFilter;
 use Domain\Profiles\Instructions\ProfileNamePlaceholder;
@@ -230,14 +227,7 @@ final readonly class ProfilesDomain implements Domain, ExtensionProvider, Publis
     #[Override]
     public function screens(): array
     {
-        return [
-            ProfilesIndexPage::class,
-            ProfileShowPage::class,
-            ProfileAgentsPage::class,
-            ImagesPage::class,
-            NewImagePage::class,
-            ImageShowPage::class,
-        ];
+        return [ProfilesIndexPage::class, ProfileShowPage::class, ProfileAgentsPage::class, ProfileToolkitsPage::class];
     }
 
     /**
@@ -253,7 +243,6 @@ final readonly class ProfilesDomain implements Domain, ExtensionProvider, Publis
             HiddenProfileAgentSource::class,
             ProfileInstructionFilter::class,
             ProfileToolkitChoiceSource::class,
-            ImagesTab::class,
         ];
     }
 }

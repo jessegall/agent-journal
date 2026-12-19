@@ -19,6 +19,7 @@ return [
     'actions.duplicated' => 'Profile duplicated.',
     'actions.label' => 'New profile',
     'actions.show_agents' => 'Show agents',
+    'actions.choose_toolkits' => 'Choose toolkits',
 
     // ----------[ Attributes ]----------
 
@@ -96,11 +97,8 @@ return [
 
     'frontend.image.adds' => 'Adds',
     'frontend.image.base' => 'Base image',
-    'frontend.image.base_only' => 'Base image only',
-    'frontend.image.cancel' => 'Cancel',
+    'frontend.image.base_only' => 'None yet',
     'frontend.image.commands' => ':count commands',
-    'frontend.image.create' => 'Create',
-    'frontend.image.create_needs' => 'Choose a profile and at least one toolkit.',
     'frontend.image.details' => 'Details',
     'frontend.image.discard' => 'Discard',
     'frontend.image.drop' => 'Drop to add :name',
@@ -108,10 +106,8 @@ return [
     'frontend.image.earlier' => 'Go back to build :number',
     'frontend.image.empty' => 'Drag toolkits here',
     'frontend.image.empty_line' => 'Or press Add on a toolkit beside this.',
-    'frontend.image.every_profile' => 'Every profile has an image. Make a new profile to add another.',
-    'frontend.image.eyebrow' => 'Image',
     'frontend.image.in_use' => 'in use',
-    'frontend.image.on_image' => 'On this image',
+    'frontend.image.on_image' => 'Toolkits',
     'frontend.image.one_command' => '1 command',
     'frontend.image.one_toolkit' => '1 toolkit',
     'frontend.image.order' => 'Arrange them as you like. The order changes nothing for agents.',
@@ -130,28 +126,10 @@ return [
     // ----------[ Image ]----------
 
     'image.base' => 'Always there',
-    'image.delete' => 'Delete',
-    'image.delete_confirm' => 'Delete this image? New agents on :name start with the base image. Running agents keep what they started with.',
-    'image.deleted' => 'The image of :name is deleted.',
     'image.keeping' => '{0} |{1} 1 running agent keeps what it started with.|[2,*] :count running agents keep what they started with.',
-    'image.menu' => 'More for :name',
-    'image.open_profile' => 'Open profile',
     'image.save' => 'Build :number · :toolkits',
     'image.saved' => 'Saved. Building the image.',
     'image.step' => 'Step :step of :count',
-
-    // ----------[ Images ]----------
-
-    'images.bare_profiles.title' => 'Profiles without an image',
-    'images.empty_notice.text' => 'Choose a profile beside the list to give its agents toolkits.',
-    'images.empty_notice.title' => 'No images yet',
-    'images.new.new_profile' => 'New profile',
-    'images.new.profile_hint' => 'New agents on this profile start with the image.',
-    'images.new.profile_label' => 'Profile',
-    'images.new.profile_placeholder' => 'Choose a profile',
-    'images.new_image' => 'New image',
-    'images.tab_line' => 'An image is what the agents on a profile start with.',
-    'images.way_line' => 'Choose a profile and the toolkits its agents get.',
 
     // ----------[ Instructions ]----------
 
@@ -285,7 +263,7 @@ return [
 
     'title' => 'Profiles',
 
-    // ----------[ Views ]----------
+    // ----------[ Toolkits ]----------
 
-    'views.images' => 'Images',
+    'toolkits.label' => 'Toolkits',
 ];

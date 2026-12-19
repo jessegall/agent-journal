@@ -8,7 +8,6 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
 use App\Engine\Options\Option;
-use App\Http\Data\PageActionSetData;
 use App\Http\Data\ReaderStateData;
 use Domain\Profiles\Data\ImageData;
 use Domain\Profiles\Data\ImageStepsData;
@@ -26,7 +25,6 @@ final class ImageDataBuilding extends ValueBuilding
      */
     private const array REQUIRED = [
         'profileId',
-        'name',
         'state',
         'runningLine',
         'steps',
@@ -35,7 +33,6 @@ final class ImageDataBuilding extends ValueBuilding
         'version',
         'saveHref',
         'arrangeHref',
-        'actions',
     ];
 
     /**
@@ -47,17 +44,6 @@ final class ImageDataBuilding extends ValueBuilding
     public function profileId(string $profileId): self
     {
         return $this->with('profileId', $profileId);
-    }
-
-    /**
-     * The builder with the name set.
-     *
-     * @param  string  $name
-     * @return self
-     */
-    public function name(string $name): self
-    {
-        return $this->with('name', $name);
     }
 
     /**
@@ -179,17 +165,6 @@ final class ImageDataBuilding extends ValueBuilding
     public function arrangeHref(string $arrangeHref): self
     {
         return $this->with('arrangeHref', $arrangeHref);
-    }
-
-    /**
-     * The builder with the actions set.
-     *
-     * @param  PageActionSetData  $actions
-     * @return self
-     */
-    public function actions(PageActionSetData $actions): self
-    {
-        return $this->with('actions', $actions);
     }
 
     /**

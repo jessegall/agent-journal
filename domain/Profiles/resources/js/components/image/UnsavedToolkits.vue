@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import LeaveConfirmation from "@components/dialog/LeaveConfirmation.vue";
-import { useUnsavedImages } from "./useImageStack";
+import { useUnsavedImages } from "@domain/toolkits/exports/useImageStack";
 import { translate } from "@shared/translate";
 
 /**
- * Asks before the pages of the toolkits are left while an image has changes that are not saved.
+ * Warns before the profiles are left while the toolkits chosen for one are not saved.
  */
 
 // ----------[ Setup ]----------
 
-const TOOLKITS = "/toolkits";
+const PROFILES = "/profiles";
 
 const QUESTION = {
     title: translate("toolkits.frontend.image.leave_title"),
@@ -22,5 +22,5 @@ const { hasUnsaved, forget } = useUnsavedImages();
 </script>
 
 <template>
-    <LeaveConfirmation :prompt="QUESTION" :is-unsaved="hasUnsaved" :within="TOOLKITS" @leave="forget" />
+    <LeaveConfirmation :prompt="QUESTION" :is-unsaved="hasUnsaved" :within="PROFILES" @leave="forget" />
 </template>

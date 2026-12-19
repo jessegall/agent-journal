@@ -658,7 +658,7 @@ write_chat_config() (
     mkdir -p "$homes" && chmod 700 "$homes" || return 1
     mkdir "$config" || return 1
     # The archive keeps no file modes, so the segment wrapper the rewritten shell lines run is made runnable here.
-    chmod 0755 "$JOURNAL_BUNDLE/bin/journal-segment" || return 1
+    chmod 0755 "$JOURNAL_BUNDLE/bin/journal-command-executor" || return 1
     prepare_program "$config" "$origin" || return 1
     printf '%s\n' "$config"
 )

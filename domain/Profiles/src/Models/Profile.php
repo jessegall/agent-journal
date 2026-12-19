@@ -94,10 +94,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> offered()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- * @method static \App\Engine\Domains\ModelQuery<static> withImageContainingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
- * @method static \App\Engine\Domains\ModelQuery<static> withToolkits()
- * @method static \App\Engine\Domains\ModelQuery<static> withoutToolkits()
  *
  * @mixin \Eloquent
  */
@@ -548,43 +545,6 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     protected function named(Builder $query, string $name): void
     {
         $query->where('name', $name);
-    }
-
-    /**
-     * Keeps the profiles whose image holds a toolkit.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function withToolkits(Builder $query): void
-    {
-        $query->whereHas('toolkitSelection', static fn (Builder $selection) => $selection->withPrograms());
-    }
-
-    /**
-     * Keeps the profiles whose image is the base alone.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function withoutToolkits(Builder $query): void
-    {
-        $query->whereDoesntHave('toolkitSelection', static fn (Builder $selection) => $selection->withPrograms());
-    }
-
-    /**
-     * Keeps the profiles whose own name, or the name of a toolkit on their image, holds the words.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $words
-     */
-    #[Scope]
-    protected function withImageContainingWords(Builder $query, string $words): void
-    {
-        $query->containingWords($words)->orWhereHas(
-            'toolkitSelection.latestChoice',
-            static fn (Builder $choice) => $choice->containingToolkitNamed($words),
-        );
     }
 
     /**

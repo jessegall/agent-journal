@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Domain\Profiles\Data;
 
 use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Data\RecordReaderData;
 use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Models\ToolkitSelection;
 use Illuminate\Support\Str;
 
 /**
@@ -34,6 +36,7 @@ final class ProfileReaderData extends RecordReaderData
             ->withField(__('profiles.reader_folders'), self::listOf($access->folders))
             ->withField(__('profiles.form.journal_dispatch'), self::switchOf($access->canDispatchSubagents))
             ->withField(__('profiles.form.native_dispatch'), self::switchOf($access->canDispatchNativeSubagents))
+            ->withField(__('profiles.toolkits.label'), self::toolkitsOf($profile))
             ->withField(__('profiles.reader_requirements'), self::requirementsOf($profile))
             ->withMarkdownBody($profile->brief);
     }
@@ -52,6 +55,16 @@ final class ProfileReaderData extends RecordReaderData
         return $requirements->map(
             static fn (ProfileRequirementData $requirement): string => "{$requirement->name}: {$requirement->command}",
         )->implode(', ');
+    }
+
+    /**
+     * The profile's toolkits as one line, or that there are none.
+     */
+    private static function toolkitsOf(Profile $profile): string
+    {
+        return Option::fromValue($profile->toolkitSelection)
+            ->flatMap(static fn (ToolkitSelection $selection): Option => Option::fromValue($selection->toolkitNames()))
+            ->getOrElse(__('toolkits.images.bare'));
     }
 
     /**

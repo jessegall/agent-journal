@@ -33,7 +33,7 @@ function item(key: string, label: string, commands: string[]): ToolkitEntryListI
 
 const addable: AddableToolkitsData = {
     title: "Toolkits",
-    newToolkit: { label: "New toolkit", dialog: { key: "toolkits.create" } } as AddableToolkitsData["newToolkit"],
+    openToolkits: { label: "Open Toolkits", href: "/toolkits" } as AddableToolkitsData["openToolkits"],
     items: [item("search", "Search", ["rg", "fd"]), item("data", "Data work", ["duckdb", "qsv"])],
 };
 

@@ -2,8 +2,6 @@
 import { router, useForm, usePage } from "@inertiajs/vue3";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import ReaderColumns from "@components/layout/ReaderColumns.vue";
-import HeaderActions from "@components/reader/HeaderActions.vue";
-import RecordHeader from "@components/reader/RecordHeader.vue";
 import AddToolkitDialog from "@domain/toolkits/exports/AddToolkitDialog.vue";
 import ImageChangeBar from "./ImageChangeBar.vue";
 import ImageProgress from "./ImageProgress.vue";
@@ -18,9 +16,8 @@ import type { ImageData, ImageDraftData, ImageSaveData } from "@generated/types/
 import type { AddableToolkitsData } from "@domain/toolkits/exports/types";
 
 /**
- * The image of one profile in two halves: its toolkits on the base with how far its build is and every Save, and the
- * toolkits to add beside it. A change shows at once, the server says what it adds and takes away, and nothing
- * reaches an agent before Save.
+ * The toolkits of a profile: those its agents start with, how far their build is and every Save, and the toolkits to add
+ * beside it where there is room. A change shows at once and reaches no agent before Save.
  */
 
 // ----------[ Setup ]----------
@@ -30,6 +27,10 @@ const props = defineProps<{
     draft?: ImageDraftData;
     addable?: AddableToolkitsData;
 }>();
+
+defineOptions({
+    inheritAttrs: false,
+});
 
 // ----------[ State ]----------
 
@@ -125,16 +126,7 @@ function restore(kept: ImageSaveData): void {
 </script>
 
 <template>
-    <article class="flex h-full min-h-0 flex-col" data-image-reader>
-        <RecordHeader
-            icon="layers"
-            :meta="translate('profiles.frontend.image.eyebrow')"
-            :title="image.name"
-            :facts="[]"
-            :is-bar="false"
-        >
-            <HeaderActions :actions="image.actions" />
-        </RecordHeader>
+    <article class="flex h-full min-h-0 flex-col" data-toolkits-panel>
         <ReaderColumns class="flex-1" side-width="half" is-side-hidden-when-narrow>
             <div class="min-h-0 flex-1 overflow-y-auto">
                 <div class="px-6 pt-5 pb-7 @max-2xl:px-3">

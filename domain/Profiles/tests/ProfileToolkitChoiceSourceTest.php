@@ -231,23 +231,14 @@ final class ProfileToolkitChoiceSourceTest extends EngineTestCase
         return $this->app->make(DockerService::class);
     }
 
-    public function test_a_toolkit_page_lists_the_images_that_have_it_and_the_images_it_can_go_on(): void
+    public function test_a_toolkit_page_lists_the_profiles_that_use_it(): void
     {
-        $writer = $this->profile(['name' => 'Writer']);
-
         $this->saveKits($this->profile, 0, ['demo-kit@1']);
 
         $address = ToolkitListFilter::addressOf($this->entryWithKey('demo-kit'));
 
         $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.sections.1.lines.0.text', $this->profile->name)
-            ->where('reader.sections.1.lines.0.href', route('profiles.images.show', $this->profile->id))
-            ->where('position.images', fn ($images): bool => collect($images)
-                ->whereIn('recordId', [$this->profile->id, $writer->id])
-                ->pluck('hasToolkit', 'recordId')
-                ->all() == [
-                    $this->profile->id => true,
-                    $writer->id => false,
-                ]));
+            ->where('reader.sections.1.lines.0.href', route('profiles.toolkits', $this->profile->id)));
     }
 }

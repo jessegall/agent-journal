@@ -32,7 +32,10 @@ const words = ref("");
 
 // ----------[ Computed ]----------
 
-const heldPicks = computed(() => chosen.value.map(pickOf).filter((pick): pick is ToolkitPickData => pick !== undefined));
+const heldPicks = computed(() =>
+    chosen.value.map(pickOf).filter((pick): pick is ToolkitPickData => pick !== undefined),
+);
+
 const freePicks = computed(() => props.picks.filter((pick) => !chosen.value.includes(pick.pin) && matches(pick)));
 
 // ----------[ Methods ]----------
@@ -42,7 +45,10 @@ function pickOf(pin: string): ToolkitPickData | undefined {
 }
 
 function matches(pick: ToolkitPickData): boolean {
-    return [pick.name, pick.source, ...pick.commands].join(" ").toLowerCase().includes(words.value.trim().toLowerCase());
+    return [pick.name, pick.source, ...pick.commands]
+        .join(" ")
+        .toLowerCase()
+        .includes(words.value.trim().toLowerCase());
 }
 
 function add(pin: string): void {

@@ -10,7 +10,7 @@ main() {
     mkdir -p "$2"
     # setsid started this shell as the first process of a new group, so its id is the group's.
     echo "$$" > "$file.group"
-    exec journal-segment "$process" bash -c "$3" > "$file.log" 2>&1 < /dev/null
+    exec journal-command-executor "$process" bash -c "$3" > "$file.log" 2>&1 < /dev/null
 }
 
 main "$@"

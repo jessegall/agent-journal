@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Responses;
 
+use App\Engine\Options\Option;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 use Illuminate\Support\Str;
@@ -40,7 +41,7 @@ final readonly class PageActionResponder implements Contracts\PageActionResponde
     #[Override]
     public function backWithNotice(string $notice): RedirectResponse
     {
-        $this->inertia->flash(self::NOTICE, $notice);
+        $this->flash($notice);
 
         return $this->redirect->back();
     }
@@ -69,8 +70,18 @@ final readonly class PageActionResponder implements Contracts\PageActionResponde
     #[Override]
     public function redirectWithNotice(string $address, string $notice): RedirectResponse
     {
-        $this->inertia->flash(self::NOTICE, $notice);
+        $this->flash($notice);
 
         return $this->redirect->to($address);
+    }
+
+    /**
+     * Shows the notice on the next page; an empty one is not shown.
+     */
+    private function flash(string $notice): void
+    {
+        foreach (Option::fromValue($notice) as $shown) {
+            $this->inertia->flash(self::NOTICE, $shown);
+        }
     }
 }

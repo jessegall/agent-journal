@@ -47,6 +47,7 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forChildActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forInbox(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forInboxes(list<string> $inboxIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forParentActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forRequest(string $requestDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()

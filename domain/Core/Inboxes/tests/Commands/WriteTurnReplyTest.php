@@ -116,6 +116,9 @@ final class WriteTurnReplyTest extends EngineTestCase
         $target = $this->messageOf($inbox->id, $questionIds[0]);
         $data = CreateMessageData::new('Done');
 
+        $this->runOf($inbox, $agent);
+        $this->travel(1)->minutes();
+
         $firstReply = $this->asActor(
             $agent,
             fn () => $this->dispatch(new CreateMessageCommand($inbox->id, $data, new Some($target->id))),

@@ -12,6 +12,7 @@ use App\Http\Actions\ReaderActionAddress;
 use App\Http\Controllers\RunReaderActionController;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\ShowRecord\ShowRecordCommand;
+use Domain\Chat\Commands\UndockItems\UndockItemsCommand;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Models\Document;
@@ -94,6 +95,22 @@ final class RunReaderActionControllerTest extends EngineTestCase
         ]);
 
         $this->from("/tasks/{$task->id}")->post($address)->assertInertiaFlash('notice', $notice);
+    }
+
+    public function test_an_action_that_says_nothing_shows_no_notice(): void
+    {
+        $this->actor();
+
+        $task = $this->dispatch(
+            new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: 'It drops.')),
+        );
+
+        $address = ReaderActionAddress::withoutRecord(UndockItemsCommand::class, ['record' => "task:{$task->id}"]);
+
+        $this->from('/chats')
+            ->post($address)
+            ->assertRedirect('/chats')
+            ->assertInertiaFlashMissing('notice');
     }
 
     public function test_a_value_the_command_refuses_comes_back_as_an_error(): void

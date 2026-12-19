@@ -1,6 +1,6 @@
 #!/bin/sh
-# Runs one segment of a shell line the journal rewrote; a sender beside it notifies the journal when it started and stopped.
-#   journal-segment [--detach] <segment id> <program> [arguments...]   (JOURNAL_TOKEN in the environment)
+# Runs one command of a shell line the journal rewrote; a sender beside it notifies the journal when it started and stopped.
+#   journal-command-executor [--detach] <segment id> <program> [arguments...]   (JOURNAL_TOKEN in the environment)
 set -u
 
 main() {
