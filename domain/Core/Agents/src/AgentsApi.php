@@ -19,7 +19,6 @@ use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Contracts\AgentAssignmentContract;
 use Domain\Core\Agents\Contracts\AgentNotice;
 use Domain\Core\Agents\Contracts\Agents;
-use Domain\Core\Agents\Data\AgentReaderData;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
@@ -74,18 +73,7 @@ final readonly class AgentsApi implements Agents
         $awaited = Option::fromValue($wait)->map(static fn (WaitingState $state): string => $state->title);
         $runsElsewhere = $this->runners->claimingRunnerOf($actorId)->isDefined();
 
-        return new AgentStatus($owesReply, $runsElsewhere, $awaited);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function settings(string $agentId): array
-    {
-        $agent = Agent::query()->findOrFail($agentId);
-
-        return AgentReaderData::settingsOf($agent);
+        return new AgentStatus($actorId, $owesReply, $runsElsewhere, $awaited);
     }
 
     /**

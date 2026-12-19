@@ -28,6 +28,7 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
      * @param  Inbox  $inbox
      * @param  DriverRun  $run
      * @param  Actor  $actor
+     * @param  Option<Message>  $repliesToMessage
      * @param  CreateMessageData  $data
      * @return Message
      */
@@ -36,11 +37,11 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
         Inbox $inbox,
         DriverRun $run,
         Actor $actor,
+        Option $repliesToMessage,
         CreateMessageData $data,
     ): Message {
-        $given = $command->repliesToMessageId->map($inbox->getMessage(...));
         $tagged = $command->taggedText();
-        $writtenReplies = $this->writtenRepliesTo($tagged->replies, $actor, $given);
+        $writtenReplies = $this->writtenRepliesTo($tagged->replies, $actor, $repliesToMessage);
 
         $body = $this->turnBodyOf($tagged, $writtenReplies);
 
@@ -48,7 +49,9 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
             return array_first($writtenReplies);
         }
 
-        return $inbox->addTurnReply($actor, $run, $given, CreateMessageData::new($body, files: $data->files));
+        $reply = CreateMessageData::new($body, files: $data->files);
+
+        return $inbox->addTurnReply($actor, $run, $repliesToMessage, $reply);
     }
 
     /**

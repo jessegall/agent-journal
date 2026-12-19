@@ -23,6 +23,7 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Support\AgentFilesDialog;
 use Domain\Core\Agents\Commands\ResumeTurnDelivery\ResumeTurnDeliveryCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
+use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\TurnDelivery;
@@ -47,7 +48,7 @@ final class AgentReaderData extends RecordReaderData
             ->withIcon(Icon::Agents)
             ->withMeta(__('agents.from_agent.with_meta', ['number' => $agent->number]))
             ->withBody(self::bodyOf($agent))
-            ->withSettings(self::settingsOf($agent));
+            ->withSettings(self::settingsOf($agent->asResource()));
 
         return self::withFiles($reader, $agent->findPublication())
             ->withSectionWhenSet(__('agents.reader.family'), self::familyLinesOf($agent))
@@ -122,23 +123,22 @@ final class AgentReaderData extends RecordReaderData
     /**
      * The agent's model and effort, each a dropdown of the values its driver offers, the agent's own marked.
      *
-     * @param  Agent  $agent
+     * @param  AgentContract  $agent
      * @return list<ReaderSettingData>
      */
-    public static function settingsOf(Agent $agent): array
+    public static function settingsOf(AgentContract $agent): array
     {
         $hasNote = $agent->driver::settingsNote()->isDefined();
 
-        if ($agent->isNative() || $hasNote) {
+        if ($agent->isNative || $hasNote) {
             return [];
         }
 
-        $models = $agent->offeredModels();
-        $efforts = $agent->offeredEfforts();
+        $provider = new ($agent->driver::provider())();
 
         return [
-            self::settingOf(__('agents.reader_model'), $agent->id, 'model', $agent->model, $models),
-            self::settingOf(__('agents.reader_effort'), $agent->id, 'effort', $agent->effort, $efforts),
+            self::settingOf(__('agents.reader_model'), $agent->id, 'model', $agent->model, $provider->models()),
+            self::settingOf(__('agents.reader_effort'), $agent->id, 'effort', $agent->effort, $provider->efforts()),
         ];
     }
 

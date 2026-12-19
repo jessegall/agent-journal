@@ -23,6 +23,7 @@ use Domain\Chat\Support\AgentMenuSettingReader;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\Agents;
+use Domain\Core\Agents\Dto\AgentStatus;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Contracts\InboxContract;
@@ -79,7 +80,12 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     private function barOf(InboxContract $inbox, Option $foundAgent = new None()): ChatAgentBarData
     {
         $stop = $this->stopButtonOf($inbox->id);
-        $status = $foundAgent->map($this->restingStatusOf(?, $inbox))->getOrElse(RestingStatus::Idle);
+
+        $agentStatus = $foundAgent->map(
+            fn (AgentContract $agent): AgentStatus => $this->agents->statusIn($agent->actorId, $inbox->id),
+        );
+
+        $status = $agentStatus->map($this->restingStatusOf(...))->getOrElse(RestingStatus::Idle);
 
         return ChatAgentBarData::builder()
             ->isWorking($stop->isDefined())
@@ -89,7 +95,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
             ->thinkingLabel(__('chat.agent_bar.thinking_label'))
             ->stop($stop)
             ->waitingLabel(__('chat.agent_bar.waiting_label'))
-            ->waitingFor($foundAgent->flatMap($this->waitingForOf(?, $inbox)))
+            ->waitingFor($agentStatus->flatMap($this->waitingForOf(...)))
             ->stoppingLabel(__('chat.agent_bar.stopping_label'))
             ->isOffline($status->is(RestingStatus::Offline))
             ->build();
@@ -99,17 +105,17 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
      * How the agent is while it runs no turn: starting while it owes the chat a reply it does not work on yet, which an
      * agent away in a place of its own never does.
      */
-    private function restingStatusOf(AgentContract $agent, InboxContract $inbox): RestingStatus
+    private function restingStatusOf(AgentStatus $status): RestingStatus
     {
-        if ($this->chatAgents->isAwayFrom($agent, $inbox)) {
+        if ($this->chatAgents->isAway($status)) {
             return RestingStatus::Offline;
         }
 
-        if ($this->agents->statusIn($agent->actorId, $inbox->id)->owesReply) {
+        if ($status->owesReply) {
             return RestingStatus::Starting;
         }
 
-        if ($this->presence->isOnline($agent->actorId)) {
+        if ($this->presence->isOnline($status->actorId)) {
             return RestingStatus::Idle;
         }
 
@@ -120,14 +126,12 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
      * What the agent waits for: what it says it waits for, or its return while it is away and owes the chat a reply; none
      * while it waits for nothing.
      *
-     * @param  AgentContract  $agent
-     * @param  InboxContract  $inbox
+     * @param  AgentStatus  $status
      * @return Option<string>
      */
-    private function waitingForOf(AgentContract $agent, InboxContract $inbox): Option
+    private function waitingForOf(AgentStatus $status): Option
     {
-        $status = $this->agents->statusIn($agent->actorId, $inbox->id);
-        $awaitsReturn = $status->owesReply && $this->chatAgents->isAwayFrom($agent, $inbox);
+        $awaitsReturn = $status->owesReply && $this->chatAgents->isAway($status);
 
         return $status->awaited
             ->orElse(Option::when($awaitsReturn, static fn (): string => __('chat.agent_bar.until_back')));
@@ -155,7 +159,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     {
         $mark = $this->drivers->markOf($agent->driver);
         $href = route('agents.show', $agent->id);
-        $settings = [...$this->agents->settings($agent->id), ...$this->menuSettings->settingsOf($agent)];
+        $settings = [...$agent->settings(), ...$this->menuSettings->settingsOf($agent)];
 
         $isLocal = ! $agent->driver::worksInAgentContainer();
         $lineKey = $isLocal ? 'chat.agent_bar.local_line' : 'chat.agent_bar.line';

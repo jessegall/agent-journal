@@ -9,6 +9,7 @@ use App\Engine\Presence\PresenceReader;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\Agents;
+use Domain\Core\Agents\Dto\AgentStatus;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 
 /**
@@ -35,23 +36,21 @@ final readonly class ChatAgentReader
     }
 
     /**
-     * The chat's agent while it is away; none when it is here or the chat has none.
-     *
-     * @param  InboxContract  $inbox
-     * @return Option<AgentContract>
+     * Whether the chat has an agent and it is away.
      */
-    public function awayAgentOf(InboxContract $inbox): Option
+    public function isAgentAway(InboxContract $inbox): bool
     {
-        return $this->agentOf($inbox)->filter($this->isAwayFrom(?, $inbox));
+        return $this->agentOf($inbox)
+            ->map(fn (AgentContract $agent): AgentStatus => $this->agents->statusIn($agent->actorId, $inbox->id))
+            ->filter($this->isAway(...))
+            ->isDefined();
     }
 
     /**
      * Whether the agent runs in a place of its own and is offline.
      */
-    public function isAwayFrom(AgentContract $agent, InboxContract $inbox): bool
+    public function isAway(AgentStatus $status): bool
     {
-        $status = $this->agents->statusIn($agent->actorId, $inbox->id);
-
-        return $status->runsElsewhere && ! $this->presence->isOnline($agent->actorId);
+        return $status->runsElsewhere && ! $this->presence->isOnline($status->actorId);
     }
 }

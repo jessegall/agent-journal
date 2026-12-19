@@ -10,6 +10,7 @@ use Domain\Projects\Commands\ChooseProjectTransfer\ChooseProjectTransferCommand;
 use Domain\Projects\Data\ChooseProjectTransferData;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Tests\Support\SeedsTransfers;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 #[CommandTest(ChooseProjectTransferCommand::class)]
 final class ChooseProjectTransferTest extends EngineTestCase
@@ -31,6 +32,23 @@ final class ChooseProjectTransferTest extends EngineTestCase
         $this->expectExceptionObject(ProjectRefused::transferNothingChosen());
 
         $this->dispatch(new ChooseProjectTransferCommand($project->id, $transfer->id, $data));
+    }
+
+    public function test_a_transfer_of_another_project_is_not_found(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $transfer = $this->previewedTransferOf($project, self::MACHINE_LIST, self::MACHINE_LIST);
+        $stranger = $this->readyProject();
+
+        $this->expectException(ModelNotFoundException::class);
+
+        $this->dispatch(new ChooseProjectTransferCommand(
+            $stranger->id,
+            $transfer->id,
+            ChooseProjectTransferData::new('README', true),
+        ));
     }
 
     public function test_a_file_the_preview_does_not_move_is_refused(): void

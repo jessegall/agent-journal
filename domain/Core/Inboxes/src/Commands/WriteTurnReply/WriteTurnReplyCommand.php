@@ -4,17 +4,20 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Commands\WriteTurnReply;
 
+use App\Engine\Bus\Attributes\Child;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Bus\Contracts\InternalCommand;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Inboxes\Commands\MessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Dto\TaggedReplyText;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Replies\TaggedReply;
 use Domain\Core\Inboxes\Resources\MessageResource;
 use Override;
@@ -41,6 +44,7 @@ final readonly class WriteTurnReplyCommand extends MessageCommand implements Aut
         #[Target(DriverRun::class)]
         public string $runId,
         public CreateMessageData $data,
+        #[Child(Message::class, under: new Some('inboxId'))]
         public Option $repliesToMessageId = new None(),
     ) {}
 

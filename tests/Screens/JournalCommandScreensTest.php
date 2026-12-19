@@ -147,6 +147,8 @@ final class JournalCommandScreensTest extends EngineTestCase
      * What happens in the journal while the user looks: a journal that was down answers again once the user saw it is, and
      * an owner allows the terminal that waits for it.
      *
+     * @param  JournalCommandWorld  $world
+     * @param  JournalServer  $server
      * @return Closure(JournalCommandMachine): void
      */
     private function meanwhileIn(JournalCommandWorld $world, JournalServer $server): Closure

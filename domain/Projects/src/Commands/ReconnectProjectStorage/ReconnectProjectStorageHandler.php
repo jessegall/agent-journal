@@ -10,6 +10,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 use Domain\Projects\Data\ReconnectProjectStorageData;
 use Domain\Projects\Jobs\InspectFolder;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Support\FolderAccessGateway;
 use Domain\Projects\Support\SharedProjectsFolder;
 use Generator;
@@ -27,27 +28,27 @@ final readonly class ReconnectProjectStorageHandler extends CommandHandler
      *
      * @param  ReconnectProjectStorageCommand  $command
      * @param  Project  $project
+     * @param  ProjectStorage  $storage
      * @param  ReconnectProjectStorageData  $data
      * @return Generator<int, BusMessage, mixed, Project>
      */
     public function handle(
         ReconnectProjectStorageCommand $command,
         Project $project,
+        ProjectStorage $storage,
         ReconnectProjectStorageData $data,
     ): Generator {
-        $storage = $project->getStorage($command->storageId);
-
         $project->reconnectStorage($storage, $this->sharedFolder->availability(), $data);
 
         if ($this->sharedFolder->contains($data->folder)) {
-            yield new InspectFolder($command->projectId, $storage->id);
+            yield new InspectFolder($command->projectId, $command->storageId);
 
             return $project;
         }
 
         $storage->awaitAccess($project);
 
-        $this->requests->give($storage->id, $data->folder);
+        $this->requests->give($command->storageId, $data->folder);
 
         return $project;
     }

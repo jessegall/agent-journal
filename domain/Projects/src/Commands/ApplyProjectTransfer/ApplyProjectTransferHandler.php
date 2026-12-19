@@ -29,17 +29,16 @@ final readonly class ApplyProjectTransferHandler extends CommandHandler
     /**
      * The transfer with its chosen files, moved by its job after the commit.
      *
-     * @param  ApplyProjectTransferCommand  $command
      * @param  Project  $project
+     * @param  ProjectTransfer  $transfer
      * @param  ApplyProjectTransferData  $data
      * @return Generator<int, BusMessage, mixed, ProjectTransfer>
      */
     public function handle(
-        ApplyProjectTransferCommand $command,
         Project $project,
+        ProjectTransfer $transfer,
         ApplyProjectTransferData $data,
     ): Generator {
-        $transfer = $project->getTransfer($command->transferId);
         $installation = Installation::of($this->installation);
         $space = $this->disk->space();
 

@@ -54,8 +54,9 @@ made by the backend. The shell only draws it.
 
 - A script that shows screens calls `keep_work_folder` first: all its temporary files stand in one folder, which goes however
   the script ends.
-- Every screen is walked by `composer test:screens`: a tour takes every move of each screen of the installer and of the
-  journal command in a real terminal. A new screen gets a place in the `screens()` of an `InstallerWorld` or a
+- Every screen is walked by `composer test:screens`, in which a tour takes every move of each screen of the installer and of the
+  journal command in a real terminal. Run it after a change of a screen, of its scripts or of what they call, as
+  `composer test:affected` leaves it out. A new screen gets a place in the `screens()` of an `InstallerWorld` or a
   `JournalCommandWorld`, or a world of its own.
 - Esc leaves every screen and its key line says so; Ctrl+C always stops the script, the work it started included.
 - A screen looks exactly like its page in the Terminal menus design (the owner's artifact YPXtgsHjKE6vrsfoVbynf4): its

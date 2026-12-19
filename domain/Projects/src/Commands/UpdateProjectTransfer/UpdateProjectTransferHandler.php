@@ -17,12 +17,10 @@ final readonly class UpdateProjectTransferHandler extends CommandHandler
      * The transfer with how far it is.
      */
     public function handle(
-        UpdateProjectTransferCommand $command,
         Project $project,
+        ProjectTransfer $transfer,
         UpdateProjectTransferData $data,
     ): ProjectTransfer {
-        $transfer = $project->getTransfer($command->transferId);
-
         $transfer->updateWith($project, $data);
 
         return $transfer;

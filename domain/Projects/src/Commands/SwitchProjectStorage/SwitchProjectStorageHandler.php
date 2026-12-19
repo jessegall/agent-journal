@@ -15,10 +15,8 @@ final readonly class SwitchProjectStorageHandler extends CommandHandler
     /**
      * The storage the project works in now.
      */
-    public function handle(SwitchProjectStorageCommand $command, Project $project): ProjectStorage
+    public function handle(Project $project, ProjectStorage $storage): ProjectStorage
     {
-        $storage = $project->getStorage($command->storageId);
-
         return $project->switchStorage($storage);
     }
 }

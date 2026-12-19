@@ -8,6 +8,7 @@ use App\Engine\Domains\Contracts\ApiRecord;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
+use App\Http\Data\ReaderSettingData;
 
 /**
  * An agent as other domains get it: the actor it is, its names and what it runs on.
@@ -60,4 +61,11 @@ interface AgentContract extends ApiRecord
      * Whether its driver started it as a subagent of its own, outside the journal.
      */
     public bool $isNative { get; }
+
+    /**
+     * Its model and effort as dropdowns, each value with the address that saves it; none when it offers no choice.
+     *
+     * @return list<ReaderSettingData>
+     */
+    public function settings(): array;
 }

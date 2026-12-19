@@ -179,6 +179,7 @@ final class ScreenMap
     /**
      * The moves of the screen by their keys.
      *
+     * @param  WalkedScreen  $screen
      * @return array<string, ScreenMove>
      */
     private static function movesOf(WalkedScreen $screen): array

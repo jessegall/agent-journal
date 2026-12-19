@@ -7,7 +7,6 @@ namespace Domain\Core\Agents\Contracts;
 use App\Engine\Domains\Contracts\ResourceApi;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\Option;
-use App\Http\Data\ReaderSettingData;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Data\StartedConversationData;
@@ -26,14 +25,6 @@ interface Agents extends ResourceApi
      * How the agent stands in the inbox while it runs no turn.
      */
     public function statusIn(string $actorId, string $inboxId): AgentStatus;
-
-    /**
-     * The agent's model and effort as dropdowns, each value with the address that saves it; none when it offers no choice.
-     *
-     * @param  string  $agentId
-     * @return list<ReaderSettingData>
-     */
-    public function settings(string $agentId): array;
 
     /**
      * Starts a conversation of the acting actor with a new agent on the account.

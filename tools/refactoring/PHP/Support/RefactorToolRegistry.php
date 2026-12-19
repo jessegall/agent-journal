@@ -84,6 +84,7 @@ use Tools\Refactoring\PHP\Tools\Domains\CommandReturnWriter;
 use Tools\Refactoring\PHP\Tools\Domains\DeleteActionWriter;
 use Tools\Refactoring\PHP\Tools\Domains\DomainCommandRegistrar;
 use Tools\Refactoring\PHP\Tools\Domains\DriverClassWriter;
+use Tools\Refactoring\PHP\Tools\Domains\HandlerChildBinder;
 use Tools\Refactoring\PHP\Tools\Domains\HandlerCommandFirst;
 use Tools\Refactoring\PHP\Tools\Domains\HookAttributeWriter;
 use Tools\Refactoring\PHP\Tools\Domains\PageRouteMover;
@@ -268,6 +269,7 @@ final class RefactorToolRegistry
         'api-plain-values' => ApiPlainValueWriter::class,
         'api-resources' => ApiResourceWriter::class,
         'command-id-reads' => CommandIdReadWriter::class,
+        'handler-children' => HandlerChildBinder::class,
         'tool-data' => ToolDataWriter::class,
         'reload-signals' => ReloadSignalWriter::class,
         'option-cast-attributes' => OptionCastAttributeRemover::class,

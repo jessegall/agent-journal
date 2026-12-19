@@ -8,6 +8,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Projects\Data\BreakOffStorageOperationData;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\StorageOperation;
 
 #[Handles(BreakOffStorageOperationCommand::class)]
 final readonly class BreakOffStorageOperationHandler extends CommandHandler
@@ -16,12 +17,10 @@ final readonly class BreakOffStorageOperationHandler extends CommandHandler
      * Records the broken-off try on the project's storage work, which ends as failed after too many.
      */
     public function handle(
-        BreakOffStorageOperationCommand $command,
         Project $project,
+        StorageOperation $operation,
         BreakOffStorageOperationData $data,
     ): Project {
-        $operation = $project->getOperation($command->operationId);
-
         $project->breakOffOperation($operation, $data);
 
         return $project;

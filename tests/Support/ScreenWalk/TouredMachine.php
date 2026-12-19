@@ -29,6 +29,8 @@ interface TouredMachine
     /**
      * What the user types into the fields of the screen on that visit of it, by the name of the field.
      *
+     * @param  WalkedScreen  $screen
+     * @param  int  $visit
      * @return array<string, string>
      */
     public function typedAt(WalkedScreen $screen, int $visit): array;

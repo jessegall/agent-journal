@@ -12,6 +12,7 @@ use Domain\Projects\Data\ReserveVolumeData;
 use Domain\Projects\Dto\Installation;
 use Domain\Projects\Jobs\RestoreBackupIntoVolume;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectBackup;
 use Generator;
 use Illuminate\Container\Attributes\Config;
 
@@ -28,9 +29,8 @@ final readonly class RestoreProjectBackupHandler extends CommandHandler
     /**
      * The work that restores one of the project's own backups, done by its job after the commit.
      */
-    public function handle(RestoreProjectBackupCommand $command, Project $project): Generator
+    public function handle(RestoreProjectBackupCommand $command, Project $project, ProjectBackup $backup): Generator
     {
-        $backup = $project->getBackup($command->backupId);
         $installation = Installation::of($this->installation);
         $space = $this->disk->space();
 

@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Closure;
 use Composer\Autoload\ClassLoader;
+use Illuminate\Contracts\Cache\Lock;
 
 /**
  * The file walker of the architecture scans: each file is read once, fingerprinted by its content, and its facts are
@@ -74,9 +75,9 @@ final class ScanCache
     private static array $fingerprints = [];
 
     /**
-     * The files whose lock this process holds while it makes their facts, by their fingerprint.
+     * The locks this process holds while it makes the facts of a file, by the file's fingerprint.
      *
-     * @var array<string, true>
+     * @var array<string, Lock>
      */
     private static array $heldFiles = [];
 
@@ -397,7 +398,7 @@ final class ScanCache
                 continue;
             }
 
-            self::$heldFiles[$fileFingerprint] = true;
+            self::holdFile($fileFingerprint, $lock);
 
             try {
                 self::makeFile(
@@ -443,6 +444,28 @@ final class ScanCache
         }
 
         return true;
+    }
+
+    /**
+     * Holds the file's lock, which a process that crashes lets go as it ends, so the next run never waits for it.
+     */
+    private static function holdFile(string $fileFingerprint, Lock $lock): void
+    {
+        static $isRegistered = false;
+
+        self::$heldFiles[$fileFingerprint] = $lock;
+
+        if ($isRegistered) {
+            return;
+        }
+
+        $isRegistered = true;
+
+        register_shutdown_function(static function (): void {
+            foreach (self::$heldFiles as $held) {
+                $held->release();
+            }
+        });
     }
 
     /**

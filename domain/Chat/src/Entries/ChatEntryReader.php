@@ -125,13 +125,10 @@ final readonly class ChatEntryReader
 
         $records = $marks->flatMap(static fn (ChatMark $mark): array => [...$mark->record()])->values()->all();
 
-        $authorsByActorId = $this->authorsOf($actorIds);
-        $isAgentAway = $this->chatAgents->awayAgentOf($inbox)->isDefined();
-
         return new ChatEntryFactory(
-            $authorsByActorId,
+            $this->authorsOf($actorIds),
             $viewer->getKey(),
-            $isAgentAway,
+            $this->chatAgents->isAgentAway($inbox),
             $this->cards->cardsOf($records),
             $this->summaries,
             $this->marks,

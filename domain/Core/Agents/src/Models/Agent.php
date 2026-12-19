@@ -533,26 +533,6 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     }
 
     /**
-     * The models the agent's program offers, in the order it offers them.
-     *
-     * @return list<DriverModel>
-     */
-    public function offeredModels(): array
-    {
-        return $this->provider()->models();
-    }
-
-    /**
-     * The efforts the agent's program offers, in the order it offers them.
-     *
-     * @return list<DriverEffort>
-     */
-    public function offeredEfforts(): array
-    {
-        return $this->provider()->efforts();
-    }
-
-    /**
      * The agent's actions, the same in its list item's menu and on its reader.
      */
     #[Override]

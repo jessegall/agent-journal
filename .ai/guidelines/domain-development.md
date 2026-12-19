@@ -69,7 +69,9 @@ code. Read it before writing or changing a domain.
   takes the `ProjectStorage`, not its id (`ModelMutationArgumentValidator`). A loose value belongs in the Data, unless it
   comes from neither the command nor the database, such as a number from the config; then it stands after the Data:
   first the records, then the Data, then the loose values (`LooseValueOrderValidator`, `php tools/refactor
-  loose-values-after-data --apply`). The handler finds a child through its root
+  loose-values-after-data --apply`). A child the command names is marked
+  `#[Child(ProjectStorage::class)]`, and the bus finds it under its root, locks it and hands it to the handler, which never
+  looks it up itself (`HandlerChildReadValidator`, `php tools/refactor handler-children --apply`). Any other child the handler finds through its root
   (`$project->getStorage($command->storageId)`), and a record of a domain it requires through that domain's API. A value
   from outside the database that is no record, such as a Docker container or the journal's own installation, is a value
   object that says what it is and answers what the model asks of it, never a bare string named like an id.

@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Commands\RestoreProjectBackup;
 
+use App\Engine\Bus\Attributes\Child;
 use App\Engine\Bus\Attributes\Target;
 use Domain\Projects\Commands\ProjectCommand;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectBackup;
 use Domain\Projects\Resources\StorageOperationResource;
 
 /**
@@ -19,6 +21,7 @@ final readonly class RestoreProjectBackupCommand extends ProjectCommand
     public function __construct(
         #[Target(Project::class)]
         public string $projectId,
+        #[Child(ProjectBackup::class)]
         public string $backupId,
     ) {}
 }

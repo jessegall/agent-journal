@@ -10,6 +10,7 @@ use Domain\Projects\Data\DeleteProjectStorageData;
 use Domain\Projects\Jobs\DeleteProjectVolume;
 use Domain\Projects\Jobs\RemoveProjectDocker;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Support\StorageContentsReader;
 use Generator;
 
@@ -24,12 +25,12 @@ final readonly class DeleteProjectStorageHandler extends CommandHandler
     public function handle(
         DeleteProjectStorageCommand $command,
         Project $project,
+        ProjectStorage $storage,
         DeleteProjectStorageData $data,
     ): Generator {
-        $found = $project->getStorage($command->storageId);
-        $storage = $project->deletableStorage($found);
-        $contents = $this->storageContents->contentsOf($storage->asResource());
-        $operation = $project->startDeletionOf($storage, $contents, $data);
+        $deletable = $project->deletableStorage($storage);
+        $contents = $this->storageContents->contentsOf($deletable->asResource());
+        $operation = $project->startDeletionOf($deletable, $contents, $data);
 
         yield new DeleteProjectVolume($command->projectId, $operation->id);
         yield new RemoveProjectDocker($project->dockerFoldersOf($storage));

@@ -161,6 +161,7 @@ use Tests\Architecture\Validators\Domains\ForeignMessageValidator;
 use Tests\Architecture\Validators\Domains\ForeignUseValidator;
 use Tests\Architecture\Validators\Domains\ForeignWriteValidator;
 use Tests\Architecture\Validators\Domains\HandlerAssertValidator;
+use Tests\Architecture\Validators\Domains\HandlerChildReadValidator;
 use Tests\Architecture\Validators\Domains\HandlerCommandFirstValidator;
 use Tests\Architecture\Validators\Domains\HandlerReturnsRecordValidator;
 use Tests\Architecture\Validators\Domains\InboxOwnershipScan;
@@ -667,6 +668,7 @@ final class CodeValidatorRegistry
         StandaloneTernaryValidator::class,
         FilledOptionValidator::class,
         CommandIdReadValidator::class,
+        HandlerChildReadValidator::class,
         UnpackedObjectValidator::class,
         AttributeOrderValidator::class,
         OverrideAttributeValidator::class,

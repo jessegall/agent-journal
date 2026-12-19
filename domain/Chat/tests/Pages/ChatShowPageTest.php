@@ -55,6 +55,7 @@ use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia;
@@ -222,6 +223,40 @@ final class ChatShowPageTest extends EngineTestCase
         $this->get("/chats/{$chat->id}")->assertInertia(
             fn (AssertableInertia $page) => $page->where('agentBar.waitingFor', null),
         );
+    }
+
+    public function test_the_bar_reads_how_the_agent_stands_once(): void
+    {
+        $actor = $this->actor();
+        $actors = $this->domain(Actors::class);
+        $participant = $actors->findOrFail($actors->create()->id);
+
+        $this->dispatch(
+            new CreateAgentCommand(
+                $participant->getKey(),
+                $this->accountId(),
+                CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
+            ),
+        );
+
+        $chat = $this->domain(Inboxes::class)->create(label: 'Talk', members: [$actor, $participant]);
+
+        $this->get("/chats/{$chat->id}")->assertInertia(function (AssertableInertia $page): void {
+            DB::flushQueryLog();
+
+            DB::enableQueryLog();
+
+            $page->reloadOnly('agentBar', static fn (AssertableInertia $bar) => $bar->has('agentBar.agent.settings', 3)->etc());
+
+            DB::disableQueryLog();
+
+            $frameReads = array_filter(
+                DB::getQueryLog(),
+                static fn (array $query): bool => str_contains($query['query'], 'from "actor_frames"'),
+            );
+
+            $this->assertCount(1, $frameReads);
+        });
     }
 
     public function test_the_bar_shows_an_agent_offline_until_it_gives_a_sign(): void

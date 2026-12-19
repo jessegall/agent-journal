@@ -17,12 +17,10 @@ final readonly class ChooseProjectTransferHandler extends CommandHandler
      * The transfer with the file chosen or left out.
      */
     public function handle(
-        ChooseProjectTransferCommand $command,
         Project $project,
+        ProjectTransfer $transfer,
         ChooseProjectTransferData $data,
     ): ProjectTransfer {
-        $transfer = $project->getTransfer($command->transferId);
-
         $transfer->choose($project, $data);
 
         return $transfer;
