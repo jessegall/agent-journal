@@ -178,6 +178,7 @@ final class ChatShowPageTest extends EngineTestCase
     public function test_the_bar_shows_what_the_agent_waits_for_until_the_wait_ends(): void
     {
         $actor = $this->actor();
+
         $participant = $this->dispatch(
             new CreateAgentCommand(
                 $this->accountId(),
@@ -223,6 +224,7 @@ final class ChatShowPageTest extends EngineTestCase
     public function test_the_bar_reads_how_the_agent_stands_once(): void
     {
         $actor = $this->actor();
+
         $participant = $this->dispatch(
             new CreateAgentCommand(
                 $this->accountId(),
@@ -253,6 +255,7 @@ final class ChatShowPageTest extends EngineTestCase
     public function test_the_bar_shows_an_agent_offline_until_it_gives_a_sign(): void
     {
         $actor = $this->actor();
+
         $participant = $this->dispatch(
             new CreateAgentCommand(
                 $this->accountId(),
@@ -276,6 +279,7 @@ final class ChatShowPageTest extends EngineTestCase
     public function test_a_local_agent_shows_a_laptop_in_the_tab_and_local_in_its_menu_line_and_online_marks_the_tab(): void
     {
         $actor = $this->actor();
+
         $participant = $this->dispatch(
             new CreateAgentCommand(
                 $this->accountId(),
@@ -303,6 +307,7 @@ final class ChatShowPageTest extends EngineTestCase
     public function test_an_agent_in_its_container_shows_no_laptop_even_on_a_local_account(): void
     {
         $actor = $this->actor();
+
         $participant = $this->dispatch(
             new CreateAgentCommand(
                 $this->accountId(),
@@ -321,6 +326,7 @@ final class ChatShowPageTest extends EngineTestCase
         Queue::fake();
 
         $actor = $this->actor();
+
         $participant = $this->dispatch(
             new CreateAgentCommand(
                 $this->accountId(),
@@ -373,6 +379,7 @@ final class ChatShowPageTest extends EngineTestCase
     public function test_the_agent_menu_offers_its_providers_models_and_efforts(): void
     {
         $actor = $this->actor();
+
         $participant = $this->dispatch(
             new CreateAgentCommand(
                 $this->accountId(),

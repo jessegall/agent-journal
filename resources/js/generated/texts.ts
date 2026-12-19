@@ -179,8 +179,6 @@ export const texts = {
     "scripts.frontend.color_schemes.islands_dark": "Islands Dark",
     "scripts.frontend.color_schemes.islands_light": "Islands Light",
     "scripts.frontend.color_schemes.journal": "Journal",
-    "scripts.frontend.draft_continue.title": "Continue your script",
-    "scripts.frontend.draft_continue.unnamed": "Untitled script",
     "scripts.frontend.flow.no": "no",
     "scripts.frontend.flow.yes": "yes",
     "scripts.frontend.reader.checks_as_you_type": "Checks as you type",

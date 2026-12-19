@@ -23,6 +23,7 @@ final class ToolkitsApiTest extends EngineTestCase
     public function test_the_newest_versions_of_a_choice_stand_in_one_order_however_it_was_chosen(): void
     {
         $this->actor();
+
         $this->dispatch(new ImportToolkitCatalogueCommand());
 
         $toolkits = $this->domain(Contracts\ToolkitsApi::class);

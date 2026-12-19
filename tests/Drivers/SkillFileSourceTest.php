@@ -247,6 +247,7 @@ final class SkillFileSourceTest extends EngineTestCase
     private function agentOnClaude(): Actor
     {
         $accountId = $this->accountId();
+
         $agent = $this->dispatch(
             new CreateAgentCommand(
                 $accountId,
@@ -292,6 +293,7 @@ final class SkillFileSourceTest extends EngineTestCase
     private function agentWithCheckout(): Actor
     {
         $accountId = $this->accountId();
+
         $agent = $this->dispatch(
             new CreateAgentCommand(
                 $accountId,

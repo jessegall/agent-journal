@@ -25,6 +25,7 @@ final class CreateDraftTest extends EngineTestCase
     public function test_the_first_draft_waits_in_a_new_chat_of_the_drafter(): void
     {
         $this->actor();
+
         $this->recordEvents();
 
         $draft = $this->waitingDraft();

@@ -20,6 +20,7 @@ final class ActorProgramReaderTest extends EngineTestCase
     public function test_an_agent_runs_on_the_program_of_its_driver_and_a_user_on_none(): void
     {
         $user = $this->actor();
+
         $agent = $this->dispatch(
             new CreateAgentCommand(
                 $this->accountId(),

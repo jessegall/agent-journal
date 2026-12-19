@@ -13,7 +13,7 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
  */
 final class SkillReadingData extends CommandData
 {
-    private function __construct(
+    public function __construct(
         #[Ulid]
         public readonly string $id,
         public readonly int $number,

@@ -19,6 +19,7 @@ final class ActorNameReaderTest extends EngineTestCase
     {
         $user = $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
         $actor = $this->actor();
+
         $participant = $this->dispatch(
             new CreateAgentCommand(
                 $this->accountId(),

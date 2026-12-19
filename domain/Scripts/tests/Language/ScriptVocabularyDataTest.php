@@ -23,7 +23,7 @@ final class ScriptVocabularyDataTest extends EngineTestCase
     /**
      * The use case.
      */
-    private const string USE_CASE = "USE Journal.WorkspaceWords.Events\nUSE Journal.WorkspaceWords.Scope\n\nGLOBAL SCOPE Workspace\n\nON IssueCreated AS event\n  IF event.title STARTS WITHOUT \"draft\"\n    SEND \"Thank you. {event.title} is looked at today.\"\n    NOTE \"Urgent, from a customer.\"\n  END\nEND\n";
+    private const string USE_CASE = "USE Journal.WorkspaceWords.Events\nUSE Journal.Actors.Scope\n\nGLOBAL SCOPE Workspace\n\nON IssueCreated AS event\n  IF event.title STARTS WITHOUT \"draft\"\n    SEND \"Thank you. {event.title} is looked at today.\"\n    NOTE \"Urgent, from a customer.\"\n  END\nEND\n";
 
     public function test_a_script_with_the_package_s_scope_trigger_keyword_and_comparison_runs(): void
     {
@@ -55,7 +55,7 @@ final class ScriptVocabularyDataTest extends EngineTestCase
         $this->assertContains('NOTE', $words);
         $this->assertContains(implode(' ', StartsWithout::words()), $words);
         $this->assertContains('Journal.WorkspaceWords.Events.IssueCreated', $triggers);
-        $this->assertContains('Journal.WorkspaceWords.Scope.Workspace', $language->scopes);
+        $this->assertContains('Journal.Actors.Scope.Workspace', $language->scopes);
     }
 
     /**

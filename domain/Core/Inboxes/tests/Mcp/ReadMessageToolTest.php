@@ -45,7 +45,10 @@ final class ReadMessageToolTest extends EngineTestCase
         [$inbox, $message] = $this->messageBy($actor);
 
         foreach ([$message->number, (string) $message->number] as $number) {
-            JournalServer::tool(ReadMessageTool::class, ['inbox' => $inbox->id, 'message' => $number])
+            JournalServer::tool(ReadMessageTool::class, [
+                'inbox' => $inbox->id,
+                'message' => $number,
+            ])
                 ->assertHasNoErrors()
                 ->assertSee($message->id);
         }
@@ -55,7 +58,10 @@ final class ReadMessageToolTest extends EngineTestCase
     {
         [$inbox] = $this->messageBy($this->actor());
 
-        JournalServer::tool(ReadMessageTool::class, ['inbox' => $inbox->id, 'message' => 404])
+        JournalServer::tool(ReadMessageTool::class, [
+            'inbox' => $inbox->id,
+            'message' => 404,
+        ])
             ->assertHasErrors([RecordNumberUnknown::for('message', 404)->getMessage()]);
     }
 

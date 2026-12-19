@@ -18,6 +18,7 @@ use App\Engine\DomainSwitches\SwitchedOffDomainReader;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Agents\AgentsDomain;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Bus;
 use Psr\Log\NullLogger;
@@ -246,7 +247,7 @@ final class DomainRegistryTest extends EngineTestCase
 
         $classes = array_map(get_class(...), $registry->domains());
 
-        $this->assertContains($classes);
+        $this->assertContains(AgentsDomain::class, $classes);
     }
 
     /**

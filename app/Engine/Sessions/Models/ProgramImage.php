@@ -13,6 +13,7 @@ use App\Engine\Sessions\Enums\ProgramImageStatus;
 use App\Engine\Sessions\Events\ProgramImageHeld;
 use App\Engine\Sessions\Events\ProgramImagePublished;
 use App\Engine\Sessions\Events\ProgramImageRemoved;
+use App\Engine\Sessions\Events\ProgramImageReserved;
 use App\Engine\Sessions\Events\ProgramImageRetired;
 use App\Engine\Sessions\Exceptions\ProgramImageRefused;
 use App\Engine\Sessions\Models\Concerns\Api\ProgramImageRelationApi;
@@ -88,7 +89,81 @@ final class ProgramImage extends RootModel
         ];
     }
 
+    // ----------[ Constructors ]----------
+
+    /**
+     * The image after the change: a reservation made or renewed, the winner of its key once published, a use held or
+     * let go, retired or stamped as removed. A change by another owner, after the reservation ran out or under an older
+     * generation is refused.
+     *
+     * @param  ImageChange  $change
+     * @return self
+     *
+     * @throws ProgramImageRefused
+     */
+    public static function record(ImageChange $change): self
+    {
+        $current = self::query()->withTag($change->tag->get())->lockForUpdate()->option();
+        $winner = self::query()->winnerFor($change)->lockForUpdate()->option();
+
+        $isNew = $change->operation->is(ImageOperation::Reserve) && $current->isEmpty();
+
+        if (! $isNew) {
+            $image = self::existing($current, $change);
+
+            return match ($change->operation) {
+                ImageOperation::Reserve => $image->renew($change),
+                ImageOperation::Publish => $image->publish($winner, $change),
+                ImageOperation::Hold => $image->hold($change),
+                ImageOperation::Release => $image->release($change),
+                ImageOperation::Retire => $image->retire(),
+                ImageOperation::StampRemoval => $image->stampRemoval(),
+            };
+        }
+
+        $image = new self();
+
+        $image->installation = $change->installation;
+        $image->machine = $change->machine;
+        $image->platform = $change->platform;
+
+        $image->content_key = $change->key;
+        $image->generation = $change->generation;
+        $image->owner_hash = $change->ownerHash;
+        $image->expires_at = $change->expiresAt;
+
+        $image->status = ProgramImageStatus::Reserved;
+        $image->private_tag = $change->tag->get();
+
+        $image->save();
+
+        $image->raise(new ProgramImageReserved($image->id));
+
+        return $image;
+    }
+
     // ----------[ Mutations ]----------
+
+    /**
+     * Keeps the reservation until the change's time; only the owner who made it renews it.
+     *
+     * @param  ImageChange  $change
+     * @return self
+     *
+     * @throws ProgramImageRefused
+     */
+    public function renew(ImageChange $change): self
+    {
+        $this->assertOwnedBy($change);
+
+        $this->expires_at = $change->expiresAt;
+
+        $this->save();
+
+        $this->raise(new ProgramImageReserved($this->id));
+
+        return $this;
+    }
 
     /**
      * Publishes the image as the one of its key; when another won first, this one is retired and the winner given back.
@@ -236,31 +311,6 @@ final class ProgramImage extends RootModel
         return ProgramImageResource::from($this);
     }
 
-    /**
-     * The image after the change: a reservation made or renewed, the winner of its key once published, a use held or
-     * let go, retired or stamped as removed. A change by another owner, after the reservation ran out or under an older
-     * generation is refused.
-     *
-     * @param  ImageChange  $change
-     * @return self
-     *
-     * @throws ProgramImageRefused
-     */
-    public static function record(ImageChange $change): self
-    {
-        $current = self::query()->withTag($change->tag->get())->lockForUpdate()->option();
-        $winner = self::query()->winnerFor($change)->lockForUpdate()->option();
-
-        return match ($change->operation) {
-            ImageOperation::Reserve => self::reserve($current, $change),
-            ImageOperation::Publish => self::existing($current, $change)->publish($winner, $change),
-            ImageOperation::Hold => self::existing($current, $change)->hold($change),
-            ImageOperation::Release => self::existing($current, $change)->release($change),
-            ImageOperation::Retire => self::existing($current, $change)->retire(),
-            ImageOperation::StampRemoval => self::existing($current, $change)->stampRemoval(),
-        };
-    }
-
     // ----------[ Asserts ]----------
 
     /**
@@ -300,46 +350,6 @@ final class ProgramImage extends RootModel
     }
 
     // ----------[ Internals ]----------
-
-    /**
-     * A reservation of the change's tag: made anew, or renewed by the owner who made it.
-     *
-     * @param  Option<self>  $current
-     * @param  ImageChange  $change
-     * @return self
-     *
-     * @throws ProgramImageRefused
-     */
-    private static function reserve(Option $current, ImageChange $change): self
-    {
-        foreach ($current as $image) {
-            $image->assertOwnedBy($change);
-
-            $image->expires_at = $change->expiresAt;
-
-            $image->save();
-
-            return $image;
-        }
-
-        $image = new self();
-
-        $image->installation = $change->installation;
-        $image->machine = $change->machine;
-        $image->platform = $change->platform;
-
-        $image->content_key = $change->key;
-        $image->generation = $change->generation;
-        $image->owner_hash = $change->ownerHash;
-        $image->expires_at = $change->expiresAt;
-
-        $image->status = ProgramImageStatus::Reserved;
-        $image->private_tag = $change->tag->get();
-
-        $image->save();
-
-        return $image;
-    }
 
     /**
      * The image of the change's tag; refused when the inventory holds none.

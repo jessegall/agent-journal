@@ -61,6 +61,42 @@ final class ActorFrame extends RootModel
         ];
     }
 
+    // ----------[ Constructors ]----------
+
+    /**
+     * A frame on top of the actor's stack, with the frame that yielded it when there is one.
+     *
+     * @param  Actor  $actor
+     * @param  FramePosition  $position  the depth above the top frame
+     * @param  string  $type
+     * @param  array<string, mixed>  $data
+     * @param  Option<self>  $parent
+     * @return self
+     */
+    public static function pushOn(
+        Actor $actor,
+        FramePosition $position,
+        string $type,
+        array $data,
+        Option $parent = new None(),
+    ): self {
+        return self::createAt($actor, $position->depth, $type, $data, $parent);
+    }
+
+    /**
+     * A frame below every frame of the actor's stack, for a root it was missing.
+     *
+     * @param  Actor  $actor
+     * @param  FramePosition  $position  the depth below the bottom frame
+     * @param  string  $type
+     * @param  array<string, mixed>  $data
+     * @return self
+     */
+    public static function pushUnder(Actor $actor, FramePosition $position, string $type, array $data): self
+    {
+        return self::createAt($actor, $position->depth, $type, $data);
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -96,40 +132,6 @@ final class ActorFrame extends RootModel
     public function asResource(): ActorFrameResource
     {
         return ActorFrameResource::from($this);
-    }
-
-    /**
-     * A frame on top of the actor's stack, with the frame that yielded it when there is one.
-     *
-     * @param  Actor  $actor
-     * @param  FramePosition  $position  the depth above the top frame
-     * @param  string  $type
-     * @param  array<string, mixed>  $data
-     * @param  Option<self>  $parent
-     * @return self
-     */
-    public static function pushOn(
-        Actor $actor,
-        FramePosition $position,
-        string $type,
-        array $data,
-        Option $parent = new None(),
-    ): self {
-        return self::createAt($actor, $position->depth, $type, $data, $parent);
-    }
-
-    /**
-     * A frame below every frame of the actor's stack, for a root it was missing.
-     *
-     * @param  Actor  $actor
-     * @param  FramePosition  $position  the depth below the bottom frame
-     * @param  string  $type
-     * @param  array<string, mixed>  $data
-     * @return self
-     */
-    public static function pushUnder(Actor $actor, FramePosition $position, string $type, array $data): self
-    {
-        return self::createAt($actor, $position->depth, $type, $data);
     }
 
     // ----------[ Internals ]----------

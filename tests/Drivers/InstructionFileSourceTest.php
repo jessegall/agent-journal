@@ -14,6 +14,7 @@ use App\Engine\Publishing\Enums\PublicationRoot;
 use App\Engine\Publishing\PublishedFileReader;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
 use Domain\Instructions\Commands\DeleteUserInstruction\DeleteUserInstructionCommand;
 use Domain\Instructions\Commands\UpdateUserInstruction\UpdateUserInstructionCommand;
@@ -29,6 +30,8 @@ use Override;
 #[EngineTest(InstructionFileSource::class)]
 final class InstructionFileSourceTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     private string $root;
 
     /**
@@ -124,7 +127,7 @@ final class InstructionFileSourceTest extends EngineTestCase
      */
     private function agentWithFiles(): Actor
     {
-        $agent = $this->newActor();
+        $agent = $this->agentActor();
 
         $this->publish($agent, PublicationMode::ByHand);
 

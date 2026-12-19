@@ -42,6 +42,7 @@ use Tools\Refactoring\PHP\Support\TypeFamilyIndex;
  */
 final class HandlerChildBinder extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
     /**
@@ -85,6 +86,7 @@ final class HandlerChildBinder extends RefactorTool
                 }
 
                 self::markChild($commandFile, $parameter, $child, $read['root']);
+
                 self::setChildParameter($file, $handle, $read, $child);
             }
         }

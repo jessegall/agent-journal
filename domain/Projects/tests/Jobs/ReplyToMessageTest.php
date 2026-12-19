@@ -92,7 +92,10 @@ final class ReplyToMessageTest extends EngineTestCase
         $message = $inboxes->send($inbox->id, 'Run the tests');
 
         foreach ([12, 39] as $attempt) {
-            $this->app->call([new ReplyToMessage($agentActor->actorId(), $inbox->id, $message->id, $attempt), 'handle']);
+            $this->app->call([
+                new ReplyToMessage($agentActor->actorId(), $inbox->id, $message->id, $attempt),
+                'handle',
+            ]);
         }
 
         $tried = Queue::pushed(ReplyToMessage::class, static fn (ReplyToMessage $job): bool => $job->attempt > 0);

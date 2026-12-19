@@ -26,7 +26,7 @@ fi
 case "${KEYS:-none}" in
     typing | editing)
         printf 'A message waits.' > "$JOURNAL_DISPLAY_FOLDER/wake-line"
-        sleep 5
+        while [ -e "$JOURNAL_DISPLAY_FOLDER/wake-line" ]; do sleep 0.1; done
         dd bs=4096 count=1 2> /dev/null | tr '\177\r' '<|'
         printf '\n'
         ;;

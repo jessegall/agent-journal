@@ -21,6 +21,9 @@ final class UploadFiltersTest extends EngineTestCase
 {
     use SeedsInbox;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {

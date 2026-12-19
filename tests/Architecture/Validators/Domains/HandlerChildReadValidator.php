@@ -34,6 +34,7 @@ use Tools\Refactoring\PHP\Tools\Domains\HandlerChildBinder;
  */
 final readonly class HandlerChildReadValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     /**

@@ -210,7 +210,7 @@ final class RunReaderActionControllerTest extends EngineTestCase
 
         $this->assertDatabaseHas($created->getTable(), [
             ...$values,
-            'id' => $created->actorId(),
+            'id' => $created->getKey(),
         ]);
     }
 

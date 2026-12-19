@@ -49,6 +49,7 @@ final class LocalProjectSetupPageTest extends EngineTestCase
     public function test_an_update_reads_the_project_and_its_link_once(): void
     {
         $this->actor();
+
         $this->setupProject();
 
         $this->get('/setup/local')->assertInertia(static function (AssertableInertia $page): void {

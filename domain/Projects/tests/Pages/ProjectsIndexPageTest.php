@@ -175,6 +175,9 @@ final class ProjectsIndexPageTest extends EngineTestCase
                 )));
     }
 
+    /**
+     * @return ProjectResource
+     */
     private function project(): ProjectResource
     {
         $this->actor();
@@ -192,6 +195,7 @@ final class ProjectsIndexPageTest extends EngineTestCase
     private function readsOfList(): int
     {
         DB::flushQueryLog();
+
         DB::enableQueryLog();
 
         $this->get('/projects')->assertOk();

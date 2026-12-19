@@ -83,6 +83,7 @@ trait SeedsNativeHosts
     private function hostWithCopy(Project $project, SeenDocker $docker, FolderMode $mode): array
     {
         $host = $this->host();
+
         $this->asActor($host, fn () => $this->readyCopy($project, $docker, $mode));
 
         return [$host, ProjectCheckout::query()->activeOf($host->actorId)->firstOrFail()];

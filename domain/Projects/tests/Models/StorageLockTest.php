@@ -19,11 +19,11 @@ final class StorageLockTest extends EngineTestCase
 {
     use SeedsStorage;
 
-    #[TestWith(['/projects/atlas', true])]
     #[TestWith(['/projects', true])]
+    #[TestWith(['/projects/atlas', true])]
+    #[TestWith(['/projects/zebra', false])]
     #[TestWith(['/projects/atlas/src', true])]
     #[TestWith(['/projects/atlas-old', false])]
-    #[TestWith(['/projects/zebra', false])]
     public function test_a_lock_is_near_the_folders_its_scope_keeps(string $location, bool $isNear): void
     {
         $actor = $this->actor();

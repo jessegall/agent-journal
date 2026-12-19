@@ -219,6 +219,7 @@ final readonly class CommandIdReadValidator extends CodeValidator
     {
         $isGetKey = $node instanceof MethodCall && $node->name instanceof Node\Identifier
             && in_array($node->name->toString(), IdParameterReader::ID_METHODS, true);
+
         $isId = $node instanceof PropertyFetch && $node->name instanceof Node\Identifier && $node->name->toString() === 'id';
 
         return $isGetKey || $isId;

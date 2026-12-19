@@ -392,6 +392,7 @@ final readonly class MoveClassesStep implements RefactorStep
     {
         foreach ($file->nodesOf(UseItem::class) as $item) {
             $imported = $item->name->toString();
+
             $isTaken = $item->alias === null && $imported !== $new
                 && strcasecmp(ClassNameText::shortName($imported), ClassNameText::shortName($new)) === 0;
 

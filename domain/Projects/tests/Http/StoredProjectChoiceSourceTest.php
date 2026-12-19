@@ -165,6 +165,7 @@ final class StoredProjectChoiceSourceTest extends EngineTestCase
     private function readsOfChoicesFor(Actor $actor): int
     {
         DB::flushQueryLog();
+
         DB::enableQueryLog();
 
         $this->choicesFor($actor);

@@ -16,6 +16,7 @@ use App\Engine\Sessions\Enums\ProgramImageStatus;
 use App\Engine\Sessions\Events\ProgramImageHeld;
 use App\Engine\Sessions\Events\ProgramImagePublished;
 use App\Engine\Sessions\Events\ProgramImageRemoved;
+use App\Engine\Sessions\Events\ProgramImageReserved;
 use App\Engine\Sessions\Events\ProgramImageRetired;
 use App\Engine\Sessions\Exceptions\ProgramImageRefused;
 use App\Engine\Sessions\Models\AgentSession;
@@ -55,6 +56,20 @@ final class RecordProgramImageTest extends EngineTestCase
 
         $this->assertRaisedTimes(ProgramImagePublished::class, 1);
         $this->assertRaisedTimes(ProgramImageRetired::class, 1);
+    }
+
+    public function test_the_owner_renews_its_reservation(): void
+    {
+        $this->recordEvents();
+
+        $first = $this->record(ImageOperation::Reserve, 'journal-image-1', 'owner-1');
+
+        $this->travel(5)->minutes();
+
+        $renewed = $this->record(ImageOperation::Reserve, 'journal-image-1', 'owner-1');
+
+        $this->assertSame($first->id, $renewed->id);
+        $this->assertRaisedTimes(ProgramImageReserved::class, 2);
     }
 
     public function test_another_owner_is_refused(): void

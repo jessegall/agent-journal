@@ -38,6 +38,7 @@ final class AgentChatMenuExtensionTest extends EngineTestCase
         $actor = $this->actor();
 
         $agent = $this->agent();
+
         $this->domain(InboxesApi::class)->create(label: 'Earlier talk', members: [$actor, $agent]);
 
         $this->travel(1)->minutes();

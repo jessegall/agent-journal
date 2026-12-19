@@ -23,6 +23,7 @@ final class AgentTasksMenuExtensionTest extends EngineTestCase
     public function test_an_agent_offers_to_show_the_tasks_of_its_actor(): void
     {
         $actor = $this->actor();
+
         $agent = $this->dispatch(
             new CreateAgentCommand(
                 $this->accountId(),

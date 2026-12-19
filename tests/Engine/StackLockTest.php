@@ -69,7 +69,7 @@ final class StackLockTest extends EngineTestCase
     }
 
     /**
-     * A new actor of the Actors domain, which has a stack of states.
+     * A new actor, which has a stack of states.
      */
     private function newRecordActor(): Actor
     {
@@ -91,7 +91,7 @@ final class StackLockTest extends EngineTestCase
             }
 
             #[Override]
-            public function getKey(): string
+            public function actorId(): string
             {
                 return $this->id;
             }

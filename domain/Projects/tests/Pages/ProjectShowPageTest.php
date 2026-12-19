@@ -593,6 +593,7 @@ final class ProjectShowPageTest extends EngineTestCase
         $reader = $this->newActor();
 
         $writer->name = 'Ada';
+
         $reader->name = 'Grace';
 
         $writer->save();

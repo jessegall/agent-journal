@@ -101,6 +101,7 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         $folder = sys_get_temp_dir().'/waiter-'.Str::random(8);
 
         File::ensureDirectoryExists("{$folder}/chat");
+
         File::put("{$folder}/origin", "http://127.0.0.1:9\n");
 
         $waiter = $this->waiterIn($folder, 'codex');
