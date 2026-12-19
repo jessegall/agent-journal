@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { router } from "@inertiajs/vue3";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import WaitingCommand from "@components/display/WaitingCommand.vue";
@@ -28,6 +29,12 @@ defineProps<{
 defineOptions({
     inheritAttrs: false,
 });
+
+// ----------[ Methods ]----------
+
+function readAgain(): void {
+    router.reload({ only: ["linkCommand"] });
+}
 </script>
 
 <template>
@@ -43,6 +50,7 @@ defineOptions({
                     :waiting-label="linkCommand.waitingLabel"
                     :expires-label="linkCommand.expiresLabel"
                     :expires-at="linkCommand.expiresAt"
+                    @expire="readAgain"
                 />
             </template>
             <template v-else-if="linkCommand.notice">

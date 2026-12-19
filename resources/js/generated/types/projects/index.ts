@@ -144,10 +144,6 @@ pendingAction?: PageActionData | null,
 selectedKey: string | null,
 hasTopBar: boolean,
 };
-export type DiskReservation = {
-readonly freeBytes: number,
-readonly keptBytes: number,
-};
 export type DispatchMode = 'direct' | 'worktree';
 export type DockerAction = 'enable' | 'disable';
 export type DockerFolderData = {

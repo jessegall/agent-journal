@@ -6,6 +6,8 @@ namespace Domain\Integrations\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
+use App\Http\Data\PageActionData;
+use Domain\Integrations\Commands\RenewConnectCode\RenewConnectCodeCommand;
 use Domain\Integrations\Models\IntegrationAccount;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -47,13 +49,25 @@ final class GithubCommandData extends JournalData
         get => __('integrations.pages.setups.github_command.expires_label');
     }
 
+    #[Computed]
+    public string $endedTitle {
+        get => __('integrations.pages.setups.github_command.ended_title');
+    }
+
+    #[Computed]
+    public string $endedText {
+        get => __('integrations.pages.setups.github_command.ended_text');
+    }
+
     /**
      * @param  Option<string>  $command  the command that sends the GitHub CLI's token to the journal; none once it is spent
      * @param  string  $expiresAt  when the command stops working, as an ISO 8601 time
+     * @param  PageActionData  $renewal  gives a new command once this one ran out
      */
     public function __construct(
         public readonly Option $command,
         public readonly string $expiresAt,
+        public readonly PageActionData $renewal,
     ) {}
 
     /**
@@ -63,7 +77,10 @@ final class GithubCommandData extends JournalData
     {
         $expiresAt = $account->code_expires_at->toIso8601String();
 
-        return new self($account->connect_command, $expiresAt);
+        $label = __('integrations.pages.setups.github_command.renew_label');
+        $renewal = PageActionData::ofCommand($label, RenewConnectCodeCommand::class, $account->id);
+
+        return new self($account->connect_command, $expiresAt, $renewal);
     }
 
     /**

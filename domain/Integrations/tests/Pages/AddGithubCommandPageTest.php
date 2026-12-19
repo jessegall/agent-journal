@@ -32,4 +32,29 @@ final class AddGithubCommandPageTest extends EngineTestCase
                 ->where('isConnected', false)
                 ->where('nextHref', route('projects.add.github.repositories')));
     }
+
+    public function test_a_command_that_ran_out_makes_place_for_a_new_one(): void
+    {
+        $account = $this->waitingAccount($this->actor());
+
+        $this->withSession(['setup.github' => [
+            'accountId' => $account->id,
+            'importId' => null,
+        ]]);
+
+        $this->travel(11)->minutes();
+
+        $ended = $this->get(route('projects.add.github.command'))->assertInertia(
+            fn (AssertableInertia $page) => $page->where('githubCommand.command', null)->has('githubCommand.renewal'),
+        );
+
+        $this->post($ended->inertiaProps('githubCommand.renewal.href'))->assertRedirect();
+
+        $this->get(route('projects.add.github.command'))->assertInertia(
+            fn (AssertableInertia $page) => $page->where(
+                'githubCommand.command',
+                str_contains(?, '/integrations/github/'),
+            ),
+        );
+    }
 }

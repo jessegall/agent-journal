@@ -93,8 +93,8 @@ readonly cases: ScriptTestCaseData[],
 readonly text?: string,
 };
 export type DeclarationNode = {
-type: string,
 line: number,
+type: string,
 };
 export type DenyNode = {
 readonly value: OperandNode,
@@ -394,8 +394,8 @@ readonly values: ScriptValueData[],
 readonly valuesName: string | null,
 };
 export type ScriptNode = {
-type: string,
 line: number,
+type: string,
 };
 export type ScriptNotice = {
 readonly agentActorId: string,

@@ -1,4 +1,4 @@
-import { SetupStepLayoutData, DialogPageData, PageComponentData, SetupHeaderData, Icon, PageActionData, CreationFormData, IconMark, MenuReferenceData, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderLineData } from '../core';
+import { SetupStepLayoutData, DialogPageData, PageComponentData, PageActionData, SetupHeaderData, Icon, CreationFormData, IconMark, MenuReferenceData, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderLineData } from '../core';
 export type AddGithubAccountsPage = {
 layout?: SetupStepLayoutData,
 dialog?: DialogPageData,
@@ -98,8 +98,11 @@ copyLabel: string,
 copiedLabel: string,
 waitingLabel: string,
 expiresLabel: string,
+endedTitle: string,
+endedText: string,
 readonly command: string | null,
 readonly expiresAt: string,
+readonly renewal: PageActionData,
 };
 export type GithubCommandSetupPage = {
 githubCommand?: GithubCommandData,

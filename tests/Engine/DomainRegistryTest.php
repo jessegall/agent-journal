@@ -159,6 +159,7 @@ final class DomainRegistryTest extends EngineTestCase
         $registry = $this->registryOf(TestDomain::class, BoxLabelsDomain::class);
 
         $this->assertSame([BoxRunSubjectResolver::class], $registry->extensionClassesOf(RunSubjectResolver::class));
+
         $this->assertContainsOnlyInstancesOf(
             BoxRunSubjectResolver::class,
             $registry->extensionsOf(RunSubjectResolver::class),

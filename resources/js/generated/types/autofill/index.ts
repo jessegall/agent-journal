@@ -25,11 +25,6 @@ export type DraftValueData = {
 readonly name: string,
 readonly value: string,
 };
-export type DrafterChatData = {
-readonly accountId: string,
-readonly model: string,
-readonly effort: string,
-};
 export type UpdateDraftData = {
 readonly status: DialogDraftStatus,
 readonly values: DraftValueData[],
