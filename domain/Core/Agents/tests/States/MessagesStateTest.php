@@ -9,7 +9,6 @@ use App\Engine\Actors\ActorNameReader;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Options\None;
-use App\Engine\Options\Some;
 use App\Engine\States\Models\ActorFrame;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
@@ -426,7 +425,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $this->app->instance(ProgramLauncher::class, $this->programShowing(self::REPLY_RECORDING, $quoted, $prompt));
 
-        $inboxes->createReply($inbox->id, self::QUESTION, repliesToMessageId: new Some($replied->id));
+        $inboxes->createReply($inbox->id, self::QUESTION, repliesToMessageId: $replied->id);
 
         $this->assertContains('apple', $this->bodiesWrittenBy($inbox->id, $agentActor->getKey()));
     }

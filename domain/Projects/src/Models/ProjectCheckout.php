@@ -24,6 +24,7 @@ use Domain\Projects\Events\ProjectCheckoutConfirmed;
 use Domain\Projects\Events\ProjectCheckoutCreated;
 use Domain\Projects\Events\ProjectCheckoutEnded;
 use Domain\Projects\Events\ProjectCheckoutFailed;
+use Domain\Projects\Events\ProjectCheckoutRestarted;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Concerns\Api\ProjectCheckoutRelationApi;
 use Domain\Projects\Resources\ProjectCheckoutResource;
@@ -228,6 +229,21 @@ final class ProjectCheckout extends RootModel
     }
 
     /**
+     * Has the checkout prepared again by the operation; refused unless the work before it failed.
+     */
+    public function restart(Project $project, StorageOperation $operation): void
+    {
+        $this->assertFailed();
+
+        $this->operation_id = $operation->id;
+        $this->status = ProjectCheckoutStatus::Preparing;
+
+        $this->save();
+
+        $this->raise(new ProjectCheckoutRestarted($project->id, $project->number, $this->id));
+    }
+
+    /**
      * Links the checkout to the inbox of the journal subagent's assignment it was made for, and to the commit its parent
      * stood on, which it starts from; refused when the parent's folder has no commit yet.
      */
@@ -359,6 +375,18 @@ final class ProjectCheckout extends RootModel
     public function asResource(): ProjectCheckoutResource
     {
         return ProjectCheckoutResource::from($this);
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a checkout that is ready, ended or still being prepared.
+     */
+    private function assertFailed(): void
+    {
+        if ($this->status->isNot(ProjectCheckoutStatus::Failed)) {
+            throw ProjectRefused::checkoutNotFailed();
+        }
     }
 
     // ----------[ Scopes ]----------

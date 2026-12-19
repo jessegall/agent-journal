@@ -19,6 +19,7 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ShellFunctionCallValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     /**

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Mcp;
 
-use App\Engine\Options\Some;
 use App\Engine\Records\Exceptions\RecordNumberUnknown;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
@@ -23,7 +22,7 @@ final class CommandToolTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: new Some(''));
+        $task = $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: '');
 
         JournalServer::tool(UpdateTaskTool::class, [
             'task' => $task->id,
@@ -40,7 +39,7 @@ final class CommandToolTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: new Some(''));
+        $task = $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: '');
 
         $title = str_repeat('a', 201);
 
@@ -66,7 +65,7 @@ final class CommandToolTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: new Some(''));
+        $task = $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: '');
 
         JournalServer::tool(IndexTasksTool::class, [])->assertSee("\"task\":{$task->number}");
 

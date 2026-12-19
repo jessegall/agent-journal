@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Commands;
 
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
@@ -42,7 +41,7 @@ final class AddPhaseTaskTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(PlansApi::class)->create(title: 'Ship it', brief: new Some('Release 6.'));
+        return $this->domain(PlansApi::class)->create(title: 'Ship it', brief: 'Release 6.');
     }
 
     private function phaseOf(PlanResource $plan): PhaseResource
@@ -54,6 +53,6 @@ final class AddPhaseTaskTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: new Some('It drops.'));
+        return $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: 'It drops.');
     }
 }

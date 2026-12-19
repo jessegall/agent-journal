@@ -94,18 +94,16 @@ abstract class Option extends PhpOption\Option
     /**
      * {@inheritDoc}
      *
-     * @param  mixed  $value
+     * @template S
+     *
+     * @param  S|PhpOption\Option<S>|null  $value
      * @param  mixed  $noneValue
-     * @return Option<mixed>
+     * @return Option<S>
      */
     #[Override]
     public static function ensure($value, $noneValue = null)
     {
-        if ($value instanceof PhpOption\Option) {
-            return self::fromOption($value);
-        }
-
-        return self::fromValue($value, $noneValue);
+        return self::fromValue(self::plainValueOf($value), $noneValue);
     }
 
     /**

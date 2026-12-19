@@ -6,7 +6,6 @@ namespace Domain\Plans;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
@@ -56,10 +55,10 @@ final readonly class PlansApi implements DomainApi
      * Creates a plan.
      *
      * @param  string  $title
-     * @param  Option<string>  $brief
+     * @param  string|Option<string>|null  $brief
      * @return PlanResource
      */
-    public function create(string $title, Option $brief = new None()): PlanResource
+    public function create(string $title, string|Option|null $brief = null): PlanResource
     {
         $data = CreatePlanData::from([
             'title' => $title,

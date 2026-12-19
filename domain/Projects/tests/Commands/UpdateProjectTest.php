@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
@@ -129,7 +128,7 @@ final class UpdateProjectTest extends EngineTestCase
 
         return $this->domain(ProjectsApi::class)->create(
             name: 'Agent journal',
-            folder: new Some('/Users/someone/projects/agent-journal'),
+            folder: '/Users/someone/projects/agent-journal',
         );
     }
 }

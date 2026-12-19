@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Controllers\Records\DownloadRecordController;
@@ -36,8 +35,8 @@ final class DownloadRecordControllerTest extends EngineTestCase
 
         $document = $this->domain(DocumentsApi::class)->create(
             title: 'Release notes',
-            abstract: new Some('What changed.'),
-            body: new Some('Changelog'),
+            abstract: 'What changed.',
+            body: 'Changelog',
         );
 
         $response = $this->get(route('records.download', [

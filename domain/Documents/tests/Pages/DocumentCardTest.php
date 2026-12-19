@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Pages;
 
-use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
@@ -23,8 +22,8 @@ final class DocumentCardTest extends EngineTestCase
 
         $document = $this->domain(DocumentsApi::class)->create(
             title: 'Blueprint',
-            abstract: new Some('How every domain is built.'),
-            body: new Some('# Blueprint'),
+            abstract: 'How every domain is built.',
+            body: '# Blueprint',
         );
 
         $this->domain(DocumentsApi::class)->update($document->id, body: '# Blueprint, again');

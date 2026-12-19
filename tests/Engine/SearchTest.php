@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
-use App\Engine\Options\Some;
 use App\Engine\Search\Search;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
@@ -18,11 +17,11 @@ final class SearchTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: new Some(''));
+        $task = $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: '');
 
         $rule = $this->domain(RulesApi::class)->create(text: 'Close every socket you open.');
 
-        $this->domain(TasksApi::class)->create(title: 'Write the docs', brief: new Some(''));
+        $this->domain(TasksApi::class)->create(title: 'Write the docs', brief: '');
 
         $hits = $this->app->make(Search::class)->find('SOCKET');
         $records = array_map(static fn ($hit) => $hit->record->toText(), $hits);
@@ -35,8 +34,8 @@ final class SearchTest extends EngineTestCase
         $actor = $this->actor();
         $tasks = $this->domain(TasksApi::class);
 
-        $tasks->create(title: 'Socket one', brief: new Some(''));
-        $tasks->create(title: 'Socket two', brief: new Some(''));
+        $tasks->create(title: 'Socket one', brief: '');
+        $tasks->create(title: 'Socket two', brief: '');
 
         $search = $this->app->make(Search::class);
 

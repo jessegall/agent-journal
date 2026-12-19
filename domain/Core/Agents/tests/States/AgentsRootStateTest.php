@@ -83,13 +83,13 @@ final class AgentsRootStateTest extends EngineTestCase
         $inbox = $inboxes->create(label: 'Talk', members: [$this->actor(), $agent]);
         $question = $inboxes->createMessage($inbox->id, body: 'Ready?');
 
-        $this->asActor($agent, fn () => $inboxes->createReply($inbox->id, 'Yes', repliesToMessageId: new Some($question->id)));
+        $this->asActor($agent, fn () => $inboxes->createReply($inbox->id, 'Yes', repliesToMessageId: $question->id));
 
         $origin = RunOrigin::of($this->workInRun($agent, $inbox->id));
         $command = strtoupper($inbox->id);
         $words = "![reply:inbox={$command},message={$question->number}] Yes";
 
-        $this->asActor($agent, fn () => $inboxes->writeTurnReply($inbox->id, $origin, $words));
+        $this->asActor($agent, fn () => $inboxes->writeTurnReply($inbox->id, $origin, $words, repliesToMessageId: $question->id));
 
         $notice = __('agents.states.root.reply_dropped', ['number' => $question->number]);
 

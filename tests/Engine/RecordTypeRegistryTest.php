@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Engine\Domains\RootModel;
-use App\Engine\Options\Some;
 use App\Engine\Records\Exceptions\RecordNumberUnknown;
 use App\Engine\Records\Exceptions\RecordTypeUnknown;
 use App\Engine\Records\RecordReference;
@@ -28,7 +27,7 @@ final class RecordTypeRegistryTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(title: 'Fix it', brief: new Some(''));
+        $task = $this->domain(TasksApi::class)->create(title: 'Fix it', brief: '');
         $types = $this->app->make(RecordTypeRegistry::class);
 
         $reference = RecordReference::to(Task::class, $task->id);
@@ -42,8 +41,8 @@ final class RecordTypeRegistryTest extends EngineTestCase
     {
         $tasks = $this->domain(TasksApi::class);
         $inbox = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()]);
-        $first = $tasks->create(title: 'First', brief: new Some('Do it.'));
-        $second = $tasks->create(title: 'Second', brief: new Some('Do it.'));
+        $first = $tasks->create(title: 'First', brief: 'Do it.');
+        $second = $tasks->create(title: 'Second', brief: 'Do it.');
 
         $references = [
             RecordReference::to(Task::class, $second->id),
@@ -66,7 +65,7 @@ final class RecordTypeRegistryTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(title: 'Fix it', brief: new Some(''));
+        $task = $this->domain(TasksApi::class)->create(title: 'Fix it', brief: '');
         $types = $this->app->make(RecordTypeRegistry::class);
 
         $this->assertSame("task:{$task->id}", $types->referenceOf("task:{$task->number}")->toText());

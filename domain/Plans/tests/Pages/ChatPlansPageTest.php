@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Pages;
 
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\ChatApi;
@@ -52,7 +51,7 @@ final class ChatPlansPageTest extends EngineTestCase
         $user = $this->actor();
         $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user])->id;
 
-        $plan = $this->domain(PlansApi::class)->create(title: 'Roadmap', brief: new Some('All of it.'));
+        $plan = $this->domain(PlansApi::class)->create(title: 'Roadmap', brief: 'All of it.');
 
         $this->domain(ChatApi::class)->dock($chatId, new DockablePlan($plan->id));
 

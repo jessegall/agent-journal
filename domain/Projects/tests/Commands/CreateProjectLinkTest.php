@@ -6,7 +6,6 @@ namespace Domain\Projects\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
@@ -54,7 +53,7 @@ final class CreateProjectLinkTest extends EngineTestCase
     {
         $created = $this->asActor(
             $actor,
-            fn () => $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: new Some('/projects/journal')),
+            fn () => $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: '/projects/journal'),
         );
 
         return Project::query()->findOrFail($created->id);

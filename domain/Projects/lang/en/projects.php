@@ -419,6 +419,7 @@ return [
     'refused.backup_submodule' => 'The submodule :path stores its Git data outside the project, so it cannot be backed up. Run git submodule absorbgitdirs and try again.',
     'refused.backup_unsaved' => 'A file could not be saved, so no backup was made. Try again.',
     'refused.changes_unread' => 'Could not read the changes in this folder. Try again.',
+    'refused.checkout_not_failed' => 'This folder did not fail, so it is not prepared again.',
     'refused.checkout_not_prepared' => 'Git could not prepare this folder. Try again in a moment.',
     'refused.copy_differs' => 'The copy does not match the folder, so the project keeps using the folder. It will try again later.',
     'refused.copy_failed' => 'Copying failed, so the project keeps using the folder. It will try again later.',

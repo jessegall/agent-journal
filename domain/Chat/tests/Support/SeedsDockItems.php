@@ -65,7 +65,7 @@ trait SeedsDockItems
      */
     private function taskRecord(): string
     {
-        $task = $this->domain(TasksApi::class)->create(title: 'Fix', brief: new Some('It drops.'));
+        $task = $this->domain(TasksApi::class)->create(title: 'Fix', brief: 'It drops.');
 
         return RecordReference::to(Task::class, $task->id)->toText();
     }

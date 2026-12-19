@@ -101,11 +101,20 @@ final class TurnDispatcher
     }
 
     /**
-     * How many turns wait on the turns queue to run now; a turn delayed for a retry or taken by a worker is left out.
+     * How many turns wait on the turns queue to run now, those whose delay is over included; a turn still delayed or taken
+     * by a worker is left out.
      */
     private function readyTurns(): int
     {
-        return $this->queues->connection(TurnQueue::CONNECTION)->pendingSize();
+        $queue = $this->queues->connection(TurnQueue::CONNECTION);
+
+        if ($queue instanceof RedisQueue) {
+            $line = $queue->getQueue(null);
+
+            $queue->migrateExpiredJobs("{$line}:delayed", $line);
+        }
+
+        return $queue->pendingSize();
     }
 
     /**

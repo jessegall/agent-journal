@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Concerns;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Options\Some;
 use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
 
@@ -23,7 +22,7 @@ trait LinksFolders
 
         $created = $this->asActor(
             $actor,
-            fn () => $projects->create(name: 'Journal', folder: new Some('/projects/journal')),
+            fn () => $projects->create(name: 'Journal', folder: '/projects/journal'),
         );
 
         $projects->createLink($created->id);

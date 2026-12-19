@@ -312,7 +312,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->domain(ScriptsApi::class)->create(name: 'Plan done', source: $source);
 
-        $plan = $this->domain(PlansApi::class)->create(title: 'Release', brief: new Some('Ship it'));
+        $plan = $this->domain(PlansApi::class)->create(title: 'Release', brief: 'Ship it');
 
         $this->domain(PlansApi::class)->update($plan->id, status: PlanStatus::Started);
         $this->domain(PlansApi::class)->update($plan->id, status: PlanStatus::Completed);
@@ -348,7 +348,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $task = $this->asActor(
             $agent,
-            fn () => $this->domain(TasksApi::class)->create(title: 'Write docs', brief: new Some('All of them')),
+            fn () => $this->domain(TasksApi::class)->create(title: 'Write docs', brief: 'All of them'),
         );
 
         $call = new HookCall(

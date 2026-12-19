@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Pages;
 
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Menus\ContextMenuRegistry;
@@ -45,7 +44,7 @@ final class TerminalAgentMenuExtensionTest extends EngineTestCase
 
         $agent = $this->domain(ActorsApi::class)->findOrFail($chat->agent_actor_id);
 
-        $this->asActor($agent, fn () => $inboxes->createReply($chat->inbox_id, 'Hi', repliesToMessageId: new Some($message->id)));
+        $this->asActor($agent, fn () => $inboxes->createReply($chat->inbox_id, 'Hi', repliesToMessageId: $message->id));
 
         $this->get("/chats/{$chat->inbox_id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('entries.items.0.delivery.state', MessageDelivery::Replied->value));

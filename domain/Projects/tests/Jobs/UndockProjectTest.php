@@ -6,7 +6,6 @@ namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Bus\CommandBus;
 use App\Engine\Domains\DomainRegistry;
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\ChatDomain;
@@ -49,7 +48,7 @@ final class UndockProjectTest extends EngineTestCase
     private function createProject(): string
     {
         return $this->domain(ProjectsApi::class)
-            ->create(name: 'Journal', folder: new Some('/Users/someone/projects/agent-journal'))
+            ->create(name: 'Journal', folder: '/Users/someone/projects/agent-journal')
             ->id;
     }
 

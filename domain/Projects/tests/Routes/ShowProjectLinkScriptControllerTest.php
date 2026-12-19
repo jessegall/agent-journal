@@ -439,7 +439,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $actor = $this->actor();
         $projects = $this->domain(ProjectsApi::class);
 
-        $created = $projects->create(name: 'Journal', folder: new Some('/projects/journal'));
+        $created = $projects->create(name: 'Journal', folder: '/projects/journal');
 
         $projects->createLink($created->id);
 

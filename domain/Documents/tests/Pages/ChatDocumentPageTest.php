@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Pages;
 
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\ChatApi;
@@ -55,8 +54,8 @@ final class ChatDocumentPageTest extends EngineTestCase
 
         $document = $this->domain(DocumentsApi::class)->create(
             title: 'Notes',
-            abstract: new Some('Short.'),
-            body: new Some('Text.'),
+            abstract: 'Short.',
+            body: 'Text.',
         );
 
         $this->domain(ChatApi::class)->dock($chatId, new DockableDocument($document->id));

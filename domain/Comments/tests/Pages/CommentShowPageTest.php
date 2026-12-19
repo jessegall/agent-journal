@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Tests\Pages;
 
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Data\DialogReferenceData;
@@ -54,7 +53,7 @@ final class CommentShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(title: 'Write the test', brief: new Some('With a fixture.'));
+        $task = $this->domain(TasksApi::class)->create(title: 'Write the test', brief: 'With a fixture.');
 
         $comment = $this->domain(CommentsApi::class)->create(text: 'This needs a test.', record: "task:{$task->id}");
 

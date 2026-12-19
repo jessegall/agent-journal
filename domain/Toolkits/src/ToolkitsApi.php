@@ -6,7 +6,6 @@ namespace Domain\Toolkits;
 
 use App\Engine\Bus\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Toolkits\Catalog\CatalogueEntrySource;
 use Domain\Toolkits\Catalog\ToolkitManifestReader;
@@ -67,12 +66,14 @@ final readonly class ToolkitsApi implements DomainApi
      * The image of the toolkits of the pins, in their order, with the newest build of the applied digest when one is given.
      *
      * @param  list<string>  $pins
-     * @param  Option<string>  $appliedDigest
+     * @param  string|Option<string>|null  $appliedDigest
      * @return ToolkitImage
      */
-    public function imageOf(array $pins, Option $appliedDigest = new None()): ToolkitImage
+    public function imageOf(array $pins, string|Option|null $appliedDigest = null): ToolkitImage
     {
-        $appliedDigests = $appliedDigest->map(static fn (string $digest): array => [$digest])->getOrElse([]);
+        $appliedDigests = Option::ensure($appliedDigest)
+            ->map(static fn (string $digest): array => [$digest])
+            ->getOrElse([]);
 
         return $this->imagesOf([$pins], $appliedDigests)[0];
     }

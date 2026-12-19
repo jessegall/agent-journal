@@ -6,7 +6,6 @@ namespace Domain\Core\Agents\Tests\Messages;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
@@ -57,7 +56,7 @@ final class MessageTextWriterTest extends EngineTestCase
 
         $reply = $inboxes->createReply($inbox->id, 'The one in the file.', [
             UploadedFile::fake()->createWithContent('port.txt', 'It is 8080.'),
-        ], new Some($question->id));
+        ], $question->id);
 
         $messages = $inboxes->messagesOf($inbox->id, [$question->id, $reply->id]);
         $writer = $this->app->make(MessageTextWriter::class);

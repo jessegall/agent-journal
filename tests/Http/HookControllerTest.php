@@ -129,7 +129,7 @@ final class HookControllerTest extends EngineTestCase
         $agent = $this->agentActor();
         $tasks = $this->domain(TasksApi::class);
 
-        $task = $this->asActor($agent, fn () => $tasks->create(title: 'Fix the socket', brief: new Some('It drops.')));
+        $task = $this->asActor($agent, fn () => $tasks->create(title: 'Fix the socket', brief: 'It drops.'));
 
         $tasks->update($task->id, status: TaskStatus::Started);
 

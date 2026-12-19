@@ -9,6 +9,7 @@ use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Contracts\Queue;
 use Illuminate\Process\PendingProcess;
+use Illuminate\Queue\RedisQueue;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
@@ -135,7 +136,51 @@ final class TurnDispatcherTest extends EngineTestCase
         Process::assertRanTimes(self::isTurnWorker(...), 2);
     }
 
+    public function test_a_turn_whose_delay_is_over_starts_a_worker_while_no_other_turn_is_ready(): void
+    {
+        Process::fake(['*' => Process::describe()->runsFor(self::LONG_RUN)]);
+
+        $queue = $this->redisTurns();
+
+        $queue->later(5, 'turn');
+
+        $this->dispatcher()->dispatch(self::ignoreOutput(...));
+
+        Process::assertNothingRan();
+
+        $this->travel(6)->seconds();
+        $this->dispatcher()->dispatch(self::ignoreOutput(...));
+
+        Process::assertRanTimes(self::isTurnWorker(...), 1);
+
+        $queue->clear(null);
+    }
+
     public function test_turns_the_workers_of_a_stopped_dispatcher_had_claimed_go_back_in_line(): void
+    {
+        $queue = $this->redisTurns();
+
+        $queue->pushRaw((string) json_encode([
+            'job' => 'turn',
+            'data' => [],
+            'attempts' => 0,
+        ]));
+
+        $queue->pop();
+
+        $this->assertSame(1, $queue->reservedSize());
+
+        $this->dispatcher()->releaseClaimedTurns();
+
+        $this->assertSame([1, 0], [$queue->pendingSize(), $queue->reservedSize()]);
+
+        $queue->clear(null);
+    }
+
+    /**
+     * The turns queue on Redis, on a line of its own.
+     */
+    private function redisTurns(): RedisQueue
     {
         $line = 'turns-test-'.Str::lower((string) Str::ulid());
 
@@ -153,23 +198,7 @@ final class TurnDispatcherTest extends EngineTestCase
 
         $this->app->instance(Queue\Factory::class, $queues);
 
-        $queue = $queues->connection('turns');
-
-        $queue->pushRaw((string) json_encode([
-            'job' => 'turn',
-            'data' => [],
-            'attempts' => 0,
-        ]));
-
-        $queue->pop();
-
-        $this->assertSame(1, $queue->reservedSize());
-
-        $this->dispatcher()->releaseClaimedTurns();
-
-        $this->assertSame([1, 0], [$queue->pendingSize(), $queue->reservedSize()]);
-
-        $queue->clear($line);
+        return $queues->connection('turns');
     }
 
     /**

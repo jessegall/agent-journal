@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Jobs;
 
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Models\DockItem;
@@ -23,7 +22,7 @@ final class UndockPlanTest extends EngineTestCase
         $chatId = $this->workingChat();
         $plans = $this->domain(PlansApi::class);
 
-        $planId = $plans->create(title: 'Dock', brief: new Some('Cards.'))->id;
+        $planId = $plans->create(title: 'Dock', brief: 'Cards.')->id;
 
         $plans->update($planId, status: PlanStatus::Started);
 

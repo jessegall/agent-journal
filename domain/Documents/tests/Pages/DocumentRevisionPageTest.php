@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Documents\Tests\Pages;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Documents\DocumentsApi;
@@ -24,7 +23,7 @@ final class DocumentRevisionPageTest extends EngineTestCase
         $actor = $this->actor();
         $documents = $this->domain(DocumentsApi::class);
 
-        $document = $documents->create(title: 'Plan', abstract: new Some('What we do next.'), body: new Some(self::FIRST_TEXT));
+        $document = $documents->create(title: 'Plan', abstract: 'What we do next.', body: self::FIRST_TEXT);
 
         $documents->update($document->id, body: self::SECOND_TEXT);
 
@@ -55,8 +54,8 @@ final class DocumentRevisionPageTest extends EngineTestCase
 
         $document = $this->domain(DocumentsApi::class)->create(
             title: 'Plan',
-            abstract: new Some('What we do next.'),
-            body: new Some(self::FIRST_TEXT),
+            abstract: 'What we do next.',
+            body: self::FIRST_TEXT,
         );
 
         $this->withExceptionHandling()->get(route('documents.revision', [

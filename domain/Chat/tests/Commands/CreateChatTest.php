@@ -198,7 +198,7 @@ final class CreateChatTest extends EngineTestCase
 
         $task = $this->domain(TasksApi::class)->create(
             title: self::LABEL,
-            brief: new Some('It refuses every password.'),
+            brief: 'It refuses every password.',
         );
 
         $subject = new RecordReference('task', $task->id);
@@ -220,7 +220,7 @@ final class CreateChatTest extends EngineTestCase
 
         $this->account();
 
-        $task = $this->domain(TasksApi::class)->create(title: self::LABEL, brief: new Some('It drops.'));
+        $task = $this->domain(TasksApi::class)->create(title: self::LABEL, brief: 'It drops.');
 
         $this->dispatch($this->subjectChat($task->id));
 

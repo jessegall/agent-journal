@@ -6,7 +6,6 @@ namespace Domain\Documents;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\DeleteDocument\DeleteDocumentCommand;
@@ -54,12 +53,15 @@ final readonly class DocumentsApi implements DomainApi
      * Creates a document for the actor and gives back its resource.
      *
      * @param  string  $title
-     * @param  Option<string>  $abstract
-     * @param  Option<string>  $body
+     * @param  string|Option<string>|null  $abstract
+     * @param  string|Option<string>|null  $body
      * @return DocumentResource
      */
-    public function create(string $title, Option $abstract = new None(), Option $body = new None()): DocumentResource
-    {
+    public function create(
+        string $title,
+        string|Option|null $abstract = null,
+        string|Option|null $body = null,
+    ): DocumentResource {
         $data = CreateDocumentData::from([
             'title' => $title,
             'abstract' => $abstract,

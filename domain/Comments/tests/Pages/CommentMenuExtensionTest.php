@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Comments\Tests\Pages;
 
 use App\Engine\Domains\DomainRegistry;
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Data\DialogReferenceData;
@@ -136,10 +135,6 @@ final class CommentMenuExtensionTest extends EngineTestCase
      */
     private function document(): object
     {
-        return $this->domain(DocumentsApi::class)->create(
-            title: 'Plan',
-            abstract: new Some('What we do next.'),
-            body: new Some('# Plan'),
-        );
+        return $this->domain(DocumentsApi::class)->create(title: 'Plan', abstract: 'What we do next.', body: '# Plan');
     }
 }

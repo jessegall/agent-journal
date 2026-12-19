@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Menus;
 
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\TerminalMenus\Actions\GoBack;
@@ -49,7 +48,7 @@ final class ConnectionMenuTest extends EngineTestCase
     {
         $this->actor();
 
-        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: new Some('/projects/journal'));
+        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: '/projects/journal');
 
         $this->assertSame($project->name, ConnectionMenu::startLine($project));
     }

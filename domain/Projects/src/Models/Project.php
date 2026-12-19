@@ -647,6 +647,17 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     /**
+     * Prepares the failed checkout again in the storage it has, with new work that keeps the same room.
+     */
+    public function restartCheckout(ProjectCheckout $checkout): void
+    {
+        $failed = $this->getOperation($checkout->operation_id);
+        $data = CreateStorageOperationData::of($failed->type, $failed->reserved_bytes);
+
+        $checkout->restart($this, $this->createOperation($checkout->storage, $data));
+    }
+
+    /**
      * Starts moving the chosen files of the transfer: sent into a copy of the project's current files, which the project
      * uses once they arrived, or packed for the machine to get; the same files chosen again change nothing.
      *

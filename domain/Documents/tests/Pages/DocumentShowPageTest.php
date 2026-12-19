@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Pages;
 
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Data\DialogReferenceData;
@@ -76,8 +75,8 @@ final class DocumentShowPageTest extends EngineTestCase
 
         return $this->domain(DocumentsApi::class)->create(
             title: 'Domain blueprint',
-            abstract: new Some('How every domain is built.'),
-            body: new Some('# Domain blueprint'),
+            abstract: 'How every domain is built.',
+            body: '# Domain blueprint',
         );
     }
 
@@ -89,8 +88,8 @@ final class DocumentShowPageTest extends EngineTestCase
 
         $document = $this->domain(DocumentsApi::class)->create(
             title: 'Plan',
-            abstract: new Some('What we do next.'),
-            body: new Some(implode("\n", ['Run this:', '', '    first();'])),
+            abstract: 'What we do next.',
+            body: implode("\n", ['Run this:', '', '    first();']),
         );
 
         $this->get("/documents/{$document->id}")->assertInertia(fn (AssertableInertia $page) => $page
@@ -106,8 +105,8 @@ final class DocumentShowPageTest extends EngineTestCase
 
         $document = $this->domain(DocumentsApi::class)->create(
             title: 'Plan',
-            abstract: new Some('What we do next.'),
-            body: new Some('First text.'),
+            abstract: 'What we do next.',
+            body: 'First text.',
         );
 
         $this->domain(DocumentsApi::class)->update($document->id, body: 'Second text.');

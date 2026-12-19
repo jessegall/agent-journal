@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Pages;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
@@ -122,7 +121,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
 
         $this->writeMessages($chatId, ChatEntryPager::PAGE_SIZE);
 
-        $this->domain(InboxesApi::class)->createReply($chatId, 'Answer', repliesToMessageId: new Some($first->id));
+        $this->domain(InboxesApi::class)->createReply($chatId, 'Answer', repliesToMessageId: $first->id);
 
         $items = $this->entriesOf($chatId)['items'];
 

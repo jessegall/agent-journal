@@ -63,6 +63,7 @@ use Domain\Projects\Commands\RefuseProjectDocker\RefuseProjectDockerCommand;
 use Domain\Projects\Commands\ReleaseProjectDocker\ReleaseProjectDockerCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Commands\ReserveImportDestination\ReserveImportDestinationCommand;
+use Domain\Projects\Commands\RestartProjectCheckout\RestartProjectCheckoutCommand;
 use Domain\Projects\Commands\RestoreProjectBackup\RestoreProjectBackupCommand;
 use Domain\Projects\Commands\RestoreProjectLeftover\RestoreProjectLeftoverCommand;
 use Domain\Projects\Commands\ShareNativeCheckout\ShareNativeCheckoutCommand;
@@ -198,6 +199,7 @@ final readonly class ProjectsDomain implements Domain, ExtensionProvider, Instru
             ReconnectProjectStorageCommand::class,
             UnlinkProjectStorageCommand::class,
             CreateProjectCheckoutCommand::class,
+            RestartProjectCheckoutCommand::class,
             ReserveImportDestinationCommand::class,
             CreateStorageLockCommand::class,
             DeleteStorageLocksCommand::class,

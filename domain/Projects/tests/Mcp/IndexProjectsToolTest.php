@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Mcp;
 
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
@@ -21,7 +20,7 @@ final class IndexProjectsToolTest extends EngineTestCase
         foreach (['Website', 'Journal'] as $name) {
             $this->domain(ProjectsApi::class)->create(
                 name: $name,
-                folder: new Some('/Users/someone/projects/'.strtolower($name)),
+                folder: '/Users/someone/projects/'.strtolower($name),
             );
         }
 

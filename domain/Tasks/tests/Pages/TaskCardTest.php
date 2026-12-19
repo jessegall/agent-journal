@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Pages;
 
-use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
@@ -56,7 +55,7 @@ final class TaskCardTest extends EngineTestCase
     {
         return RecordReference::to(
             Task::class,
-            $this->domain(TasksApi::class)->create(title: $title, brief: new Some('It matters.'))->id,
+            $this->domain(TasksApi::class)->create(title: $title, brief: 'It matters.')->id,
         );
     }
 }

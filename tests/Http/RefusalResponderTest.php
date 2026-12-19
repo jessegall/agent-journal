@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
@@ -47,7 +46,7 @@ final class RefusalResponderTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: new Some('It drops.'));
+        $task = $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: 'It drops.');
 
         $this->post(ReaderActionAddress::of(UpdateTaskCommand::class, $task->id, ['status' => TaskStatus::Cancelled]));
 
@@ -65,7 +64,7 @@ final class RefusalResponderTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: new Some('It drops.'));
+        $task = $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: 'It drops.');
 
         $this->post(ReaderActionAddress::of(UpdateTaskCommand::class, $task->id, ['status' => TaskStatus::Cancelled]));
 

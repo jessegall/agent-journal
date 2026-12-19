@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Mcp;
 
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
@@ -38,8 +37,8 @@ final class UpdateDocumentToolTest extends EngineTestCase
 
         return $this->domain(DocumentsApi::class)->create(
             title: 'Domain blueprint',
-            abstract: new Some('How every domain is built.'),
-            body: new Some('# Domain blueprint'),
+            abstract: 'How every domain is built.',
+            body: '# Domain blueprint',
         );
     }
 }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Commands;
 
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
@@ -51,7 +50,7 @@ final class RemovePlanTaskTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(PlansApi::class)->create(title: 'Ship it', brief: new Some('Release 6.'));
+        return $this->domain(PlansApi::class)->create(title: 'Ship it', brief: 'Release 6.');
     }
 
     private function phaseOf(PlanResource $plan): PhaseResource
@@ -63,7 +62,7 @@ final class RemovePlanTaskTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: new Some('It drops.'));
+        return $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: 'It drops.');
     }
 
     public function test_another_task_stays_in_its_plan(): void
@@ -72,10 +71,10 @@ final class RemovePlanTaskTest extends EngineTestCase
 
         $plans = $this->domain(PlansApi::class);
         $tasks = $this->domain(TasksApi::class);
-        $plan = $plans->create(title: 'First', brief: new Some('One.'));
+        $plan = $plans->create(title: 'First', brief: 'One.');
         $phase = $plans->createPhase($plan->id, title: 'Build', goal: 'It runs.');
-        $deleted = $tasks->create(title: 'Fix the socket', brief: new Some('It drops.'));
-        $kept = $tasks->create(title: 'Write the parser', brief: new Some('Parse it.'));
+        $deleted = $tasks->create(title: 'Fix the socket', brief: 'It drops.');
+        $kept = $tasks->create(title: 'Write the parser', brief: 'Parse it.');
 
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $deleted->id));
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $kept->id));

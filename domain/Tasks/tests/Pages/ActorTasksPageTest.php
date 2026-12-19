@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Pages;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Tasks\Http\Pages\ActorTasksPage;
@@ -33,7 +32,7 @@ final class ActorTasksPageTest extends EngineTestCase
     {
         return $this->asActor(
             $actor,
-            fn () => $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: new Some('It drops.')),
+            fn () => $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: 'It drops.'),
         );
     }
 }

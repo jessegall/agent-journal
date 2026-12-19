@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Pages;
 
-use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
@@ -23,7 +22,7 @@ final class ProjectCardTest extends EngineTestCase
 
         $project = $this->domain(ProjectsApi::class)->create(
             name: 'Journal',
-            folder: new Some('/Users/someone/projects/agent-journal'),
+            folder: '/Users/someone/projects/agent-journal',
         );
 
         $this->domain(ProjectsApi::class)->update($project->id, name: 'Notebook');

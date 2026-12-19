@@ -9,7 +9,6 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
-use App\Engine\Options\Some;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
@@ -57,7 +56,7 @@ final class TasksRootStateTest extends EngineTestCase
         $actor = $this->domain(ActorsApi::class)->findOrFail($agent->getKey());
         $tasks = $this->domain(TasksApi::class);
 
-        $task = $this->asActor($actor, fn () => $tasks->create(title: 'Fix the socket', brief: new Some('It drops.')));
+        $task = $this->asActor($actor, fn () => $tasks->create(title: 'Fix the socket', brief: 'It drops.'));
 
         $tasks->update($task->id, status: TaskStatus::Started);
 

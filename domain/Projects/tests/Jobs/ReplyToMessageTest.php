@@ -17,6 +17,7 @@ use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Enums\FolderMode;
+use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Models\Project;
@@ -90,7 +91,7 @@ final class ReplyToMessageTest extends EngineTestCase
         $this->assertSame([13], $tried->pluck('attempt')->all());
     }
 
-    public function test_an_agent_whose_copy_failed_replies_with_why_it_failed(): void
+    public function test_an_agent_whose_copy_failed_replies_with_why_and_its_copy_is_prepared_again(): void
     {
         $user = $this->actor();
         $project = $this->readyProject();
@@ -112,6 +113,8 @@ final class ReplyToMessageTest extends EngineTestCase
             [ProjectRefused::emptyRepository()->getMessage()],
             $this->bodiesWrittenBy($inbox->id, $agentActor->getKey()),
         );
+
+        $this->assertSame(ProjectCheckoutStatus::Preparing, $checkout->fresh()->status);
     }
 
     /**

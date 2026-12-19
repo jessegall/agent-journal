@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Pages;
 
-use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
@@ -27,14 +26,14 @@ final class PlanCardTest extends EngineTestCase
     {
         $this->actor();
 
-        $planId = $this->domain(PlansApi::class)->create(title: 'Dock', brief: new Some('Cards.'))->id;
+        $planId = $this->domain(PlansApi::class)->create(title: 'Dock', brief: 'Cards.')->id;
 
         $phaseId = $this->domain(PlansApi::class)->createPhase($planId, title: 'First', goal: 'Works.')->id;
 
         $taskIds = [];
 
         foreach (range(1, 2) as $ignored) {
-            $taskIds[] = $this->domain(TasksApi::class)->create(title: 'Fix', brief: new Some('It drops.'))->id;
+            $taskIds[] = $this->domain(TasksApi::class)->create(title: 'Fix', brief: 'It drops.')->id;
         }
 
         foreach ($taskIds as $taskId) {
@@ -67,7 +66,7 @@ final class PlanCardTest extends EngineTestCase
         $planIds = [];
 
         foreach (range(1, 3) as $ignored) {
-            $planIds[] = $this->domain(PlansApi::class)->create(title: 'Dock', brief: new Some('Cards.'))->id;
+            $planIds[] = $this->domain(PlansApi::class)->create(title: 'Dock', brief: 'Cards.')->id;
         }
 
         $this->domain(PlansApi::class)->update($planIds[0], status: PlanStatus::Cancelled);

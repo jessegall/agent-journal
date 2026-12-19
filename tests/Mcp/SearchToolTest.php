@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Mcp;
 
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
@@ -18,7 +17,7 @@ final class SearchToolTest extends EngineTestCase
     {
         $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: new Some(''));
+        $task = $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: '');
 
         JournalServer::tool(SearchTool::class, ['words' => 'socket'])
             ->assertHasNoErrors()

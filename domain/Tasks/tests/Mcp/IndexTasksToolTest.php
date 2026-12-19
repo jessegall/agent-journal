@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Mcp;
 
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
@@ -20,7 +19,7 @@ final class IndexTasksToolTest extends EngineTestCase
         $this->actor();
 
         foreach (['First', 'Second', 'Third'] as $title) {
-            $this->domain(TasksApi::class)->create(title: $title, brief: new Some('Do it.'));
+            $this->domain(TasksApi::class)->create(title: $title, brief: 'Do it.');
         }
 
         JournalServer::tool(IndexTasksTool::class, [
@@ -37,9 +36,9 @@ final class IndexTasksToolTest extends EngineTestCase
         $this->actor();
 
         $tasks = $this->domain(TasksApi::class);
-        $done = $tasks->create(title: 'Finished', brief: new Some('Done.'));
+        $done = $tasks->create(title: 'Finished', brief: 'Done.');
 
-        $tasks->create(title: 'Open', brief: new Some('Not yet.'));
+        $tasks->create(title: 'Open', brief: 'Not yet.');
 
         $tasks->update($done->id, status: TaskStatus::Completed, outcome: 'Done.');
 

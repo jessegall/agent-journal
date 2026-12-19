@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Http\Menus;
 
 use App\Engine\Domains\DomainRegistry;
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Menus\ContextMenuRegistry;
@@ -67,11 +66,7 @@ final class ContextMenuRegistryTest extends EngineTestCase
      */
     private function document(): object
     {
-        return $this->domain(DocumentsApi::class)->create(
-            title: 'Plan',
-            abstract: new Some('What we do next.'),
-            body: new Some('# Plan'),
-        );
+        return $this->domain(DocumentsApi::class)->create(title: 'Plan', abstract: 'What we do next.', body: '# Plan');
     }
 
     /**

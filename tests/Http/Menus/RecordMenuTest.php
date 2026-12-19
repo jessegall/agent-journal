@@ -6,7 +6,6 @@ namespace Tests\Http\Menus;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Menus\ContextMenuRegistry;
@@ -30,8 +29,8 @@ final class RecordMenuTest extends EngineTestCase
 
         $document = $this->domain(DocumentsApi::class)->create(
             title: 'Plan',
-            abstract: new Some('What we do next.'),
-            body: new Some('# Plan'),
+            abstract: 'What we do next.',
+            body: '# Plan',
         );
 
         $menu = $this->open("document:{$document->id}", $actor)->get();

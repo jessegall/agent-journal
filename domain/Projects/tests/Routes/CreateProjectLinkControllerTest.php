@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Routes;
 
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Http\Controllers\CreateProjectLinkController;
@@ -18,7 +17,7 @@ final class CreateProjectLinkControllerTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        $created = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: new Some('/projects/journal'));
+        $created = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: '/projects/journal');
 
         $response = $this->from("/projects/{$created->id}")->post("/projects/{$created->id}/link");
 

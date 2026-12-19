@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Mcp;
 
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
@@ -21,8 +20,8 @@ final class IndexDocumentsToolTest extends EngineTestCase
         foreach (['Notes', 'Minutes'] as $title) {
             $this->domain(DocumentsApi::class)->create(
                 title: $title,
-                abstract: new Some('Notes.'),
-                body: new Some('Text.'),
+                abstract: 'Notes.',
+                body: 'Text.',
             );
         }
 

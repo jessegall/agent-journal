@@ -41,7 +41,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
     {
         $this->actor();
 
-        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: new Some('/projects/journal'));
+        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: '/projects/journal');
 
         $data = TerminalAgentData::from([
             'name' => 'Grace',
@@ -95,7 +95,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
     {
         $this->actor();
 
-        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: new Some('/projects/journal'));
+        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: '/projects/journal');
 
         $data = TerminalAgentData::from([
             'name' => 'Grace',
@@ -140,7 +140,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
     {
         $this->actor();
 
-        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: new Some('/projects/journal'));
+        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: '/projects/journal');
 
         $data = TerminalAgentData::from([
             'name' => 'Grace',
@@ -198,7 +198,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
     {
         $this->actor();
 
-        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: new Some('/projects/journal'));
+        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: '/projects/journal');
 
         $data = TerminalAgentData::from([
             'name' => 'Grace',

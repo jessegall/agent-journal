@@ -16,6 +16,7 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\NullableType;
 use PhpParser\Node\Param;
+use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Property;
 use PhpParser\Node\UnionType;
@@ -42,7 +43,7 @@ final readonly class NullableTypeValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'nullable-type:1';
+        return 'nullable-type:2';
     }
 
     /**
@@ -108,7 +109,7 @@ final readonly class NullableTypeValidator extends CodeValidator
             }
 
             foreach ($function->getParams() as $parameter) {
-                if (self::allowsNull($parameter->type)) {
+                if (self::allowsNull($parameter->type) && ! self::isOptionalApiArgument($parameter, $function)) {
                     $found[] = $parameter;
                 }
             }
@@ -127,6 +128,31 @@ final readonly class NullableTypeValidator extends CodeValidator
         }
 
         return $type instanceof UnionType && array_any($type->types, self::isNull(...));
+    }
+
+    /**
+     * Whether the parameter is an argument of a domain API that may be left out, which takes the plain value, null or an
+     * Option.
+     */
+    private static function isOptionalApiArgument(Param $parameter, FunctionLike $function): bool
+    {
+        $class = $function->getAttribute('parent');
+        $taken = $parameter->type instanceof UnionType ? $parameter->type->types : [];
+        $implemented = $class instanceof Class_ ? $class->implements : [];
+
+        return self::isAnyNamed($implemented, 'DomainApi') && self::isAnyNamed($taken, 'Option');
+    }
+
+    /**
+     * Whether one of the types is the class or interface with the short name.
+     *
+     * @param  array<Node>  $types
+     * @param  string  $name
+     * @return bool
+     */
+    private static function isAnyNamed(array $types, string $name): bool
+    {
+        return array_any($types, static fn (Node $type): bool => $type instanceof Name && $type->getLast() === $name);
     }
 
     /**
@@ -198,12 +224,13 @@ final readonly class NullableTypeValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a nullable parameter, property and result are found; an Option and an overriding method are not',
+                        'what may be null is found; an Option, an overriding method and an optional argument of an API are not',
                         ['tests/Fixtures/NullableTypes'],
                         [
                             "18\tproperty \$colour may be null",
                             "28\tthe result of nameOf() may be null",
                             "28\tparameter \$number may be null",
+                            "28\tparameter \$room may be null",
                         ],
                     ),
                 ];

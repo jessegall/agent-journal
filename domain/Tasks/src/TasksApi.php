@@ -6,7 +6,6 @@ namespace Domain\Tasks;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
@@ -93,10 +92,10 @@ final readonly class TasksApi implements DomainApi
      * Creates a task for the actor and gives back its resource.
      *
      * @param  string  $title
-     * @param  Option<string>  $brief
+     * @param  string|Option<string>|null  $brief
      * @return TaskResource
      */
-    public function create(string $title, Option $brief = new None()): TaskResource
+    public function create(string $title, string|Option|null $brief = null): TaskResource
     {
         $data = CreateTaskData::from([
             'title' => $title,

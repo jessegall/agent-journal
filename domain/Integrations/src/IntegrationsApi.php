@@ -6,7 +6,6 @@ namespace Domain\Integrations;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
@@ -72,13 +71,13 @@ final readonly class IntegrationsApi implements DomainApi
      *
      * @param  string  $provider
      * @param  string|Optional  $approval
-     * @param  Option<string>  $token
+     * @param  string|Option<string>|null  $token
      * @return IntegrationAccountResource
      */
     public function create(
         string $provider,
         string|Optional $approval = new Optional(),
-        Option $token = new None(),
+        string|Option|null $token = null,
     ): IntegrationAccountResource {
         $data = CreateIntegrationAccountData::from(
             [

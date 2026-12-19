@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Pages;
 
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\ChatApi;
@@ -53,7 +52,7 @@ final class ChatTaskPageTest extends EngineTestCase
         $user = $this->actor();
         $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user])->id;
 
-        $task = $this->domain(TasksApi::class)->create(title: 'Socket', brief: new Some('It drops.'));
+        $task = $this->domain(TasksApi::class)->create(title: 'Socket', brief: 'It drops.');
 
         $this->domain(ChatApi::class)->dock($chatId, new DockableTask($task->id));
 

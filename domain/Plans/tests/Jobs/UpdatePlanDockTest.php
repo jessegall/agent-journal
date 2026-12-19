@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Jobs;
 
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
@@ -24,7 +23,7 @@ final class UpdatePlanDockTest extends EngineTestCase
     {
         $firstChatId = $this->workingChat();
 
-        $planId = $this->domain(PlansApi::class)->create(title: 'Dock', brief: new Some('Cards.'))->id;
+        $planId = $this->domain(PlansApi::class)->create(title: 'Dock', brief: 'Cards.')->id;
 
         $this->domain(PlansApi::class)->update($planId, status: PlanStatus::Started);
 
@@ -68,7 +67,7 @@ final class UpdatePlanDockTest extends EngineTestCase
      */
     private function startedPlan(): string
     {
-        $planId = $this->domain(PlansApi::class)->create(title: 'Dock', brief: new Some('Cards.'))->id;
+        $planId = $this->domain(PlansApi::class)->create(title: 'Dock', brief: 'Cards.')->id;
 
         $this->domain(PlansApi::class)->update($planId, status: PlanStatus::Started);
 

@@ -56,7 +56,7 @@ final class StartTerminalSessionTest extends EngineTestCase
     {
         $owner = $this->actor();
 
-        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: new Some('/projects/journal'));
+        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: '/projects/journal');
 
         $data = TerminalAgentData::from([
             'name' => 'Grace',
@@ -119,7 +119,7 @@ final class StartTerminalSessionTest extends EngineTestCase
     {
         $owner = $this->actor();
 
-        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: new Some('/projects/journal'));
+        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: '/projects/journal');
 
         $data = TerminalAgentData::from([
             'name' => 'Grace',
@@ -151,7 +151,7 @@ final class StartTerminalSessionTest extends EngineTestCase
     {
         $owner = $this->actor();
 
-        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: new Some('/projects/journal'));
+        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: '/projects/journal');
 
         $data = TerminalAgentData::from([
             'name' => 'Grace',
@@ -203,7 +203,7 @@ final class StartTerminalSessionTest extends EngineTestCase
 
         $this->codexAccount('Personal');
 
-        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: new Some('/projects/journal'));
+        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: '/projects/journal');
 
         $command = new StartTerminalSessionCommand(
             $project->id,
@@ -231,7 +231,7 @@ final class StartTerminalSessionTest extends EngineTestCase
 
         $codex = $this->codexAccount('Work');
 
-        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: new Some('/projects/journal'));
+        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: '/projects/journal');
 
         $command = new StartTerminalSessionCommand(
             $project->id,
@@ -295,7 +295,7 @@ final class StartTerminalSessionTest extends EngineTestCase
      */
     private function startCommand(CreateTerminalChatData $chat): StartTerminalSessionCommand
     {
-        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: new Some('/projects/journal'));
+        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: '/projects/journal');
 
         $data = TerminalAgentData::from([
             'name' => 'Grace',

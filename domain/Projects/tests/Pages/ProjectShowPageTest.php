@@ -6,7 +6,6 @@ namespace Domain\Projects\Tests\Pages;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Dto\ContainerStart;
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
@@ -668,7 +667,7 @@ final class ProjectShowPageTest extends EngineTestCase
 
         return $this->domain(ProjectsApi::class)->create(
             name: 'Agent journal',
-            folder: new Some('/Users/someone/projects/agent-journal'),
+            folder: '/Users/someone/projects/agent-journal',
         );
     }
 }

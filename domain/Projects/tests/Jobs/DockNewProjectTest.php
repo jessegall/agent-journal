@@ -6,7 +6,6 @@ namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Bus\CommandBus;
 use App\Engine\Domains\DomainRegistry;
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\ChatDomain;
@@ -48,7 +47,7 @@ final class DockNewProjectTest extends EngineTestCase
     {
         $this->domain(ProjectsApi::class)->create(
             name: 'Journal',
-            folder: new Some('/Users/someone/projects/agent-journal'),
+            folder: '/Users/someone/projects/agent-journal',
         );
     }
 

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Mcp;
 
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
@@ -19,7 +18,7 @@ final class IndexPlansToolTest extends EngineTestCase
         $this->actor();
 
         foreach (['Chat', 'Tasks'] as $title) {
-            $this->domain(PlansApi::class)->create(title: $title, brief: new Some('All of it.'));
+            $this->domain(PlansApi::class)->create(title: $title, brief: 'All of it.');
         }
 
         JournalServer::tool(IndexPlansTool::class, ['page_size' => 1])

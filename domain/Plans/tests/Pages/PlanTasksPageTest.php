@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Pages;
 
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
@@ -22,7 +21,7 @@ final class PlanTasksPageTest extends EngineTestCase
         $this->actor();
 
         $plans = $this->domain(PlansApi::class);
-        $plan = $plans->create(title: 'Ship it', brief: new Some('Release 6.'));
+        $plan = $plans->create(title: 'Ship it', brief: 'Release 6.');
         $phase = $plans->createPhase($plan->id, title: 'Build', goal: 'It runs.');
         $planned = $this->task('Fix the socket');
 
@@ -45,7 +44,7 @@ final class PlanTasksPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $plan = $this->domain(PlansApi::class)->create(title: 'Ship it', brief: new Some('Release 6.'));
+        $plan = $this->domain(PlansApi::class)->create(title: 'Ship it', brief: 'Release 6.');
 
         $this->task('Fix the socket');
 
@@ -66,6 +65,6 @@ final class PlanTasksPageTest extends EngineTestCase
      */
     private function task(string $title): TaskResource
     {
-        return $this->domain(TasksApi::class)->create(title: $title, brief: new Some('It drops.'));
+        return $this->domain(TasksApi::class)->create(title: $title, brief: 'It drops.');
     }
 }

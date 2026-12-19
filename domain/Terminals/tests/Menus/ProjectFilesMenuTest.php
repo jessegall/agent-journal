@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Menus;
 
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\TerminalMenus\Actions\OpenPage;
@@ -47,7 +46,7 @@ final class ProjectFilesMenuTest extends EngineTestCase
     {
         $this->actor();
 
-        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: new Some('/projects/journal'));
+        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: '/projects/journal');
 
         $this->assertSame(__('projects.project_connection.no_copy'), ProjectFilesMenu::startLine($project));
     }

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Pages;
 
 use App\Engine\Domains\DomainRegistry;
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
@@ -105,7 +104,7 @@ final class TasksIndexPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: new Some('It drops.'));
+        return $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: 'It drops.');
     }
 
     public function test_a_search_lists_the_tasks_that_hold_its_words(): void
@@ -113,9 +112,9 @@ final class TasksIndexPageTest extends EngineTestCase
         $actor = $this->actor();
         $tasks = $this->domain(TasksApi::class);
 
-        $socket = $tasks->create(title: 'Fix the socket', brief: new Some('The socket drops.'));
+        $socket = $tasks->create(title: 'Fix the socket', brief: 'The socket drops.');
 
-        $tasks->create(title: 'Write the docs', brief: new Some('Explain the setup.'));
+        $tasks->create(title: 'Write the docs', brief: 'Explain the setup.');
 
         $this->get('/tasks?search=socket')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 1)
@@ -129,9 +128,9 @@ final class TasksIndexPageTest extends EngineTestCase
         $actor = $this->actor();
         $tasks = $this->domain(TasksApi::class);
 
-        $tasks->create(title: 'Fix the socket', brief: new Some('The socket drops.'));
+        $tasks->create(title: 'Fix the socket', brief: 'The socket drops.');
 
-        $written = $tasks->create(title: 'Write the docs', brief: new Some('Explain the setup.'));
+        $written = $tasks->create(title: 'Write the docs', brief: 'Explain the setup.');
 
         $tasks->update($written->id, status: TaskStatus::Completed, outcome: 'Written.');
 

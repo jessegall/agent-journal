@@ -230,16 +230,22 @@ final readonly class InboxesApi implements DomainApi
      * Moves the actor's tab of the inbox between the tabs of the two inboxes; none for an end.
      *
      * @param  string  $inboxId
-     * @param  Option<string>  $afterInboxId
-     * @param  Option<string>  $beforeInboxId
+     * @param  string|Option<string>|null  $afterInboxId
+     * @param  string|Option<string>|null  $beforeInboxId
      * @return InboxResource
      */
     public function moveMember(
         string $inboxId,
-        Option $afterInboxId = new None(),
-        Option $beforeInboxId = new None(),
+        string|Option|null $afterInboxId = null,
+        string|Option|null $beforeInboxId = null,
     ): InboxResource {
-        return $this->commands->dispatch(new MoveInboxMemberCommand($inboxId, $afterInboxId, $beforeInboxId));
+        $command = new MoveInboxMemberCommand(
+            $inboxId,
+            Option::ensure($afterInboxId),
+            Option::ensure($beforeInboxId),
+        );
+
+        return $this->commands->dispatch($command);
     }
 
     /**
@@ -281,15 +287,19 @@ final readonly class InboxesApi implements DomainApi
      *
      * @param  string  $inboxId
      * @param  Actor  $reader
-     * @param  Option<CarbonInterface>  $since
+     * @param  CarbonInterface|Option<CarbonInterface>|null  $since
      * @param  int  $limit
      * @return Collection<int, MessageResource>
      */
-    public function lastReadMessages(string $inboxId, Actor $reader, int $limit, Option $since = new None()): Collection
-    {
+    public function lastReadMessages(
+        string $inboxId,
+        Actor $reader,
+        int $limit,
+        CarbonInterface|Option|null $since = null,
+    ): Collection {
         $inbox = Inbox::query()->findOrFail($inboxId);
 
-        foreach ($since as $time) {
+        foreach (Option::ensure($since) as $time) {
             return $inbox->getMessagesReadBySince($reader, $time, $limit)
                 ->reverse()
                 ->values()
@@ -534,15 +544,18 @@ final readonly class InboxesApi implements DomainApi
      * The messages just before the position, or the last ones for none, the last first, at most the limit.
      *
      * @param  string  $inboxId
-     * @param  Option<ChronologicalPosition>  $position
+     * @param  ChronologicalPosition|Option<ChronologicalPosition>|null  $position
      * @param  int  $limit
      * @return Collection<int, MessageResource>
      */
-    public function messagesBefore(string $inboxId, int $limit, Option $position = new None()): Collection
-    {
+    public function messagesBefore(
+        string $inboxId,
+        int $limit,
+        ChronologicalPosition|Option|null $position = null,
+    ): Collection {
         $inbox = Inbox::query()->findOrFail($inboxId);
 
-        foreach ($position as $before) {
+        foreach (Option::ensure($position) as $before) {
             return $inbox->getMessagesBefore($before, $limit)->map(
                 static fn (Message $message): MessageResource => $message->asResource(),
             );
@@ -557,15 +570,18 @@ final readonly class InboxesApi implements DomainApi
      * The messages just after the position, or the first ones for none, the first first, at most the limit.
      *
      * @param  string  $inboxId
-     * @param  Option<ChronologicalPosition>  $position
+     * @param  ChronologicalPosition|Option<ChronologicalPosition>|null  $position
      * @param  int  $limit
      * @return Collection<int, MessageResource>
      */
-    public function messagesAfter(string $inboxId, int $limit, Option $position = new None()): Collection
-    {
+    public function messagesAfter(
+        string $inboxId,
+        int $limit,
+        ChronologicalPosition|Option|null $position = null,
+    ): Collection {
         $inbox = Inbox::query()->findOrFail($inboxId);
 
-        foreach ($position as $after) {
+        foreach (Option::ensure($position) as $after) {
             return $inbox->getMessagesAfter($after, $limit)->map(
                 static fn (Message $message): MessageResource => $message->asResource(),
             );
@@ -693,21 +709,23 @@ final readonly class InboxesApi implements DomainApi
      * @param  string  $inboxId
      * @param  string  $body
      * @param  list<UploadedFile>  $files
-     * @param  Option<string>  $repliesToMessageId
+     * @param  string|Option<string>|null  $repliesToMessageId
      * @return MessageResource
      */
     public function createReply(
         string $inboxId,
         string $body,
         array $files = [],
-        Option $repliesToMessageId = new None(),
+        string|Option|null $repliesToMessageId = null,
     ): MessageResource {
         $data = CreateMessageData::from([
             'body' => $body,
             'files' => $files,
         ]);
 
-        return $this->commands->dispatch(new CreateMessageCommand($inboxId, $data, $repliesToMessageId));
+        $command = new CreateMessageCommand($inboxId, $data, Option::ensure($repliesToMessageId));
+
+        return $this->commands->dispatch($command);
     }
 
     /**
@@ -717,7 +735,7 @@ final readonly class InboxesApi implements DomainApi
      * @param  RunOrigin  $origin
      * @param  string  $body
      * @param  list<UploadedFile>  $files
-     * @param  Option<string>  $repliesToMessageId
+     * @param  string|Option<string>|null  $repliesToMessageId
      * @return MessageResource
      */
     public function writeTurnReply(
@@ -725,7 +743,7 @@ final readonly class InboxesApi implements DomainApi
         RunOrigin $origin,
         string $body,
         array $files = [],
-        Option $repliesToMessageId = new None(),
+        string|Option|null $repliesToMessageId = null,
     ): MessageResource {
         $data = CreateMessageData::from([
             'body' => $body,
@@ -737,7 +755,7 @@ final readonly class InboxesApi implements DomainApi
             $origin->runId,
             $data,
             false,
-            $repliesToMessageId,
+            Option::ensure($repliesToMessageId),
         );
 
         return $this->commands->dispatch($command)->get();
@@ -753,7 +771,7 @@ final readonly class InboxesApi implements DomainApi
      * @param  bool  $requiresQuestion
      * @param  string  $body
      * @param  list<UploadedFile>  $files
-     * @param  Option<string>  $closingHookId
+     * @param  string|Option<string>|null  $closingHookId
      * @return Option<MessageResource>
      */
     public function finishTurn(
@@ -763,7 +781,7 @@ final readonly class InboxesApi implements DomainApi
         bool $requiresQuestion,
         string $body,
         array $files = [],
-        Option $closingHookId = new None(),
+        string|Option|null $closingHookId = null,
     ): Option {
         $data = CreateMessageData::from([
             'body' => $body,
@@ -777,7 +795,7 @@ final readonly class InboxesApi implements DomainApi
             $requiresQuestion,
             None::create(),
             Some::create($turnId),
-            $closingHookId,
+            Option::ensure($closingHookId),
         );
 
         return $this->commands->dispatch($command);

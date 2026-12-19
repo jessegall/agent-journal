@@ -212,15 +212,16 @@ final readonly class ProjectsApi implements DomainApi
      * @param  string  $name
      * @param  bool  $startsRepository
      * @param  string|Optional  $remote
-     * @param  Option<string>  $folder
+     * @param  string|Option<string>|null  $folder
      * @return ProjectResource
      */
     public function create(
         string $name,
         bool $startsRepository = false,
         string|Optional $remote = new Optional(),
-        Option $folder = new None(),
+        string|Option|null $folder = null,
     ): ProjectResource {
+
         $data = CreateProjectData::from(
             [
                 'name' => $name,
@@ -274,7 +275,7 @@ final readonly class ProjectsApi implements DomainApi
      * @param  string  $code
      * @param  string  $machine
      * @param  string  $folder
-     * @param  Option<string>  $remote
+     * @param  string|Option<string>|null  $remote
      * @return ProjectResource
      */
     public function linkFolder(
@@ -282,8 +283,9 @@ final readonly class ProjectsApi implements DomainApi
         string $code,
         string $machine,
         string $folder,
-        Option $remote = new None(),
+        string|Option|null $remote = null,
     ): ProjectResource {
+
         $data = LinkProjectFolderData::from(
             [
                 'code' => $code,
@@ -357,12 +359,15 @@ final readonly class ProjectsApi implements DomainApi
      *
      * @param  string  $projectId
      * @param  string  $operationId
-     * @param  Option<string>  $reason
+     * @param  string|Option<string>|null  $reason
      * @return ProjectResource
      */
-    public function failImportFill(string $projectId, string $operationId, Option $reason = new None()): ProjectResource
-    {
-        $data = UpdateStorageOperationData::failedWith($reason);
+    public function failImportFill(
+        string $projectId,
+        string $operationId,
+        string|Option|null $reason = null,
+    ): ProjectResource {
+        $data = UpdateStorageOperationData::failedWith(Option::ensure($reason));
 
         return $this->commands->dispatch(new UpdateStorageOperationCommand($projectId, $operationId, $data));
     }

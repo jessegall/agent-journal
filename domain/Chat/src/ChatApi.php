@@ -101,9 +101,9 @@ final readonly class ChatApi implements DomainApi
      * @param  string  $model
      * @param  string  $effort
      * @param  class-string<Driver>|Optional  $driver
-     * @param  Option<string>  $project  the project the agent works in; none for a chat without one
-     * @param  Option<string>  $profileId  the profile the agent works by; none for an agent without one
-     * @param  Option<RecordReference>  $subject  the record the chat is about, which its agent is told; none for any other chat
+     * @param  string|Option<string>|null  $project  the project the agent works in; none for a chat without one
+     * @param  string|Option<string>|null  $profileId  the profile the agent works by; none for an agent without one
+     * @param  RecordReference|Option<RecordReference>|null  $subject  the record the chat is about, which its agent is told; none for any other chat
      * @return string the id of the chat's inbox
      */
     public function createChat(
@@ -112,9 +112,9 @@ final readonly class ChatApi implements DomainApi
         string $model,
         string $effort,
         string|Optional $driver = new Optional(),
-        Option $project = new None(),
-        Option $profileId = new None(),
-        Option $subject = new None(),
+        string|Option|null $project = null,
+        string|Option|null $profileId = null,
+        RecordReference|Option|null $subject = null,
     ): string {
         $data = CreateChatData::from(
             [
@@ -125,7 +125,13 @@ final readonly class ChatApi implements DomainApi
             ],
         );
 
-        $command = new CreateChatCommand($accountId, $data, $project, $profileId, $subject);
+        $command = new CreateChatCommand(
+            $accountId,
+            $data,
+            Option::ensure($project),
+            Option::ensure($profileId),
+            Option::ensure($subject),
+        );
 
         return $this->commands->dispatch($command)->id;
     }

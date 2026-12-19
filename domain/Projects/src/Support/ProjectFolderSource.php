@@ -15,6 +15,7 @@ use App\Engine\Projects\Contracts\WorkingFolderSource;
 use App\Engine\Projects\Dto\WorkingFolder;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
+use Domain\Projects\Commands\RestartProjectCheckout\RestartProjectCheckoutCommand;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Data\RecordStorageInspectionData;
 use Domain\Projects\Data\StorageInspectionData;
@@ -230,6 +231,18 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
     }
 
     /**
+     * The refusal with why the checkout failed, which is prepared again for the next message.
+     */
+    private function restartFailed(ProjectCheckout $checkout): ProjectRefused
+    {
+        $refusal = ProjectRefused::checkoutFailed($checkout->failureReason());
+
+        $this->commands->dispatch(new RestartProjectCheckoutCommand($checkout->project_id, $checkout->id));
+
+        return $refusal;
+    }
+
+    /**
      * Refuses a checkout that is still being prepared or could not be prepared, so an agent never works in an empty folder.
      */
     private function assertReady(ProjectCheckout $checkout): void
@@ -237,7 +250,7 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
         match ($checkout->status) {
             ProjectCheckoutStatus::Ready, ProjectCheckoutStatus::Ended => null,
             ProjectCheckoutStatus::Preparing => throw FolderPreparing::refusal(),
-            ProjectCheckoutStatus::Failed => throw ProjectRefused::checkoutFailed($checkout->failureReason()),
+            ProjectCheckoutStatus::Failed => throw $this->restartFailed($checkout),
         };
     }
 }

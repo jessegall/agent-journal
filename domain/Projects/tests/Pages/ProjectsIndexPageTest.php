@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Pages;
 
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Data\DialogReferenceData;
@@ -159,7 +158,7 @@ final class ProjectsIndexPageTest extends EngineTestCase
 
         return $this->domain(ProjectsApi::class)->create(
             name: 'Agent journal',
-            folder: new Some('/Users/someone/projects/agent-journal'),
+            folder: '/Users/someone/projects/agent-journal',
         );
     }
 }

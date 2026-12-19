@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\AppContext\Resolvers\SearchResultsResolver;
@@ -19,10 +18,10 @@ final class SearchResultsResolverTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        $task = $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: new Some(''));
+        $task = $this->domain(TasksApi::class)->create(title: 'Fix the socket', brief: '');
 
         $this->domain(RulesApi::class)->create(text: 'Close every socket you open.');
-        $this->domain(TasksApi::class)->create(title: 'Write the docs', brief: new Some(''));
+        $this->domain(TasksApi::class)->create(title: 'Write the docs', brief: '');
 
         $this->get('/tasks?search=socket')->assertInertia(fn (AssertableInertia $page) => $page
             ->missing('searchResults')

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Jobs;
 
-use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Models\DockItem;
@@ -23,8 +22,8 @@ final class UndockDocumentTest extends EngineTestCase
 
         $document = $this->domain(DocumentsApi::class)->create(
             title: 'Domain blueprint',
-            abstract: new Some('How every domain is built.'),
-            body: new Some('# Domain blueprint'),
+            abstract: 'How every domain is built.',
+            body: '# Domain blueprint',
         );
 
         $this->domain(DocumentsApi::class)->delete($document->id);

@@ -277,6 +277,14 @@ final class ProjectRefused extends DomainRefusal
     }
 
     /**
+     * The refusal to prepare a checkout again that did not fail.
+     */
+    public static function checkoutNotFailed(): self
+    {
+        return new self('project.checkout_not_failed', __('projects.refused.checkout_not_failed'));
+    }
+
+    /**
      * The refusal when Git could not read or copy the folder.
      */
     public static function checkoutNotPrepared(): self

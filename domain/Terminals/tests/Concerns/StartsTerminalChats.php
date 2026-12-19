@@ -8,7 +8,6 @@ use App\Drivers\Claude;
 use App\Drivers\Codex;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\Driver;
-use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use Domain\Projects\ProjectsApi;
@@ -70,7 +69,7 @@ trait StartsTerminalChats
     ): DriverRunResource {
         $this->actor();
 
-        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: new Some('/projects/journal'));
+        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: '/projects/journal');
 
         $data = TerminalAgentData::from([
             'name' => 'Grace',
