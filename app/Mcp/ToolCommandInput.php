@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Mcp;
 
+use App\Engine\Bus\Attributes\Child;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\CommandBuilder;
 use App\Engine\Bus\Contracts\CommandInput;
+use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -26,7 +28,7 @@ final readonly class ToolCommandInput implements CommandInput
 
     /**
      * The argument the parameter is filled from. A record that has a number is named by that number or by its id, also in a
-     * list of them.
+     * list of them; a child is named by its number under the root the same call names.
      */
     #[Override]
     public function valueFor(ReflectedParameter $parameter): mixed
@@ -36,6 +38,10 @@ final readonly class ToolCommandInput implements CommandInput
 
         foreach ($this->recordClassOf($parameter, $argument) as $class) {
             return $this->idsOf($class, $value);
+        }
+
+        foreach (Child::classOf($parameter) as $class) {
+            return $this->childIdOf($class, $value);
         }
 
         return $value;
@@ -85,5 +91,27 @@ final readonly class ToolCommandInput implements CommandInput
         }
 
         return $this->types->idOf($class, $given);
+    }
+
+    /**
+     * The id of the child the agent named under the root of the call; a value that is no text or number, or that comes
+     * without its root, stays as it was sent.
+     *
+     * @param  class-string<ChildModel>  $class
+     * @param  mixed  $given
+     * @return mixed
+     */
+    private function childIdOf(string $class, mixed $given): mixed
+    {
+        $rootType = $class::rootType();
+        $rootClass = $this->types->classOf($rootType);
+        $rootId = $this->idsOf($rootClass, $this->request->all()[$rootType] ?? null);
+        $isNamed = is_string($rootId) && (is_string($given) || is_int($given));
+
+        if (! $isNamed) {
+            return $given;
+        }
+
+        return $this->types->childIdOf($class, $rootId, $given);
     }
 }

@@ -385,7 +385,7 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
      */
     public function messagesNumbered(int $number): HasMany
     {
-        return $this->messages()->numbered($number);
+        return $this->messages()->withNumber($number);
     }
 
     /**
@@ -395,7 +395,7 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
      */
     public function newestMessages(): HasMany
     {
-        return $this->messages()->newestFirst();
+        return $this->messages()->newestNumberFirst();
     }
 
     /**

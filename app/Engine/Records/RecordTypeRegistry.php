@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Engine\Records;
 
+use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Contracts\SequentialRecord;
+use App\Engine\Domains\DomainModel;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -13,6 +16,7 @@ use App\Engine\Records\Exceptions\RecordNumberUnknown;
 use App\Engine\Records\Exceptions\RecordTypeUnknown;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Str;
 
 /**
  * The record types the listed domains offer, by the short name of each: Laravel's enforced morph map, filled by the
@@ -176,13 +180,46 @@ final readonly class RecordTypeRegistry
      */
     public function idOf(string $class, string|int $given): string
     {
-        $isNumber = ctype_digit((string) $given) && Reflector::isStrictSubtype($class, SequentialRecord::class);
-
-        if (! $isNumber) {
+        if (! self::isNumberOf($class, $given)) {
             return (string) $given;
         }
 
         return (string) $this->recordNumbered(new $class()->getMorphClass(), (int) $given)->getKey();
+    }
+
+    /**
+     * The id of the child an agent names by its number under its root or by its id; a number is refused when the root has
+     * no child of that number. A value of a class without numbers is the id already.
+     *
+     * @param  class-string<ChildModel>  $class
+     * @param  string  $rootId
+     * @param  string|int  $given
+     * @return string
+     */
+    public function childIdOf(string $class, string $rootId, string|int $given): string
+    {
+        if (! self::isNumberOf($class, $given)) {
+            return (string) $given;
+        }
+
+        $rootClass = $this->classOf($class::rootType());
+        $roots = $rootClass::offeredQuery()->whereKey($rootId);
+        $children = $class::queryUnder($roots);
+        $type = Str::snake(class_basename($class));
+
+        return (string) self::numberedIn($children, $type, (int) $given)->getKey();
+    }
+
+    /**
+     * Whether the value is a number that names a record of the class.
+     *
+     * @param  class-string<DomainModel>  $class
+     * @param  string|int  $given
+     * @return bool
+     */
+    private static function isNumberOf(string $class, string|int $given): bool
+    {
+        return ctype_digit((string) $given) && Reflector::isStrictSubtype($class, SequentialRecord::class);
     }
 
     /**
@@ -196,8 +233,21 @@ final readonly class RecordTypeRegistry
             throw RecordNumberUnknown::withoutNumbers($type);
         }
 
-        $query = $class::offeredQuery();
+        return self::numberedIn($class::offeredQuery(), $type, $number);
+    }
 
+    /**
+     * The record of the query with the number; refused when it holds none.
+     *
+     * @template TModel of DomainModel
+     *
+     * @param  ModelQuery<TModel>  $query
+     * @param  string  $type
+     * @param  int  $number
+     * @return TModel
+     */
+    private static function numberedIn(ModelQuery $query, string $type, int $number): DomainModel
+    {
         $query->scopes([self::NUMBER_SCOPE => $number]);
 
         return $query->option()->getOrThrow(RecordNumberUnknown::for($type, $number));

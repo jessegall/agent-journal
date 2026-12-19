@@ -12,13 +12,14 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Reflection\Contracts\PropertyAttribute;
+use App\Engine\Reflection\ReflectedParameter;
 use Attribute;
 
 /**
  * Marks a command's property as the id of a child, which the bus finds and locks under the command's root target, or
  * under the target of the property it names. An Option of an id gives an Option of the child, none when either is none.
  */
-#[Attribute(Attribute::TARGET_PROPERTY)]
+#[Attribute(Attribute::TARGET_PROPERTY | Attribute::TARGET_PARAMETER)]
 final class Child implements PropertyAttribute
 {
     use AccessesCommandProperty;
@@ -28,6 +29,17 @@ final class Child implements PropertyAttribute
      * @param  Option<string>  $under  the property whose target the child lives under; none for the root target
      */
     public function __construct(public readonly string $class, private readonly Option $under = new None()) {}
+
+    /**
+     * The class of the child a command's parameter stands for; none for one that names no child.
+     *
+     * @param  ReflectedParameter  $parameter
+     * @return Option<class-string<ChildModel>>
+     */
+    public static function classOf(ReflectedParameter $parameter): Option
+    {
+        return $parameter->findAttribute(self::class)->map(static fn (self $child): string => $child->class);
+    }
 
     /**
      * The target the child lives under, from the command's targets by their property; none for the root target.

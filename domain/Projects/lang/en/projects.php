@@ -647,7 +647,7 @@ return [
     // ----------[ States ]----------
 
     'states.root.beside' => 'You also have the project :name, in :folder.',
-    'states.root.changed' => 'Your projects changed. These are the ones you have now:',
+    'states.root.changed' => 'Your projects changed. Each has all its files in the folder it has now:',
     'states.root.current' => 'You work in the project :name, in :folder.',
     'states.root.none' => 'You have no project now.',
 ];

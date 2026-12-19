@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Tests\Mcp;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Records\Exceptions\RecordNumberUnknown;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
@@ -33,6 +34,29 @@ final class ReadMessageToolTest extends EngineTestCase
             'message_id' => $message->id,
             'actor_id' => $actor->getKey(),
         ]);
+    }
+
+    public function test_a_message_is_named_by_its_number_in_the_inbox(): void
+    {
+        $actor = $this->actor();
+
+        $this->messageBy($actor);
+
+        [$inbox, $message] = $this->messageBy($actor);
+
+        foreach ([$message->number, (string) $message->number] as $number) {
+            JournalServer::tool(ReadMessageTool::class, ['inbox' => $inbox->id, 'message' => $number])
+                ->assertHasNoErrors()
+                ->assertSee($message->id);
+        }
+    }
+
+    public function test_a_number_the_inbox_does_not_have_is_refused(): void
+    {
+        [$inbox] = $this->messageBy($this->actor());
+
+        JournalServer::tool(ReadMessageTool::class, ['inbox' => $inbox->id, 'message' => 404])
+            ->assertHasErrors([RecordNumberUnknown::for('message', 404)->getMessage()]);
     }
 
     /**

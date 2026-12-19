@@ -62,6 +62,14 @@ abstract class ChildModel extends DomainModel
     }
 
     /**
+     * The type name of the record every child of this class belongs to, such as inbox for a message.
+     */
+    public static function rootType(): string
+    {
+        return new static()->root()->getRelated()->getMorphClass();
+    }
+
+    /**
      * The children of every root the query holds, in one query, such as the files of all inboxes of an actor.
      *
      * @param  ModelQuery<covariant DomainModel>  $roots

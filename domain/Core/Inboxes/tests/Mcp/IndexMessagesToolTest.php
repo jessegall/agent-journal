@@ -31,7 +31,7 @@ final class IndexMessagesToolTest extends EngineTestCase
             'inbox' => $inbox->id,
             'page_size' => 1,
         ])
-            ->assertSee(['"body":"Waiting"', '"total":2'])
+            ->assertSee(['"message":1', '"body":"Waiting"', '"total":2'])
             ->assertDontSee('"body":"Mine"');
 
         JournalServer::tool(IndexMessagesTool::class, [

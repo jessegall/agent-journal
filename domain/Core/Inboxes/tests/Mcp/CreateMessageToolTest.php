@@ -7,6 +7,7 @@ namespace Domain\Core\Inboxes\Tests\Mcp;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
+use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\Mcp\Tools\CreateMessageTool;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 
@@ -28,6 +29,23 @@ final class CreateMessageToolTest extends EngineTestCase
             'inbox_id' => $inbox->id,
             'body' => 'Hello',
             'number' => 1,
+        ]);
+    }
+
+    public function test_a_message_answers_another_by_its_number(): void
+    {
+        $inbox = $this->inboxWith($this->actor());
+        $question = $this->domain(Inboxes::class)->send($inbox->id, 'Ready?');
+
+        JournalServer::tool(CreateMessageTool::class, [
+            'inbox' => $inbox->id,
+            'body' => 'Yes',
+            'repliesToMessage' => $question->number,
+        ])->assertHasNoErrors();
+
+        $this->assertDatabaseHas('messages', [
+            'body' => 'Yes',
+            'replies_to_message_id' => $question->id,
         ]);
     }
 }

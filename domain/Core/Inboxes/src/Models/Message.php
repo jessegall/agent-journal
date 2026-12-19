@@ -9,7 +9,9 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\HasChronologicalOrder;
+use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
+use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -78,8 +80,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> nearestBefore(\App\Engine\Domains\ChronologicalPosition $before, int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
- * @method static \App\Engine\Domains\ModelQuery<static> numbered(int $number)
+ * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> numberedAbove(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> oldestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -88,6 +89,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> unreadBy(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> unreadFirstFor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withDelivery(\App\Engine\Actors\Contracts\Actor $viewer)
+ * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenAfter(\App\Engine\Domains\ChronologicalPosition $after)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenBefore(\App\Engine\Domains\ChronologicalPosition $before)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenByOthersThan(\App\Engine\Actors\Contracts\Actor $actor)
@@ -98,11 +100,12 @@ use Override;
  */
 #[Table('messages')]
 #[SequenceNumber('number')]
-final class Message extends ChildModel implements ApiRecordProvider
+final class Message extends ChildModel implements ApiRecordProvider, SequentialRecord
 {
     use BelongsToInbox;
     use BelongsToOneActor;
     use HasChronologicalOrder;
+    use MatchesNumber;
     use MessageRelationApi;
 
     /**
@@ -575,18 +578,6 @@ final class Message extends ChildModel implements ApiRecordProvider
     }
 
     /**
-     * Limits the query to the message of this number in its inbox.
-     *
-     * @param  Builder<self>  $query
-     * @param  int  $number
-     */
-    #[Scope]
-    protected function numbered(Builder $query, int $number): void
-    {
-        $query->where('number', $number);
-    }
-
-    /**
      * Limits the query to the messages other actors wrote.
      *
      * @param  Builder<self>  $query
@@ -612,17 +603,6 @@ final class Message extends ChildModel implements ApiRecordProvider
             'replies as replies_by_others_count' => self::writtenByOthers(?, $viewer),
             'inboxMembers as awaited_readers_count' => self::withoutReading(?, $viewer),
         ]);
-    }
-
-    /**
-     * Orders the messages newest number first.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function newestFirst(Builder $query): void
-    {
-        $query->orderByDesc('number');
     }
 
     /**

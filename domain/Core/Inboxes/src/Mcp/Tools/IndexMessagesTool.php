@@ -45,14 +45,14 @@ final class IndexMessagesTool extends IndexTool
         $inboxId = $request->string('inbox')->toString();
         $inbox = Inbox::query()->findOrFail($inboxId);
 
-        return $inbox->messages()->unreadFirstFor($actor)->newestFirst()->getQuery();
+        return $inbox->messages()->unreadFirstFor($actor)->newestNumberFirst()->getQuery();
     }
 
     #[Override]
     protected function itemOf(Model $record): array
     {
         return [
-            'message' => $record->id,
+            'message' => $record->number,
             'from' => $record->actor_id,
             'body' => Str::limit($record->body, self::BODY_LENGTH),
             'written' => $record->created_at?->toIso8601String(),
