@@ -33,8 +33,8 @@ abstract class CommandTool extends JournalTool
     abstract protected string $command { get; }
 
     /**
-     * Runs the tool's command and answers with what it gave back, as JSON, or with why it was refused, which it also
-     * raises for the run that called it.
+     * Runs the tool's command and answers with what it gave back, or with why it was refused, which it also raises for
+     * the run that called it.
      *
      * @param  Request  $request
      * @param  CommandBus  $commands
@@ -56,18 +56,35 @@ abstract class CommandTool extends JournalTool
             return Response::error($refusal->getMessage());
         }
 
-        $output = $this->outputOf($result);
+        return self::responseOf($this->outputOf($result));
+    }
+
+    /**
+     * The response that gives a sentence as it is and anything else as JSON.
+     *
+     * @param  mixed  $output
+     * @return Response
+     *
+     * @throws JsonException when the output cannot be written as JSON
+     */
+    private static function responseOf(mixed $output): Response
+    {
+        if (is_string($output)) {
+            return Response::text($output);
+        }
+
         $json = json_encode($output, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
         return Response::text($json);
     }
 
     /**
-     * What the tool answers with: what its command gave back, unless the tool says more.
+     * What the tool answers with: what its command gave back, or that it is done when that is nothing, unless the tool
+     * says more.
      */
     protected function outputOf(mixed $result): mixed
     {
-        return $result;
+        return $result ?? __('core.mcp.command_tool.done');
     }
 
     /**

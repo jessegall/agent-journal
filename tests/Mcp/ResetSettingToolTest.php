@@ -22,7 +22,9 @@ final class ResetSettingToolTest extends EngineTestCase
 
         $this->dispatch(new UpdateSettingCommand(MemoryRootState::SESSION_START_MEMORY_LIMIT, 5));
 
-        JournalServer::tool(ResetSettingTool::class, ['key' => MemoryRootState::SESSION_START_MEMORY_LIMIT])->assertHasNoErrors();
+        JournalServer::tool(ResetSettingTool::class, ['key' => MemoryRootState::SESSION_START_MEMORY_LIMIT])
+            ->assertHasNoErrors()
+            ->assertSee(__('core.mcp.command_tool.done'));
 
         $this->assertDatabaseMissing('setting_values', ['key' => MemoryRootState::SESSION_START_MEMORY_LIMIT]);
     }

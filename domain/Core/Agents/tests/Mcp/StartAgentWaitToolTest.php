@@ -54,7 +54,7 @@ final class StartAgentWaitToolTest extends EngineTestCase
         $this->asActor($actor, fn () => JournalServer::tool(StartAgentWaitTool::class, [
             'command' => self::COMMAND,
             'title' => 'tests',
-        ])->assertHasNoErrors());
+        ])->assertHasNoErrors()->assertSee(__('agents.mcp.tools.start_wait.answer')));
 
         $this->assertRaised(AgentWaitStarted::class, fn (AgentWaitStarted $created): bool => $created->actorId === $actorId
             && $created->inboxId->get() === self::INBOX_ID);

@@ -13,6 +13,10 @@ import type { CommandCardData } from "@generated/types/chat";
 defineProps<{
     card: CommandCardData;
 }>();
+
+defineOptions({
+    inheritAttrs: false,
+});
 </script>
 
 <template>

@@ -52,4 +52,13 @@ final class StartAgentWaitTool extends CommandTool
 
         return new StartAgentWaitCommand($data, $this->inbox->id());
     }
+
+    /**
+     * What the agent does now, as recording a wait gives nothing back.
+     */
+    #[Override]
+    protected function outputOf(mixed $result): string
+    {
+        return __('agents.mcp.tools.start_wait.answer');
+    }
 }

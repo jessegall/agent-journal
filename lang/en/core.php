@@ -434,6 +434,7 @@ return [
 
     // ----------[ Mcp ]----------
 
+    'mcp.command_tool.done' => 'Done.',
     'mcp.journal_server.instructions' => 'The tools of the agent journal.',
     'mcp.journal_server.name' => 'Agent Journal',
     'mcp.tool_label.label_of' => 'Used :tool_name',

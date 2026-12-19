@@ -126,6 +126,7 @@ return [
     'mcp.tools.create.participant.description' => 'The id of the actor that becomes the agent.',
     'mcp.tools.delete.agent.description' => 'The number of the agent.',
     'mcp.tools.delete.description' => 'Deletes an agent; its actor stays.',
+    'mcp.tools.start_wait.answer' => 'You are waiting for this command. End your turn when you have nothing else to do: you are told when it ends.',
     'mcp.tools.start_wait.command.description' => 'The command as you wrote it, such as nohup npm test; its redirections may be left out.',
     'mcp.tools.start_wait.description' => 'Says you wait for a command you started detached in the shell, such as nohup npm test > /tmp/test.log 2>&1 &, so you may end your turn while you hold a started task. The journal wakes you when the command ends. Start it with the shell, not as a background task of your own driver.',
     'mcp.tools.start_wait.title.description' => 'A few words on what it does, such as the test suite.',
