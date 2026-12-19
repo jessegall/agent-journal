@@ -10,6 +10,7 @@ use App\Engine\Http\Exceptions\PublicAddressRefused;
 use App\Engine\Http\PublicLink;
 use App\Engine\Options\Some;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
+use GuzzleHttp\Exception\TransferException;
 use GuzzleHttp\Psr7\UriResolver;
 use GuzzleHttp\Psr7\Utils;
 use Illuminate\Filesystem\Filesystem;
@@ -36,11 +37,6 @@ final readonly class PublicFileDownloader
      * The bytes limit.
      */
     private const int BYTES_LIMIT = 500_000_000;
-
-    /**
-     * How curl starts its refusal of a file over the limit.
-     */
-    private const string TOO_LARGE = 'cURL error 63:';
 
     public function __construct(
         private PrivateHttpClient $http,
@@ -86,7 +82,8 @@ final readonly class PublicFileDownloader
                 return $response;
             }
 
-            $current = (string) UriResolver::resolve(Utils::uriFor($current), Utils::uriFor($response->header('Location')));
+            $location = Utils::uriFor($response->header('Location'));
+            $current = (string) UriResolver::resolve(Utils::uriFor($current), $location);
         }
 
         throw ArchiveRefused::unreachable();
@@ -112,16 +109,41 @@ final readonly class PublicFileDownloader
         try {
             return $this->http->toPublicLink($link)
                 ->timeout(self::SECONDS_LIMIT)
-                ->withOptions(['curl' => [CURLOPT_MAXFILESIZE => self::BYTES_LIMIT]])
+                ->withOptions(['progress' => self::assertWithinLimit(...)])
                 ->sink($path)
                 ->get($link->url);
         } catch (ConnectionException $failed) {
-            if (str_contains($failed->getMessage(), self::TOO_LARGE)) {
-                throw ArchiveRefused::tooLarge(new Some($failed));
-            }
-
-            throw ArchiveRefused::unreachable(new Some($failed));
+            throw self::refusalOf($failed);
         }
+    }
+
+    /**
+     * Ends a transfer whose file is, or turns out to be, larger than the limit.
+     *
+     * @param  int  $size  the size the site gives, 0 when it gives none
+     * @param  int  $received
+     *
+     * @throws ArchiveRefused
+     */
+    private static function assertWithinLimit(int $size, int $received): void
+    {
+        if (max($size, $received) > self::BYTES_LIMIT) {
+            throw ArchiveRefused::tooLarge();
+        }
+    }
+
+    /**
+     * The refusal that ended the transfer, which the client wraps twice, or that the link gives no file.
+     */
+    private static function refusalOf(ConnectionException $failed): ArchiveRefused
+    {
+        $transfer = $failed->getPrevious();
+
+        if ($transfer instanceof TransferException && $transfer->getPrevious() instanceof ArchiveRefused) {
+            return $transfer->getPrevious();
+        }
+
+        return ArchiveRefused::unreachable(new Some($failed));
     }
 
     /**

@@ -187,6 +187,7 @@ final class InstallScriptTest extends EngineTestCase
         $firstName = $this->composeNameOf($first);
 
         $this->assertNotSame($firstName, $this->composeNameOf($second));
+
         $this->assertStringContainsString(
             "SESSION_COOKIE={$firstName}-session\n",
             (string) file_get_contents($first.'/.env'),

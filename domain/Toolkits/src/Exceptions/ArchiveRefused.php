@@ -31,13 +31,10 @@ final class ArchiveRefused extends DomainRefusal
 
     /**
      * Refuses an archive with more or larger files than a tool needs.
-     *
-     * @param  Option<Throwable>  $previous
-     * @return self
      */
-    public static function tooLarge(Option $previous = new None()): self
+    public static function tooLarge(): self
     {
-        return new self('archive.too_large', __('toolkits.archive_refused.too_large'), previous: $previous);
+        return new self('archive.too_large', __('toolkits.archive_refused.too_large'));
     }
 
     /**
@@ -61,6 +58,14 @@ final class ArchiveRefused extends DomainRefusal
             'path' => $path,
             'members' => self::largestNamed($members),
         ]));
+    }
+
+    /**
+     * Refuses an archive whose check stopped before it ended.
+     */
+    public static function unfinished(): self
+    {
+        return new self('archive.unfinished', __('toolkits.archive_refused.unfinished'));
     }
 
     /**

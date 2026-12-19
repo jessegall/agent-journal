@@ -82,6 +82,18 @@ final class RecordArchiveFindingsTest extends EngineTestCase
         $this->assertTrue($archive->problem->isEmpty());
     }
 
+    public function test_a_check_that_broke_off_refuses_the_archive(): void
+    {
+        $archiveId = $this->checkingArchive();
+
+        new InspectToolkitArchive($archiveId)->failed();
+
+        $archive = ToolkitArchive::query()->findOrFail($archiveId);
+
+        $this->assertTrue($archive->status->is(ArchiveStatus::Refused));
+        $this->assertSame(ArchiveRefused::unfinished()->getMessage(), $archive->problem->get());
+    }
+
     /**
      * The id of a new archive waiting for its check.
      */

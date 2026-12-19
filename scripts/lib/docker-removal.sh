@@ -27,17 +27,15 @@ can_remove_docker() {
     [ "$(id -u)" -eq 0 ] || sudo -n true > /dev/null 2>&1
 }
 
-
-# Waits for a package step still running, such as the install that Esc left, to let go of its lock first.
+# Waits for a package step still running, such as the install that Esc left, to let go of its lock first. The packages
+# are named by pattern, as a newer Docker brings plugins of its own.
 remove_apt_docker() {
-    as_admin apt-get -o DPkg::Lock::Timeout=600 purge -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin \
-        docker-ce-rootless-extras &&
+    as_admin apt-get -o DPkg::Lock::Timeout=600 purge -y 'docker-ce*' 'docker-*-plugin' containerd.io &&
         remove_docker_files /etc/apt/sources.list.d/docker.list /etc/apt/keyrings/docker.asc
 }
 
 remove_dnf_docker() {
-    as_admin dnf remove -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin \
-        docker-ce-rootless-extras &&
+    as_admin dnf remove -y 'docker-ce*' 'docker-*-plugin' containerd.io &&
         remove_docker_files /etc/yum.repos.d/docker-ce.repo
 }
 

@@ -11,6 +11,7 @@ use Domain\Toolkits\Commands\RecordArchiveFindings\RecordArchiveFindingsCommand;
 use Domain\Toolkits\Data\ArchiveFindingsData;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
 use Domain\Toolkits\Models\ToolkitArchive;
+use Illuminate\Container\Container;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -47,5 +48,16 @@ final class InspectToolkitArchive implements BusMessage, ShouldQueue
         }
 
         $commands->dispatch(new RecordArchiveFindingsCommand($archive->id, $findings));
+    }
+
+    /**
+     * Refuses the archive once the queue gave up on its job, so its check never goes on for good.
+     */
+    public function failed(): void
+    {
+        $data = ArchiveFindingsData::new([], ArchiveRefused::unfinished()->getMessage());
+
+        Container::getInstance()->make(CommandBus::class)
+            ->dispatch(new RecordArchiveFindingsCommand($this->archiveId, $data));
     }
 }

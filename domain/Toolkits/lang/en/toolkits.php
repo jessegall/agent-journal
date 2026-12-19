@@ -35,6 +35,7 @@ return [
     'archive_refused.outside' => 'The archive holds :path, which points outside its folder. Archives with such files are refused.',
     'archive_refused.sha256' => 'A SHA-256 is 64 letters and digits, from a to f and 0 to 9.',
     'archive_refused.too_large' => 'The archive is larger than a tool may be: 500 MB packed, 1 GB unpacked.',
+    'archive_refused.unfinished' => 'The check stopped before it ended. Check the archive again.',
     'archive_refused.unreachable' => 'The link gives no file. Check it in a browser.',
     'archive_refused.unreadable' => 'This is no ZIP or tar.gz file, or it is damaged or locked with a password.',
 

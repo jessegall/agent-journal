@@ -7,12 +7,16 @@ namespace Domain\Toolkits\Tests\Archives;
 use App\Engine\Http\Contracts\DnsHostResolver;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use App\Engine\Testing\MockServer;
 use App\Engine\Testing\NamedHostResolver;
+use Closure;
 use Domain\Toolkits\Archives\PublicFileDownloader;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
+use GuzzleHttp\Psr7\Utils;
 use Illuminate\Support\Facades\Http;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Psr\Http\Message\RequestInterface;
 
 #[Tests(PublicFileDownloader::class)]
 final class PublicFileDownloaderTest extends EngineTestCase
@@ -57,7 +61,10 @@ final class PublicFileDownloaderTest extends EngineTestCase
     {
         Http::fake();
 
-        $this->assertThrows(fn () => $this->downloads()->fetch($link, str_repeat('0', 64), $this->path()), ArchiveRefused::class);
+        $this->assertThrows(
+            fn () => $this->downloads()->fetch($link, str_repeat('0', 64), $this->path()),
+            ArchiveRefused::class,
+        );
 
         Http::assertNothingSent();
     }
@@ -66,7 +73,10 @@ final class PublicFileDownloaderTest extends EngineTestCase
     {
         Http::fake([self::LINK => Http::response('', 302, ['Location' => 'https://inner.example/secrets'])]);
 
-        $this->assertThrows(fn () => $this->downloads()->fetch(self::LINK, str_repeat('0', 64), $this->path()), ArchiveRefused::class);
+        $this->assertThrows(
+            fn () => $this->downloads()->fetch(self::LINK, str_repeat('0', 64), $this->path()),
+            ArchiveRefused::class,
+        );
 
         Http::assertSentCount(1);
     }
@@ -75,7 +85,10 @@ final class PublicFileDownloaderTest extends EngineTestCase
     {
         Http::fake(['*' => Http::response('', 302, ['Location' => self::LINK])]);
 
-        $this->assertThrows(fn () => $this->downloads()->fetch(self::LINK, str_repeat('0', 64), $this->path()), ArchiveRefused::class);
+        $this->assertThrows(
+            fn () => $this->downloads()->fetch(self::LINK, str_repeat('0', 64), $this->path()),
+            ArchiveRefused::class,
+        );
 
         Http::assertSentCount(4);
     }
@@ -87,6 +100,48 @@ final class PublicFileDownloaderTest extends EngineTestCase
         $this->expectExceptionObject(ArchiveRefused::digest(hash('sha256', 'changed'), str_repeat('a', 64)));
 
         $this->downloads()->fetch(self::LINK, str_repeat('a', 64), $this->path());
+    }
+
+    public function test_a_file_arrives_through_the_real_client(): void
+    {
+        $path = $this->path();
+
+        $this->fromSite('/tool.zip', function () use ($path): void {
+            $this->downloads()->fetch(self::LINK, hash('sha256', 'bytes'), $path);
+        });
+
+        $this->assertSame('bytes', file_get_contents($path));
+    }
+
+    public function test_a_file_larger_than_a_tool_may_be_is_refused_before_it_arrives(): void
+    {
+        $this->expectExceptionObject(ArchiveRefused::tooLarge());
+
+        $this->fromSite('/large', function (): void {
+            $this->downloads()->fetch(self::LINK, str_repeat('a', 64), $this->path());
+        });
+    }
+
+    /**
+     * Does the work while every request really goes out, to the path of a site on this machine.
+     *
+     * @param  string  $path
+     * @param  Closure(): void  $work
+     */
+    private function fromSite(string $path, Closure $work): void
+    {
+        $site = MockServer::start(base_path('tests/Fixtures/Http/file-site.php'), ['FILE_BYTES' => 'bytes']);
+        $address = Utils::uriFor($site->address().$path);
+
+        Http::globalRequestMiddleware(
+            static fn (RequestInterface $request): RequestInterface => $request->withUri($address),
+        );
+
+        try {
+            $work();
+        } finally {
+            $site->stop();
+        }
     }
 
     /**
