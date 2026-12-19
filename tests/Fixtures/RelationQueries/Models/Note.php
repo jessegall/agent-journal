@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\RelationQueries\Models;
 
-use App\Engine\Domains\RootModel;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * A root model whose own method may query its relation.
+ * A model whose own method may query its relation.
  */
-final class Note extends Model implements RootModel
+final class Note extends Model
 {
     /**
      * @return HasMany<NoteLine, $this>

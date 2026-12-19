@@ -225,6 +225,7 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->round();
 
         $this->assertDirectoryDoesNotExist($folder);
+
         $this->assertStringContainsString(
             'purge -y docker-ce* docker-*-plugin containerd.io',
             (string) file_get_contents($apt),

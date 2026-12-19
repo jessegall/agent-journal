@@ -38,6 +38,8 @@ final class InertiaMiddleware extends Middleware
     {
         $shared = parent::share($request);
 
+        $this->inertia->encryptHistory(self::comesFromSecureAddress($request));
+
         if (! $this->guard->user() instanceof User) {
             return $shared;
         }
@@ -47,6 +49,15 @@ final class InertiaMiddleware extends Middleware
         $domainProps = $this->domainProps();
 
         return [...$shared, ...$domainProps];
+    }
+
+    /**
+     * Whether the browser treats the journal's address as secure, https or localhost: only there can it encrypt the pages it
+     * keeps, and only there does it send this header.
+     */
+    private static function comesFromSecureAddress(Request $request): bool
+    {
+        return $request->headers->has('Sec-Fetch-Site');
     }
 
     /**

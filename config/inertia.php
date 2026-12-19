@@ -70,16 +70,4 @@ return [
         ],
     ],
 
-    /*
-    |--------------------------------------------------------------------------
-    | History
-    |--------------------------------------------------------------------------
-    |
-    | The browser keeps what a page showed encrypted, so nobody reads it there
-    | once its user signed out and the key is gone.
-    |
-    */
-
-    'history' => ['encrypt' => true],
-
 ];
