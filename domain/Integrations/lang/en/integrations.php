@@ -194,10 +194,6 @@ return [
 
     'title' => 'Integrations',
 
-    // ----------[ Mark ]----------
-
-    'mark.request' => 'Integration request',
-
     // ----------[ Manifest ]----------
 
     'manifest.left_out' => 'The service file :file was left out: :field, :problem.',

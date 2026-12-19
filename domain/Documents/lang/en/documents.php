@@ -121,10 +121,6 @@ return [
 
     'landing.way_line' => 'Write a document for you and your agents to read.',
 
-    // ----------[ Mark ]----------
-
-    'mark.request' => 'Document request',
-
     // ----------[ Addressed Record ]----------
 
     'addressed_record.open_label' => 'Open document',

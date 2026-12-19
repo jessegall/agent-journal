@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Mcp;
 
-use App\Engine\Drivers\JournalTool;
-use App\Engine\Options\Option;
 use App\Mcp\Tools\CreateLinkTool;
 use App\Mcp\Tools\DeleteLinkTool;
 use App\Mcp\Tools\LearnShellClassificationTool;
@@ -74,21 +72,6 @@ final class JournalServer extends Server
     public static function toolNames(): array
     {
         return Container::getInstance()->make(ToolIndex::class)->names();
-    }
-
-    /**
-     * The tool an agent calls by the name, with or without the journal's prefix; none for a name no tool has.
-     *
-     * @param  string  $toolName
-     * @return Option<Tool>
-     */
-    public static function toolNamed(string $toolName): Option
-    {
-        $container = Container::getInstance();
-
-        $toolClass = $container->make(ToolIndex::class)->classNamed(JournalTool::nameOf($toolName));
-
-        return $toolClass->map($container->make(...));
     }
 
     /**

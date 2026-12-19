@@ -32,4 +32,11 @@ interface ToolIndex
      * @return Option<class-string<Tool>>
      */
     public function classNamed(string $name): Option;
+
+    /**
+     * The names of every tool, sorted.
+     *
+     * @return list<string>
+     */
+    public function names(): array;
 }

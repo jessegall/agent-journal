@@ -9,7 +9,6 @@ use App\Engine\Parsing\MatchRemover;
 use App\Engine\Shell\Parsing\Dto\CommandSegment;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
 use App\Engine\Shell\Parsing\ShellLineReader;
-use App\Mcp\ToolLabelReader;
 use Domain\Chat\Dto\PreviewLine;
 
 /**

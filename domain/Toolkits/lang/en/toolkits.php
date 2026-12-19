@@ -334,10 +334,6 @@ return [
     'editor.edit_note' => 'Images that have it keep the version they were saved with until you update them.',
     'editor.saved' => 'Saved.',
 
-    // ----------[ Mark ]----------
-
-    'mark.request' => 'Toolkit request',
-
     // ----------[ Mcp ]----------
 
     'mcp.tools.index.description' => 'Lists the toolkits, or the tools that can go in one, with the commands each gives and what is in it.',

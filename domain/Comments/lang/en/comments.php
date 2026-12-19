@@ -84,10 +84,6 @@ return [
     'comment_form.label' => 'Comment',
     'comment_form.placeholder' => 'Write a comment',
 
-    // ----------[ Mark ]----------
-
-    'mark.request' => 'Comment request',
-
     // ----------[ Filters ]----------
 
     'filters.list.label.all' => 'All',

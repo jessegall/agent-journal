@@ -23,14 +23,10 @@ use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Enums\Icon;
-use App\Http\Actions\ActionDefinition;
-use App\Http\Actions\Contracts\ActionMarkProvider;
-use App\Http\Actions\Dto\MarkPreview;
 use App\Http\Menus\Contracts\MenuExtensionProvider;
 use App\Http\Pages\Contracts\ProjectChoiceSourceProvider;
 use App\Http\Pages\Contracts\ReaderExtensionProvider;
 use App\Http\Pages\Contracts\RecordCardProvider;
-use App\Http\Pages\Enums\MarkStep;
 use App\Http\Pages\Setups\Contracts\SetupOptionProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
@@ -131,7 +127,7 @@ use Override;
 /**
  * The Projects domain: a codebase the journal works in: its name and the folder it lives in on the host.
  */
-final readonly class ProjectsDomain implements ActionMarkProvider, Domain, InstructionPlaceholderProvider, InstructionSourceProvider, MenuExtensionProvider, ProjectChoiceSourceProvider, ProjectDockerProvider, ReaderExtensionProvider, RecordCardProvider, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider, SetupOptionProvider, WorkingFolderSourceProvider
+final readonly class ProjectsDomain implements Domain, InstructionPlaceholderProvider, InstructionSourceProvider, MenuExtensionProvider, ProjectChoiceSourceProvider, ProjectDockerProvider, ReaderExtensionProvider, RecordCardProvider, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider, SetupOptionProvider, WorkingFolderSourceProvider
 {
     #[Override]
     public function title(): string
@@ -211,14 +207,6 @@ final readonly class ProjectsDomain implements ActionMarkProvider, Domain, Instr
             SwitchProjectStorageCommand::class,
             RestoreProjectLeftoverCommand::class,
         ];
-    }
-
-    #[Override]
-    public function actionMarks(): array
-    {
-        $line = new MarkPreview(__('projects.mark.request'), Icon::Project);
-
-        return [new ActionDefinition('projects', MarkStep::Request, $line, isDefault: true)];
     }
 
     #[Override]

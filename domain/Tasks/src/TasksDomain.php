@@ -13,12 +13,8 @@ use App\Engine\Scripting\Contracts\ScriptEnumProvider;
 use App\Engine\Scripting\Contracts\ScriptTriggerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
-use App\Http\Actions\ActionDefinition;
-use App\Http\Actions\Contracts\ActionMarkProvider;
-use App\Http\Actions\Dto\MarkPreview;
 use App\Http\Menus\Contracts\MenuExtensionProvider;
 use App\Http\Pages\Contracts\RecordCardProvider;
-use App\Http\Pages\Enums\MarkStep;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Actors\ActorsDomain;
@@ -48,7 +44,7 @@ use Override;
 /**
  * The Tasks domain: units of work and their logs.
  */
-final readonly class TasksDomain implements ActionMarkProvider, Domain, MenuExtensionProvider, RecordCardProvider, ScreenProvider, ScriptEnumProvider, ScriptTriggerProvider
+final readonly class TasksDomain implements Domain, MenuExtensionProvider, RecordCardProvider, ScreenProvider, ScriptEnumProvider, ScriptTriggerProvider
 {
     #[Override]
     public function title(): string
@@ -92,14 +88,6 @@ final readonly class TasksDomain implements ActionMarkProvider, Domain, MenuExte
             DeleteTaskCommand::class,
             CreateTaskLogCommand::class,
         ];
-    }
-
-    #[Override]
-    public function actionMarks(): array
-    {
-        $line = new MarkPreview(__('tasks.mark.request'), Icon::Todos);
-
-        return [new ActionDefinition('tasks', MarkStep::Request, $line, isDefault: true)];
     }
 
     #[Override]

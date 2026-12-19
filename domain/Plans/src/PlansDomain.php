@@ -12,11 +12,7 @@ use App\Engine\Domains\NavigationSection;
 use App\Engine\Scripting\Contracts\ScriptTriggerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
-use App\Http\Actions\ActionDefinition;
-use App\Http\Actions\Contracts\ActionMarkProvider;
-use App\Http\Actions\Dto\MarkPreview;
 use App\Http\Pages\Contracts\RecordCardProvider;
-use App\Http\Pages\Enums\MarkStep;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -49,7 +45,7 @@ use Override;
 /**
  * The Plans domain: goals with phases holding tasks in order.
  */
-final readonly class PlansDomain implements ActionMarkProvider, Domain, RecordCardProvider, ScreenProvider, ScriptTriggerProvider
+final readonly class PlansDomain implements Domain, RecordCardProvider, ScreenProvider, ScriptTriggerProvider
 {
     #[Override]
     public function title(): string
@@ -90,14 +86,6 @@ final readonly class PlansDomain implements ActionMarkProvider, Domain, RecordCa
             AddPhaseTaskCommand::class,
             RemovePlanTaskCommand::class,
         ];
-    }
-
-    #[Override]
-    public function actionMarks(): array
-    {
-        $line = new MarkPreview(__('plans.mark.request'), Icon::Flag);
-
-        return [new ActionDefinition('plans', MarkStep::Request, $line, isDefault: true)];
     }
 
     #[Override]

@@ -7,8 +7,8 @@ namespace Domain\Chat\Dto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\RunOrigin;
-use App\Http\Pages\Enums\MarkStep;
 use Domain\Chat\Data\CreateChatMarkData;
+use Domain\Chat\Enums\MarkStep;
 
 /**
  * A checked chat mark ready to be written: its source, the one occurrence it stands for, its safe line and the sealed

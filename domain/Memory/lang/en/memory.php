@@ -100,7 +100,6 @@ return [
     'mark.count' => '{1} 1 memory|[2,*] :count memories',
     'mark.edited' => 'Edited memory',
     'mark.number' => 'Memory :number',
-    'mark.request' => 'Memory request',
     'mark.saved' => 'Saved memory',
     'mark.text' => 'Memory',
     'mark.weighed' => 'Weighed memories',

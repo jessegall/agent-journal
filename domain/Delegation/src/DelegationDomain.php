@@ -10,11 +10,6 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Instructions\Contracts\InstructionSourceProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
-use App\Enums\Icon;
-use App\Http\Actions\ActionDefinition;
-use App\Http\Actions\Contracts\ActionMarkProvider;
-use App\Http\Actions\Dto\MarkPreview;
-use App\Http\Pages\Enums\MarkStep;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
@@ -28,7 +23,7 @@ use Override;
 /**
  * Agents start subagents of their own on a profile, each with one job, in their project folder or a copy of it.
  */
-final readonly class DelegationDomain implements ActionMarkProvider, Domain, InstructionSourceProvider
+final readonly class DelegationDomain implements Domain, InstructionSourceProvider
 {
     #[Override]
     public function title(): string
@@ -66,14 +61,6 @@ final readonly class DelegationDomain implements ActionMarkProvider, Domain, Ins
     public function commands(): array
     {
         return [DispatchAgentCommand::class];
-    }
-
-    #[Override]
-    public function actionMarks(): array
-    {
-        $line = new MarkPreview(__('delegation.mark.request'), Icon::Agents);
-
-        return [new ActionDefinition('dispatch', MarkStep::Request, $line, isDefault: true)];
     }
 
     #[Override]

@@ -2,17 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Mcp;
+namespace Domain\Chat\Support;
 
-use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\JournalTool;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
-use App\Mcp\Contracts\LabelledTool;
-use App\Mcp\Contracts\SummarizedTool;
+use Domain\Chat\Contracts\ToolMark;
 use Illuminate\Support\Str;
-use Laravel\Mcp\Server\Tool;
 
 /**
  * The words for a tool an agent used, from its source: a journal tool by its own label or else by its name, such as
@@ -36,7 +33,7 @@ final readonly class ToolLabelReader
         'stop' => 'Stopped',
     ];
 
-    public function __construct(private AccountProviderRegistry $providers) {}
+    public function __construct(private AccountProviderRegistry $providers, private ToolMarkRegistry $toolMarks) {}
 
     /**
      * What a call of the tool did, in words.
@@ -44,10 +41,10 @@ final readonly class ToolLabelReader
     public function labelOf(string $toolName): string
     {
         if (JournalTool::isNamed($toolName)) {
-            return self::journalLabelOf(JournalTool::nameOf($toolName));
+            return $this->journalLabelOf($toolName);
         }
 
-        return $this->programLabels()[$toolName] ?? __('core.mcp.tool_label.label_of', ['tool_name' => $toolName]);
+        return $this->programLabels()[$toolName] ?? __('chat.tool_label.named', ['tool_name' => $toolName]);
     }
 
     /**
@@ -60,7 +57,7 @@ final readonly class ToolLabelReader
     public function knownLabelOf(string $toolName): Option
     {
         if (JournalTool::isNamed($toolName)) {
-            $isRegistered = JournalServer::toolNamed($toolName)->isDefined();
+            $isRegistered = $this->toolMarks->markOf($toolName)->isDefined();
 
             return Option::fromValue($this->labelOf($toolName))->filter(static fn (): bool => $isRegistered);
         }
@@ -77,42 +74,11 @@ final readonly class ToolLabelReader
      */
     public function summaryOf(string $toolName, string $output): Option
     {
-        if (! JournalTool::isNamed($toolName)) {
-            return None::create();
+        foreach ($this->toolMarks->markOf($toolName) as $mark) {
+            return $mark->summaryOf($output);
         }
 
-        return JournalServer::toolNamed($toolName)->flatMap(self::summaryBy(?, $output));
-    }
-
-    /**
-     * The output summed up by the tool itself; none for a tool without them.
-     *
-     * @param  Tool  $tool
-     * @param  string  $output
-     * @return Option<string>
-     */
-    private static function summaryBy(Tool $tool, string $output): Option
-    {
-        if ($tool instanceof SummarizedTool) {
-            return new Some($tool->summaryOf($output));
-        }
-
-        return None::create();
-    }
-
-    /**
-     * The label a tool gives itself; none for a tool its name says enough of.
-     *
-     * @param  Tool  $tool
-     * @return Option<string>
-     */
-    private static function declaredLabelOf(Tool $tool): Option
-    {
-        if ($tool instanceof LabelledTool) {
-            return new Some($tool->label());
-        }
-
-        return None::create();
+        return new None();
     }
 
     /**
@@ -132,12 +98,14 @@ final readonly class ToolLabelReader
     }
 
     /**
-     * The words of a journal tool: its own label, or its name read as words.
+     * The words of a journal tool: those of its mark, or its name read as words.
      */
-    private static function journalLabelOf(string $name): string
+    private function journalLabelOf(string $toolName): string
     {
-        return JournalServer::toolNamed($name)
-            ->flatMap(self::declaredLabelOf(...))
+        $name = JournalTool::nameOf($toolName);
+
+        return $this->toolMarks->markOf($toolName)
+            ->flatMap(static fn (ToolMark $mark): Option => $mark->label())
             ->getOrCall(static fn (): string => self::wordsOf($name));
     }
 
@@ -149,7 +117,7 @@ final readonly class ToolLabelReader
         $action = Str::afterLast($name, '_');
 
         return Option::fromArraysValue(self::PAST_TENSES, $action)->map(self::doneWordsOf($name, ?))
-            ->getOrElse(__('core.mcp.tool_label.unknown_journal_tool'));
+            ->getOrElse(__('chat.tool_label.journal'));
     }
 
     /**

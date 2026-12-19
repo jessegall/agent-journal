@@ -5,23 +5,19 @@ declare(strict_types=1);
 namespace Domain\Skills;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Instructions\Contracts\InstructionSourceProvider;
-use App\Engine\Options\Some;
 use App\Engine\Publishing\Contracts\AgentFileSourceProvider;
 use App\Engine\Publishing\Contracts\PublishedChangeProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
-use App\Http\Actions\ActionDefinition;
-use App\Http\Actions\Contracts\ActionMarkProvider;
-use App\Http\Actions\Dto\MarkPreview;
 use App\Http\Pages\Contracts\InstructionPreviewExtensionProvider;
-use App\Http\Pages\Enums\MarkStep;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Actors\ActorsDomain;
@@ -38,8 +34,7 @@ use Domain\Skills\Http\Pages\SkillShowPage;
 use Domain\Skills\Http\Pages\SkillsIndexPage;
 use Domain\Skills\Instructions\ReplacedSkillPreviewExtension;
 use Domain\Skills\Instructions\SkillsInstructionSource;
-use Domain\Skills\Jobs\MarkSkillRead;
-use Domain\Skills\Marks\SkillDialog;
+use Domain\Skills\Marks\ReadSkillMark;
 use Domain\Skills\Mcp\Tools\CreateSkillTool;
 use Domain\Skills\Mcp\Tools\DeleteSkillTool;
 use Domain\Skills\Mcp\Tools\IndexSkillsTool;
@@ -54,7 +49,7 @@ use Override;
 /**
  * The Skills domain: instructions an agent reads before a kind of work: a name, when to read it, and its Markdown body.
  */
-final readonly class SkillsDomain implements ActionMarkProvider, AgentFileSourceProvider, Domain, InstructionPreviewExtensionProvider, InstructionSourceProvider, PublishedChangeProvider, ScreenProvider
+final readonly class SkillsDomain implements AgentFileSourceProvider, Domain, ExtensionProvider, InstructionPreviewExtensionProvider, InstructionSourceProvider, PublishedChangeProvider, ScreenProvider
 {
     #[Override]
     public function title(): string
@@ -92,25 +87,6 @@ final readonly class SkillsDomain implements ActionMarkProvider, AgentFileSource
             RecordSkillReadingCommand::class,
             UpdateSkillCommand::class,
             DeleteSkillCommand::class,
-        ];
-    }
-
-    #[Override]
-    public function actionMarks(): array
-    {
-        $previewLine = new MarkPreview(__('skills.mark.request'), Icon::Book);
-        $readLine = new MarkPreview(__('skills.mark.read'), Icon::Book);
-
-        return [
-            new ActionDefinition('skills', MarkStep::Request, $previewLine, isDefault: true),
-            new ActionDefinition(
-                MarkSkillRead::KEY,
-                MarkStep::Completed,
-                $readLine,
-                [ReadSkillTool::class],
-                writer: new Some(MarkSkillRead::class),
-                dialog: new Some(SkillDialog::class),
-            ),
         ];
     }
 
@@ -211,5 +187,11 @@ final readonly class SkillsDomain implements ActionMarkProvider, AgentFileSource
     public function publishedChangeEvents(): array
     {
         return [SkillCreated::class, SkillUpdated::class, SkillDeleted::class];
+    }
+
+    #[Override]
+    public function extensions(): array
+    {
+        return [ReadSkillMark::class];
     }
 }

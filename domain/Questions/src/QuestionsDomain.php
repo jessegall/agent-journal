@@ -5,17 +5,13 @@ declare(strict_types=1);
 namespace Domain\Questions;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Scripting\Contracts\ScriptTriggerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
-use App\Enums\Icon;
-use App\Http\Actions\ActionDefinition;
-use App\Http\Actions\Contracts\ActionMarkProvider;
-use App\Http\Actions\Dto\MarkPreview;
 use App\Http\Menus\Contracts\MenuExtensionProvider;
 use App\Http\Pages\Contracts\RecordCardProvider;
-use App\Http\Pages\Enums\MarkStep;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -29,6 +25,7 @@ use Domain\Questions\Http\Pages\QuestionsChatPage;
 use Domain\Questions\Http\Pages\QuestionShowPage;
 use Domain\Questions\Http\Pages\QuestionsIndexPage;
 use Domain\Questions\Http\QuestionCard;
+use Domain\Questions\Marks\NewQuestionMark;
 use Domain\Questions\Mcp\Tools\AnswerQuestionTool;
 use Domain\Questions\Mcp\Tools\CreateQuestionTool;
 use Domain\Questions\Mcp\Tools\DeleteQuestionTool;
@@ -41,7 +38,7 @@ use Override;
 /**
  * The Questions domain: a choice only the user can make, put with its context and answered once.
  */
-final readonly class QuestionsDomain implements ActionMarkProvider, Domain, MenuExtensionProvider, RecordCardProvider, ScreenProvider, ScriptTriggerProvider
+final readonly class QuestionsDomain implements Domain, ExtensionProvider, MenuExtensionProvider, RecordCardProvider, ScreenProvider, ScriptTriggerProvider
 {
     #[Override]
     public function title(): string
@@ -78,17 +75,6 @@ final readonly class QuestionsDomain implements ActionMarkProvider, Domain, Menu
             UpdateQuestionCommand::class,
             AnswerQuestionCommand::class,
             DeleteQuestionCommand::class,
-        ];
-    }
-
-    #[Override]
-    public function actionMarks(): array
-    {
-        $line = new MarkPreview(__('questions.mark.request'), Icon::Help);
-
-        return [
-            new ActionDefinition('questions', MarkStep::Request, $line, isDefault: true),
-            new ActionDefinition('questions.question', MarkStep::Record, $line, [CreateQuestionTool::class]),
         ];
     }
 
@@ -174,5 +160,11 @@ final readonly class QuestionsDomain implements ActionMarkProvider, Domain, Menu
     public function scriptTriggers(): array
     {
         return [QuestionCreatedTrigger::class];
+    }
+
+    #[Override]
+    public function extensions(): array
+    {
+        return [NewQuestionMark::class];
     }
 }

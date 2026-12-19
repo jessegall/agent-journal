@@ -87,8 +87,4 @@ return [
 
     'settings.publish_automatically.description' => 'New instructions and skills go to every agent at once. When off, they wait until you press Publish.',
     'settings.publish_automatically.label' => 'Publish automatically',
-
-    // ----------[ Mark ]----------
-
-    'mark.request' => 'Instruction request',
 ];

@@ -15,10 +15,6 @@ use App\Engine\Domains\ScheduledJob;
 use App\Engine\Drivers\Contracts\AgentImageSourceProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
-use App\Http\Actions\ActionDefinition;
-use App\Http\Actions\Contracts\ActionMarkProvider;
-use App\Http\Actions\Dto\MarkPreview;
-use App\Http\Pages\Enums\MarkStep;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Toolkits\Commands\ArchiveToolkitEntry\ArchiveToolkitEntryCommand;
@@ -54,7 +50,7 @@ use Override;
 /**
  * Toolkits: the command-line programs agents run, from a catalogue of kits and tools, and the images built with them.
  */
-final readonly class ToolkitsDomain implements ActionMarkProvider, AgentImageSourceProvider, Domain, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider
+final readonly class ToolkitsDomain implements AgentImageSourceProvider, Domain, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider
 {
     #[Override]
     public function title(): string
@@ -118,14 +114,6 @@ final readonly class ToolkitsDomain implements ActionMarkProvider, AgentImageSou
     public function runningWorkSources(): array
     {
         return [RunningToolkitWork::class];
-    }
-
-    #[Override]
-    public function actionMarks(): array
-    {
-        $line = new MarkPreview(__('toolkits.mark.request'), Icon::Toolbox);
-
-        return [new ActionDefinition('toolkits', MarkStep::Request, $line, isDefault: true)];
     }
 
     #[Override]

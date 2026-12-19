@@ -55,4 +55,15 @@ final class DomainFolder
     {
         return basename(self::of($class));
     }
+
+    /**
+     * The class that registers the domain the class belongs to.
+     */
+    public static function domainClassOf(string $class): string
+    {
+        $namespace = str_replace('/', '\\', self::of($class));
+        $name = self::nameOf($class);
+
+        return self::DOMAIN_NAMESPACE."{$namespace}\\{$name}Domain";
+    }
 }

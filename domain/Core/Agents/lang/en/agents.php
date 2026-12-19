@@ -267,10 +267,6 @@ return [
 
     'panel_of.label' => 'Agent panels',
 
-    // ----------[ Mark ]----------
-
-    'mark.request' => 'Agent request',
-
     // ----------[ Filters ]----------
 
     'filters.list.label.all' => 'All',

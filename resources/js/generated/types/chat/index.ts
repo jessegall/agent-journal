@@ -526,6 +526,7 @@ readonly action: PageActionData | null,
 readonly isRunning: boolean,
 readonly status: string | null,
 };
+export type MarkStep = 'request' | 'completed' | 'record' | 'manual' | 'process' | 'lifecycle';
 export type MarkWriteContext = {
 readonly isRunKnown: boolean,
 readonly isRunUnstopped: boolean,

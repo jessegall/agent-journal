@@ -34,8 +34,4 @@ return [
 
     'drafting_off.link_label' => 'Connect an account',
     'drafting_off.text' => 'No account connected. Connect an account first.',
-
-    // ----------[ Mark ]----------
-
-    'mark.request' => 'Draft request',
 ];

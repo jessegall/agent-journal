@@ -64,7 +64,6 @@ return [
     'mcp.tools.create_message.body.description' => 'The text of the message.',
     'mcp.tools.create_message.description' => 'Writes a message in an inbox.',
     'mcp.tools.create_message.inbox.description' => 'The id of the inbox.',
-    'mcp.tools.create_message.label' => 'Wrote a message',
     'mcp.tools.create_message.replies_to_message.description' => 'The id of the message this one answers on purpose. Leave it out for a message that answers none; the reply your turn ends with answers the messages you were shown by itself.',
     'mcp.tools.delete_inbox.description' => 'Deletes an inbox with its members and messages.',
     'mcp.tools.delete_inbox.inbox.description' => 'The id of the inbox.',
@@ -125,8 +124,4 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Inboxes',
-
-    // ----------[ Mark ]----------
-
-    'mark.request' => 'Message request',
 ];

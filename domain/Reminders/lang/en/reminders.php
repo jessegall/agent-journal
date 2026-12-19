@@ -82,10 +82,6 @@ return [
 
     'landing.way_line' => 'Be reminded of something at a set time.',
 
-    // ----------[ Mark ]----------
-
-    'mark.request' => 'Reminder request',
-
     // ----------[ Filters ]----------
 
     'filters.list.label.all' => 'All',

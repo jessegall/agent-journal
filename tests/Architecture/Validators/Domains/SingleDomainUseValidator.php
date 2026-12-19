@@ -118,7 +118,10 @@ final readonly class SingleDomainUseValidator extends CodeValidator
             default => self::classFacts($file, $relative),
         };
 
-        return [['owner' => $owner, ...$facts]];
+        return [[
+            'owner' => $owner,
+            ...$facts,
+        ]];
     }
 
     /**
@@ -196,12 +199,12 @@ final readonly class SingleDomainUseValidator extends CodeValidator
             }
         }
 
-        $own = array_column($declares, 'name');
+        $declaredNames = array_column($declares, 'name');
 
         return [
             'declares' => $declares,
             'fills' => array_map(static fn (Name $name): string => $name->toString(), $filled),
-            'reads' => [...array_values(array_diff(array_unique($reads), $own)), ...self::textKeysIn($file)],
+            'reads' => [...array_values(array_diff(array_unique($reads), $declaredNames)), ...self::textKeysIn($file)],
         ];
     }
 

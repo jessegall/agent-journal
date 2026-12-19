@@ -12,11 +12,7 @@ use App\Engine\Domains\NavigationSection;
 use App\Engine\Scripting\Contracts\ScriptRecipientProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
-use App\Http\Actions\ActionDefinition;
-use App\Http\Actions\Contracts\ActionMarkProvider;
-use App\Http\Actions\Dto\MarkPreview;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
-use App\Http\Pages\Enums\MarkStep;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Notifications\Commands\CreateNotification\CreateNotificationCommand;
 use Domain\Notifications\Commands\DeleteNotification\DeleteNotificationCommand;
@@ -34,7 +30,7 @@ use Override;
 /**
  * The Notifications domain: a notice for one actor: what happened, in a title and a line, until they have read it.
  */
-final readonly class NotificationsDomain implements ActionMarkProvider, Domain, ScreenProvider, ScriptRecipientProvider, SharedPropsProvider
+final readonly class NotificationsDomain implements Domain, ScreenProvider, ScriptRecipientProvider, SharedPropsProvider
 {
     #[Override]
     public function title(): string
@@ -64,14 +60,6 @@ final readonly class NotificationsDomain implements ActionMarkProvider, Domain, 
     public function commands(): array
     {
         return [CreateNotificationCommand::class, UpdateNotificationCommand::class, DeleteNotificationCommand::class];
-    }
-
-    #[Override]
-    public function actionMarks(): array
-    {
-        $line = new MarkPreview(__('notifications.mark.request'), Icon::Bell);
-
-        return [new ActionDefinition('notifications', MarkStep::Request, $line, isDefault: true)];
     }
 
     #[Override]

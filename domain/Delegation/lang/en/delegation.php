@@ -8,10 +8,6 @@ return [
     'domain.description' => 'Agents start subagents of their own on a profile, each with one job, working in their project folder or a copy of it.',
     'domain.title' => 'Delegation',
 
-    // ----------[ Mark ]----------
-
-    'mark.request' => 'Subagent request',
-
     // ----------[ Mcp ]----------
 
     'mcp.tools.dispatch.description' => 'Starts a subagent of yours on a profile with one job. It gets its own number and an inbox with you, whose first message is the work. A subagent that only reads works in your project folder, one that changes files in a copy on a branch of its own. A repeated call with the same work or key gives back the first receipt.',

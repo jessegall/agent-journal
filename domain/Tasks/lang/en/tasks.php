@@ -74,7 +74,6 @@ return [
     'mcp.tools.create.title.description' => 'What the task is, in one line.',
     'mcp.tools.create_log.description' => 'Writes a log line on a task.',
     'mcp.tools.create_log.important.description' => 'Whether the work differs from what the task asked.',
-    'mcp.tools.create_log.label' => 'Logged on a task',
     'mcp.tools.create_log.task.description' => 'The number of the task.',
     'mcp.tools.create_log.text.description' => 'Where the work stands.',
     'mcp.tools.delete.description' => 'Deletes a task with its log.',
@@ -164,10 +163,6 @@ return [
     // ----------[ Timeline ]----------
 
     'timeline.day_format' => 'D MMMM',
-
-    // ----------[ Mark ]----------
-
-    'mark.request' => 'Task request',
 
     // ----------[ Addressed Record ]----------
 

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Actions\Dto;
+namespace Domain\Chat\Dto;
 
 use App\Enums\Icon;
 

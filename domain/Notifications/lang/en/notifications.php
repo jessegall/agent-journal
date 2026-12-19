@@ -82,8 +82,4 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Notifications',
-
-    // ----------[ Mark ]----------
-
-    'mark.request' => 'Notification request',
 ];

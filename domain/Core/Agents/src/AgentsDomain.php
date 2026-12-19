@@ -23,11 +23,7 @@ use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Enums\Icon;
-use App\Http\Actions\ActionDefinition;
-use App\Http\Actions\Contracts\ActionMarkProvider;
-use App\Http\Actions\Dto\MarkPreview;
 use App\Http\Menus\Contracts\ContextMenuProvider;
-use App\Http\Pages\Enums\MarkStep;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
@@ -90,7 +86,7 @@ use Override;
 /**
  * The Agents domain: the named, numbered profiles of actors.
  */
-final readonly class AgentsDomain implements ActionMarkProvider, ActorDriverSourceProvider, ContextMenuProvider, CoreDomain, InstructionPlaceholderProvider, RunSubjectResolverProvider, ScreenProvider, ScriptRecipientProvider, ScriptTriggerProvider
+final readonly class AgentsDomain implements ActorDriverSourceProvider, ContextMenuProvider, CoreDomain, InstructionPlaceholderProvider, RunSubjectResolverProvider, ScreenProvider, ScriptRecipientProvider, ScriptTriggerProvider
 {
     #[Override]
     public function title(): string
@@ -135,14 +131,6 @@ final readonly class AgentsDomain implements ActionMarkProvider, ActorDriverSour
             RecordTurnDeliveryCommand::class,
             ResumeTurnDeliveryCommand::class,
         ];
-    }
-
-    #[Override]
-    public function actionMarks(): array
-    {
-        $line = new MarkPreview(__('agents.mark.request'), Icon::Agents);
-
-        return [new ActionDefinition('agents', MarkStep::Request, $line, isDefault: true)];
     }
 
     #[Override]

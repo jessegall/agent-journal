@@ -88,10 +88,6 @@ return [
 
     'landing.way_line' => 'Set a standing instruction that agents follow.',
 
-    // ----------[ Mark ]----------
-
-    'mark.request' => 'Rule request',
-
     // ----------[ Addressed Record ]----------
 
     'addressed_record.open_label' => 'Open rule',

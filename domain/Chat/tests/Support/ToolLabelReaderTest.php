@@ -2,12 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Tests\Mcp;
+namespace Domain\Chat\Tests\Support;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use App\Mcp\ToolLabelReader;
-use App\Mcp\Tools\SearchTool;
+use Domain\Chat\Support\ToolLabelReader;
 use PHPUnit\Framework\Attributes\TestWith;
 
 #[Tests(ToolLabelReader::class)]
@@ -27,7 +26,7 @@ final class ToolLabelReaderTest extends EngineTestCase
     {
         $label = $this->domain(ToolLabelReader::class)->labelOf('mcp__journal__search');
 
-        $this->assertSame($this->app->make(SearchTool::class)->label(), $label);
+        $this->assertSame(__('chat.tool_label.search'), $label);
     }
 
     public function test_a_tool_gives_a_summary_only_when_it_has_one(): void

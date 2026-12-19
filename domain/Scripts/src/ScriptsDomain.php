@@ -15,10 +15,6 @@ use App\Engine\Scripting\Contracts\ScriptComparisonProvider;
 use App\Engine\Scripting\Contracts\ScriptKeywordProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
-use App\Http\Actions\ActionDefinition;
-use App\Http\Actions\Contracts\ActionMarkProvider;
-use App\Http\Actions\Dto\MarkPreview;
-use App\Http\Pages\Enums\MarkStep;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -90,7 +86,7 @@ use Override;
 /**
  * The Scripts domain: scripts in the script language, run for every agent's hooks and events.
  */
-final readonly class ScriptsDomain implements ActionMarkProvider, Domain, ScheduledJobProvider, ScreenProvider, ScriptComparisonProvider, ScriptKeywordProvider
+final readonly class ScriptsDomain implements Domain, ScheduledJobProvider, ScreenProvider, ScriptComparisonProvider, ScriptKeywordProvider
 {
     #[Override]
     public function title(): string
@@ -134,14 +130,6 @@ final readonly class ScriptsDomain implements ActionMarkProvider, Domain, Schedu
             DeleteActorScriptStoreValuesCommand::class,
             OpenScriptPageCommand::class,
         ];
-    }
-
-    #[Override]
-    public function actionMarks(): array
-    {
-        $line = new MarkPreview(__('scripts.mark.request'), Icon::Command);
-
-        return [new ActionDefinition('scripts', MarkStep::Request, $line, isDefault: true)];
     }
 
     #[Override]

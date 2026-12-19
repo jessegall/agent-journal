@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains;
 
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Enums\Icon;
+use Override;
 
 /**
  * One page in the side navigation: the name of its route, its label, its icon and the pages under it.
@@ -27,4 +30,10 @@ final readonly class NavigationItem implements NavigationEntry
         public NavigationSection $section = NavigationSection::Main,
         public int $position = 0,
     ) {}
+
+    #[Override]
+    public function leadingIcon(): Option
+    {
+        return new Some($this->icon);
+    }
 }

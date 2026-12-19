@@ -58,10 +58,9 @@ final class ToolIndex implements Contracts\ToolIndex
     }
 
     /**
-     * The names of every tool, sorted.
-     *
-     * @return list<string>
+     * {@inheritDoc}
      */
+    #[Override]
     public function names(): array
     {
         $names = array_keys($this->named);

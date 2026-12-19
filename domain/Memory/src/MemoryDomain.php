@@ -5,18 +5,13 @@ declare(strict_types=1);
 namespace Domain\Memory;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
-use App\Engine\Options\Some;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
-use App\Enums\Icon;
-use App\Http\Actions\ActionDefinition;
-use App\Http\Actions\Contracts\ActionMarkProvider;
-use App\Http\Actions\Dto\MarkPreview;
 use App\Http\Pages\Contracts\RecordCardProvider;
-use App\Http\Pages\Enums\MarkStep;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Actors\ActorsDomain;
@@ -29,8 +24,9 @@ use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
 use Domain\Memory\Http\MemoryCard;
 use Domain\Memory\Http\Pages\MemoryIndexPage;
 use Domain\Memory\Http\Pages\MemoryShowPage;
-use Domain\Memory\Jobs\MarkMemory;
-use Domain\Memory\Marks\MemoryDialog;
+use Domain\Memory\Marks\EditedMemoryMark;
+use Domain\Memory\Marks\SavedMemoryMark;
+use Domain\Memory\Marks\WeighedMemoriesMark;
 use Domain\Memory\Mcp\Tools\CreateMemoryTool;
 use Domain\Memory\Mcp\Tools\DeleteMemoryTool;
 use Domain\Memory\Mcp\Tools\IndexMemoriesTool;
@@ -46,7 +42,7 @@ use Override;
 /**
  * The Memory domain: text an agent needs after its context is compacted, kept while its weight lasts.
  */
-final readonly class MemoryDomain implements ActionMarkProvider, Domain, RecordCardProvider, ScreenProvider
+final readonly class MemoryDomain implements Domain, ExtensionProvider, RecordCardProvider, ScreenProvider
 {
     #[Override]
     public function title(): string
@@ -84,42 +80,6 @@ final readonly class MemoryDomain implements ActionMarkProvider, Domain, RecordC
             DeleteMemoryCommand::class,
             WeighMemoriesCommand::class,
             FadeMemoriesCommand::class,
-        ];
-    }
-
-    #[Override]
-    public function actionMarks(): array
-    {
-        $previewLine = new MarkPreview(__('memory.mark.request'), Icon::Bulb);
-        $savedLine = new MarkPreview(__('memory.mark.saved'), Icon::Bulb);
-        $editedLine = new MarkPreview(__('memory.mark.edited'), Icon::Bulb);
-        $weighedLine = new MarkPreview(__('memory.mark.weighed'), Icon::Bulb);
-
-        return [
-            new ActionDefinition('memory', MarkStep::Request, $previewLine, isDefault: true),
-            new ActionDefinition(
-                MarkMemory::SAVED,
-                MarkStep::Completed,
-                $savedLine,
-                [CreateMemoryTool::class],
-                writer: new Some(MarkMemory::class),
-                dialog: new Some(MemoryDialog::class),
-            ),
-            new ActionDefinition(
-                MarkMemory::EDITED,
-                MarkStep::Completed,
-                $editedLine,
-                [UpdateMemoryTool::class],
-                writer: new Some(MarkMemory::class),
-                dialog: new Some(MemoryDialog::class),
-            ),
-            new ActionDefinition(
-                MarkMemory::WEIGHED,
-                MarkStep::Completed,
-                $weighedLine,
-                [WeighMemoriesTool::class],
-                writer: new Some(MarkMemory::class),
-            ),
         ];
     }
 
@@ -218,5 +178,11 @@ final readonly class MemoryDomain implements ActionMarkProvider, Domain, RecordC
     public function recordCards(): array
     {
         return [MemoryCard::class];
+    }
+
+    #[Override]
+    public function extensions(): array
+    {
+        return [EditedMemoryMark::class, SavedMemoryMark::class, WeighedMemoriesMark::class];
     }
 }

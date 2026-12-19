@@ -19,10 +19,6 @@ use App\Engine\Publishing\Contracts\PublishedChangeProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Events\UserCreated;
-use App\Http\Actions\ActionDefinition;
-use App\Http\Actions\Contracts\ActionMarkProvider;
-use App\Http\Actions\Dto\MarkPreview;
-use App\Http\Pages\Enums\MarkStep;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -74,7 +70,7 @@ use Override;
  * The Profiles domain: the settings an agent starts with: which program and model it runs on, and the brief it starts
  * from.
  */
-final readonly class ProfilesDomain implements ActionMarkProvider, DockerAccessProvider, Domain, InstructionFilterProvider, InstructionPlaceholderProvider, InstructionSourceProvider, InternalAgentSourceProvider, PublishedChangeProvider, ScreenProvider, ScriptBindingProvider, ToolkitChoiceSourceProvider, ToolkitsTabProvider
+final readonly class ProfilesDomain implements DockerAccessProvider, Domain, InstructionFilterProvider, InstructionPlaceholderProvider, InstructionSourceProvider, InternalAgentSourceProvider, PublishedChangeProvider, ScreenProvider, ScriptBindingProvider, ToolkitChoiceSourceProvider, ToolkitsTabProvider
 {
     #[Override]
     public function title(): string
@@ -116,14 +112,6 @@ final readonly class ProfilesDomain implements ActionMarkProvider, DockerAccessP
             SaveToolkitSelectionCommand::class,
             ArrangeToolkitSelectionCommand::class,
         ];
-    }
-
-    #[Override]
-    public function actionMarks(): array
-    {
-        $line = new MarkPreview(__('profiles.mark.request'), Icon::IdCard);
-
-        return [new ActionDefinition('profiles', MarkStep::Request, $line, isDefault: true)];
     }
 
     #[Override]

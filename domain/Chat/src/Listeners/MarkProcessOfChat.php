@@ -11,9 +11,9 @@ use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Shell\Events\ProcessCreated;
 use App\Engine\Shell\ProcessReader;
-use App\Http\Pages\Enums\MarkStep;
 use Domain\Chat\Dto\MarkContent;
 use Domain\Chat\Dto\MarkSource;
+use Domain\Chat\Enums\MarkStep;
 use Domain\Chat\Support\MarkPreviewFilter;
 use Domain\Chat\Support\MarkRegistry;
 

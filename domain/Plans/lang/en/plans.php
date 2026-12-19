@@ -142,10 +142,6 @@ return [
     'scripting.plan_completed_payload.number' => 'The number of the plan.',
     'scripting.plan_completed_payload.title' => 'The title of the plan.',
 
-    // ----------[ Mark ]----------
-
-    'mark.request' => 'Plan request',
-
     // ----------[ Addressed Record ]----------
 
     'addressed_record.open_label' => 'Open plan',

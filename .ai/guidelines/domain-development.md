@@ -329,6 +329,11 @@ code. Read it before writing or changing a domain.
   and `DomainRegistry::providing()` finds the domains. Never a verb phrase (`PublishesFiles`), and never a domain class
   that reads records itself. These interfaces live with whoever reads them: in core when core itself does, in the domain
   that reads them otherwise, which the filling domain then names in `dependencies()` (see "Core or domain").
+- A domain fills in the contract of a domain it names as optional with a class of its own, marked
+  `#[RequiresOptionalDomain(...)]`, and lists that class in `extensions()` of its domain class (`ExtensionProvider`): one
+  list for every contract, as the domain class itself never fills in the contract of a domain that may be off. The owner
+  reads them with `DomainRegistry::extensionsOf(ToolMark::class)` and works without any, as Chat shows a tool that has
+  no `ToolMark` as a plain request named after the tool.
 - A domain never listens to its own events: what follows inside a domain is done or sent by the handler of the command, or by a state (`DomainEventListenerValidator`). `listeners()` is for the events of others alone. What follows in an optional domain, such as docking a new record in the chat, is a job marked `#[RequiresOptionalDomain(...)]` that the handler yields: it calls that domain's API after the commit, and is left out while that domain is off. A job implements the bus's `Job`, and runs at once after the commit in the order it was yielded, or on the queue when it is also `ShouldQueue`.
 - What follows in one domain from an event of another is an ordinary listener in `listeners()` that dispatches a command.
   Never a listener of a special kind, and never a contract of the engine that stands in for the other domain's command.

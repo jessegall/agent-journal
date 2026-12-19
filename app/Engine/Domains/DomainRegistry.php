@@ -6,6 +6,7 @@ namespace App\Engine\Domains;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\Exceptions\CircularDomainRequirement;
 use App\Engine\Domains\Exceptions\DependencyRefused;
 use App\Engine\DomainSwitches\SwitchedOffDomainReader;
@@ -226,6 +227,35 @@ final class DomainRegistry implements Contracts\DomainRegistry
     public function loads(string $class): bool
     {
         return $this->loaded[$class] ??= $this->canLoad($class);
+    }
+
+    /**
+     * The classes the domain lists for the contracts of other domains.
+     *
+     * @param  ExtensionProvider  $domain
+     * @return list<class-string>
+     */
+    private static function providedExtensionsOf(ExtensionProvider $domain): array
+    {
+        return $domain->extensions();
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @template TContract of object
+     *
+     * @param  class-string<TContract>  $contract
+     * @return list<TContract>
+     */
+    #[Override]
+    public function extensionsOf(string $contract): array
+    {
+        $extensions = $this->classesOf(ExtensionProvider::class, self::providedExtensionsOf(...));
+
+        $matching = array_filter($extensions, $this->reflectors->is(?, $contract));
+
+        return array_map(Container::getInstance()->make(...), array_values($matching));
     }
 
     /**

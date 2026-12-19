@@ -513,10 +513,6 @@ return [
     'storage.label.restored' => 'Files restored :time',
     'storage.label.worktree' => 'Worktree',
 
-    // ----------[ Mark ]----------
-
-    'mark.request' => 'Project request',
-
     // ----------[ Addressed Record ]----------
 
     'addressed_record.open_label' => 'Open project',

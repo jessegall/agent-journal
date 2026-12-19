@@ -7,8 +7,7 @@ namespace Domain\Chat\Support;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Http\Actions\ActionDefinition;
-use App\Mcp\ToolLabelReader;
+use Domain\Chat\Contracts\ToolMark;
 use Domain\Chat\Data\ChatMarkDetailData;
 use Domain\Chat\Models\ChatMark;
 
@@ -21,7 +20,7 @@ final readonly class MarkSummary
     public function __construct(
         private MarkPreviewFilter $previews,
         private ToolLabelReader $labels,
-        private ActionMarkRegistry $actions,
+        private ToolMarkRegistry $toolMarks,
     ) {}
 
     /**
@@ -89,7 +88,7 @@ final readonly class MarkSummary
      */
     private function toolTitle(string $toolName): string
     {
-        return $this->actions->actionOf($toolName)
+        return $this->toolMarks->markOf($toolName)
             ->map(self::titleOf(...))
             ->orElse($this->labels->knownLabelOf($toolName))
             ->getOrCall(self::unknownToolLine(...));
@@ -98,9 +97,9 @@ final readonly class MarkSummary
     /**
      * The words the action's line shows.
      */
-    private static function titleOf(ActionDefinition $action): string
+    private static function titleOf(ToolMark $action): string
     {
-        return $action->line->title;
+        return $action->line();
     }
 
     /**

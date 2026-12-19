@@ -109,7 +109,6 @@ return [
 
     'mark.inspect' => 'Inspect',
     'mark.read' => 'Read a skill',
-    'mark.request' => 'Skill request',
 
     // ----------[ Filters ]----------
 

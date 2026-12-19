@@ -11,10 +11,6 @@ use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
-use App\Http\Actions\ActionDefinition;
-use App\Http\Actions\Contracts\ActionMarkProvider;
-use App\Http\Actions\Dto\MarkPreview;
-use App\Http\Pages\Enums\MarkStep;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -34,7 +30,7 @@ use Override;
 /**
  * The Rules domain: a standing instruction for the whole project.
  */
-final readonly class RulesDomain implements ActionMarkProvider, Domain, ScreenProvider
+final readonly class RulesDomain implements Domain, ScreenProvider
 {
     #[Override]
     public function title(): string
@@ -66,14 +62,6 @@ final readonly class RulesDomain implements ActionMarkProvider, Domain, ScreenPr
     public function commands(): array
     {
         return [CreateRuleCommand::class, UpdateRuleCommand::class, DeleteRuleCommand::class];
-    }
-
-    #[Override]
-    public function actionMarks(): array
-    {
-        $line = new MarkPreview(__('rules.mark.request'), Icon::Lines);
-
-        return [new ActionDefinition('rules', MarkStep::Request, $line, isDefault: true)];
     }
 
     #[Override]

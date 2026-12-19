@@ -56,7 +56,9 @@ final class DomainReach
      */
     private function addReads(array $file, array $named): void
     {
-        $owners = $file['owner'] === self::CORE ? $this->ownersOfCoreFile(array_column($file['declares'], 'name'), $named) : [$file['owner'] => true];
+        $owners = $file['owner'] === self::CORE ? $this->ownersOfCoreFile(array_column($file['declares'], 'name'), $named) : [
+            $file['owner'] => true,
+        ];
 
         foreach ($file['reads'] as $name) {
             $this->owners[$name] = ($this->owners[$name] ?? []) + $owners;

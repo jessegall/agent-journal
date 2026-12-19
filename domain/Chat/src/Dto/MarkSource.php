@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Dto;
 
 use App\Engine\Sessions\Dto\RunOrigin;
-use App\Http\Pages\Enums\MarkStep;
+use Domain\Chat\Enums\MarkStep;
 
 /**
  * Where a chat mark comes from: the run it belongs to, the class that writes it, the action it shows, when it is

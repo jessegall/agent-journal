@@ -7,17 +7,17 @@ namespace Domain\Chat\Support;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Http\Actions\ActionDefinition;
-use App\Http\Pages\Enums\MarkStep;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Commands\WriteChatMark\WriteChatMarkCommand;
 use Domain\Chat\Contracts\MarkDialog;
+use Domain\Chat\Contracts\ToolMark;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Data\MarkDialogData;
 use Domain\Chat\Dto\MarkBinding;
 use Domain\Chat\Dto\MarkContent;
 use Domain\Chat\Dto\MarkSource;
 use Domain\Chat\Dto\MarkWrite;
+use Domain\Chat\Enums\MarkStep;
 use Domain\Chat\Exceptions\ChatMarkRefused;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Agents\InboxSubject;
@@ -55,7 +55,7 @@ final readonly class MarkRegistry
     public const string PROCESS = 'chat.process';
 
     public function __construct(
-        private ActionMarkRegistry $actions,
+        private ToolMarkRegistry $toolMarks,
         private MarkPreviewFilter $previews,
         private MarkSeal $seal,
         private MarkSummary $summary,
@@ -73,12 +73,12 @@ final readonly class MarkRegistry
      */
     public function commandOf(MarkSource $source, string $key, MarkContent $content): Option
     {
-        $definition = $this->actions->definitionWithKey($key)
+        $toolMark = $this->toolMarks->markWithKey($key)
             ->filter(self::isSourceOf(?, $source))
             ->getOrThrow(ChatMarkRefused::unknownSource());
 
         foreach (InboxSubject::inboxIdOf($source->origin->subject) as $inboxId) {
-            $write = $this->writeOf($definition, $source, $inboxId, $content);
+            $write = $this->writeOf($toolMark, $source, $inboxId, $content);
 
             return new Some(new WriteChatMarkCommand($source->origin->actorId, $inboxId, $write));
         }
@@ -115,13 +115,13 @@ final readonly class MarkRegistry
      * Whether the source is one the action names: its producer, its moment, and one of its tools or, for an action of
      * no tool, its own key.
      */
-    private static function isSourceOf(ActionDefinition $definition, MarkSource $source): bool
+    private static function isSourceOf(ToolMark $toolMark, MarkSource $source): bool
     {
-        $isAction = in_array($source->action, $definition->tools, true)
-            || ($definition->tools === [] && $source->action === $definition->name);
+        $isAction = in_array($source->action, $toolMark->tools(), true)
+            || ($toolMark->tools() === [] && $source->action === $toolMark->key());
 
-        return $definition->writer->select($source->writer)->isDefined()
-            && $definition->when->is($source->step)
+        return $toolMark->writer()->select($source->writer)->isDefined()
+            && $toolMark->step()->is($source->step)
             && $isAction;
     }
 
@@ -129,20 +129,20 @@ final readonly class MarkRegistry
      * The checked mark of the action for the source in the chat, with its content sealed to it.
      */
     private function writeOf(
-        ActionDefinition $definition,
+        ToolMark $toolMark,
         MarkSource $source,
         string $inboxId,
         MarkContent $content,
     ): MarkWrite {
-        $key = $definition->name;
-        $owner = $this->actions->ownerOfKey($key)->get();
-        $occurrence = self::occurrenceOf($definition, $source);
+        $key = $toolMark->key();
+        $owner = $this->toolMarks->ownerOfKey($key)->get();
+        $occurrence = self::occurrenceOf($toolMark, $source);
         $origin = $source->origin;
 
         $binding = new MarkBinding(
             $owner,
             $key,
-            $definition->version,
+            $toolMark->version(),
             $occurrence,
             $origin->actorId,
             $origin->runId,
@@ -152,14 +152,16 @@ final readonly class MarkRegistry
         $snapshot = $this->snapshotOf($binding, $content);
         $preview = $content->preview->map($this->previews->subject(...));
 
+        $data = CreateChatMarkData::ofAction($toolMark->preview());
+
         return new MarkWrite(
             $origin,
             $owner,
             $key,
-            $definition->version,
+            $toolMark->version(),
             $source->step,
             $occurrence,
-            CreateChatMarkData::ofAction($definition->line),
+            $data,
             $preview,
             self::processIdOf($source),
             $snapshot,
@@ -170,14 +172,14 @@ final readonly class MarkRegistry
      * The one occurrence the source stands for, made by the journal from its moment and id: the saved hook call of a
      * request, one action, one record, one process, or one step of a run, such as start/<hook id>.
      */
-    private static function occurrenceOf(ActionDefinition $definition, MarkSource $source): string
+    private static function occurrenceOf(ToolMark $toolMark, MarkSource $source): string
     {
         $prefix = match ($source->step) {
             MarkStep::Request => 'hook',
             MarkStep::Completed, MarkStep::Manual => 'action',
             MarkStep::Record => 'record',
             MarkStep::Process => 'process',
-            MarkStep::Lifecycle => $definition->name,
+            MarkStep::Lifecycle => $toolMark->key(),
         };
 
         return "{$prefix}/{$source->id}";
@@ -220,16 +222,16 @@ final readonly class MarkRegistry
      */
     private function dialogOf(ChatMark $mark, MarkBinding $binding): MarkDialogData
     {
-        $definition = $this->actions->definitionWithKey($binding->key)->filter(
+        $toolMark = $this->toolMarks->markWithKey($binding->key)->filter(
             $this->isInstalledFor(?, $binding),
         );
 
-        foreach ($definition as $installed) {
-            if ($installed->dialog->isEmpty()) {
+        foreach ($toolMark as $installed) {
+            if ($installed->dialog()->isEmpty()) {
                 return MarkDialogData::facts($mark, []);
             }
 
-            $reader = $this->container->make($installed->dialog->get());
+            $reader = $this->container->make($installed->dialog()->get());
 
             $payload = $mark->snapshot->flatMap(
                 $this->seal->opened(?, $binding),
@@ -250,10 +252,10 @@ final readonly class MarkRegistry
     /**
      * Whether the action is the one that wrote the binding: declared by the same domain, in the same version.
      */
-    private function isInstalledFor(ActionDefinition $definition, MarkBinding $binding): bool
+    private function isInstalledFor(ToolMark $toolMark, MarkBinding $binding): bool
     {
-        $isOwner = $this->actions->ownerOfKey($binding->key)->select($binding->owner)->isDefined();
+        $isOwner = $this->toolMarks->ownerOfKey($binding->key)->select($binding->owner)->isDefined();
 
-        return $isOwner && $definition->version === $binding->version;
+        return $isOwner && $toolMark->version() === $binding->version;
     }
 }

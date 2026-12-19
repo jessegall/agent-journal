@@ -67,7 +67,6 @@ return [
     'mcp.tools.answer.question.description' => 'The number of the question.',
     'mcp.tools.create.context.description' => 'What is decided, why it came up and what each option means.',
     'mcp.tools.create.description' => 'Creates a question with the next question number.',
-    'mcp.tools.create.label' => 'Asked a question',
     'mcp.tools.create.title.description' => 'The decision, in a short line.',
     'mcp.tools.delete.description' => 'Deletes a question.',
     'mcp.tools.delete.question.description' => 'The number of the question.',
@@ -106,6 +105,7 @@ return [
 
     // ----------[ Mark ]----------
 
+    'mark.label' => 'Asked a question',
     'mark.request' => 'Question request',
 
     // ----------[ Filters ]----------

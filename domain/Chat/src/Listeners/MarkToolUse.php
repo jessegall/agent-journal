@@ -12,15 +12,15 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Enums\Icon;
-use App\Http\Actions\ActionDefinition;
-use App\Http\Pages\Enums\MarkStep;
-use App\Mcp\ToolLabelReader;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
+use Domain\Chat\Contracts\ToolMark;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Data\UpdateChatMarkData;
+use Domain\Chat\Enums\MarkStep;
 use Domain\Chat\Models\ChatMark;
-use Domain\Chat\Support\ActionMarkRegistry;
+use Domain\Chat\Support\ToolLabelReader;
+use Domain\Chat\Support\ToolMarkRegistry;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\InboxesApi;
 
@@ -32,7 +32,7 @@ final readonly class MarkToolUse implements DisplayOnly
     public function __construct(
         private CommandBus $commands,
         private ToolLabelReader $labels,
-        private ActionMarkRegistry $actions,
+        private ToolMarkRegistry $toolMarks,
         private InboxesApi $inboxes,
         private DriverRunStore $runs,
     ) {}
@@ -84,7 +84,7 @@ final readonly class MarkToolUse implements DisplayOnly
      */
     private function isShownAtRequest(HookCalled $call, string $toolName): bool
     {
-        $step = $this->actions->actionOf($toolName)->map(self::stepOf(...))->getOrElse(MarkStep::Request);
+        $step = $this->toolMarks->markOf($toolName)->map(self::stepOf(...))->getOrElse(MarkStep::Request);
 
         return $call->shell->isEmpty() && $step->is(MarkStep::Request);
     }
@@ -94,7 +94,7 @@ final readonly class MarkToolUse implements DisplayOnly
      */
     private function markRequest(string $inboxId, HookCalled $call, string $toolName): void
     {
-        $icon = $this->actions->actionOf($toolName)->map(self::iconOf(...))->getOrElse(Icon::Activity);
+        $icon = $this->toolMarks->markOf($toolName)->map(self::iconOf(...))->getOrElse(Icon::Activity);
 
         $data = CreateChatMarkData::requestOf($toolName, $icon);
 
@@ -139,17 +139,17 @@ final readonly class MarkToolUse implements DisplayOnly
     /**
      * When the action's line shows.
      */
-    private static function stepOf(ActionDefinition $action): MarkStep
+    private static function stepOf(ToolMark $action): MarkStep
     {
-        return $action->when;
+        return $action->step();
     }
 
     /**
      * The icon the action's line shows.
      */
-    private static function iconOf(ActionDefinition $action): Icon
+    private static function iconOf(ToolMark $action): Icon
     {
-        return $action->line->icon;
+        return $action->icon();
     }
 
     /**

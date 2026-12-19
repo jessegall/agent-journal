@@ -6,12 +6,12 @@ namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\DisplayOnly;
-use App\Http\Actions\ActionDefinition;
-use App\Http\Pages\Enums\MarkStep;
 use App\Mcp\Events\ToolRefused;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
+use Domain\Chat\Contracts\ToolMark;
 use Domain\Chat\Data\CreateChatMarkData;
-use Domain\Chat\Support\ActionMarkRegistry;
+use Domain\Chat\Enums\MarkStep;
+use Domain\Chat\Support\ToolMarkRegistry;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\InboxesApi;
 
@@ -23,7 +23,7 @@ final readonly class MarkToolRefusal implements DisplayOnly
 {
     public function __construct(
         private CommandBus $commands,
-        private ActionMarkRegistry $actions,
+        private ToolMarkRegistry $toolMarks,
         private InboxesApi $inboxes,
     ) {}
 
@@ -32,7 +32,7 @@ final readonly class MarkToolRefusal implements DisplayOnly
      */
     public function handle(ToolRefused $refused): void
     {
-        $isSuppressed = $this->actions->actionNamed($refused->toolName)->filterNot(self::isRequest(...))->isDefined();
+        $isSuppressed = $this->toolMarks->markNamed($refused->toolName)->filterNot(self::isRequest(...))->isDefined();
         $chat = InboxSubject::inboxIdOf($refused->origin->subject)->filter($this->inboxes->exists(...));
 
         foreach ($chat->filter(static fn (): bool => $isSuppressed) as $inboxId) {
@@ -45,8 +45,8 @@ final readonly class MarkToolRefusal implements DisplayOnly
     /**
      * Whether the action's line shows at its request.
      */
-    private static function isRequest(ActionDefinition $action): bool
+    private static function isRequest(ToolMark $action): bool
     {
-        return $action->when->is(MarkStep::Request);
+        return $action->step()->is(MarkStep::Request);
     }
 }

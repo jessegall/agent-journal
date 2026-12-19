@@ -214,10 +214,6 @@ return [
 
     'landing.way_line' => 'Choose what an agent may use and do.',
 
-    // ----------[ Mark ]----------
-
-    'mark.request' => 'Profile request',
-
     // ----------[ Filters ]----------
 
     'filters.list.label.all' => 'All',

@@ -326,8 +326,16 @@ return [
     'mark_summary.request_refused' => 'Request refused',
     'mark_summary.unknown_tool' => 'Tool request',
 
+    // ----------[ Tool Label ]----------
+
+    'tool_label.journal' => 'Used the journal',
+    'tool_label.named' => 'Used :tool_name',
+    'tool_label.results' => '{0} 0 results|{1} 1 result|[2,*] :count results',
+    'tool_label.search' => 'Searched the journal',
+
     // ----------[ Action Marks ]----------
 
+    'action_marks.request' => ':subject request',
     'action_marks.journal' => 'Journal request',
     'action_marks.process' => 'Process',
 

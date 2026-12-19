@@ -7,7 +7,6 @@ namespace Domain\Chat\Support;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
-use App\Mcp\ToolLabelReader;
 use Domain\Chat\Data\ChatActivityData;
 
 /**
