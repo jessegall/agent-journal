@@ -7,28 +7,14 @@ namespace App\Http\TerminalMenus;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Screens\Contracts\Screen;
-use App\Http\TerminalMenus\Actions\Choose;
-use App\Http\TerminalMenus\Actions\ClearField;
-use App\Http\TerminalMenus\Actions\DeleteCharacter;
 use App\Http\TerminalMenus\Actions\MenuAction;
-use App\Http\TerminalMenus\Actions\MoveCursorLeft;
-use App\Http\TerminalMenus\Actions\MoveCursorRight;
-use App\Http\TerminalMenus\Actions\Next;
-use App\Http\TerminalMenus\Actions\NextTab;
-use App\Http\TerminalMenus\Actions\Previous;
-use App\Http\TerminalMenus\Actions\PreviousTab;
-use App\Http\TerminalMenus\Actions\Quit;
-use App\Http\TerminalMenus\Actions\SetValue;
-use App\Http\TerminalMenus\Actions\ToggleOption;
 use App\Http\TerminalMenus\Contracts\MenuSection;
 use App\Http\TerminalMenus\Data\MenuHeaderData;
 use App\Http\TerminalMenus\Data\MenuKeyData;
 use App\Http\TerminalMenus\Data\MenuKeysData;
 use App\Http\TerminalMenus\Data\MenuResponseData;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
-use App\Http\TerminalMenus\Keys\ControlKey;
-use App\Http\TerminalMenus\Keys\DownKey;
-use App\Http\TerminalMenus\Keys\NamedKey;
+use App\Http\TerminalMenus\Keys\MenuKey;
 use Illuminate\Support\Str;
 use Override;
 
@@ -65,19 +51,19 @@ abstract class TerminalMenu implements Screen
     protected function bindings(): array
     {
         return [
-            new Previous(),
-            new Next()->on(new DownKey()),
-            new Next(),
-            new MoveCursorLeft(),
-            new MoveCursorRight(),
-            new PreviousTab(),
-            new NextTab(),
-            new Choose(),
-            new ToggleOption(),
-            new DeleteCharacter(),
-            new ClearField(),
-            new Quit()->on(new ControlKey('d')),
-            new Quit()->on(new NamedKey('F12')),
+            MenuAction::previous(),
+            MenuAction::next()->on(MenuKey::down()),
+            MenuAction::next(),
+            MenuAction::moveCursorLeft(),
+            MenuAction::moveCursorRight(),
+            MenuAction::previousTab(),
+            MenuAction::nextTab(),
+            MenuAction::choose(),
+            MenuAction::toggleOption(),
+            MenuAction::deleteCharacter(),
+            MenuAction::clearField(),
+            MenuAction::quit()->on(MenuKey::control('d')),
+            MenuAction::quit()->on(MenuKey::named('F12')),
         ];
     }
 
@@ -124,7 +110,7 @@ abstract class TerminalMenu implements Screen
     {
         $line = $this->text("{$key}_line");
 
-        return $this->item($key)->withLine($line)->onSelect(new SetValue($name, $value));
+        return $this->item($key)->withLine($line)->onSelect(MenuAction::setValue($name, $value));
     }
 
     /**
@@ -181,6 +167,6 @@ abstract class TerminalMenu implements Screen
             }
         }
 
-        return [...$bindings, new Quit()->hint()];
+        return [...$bindings, MenuAction::quit()->hint()];
     }
 }

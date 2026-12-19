@@ -6,10 +6,7 @@ namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\TerminalMenus\Actions\Cancel;
-use App\Http\TerminalMenus\Actions\Choose;
-use App\Http\TerminalMenus\Actions\GoOn;
-use App\Http\TerminalMenus\Actions\Next;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Offline\ReplaceInstallMenu;
 
 #[TerminalMenuTest(ReplaceInstallMenu::class)]
@@ -29,7 +26,7 @@ final class ReplaceInstallMenuTest extends EngineTestCase
         $this->assertSame('confirm', $confirm->type);
 
         $this->assertSame(
-            [['keep', new Cancel()->selection()], ['replace', new GoOn()->selection()]],
+            [['keep', MenuAction::cancel()->selection()], ['replace', MenuAction::goOn()->selection()]],
             array_map(static fn ($item): array => [$item->key, $item->onSelect], $confirm->items),
         );
     }
@@ -39,7 +36,7 @@ final class ReplaceInstallMenuTest extends EngineTestCase
         $keys = $this->app->make(ReplaceInstallMenu::class)->toMenuResponse()->sections[2];
 
         $this->assertSame(
-            [new Choose()->selection(), new Next()->selection(), new Cancel()->selection()],
+            [MenuAction::choose()->selection(), MenuAction::next()->selection(), MenuAction::cancel()->selection()],
             array_map(static fn ($key): array => $key->onSelect, $keys->keys),
         );
     }

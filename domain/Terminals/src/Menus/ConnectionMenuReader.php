@@ -8,7 +8,7 @@ use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Http\Pages\Setups\Data\SetupOptionData;
-use App\Http\TerminalMenus\Actions\OpenPage;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\SetupOptionReader;
@@ -85,7 +85,7 @@ final readonly class ConnectionMenuReader
     private static function choiceItemOf(SetupOptionData $option): TerminalMenuItemData
     {
         $address = url($option->href->get());
-        $page = new OpenPage($address);
+        $page = MenuAction::openPage($address);
 
         return TerminalMenuItemData::of("connect-{$option->choice}", $option->title)->onSelect($page);
     }

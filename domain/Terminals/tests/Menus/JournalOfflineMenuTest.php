@@ -6,8 +6,7 @@ namespace Domain\Terminals\Tests\Menus;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\TerminalMenus\Actions\Quit;
-use App\Http\TerminalMenus\Actions\TryAgain;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use Domain\Terminals\Menus\JournalOfflineMenu;
 
 #[TerminalMenuTest(JournalOfflineMenu::class)]
@@ -25,8 +24,8 @@ final class JournalOfflineMenuTest extends EngineTestCase
         $list = $this->app->make(JournalOfflineMenu::class)->toMenuResponse()->sections[2];
 
         $this->assertSame(['retry', 'quit'], array_map(static fn ($item): string => $item->key, $list->items));
-        $this->assertSame(new TryAgain()->selection(), $list->items[0]->onSelect);
-        $this->assertSame(new Quit()->selection(), $list->items[1]->onSelect);
+        $this->assertSame(MenuAction::tryAgain()->selection(), $list->items[0]->onSelect);
+        $this->assertSame(MenuAction::quit()->selection(), $list->items[1]->onSelect);
     }
 
     public function test_the_keys_try_again_and_quit(): void
@@ -34,7 +33,7 @@ final class JournalOfflineMenuTest extends EngineTestCase
         $keys = $this->app->make(JournalOfflineMenu::class)->toMenuResponse()->sections[3];
 
         $this->assertSame(
-            [new TryAgain()->selection(), new Quit()->selection()],
+            [MenuAction::tryAgain()->selection(), MenuAction::quit()->selection()],
             array_map(static fn ($key): array => $key->onSelect, $keys->keys),
         );
     }

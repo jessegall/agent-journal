@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Menus;
 
-use App\Http\TerminalMenus\Actions\Edit;
-use App\Http\TerminalMenus\Actions\GoBack;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
+use App\Http\TerminalMenus\Keys\MenuKey;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
-use Domain\Terminals\Menus\Actions\ReturnToProgram;
 use Override;
 
 /**
@@ -93,15 +91,16 @@ final class SettingsMenu extends TerminalMenu
      */
     private function keys(): array
     {
-        $edit = new Edit();
+        $edit = MenuAction::edit();
 
-        $back = new GoBack();
+        $back = MenuAction::goBack();
 
         if ($this->switchKey === 'off') {
             return [$edit, $back];
         }
 
-        $switch = new ReturnToProgram($this->program, $this->switchKey);
+        $label = __('terminals.menus.settings.back_to', ['program' => $this->program]);
+        $switch = MenuAction::named('return_to_program', $label, MenuKey::named($this->switchKey));
 
         return [$edit, $switch, $back];
     }

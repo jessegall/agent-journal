@@ -6,7 +6,7 @@ namespace Domain\Terminals\Tests\Menus;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\TerminalMenus\Actions\GoBack;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use Domain\Terminals\Menus\WaitingForOwnerMenu;
 
 #[TerminalMenuTest(WaitingForOwnerMenu::class)]
@@ -22,6 +22,6 @@ final class WaitingForOwnerMenuTest extends EngineTestCase
         $this->assertSame(['header', 'text', 'progress', 'keys'], array_column($response->sections, 'type'));
         $this->assertSame([$allow, '{state.address}'], array_slice($response->sections[1]->lines, 0, 2));
         $this->assertSame('waiting', $response->sections[2]->key);
-        $this->assertEquals([new GoBack()->hint()], $response->sections[3]->keys);
+        $this->assertEquals([MenuAction::goBack()->hint()], $response->sections[3]->keys);
     }
 }

@@ -6,7 +6,7 @@ namespace App\Http\TerminalMenus\Offline;
 
 use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
-use App\Http\TerminalMenus\Actions\GoBack;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Enums\MenuRole;
 use App\Http\TerminalMenus\Menu;
@@ -48,7 +48,7 @@ final class FailureMenu extends TerminalMenu
         return [
             Menu::header($this->title(), '{state.project}'),
             Menu::notice($refusal, MenuRole::Danger),
-            Menu::keys([new GoBack()]),
+            Menu::keys([MenuAction::goBack()]),
         ];
     }
 }

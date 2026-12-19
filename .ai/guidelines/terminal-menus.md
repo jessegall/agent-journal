@@ -13,26 +13,25 @@ made by the backend. The shell only draws it.
 - What a choice does is named by the backend on the row, button or key; the scripts run it through one dispatcher and
   never branch on a screen's answer or pick the next screen themselves (`ScriptChoiceValidator`).
 - A screen is written with the builder: it names its text prefix once (`textPrefix()`), takes `header()`, `text()` and
-  `item()` from it, and gives each item what choosing it does: `$this->item('install')->onSelect(new InstallDocker())`.
+  `item()` from it, and gives each item what choosing it does: `$this->item('install')->onSelect(MenuAction::installDocker())`.
   A button takes `->onSelect()` too, and a key hint is an action already. `TerminalMenuItemData::choosing()` makes an item with
   its line and its action.
-- An action is a class with a name and its values, sent as plain JSON (`{"type": "run_step", "values": {...}}`): going
-  on, back or quitting; `RunStep` for a step of the release, such as `InstallDocker`; `ShowMenu` for a screen written
-  ahead of time; `FetchMenu` and `PostChoice` for a screen the journal answers with, shown where its `MenuTarget` says
-  (above the open screen, in its place, or in place of the first); `OpenPage` and `OpenInBrowser` for a page. An action
-  only one script can carry out, such as showing its log, is a class of its own that the script answers with a shell
-  function `action_<name>`.
+- An action is a `MenuAction`, a name with its values, sent as plain JSON (`{"type": "run_step", "values": {...}}`):
+  going on, back or quitting; `runStep()` for a step of the release, such as `installDocker()`; `fetchMenu()` and
+  `postChoice()` for a screen the journal answers with, shown where its `MenuTarget` says (above the open screen, in its
+  place, or in place of the first); `openPage()` and `openInBrowser()` for a page. An action only one script can carry
+  out, such as showing its log, the script answers with a shell function `action_<name>`.
 - `php artisan terminal:files` refuses a screen that names a step or screen the release does not hold where the screen
   runs; a step of a screen the client installs lies in a `resources/terminal` folder.
 - The client holds the files of three such folders: the menu library in the app's own, the journal command in Terminals and
   the sending of a project's files in Projects. A domain lists its screens written ahead of time in `pregeneratedMenus()`
   and its other files in `pregeneratedFiles()`, and the texts its scripts print stand under `terminal_texts` in its own
   language file.
-- A key hint is an action on a key, never two texts: the action is an object that knows what it does and holds its
-  label, such as `new GoBack()`, `new Quit()`, `new Choose()`, `new GoOn()` or `new ToggleLog()`, reused on every
-  screen (`Menu::keys([new Choose(), new GoBack()])`); the key is a small class, such as `EscapeKey`, `EnterKey` or
-  `LetterKey`, which each action names as its usual one and a screen may replace. A key's name, such as Esc, is no text
-  and never stands in a language file. Neither keys nor actions are an enum: a new one is a new class.
+- A key hint is an action on a key, never two texts: a `MenuAction` holds what the scripts call it, its label, its usual
+  `MenuKey` and its values, and every screen takes the same makers (`Menu::keys([MenuAction::choose(),
+  MenuAction::goBack()])`). A screen puts an action on another key with `->on(MenuKey::letter('w'))`. An action of one
+  screen is made in that screen with `MenuAction::named(...)` or, for an item, `MenuAction::item(...)`; one that several
+  screens need becomes a maker. A key's name, such as Esc, is no text and never stands in a language file.
 
 ## The shell only draws
 

@@ -6,11 +6,7 @@ namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\TerminalMenus\Actions\Choose;
-use App\Http\TerminalMenus\Actions\GoBack;
-use App\Http\TerminalMenus\Actions\GoOn;
-use App\Http\TerminalMenus\Actions\Move;
-use App\Http\TerminalMenus\Actions\StartOver;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Offline\UnfinishedInstallMenu;
 
 #[TerminalMenuTest(UnfinishedInstallMenu::class)]
@@ -29,9 +25,9 @@ final class UnfinishedInstallMenuTest extends EngineTestCase
 
         $this->assertSame(
             [
-                ['resume', new GoOn()->selection()],
-                ['start_over', new StartOver()->selection()],
-                ['another', new GoBack()->selection()],
+                ['resume', MenuAction::goOn()->selection()],
+                ['start_over', MenuAction::startOver()->selection()],
+                ['another', MenuAction::goBack()->selection()],
             ],
             array_map(static fn ($item): array => [$item->key, $item->onSelect], $list->items),
         );
@@ -42,7 +38,7 @@ final class UnfinishedInstallMenuTest extends EngineTestCase
         $keys = $this->app->make(UnfinishedInstallMenu::class)->toMenuResponse()->sections[3];
 
         $this->assertSame(
-            [new Move()->selection(), new Choose()->selection(), new GoBack()->selection()],
+            [MenuAction::move()->selection(), MenuAction::choose()->selection(), MenuAction::goBack()->selection()],
             array_map(static fn ($key): array => $key->onSelect, $keys->keys),
         );
     }

@@ -6,8 +6,7 @@ namespace Domain\Terminals\Tests\Menus;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\TerminalMenus\Actions\Cancel;
-use App\Http\TerminalMenus\Actions\GoOn;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use Domain\Terminals\Menus\LeftoverLoginsMenu;
 
 #[TerminalMenuTest(LeftoverLoginsMenu::class)]
@@ -22,7 +21,7 @@ final class LeftoverLoginsMenuTest extends EngineTestCase
         $this->assertSame(['header', 'list', 'confirm', 'keys'], array_column($sections, 'type'));
         $this->assertFalse($sections[1]->isChoosable);
         $this->assertSame('folders', $sections[1]->repeatFor->get());
-        $this->assertSame(new Cancel()->selection(), $sections[2]->items[0]->onSelect);
-        $this->assertSame(new GoOn()->selection(), $sections[2]->items[1]->onSelect);
+        $this->assertSame(MenuAction::cancel()->selection(), $sections[2]->items[0]->onSelect);
+        $this->assertSame(MenuAction::goOn()->selection(), $sections[2]->items[1]->onSelect);
     }
 }

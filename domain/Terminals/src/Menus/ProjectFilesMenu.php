@@ -7,11 +7,10 @@ namespace Domain\Terminals\Menus;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
-use App\Http\TerminalMenus\Actions\OpenPage;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Menu;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Terminals\Dto\StartMenuTabFrame;
-use Domain\Terminals\Menus\Actions\StartTransfer;
 use Override;
 
 /**
@@ -121,9 +120,9 @@ final class ProjectFilesMenu extends StartMenuTab
         return [
             Menu::report('connection', [$folder, $copy->withLine($this->project->copyState())]),
             Menu::list('files', [
-                $send->onSelect(new StartTransfer('send')),
-                $get->onSelect(new StartTransfer('get')),
-                $pageItem->onSelect(new OpenPage(route('projects.show', $this->project->id))),
+                $send->onSelect(MenuAction::item('start_transfer', ['direction' => 'send'])),
+                $get->onSelect(MenuAction::item('start_transfer', ['direction' => 'get'])),
+                $pageItem->onSelect(MenuAction::openPage(route('projects.show', $this->project->id))),
             ]),
         ];
     }

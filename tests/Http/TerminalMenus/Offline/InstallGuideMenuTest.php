@@ -6,12 +6,7 @@ namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\TerminalMenus\Actions\Choose;
-use App\Http\TerminalMenus\Actions\Close;
-use App\Http\TerminalMenus\Actions\GoOn;
 use App\Http\TerminalMenus\Actions\MenuAction;
-use App\Http\TerminalMenus\Actions\Move;
-use App\Http\TerminalMenus\Actions\Quit;
 use App\Http\TerminalMenus\Offline\InstallGuideMenu;
 
 #[TerminalMenuTest(InstallGuideMenu::class)]
@@ -32,11 +27,11 @@ final class InstallGuideMenuTest extends EngineTestCase
         $this->assertSame(['header', 'text', 'list', 'keys'], $this->typesOf($sections));
 
         $this->assertSame($this->selectionsOf([
-            new GoOn(),
-            new Close(),
+            MenuAction::goOn(),
+            MenuAction::close(),
         ]), array_map($this->selectionOf(...), $sections[2]->items));
 
-        $this->assertEquals([new Move()->hint(), new Choose()->hint(), new Quit()->hint()], $sections[3]->keys);
+        $this->assertEquals([MenuAction::move()->hint(), MenuAction::choose()->hint(), MenuAction::quit()->hint()], $sections[3]->keys);
     }
 
     /**

@@ -6,10 +6,8 @@ namespace Domain\Terminals\Tests\Menus;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\TerminalMenus\Actions\Edit;
-use App\Http\TerminalMenus\Actions\GoBack;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
-use Domain\Terminals\Menus\Actions\ReturnToProgram;
 use Domain\Terminals\Menus\SettingsMenu;
 
 #[TerminalMenuTest(SettingsMenu::class)]
@@ -34,8 +32,8 @@ final class SettingsMenuTest extends EngineTestCase
         $screen = new SettingsMenu('Ada', 'Claude', [], [], 'off')->toMenuResponse();
 
         $this->assertSame([
-            new Edit()->label(),
-            new GoBack()->label(),
+            MenuAction::edit()->hint()->label,
+            MenuAction::goBack()->hint()->label,
         ], array_column($screen->sections[3]->keys, 'label'));
     }
 
@@ -43,12 +41,12 @@ final class SettingsMenuTest extends EngineTestCase
     {
         $screen = new SettingsMenu('Ada', 'Claude', [], [], 'ctrl-b')->toMenuResponse();
 
-        $switch = new ReturnToProgram('Claude', 'ctrl-b');
+        $label = __('terminals.menus.settings.back_to', ['program' => 'Claude']);
         $labels = array_column($screen->sections[3]->keys, 'label');
 
         $this->assertCount(3, $labels);
-        $this->assertSame($switch->label(), $labels[1]);
-        $this->assertSame(new GoBack()->label(), $labels[2]);
+        $this->assertSame($label, $labels[1]);
+        $this->assertSame(MenuAction::goBack()->hint()->label, $labels[2]);
     }
 
     public function test_the_working_notice_shows_only_while_a_turn_runs(): void

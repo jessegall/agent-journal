@@ -6,7 +6,7 @@ namespace Domain\Terminals\Tests\Menus;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\TerminalMenus\Actions\GoBack;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Enums\MenuRole;
 use Domain\Terminals\Dto\StartSettings;
@@ -33,7 +33,7 @@ final class StartMenuTest extends EngineTestCase
         $this->assertSame('name', $screen->sections[2]->field->name);
         $this->assertSame('Work', $screen->sections[2]->field->value->get());
         $this->assertSame('start', $screen->sections[3]->key);
-        $this->assertSame([new GoBack()->label()], array_column($screen->sections[4]->keys, 'label'));
+        $this->assertSame([MenuAction::goBack()->hint()->label], array_column($screen->sections[4]->keys, 'label'));
     }
 
     public function test_the_screen_is_read_again_with_its_refresh_values(): void
@@ -76,7 +76,7 @@ final class StartMenuTest extends EngineTestCase
             journalName: 'Journal',
             projectName: 'Project',
             choiceItems: [TerminalMenuItemData::of('program', 'Program')],
-            keys: [new GoBack()],
+            keys: [MenuAction::goBack()],
             notices: [],
             values: [
                 'program' => 'claude',

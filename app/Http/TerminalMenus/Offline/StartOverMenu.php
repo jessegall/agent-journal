@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
-use App\Http\TerminalMenus\Actions\Cancel;
-use App\Http\TerminalMenus\Actions\GoOn;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use Override;
 
@@ -39,6 +38,9 @@ final class StartOverMenu extends InstallDeletionMenu
     #[Override]
     protected function choices(): array
     {
-        return [$this->item('keep')->onSelect(new Cancel()), $this->item('delete')->onSelect(new GoOn())];
+        return [
+            $this->item('keep')->onSelect(MenuAction::cancel()),
+            $this->item('delete')->onSelect(MenuAction::goOn()),
+        ];
     }
 }

@@ -6,8 +6,7 @@ namespace App\Http\TerminalMenus\Offline;
 
 use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
-use App\Http\TerminalMenus\Actions\GoBack;
-use App\Http\TerminalMenus\Actions\GoOn;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Enums\MenuRole;
 use App\Http\TerminalMenus\Menu;
@@ -63,6 +62,9 @@ final class ExistingInstallMenu extends InstallChoiceMenu
     #[Override]
     protected function choices(): array
     {
-        return [$this->item('another')->onSelect(new GoBack()), $this->item('replace')->onSelect(new GoOn())];
+        return [
+            $this->item('another')->onSelect(MenuAction::goBack()),
+            $this->item('replace')->onSelect(MenuAction::goOn()),
+        ];
     }
 }

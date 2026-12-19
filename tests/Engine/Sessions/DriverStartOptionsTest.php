@@ -16,10 +16,7 @@ final class DriverStartOptionsTest extends EngineTestCase
 {
     public function test_the_checked_programs_are_named_once_sorted_before_the_prompt(): void
     {
-        $prompt = $this->start()->withProgramImage($this->receipt([
-            'rg',
-            'python3',
-        ]))->promptWithPrograms('Hello');
+        $prompt = $this->start()->withProgramImage($this->receipt(['rg', 'python3']))->promptWithPrograms('Hello');
 
         $available = __('core.programs.available', ['names' => 'python3, rg']);
 

@@ -11,17 +11,17 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * A terminal screen's key hint is an action object on a key class, never a key data built from two texts: only the
- * menu library's actions make a MenuKeyData. Each fault is "<path>:<line>".
+ * A terminal screen's key hint is an action on its key, never a key data built from two texts: only MenuAction
+ * makes a MenuKeyData. Each fault is "<path>:<line>".
  *
  * @extends CodeValidator<string>
  */
 final readonly class MenuKeyActionValidator extends CodeValidator
 {
     /**
-     * The folder whose action classes make the key data of a hint.
+     * The one class that makes the key data of a hint.
      */
-    private const string ACTIONS = 'app/Http/TerminalMenus/Actions/';
+    private const string ACTION = 'app/Http/TerminalMenus/Actions/MenuAction.php';
 
     /**
      * The ways a key data is made by hand.
@@ -38,7 +38,7 @@ final readonly class MenuKeyActionValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'menu-key-actions:1';
+        return 'menu-key-actions:2';
     }
 
     /**
@@ -67,7 +67,7 @@ final readonly class MenuKeyActionValidator extends CodeValidator
     {
         $path = substr($file->path, strlen(base_path()) + 1);
 
-        if (str_starts_with($path, self::ACTIONS)) {
+        if ($path === self::ACTION) {
             return [];
         }
 
@@ -92,7 +92,7 @@ final readonly class MenuKeyActionValidator extends CodeValidator
     #[Override]
     public function message(): string
     {
-        return 'Give a screen its key hints as action objects on key classes, such as Menu::keys([new Choose(), new GoBack()]); never build a MenuKeyData from texts.';
+        return 'Give a screen its key hints as actions, such as Menu::keys([MenuAction::choose(), MenuAction::goBack()]); never build a MenuKeyData from texts.';
     }
 
     /**
@@ -134,7 +134,7 @@ final readonly class MenuKeyActionValidator extends CodeValidator
                         ["{$folder}/HandMadeKeysMenu.php:13"],
                     ),
                     new FixtureCase(
-                        'a menu whose key hints are action objects passes',
+                        'a menu whose key hints are actions passes',
                         ["{$folder}/ActionKeysMenu.php"],
                         [],
                     ),

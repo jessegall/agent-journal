@@ -6,7 +6,7 @@ namespace Domain\Terminals\Tests\Menus;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\TerminalMenus\Actions\OpenPage;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Contracts\ProjectContract;
@@ -14,7 +14,6 @@ use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\ProjectFilters;
 use Domain\Terminals\Dto\StartMenuTabFrame;
-use Domain\Terminals\Menus\Actions\StartTransfer;
 use Domain\Terminals\Menus\ProjectFilesMenu;
 
 #[TerminalMenuTest(ProjectFilesMenu::class)]
@@ -32,9 +31,9 @@ final class ProjectFilesMenuTest extends EngineTestCase
         $this->assertSame(['header', 'tabs', 'list', 'list', 'keys'], array_column($screen->sections, 'type'));
         $this->assertSame(['folder', 'copy'], array_column($screen->sections[2]->items, 'key'));
         $this->assertSame(['send', 'get', 'page'], array_column($files, 'key'));
-        $this->assertSame(new StartTransfer('send')->selection(), $files[0]->onSelect);
-        $this->assertSame(new StartTransfer('get')->selection(), $files[1]->onSelect);
-        $this->assertSame(new OpenPage(route('projects.show', $project->id))->selection(), $files[2]->onSelect);
+        $this->assertSame(MenuAction::item('start_transfer', ['direction' => 'send'])->selection(), $files[0]->onSelect);
+        $this->assertSame(MenuAction::item('start_transfer', ['direction' => 'get'])->selection(), $files[1]->onSelect);
+        $this->assertSame(MenuAction::openPage(route('projects.show', $project->id))->selection(), $files[2]->onSelect);
     }
 
     public function test_the_start_screen_shows_the_state_of_the_copy_beside_the_tab(): void

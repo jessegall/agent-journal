@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Menus;
 
-use App\Http\TerminalMenus\Actions\Cancel;
-use App\Http\TerminalMenus\Actions\GoOn;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
@@ -56,7 +55,7 @@ final class LinkConfirmMenu extends TerminalMenu
             Menu::text([$this->text('prompt')]),
             Menu::strong('{state.folder}'),
             Menu::note([$this->text('after')]),
-            Menu::keys([new GoOn(), new Cancel()]),
+            Menu::keys([MenuAction::goOn(), MenuAction::cancel()]),
         ];
     }
 }

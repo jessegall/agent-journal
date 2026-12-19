@@ -23,7 +23,6 @@ return [
     // ----------[ Menus ]----------
 
     'menus.actions.continue_conversation' => 'continue',
-    'menus.actions.settings' => 'settings',
     'menus.actions.work_without_journal' => 'Without the journal',
     'menus.chats.open_elsewhere' => 'Already open in another terminal',
     'menus.chats.title' => 'Earlier conversations',

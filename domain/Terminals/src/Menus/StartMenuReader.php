@@ -11,23 +11,17 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
-use App\Http\TerminalMenus\Actions\Choose;
-use App\Http\TerminalMenus\Actions\GoBack;
 use App\Http\TerminalMenus\Actions\MenuAction;
-use App\Http\TerminalMenus\Actions\Move;
-use App\Http\TerminalMenus\Actions\PostChoice;
-use App\Http\TerminalMenus\Actions\Quit;
-use App\Http\TerminalMenus\Actions\Start;
 use App\Http\TerminalMenus\Data\MenuNoticeData;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Enums\MenuItemMark;
 use App\Http\TerminalMenus\Enums\MenuRole;
+use App\Http\TerminalMenus\Keys\MenuKey;
 use App\Http\TerminalMenus\Menu;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Dto\StartSettings;
 use Domain\Terminals\Enums\StartNotice;
-use Domain\Terminals\Menus\Actions\ContinueConversation;
 use Illuminate\Container\Attributes\Config;
 
 /**
@@ -168,7 +162,7 @@ final readonly class StartMenuReader
             'wake',
             __('terminals.menus.start.wake'),
             $options->deliveryMethod()->label(),
-            new PostChoice($address, $screen, 'wake'),
+            MenuAction::postChoice($address, $screen, 'wake'),
         );
     }
 
@@ -194,7 +188,7 @@ final readonly class StartMenuReader
                 'program',
                 __('terminals.menus.start.program'),
                 $options->provider->label(),
-                new PostChoice($address, $screen, 'program'),
+                MenuAction::postChoice($address, $screen, 'program'),
             ),
             ...self::chosenItem('account', __('terminals.menus.start.account'), $address, $screen, $account),
             ...self::chosenItem('model', __('terminals.menus.start.model'), $address, $screen, $shown->model),
@@ -219,7 +213,7 @@ final readonly class StartMenuReader
         string $screen,
         Option $chosen = new None(),
     ): array {
-        $choice = new PostChoice($address, $screen, $name);
+        $choice = MenuAction::postChoice($address, $screen, $name);
 
         return [...$chosen->map(TerminalMenuItemData::choosing($name, $label, ?, $choice))];
     }
@@ -232,7 +226,7 @@ final readonly class StartMenuReader
         $label = __('terminals.menus.start.chats');
         $line = __('terminals.menus.start.chats_line');
 
-        return TerminalMenuItemData::choosing('chats', $label, $line, new ContinueConversation());
+        return TerminalMenuItemData::choosing('chats', $label, $line, self::continueConversation());
     }
 
     /**
@@ -244,7 +238,7 @@ final readonly class StartMenuReader
             'folder',
             __('terminals.menus.start.folder'),
             $options->folderLabel(),
-            new PostChoice($address, 'start', 'folder'),
+            MenuAction::postChoice($address, 'start', 'folder'),
         );
     }
 
@@ -321,7 +315,7 @@ final readonly class StartMenuReader
      */
     private static function skipItemOf(StartOptions $options, string $address): TerminalMenuItemData
     {
-        $choice = new PostChoice($address, 'start', 'skip');
+        $choice = MenuAction::postChoice($address, 'start', 'skip');
 
         return TerminalMenuItemData::choosing('skip', __('terminals.menus.start.skip'), $options->skipLabel(), $choice);
     }
@@ -377,7 +371,7 @@ final readonly class StartMenuReader
      */
     private static function startKeys(): array
     {
-        return [new Start(), new ContinueConversation(), new Quit()];
+        return [MenuAction::start(), self::continueConversation(), MenuAction::quit()];
     }
 
     /**
@@ -387,6 +381,18 @@ final readonly class StartMenuReader
      */
     private static function choiceKeys(): array
     {
-        return [new Move(), new Choose(), new GoBack()];
+        return [MenuAction::move(), MenuAction::choose(), MenuAction::goBack()];
+    }
+
+    /**
+     * Goes on with an earlier conversation.
+     */
+    private static function continueConversation(): MenuAction
+    {
+        return MenuAction::named(
+            'continue_conversation',
+            __('terminals.menus.actions.continue_conversation'),
+            MenuKey::letter('c'),
+        );
     }
 }

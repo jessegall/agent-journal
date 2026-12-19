@@ -6,8 +6,7 @@ namespace Domain\Terminals\Tests\Menus;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\TerminalMenus\Actions\GoBack;
-use App\Http\TerminalMenus\Actions\PostChoice;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Enums\MenuTarget;
 use Domain\Terminals\Menus\StartChoiceMenu;
@@ -19,7 +18,7 @@ final class StartChoiceMenuTest extends EngineTestCase
     {
         $screen = $this->menu()->toMenuResponse();
 
-        $choice = new PostChoice('/terminal/menus/v1/choose', 'start-choice', 'codex', MenuTarget::First);
+        $choice = MenuAction::postChoice('/terminal/menus/v1/choose', 'start-choice', 'codex', target: MenuTarget::First);
 
         $this->assertSame('start-choice', $screen->key);
         $this->assertSame('Program', $screen->title);
@@ -42,7 +41,7 @@ final class StartChoiceMenuTest extends EngineTestCase
     {
         $screen = $this->menu()->toMenuResponse();
 
-        $this->assertSame([new GoBack()->label()], array_column($screen->sections[3]->keys, 'label'));
+        $this->assertSame([MenuAction::goBack()->hint()->label], array_column($screen->sections[3]->keys, 'label'));
     }
 
     /**
@@ -57,7 +56,7 @@ final class StartChoiceMenuTest extends EngineTestCase
             'line',
             [TerminalMenuItemData::of('claude', 'Claude'), TerminalMenuItemData::of('codex', 'Codex')],
             'hint',
-            [new GoBack()],
+            [MenuAction::goBack()],
             ['program' => 'claude'],
         );
     }

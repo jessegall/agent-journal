@@ -6,9 +6,7 @@ namespace Domain\Terminals\Tests\Menus;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\TerminalMenus\Actions\Quit;
-use App\Http\TerminalMenus\Actions\TryAgain;
-use Domain\Terminals\Menus\Actions\WorkWithoutJournal;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use Domain\Terminals\Menus\DisconnectedMenu;
 
 #[TerminalMenuTest(DisconnectedMenu::class)]
@@ -30,8 +28,8 @@ final class DisconnectedMenuTest extends EngineTestCase
             'without_journal',
         ], array_map(static fn ($item): string => $item->key, $list->items));
 
-        $this->assertSame(new TryAgain()->selection(), $list->items[0]->onSelect);
-        $this->assertSame(new WorkWithoutJournal()->selection(), $list->items[1]->onSelect);
+        $this->assertSame(MenuAction::tryAgain()->selection(), $list->items[0]->onSelect);
+        $this->assertSame('work_without_journal', $list->items[1]->onSelect['type']);
     }
 
     public function test_the_keys_go_on_without_the_journal_and_quit(): void
@@ -39,8 +37,8 @@ final class DisconnectedMenuTest extends EngineTestCase
         $keys = $this->app->make(DisconnectedMenu::class)->toMenuResponse()->sections[3];
 
         $this->assertSame(
-            [new WorkWithoutJournal()->selection(), new Quit()->selection()],
-            array_map(static fn ($key): array => $key->onSelect, $keys->keys),
+            ['work_without_journal', 'quit'],
+            array_map(static fn ($key): string => $key->onSelect['type'], $keys->keys),
         );
     }
 }

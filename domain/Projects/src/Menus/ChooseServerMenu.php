@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Menus;
 
-use App\Http\TerminalMenus\Actions\Choose;
-use App\Http\TerminalMenus\Actions\Move;
-use App\Http\TerminalMenus\Actions\Quit;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
-use Domain\Projects\Menus\Actions\ChooseServer;
 use Override;
 
 /**
@@ -48,7 +45,7 @@ final class ChooseServerMenu extends TerminalMenu
         return [
             Menu::header($this->title(), '{state.project}'),
             Menu::repeatedList('servers', 'servers', $this->serverItem()),
-            Menu::keys([new Move(), new Choose(), new Quit()]),
+            Menu::keys([MenuAction::move(), MenuAction::choose(), MenuAction::quit()]),
         ];
     }
 
@@ -57,6 +54,8 @@ final class ChooseServerMenu extends TerminalMenu
      */
     private function serverItem(): TerminalMenuItemData
     {
-        return TerminalMenuItemData::of('{row.name}', '{row.name}')->onSelect(new ChooseServer('{row.name}'));
+        $choice = MenuAction::item('choose_server', ['server' => '{row.name}']);
+
+        return TerminalMenuItemData::of('{row.name}', '{row.name}')->onSelect($choice);
     }
 }

@@ -6,10 +6,7 @@ namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\TerminalMenus\Actions\Choose;
-use App\Http\TerminalMenus\Actions\Close;
-use App\Http\TerminalMenus\Actions\OpenInBrowser;
-use App\Http\TerminalMenus\Actions\SetValue;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Offline\InstallReadyMenu;
 
 #[TerminalMenuTest(InstallReadyMenu::class)]
@@ -34,7 +31,10 @@ final class InstallReadyMenuTest extends EngineTestCase
         $list = $this->app->make(InstallReadyMenu::class)->toMenuResponse()->sections[4];
 
         $this->assertSame(
-            [new SetValue('build_cache', 'keep')->selection(), new SetValue('build_cache', 'clear')->selection()],
+            [
+                MenuAction::setValue('build_cache', 'keep')->selection(),
+                MenuAction::setValue('build_cache', 'clear')->selection(),
+            ],
             array_map(static fn ($item): array => $item->onSelect, $list->items),
         );
     }
@@ -44,7 +44,11 @@ final class InstallReadyMenuTest extends EngineTestCase
         $keys = $this->app->make(InstallReadyMenu::class)->toMenuResponse()->sections[5];
 
         $this->assertSame(
-            [new Choose()->selection(), new OpenInBrowser('setup_address')->selection(), new Close()->selection()],
+            [
+                MenuAction::choose()->selection(),
+                MenuAction::openInBrowser('setup_address')->selection(),
+                MenuAction::close()->selection(),
+            ],
             array_map(static fn ($key): array => $key->onSelect, $keys->keys),
         );
     }

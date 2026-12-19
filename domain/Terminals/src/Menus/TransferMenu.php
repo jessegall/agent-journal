@@ -6,8 +6,6 @@ namespace Domain\Terminals\Menus;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Http\TerminalMenus\Actions\Choose;
-use App\Http\TerminalMenus\Actions\GoBack;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Contracts\MenuSection;
 use App\Http\TerminalMenus\Data\MenuButtonData;
@@ -82,7 +80,7 @@ final class TransferMenu extends TerminalMenu
         return [
             Menu::header($this->heading, $this->line),
             ...$this->steps,
-            Menu::keys([...$this->chooseKeys(), new GoBack()]),
+            Menu::keys([...$this->chooseKeys(), MenuAction::goBack()]),
         ];
     }
 
@@ -99,7 +97,7 @@ final class TransferMenu extends TerminalMenu
             return [];
         }
 
-        return [new Choose()];
+        return [MenuAction::choose()];
     }
 
     /**

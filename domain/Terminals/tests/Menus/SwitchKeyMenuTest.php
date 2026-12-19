@@ -6,7 +6,7 @@ namespace Domain\Terminals\Tests\Menus;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Terminals\Menus\Actions\SetSwitchKey;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use Domain\Terminals\Menus\SwitchKeyMenu;
 
 #[TerminalMenuTest(SwitchKeyMenu::class)]
@@ -20,6 +20,6 @@ final class SwitchKeyMenuTest extends EngineTestCase
         $this->assertSame('switch-key', $response->key);
         $this->assertCount(13, $items);
         $this->assertSame('{state.mark_F1}', $items[0]->mark->get());
-        $this->assertSame(new SetSwitchKey('off')->selection(), $items[12]->onSelect);
+        $this->assertSame(MenuAction::item('set_switch_key', ['key' => 'off'])->selection(), $items[12]->onSelect);
     }
 }

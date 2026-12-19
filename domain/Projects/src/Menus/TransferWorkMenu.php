@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Menus;
 
-use App\Http\TerminalMenus\Actions\GoBack;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Override;
@@ -42,7 +42,7 @@ abstract class TransferWorkMenu extends TerminalMenu
         return [
             Menu::headerWithoutLine($this->title()),
             Menu::workSince($this->workName(), $this->workText(), '{state.started}'),
-            Menu::keys([new GoBack()]),
+            Menu::keys([MenuAction::goBack()]),
         ];
     }
 }

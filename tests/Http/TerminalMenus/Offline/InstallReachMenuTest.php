@@ -6,7 +6,7 @@ namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\TerminalMenus\Actions\SetValue;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Offline\InstallReachMenu;
 
 #[TerminalMenuTest(InstallReachMenu::class)]
@@ -18,9 +18,9 @@ final class InstallReachMenuTest extends EngineTestCase
 
         $this->assertSame(
             [
-                ['address', new SetValue('reach', 'address')->selection()],
-                ['proxy', new SetValue('reach', 'proxy')->selection()],
-                ['served', new SetValue('reach', 'served')->selection()],
+                ['address', MenuAction::setValue('reach', 'address')->selection()],
+                ['proxy', MenuAction::setValue('reach', 'proxy')->selection()],
+                ['served', MenuAction::setValue('reach', 'served')->selection()],
             ],
             array_map(static fn ($item): array => [$item->key, $item->onSelect], $list->items),
         );

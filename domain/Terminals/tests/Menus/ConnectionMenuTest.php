@@ -6,9 +6,7 @@ namespace Domain\Terminals\Tests\Menus;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\TerminalMenus\Actions\GoBack;
-use App\Http\TerminalMenus\Actions\GoOn;
-use App\Http\TerminalMenus\Actions\Next;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
@@ -40,7 +38,11 @@ final class ConnectionMenuTest extends EngineTestCase
 
         $screen = new ConnectionMenu($frame, [], [])->toMenuResponse();
 
-        $labels = [new Next()->label(), new GoOn()->label(), new GoBack()->label()];
+        $labels = [
+            MenuAction::next()->hint()->label,
+            MenuAction::goOn()->hint()->label,
+            MenuAction::goBack()->hint()->label,
+        ];
 
         $this->assertSame($labels, array_column($screen->sections[5]->keys, 'label'));
     }

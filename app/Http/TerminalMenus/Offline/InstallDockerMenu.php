@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
-use App\Http\TerminalMenus\Actions\InstallDocker;
-use App\Http\TerminalMenus\Actions\ShowDockerGuide;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Contracts\MenuSection;
 use App\Http\TerminalMenus\Menu;
@@ -60,8 +59,8 @@ final class InstallDockerMenu extends ChoiceListMenu
     protected function choices(): array
     {
         return [
-            $this->item('install')->onSelect(new InstallDocker()),
-            $this->item('guide')->onSelect(new ShowDockerGuide()),
+            $this->item('install')->onSelect(MenuAction::installDocker()),
+            $this->item('guide')->onSelect(MenuAction::showDockerGuide()),
         ];
     }
 }

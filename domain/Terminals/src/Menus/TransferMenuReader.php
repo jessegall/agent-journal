@@ -9,8 +9,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
-use App\Http\TerminalMenus\Actions\GoOn;
-use App\Http\TerminalMenus\Actions\PostChoice;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Data\MenuButtonData;
 use App\Http\TerminalMenus\Data\MenuListData;
 use App\Http\TerminalMenus\Data\MenuNoticeData;
@@ -25,7 +24,6 @@ use Domain\Projects\Data\TransferChoiceData;
 use Domain\Projects\Dto\TransferState;
 use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Enums\TransferStep;
-use Domain\Terminals\Menus\Actions\RunTransfer;
 use Illuminate\Container\Attributes\Config;
 
 /**
@@ -244,7 +242,7 @@ final readonly class TransferMenuReader
      */
     private static function toggleItemOf(string $button, string $label, string $address): TerminalMenuItemData
     {
-        $toggle = new PostChoice($address, 'transfer', $button, MenuTarget::Open);
+        $toggle = MenuAction::postChoice($address, 'transfer', $button, target: MenuTarget::Open);
 
         return TerminalMenuItemData::of($button, $label)->onSelect($toggle);
     }
@@ -258,7 +256,7 @@ final readonly class TransferMenuReader
             TerminalMenuItemData::of(
                 'again',
                 __('terminals.menus.transfer.again'),
-            )->onSelect(new GoOn()),
+            )->onSelect(MenuAction::goOn()),
         ]);
     }
 
@@ -283,7 +281,7 @@ final readonly class TransferMenuReader
             TransferDirection::Get => trans_choice('terminals.menus.transfer.move.get', $count),
         };
 
-        return [Menu::button('move', $label)->onSelect(new RunTransfer())];
+        return [Menu::button('move', $label)->onSelect(MenuAction::item('run_transfer'))];
     }
 
     /**

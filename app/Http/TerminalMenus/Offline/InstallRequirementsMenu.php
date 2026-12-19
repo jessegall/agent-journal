@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
-use App\Http\TerminalMenus\Actions\GoOn;
-use App\Http\TerminalMenus\Actions\Quit;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
@@ -54,7 +53,7 @@ final class InstallRequirementsMenu extends TerminalMenu
         return [
             Menu::header($this->title(), __('core.terminal_menus.offline.install_requirements_menu.line')),
             Menu::report('requirements', $requirements),
-            Menu::keys([new GoOn(), new Quit()]),
+            Menu::keys([MenuAction::goOn(), MenuAction::quit()]),
         ];
     }
 

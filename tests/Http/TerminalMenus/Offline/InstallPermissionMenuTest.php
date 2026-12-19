@@ -6,11 +6,7 @@ namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\TerminalMenus\Actions\Choose;
-use App\Http\TerminalMenus\Actions\GoBack;
-use App\Http\TerminalMenus\Actions\GoOn;
 use App\Http\TerminalMenus\Actions\MenuAction;
-use App\Http\TerminalMenus\Actions\Move;
 use App\Http\TerminalMenus\Offline\InstallPermissionMenu;
 
 #[TerminalMenuTest(InstallPermissionMenu::class)]
@@ -31,11 +27,11 @@ final class InstallPermissionMenuTest extends EngineTestCase
         $this->assertSame(['header', 'text', 'list', 'keys'], $this->typesOf($sections));
 
         $this->assertSame($this->selectionsOf([
-            new GoBack(),
-            new GoOn(),
+            MenuAction::goBack(),
+            MenuAction::goOn(),
         ]), array_map($this->selectionOf(...), $sections[2]->items));
 
-        $this->assertEquals([new Move()->hint(), new Choose()->hint(), new GoBack()->hint()], $sections[3]->keys);
+        $this->assertEquals([MenuAction::move()->hint(), MenuAction::choose()->hint(), MenuAction::goBack()->hint()], $sections[3]->keys);
     }
 
     /**

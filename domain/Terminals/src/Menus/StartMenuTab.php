@@ -7,11 +7,7 @@ namespace Domain\Terminals\Menus;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Screens\Contracts\ChildScreen;
-use App\Http\TerminalMenus\Actions\Choose;
-use App\Http\TerminalMenus\Actions\GoBack;
-use App\Http\TerminalMenus\Actions\GoOn;
 use App\Http\TerminalMenus\Actions\MenuAction;
-use App\Http\TerminalMenus\Actions\Next;
 use App\Http\TerminalMenus\Contracts\MenuSection;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
@@ -101,9 +97,9 @@ abstract class StartMenuTab extends TerminalMenu implements ChildScreen
     private function tabKeys(): array
     {
         if ($this->frame->tabItems === []) {
-            return [new Choose(), new GoBack()];
+            return [MenuAction::choose(), MenuAction::goBack()];
         }
 
-        return [new Next(), new GoOn(), new GoBack()];
+        return [MenuAction::next(), MenuAction::goOn(), MenuAction::goBack()];
     }
 }

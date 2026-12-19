@@ -6,8 +6,7 @@ namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\TerminalMenus\Actions\Choose;
-use App\Http\TerminalMenus\Actions\GoBack;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Offline\OpenPageMenu;
 
 #[TerminalMenuTest(OpenPageMenu::class)]
@@ -21,6 +20,6 @@ final class OpenPageMenuTest extends EngineTestCase
         $this->assertSame(['header', 'text', 'button', 'keys'], array_column($response->sections, 'type'));
         $this->assertSame(['{state.address}'], $response->sections[1]->lines);
         $this->assertSame('open', $response->sections[2]->key);
-        $this->assertEquals([new Choose()->hint(), new GoBack()->hint()], $response->sections[3]->keys);
+        $this->assertEquals([MenuAction::choose()->hint(), MenuAction::goBack()->hint()], $response->sections[3]->keys);
     }
 }

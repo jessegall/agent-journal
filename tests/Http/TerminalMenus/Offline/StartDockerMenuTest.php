@@ -6,11 +6,7 @@ namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\TerminalMenus\Actions\Choose;
-use App\Http\TerminalMenus\Actions\Close;
-use App\Http\TerminalMenus\Actions\Move;
-use App\Http\TerminalMenus\Actions\Quit;
-use App\Http\TerminalMenus\Actions\Start;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Offline\StartDockerMenu;
 
 #[TerminalMenuTest(StartDockerMenu::class)]
@@ -28,7 +24,7 @@ final class StartDockerMenuTest extends EngineTestCase
         $list = $this->app->make(StartDockerMenu::class)->toMenuResponse()->sections[2];
 
         $this->assertSame(
-            [['start', new Start()->selection()], ['close', new Close()->selection()]],
+            [['start', MenuAction::start()->selection()], ['close', MenuAction::close()->selection()]],
             array_map(static fn ($item): array => [$item->key, $item->onSelect], $list->items),
         );
     }
@@ -38,7 +34,7 @@ final class StartDockerMenuTest extends EngineTestCase
         $keys = $this->app->make(StartDockerMenu::class)->toMenuResponse()->sections[3];
 
         $this->assertSame(
-            [new Move()->selection(), new Choose()->selection(), new Quit()->selection()],
+            [MenuAction::move()->selection(), MenuAction::choose()->selection(), MenuAction::quit()->selection()],
             array_map(static fn ($key): array => $key->onSelect, $keys->keys),
         );
     }

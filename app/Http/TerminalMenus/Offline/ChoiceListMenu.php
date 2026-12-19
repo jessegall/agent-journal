@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
-use App\Http\TerminalMenus\Actions\Choose;
 use App\Http\TerminalMenus\Actions\MenuAction;
-use App\Http\TerminalMenus\Actions\Move;
-use App\Http\TerminalMenus\Actions\Quit;
 use App\Http\TerminalMenus\Contracts\MenuSection;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
@@ -67,7 +64,7 @@ abstract class ChoiceListMenu extends TerminalMenu
      */
     protected function keyLine(): array
     {
-        return [new Move(), new Choose(), $this->leaveAction()];
+        return [MenuAction::move(), MenuAction::choose(), $this->leaveAction()];
     }
 
     /**
@@ -75,6 +72,6 @@ abstract class ChoiceListMenu extends TerminalMenu
      */
     protected function leaveAction(): MenuAction
     {
-        return new Quit();
+        return MenuAction::quit();
     }
 }

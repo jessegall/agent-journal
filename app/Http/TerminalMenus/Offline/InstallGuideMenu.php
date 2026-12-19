@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
-use App\Http\TerminalMenus\Actions\Close;
-use App\Http\TerminalMenus\Actions\GoOn;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Contracts\MenuSection;
 use App\Http\TerminalMenus\Data\MenuHeaderData;
@@ -69,6 +68,9 @@ final class InstallGuideMenu extends ChoiceListMenu
     #[Override]
     protected function choices(): array
     {
-        return [$this->item('go_on')->onSelect(new GoOn()), $this->item('close')->onSelect(new Close())];
+        return [
+            $this->item('go_on')->onSelect(MenuAction::goOn()),
+            $this->item('close')->onSelect(MenuAction::close()),
+        ];
     }
 }

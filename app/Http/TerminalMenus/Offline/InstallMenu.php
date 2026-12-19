@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
-use App\Http\TerminalMenus\Actions\Quit;
-use App\Http\TerminalMenus\Actions\Start;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
@@ -48,7 +47,7 @@ final class InstallMenu extends TerminalMenu
                 __('core.terminal_menus.offline.install_menu.where'),
                 __('core.terminal_menus.offline.install_menu.browser'),
             ]),
-            Menu::keys([new Start(), new Quit()]),
+            Menu::keys([MenuAction::start(), MenuAction::quit()]),
         ];
     }
 }

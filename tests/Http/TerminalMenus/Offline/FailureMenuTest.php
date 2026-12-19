@@ -6,7 +6,7 @@ namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\TerminalMenus\Actions\GoBack;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Enums\MenuRole;
 use App\Http\TerminalMenus\Offline\FailureMenu;
 
@@ -23,6 +23,6 @@ final class FailureMenuTest extends EngineTestCase
         $this->assertSame('{state.title}', $sections[0]->title);
         $this->assertSame(MenuRole::Danger, $sections[1]->role);
         $this->assertSame('{state.message}', $sections[1]->notice->title);
-        $this->assertEquals([new GoBack()->hint()], $sections[2]->keys);
+        $this->assertEquals([MenuAction::goBack()->hint()], $sections[2]->keys);
     }
 }

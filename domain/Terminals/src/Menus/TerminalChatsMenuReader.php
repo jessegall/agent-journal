@@ -6,12 +6,12 @@ namespace Domain\Terminals\Menus;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Terminals\Dto\StartSelection;
-use Domain\Terminals\Menus\Actions\ContinueChat;
 use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Support\Carbon;
 
@@ -109,7 +109,7 @@ final readonly class TerminalChatsMenuReader
         $line = self::lineOf($chat, $timeZone);
         $item = TerminalMenuItemData::of($chat->id, $inbox->label)->withDetail($line);
 
-        return $item->onSelect(new ContinueChat($chat->id));
+        return $item->onSelect(MenuAction::item('continue_chat', ['chat' => $chat->id]));
     }
 
     /**

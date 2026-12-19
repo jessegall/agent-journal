@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Controllers;
 
-use App\Http\TerminalMenus\Actions\Start;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Data\MenuResponseData;
 use Domain\Terminals\Data\StartChatActionData;
 use Domain\Terminals\Enums\StartNotice;
@@ -55,7 +55,7 @@ final readonly class ChooseStartMenuController
             return $this->reader->choiceMenuOf($request->project(), $options, $button, $address)->toMenuResponse();
         }
 
-        if ($button !== new Start()->name()) {
+        if ($button !== MenuAction::start()->name()) {
             return $this->refusal($request, $options, StartNotice::Refused, Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 

@@ -6,8 +6,7 @@ namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\TerminalMenus\Actions\Close;
-use App\Http\TerminalMenus\Actions\Quit;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Enums\MenuRole;
 use App\Http\TerminalMenus\Offline\DockerAccessMenu;
 
@@ -23,6 +22,6 @@ final class DockerAccessMenuTest extends EngineTestCase
         $this->assertSame(['header', 'notice', 'text', 'keys'], array_column($sections, 'type'));
         $this->assertSame(MenuRole::Warning, $sections[1]->role);
         $this->assertContains('{state.access_command}', $sections[2]->lines);
-        $this->assertEquals([new Close()->hint(), new Quit()->hint()], $sections[3]->keys);
+        $this->assertEquals([MenuAction::close()->hint(), MenuAction::quit()->hint()], $sections[3]->keys);
     }
 }

@@ -6,7 +6,7 @@ namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\TerminalMenus\Actions\SetValue;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Offline\InstallSharingMenu;
 
 #[TerminalMenuTest(InstallSharingMenu::class)]
@@ -21,8 +21,8 @@ final class InstallSharingMenuTest extends EngineTestCase
 
         $this->assertSame(
             [
-                ['private', new SetValue('bridge', 'off')->selection()],
-                ['shared', new SetValue('bridge', 'on')->selection()],
+                ['private', MenuAction::setValue('bridge', 'off')->selection()],
+                ['shared', MenuAction::setValue('bridge', 'on')->selection()],
             ],
             array_map(static fn ($item): array => [$item->key, $item->onSelect], $list->items),
         );

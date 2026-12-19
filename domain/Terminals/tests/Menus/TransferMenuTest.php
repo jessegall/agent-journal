@@ -7,8 +7,7 @@ namespace Domain\Terminals\Tests\Menus;
 use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\TerminalMenus\Actions\Choose;
-use App\Http\TerminalMenus\Actions\GoBack;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
 use Domain\Terminals\Menus\TransferMenu;
@@ -30,8 +29,8 @@ final class TransferMenuTest extends EngineTestCase
         $this->assertSame(['header', 'list', 'keys'], array_column($screen->sections, 'type'));
 
         $this->assertSame([
-            new Choose()->label(),
-            new GoBack()->label(),
+            MenuAction::choose()->hint()->label,
+            MenuAction::goBack()->hint()->label,
         ], array_column($screen->sections[2]->keys, 'label'));
     }
 
@@ -42,7 +41,7 @@ final class TransferMenuTest extends EngineTestCase
         $screen = new TransferMenu('Send', 'line', $steps, [])->toMenuResponse();
 
         $this->assertTrue($screen->refreshAddress->isEmpty());
-        $this->assertSame([new GoBack()->label()], array_column($screen->sections[3]->keys, 'label'));
+        $this->assertSame([MenuAction::goBack()->hint()->label], array_column($screen->sections[3]->keys, 'label'));
     }
 
     public function test_a_button_counts_as_something_to_choose(): void
@@ -50,8 +49,8 @@ final class TransferMenuTest extends EngineTestCase
         $screen = new TransferMenu('Send', 'line', [Menu::button('start', 'Start')], [])->toMenuResponse();
 
         $this->assertSame([
-            new Choose()->label(),
-            new GoBack()->label(),
+            MenuAction::choose()->hint()->label,
+            MenuAction::goBack()->hint()->label,
         ], array_column($screen->sections[2]->keys, 'label'));
     }
 }

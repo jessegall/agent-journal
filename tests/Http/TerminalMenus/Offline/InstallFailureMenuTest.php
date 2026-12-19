@@ -7,9 +7,6 @@ namespace Tests\Http\TerminalMenus\Offline;
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\TerminalMenus\Actions\MenuAction;
-use App\Http\TerminalMenus\Actions\Quit;
-use App\Http\TerminalMenus\Actions\ToggleLog;
-use App\Http\TerminalMenus\Actions\TryAgain;
 use App\Http\TerminalMenus\Offline\InstallFailureMenu;
 
 #[TerminalMenuTest(InstallFailureMenu::class)]
@@ -28,8 +25,8 @@ final class InstallFailureMenuTest extends EngineTestCase
         $sections = app(InstallFailureMenu::class)->toMenuResponse()->sections;
 
         $this->assertSame(['header', 'notice', 'notice', 'list', 'details', 'keys'], $this->typesOf($sections));
-        $this->assertSame($this->selectionsOf([new TryAgain()]), array_map($this->selectionOf(...), $sections[3]->items));
-        $this->assertEquals([new TryAgain()->hint(), new ToggleLog()->hint(), new Quit()->hint()], $sections[5]->keys);
+        $this->assertSame($this->selectionsOf([MenuAction::tryAgain()]), array_map($this->selectionOf(...), $sections[3]->items));
+        $this->assertEquals([MenuAction::tryAgain()->hint(), MenuAction::toggleLog()->hint(), MenuAction::quit()->hint()], $sections[5]->keys);
     }
 
     /**

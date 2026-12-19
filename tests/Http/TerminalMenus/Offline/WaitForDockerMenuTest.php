@@ -6,7 +6,7 @@ namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\TerminalMenus\Actions\Quit;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Offline\WaitForDockerMenu;
 
 #[TerminalMenuTest(WaitForDockerMenu::class)]
@@ -31,7 +31,7 @@ final class WaitForDockerMenuTest extends EngineTestCase
         $keys = $this->app->make(WaitForDockerMenu::class)->toMenuResponse()->sections[3];
 
         $this->assertSame(
-            [new Quit()->selection()],
+            [MenuAction::quit()->selection()],
             array_map(static fn ($key): array => $key->onSelect, $keys->keys),
         );
     }

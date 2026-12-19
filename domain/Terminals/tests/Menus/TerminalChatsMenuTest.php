@@ -6,9 +6,7 @@ namespace Domain\Terminals\Tests\Menus;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\TerminalMenus\Actions\GoBack;
-use App\Http\TerminalMenus\Actions\GoOn;
-use App\Http\TerminalMenus\Actions\Move;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use Domain\Terminals\Menus\TerminalChatsMenu;
 
@@ -32,7 +30,11 @@ final class TerminalChatsMenuTest extends EngineTestCase
     {
         $screen = new TerminalChatsMenu('Journal', [])->toMenuResponse();
 
-        $labels = [new Move()->label(), new GoOn()->label(), new GoBack()->label()];
+        $labels = [
+            MenuAction::move()->hint()->label,
+            MenuAction::goOn()->hint()->label,
+            MenuAction::goBack()->hint()->label,
+        ];
 
         $this->assertSame($labels, array_column($screen->sections[3]->keys, 'label'));
     }

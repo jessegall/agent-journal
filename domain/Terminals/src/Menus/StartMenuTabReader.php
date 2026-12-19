@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Menus;
 
 use App\Http\Screens\Contracts\ChildScreenRegistry;
-use App\Http\TerminalMenus\Actions\FetchMenu;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Enums\MenuTarget;
 use Domain\Projects\Contracts\ProjectContract;
@@ -94,7 +94,7 @@ final readonly class StartMenuTabReader
     private static function itemOf(string $tab, StartSelection $selection, MenuTarget $target): TerminalMenuItemData
     {
         $address = route($tab::route(), $selection->values(), false);
-        $tabScreen = new FetchMenu($address, $target);
+        $tabScreen = MenuAction::fetchMenu($address, target: $target);
 
         return TerminalMenuItemData::of($tab::key(), $tab::label())->onSelect($tabScreen);
     }

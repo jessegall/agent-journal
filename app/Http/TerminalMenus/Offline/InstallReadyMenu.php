@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
-use App\Http\TerminalMenus\Actions\Choose;
-use App\Http\TerminalMenus\Actions\Close;
 use App\Http\TerminalMenus\Actions\MenuAction;
-use App\Http\TerminalMenus\Actions\OpenInBrowser;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
-use App\Http\TerminalMenus\Keys\EscapeKey;
+use App\Http\TerminalMenus\Keys\MenuKey;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Override;
@@ -45,13 +42,15 @@ final class InstallReadyMenu extends TerminalMenu
     #[Override]
     protected function sections(): array
     {
+        $close = MenuAction::close()->on(MenuKey::escape());
+
         return [
             Menu::doneHeader($this->title(), $this->text('line')),
             Menu::text([$this->text('open_it')]),
             Menu::strong('{state.setup_address}'),
             Menu::note(['{state.reach}', '{state.installed_in}', '{state.browser_note}']),
             Menu::listWithLinesBelow('build_cache', [$this->cacheChoice('keep'), $this->cacheChoice('clear')]),
-            Menu::keys([new Choose(), new OpenInBrowser('setup_address'), new Close()->on(new EscapeKey())]),
+            Menu::keys([MenuAction::choose(), MenuAction::openInBrowser('setup_address'), $close]),
         ];
     }
 
@@ -88,7 +87,7 @@ final class InstallReadyMenu extends TerminalMenu
     private static function closingOf(MenuAction $binding): MenuAction
     {
         if ($binding->name() === 'quit') {
-            return new Close()->on($binding->key());
+            return MenuAction::close()->on($binding->key());
         }
 
         return $binding;

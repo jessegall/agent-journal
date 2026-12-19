@@ -9,15 +9,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\PageNoticeData;
-use App\Http\TerminalMenus\Actions\Cancel;
-use App\Http\TerminalMenus\Actions\Choose;
-use App\Http\TerminalMenus\Actions\Close;
-use App\Http\TerminalMenus\Actions\GoBack;
-use App\Http\TerminalMenus\Actions\GoOn;
 use App\Http\TerminalMenus\Actions\MenuAction;
-use App\Http\TerminalMenus\Actions\Move;
-use App\Http\TerminalMenus\Actions\Next;
-use App\Http\TerminalMenus\Actions\Quit;
 use App\Http\TerminalMenus\Data\MenuButtonData;
 use App\Http\TerminalMenus\Data\MenuConfirmData;
 use App\Http\TerminalMenus\Data\MenuDetailsData;
@@ -382,7 +374,7 @@ final class Menu
      */
     public static function choiceKeys(): MenuKeysData
     {
-        return self::keys([new Move(), new Choose(), new GoBack()]);
+        return self::keys([MenuAction::move(), MenuAction::choose(), MenuAction::goBack()]);
     }
 
     /**
@@ -390,7 +382,7 @@ final class Menu
      */
     public static function formKeys(): MenuKeysData
     {
-        return self::keys([new Next(), new GoOn(), new GoBack()]);
+        return self::keys([MenuAction::next(), MenuAction::goOn(), MenuAction::goBack()]);
     }
 
     /**
@@ -398,7 +390,7 @@ final class Menu
      */
     public static function confirmKeys(): MenuKeysData
     {
-        return self::keys([new Choose(), new Next(), new Cancel()]);
+        return self::keys([MenuAction::choose(), MenuAction::next(), MenuAction::cancel()]);
     }
 
     /**
@@ -406,11 +398,11 @@ final class Menu
      */
     public static function closeKeys(): MenuKeysData
     {
-        return self::keys([new Close(), new Quit()]);
+        return self::keys([MenuAction::close(), MenuAction::quit()]);
     }
 
     /**
-     * The key line: each action on its key, such as Menu::keys([new Choose(), new GoBack()]).
+     * The key line: each action on its key, such as Menu::keys([MenuAction::choose(), MenuAction::goBack()]).
      *
      * @param  list<MenuAction>  $actions
      * @return MenuKeysData

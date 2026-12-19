@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
-use App\Http\TerminalMenus\Actions\Choose;
-use App\Http\TerminalMenus\Actions\GoBack;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
@@ -55,7 +54,7 @@ final class OpenPageMenu extends TerminalMenu
             Menu::header($this->title(), '{state.project}'),
             Menu::text(['{state.address}']),
             Menu::button('open', $this->text('open')),
-            Menu::keys([new Choose(), new GoBack()]),
+            Menu::keys([MenuAction::choose(), MenuAction::goBack()]),
         ];
     }
 }

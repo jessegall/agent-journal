@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace App\Http\TerminalMenus\Offline;
 
 use App\Engine\Options\Option;
-use App\Http\TerminalMenus\Actions\GoBack;
-use App\Http\TerminalMenus\Actions\GoOn;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
@@ -48,7 +47,7 @@ final class InstallDomainMenu extends TerminalMenu
         return [
             Menu::header($this->title(), __('core.terminal_menus.offline.install_domain_menu.line')),
             Menu::stateField('domain', $label, Option::fromValue($placeholder)),
-            Menu::keys([new GoOn(), new GoBack()]),
+            Menu::keys([MenuAction::goOn(), MenuAction::goBack()]),
         ];
     }
 }

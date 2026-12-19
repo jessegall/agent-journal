@@ -6,8 +6,7 @@ namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\TerminalMenus\Actions\GoBack;
-use App\Http\TerminalMenus\Actions\GoOn;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Offline\InstallClusterMenu;
 
 #[TerminalMenuTest(InstallClusterMenu::class)]
@@ -20,7 +19,7 @@ final class InstallClusterMenuTest extends EngineTestCase
 
         $this->assertSame('install-cluster', $response->key);
         $this->assertSame(['{state.cluster_line}', '{state.namespace_line}'], $response->sections[1]->lines);
-        $this->assertSame(new GoOn()->selection(), $choices[0]->onSelect);
-        $this->assertSame(new GoBack()->selection(), $choices[1]->onSelect);
+        $this->assertSame(MenuAction::goOn()->selection(), $choices[0]->onSelect);
+        $this->assertSame(MenuAction::goBack()->selection(), $choices[1]->onSelect);
     }
 }

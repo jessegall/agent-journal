@@ -34,7 +34,12 @@ final readonly class AffectedTestPicker
     /**
      * The test folders an affected run leaves to their own jobs.
      */
-    private const array SEPARATE_RUN_FOLDERS = ['tests/Architecture/', 'tests/Fixtures/', 'tests/Recordings/', 'tests/Screens/'];
+    private const array SEPARATE_RUN_FOLDERS = [
+        'tests/Architecture/',
+        'tests/Fixtures/',
+        'tests/Recordings/',
+        'tests/Screens/',
+    ];
 
     /**
      * The prefix of a changed file entry that names a Composer package whose locked version changed.

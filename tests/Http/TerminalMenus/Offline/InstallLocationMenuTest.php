@@ -6,14 +6,7 @@ namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\TerminalMenus\Actions\Choose;
-use App\Http\TerminalMenus\Actions\ClearField;
-use App\Http\TerminalMenus\Actions\DeleteCharacter;
-use App\Http\TerminalMenus\Actions\GoBack;
-use App\Http\TerminalMenus\Actions\GoOn;
-use App\Http\TerminalMenus\Actions\Next;
-use App\Http\TerminalMenus\Actions\Previous;
-use App\Http\TerminalMenus\Actions\Quit;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Data\MenuKeyData;
 use App\Http\TerminalMenus\Enums\MenuTextLook;
 use App\Http\TerminalMenus\Offline\InstallLocationMenu;
@@ -35,7 +28,7 @@ final class InstallLocationMenuTest extends EngineTestCase
 
         $this->assertSame(['header', 'text', 'field', 'field', 'field', 'keys'], $this->typesOf($sections));
         $this->assertSame('{state.name}', $sections[4]->field->value->get());
-        $this->assertEquals([new Next()->hint(), new GoOn()->hint(), new GoBack()->hint()], $sections[5]->keys);
+        $this->assertEquals([MenuAction::next()->hint(), MenuAction::goOn()->hint(), MenuAction::goBack()->hint()], $sections[5]->keys);
     }
 
     public function test_a_boxed_note_under_the_header_shows_where_to_point_the_domain(): void
@@ -51,15 +44,15 @@ final class InstallLocationMenuTest extends EngineTestCase
         $bindings = app(InstallLocationMenu::class)->toMenuResponse()->bindings;
 
         $this->assertSame([
-            'up' => new Previous()->name(),
-            'down' => new Next()->name(),
-            'tab' => new Next()->name(),
-            'enter' => new Choose()->name(),
-            'backspace' => new DeleteCharacter()->name(),
-            'ctrl+u' => new ClearField()->name(),
-            'ctrl+d' => new Quit()->name(),
-            'f12' => new Quit()->name(),
-            'escape' => new GoBack()->name(),
+            'up' => MenuAction::previous()->name(),
+            'down' => MenuAction::next()->name(),
+            'tab' => MenuAction::next()->name(),
+            'enter' => MenuAction::choose()->name(),
+            'backspace' => MenuAction::deleteCharacter()->name(),
+            'ctrl+u' => MenuAction::clearField()->name(),
+            'ctrl+d' => MenuAction::quit()->name(),
+            'f12' => MenuAction::quit()->name(),
+            'escape' => MenuAction::goBack()->name(),
         ], [
             'up' => $this->actionOf($bindings, 'up'),
             'down' => $this->actionOf($bindings, 'down'),
@@ -77,7 +70,7 @@ final class InstallLocationMenuTest extends EngineTestCase
     {
         $bindings = app(InstallLocationMenu::class)->toMenuResponse()->bindings;
 
-        $this->assertEquals(new Quit()->hint(), $bindings[array_key_last($bindings)]);
+        $this->assertEquals(MenuAction::quit()->hint(), $bindings[array_key_last($bindings)]);
     }
 
     /**

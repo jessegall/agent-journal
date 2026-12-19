@@ -6,9 +6,7 @@ namespace Domain\Terminals\Menus;
 
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Http\TerminalMenus\Actions\GoBack;
-use App\Http\TerminalMenus\Actions\GoOn;
-use App\Http\TerminalMenus\Actions\Move;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
@@ -59,7 +57,7 @@ final class TerminalChatsMenu extends TerminalMenu
             Menu::header($this->title(), $this->line),
             Menu::pagedList('chats', $this->items),
             Menu::text([__('terminals.menus.chats.yours')]),
-            Menu::keys([new Move(), new GoOn(), new GoBack()]),
+            Menu::keys([MenuAction::move(), MenuAction::goOn(), MenuAction::goBack()]),
         ];
     }
 }

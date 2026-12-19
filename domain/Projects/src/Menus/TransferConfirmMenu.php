@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Menus;
 
-use App\Http\TerminalMenus\Actions\Cancel;
-use App\Http\TerminalMenus\Actions\GoOn;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Contracts\MenuSection;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
@@ -33,8 +32,8 @@ abstract class TransferConfirmMenu extends TerminalMenu
     #[Override]
     protected function sections(): array
     {
-        $keep = $this->item('keep')->onSelect(new Cancel());
-        $move = $this->item('move')->onSelect(new GoOn());
+        $keep = $this->item('keep')->onSelect(MenuAction::cancel());
+        $move = $this->item('move')->onSelect(MenuAction::goOn());
 
         return [
             Menu::text(['{state.folder}']),

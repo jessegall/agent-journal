@@ -10,8 +10,8 @@ final class ActionKeysMenu
     public function keys(): array
     {
         return [
-            new Choose(),
-            new GoBack(),
+            MenuAction::choose(),
+            MenuAction::goBack(),
         ];
     }
 }

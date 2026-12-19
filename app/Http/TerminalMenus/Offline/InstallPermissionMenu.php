@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
-use App\Http\TerminalMenus\Actions\GoBack;
-use App\Http\TerminalMenus\Actions\GoOn;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Contracts\MenuSection;
@@ -60,7 +58,10 @@ final class InstallPermissionMenu extends ChoiceListMenu
     #[Override]
     protected function choices(): array
     {
-        return [$this->item('back')->onSelect(new GoBack()), $this->item('continue')->onSelect(new GoOn())];
+        return [
+            $this->item('back')->onSelect(MenuAction::goBack()),
+            $this->item('continue')->onSelect(MenuAction::goOn()),
+        ];
     }
 
     /**
@@ -69,6 +70,6 @@ final class InstallPermissionMenu extends ChoiceListMenu
     #[Override]
     protected function leaveAction(): MenuAction
     {
-        return new GoBack();
+        return MenuAction::goBack();
     }
 }

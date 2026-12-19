@@ -6,8 +6,6 @@ namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\TerminalMenus\Actions\Choose;
-use App\Http\TerminalMenus\Actions\GoBack;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Offline\FolderInUseMenu;
 
@@ -34,8 +32,8 @@ final class FolderInUseMenuTest extends EngineTestCase
             'keys',
         ], array_column(array_map($this->describe(...), $sections), 'type'));
 
-        $this->assertSame($this->selectionsOf([new GoBack()]), array_map($this->itemSelection(...), $choices->items));
-        $this->assertEquals([new Choose()->hint(), new GoBack()->hint()], $sections[3]->keys);
+        $this->assertSame($this->selectionsOf([MenuAction::goBack()]), array_map($this->itemSelection(...), $choices->items));
+        $this->assertEquals([MenuAction::choose()->hint(), MenuAction::goBack()->hint()], $sections[3]->keys);
     }
 
     /**

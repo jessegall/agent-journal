@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
-use App\Http\TerminalMenus\Actions\Quit;
-use App\Http\TerminalMenus\Actions\ToggleLog;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Data\MenuStepData;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
@@ -62,7 +61,7 @@ abstract class InstallStepsMenu extends TerminalMenu
                 '{state.details}',
                 self::DETAILS_HEIGHT,
             ),
-            Menu::keys([new ToggleLog(), new Quit()]),
+            Menu::keys([MenuAction::toggleLog(), MenuAction::quit()]),
         ];
     }
 }

@@ -7,9 +7,7 @@ namespace Tests\Install;
 use App\Engine\Testing\Attributes\ScriptTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedDocker;
-use App\Http\TerminalMenus\Actions\Cancel;
-use App\Http\TerminalMenus\Actions\GoBack;
-use App\Http\TerminalMenus\Actions\Quit;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use Override;
 
 /**
@@ -533,7 +531,7 @@ final class MenuScreenScriptTest extends EngineTestCase
         $result = json_decode($this->enterOn('install-start-over'), true);
 
         $this->assertSame('keep', $result['key']);
-        $this->assertSame(new Cancel()->name(), $result['on_select']['type']);
+        $this->assertSame(MenuAction::cancel()->name(), $result['on_select']['type']);
     }
 
     public function test_plain_mode_takes_the_input_each_screen_needs(): void
@@ -771,8 +769,8 @@ final class MenuScreenScriptTest extends EngineTestCase
         $back = $this->pressedOn('install-location', ['escape'])['result'];
         $quit = $this->pressedOn('install-guide', ['escape'])['result'];
 
-        $this->assertSame(['leave', new GoBack()->name()], [$back['action'], $back['on_select']['type']]);
-        $this->assertSame(['leave', new Quit()->name()], [$quit['action'], $quit['on_select']['type']]);
+        $this->assertSame(['leave', MenuAction::goBack()->name()], [$back['action'], $back['on_select']['type']]);
+        $this->assertSame(['leave', MenuAction::quit()->name()], [$quit['action'], $quit['on_select']['type']]);
     }
 
     public function test_a_key_the_screen_does_not_bind_changes_nothing(): void

@@ -6,8 +6,7 @@ namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\TerminalMenus\Actions\Quit;
-use App\Http\TerminalMenus\Actions\ToggleLog;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Offline\InstallProgressMenu;
 
 #[TerminalMenuTest(InstallProgressMenu::class)]
@@ -35,7 +34,7 @@ final class InstallProgressMenuTest extends EngineTestCase
             'keys',
         ], $this->typesOf($sections));
 
-        $this->assertEquals([new ToggleLog()->hint(), new Quit()->hint()], $sections[6]->keys);
+        $this->assertEquals([MenuAction::toggleLog()->hint(), MenuAction::quit()->hint()], $sections[6]->keys);
     }
 
     /**

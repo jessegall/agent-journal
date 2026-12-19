@@ -6,8 +6,7 @@ namespace Domain\Projects\Tests\Menus;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\TerminalMenus\Actions\Cancel;
-use App\Http\TerminalMenus\Actions\GoOn;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use Domain\Projects\Menus\LinkConfirmMenu;
 
 #[TerminalMenuTest(LinkConfirmMenu::class)]
@@ -25,7 +24,7 @@ final class LinkConfirmMenuTest extends EngineTestCase
         $keys = $this->app->make(LinkConfirmMenu::class)->toMenuResponse()->sections[4];
 
         $this->assertSame(
-            [new GoOn()->selection(), new Cancel()->selection()],
+            [MenuAction::goOn()->selection(), MenuAction::cancel()->selection()],
             array_map(static fn ($key): array => $key->onSelect, $keys->keys),
         );
     }

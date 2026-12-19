@@ -6,8 +6,7 @@ namespace Domain\Terminals\Menus;
 
 use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
-use App\Http\TerminalMenus\Actions\Quit;
-use App\Http\TerminalMenus\Actions\TryAgain;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Contracts\MenuSection;
 use App\Http\TerminalMenus\Data\MenuHeaderData;
@@ -75,7 +74,10 @@ final class JournalOfflineMenu extends ChoiceListMenu
     #[Override]
     protected function choices(): array
     {
-        return [$this->item('retry')->onSelect(new TryAgain()), $this->item('quit')->onSelect(new Quit())];
+        return [
+            $this->item('retry')->onSelect(MenuAction::tryAgain()),
+            $this->item('quit')->onSelect(MenuAction::quit()),
+        ];
     }
 
     /**
@@ -84,6 +86,6 @@ final class JournalOfflineMenu extends ChoiceListMenu
     #[Override]
     protected function keyLine(): array
     {
-        return [new TryAgain(), new Quit()];
+        return [MenuAction::tryAgain(), MenuAction::quit()];
     }
 }

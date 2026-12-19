@@ -38,7 +38,11 @@ while (! file_exists($file.'.answer') && microtime(true) < $deadline) {
 $response = json_decode(
     (string) @file_get_contents($file.'.answer'),
     true,
-) ?? ['status' => 504, 'headers' => [], 'body' => ''];
+) ?? [
+    'status' => 504,
+    'headers' => [],
+    'body' => '',
+];
 
 http_response_code($response['status']);
 

@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
-use App\Http\TerminalMenus\Actions\Close;
-use App\Http\TerminalMenus\Actions\Start;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Contracts\MenuSection;
 use App\Http\TerminalMenus\Menu;
@@ -59,6 +58,9 @@ final class StartDockerMenu extends ChoiceListMenu
     #[Override]
     protected function choices(): array
     {
-        return [$this->item('start')->onSelect(new Start()), $this->item('close')->onSelect(new Close())];
+        return [
+            $this->item('start')->onSelect(MenuAction::start()),
+            $this->item('close')->onSelect(MenuAction::close()),
+        ];
     }
 }

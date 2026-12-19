@@ -6,10 +6,7 @@ namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\TerminalMenus\Actions\Choose;
-use App\Http\TerminalMenus\Actions\GoBack;
-use App\Http\TerminalMenus\Actions\GoOn;
-use App\Http\TerminalMenus\Actions\Move;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Offline\InstallReviewMenu;
 
 #[TerminalMenuTest(InstallReviewMenu::class)]
@@ -27,7 +24,7 @@ final class InstallReviewMenuTest extends EngineTestCase
         $list = $this->app->make(InstallReviewMenu::class)->toMenuResponse()->sections[2];
 
         $this->assertSame(
-            [['keep', new GoBack()->selection()], ['delete', new GoOn()->selection()]],
+            [['keep', MenuAction::goBack()->selection()], ['delete', MenuAction::goOn()->selection()]],
             array_map(static fn ($item): array => [$item->key, $item->onSelect], $list->items),
         );
     }
@@ -37,7 +34,7 @@ final class InstallReviewMenuTest extends EngineTestCase
         $keys = $this->app->make(InstallReviewMenu::class)->toMenuResponse()->sections[3];
 
         $this->assertSame(
-            [new Move()->selection(), new Choose()->selection(), new GoBack()->selection()],
+            [MenuAction::move()->selection(), MenuAction::choose()->selection(), MenuAction::goBack()->selection()],
             array_map(static fn ($key): array => $key->onSelect, $keys->keys),
         );
     }

@@ -6,10 +6,7 @@ namespace Domain\Projects\Tests\Menus;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\TerminalMenus\Actions\Cancel;
-use App\Http\TerminalMenus\Actions\Choose;
-use App\Http\TerminalMenus\Actions\GoOn;
-use App\Http\TerminalMenus\Actions\Next;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use Domain\Projects\Menus\ConfirmGetMenu;
 
 #[TerminalMenuTest(ConfirmGetMenu::class)]
@@ -27,7 +24,7 @@ final class ConfirmGetMenuTest extends EngineTestCase
         $this->assertSame('confirm', $confirm->type);
 
         $this->assertSame(
-            [['keep', new Cancel()->selection()], ['move', new GoOn()->selection()]],
+            [['keep', MenuAction::cancel()->selection()], ['move', MenuAction::goOn()->selection()]],
             array_map(static fn ($item): array => [$item->key, $item->onSelect], $confirm->items),
         );
     }
@@ -37,7 +34,7 @@ final class ConfirmGetMenuTest extends EngineTestCase
         $keys = $this->app->make(ConfirmGetMenu::class)->toMenuResponse()->sections[2];
 
         $this->assertSame(
-            [new Choose()->selection(), new Next()->selection(), new Cancel()->selection()],
+            [MenuAction::choose()->selection(), MenuAction::next()->selection(), MenuAction::cancel()->selection()],
             array_map(static fn ($key): array => $key->onSelect, $keys->keys),
         );
     }

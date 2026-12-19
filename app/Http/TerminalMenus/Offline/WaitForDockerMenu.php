@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
-use App\Http\TerminalMenus\Actions\Quit;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
@@ -44,7 +44,7 @@ final class WaitForDockerMenu extends TerminalMenu
             Menu::header('{state.wait_title}', __('core.terminal_menus.offline.wait_for_docker_menu.line')),
             Menu::text(['{state.wait_text}']),
             Menu::spinner('docker', '{state.wait_doing}'),
-            Menu::keys([new Quit()]),
+            Menu::keys([MenuAction::quit()]),
         ];
     }
 }

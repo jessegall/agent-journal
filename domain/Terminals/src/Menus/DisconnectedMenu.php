@@ -6,15 +6,14 @@ namespace Domain\Terminals\Menus;
 
 use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
-use App\Http\TerminalMenus\Actions\Quit;
-use App\Http\TerminalMenus\Actions\TryAgain;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Contracts\MenuSection;
 use App\Http\TerminalMenus\Data\MenuHeaderData;
 use App\Http\TerminalMenus\Enums\MenuRole;
+use App\Http\TerminalMenus\Keys\MenuKey;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\Offline\ChoiceListMenu;
-use Domain\Terminals\Menus\Actions\WorkWithoutJournal;
 use Override;
 
 /**
@@ -78,8 +77,8 @@ final class DisconnectedMenu extends ChoiceListMenu
     protected function choices(): array
     {
         return [
-            $this->item('reconnect')->onSelect(new TryAgain()),
-            $this->item('without_journal')->onSelect(new WorkWithoutJournal()),
+            $this->item('reconnect')->onSelect(MenuAction::tryAgain()),
+            $this->item('without_journal')->onSelect(self::workWithoutJournal()),
         ];
     }
 
@@ -89,6 +88,18 @@ final class DisconnectedMenu extends ChoiceListMenu
     #[Override]
     protected function keyLine(): array
     {
-        return [new WorkWithoutJournal(), new Quit()];
+        return [self::workWithoutJournal(), MenuAction::quit()];
+    }
+
+    /**
+     * Starts the program again in the project on its own, without the journal.
+     */
+    private static function workWithoutJournal(): MenuAction
+    {
+        return MenuAction::named(
+            'work_without_journal',
+            __('terminals.menus.actions.work_without_journal'),
+            MenuKey::letter('w'),
+        );
     }
 }

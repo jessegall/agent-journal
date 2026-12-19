@@ -6,8 +6,7 @@ namespace Domain\Projects\Tests\Menus;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\TerminalMenus\Actions\Close;
-use App\Http\TerminalMenus\Actions\Quit;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use Domain\Projects\Menus\FolderNotConnectedMenu;
 
 #[TerminalMenuTest(FolderNotConnectedMenu::class)]
@@ -26,7 +25,7 @@ final class FolderNotConnectedMenuTest extends EngineTestCase
         $sections = app(FolderNotConnectedMenu::class)->toMenuResponse()->sections;
 
         $this->assertSame(['header', 'text', 'keys'], $this->typesOf($sections));
-        $this->assertEquals([new Close()->hint(), new Quit()->hint()], $sections[2]->keys);
+        $this->assertEquals([MenuAction::close()->hint(), MenuAction::quit()->hint()], $sections[2]->keys);
     }
 
     /**

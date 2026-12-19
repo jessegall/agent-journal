@@ -6,8 +6,7 @@ namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\TerminalMenus\Actions\Quit;
-use App\Http\TerminalMenus\Actions\Start;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Offline\InstallMenu;
 
 #[TerminalMenuTest(InstallMenu::class)]
@@ -26,7 +25,7 @@ final class InstallMenuTest extends EngineTestCase
         $sections = app(InstallMenu::class)->toMenuResponse()->sections;
 
         $this->assertSame(['mark', 'header', 'text', 'keys'], $this->typesOf($sections));
-        $this->assertEquals([new Start()->hint(), new Quit()->hint()], $sections[3]->keys);
+        $this->assertEquals([MenuAction::start()->hint(), MenuAction::quit()->hint()], $sections[3]->keys);
     }
 
     /**

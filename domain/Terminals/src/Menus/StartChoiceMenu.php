@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Terminals\Menus;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
-use App\Http\TerminalMenus\Actions\PostChoice;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Enums\MenuTarget;
 use App\Http\TerminalMenus\Menu;
@@ -88,7 +87,7 @@ final class StartChoiceMenu extends TerminalMenu
      */
     private function chosenOptionOf(TerminalMenuItemData $option): TerminalMenuItemData
     {
-        $choice = new PostChoice($this->address, 'start-choice', $option->key, MenuTarget::First);
+        $choice = MenuAction::postChoice($this->address, 'start-choice', $option->key, target: MenuTarget::First);
 
         return $option->onSelect($choice);
     }

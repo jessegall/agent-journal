@@ -6,11 +6,7 @@ namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\TerminalMenus\Actions\Choose;
-use App\Http\TerminalMenus\Actions\GoBack;
-use App\Http\TerminalMenus\Actions\GoOn;
 use App\Http\TerminalMenus\Actions\MenuAction;
-use App\Http\TerminalMenus\Actions\Move;
 use App\Http\TerminalMenus\Enums\MenuRole;
 use App\Http\TerminalMenus\Offline\ExistingInstallMenu;
 
@@ -39,11 +35,11 @@ final class ExistingInstallMenuTest extends EngineTestCase
         ], array_column(array_map($this->describe(...), $sections), 'type'));
 
         $this->assertSame($this->selectionsOf([
-            new GoBack(),
-            new GoOn(),
+            MenuAction::goBack(),
+            MenuAction::goOn(),
         ]), array_map($this->itemSelection(...), $choices->items));
 
-        $this->assertEquals([new Move()->hint(), new Choose()->hint(), new GoBack()->hint()], $sections[4]->keys);
+        $this->assertEquals([MenuAction::move()->hint(), MenuAction::choose()->hint(), MenuAction::goBack()->hint()], $sections[4]->keys);
         $this->assertSame(MenuRole::Warning, $sections[2]->role);
     }
 

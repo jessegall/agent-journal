@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
-use App\Http\TerminalMenus\Actions\Choose;
-use App\Http\TerminalMenus\Actions\GoBack;
-use App\Http\TerminalMenus\Actions\Move;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Data\MenuNoticeData;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
@@ -49,7 +47,8 @@ abstract class InstallChoiceMenu extends TerminalMenu
     {
         $choices = $this->choices();
 
-        $keys = count($choices) > 1 ? [new Move(), new Choose(), new GoBack()] : [new Choose(), new GoBack()];
+        $moves = count($choices) > 1 ? [MenuAction::move()] : [];
+        $keys = [...$moves, MenuAction::choose(), MenuAction::goBack()];
 
         return [
             Menu::header($this->title(), __('core.terminal_menus.offline.install_choice_menu.line')),

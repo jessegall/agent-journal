@@ -8,7 +8,6 @@ use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Terminals\Http\Controllers\ShowStartMenuController;
-use Domain\Terminals\Menus\Actions\ContinueConversation;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
 use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Support\Facades\DB;
@@ -57,7 +56,7 @@ final class ShowStartMenuControllerTest extends EngineTestCase
 
         $this->assertSame(['program', 'account', 'model', 'effort'], array_slice(array_keys($actions), 0, 4));
         $this->assertContains('folder', array_keys($actions));
-        $this->assertSame(new ContinueConversation()->name(), $actions['chats']['type']);
+        $this->assertSame('continue_conversation', $actions['chats']['type']);
         $this->assertSame('name', $response->json('sections.2.field.name'));
 
         $this->assertStringStartsWith('/terminal/menus/v1/connection?program=', $actions['connection']['values']['address']);

@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
-use App\Http\TerminalMenus\Actions\GoBack;
-use App\Http\TerminalMenus\Actions\GoOn;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use Override;
 
@@ -48,6 +47,9 @@ final class InstallReviewMenu extends InstallChoiceMenu
     #[Override]
     protected function choices(): array
     {
-        return [$this->item('keep')->onSelect(new GoBack()), $this->item('delete')->onSelect(new GoOn())];
+        return [
+            $this->item('keep')->onSelect(MenuAction::goBack()),
+            $this->item('delete')->onSelect(MenuAction::goOn()),
+        ];
     }
 }

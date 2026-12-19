@@ -6,10 +6,7 @@ namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\TerminalMenus\Actions\Choose;
-use App\Http\TerminalMenus\Actions\GoBack;
-use App\Http\TerminalMenus\Actions\Move;
-use App\Http\TerminalMenus\Actions\SetValue;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Offline\InstallWhereMenu;
 
 #[TerminalMenuTest(InstallWhereMenu::class)]
@@ -28,9 +25,9 @@ final class InstallWhereMenuTest extends EngineTestCase
 
         $this->assertSame(
             [
-                ['machine', new SetValue('place', 'machine')->selection()],
-                ['server', new SetValue('place', 'server')->selection()],
-                ['cluster', new SetValue('place', 'cluster')->selection()],
+                ['machine', MenuAction::setValue('place', 'machine')->selection()],
+                ['server', MenuAction::setValue('place', 'server')->selection()],
+                ['cluster', MenuAction::setValue('place', 'cluster')->selection()],
             ],
             array_map(static fn ($item): array => [$item->key, $item->onSelect], $list->items),
         );
@@ -51,7 +48,7 @@ final class InstallWhereMenuTest extends EngineTestCase
         $keys = $this->app->make(InstallWhereMenu::class)->toMenuResponse()->sections[2];
 
         $this->assertSame(
-            [new Move()->selection(), new Choose()->selection(), new GoBack()->selection()],
+            [MenuAction::move()->selection(), MenuAction::choose()->selection(), MenuAction::goBack()->selection()],
             array_map(static fn ($key): array => $key->onSelect, $keys->keys),
         );
     }

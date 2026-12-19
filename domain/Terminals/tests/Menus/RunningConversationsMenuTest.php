@@ -6,9 +6,7 @@ namespace Domain\Terminals\Tests\Menus;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\TerminalMenus\Actions\Choose;
-use App\Http\TerminalMenus\Actions\GoBack;
-use App\Http\TerminalMenus\Actions\Move;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use Domain\Terminals\Menus\RunningConversationsMenu;
 
 #[TerminalMenuTest(RunningConversationsMenu::class)]
@@ -28,9 +26,9 @@ final class RunningConversationsMenuTest extends EngineTestCase
         $this->assertStringContainsString('{row.started}', $list->items[0]->detail->get());
 
         $this->assertEquals([
-            new Move()->hint(),
-            new Choose()->hint(),
-            new GoBack()->hint(),
+            MenuAction::move()->hint(),
+            MenuAction::choose()->hint(),
+            MenuAction::goBack()->hint(),
         ], $response->sections[3]->keys);
     }
 }
