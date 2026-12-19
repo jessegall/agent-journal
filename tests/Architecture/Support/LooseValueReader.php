@@ -57,7 +57,7 @@ final readonly class LooseValueReader
 
         return ! array_any(
             self::WHOLE_TYPES,
-            static fn (string $whole): bool => self::isOfType($type, $whole, $isBelow),
+            self::isOfType($type, ?, $isBelow),
         );
     }
 

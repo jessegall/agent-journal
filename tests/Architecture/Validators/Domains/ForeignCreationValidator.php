@@ -239,7 +239,7 @@ final readonly class ForeignCreationValidator extends CodeValidator
         return $file->reflectorOf($className)
             ->filter(static fn (Reflector $reflector): bool => $reflector->hasMethod($methodName))
             ->flatMap(static fn (Reflector $reflector): Option => $reflector->method($methodName)->returnType())
-            ->map(static fn (DeclaredType $type): bool => self::namesDomainClass($type, $domain))
+            ->map(self::namesDomainClass(?, $domain))
             ->getOrElse(true);
     }
 

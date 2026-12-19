@@ -12,6 +12,7 @@ use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Commands\WriteTurnReply\WriteTurnReplyCommand;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Events\TaggedReplyDropped;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
@@ -88,6 +89,24 @@ final class WriteTurnReplyTest extends EngineTestCase
             'inbox_id' => $inbox->id,
             'actor_id' => $agent->actorId(),
         ]);
+    }
+
+    public function test_a_later_turn_about_another_chat_answers_a_message_the_agent_replied_to_before_once_more(): void
+    {
+        [$inbox, $agent] = $this->agentWithQuestions(1);
+        [$other, , $requestIds] = $this->agentWithQuestions(1, $agent);
+
+        $request = $this->messageOf($other->id, $requestIds[0]);
+
+        $this->asActor($agent, fn () => $this->domain(InboxesApi::class)->send($other->id, 'Later.', $request->id));
+
+        $this->travel(1)->minutes();
+
+        $words = $this->commandFor($other->id, $request->number).self::REPLY;
+        $reply = $this->finishWith($inbox, $agent, $words);
+
+        $this->assertSame($other->id, $reply->inboxId);
+        $this->assertSame(self::REPLY, $reply->body);
     }
 
     public function test_the_reply_command_is_dropped_when_the_agent_already_replied_to_that_message(): void

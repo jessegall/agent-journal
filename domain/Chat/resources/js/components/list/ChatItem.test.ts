@@ -21,13 +21,13 @@ describe("ChatItem", () => {
     it("ends with the unread count, without a chevron", () => {
         const view = mount(ChatItem, { props: { item } });
 
-        expect(view.get("[data-chat-item-count]").text()).toBe("3");
+        expect(view.get("[data-unread-badge]").text()).toBe("3");
         expect(view.find("[data-chat-item-chevron]").exists()).toBe(false);
     });
 
     it("shows no count when every message is read", () => {
-        const view = mount(ChatItem, { props: { item: { ...item, count: null } } });
+        const view = mount(ChatItem, { props: { item: { ...item, count: 0 } } });
 
-        expect(view.find("[data-chat-item-count]").exists()).toBe(false);
+        expect(view.find("[data-unread-badge]").exists()).toBe(false);
     });
 });

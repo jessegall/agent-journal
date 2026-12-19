@@ -8,7 +8,6 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use PhpOption;
-use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Instanceof_;
@@ -91,7 +90,7 @@ final class OptionTernaryReader
      */
     private static function reads(Expr $value, Expr $read): bool
     {
-        return NodeIndex::find($value, static fn (Node $node): bool => NodeComparer::isSame($node, $read)) !== [];
+        return NodeIndex::find($value, NodeComparer::isSame(?, $read)) !== [];
     }
 
     /**

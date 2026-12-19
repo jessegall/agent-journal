@@ -250,7 +250,7 @@ trait ArchitectureAssertions
     {
         $result = str_replace('\\/', '/', $result);
 
-        return array_any($paths, static fn (string $path): bool => self::isNamedIn($result, $path));
+        return array_any($paths, self::isNamedIn($result, ?));
     }
 
     /**

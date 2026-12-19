@@ -110,6 +110,54 @@ final class MessagesStateTest extends EngineTestCase
         Queue::assertPushed(ReplyToMessage::class, 1);
     }
 
+    public function test_an_agents_question_and_its_answer_start_a_turn_and_an_answer_to_the_answer_none(): void
+    {
+        $fellow = $this->agentActor();
+        $inboxId = $this->inboxes()->create(label: 'Agents', members: [$this->agent, $fellow])->id;
+
+        $questionId = $this->asActor($this->agent, fn (): string => $this->write($inboxId));
+
+        $this->assertReplyQueued($fellow, $questionId);
+
+        $fellowReplyId = $this->asActor(
+            $fellow,
+            fn (): string => $this->inboxes()->send($inboxId, self::SECOND_TEXT, $questionId)->id,
+        );
+
+        $this->assertReplyQueued($this->agent, $fellowReplyId);
+
+        $this->asActor($this->agent, fn () => $this->inboxes()->send($inboxId, self::TEXT, $fellowReplyId));
+
+        Queue::assertPushed(ReplyToMessage::class, 2);
+    }
+
+    public function test_an_agents_answer_to_a_user_starts_no_other_agent_in_the_inbox(): void
+    {
+        $fellow = $this->agentActor();
+
+        $this->dispatch(new AddInboxMemberCommand($this->inboxId, $fellow->actorId()));
+
+        $questionId = $this->write($this->inboxId);
+
+        Queue::assertPushed(ReplyToMessage::class, 2);
+
+        $this->asActor($fellow, fn () => $this->inboxes()->send($this->inboxId, self::SECOND_TEXT, $questionId));
+
+        Queue::assertPushed(ReplyToMessage::class, 2);
+    }
+
+    /**
+     * Asserts that a reply of the agent to the message was queued.
+     */
+    private function assertReplyQueued(Actor $agent, string $messageId): void
+    {
+        Queue::assertPushed(
+            ReplyToMessage::class,
+            static fn (ReplyToMessage $job): bool => $job->actorId === $agent->actorId()
+                && $job->messageId === $messageId,
+        );
+    }
+
     public function test_a_users_reaction_to_the_agents_message_starts_a_turn_on_the_reaction_and_no_other_does(): void
     {
         $agentMessageId = $this->asActor($this->agent, fn (): string => $this->write($this->inboxId));

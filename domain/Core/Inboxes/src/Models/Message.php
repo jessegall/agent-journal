@@ -15,6 +15,7 @@ use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Models\DriverRun;
 use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\MessageReactionData;
@@ -398,6 +399,18 @@ final class Message extends ChildModel implements ApiRecordProvider, SequentialR
     }
 
     /**
+     * The replies the actor wrote to the message since the run began.
+     *
+     * @param  Actor  $actor
+     * @param  DriverRun  $run
+     * @return HasMany<Message, $this>
+     */
+    public function repliesOfRun(Actor $actor, DriverRun $run): HasMany
+    {
+        return $this->repliesBy($actor)->writtenFrom($run->created_at);
+    }
+
+    /**
      * @param  Actor  $actor
      * @return HasMany<MessageReceipt, $this>
      */
@@ -529,6 +542,18 @@ final class Message extends ChildModel implements ApiRecordProvider, SequentialR
         return $members->notReadersFor($viewer);
     }
 
+    /**
+     * The messages of the actor that answer nothing.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $actor
+     * @return Builder<self>
+     */
+    private static function openingMessagesOf(Builder $query, Actor $actor): Builder
+    {
+        return $query->forActor($actor)->notReplying();
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -540,6 +565,36 @@ final class Message extends ChildModel implements ApiRecordProvider, SequentialR
     protected function replying(Builder $query): void
     {
         $query->whereNotNull('replies_to_message_id');
+    }
+
+    /**
+     * Limits the messages to those that answer no other message.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function notReplying(Builder $query): void
+    {
+        $query->whereNull('replies_to_message_id');
+    }
+
+    /**
+     * Limits the messages to those that answer nothing and the answers to a message of the actor that answers nothing.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $actor
+     */
+    #[Scope]
+    protected function addressedTo(Builder $query, Actor $actor): void
+    {
+        $openingMessages = self::openingMessagesOf(?, $actor);
+
+        $query->where(
+            static fn (Builder $message): Builder => $message->notReplying()->orWhereHas(
+                'repliesToMessage',
+                $openingMessages,
+            ),
+        );
     }
 
     /**
@@ -563,6 +618,18 @@ final class Message extends ChildModel implements ApiRecordProvider, SequentialR
             ->whereNotExists($readings);
 
         $query->orderBy($unreadTimes);
+    }
+
+    /**
+     * Limits the messages to those written at the time or after it.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonInterface  $start
+     */
+    #[Scope]
+    protected function writtenFrom(Builder $query, CarbonInterface $start): void
+    {
+        $query->where('created_at', '>=', $start);
     }
 
     /**

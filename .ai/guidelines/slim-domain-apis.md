@@ -18,7 +18,9 @@ Check these questions in order for each method and stop at the first yes.
 2. Can the caller listen to an event of this domain, or use a link it already holds? The method goes.
 3. Is it a find under another name, such as with one more condition? It becomes a filter of that find.
 4. Does it do a step of something larger? The larger thing is the one method.
-5. Otherwise it stays, named for what the caller wants.
+5. Does it serve one use case only, such as the members one controller needs? It goes, also when that caller exists: the
+   caller makes it from the finds and their filters. An API holds only what a second caller would want exactly so.
+6. Otherwise it stays, named for what the caller wants.
 
 A domain nobody asks anything of has no API; write it with the first question another domain has.
 
@@ -59,6 +61,6 @@ Inboxes shows every piece; build the next one in this order.
 5. **The Data of a command that the API fills**: it extends `CommandData` and has a `new(...)` that checks its rules, as
    `CreateMessageData::new($body, ...$files)`; a tool and a page make it with `::from($request)`
    (`CommandDataValidator`, `php tools/refactor command-data --apply`).
-6. **What goes**: every method the five questions remove, with the commands, queries and tests only it used.
+6. **What goes**: every method the six questions remove, with the commands, queries and tests only it used.
 
 When an architecture rule refuses this shape, the rule is changed to fit it, never the shape to fit the rule.

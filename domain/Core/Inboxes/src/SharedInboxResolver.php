@@ -1,0 +1,64 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Inboxes;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Records\Contracts\RecordTypeRegistry;
+use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
+use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\Models\Inbox;
+
+/**
+ * The inbox a message goes to when its writer names an inbox or only who gets it, such as agent:17.
+ */
+final readonly class SharedInboxResolver
+{
+    public function __construct(
+        private CommandBus $commands,
+        private CurrentActor $current,
+        private ActorResolver $actors,
+        private ActorNameReader $names,
+        private RecordTypeRegistry $types,
+    ) {}
+
+    /**
+     * The id of the named inbox, or of the newest one the acting actor has with the named recipient alone, made when
+     * they have none.
+     */
+    public function inboxIdOf(string $recipient): string
+    {
+        $inboxId = $this->types->idOf(Inbox::class, $recipient);
+
+        if (Inbox::query()->whereKey($inboxId)->exists()) {
+            return $inboxId;
+        }
+
+        $actor = $this->current->actor();
+        $other = $this->actors->actorOf($this->types->actorIdOf($recipient));
+
+        return Inbox::query()->onlyBetween($actor, $other)->notArchived()->newestFirst()->option()
+            ->map(static fn (Inbox $shared): string => $shared->id)
+            ->getOrCall(fn (): string => $this->createBetween($actor, $other));
+    }
+
+    /**
+     * Makes an inbox for the two actors, named after them.
+     */
+    private function createBetween(Actor $actor, Actor $other): string
+    {
+        $memberIds = [$actor->actorId(), $other->actorId()];
+
+        $label = __('inboxes.shared_inbox_resolver.label', [
+            'actor' => $this->names->nameOf($actor->actorId()),
+            'other' => $this->names->nameOf($other->actorId()),
+        ]);
+
+        return $this->commands->dispatch(new CreateInboxCommand(CreateInboxData::new($label), $memberIds))->id;
+    }
+}

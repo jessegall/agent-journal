@@ -194,8 +194,8 @@ final class RecordHookCallTest extends EngineTestCase
 
         $key = hash('sha256', StreamJsonDriver::key().'|session-redacted|agent-redacted');
 
-        $this->assertRaised(HookCalled::class, static fn (HookCalled $event): bool => self::reportsStart($event, $key));
-        $this->assertRaised(HookCalled::class, static fn (HookCalled $event): bool => self::reportsStop($event, $key));
+        $this->assertRaised(HookCalled::class, self::reportsStart(?, $key));
+        $this->assertRaised(HookCalled::class, self::reportsStop(?, $key));
         $this->assertTrue(DriverRun::query()->findOrFail($runId)->isTurnOpen());
     }
 

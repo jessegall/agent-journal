@@ -61,7 +61,7 @@ final class LocalProjectSetupPageTest extends EngineTestCase
         $queries = array_column(DB::getQueryLog(), 'query');
 
         foreach (['projects', 'project_links'] as $table) {
-            $reads = array_filter($queries, static fn (string $query): bool => str_contains($query, "from \"{$table}\""));
+            $reads = array_filter($queries, str_contains(?, "from \"{$table}\""));
 
             $this->assertCount(1, $reads, implode("\n", $reads));
         }

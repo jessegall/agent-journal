@@ -101,7 +101,7 @@ final class OmittedValueFinder
             }
         }
 
-        $commands = array_filter(array_keys($this->classes), fn (string $name): bool => $this->standsOn($name, self::COMMAND));
+        $commands = array_filter(array_keys($this->classes), $this->standsOn(?, self::COMMAND));
 
         foreach ([...$requested, ...$commands] as $name) {
             $this->addIncoming($name);

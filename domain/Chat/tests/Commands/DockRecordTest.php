@@ -90,7 +90,7 @@ final class DockRecordTest extends EngineTestCase
 
         $reads = array_filter(
             array_column(DB::getQueryLog(), 'query'),
-            static fn (string $query): bool => str_starts_with($query, 'select * from "chat_dock_items"'),
+            str_starts_with(?, 'select * from "chat_dock_items"'),
         );
 
         $this->assertCount(1, $reads);

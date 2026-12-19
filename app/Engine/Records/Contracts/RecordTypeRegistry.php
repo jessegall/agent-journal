@@ -7,6 +7,7 @@ namespace App\Engine\Records\Contracts;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
+use App\Engine\Records\Exceptions\RecordNumberUnknown;
 use App\Engine\Records\RecordReference;
 
 /**
@@ -64,6 +65,17 @@ interface RecordTypeRegistry
      * @return string
      */
     public function idOf(string $class, string|int $given): string;
+
+    /**
+     * The id of the actor a text names: a record that is an actor by its number or reference, such as 17 or agent:17, or
+     * by its own id; the text itself for anything else, as it may be the actor's id.
+     *
+     * @param  string|int  $given
+     * @return string
+     *
+     * @throws RecordNumberUnknown
+     */
+    public function actorIdOf(string|int $given): string;
 
     /**
      * The id of the child an agent names by its number under its root or by its id; a number is refused when the root has

@@ -63,6 +63,14 @@ final readonly class MessageFilters extends ResourceFilters
     }
 
     /**
+     * Keeps the messages addressed to the actor: those that answer nothing, and the answers to a question of its own.
+     */
+    public function addressedTo(Actor $actor): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->addressedTo($actor));
+    }
+
+    /**
      * Keeps the messages the actor wrote or has read.
      */
     public function seenBy(Actor $actor): self

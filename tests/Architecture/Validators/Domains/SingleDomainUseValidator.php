@@ -133,7 +133,7 @@ final readonly class SingleDomainUseValidator extends CodeValidator
         $files = array_merge([], ...array_values($facts));
         $core = array_filter($files, static fn (array $file): bool => $file['owner'] === DomainReach::CORE);
         $filled = array_fill_keys(array_merge([], ...array_column($core, 'fills')), true);
-        $textsOfCore = array_filter(array_merge([], ...array_column($core, 'reads')), static fn (string $name): bool => str_starts_with($name, 'core.'));
+        $textsOfCore = array_filter(array_merge([], ...array_column($core, 'reads')), str_starts_with(?, 'core.'));
         $owners = new DomainReach($files)->ownersByName();
         $findings = [];
 
@@ -282,7 +282,7 @@ final readonly class SingleDomainUseValidator extends CodeValidator
     {
         self::regexMatchAll(self::IMPORTED_MODULE, $file->code, $found);
 
-        $modules = array_map(static fn (string $module): string => self::moduleNameOf($module, $relative), $found[1]);
+        $modules = array_map(self::moduleNameOf(?, $relative), $found[1]);
 
         return [
             'declares' => [

@@ -259,12 +259,12 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     }
 
     /**
-     * Adds the answer final words gave to the message with the reply command, as a reply to it; a message the actor
-     * already replied to keeps that one reply, and the dropped answer is announced.
+     * Adds the answer a run's final words gave to the message with the reply command, as a reply to it; a message the
+     * actor already replied to in that run keeps that one reply, and the dropped answer is announced.
      */
-    public function addTaggedReply(Actor $actor, Message $target, CreateMessageData $data): Message
+    public function addTaggedReply(Actor $actor, DriverRun $run, Message $target, CreateMessageData $data): Message
     {
-        foreach ($target->firstRepliesBy($actor) as $reply) {
+        foreach ($target->firstRepliesOfRun($actor, $run) as $reply) {
             $this->raise(new TaggedReplyDropped($this->id, $target->id, $target->number, $actor->actorId()));
 
             return $reply;
@@ -606,6 +606,19 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     protected function withMember(Builder $query, Actor $actor): void
     {
         $query->whereHas('members', static fn (Builder $members) => $members->where('actor_id', $actor->actorId()));
+    }
+
+    /**
+     * Keeps the inboxes the two actors have to themselves.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $actor
+     * @param  Actor  $other
+     */
+    #[Scope]
+    protected function onlyBetween(Builder $query, Actor $actor, Actor $other): void
+    {
+        $query->withMember($actor)->withMember($other)->has('members', '=', 2);
     }
 
     /**

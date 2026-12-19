@@ -19,13 +19,13 @@ final class ChatListItemData extends ListPageItemData
     /**
      * @param  string  $key
      * @param  string  $label
-     * @param  Option<int>  $count  the messages the viewer has not read; none when every one is read
+     * @param  int  $count  the messages the viewer has not read
      * @param  Option<string>  $href
      */
     public function __construct(
         string $key,
         string $label,
-        public readonly Option $count,
+        public readonly int $count,
         Option $href,
     ) {
         parent::__construct(key: $key, label: $label, line: new None(), icon: Icon::Speech, href: $href);

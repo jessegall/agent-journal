@@ -12,8 +12,10 @@ use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Reflection\ReflectedParameter;
+use Closure;
 use Illuminate\Support\Str;
 use Laravel\Mcp\Request;
 use Override;
@@ -27,8 +29,8 @@ final readonly class ToolCommandInput implements CommandInput
     public function __construct(private Request $request, private RecordTypeRegistry $types) {}
 
     /**
-     * The argument the parameter is filled from. A record that has a number is named by that number or by its id, also in a
-     * list of them; a child is named by its number under the root the same call names.
+     * The argument the parameter is filled from, with the id of each actor and record it names. A child is named under
+     * the root of the same call.
      */
     #[Override]
     public function valueFor(ReflectedParameter $parameter): mixed
@@ -36,8 +38,8 @@ final readonly class ToolCommandInput implements CommandInput
         $argument = CommandBuilder::argumentOf($parameter->name());
         $value = $this->request->all()[$argument] ?? null;
 
-        foreach ($this->recordClassOf($parameter, $argument) as $class) {
-            return $this->idsOf($class, $value);
+        foreach ($this->idReaderOf($parameter, $argument) as $idOf) {
+            return self::idsIn($value, $idOf);
         }
 
         foreach (Child::classOf($parameter) as $class) {
@@ -54,6 +56,24 @@ final readonly class ToolCommandInput implements CommandInput
     public function dataOf(string $class): Data
     {
         return $class::from($this->request);
+    }
+
+    /**
+     * What gives the id for a name of the actor or the record the parameter stands for; none for any other value.
+     *
+     * @param  ReflectedParameter  $parameter
+     * @param  string  $argument
+     * @return Option<Closure(string|int): string>
+     */
+    private function idReaderOf(ReflectedParameter $parameter, string $argument): Option
+    {
+        if (Target::isActorAt($parameter)) {
+            return Some::create($this->types->actorIdOf(...));
+        }
+
+        return $this->recordClassOf($parameter, $argument)->map(
+            fn (string $class): Closure => $this->types->idOf($class, ?),
+        );
     }
 
     /**
@@ -74,23 +94,23 @@ final readonly class ToolCommandInput implements CommandInput
     }
 
     /**
-     * The id of the record the agent named, or of each in a list; a value that is no text or number stays as it was sent.
+     * The id of what the agent named, or of each in a list; a value that is no text or number stays as it was sent.
      *
-     * @param  class-string<RootModel>  $class
      * @param  mixed  $given
+     * @param  Closure(string|int): string  $idOf
      * @return mixed
      */
-    private function idsOf(string $class, mixed $given): mixed
+    private static function idsIn(mixed $given, Closure $idOf): mixed
     {
         if (is_array($given)) {
-            return array_map($this->idsOf($class, ?), $given);
+            return array_map(self::idsIn(?, $idOf), $given);
         }
 
         if (! is_string($given) && ! is_int($given)) {
             return $given;
         }
 
-        return $this->types->idOf($class, $given);
+        return $idOf($given);
     }
 
     /**
@@ -109,7 +129,8 @@ final readonly class ToolCommandInput implements CommandInput
 
         $rootType = $class::rootType();
         $rootClass = $this->types->classOf($rootType);
-        $rootId = $this->idsOf($rootClass, $this->request->all()[$rootType] ?? null);
+        $rootName = $this->request->all()[$rootType] ?? null;
+        $rootId = self::idsIn($rootName, $this->types->idOf($rootClass, ?));
 
         if (! is_string($rootId)) {
             return $given;

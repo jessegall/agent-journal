@@ -6,9 +6,7 @@ namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Data\DriverMarkData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -26,7 +24,7 @@ final class ChatTabData extends JournalData
      * @param  string  $href
      * @param  string  $closeUrl
      * @param  string  $moveUrl
-     * @param  Option<int>  $count  the messages the viewer has not read; none when every one is read
+     * @param  int  $count  the messages the viewer has not read
      * @param  Option<DriverMarkData>  $mark  the driver's mark of the chat's agent; none for a chat without one
      * @param  bool  $isWorking
      * @param  bool  $isOnline  whether the chat's agent is online, working or not
@@ -39,7 +37,7 @@ final class ChatTabData extends JournalData
         public readonly string $href,
         public readonly string $closeUrl,
         public readonly string $moveUrl,
-        public readonly Option $count,
+        public readonly int $count,
         public readonly Option $mark,
         public readonly bool $isWorking,
         public readonly bool $isOnline,
@@ -66,33 +64,19 @@ final class ChatTabData extends JournalData
         bool $isLocal,
         bool $isOpen,
     ): self {
+        $unreadCount = $isOpen ? 0 : $inbox->unreadCount();
+
         return new self(
             $inbox->id,
             $inbox->label,
             route('chats.show', $inbox->id),
             route('chats.close', $inbox->id),
             route('chats.move', $inbox->id),
-            self::unreadCountOf($inbox, $isOpen),
+            $unreadCount,
             $mark,
             $isWorking,
             $isOnline,
             $isLocal,
         );
-    }
-
-    /**
-     * The messages the viewer has not read; none when every one is read, as in the chat that is open.
-     *
-     * @param  InboxContract  $inbox
-     * @param  bool  $isOpen
-     * @return Option<int>
-     */
-    private static function unreadCountOf(InboxContract $inbox, bool $isOpen): Option
-    {
-        if ($isOpen || $inbox->unreadCount() === 0) {
-            return new None();
-        }
-
-        return new Some($inbox->unreadCount());
     }
 }

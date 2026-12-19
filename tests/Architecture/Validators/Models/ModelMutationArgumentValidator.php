@@ -148,7 +148,7 @@ final readonly class ModelMutationArgumentValidator extends CodeValidator
 
         if (array_any(
             $method->params,
-            static fn (Param $parameter): bool => LooseValueReader::isData($parameter, $isBelow),
+            LooseValueReader::isData(?, $isBelow),
         )) {
             return [];
         }

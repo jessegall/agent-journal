@@ -112,7 +112,7 @@ final class TextKeyMover extends RefactorTool implements ArgumentReceiver
     {
         $owner = explode('.', $start, 2)[0];
         $keys = array_map(static fn (string $key): string => "{$owner}.{$key}", array_keys(self::textsOf($languages, $owner)));
-        $found = array_values(array_filter($keys, static fn (string $key): bool => str_starts_with($key, $start)));
+        $found = array_values(array_filter($keys, str_starts_with(?, $start)));
 
         if ($found === []) {
             throw new InvalidArgumentException("No text has a key under {$start}");

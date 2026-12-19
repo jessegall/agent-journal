@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Models\Actor;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunStore;
@@ -31,8 +32,8 @@ use Generator;
 
 /**
  * Takes in each message written in an agent's inboxes: a message for the turn it runs goes to that turn, a subagent's
- * answer waits to be quoted in the subject it was started in, and a message a user or the agent's parent wrote becomes
- * an answer the agent owes, with its reply queued.
+ * answer waits to be quoted in the subject it was started in, and a message a user, the agent's parent or another agent
+ * wrote to it becomes an answer the agent owes, with its reply queued.
  */
 #[State(Actor::class, 'agents.messages')]
 final class MessagesState extends ActorState
@@ -44,12 +45,13 @@ final class MessagesState extends ActorState
         private readonly ReplyTriggerResolver $triggers,
         private readonly AssignmentReader $assignments,
         private readonly ActorNameReader $names,
+        private readonly ActorResolver $actors,
     ) {}
 
     // ----------[ Events ]----------
 
     /**
-     * Pushes the messages of the running turn and the answer owed for a message a user wrote, and queues that reply.
+     * Pushes the messages of the running turn and the answer the agent owes for the message, and queues that reply.
      *
      * @param  MessageCreated  $event
      * @return Generator<mixed, ActorState|ReplyToMessage>
@@ -72,7 +74,7 @@ final class MessagesState extends ActorState
             yield $this->assignmentWith($event, $assignment);
         }
 
-        if ($this->owesReplyTo($event->inboxId, $event->writerId)) {
+        if ($this->owesReplyTo($event->inboxId, $event->messageId)) {
             yield $this->replyOwedFor($event);
             yield new ReplyToMessage($this->actorId, $event->inboxId, $event->messageId);
         }
@@ -86,7 +88,7 @@ final class MessagesState extends ActorState
      */
     public function onMessageUpdated(MessageUpdated $event): Generator
     {
-        if ($event->writerId !== $this->actorId && $this->owesReplyTo($event->inboxId, $event->writerId)) {
+        if ($event->writerId !== $this->actorId && $this->owesReplyTo($event->inboxId, $event->messageId)) {
             yield new ReplyToMessage($this->actorId, $event->inboxId, $event->messageId);
         }
     }
@@ -208,16 +210,15 @@ final class MessagesState extends ActorState
     }
 
     /**
-     * Whether the agent answers the message: a user wrote it in an inbox the agent is a member of, or the agent's parent
-     * wrote it in the inbox of the agent's assignment.
+     * Whether the agent answers the message: it is a member of the inbox, and the message is one that starts a reply.
      */
-    private function owesReplyTo(string $inboxId, string $writerId): bool
+    private function owesReplyTo(string $inboxId, string $messageId): bool
     {
         $isMember = $this->inboxes->find($inboxId, InboxFilters::all()->withMembers())
             ->filter(fn (InboxContract $inbox): bool => in_array($this->actorId, $inbox->memberActorIds(), true))
             ->isDefined();
 
-        return $isMember && $this->triggers->isTriggeredBy($writerId, $inboxId, $this->actorId);
+        return $isMember && $this->triggers->isTrigger($messageId, $this->actors->actorOf($this->actorId));
     }
 
     /**

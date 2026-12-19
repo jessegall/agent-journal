@@ -62,14 +62,14 @@ return [
 
     'mcp.tools.add_inbox_member.description' => 'Adds an actor to an inbox.',
     'mcp.tools.add_inbox_member.inbox.description' => 'The id of the inbox.',
-    'mcp.tools.add_inbox_member.member.description' => 'The id of the actor.',
+    'mcp.tools.add_inbox_member.member.description' => 'The number of the agent, such as 17 for Agent 17, or the id of an actor.',
     'mcp.tools.add_message_reaction.description' => 'Reacts to a message with one emoji of the journal set.',
     'mcp.tools.create_inbox.description' => 'Creates an inbox, with its first members.',
     'mcp.tools.create_inbox.label.description' => 'The inbox\'s label.',
-    'mcp.tools.create_inbox.members.description' => 'The ids of the actors in the inbox from the start.',
+    'mcp.tools.create_inbox.members.description' => 'The numbers of the agents to share the inbox with, such as 17 for Agent 17, or the ids of actors. You are always a member.',
     'mcp.tools.create_message.body.description' => 'The text of the message.',
-    'mcp.tools.create_message.description' => 'Writes a message in an inbox.',
-    'mcp.tools.create_message.inbox.description' => 'The id of the inbox.',
+    'mcp.tools.create_message.description' => 'Sends a message to an agent, a user or an inbox.',
+    'mcp.tools.create_message.to.description' => 'Who gets it, such as agent:17 or the id of an agent, or the id of an inbox. A message to an agent goes in the inbox you share with it, which is made when there is none.',
     'mcp.tools.create_message.replies_to_message.description' => 'The number or the id of the message this one answers on purpose. Leave it out for a message that answers none; the reply your turn ends with answers the messages you were shown by itself.',
     'mcp.tools.delete_inbox.description' => 'Deletes an inbox with its members and messages.',
     'mcp.tools.delete_inbox.inbox.description' => 'The id of the inbox.',
@@ -84,7 +84,7 @@ return [
     'mcp.tools.read_message.inbox.description' => 'The id of the inbox.',
     'mcp.tools.remove_inbox_member.description' => 'Removes an actor from an inbox.',
     'mcp.tools.remove_inbox_member.inbox.description' => 'The id of the inbox.',
-    'mcp.tools.remove_inbox_member.member.description' => 'The id of the actor.',
+    'mcp.tools.remove_inbox_member.member.description' => 'The number of the agent, or the id of an actor.',
     'mcp.tools.remove_message_reaction.description' => 'Takes back your reaction to a message.',
     'mcp.tools.remove_message_reader.description.marks_a_message' => 'Marks a message unread again for you.',
     'mcp.tools.remove_message_reader.description.the_id_of' => 'The number of the message in the inbox, or its id.',
@@ -113,4 +113,8 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Inboxes',
+
+    // ----------[ Shared Inbox Resolver ]----------
+
+    'shared_inbox_resolver.label' => ':actor and :other',
 ];

@@ -26,9 +26,9 @@ return new class extends Migration
             $names[$trigger->name()] = $trigger->valuesName();
         }
 
-        DB::table('script_revisions')->get(['id', 'source', 'compiled'])->each(fn (stdClass $revision) => $this->nameRevision($revision, $names));
+        DB::table('script_revisions')->get(['id', 'source', 'compiled'])->each($this->nameRevision(?, $names));
 
-        DB::table('scripts')->get(['id', 'source'])->each(fn (stdClass $script) => $this->nameScript($script, $names));
+        DB::table('scripts')->get(['id', 'source'])->each($this->nameScript(?, $names));
     }
 
     /**

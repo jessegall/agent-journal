@@ -19,6 +19,7 @@ use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Listeners\ReplyAfterCommandsEnded;
+use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\Queue;
 
@@ -92,20 +93,26 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
         );
     }
 
-    public function test_a_message_another_agent_wrote_starts_no_reply_when_commands_end(): void
+    public function test_another_agents_answer_to_a_user_starts_no_reply_when_commands_end(): void
     {
+        Queue::fake();
+
         $agent = $this->agentActor();
         $fellow = $this->agentActor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Agents', members: [$agent, $fellow]);
+        $inbox = $inboxes->create(label: 'Agents', members: [$this->actor(), $fellow]);
+        $question = $inboxes->send($inbox->id, 'Is it done?');
 
-        Queue::fake();
-
-        $this->asActor($fellow, fn () => $inboxes->send($inbox->id, 'Done'));
+        $this->travel(1)->seconds();
+        $this->dispatch(new AddInboxMemberCommand($inbox->id, $agent->actorId()));
+        $this->asActor($fellow, fn () => $inboxes->send($inbox->id, 'Done', $question->id));
 
         $this->app->make(ReplyAfterCommandsEnded::class)->handle(new ProcessFinished('process', $agent->actorId()));
 
-        Queue::assertNotPushed(ReplyToMessage::class);
+        Queue::assertNotPushed(
+            ReplyToMessage::class,
+            static fn (ReplyToMessage $job): bool => $job->actorId === $agent->actorId(),
+        );
     }
 
     /**

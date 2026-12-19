@@ -23,7 +23,7 @@ final class ReadMessagesTest extends EngineTestCase
         $reader = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Team', members: [$writer, $reader]);
-        $write = fn (string $body) => $inboxes->send($inbox->id, $body);
+        $write = $inboxes->send($inbox->id, ?);
 
         $first = $this->asActor($writer, fn () => $write('First'));
         $second = $this->asActor($writer, fn () => $write('Second'));

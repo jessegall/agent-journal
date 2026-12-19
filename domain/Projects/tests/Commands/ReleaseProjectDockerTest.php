@@ -52,7 +52,7 @@ final class ReleaseProjectDockerTest extends EngineTestCase
         $this->dispatch(new ReleaseProjectDockerCommand(ReleaseProjectDockerData::new('container-1')));
 
         $reads = array_column(DB::getQueryLog(), 'query');
-        $storeRead = collect($reads)->first(static fn (string $query): bool => str_contains($query, 'writer_id'));
+        $storeRead = collect($reads)->first(str_contains(?, 'writer_id'));
 
         $this->assertStringEndsWith('update', $storeRead);
     }

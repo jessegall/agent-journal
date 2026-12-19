@@ -713,7 +713,7 @@ final class ChatShowPageTest extends EngineTestCase
         $this->get("/chats/{$quiet->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('layout.tabs.0.key', $chat->id)
             ->where('layout.tabs.0.count', 2)
-            ->where('layout.tabs.1.count', null));
+            ->where('layout.tabs.1.count', 0));
     }
 
     public function test_the_chat_alone_opens_no_panel_and_offers_each_panel_at_its_address(): void

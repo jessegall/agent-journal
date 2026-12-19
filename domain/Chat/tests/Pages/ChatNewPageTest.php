@@ -195,6 +195,7 @@ final class ChatNewPageTest extends EngineTestCase
     public function test_a_local_start_whose_command_ran_out_gives_a_new_one(): void
     {
         $this->actor();
+
         $this->post('/setup/local', ['next' => '/chats/new?connecting=1']);
 
         $this->get('/chats/new?connecting=1')->assertInertia(

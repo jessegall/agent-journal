@@ -32,14 +32,6 @@ interface InboxesApi extends ResourceApi
     // ----------[ Inboxes ]----------
 
     /**
-     * The ids of every actor in an inbox the actor is in now, the actor among them.
-     *
-     * @param  Actor  $actor
-     * @return list<string>
-     */
-    public function sharedMemberIds(Actor $actor): array;
-
-    /**
      * Creates an inbox with these members.
      *
      * @param  string  $label
@@ -128,10 +120,10 @@ interface InboxesApi extends ResourceApi
     public function read(string $inboxId, array $versions): void;
 
     /**
-     * Writes a message of the acting actor in the inbox, as a reply or on its own, with the files sent with it. From a
-     * run it is the reply its turn ended with, and replies to the messages its words name as well.
+     * Writes a message of the acting actor, as a reply or on its own, with the files sent with it. From a run it is the
+     * reply its turn ended with, and replies to the messages its words name as well.
      *
-     * @param  string  $inboxId
+     * @param  string  $recipient  the inbox, or who gets it, such as agent:17, in the inbox they have together
      * @param  string  $body
      * @param  string|Option<string>|null  $repliesToMessageId
      * @param  RunOrigin|Option<RunOrigin>|null  $origin
@@ -139,7 +131,7 @@ interface InboxesApi extends ResourceApi
      * @return MessageHeader
      */
     public function send(
-        string $inboxId,
+        string $recipient,
         string $body,
         string|Option|null $repliesToMessageId = null,
         RunOrigin|Option|null $origin = null,

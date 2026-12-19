@@ -6,6 +6,13 @@ Use the inbox you share with the user or agent you want to contact.
 
 List unread messages with `messages_index`, read each with `messages_read` and follow the Messages skill.
 
+## Writing to another agent
+
+- Send your message with `messages_create` to the agent, such as `agent:17`.
+- Its answer starts you again, in the inbox you share. Finish what else you have to do and stop.
+- When the answer comes, pass it on to whoever asked for it, in the inbox they asked in.
+- Ask something more with a new message, without naming one it answers. An answer to an answer starts nobody.
+
 ## Replying as you finish
 
 - Each message you are shown opens with a line such as `[inbox=01J..., message=7]`.

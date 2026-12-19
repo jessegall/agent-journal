@@ -112,8 +112,8 @@ final readonly class NullReadPlanner
     private static function isGuarded(Expr $read): bool
     {
         $guards = new PresenceGuardReader(
-            static fn (BinaryOp $test): bool => self::comparesWithNull($test, $read, NotIdentical::class),
-            static fn (BinaryOp $test): bool => self::comparesWithNull($test, $read, Identical::class),
+            self::comparesWithNull(?, $read, NotIdentical::class),
+            self::comparesWithNull(?, $read, Identical::class),
         );
 
         return $guards->isGuarded($read);

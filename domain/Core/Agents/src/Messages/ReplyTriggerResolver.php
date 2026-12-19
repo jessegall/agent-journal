@@ -18,8 +18,8 @@ use Generator;
 use Illuminate\Support\Collection;
 
 /**
- * Which messages start an agent's reply: a message a user wrote, never one of another agent, so two agents in one inbox
- * do not answer each other forever.
+ * Which messages start an agent's reply: those of a user, and the questions and first answers of another agent. An answer
+ * to an answer starts none, so two agents never answer each other forever.
  */
 final readonly class ReplyTriggerResolver
 {
@@ -31,20 +31,30 @@ final readonly class ReplyTriggerResolver
     public function __construct(private InboxesApi $inboxes, private AssignmentReader $assignments) {}
 
     /**
-     * Whether a message of the writer in the inbox starts a reply of the reader: one no agent wrote, or the brief or a
-     * question of the reader's parent in the inbox of its assignment while that work still stands.
+     * Whether a reaction of the actor in the inbox starts a turn of the reader: one of a user, or of the reader's parent
+     * in the inbox of its assignment while that work still stands.
      */
-    public function isTriggeredBy(string $writerId, string $inboxId, string $readerId): bool
+    public function isTriggeredBy(string $actorId, string $inboxId, string $readerId): bool
     {
         $assignment = AgentAssignment::query()
             ->forChildActor($readerId)
             ->forInbox($inboxId)
-            ->forParentActor($writerId)
+            ->forParentActor($actorId)
             ->option();
 
         return $assignment
             ->map($this->isActive(...))
-            ->getOrCall(static fn (): bool => Agent::query()->forActorIds([$writerId])->doesntExist());
+            ->getOrCall(static fn (): bool => Agent::query()->forActorIds([$actorId])->doesntExist());
+    }
+
+    /**
+     * Whether the message starts a reply of the reader.
+     */
+    public function isTrigger(string $messageId, Actor $reader): bool
+    {
+        $message = $this->inboxes->messageHeaders(MessageFilters::acrossInboxes()->only($messageId));
+
+        return $this->triggersOn($message, $reader) !== [];
     }
 
     /**
@@ -55,12 +65,10 @@ final readonly class ReplyTriggerResolver
      */
     public function triggersFor(Actor $actor): array
     {
-        $assignment = AgentAssignment::query()->forChildActor($actor->actorId())->option();
-        $isActive = $assignment->filter($this->isActive(...))->isDefined();
         $newestPerInbox = [];
 
         foreach ($this->waitingPagesFor($actor) as $page) {
-            foreach ($this->triggersOn($page, $isActive, $assignment) as $message) {
+            foreach ($this->triggersOn($page, $actor) as $message) {
                 $newestPerInbox[$message->inboxId] = $message;
             }
         }
@@ -91,24 +99,29 @@ final readonly class ReplyTriggerResolver
     }
 
     /**
-     * The messages of one page that start a reply: those no agent wrote, and those of the reader's parent in the inbox
-     * of its assignment while that work still stands.
+     * The messages that start a reply of the reader. Between an agent and its subagent only the parent's do, while that
+     * work still stands.
      *
-     * @param  Collection<string, covariant MessageHeader>  $page
-     * @param  bool  $isActive  whether that work still stands
-     * @param  Option<AgentAssignment>  $assignment  the work the reader was given
+     * @param  Collection<string, covariant MessageHeader>  $messages
+     * @param  Actor  $reader
      * @return list<MessageHeader>
      */
-    private function triggersOn(Collection $page, bool $isActive, Option $assignment = new None()): array
+    private function triggersOn(Collection $messages, Actor $reader): array
     {
-        $agentIds = $this->agentWriterIdsOf($page);
+        $inboxIds = $messages->pluck('inboxId')->unique()->values()->all();
+        $assignments = AgentAssignment::query()->forInboxes($inboxIds)->get();
+        $addressed = MessageFilters::acrossInboxes()->only($messages->keys()->values()->all())->addressedTo($reader);
+        $addressedIds = $this->inboxes->messageHeaders($addressed)->keys()->all();
+        $agentIds = $this->agentWriterIdsOf($messages);
         $triggers = [];
 
-        foreach ($page as $message) {
-            $isFromParent = $assignment->filter(self::briefedBy($message))->isDefined();
-            $isFromUser = ! in_array($message->actorId, $agentIds, true);
+        foreach ($messages as $message) {
+            $isAgents = in_array($message->actorId, $agentIds, true);
+            $isAddressed = ! $isAgents || in_array($message->id, $addressedIds, true);
 
-            $isTrigger = $isFromParent ? $isActive : $isFromUser;
+            $isTrigger = Option::fromValue($assignments->first(self::sharedBy($message, $reader)))
+                ->map($this->isOwedTo($message, ?))
+                ->getOrElse($isAddressed);
 
             if ($isTrigger) {
                 $triggers[] = $message;
@@ -132,17 +145,29 @@ final readonly class ReplyTriggerResolver
     }
 
     /**
-     * The question whether an assignment is the one whose parent wrote the message in its inbox.
+     * The question whether an assignment is the work between the writer of the message and the reader.
      *
      * @param  MessageHeader  $message
+     * @param  Actor  $reader
      * @return Closure(AgentAssignment): bool
      */
-    private static function briefedBy(MessageHeader $message): Closure
+    private static function sharedBy(MessageHeader $message, Actor $reader): Closure
     {
-        return static fn (AgentAssignment $assignment): bool => $assignment->isBriefedIn(
+        $readerId = $reader->actorId();
+
+        return static fn (AgentAssignment $work): bool => $work->isBetween(
             $message->inboxId,
             $message->actorId,
+            $readerId,
         );
+    }
+
+    /**
+     * Whether the message comes from who gave the work, while it still stands.
+     */
+    private function isOwedTo(MessageHeader $message, AgentAssignment $work): bool
+    {
+        return $work->isGivenBy($message->actorId) && $this->isActive($work);
     }
 
     /**

@@ -80,7 +80,7 @@ final class ProjectsRootStateTest extends EngineTestCase
 
         $response = $this->dispatch(new ListenHookCommand($agent->actorId, $call));
 
-        return $response->context->map(static fn (string $text): array => explode("\n", $text))->getOrElse([]);
+        return $response->context->map(explode("\n", ?))->getOrElse([]);
     }
 
     /**

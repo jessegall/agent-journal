@@ -153,7 +153,7 @@ final class OptionNodeBuilder
 
         $sides = [$condition->left, $condition->right];
 
-        return array_any($sides, self::isNull(...)) && array_any($sides, static fn (Expr $side): bool => NodeComparer::isSame($side, $value));
+        return array_any($sides, self::isNull(...)) && array_any($sides, NodeComparer::isSame(?, $value));
     }
 
     /**

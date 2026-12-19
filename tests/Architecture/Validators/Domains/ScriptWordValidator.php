@@ -194,7 +194,7 @@ final readonly class ScriptWordValidator extends CodeValidator
     private static function namedBy(Class_ $class, string $name): array
     {
         return array_map(
-            static fn (string $named): array => self::fact('named', $named, $name, $name),
+            self::fact('named', ?, $name, $name),
             array_values(array_unique(self::classesNamedIn($class))),
         );
     }

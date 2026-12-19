@@ -2,11 +2,11 @@
 import Tabs from "@components/tabs/Tabs.vue";
 import Tab from "@components/tabs/Tab.vue";
 import DriverMark from "@components/icon/DriverMark.vue";
-import TabCount from "@components/tabs/TabCount.vue";
 import Icon from "@components/icon/Icon.vue";
 import IconButton from "@components/button/IconButton.vue";
 import type { AgentState } from "@components/display/agentState";
 import type { ChatLayoutData, ChatTabData } from "@generated/types/chat";
+import UnreadBadge from "../display/UnreadBadge.vue";
 
 /**
  * The open chats, each a tab that can be closed or dragged to another place, and at the right the chat's agent with its
@@ -64,9 +64,7 @@ function stateOf(tab: ChatTabData): AgentState | undefined {
                         <DriverMark :mark="tab.mark" :size="12" :state="stateOf(tab)" />
                     </template>
                     <span class="min-w-0 truncate">{{ tab.label }}</span>
-                    <template v-if="tab.count !== null">
-                        <TabCount :count="tab.count" alert :aria-label="`${tab.count}`" />
-                    </template>
+                    <UnreadBadge :count="tab.count" />
                 </Tab>
             </template>
         </template>

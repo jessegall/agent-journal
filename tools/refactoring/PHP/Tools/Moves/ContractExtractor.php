@@ -63,7 +63,7 @@ final class ContractExtractor extends RefactorTool implements ArgumentReceiver
     public static function fromArguments(array $arguments): static
     {
         $words = Str::of(implode(' ', $arguments))->squish()->explode(' ');
-        $names = $words->map(static fn (string $name): string => ltrim($name, '\\'))->all();
+        $names = $words->map(ltrim(?, '\\'))->all();
 
         if (count($names) % 2 !== 0) {
             throw new InvalidArgumentException('Name each class with its contract.');

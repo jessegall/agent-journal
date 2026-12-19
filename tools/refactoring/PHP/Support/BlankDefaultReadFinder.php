@@ -70,8 +70,8 @@ final readonly class BlankDefaultReadFinder
         $this->finder = new VariableReadFinder($variable);
 
         $this->guards = new PresenceGuardReader(
-            fn (BinaryOp $test): bool => $this->isBlankTest($test, BlankComparison::DEFINED_TESTS),
-            fn (BinaryOp $test): bool => $this->isBlankTest($test, BlankComparison::EMPTY_TESTS),
+            $this->isBlankTest(?, BlankComparison::DEFINED_TESTS),
+            $this->isBlankTest(?, BlankComparison::EMPTY_TESTS),
         );
     }
 

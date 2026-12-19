@@ -87,7 +87,7 @@ final readonly class RelationConditionValidator extends CodeValidator
      */
     private static function isBuilderCondition(string $name): bool
     {
-        return $name !== 'whereKey' && array_any(self::BUILDER_WORDS, static fn (string $word): bool => str_starts_with($name, $word));
+        return $name !== 'whereKey' && array_any(self::BUILDER_WORDS, str_starts_with($name, ?));
     }
 
     // ----------[ Tests ]----------

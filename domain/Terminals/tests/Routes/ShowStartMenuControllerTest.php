@@ -78,7 +78,7 @@ final class ShowStartMenuControllerTest extends EngineTestCase
             DB::getQueryLog(),
         );
 
-        $accountReads = array_filter($queries, static fn (string $query): bool => str_contains($query, 'from "accounts"'));
+        $accountReads = array_filter($queries, str_contains(?, 'from "accounts"'));
 
         $this->assertNotSame([], $accountReads);
         $this->assertSame(array_unique($accountReads), $accountReads);

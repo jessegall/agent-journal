@@ -248,7 +248,7 @@ final readonly class TranslationKeyValidator extends CodeValidator
         }
 
         foreach (array_diff_key($positions[self::KNOWN], $positions[self::TRANSLATED], $positions[self::NAMED]) as $key => $position) {
-            $isUnderPrefix = array_any(array_keys($positions[self::PREFIX]), static fn (string $start): bool => str_starts_with($key, $start));
+            $isUnderPrefix = array_any(array_keys($positions[self::PREFIX]), str_starts_with($key, ?));
 
             if (! $isUnderPrefix) {
                 $findings[] = "{$position}: no code looks {$key} up";

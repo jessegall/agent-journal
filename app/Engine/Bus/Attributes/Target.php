@@ -54,6 +54,16 @@ final class Target implements PropertyAttribute
     }
 
     /**
+     * Whether a command's parameter stands for an actor, or a list of them.
+     */
+    public static function isActorAt(ReflectedParameter $parameter): bool
+    {
+        return $parameter->findAttribute(self::class)
+            ->filter(static fn (self $target): bool => Reflector::matchesType($target->class, Actor::class))
+            ->isDefined();
+    }
+
+    /**
      * The class of the record the property's id stands for; none for an actor.
      *
      * @return Option<class-string<RootModel>>

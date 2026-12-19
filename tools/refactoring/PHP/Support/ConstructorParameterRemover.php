@@ -95,7 +95,7 @@ final readonly class ConstructorParameterRemover
     {
         $calls = [...$file->nodesOf(New_::class), ...$file->nodesOf(Attribute::class)];
 
-        return array_values(array_filter($calls, static fn (New_|Attribute $call): bool => self::buildsClass($call, $className)));
+        return array_values(array_filter($calls, self::buildsClass(?, $className)));
     }
 
     /**

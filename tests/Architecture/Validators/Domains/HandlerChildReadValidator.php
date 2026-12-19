@@ -92,7 +92,7 @@ final readonly class HandlerChildReadValidator extends CodeValidator
             $record = substr($fields[4] ?? '', 3);
 
             // A record with a life of its own is no child the bus finds under its root.
-            $isRoot = array_any($roots, static fn (string $root): bool => str_ends_with($root, $record));
+            $isRoot = array_any($roots, str_ends_with(?, $record));
 
             if ($fields[0] === 'read' && ! $isRoot) {
                 $findings[] = "{$fields[1]}\t{$fields[2]} looks up the child of \${$fields[3]}";

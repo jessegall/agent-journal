@@ -164,11 +164,21 @@ final class AgentAssignment extends RootModel
     // ----------[ Predicates ]----------
 
     /**
-     * Whether the message of the writer in the inbox comes from the parent in this assignment's inbox.
+     * Whether the actor is the one who gave the work.
      */
-    public function isBriefedIn(string $inboxId, string $writerId): bool
+    public function isGivenBy(string $actorId): bool
     {
-        return $this->inbox_id === $inboxId && $this->parent_actor_id === $writerId;
+        return $this->parent_actor_id === $actorId;
+    }
+
+    /**
+     * Whether the work is what the two actors, whichever of them gave it, have in the inbox.
+     */
+    public function isBetween(string $inboxId, string $firstActorId, string $secondActorId): bool
+    {
+        $strangerIds = array_diff([$this->parent_actor_id, $this->child_actor_id], [$firstActorId, $secondActorId]);
+
+        return $this->inbox_id === $inboxId && $strangerIds === [];
     }
 
     // ----------[ Getters ]----------
@@ -251,6 +261,18 @@ final class AgentAssignment extends RootModel
     #[Scope]
     protected function forInbox(Builder $query, string $inboxId): void
     {
-        $query->where('inbox_id', $inboxId);
+        $query->forInboxes([$inboxId]);
+    }
+
+    /**
+     * Limits the query to the receipts of the work in the inboxes.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $inboxIds
+     */
+    #[Scope]
+    protected function forInboxes(Builder $query, array $inboxIds): void
+    {
+        $query->whereIn('inbox_id', $inboxIds);
     }
 }

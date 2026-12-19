@@ -41,7 +41,7 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
         CreateMessageData $data,
     ): Message {
         $tagged = $command->taggedText();
-        $writtenReplies = $this->writtenRepliesTo($tagged->replies, $actor, $repliesToMessage);
+        $writtenReplies = $this->writtenRepliesTo($tagged->replies, $inbox, $run, $actor, $repliesToMessage);
 
         $body = $this->turnBodyOf($tagged, $writtenReplies);
 
@@ -67,20 +67,27 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
     }
 
     /**
-     * The replies the commands gave, each at the position of its command; a command that names no message, or one the actor
-     * settled in an earlier turn, has none.
+     * The replies the commands gave, each at the position of its command; a command that names no message, or one of
+     * the turn's own inbox the actor settled in an earlier turn, has none.
      *
      * @param  list<TaggedReplyBody>  $replies
+     * @param  Inbox  $inbox
+     * @param  DriverRun  $run
      * @param  Actor  $actor
      * @param  Option<Message>  $given
      * @return array<int, Message>
      */
-    private function writtenRepliesTo(array $replies, Actor $actor, Option $given = new None()): array
-    {
+    private function writtenRepliesTo(
+        array $replies,
+        Inbox $inbox,
+        DriverRun $run,
+        Actor $actor,
+        Option $given = new None(),
+    ): array {
         $writtenReplies = [];
 
         foreach ($replies as $position => $reply) {
-            foreach ($this->writtenReplyOf($reply, $actor, $given) as $writtenReply) {
+            foreach ($this->writtenReplyOf($reply, $inbox, $run, $actor, $given) as $writtenReply) {
                 $writtenReplies[$position] = $writtenReply;
             }
         }
@@ -115,24 +122,31 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
     }
 
     /**
-     * The reply the command gave, written to the message it names; none when that message does not exist or the actor
-     * settled it in an earlier turn.
+     * The reply the command gave, written to the message it names; none when that message does not exist, or when it
+     * is in the turn's own inbox and the actor settled it in an earlier turn.
      *
      * @param  TaggedReplyBody  $words
+     * @param  Inbox  $inbox
+     * @param  DriverRun  $run
      * @param  Actor  $actor
      * @param  Option<Message>  $given
      * @return Option<Message>
      */
-    private function writtenReplyOf(TaggedReplyBody $words, Actor $actor, Option $given = new None()): Option
-    {
+    private function writtenReplyOf(
+        TaggedReplyBody $words,
+        Inbox $inbox,
+        DriverRun $run,
+        Actor $actor,
+        Option $given = new None(),
+    ): Option {
         $message = $this->messageNamedBy($words)->filterNot(
-            static fn (Message $named): bool => $named->isSettledBefore($actor, $given),
+            static fn (Message $named): bool => $named->root->is($inbox) && $named->isSettledBefore($actor, $given),
         );
 
         $data = CreateMessageData::new($words->body);
 
         return $message->map(
-            static fn (Message $named): Message => $named->root->addTaggedReply($actor, $named, $data),
+            static fn (Message $named): Message => $named->root->addTaggedReply($actor, $run, $named, $data),
         );
     }
 

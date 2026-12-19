@@ -28,7 +28,7 @@ const layout: ChatLayoutData = {
             href: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA",
             closeUrl: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA/close",
             moveUrl: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA/move",
-            count: null,
+            count: 0,
             mark: null,
             isWorking: false,
             isOnline: false,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Records;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\DomainModel;
 use App\Engine\Domains\ModelQuery;
@@ -134,7 +135,7 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
             return $reference;
         }
 
-        $record = $this->recordNumbered($reference->type, (int) $reference->id);
+        $record = $this->recordNumbered($reference->type, $reference->id);
 
         return RecordReference::of($record);
     }
@@ -145,11 +146,31 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
     #[Override]
     public function idOf(string $class, string|int $given): string
     {
-        if (! self::isNumberOf($class, $given)) {
-            return (string) $given;
+        $type = new $class()->getMorphClass();
+        $named = Str::chopStart((string) $given, "{$type}:");
+
+        if (! self::isNumberOf($class, $named)) {
+            return $named;
         }
 
-        return (string) $this->recordNumbered(new $class()->getMorphClass(), (int) $given)->getKey();
+        return (string) $this->recordNumbered($type, $named)->getKey();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function actorIdOf(string|int $given): string
+    {
+        foreach ($this->actorClasses() as $class) {
+            $recordId = $this->idOf($class, $given);
+
+            foreach ($class::offeredQuery()->whereKey($recordId)->option() as $record) {
+                return $record->actorId();
+            }
+        }
+
+        return (string) $given;
     }
 
     /**
@@ -167,7 +188,30 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
         $children = $class::queryUnder($roots);
         $type = Str::snake(class_basename($class));
 
-        return (string) self::numberedIn($children, $type, (int) $given)->getKey();
+        return (string) self::numberedIn($children, $type, $given)->getKey();
+    }
+
+    /**
+     * The classes of records that are actors, such as an agent.
+     *
+     * @return list<class-string<RootModel&Actor>>
+     */
+    private function actorClasses(): array
+    {
+        return array_values(array_filter(Relation::morphMap(), self::isActorClass(...)));
+    }
+
+    /**
+     * Whether the records of the class are actors.
+     *
+     * @phpstan-assert-if-true class-string<RootModel&Actor> $class
+     *
+     * @param  string  $class
+     * @return bool
+     */
+    private static function isActorClass(string $class): bool
+    {
+        return Reflector::isStrictSubtype($class, RootModel::class) && Reflector::isStrictSubtype($class, Actor::class);
     }
 
     /**
@@ -185,7 +229,7 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
     /**
      * The record of the type with the number; refused when the type has no numbers or no such record.
      */
-    private function recordNumbered(string $type, int $number): RootModel
+    private function recordNumbered(string $type, string $number): RootModel
     {
         $class = $this->classOf($type);
 
@@ -203,11 +247,13 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
      *
      * @param  ModelQuery<TModel>  $query
      * @param  string  $type
-     * @param  int  $number
+     * @param  string|int  $given
      * @return TModel
      */
-    private static function numberedIn(ModelQuery $query, string $type, int $number): DomainModel
+    private static function numberedIn(ModelQuery $query, string $type, string|int $given): DomainModel
     {
+        $number = (int) $given;
+
         $query->scopes([self::NUMBER_SCOPE => $number]);
 
         return $query->option()->getOrThrow(RecordNumberUnknown::for($type, $number));

@@ -115,7 +115,7 @@ final readonly class LooseValueOrderValidator extends CodeValidator
     {
         $parameters = array_values($method->params);
         $positions = array_keys($parameters);
-        $data = array_find_key($parameters, static fn (Node\Param $parameter): bool => LooseValueReader::isData($parameter, $isBelow));
+        $data = array_find_key($parameters, LooseValueReader::isData(?, $isBelow));
 
         if ($data === null) {
             return $positions;
