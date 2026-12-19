@@ -33,16 +33,6 @@ const codeForm = useForm({
 
 // ----------[ Methods ]----------
 
-function sendPastedCode(event: ClipboardEvent): void {
-    const code = event.clipboardData?.getData("text").trim();
-
-    if (!code) return;
-
-    event.preventDefault();
-    codeForm.code = code;
-    sendCode();
-}
-
 function sendCode(): void {
     codeForm.post(loginCodeRoute(props.login.id).url, {
         preserveScroll: true,
@@ -86,7 +76,6 @@ function sendCode(): void {
                         :error="codeForm.errors.code"
                         size="lg"
                         is-label-hidden
-                        @paste="sendPastedCode"
                     />
                 </form>
             </NumberedStep>

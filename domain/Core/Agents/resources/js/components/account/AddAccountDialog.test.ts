@@ -212,7 +212,7 @@ describe("AddAccountDialog", () => {
         view.unmount();
     });
 
-    it("sends a pasted code at once and shows one spinner without the buttons", async () => {
+    it("sends the code only once it is submitted, and then shows one spinner without the buttons", async () => {
         const codeLogin = { ...waitingLogin, challengeCode: null };
         post.mockImplementation((_url: string, options?: { onSuccess?: () => void }) => options?.onSuccess?.());
         const view = mount(AddAccountDialog, {
@@ -221,10 +221,13 @@ describe("AddAccountDialog", () => {
         });
         const input = document.body.querySelector<HTMLInputElement>("[data-account-login] input");
 
-        const paste = new Event("paste", { bubbles: true, cancelable: true });
+        input!.value = "FAKE#CODE";
+        input!.dispatchEvent(new Event("input"));
+        await flushPromises();
 
-        Object.defineProperty(paste, "clipboardData", { value: { getData: () => " FAKE#CODE " } });
-        input!.dispatchEvent(paste);
+        expect(post).not.toHaveBeenCalled();
+
+        input!.form!.dispatchEvent(new Event("submit", { cancelable: true }));
         await flushPromises();
 
         expect(post).toHaveBeenCalledWith(`/accounts/logins/${codeLogin.id}/code`, expect.anything());
