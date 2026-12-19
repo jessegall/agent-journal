@@ -55,9 +55,9 @@ final readonly class ParsedScript
      */
     public function scopeNameOf(HandlerNode $handler): Option
     {
-        $local = $this->localScopeOf($handler)->getOrElse(null);
+        $local = $this->localScopeOf($handler);
         $global = $this->globalScopes()[0] ?? null;
-        $chosen = $local ?? $global;
+        $chosen = $local->getOrElse($global);
 
         return Option::fromValue($chosen)->map(static fn (LocalScopeNode|GlobalScopeNode $scope): string => $scope->scope);
     }

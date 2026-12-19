@@ -6,6 +6,8 @@ namespace App\Http\Data;
 
 use App\Engine\Bus\Command;
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\RecordAction;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -21,7 +23,7 @@ class RecordActionsData extends JournalData
      * @param  list<PageActionData>  $actions
      * @param  list<PageActionData>  $primaryActions
      * @param  list<CreationFormData>  $forms
-     * @param  PageActionData|null  $delete
+     * @param  Option<PageActionData>  $delete
      */
     public function __construct(
         #[DataCollectionOf(PageActionData::class)]
@@ -30,7 +32,7 @@ class RecordActionsData extends JournalData
         public readonly array $primaryActions = [],
         #[DataCollectionOf(CreationFormData::class)]
         public readonly array $forms = [],
-        public readonly PageActionData|null $delete = null,
+        public readonly Option $delete = new None(),
     ) {}
 
     /**
@@ -82,7 +84,7 @@ class RecordActionsData extends JournalData
      */
     public function withDelete(string $command, string $recordId, string $confirm, string $notice): static
     {
-        return clone ($this, ['delete' => PageActionData::deleteThrough($command, $recordId, $confirm, $notice)]);
+        return clone ($this, ['delete' => Option::fromValue(PageActionData::deleteThrough($command, $recordId, $confirm, $notice))]);
     }
 
     /**
@@ -90,7 +92,7 @@ class RecordActionsData extends JournalData
      */
     public function withDeleteAction(PageActionData $delete): static
     {
-        return clone ($this, ['delete' => $delete->asDangerous()]);
+        return clone ($this, ['delete' => Option::fromValue($delete->asDangerous())]);
     }
 
     /**

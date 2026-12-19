@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
@@ -12,10 +14,15 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
  */
 final class HoldAgentNoticeData extends JournalData
 {
+    /**
+     * @param  string  $source
+     * @param  string  $text
+     * @param  Option<string>  $inboxId
+     */
     public function __construct(
         public readonly string $source,
         public readonly string $text,
         #[Ulid]
-        public readonly string|null $inboxId = null,
+        public readonly Option $inboxId = new None(),
     ) {}
 }

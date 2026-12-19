@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Http\Menus;
 
+use App\Engine\Options\Option;
 use App\Engine\Records\Commands\DeleteLink\DeleteLinkCommand;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
@@ -33,7 +34,7 @@ final class MenuDataTest extends EngineTestCase
     {
         $delete = PageActionData::deleteThrough(DeleteLinkCommand::class, '01jd8x0g9m3qz6v4k2t7r5w1ca', 'Delete?', 'Deleted.');
 
-        $menu = MenuData::forSubject('record/project:1', 'project:1', [MenuGroupData::ofDelete($delete)])
+        $menu = MenuData::forSubject('record/project:1', 'project:1', [MenuGroupData::ofDelete(Option::fromValue($delete))])
             ->withGroup(MenuGroupData::items('open', []));
 
         $this->assertSame(['open', MenuGroupData::DELETE], array_column($menu->toArray()['groups'], 'key'));
@@ -44,6 +45,6 @@ final class MenuDataTest extends EngineTestCase
         $actions = RecordActionsData::of([])->withDelete(DeleteLinkCommand::class, '01jd8x0g9m3qz6v4k2t7r5w1ca', 'Delete?', 'Deleted.');
 
         $this->assertSame([], $actions->actions);
-        $this->assertTrue($actions->delete?->isDangerous);
+        $this->assertTrue($actions->delete->get()->isDangerous);
     }
 }

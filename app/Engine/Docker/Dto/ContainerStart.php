@@ -8,6 +8,9 @@ use App\Engine\Data\JournalDto;
 use App\Engine\Docker\Concerns\MergesEnvironment;
 use App\Engine\Docker\Exceptions\MountsRefused;
 use App\Engine\Docker\Support\ContainerDescriptor;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Illuminate\Support\Str;
 
 /**
@@ -41,12 +44,12 @@ final class ContainerStart extends JournalDto
      * @param  array<string, string>  $hosts  each host name with the address it resolves to
      * @param  list<Mount>  $mounts
      * @param  array<string, string>  $labels  what the container is for, so it can be found by it again
-     * @param  string|null  $workingFolder  where the command starts, or the image's own when none is given
-     * @param  ContainerLimit|null  $limit
+     * @param  Option<string>  $workingFolder  where the command starts, or the image's own when none is given
+     * @param  Option<ContainerLimit>  $limit
      * @param  bool  $isOffline
      * @param  bool  $hasBoundedLogs  whether Docker keeps at most a small log of what it printed
      * @param  bool  $runsDocker  whether the container runs a rootless Docker daemon of its own
-     * @param  string|null  $networkOf  the container whose network it shares, or its own network when none
+     * @param  Option<string>  $networkOf  the container whose network it shares, or its own network when none
      * @param  list<string>  $groups  the groups its user joins beside its own
      */
     public function __construct(
@@ -57,12 +60,12 @@ final class ContainerStart extends JournalDto
         public readonly array $hosts = [],
         public readonly array $mounts = [],
         public readonly array $labels = [],
-        public readonly string|null $workingFolder = null,
-        public readonly ContainerLimit|null $limit = null,
+        public readonly Option $workingFolder = new None(),
+        public readonly Option $limit = new None(),
         public readonly bool $isOffline = false,
         public readonly bool $hasBoundedLogs = false,
         public readonly bool $runsDocker = false,
-        public readonly string|null $networkOf = null,
+        public readonly Option $networkOf = new None(),
         public readonly array $groups = [],
     ) {}
 
@@ -92,7 +95,7 @@ final class ContainerStart extends JournalDto
             command: [],
             environment: $environment,
             mounts: $mounts,
-            workingFolder: '/',
+            workingFolder: new Some('/'),
         );
     }
 
@@ -157,7 +160,7 @@ final class ContainerStart extends JournalDto
      */
     public function asDockerDaemonOn(string $containerId): self
     {
-        return clone ($this, ['runsDocker' => true, 'networkOf' => $containerId]);
+        return clone ($this, ['runsDocker' => true, 'networkOf' => new Some($containerId)]);
     }
 
     /**

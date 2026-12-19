@@ -116,9 +116,9 @@ abstract class ListPageLayout extends PageObject implements Screen
     /**
      * The records the page gave when it was first read; none before.
      *
-     * @var ListSource<TRecord>|null
+     * @var ListSource<TRecord>
      */
-    private ListSource|null $fetchedQuery = null;
+    private ListSource $fetchedQuery;
 
     /**
      * One page of the list's items, with its pager, read again after each event that changes the records.
@@ -141,11 +141,11 @@ abstract class ListPageLayout extends PageObject implements Screen
      * What the page shows beside the list while none of its records is chosen, read again with the items; none for a page
      * whose items open elsewhere.
      *
-     * @var LiveProp|ClosureLazy|ListLandingData|null
+     * @var LiveProp|ClosureLazy|Option<ListLandingData>
      */
     #[Computed]
-    public LiveProp|ClosureLazy|ListLandingData|null $landing {
-        get => $this->withEvents($this->readLanding(...));
+    public LiveProp|ClosureLazy|Option $landing {
+        get => $this->withEvents($this->landing(...));
     }
 
     /**
@@ -171,37 +171,41 @@ abstract class ListPageLayout extends PageObject implements Screen
     /**
      * The draft of a creation dialog the address names, which fills the dialog; reloaded as a draft changes.
      *
-     * @var LiveProp|DialogDraftData|null
+     * @var LiveProp|Option<DialogDraftData>
      */
     #[Computed]
-    public LiveProp|DialogDraftData|null $dialogDraft {
+    public LiveProp|Option $dialogDraft {
         get => DataResolver::liveReadOf($this->dialogDrafts->resolve(...), [DialogDraftEvent::class]);
     }
 
     /**
      * An action that comes and goes with what happens, beside the page's own; none while there is nothing to do.
      *
-     * @var LiveProp|PageActionData|null
+     * @var LiveProp|Option<PageActionData>
      */
     #[Computed]
-    public LiveProp|PageActionData|null $pendingAction {
+    public LiveProp|Option $pendingAction {
         get => $this->readPendingAction();
     }
 
     /**
      * The name of the dialog the page opens with, one of its dialogs; none for a page that opens none.
+     *
+     * @var Option<string>
      */
     #[Computed]
-    public string|null $openedDialog {
-        get => $this->shownDialog()->getOrElse(null);
+    public Option $openedDialog {
+        get => $this->shownDialog();
     }
 
     /**
      * The key of the item shown beside the list; none on the list alone.
+     *
+     * @var Option<string>
      */
     #[Computed]
-    public string|null $selectedKey {
-        get => $this->selectedRecordKey()->getOrElse(null);
+    public Option $selectedKey {
+        get => $this->selectedRecordKey();
     }
 
     /**
@@ -310,7 +314,7 @@ abstract class ListPageLayout extends PageObject implements Screen
             return [];
         }
 
-        $icon = $primary->icon ?? $this->emptyNotice()->icon;
+        $icon = $primary->icon->getOrElse($this->emptyNotice()->icon);
 
         return [
             WayData::from([
@@ -626,8 +630,8 @@ abstract class ListPageLayout extends PageObject implements Screen
     {
         $item = $this->itemOf($record);
 
-        if ($item->contextMenu === null) {
-            return $item->withContextMenu(RecordMenu::markOf($record));
+        if ($item->contextMenu->isEmpty()) {
+            return RecordMenu::markOf($record)->map($item->withContextMenu(...))->getOrElse($item);
         }
 
         return $item;
@@ -741,14 +745,6 @@ abstract class ListPageLayout extends PageObject implements Screen
     }
 
     /**
-     * Gives the landing page of the list, or nothing for a page without one.
-     */
-    private function readLanding(): ListLandingData|null
-    {
-        return $this->landing()->getOrElse(null);
-    }
-
-    /**
      * Gives the frame of the list: its title, notices and slot.
      */
     private function buildFrame(): ListFrameData
@@ -766,7 +762,7 @@ abstract class ListPageLayout extends PageObject implements Screen
             ->title($this->title())
             ->actions($actions)
             ->views($views)
-            ->note($this->note()->getOrElse(null))
+            ->note($this->note())
             ->empty($this->emptyNotice())
             ->itemComponent($itemComponent)
             ->slotComponent($slotComponent)
@@ -869,7 +865,7 @@ abstract class ListPageLayout extends PageObject implements Screen
             ListPageRequest::PAGE => null,
         ]);
 
-        $isCurrent = $this->chosenFilter()->getOrElse(null) === $filter;
+        $isCurrent = $this->chosenFilter()->select($filter)->isDefined();
 
         $choice = PageLinkData::of($filter->label(), $href, $isCurrent);
 
@@ -996,7 +992,7 @@ abstract class ListPageLayout extends PageObject implements Screen
         $events = $this->resultReloadSignals();
 
         if ($events === []) {
-            return Lazy::closure($read);
+            return DataResolver::lazyReadOf($read);
         }
 
         return DataResolver::liveReadOf($read, $events);
@@ -1004,15 +1000,17 @@ abstract class ListPageLayout extends PageObject implements Screen
 
     /**
      * The pending action, read again after each of its events; nothing for a page without such events.
+     *
+     * @return LiveProp|Option<PageActionData>
      */
-    private function readPendingAction(): LiveProp|null
+    private function readPendingAction(): LiveProp|Option
     {
         $events = $this->pendingActionReloadSignals();
 
         if ($events === []) {
-            return null;
+            return new None();
         }
 
-        return DataResolver::liveReadOf(fn (): PageActionData|null => $this->pendingAction()->getOrElse(null), $events);
+        return DataResolver::liveReadOf($this->pendingAction(...), $events);
     }
 }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests\Archives;
 
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Toolkits\Archives\StreamCopier;
@@ -22,7 +24,7 @@ final class StreamCopierTest extends EngineTestCase
     {
         $destination = $this->destination();
 
-        $this->app->make(StreamCopier::class)->copy($this->sourceOf(self::PROGRAM), $destination, strlen(self::PROGRAM));
+        $this->app->make(StreamCopier::class)->copy($this->sourceOf(self::PROGRAM), $destination, Option::fromValue(strlen(self::PROGRAM)));
 
         $this->assertSame(self::PROGRAM, File::get($destination));
     }
@@ -33,7 +35,7 @@ final class StreamCopierTest extends EngineTestCase
 
         $this->expectException(ArchiveRefused::class);
 
-        $this->app->make(StreamCopier::class)->copy($this->sourceOf(self::PROGRAM), $this->destination(), $length);
+        $this->app->make(StreamCopier::class)->copy($this->sourceOf(self::PROGRAM), $this->destination(), Option::fromValue($length));
     }
 
     public function test_a_member_whose_length_passes_the_limit_is_refused_before_it_is_copied(): void
@@ -41,7 +43,7 @@ final class StreamCopierTest extends EngineTestCase
         $destination = $this->destination();
 
         $this->assertThrows(
-            fn () => $this->app->make(StreamCopier::class)->copy($this->sourceOf(self::PROGRAM), $destination, 600_000_000),
+            fn () => $this->app->make(StreamCopier::class)->copy($this->sourceOf(self::PROGRAM), $destination, new Some(600_000_000)),
             ArchiveRefused::class,
         );
 

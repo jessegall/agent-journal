@@ -8,6 +8,7 @@ use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Enums\Icon;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Optional;
@@ -24,11 +25,11 @@ class ListPageItemData extends JournalData implements Contextual
     /**
      * @param  string  $key
      * @param  string  $label
-     * @param  string|null  $line
+     * @param  Option<string>  $line
      * @param  Icon  $icon
-     * @param  string|null  $mark
-     * @param  string|null  $markLabel
-     * @param  string|null  $contextMenu
+     * @param  Option<string>  $mark
+     * @param  Option<string>  $markLabel
+     * @param  Option<string>  $contextMenu
      * @param  list<PageActionData>  $actions
      * @param  UsageData|Optional  $usageBar
      * @param  Option<string>  $href
@@ -36,11 +37,11 @@ class ListPageItemData extends JournalData implements Contextual
     public function __construct(
         public readonly string $key,
         public readonly string $label,
-        public readonly string|null $line,
+        public readonly Option $line,
         public readonly Icon $icon,
-        public readonly string|null $mark = null,
-        public readonly string|null $markLabel = null,
-        public readonly string|null $contextMenu = null,
+        public readonly Option $mark = new None(),
+        public readonly Option $markLabel = new None(),
+        public readonly Option $contextMenu = new None(),
         #[DataCollectionOf(PageActionData::class)]
         public readonly array $actions = [],
         public readonly UsageData|Optional $usageBar = new Optional(),
@@ -92,7 +93,7 @@ class ListPageItemData extends JournalData implements Contextual
      */
     public function withLine(string $line): static
     {
-        return clone ($this, ['line' => $line]);
+        return clone ($this, ['line' => new Some($line)]);
     }
 
     /**
@@ -100,7 +101,7 @@ class ListPageItemData extends JournalData implements Contextual
      */
     public function withMark(string $mark, string $label): static
     {
-        return clone ($this, ['mark' => $mark, 'markLabel' => $label]);
+        return clone ($this, ['mark' => new Some($mark), 'markLabel' => new Some($label)]);
     }
 
     /**
@@ -108,7 +109,7 @@ class ListPageItemData extends JournalData implements Contextual
      */
     public function withMarkOnly(string $mark): static
     {
-        return clone ($this, ['mark' => $mark]);
+        return clone ($this, ['mark' => new Some($mark)]);
     }
 
     /**
@@ -131,10 +132,10 @@ class ListPageItemData extends JournalData implements Contextual
     }
 
     /**
-     * The item with the mark of its menu; none for a record no menu opens on.
+     * The item with the mark of its menu.
      */
-    public function withContextMenu(string|null $mark = null): static
+    public function withContextMenu(string $mark): static
     {
-        return clone ($this, ['contextMenu' => $mark]);
+        return clone ($this, ['contextMenu' => new Some($mark)]);
     }
 }

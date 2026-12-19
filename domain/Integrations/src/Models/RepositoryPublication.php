@@ -54,11 +54,11 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
- * @method static \App\Engine\Domains\ModelQuery<static> goingOnFor(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> pushingWithToken(string $tokenDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> runningFor(string $projectId)
  *
  * @mixin \Eloquent
  */

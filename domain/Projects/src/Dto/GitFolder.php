@@ -92,6 +92,6 @@ final class GitFolder extends JournalDto
      */
     private static function writableMountOf(Mount $mount): Mount
     {
-        return new Mount($mount->target, false, $mount->type, $mount->subpath, $mount->source);
+        return new Mount($mount->target, false, Option::fromValue($mount->type), $mount->subpath, $mount->source);
     }
 }

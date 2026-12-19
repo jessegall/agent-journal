@@ -175,7 +175,7 @@ final class OptionNodeBuilder
      * The value itself when reading it does no work, otherwise a function that gives it, as it may only be read while
      * its condition holds.
      */
-    private static function lazyValueOf(Expr $value): Expr
+    public static function lazyValueOf(Expr $value): Expr
     {
         $works = TreeFile::findIn($value, self::isWork(...));
 
@@ -288,7 +288,7 @@ final class OptionNodeBuilder
     /**
      * Whether the new is a new Some() this builder wrote.
      */
-    private static function isBuiltSome(New_ $new): bool
+    public static function isBuiltSome(New_ $new): bool
     {
         $resolved = $new->class instanceof Name ? $new->class->getAttribute('resolvedName') : null;
 

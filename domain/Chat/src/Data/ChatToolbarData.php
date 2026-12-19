@@ -24,7 +24,7 @@ final class ChatToolbarData extends JournalData implements Contextual
      * @param  string  $label
      * @param  list<ChildScreenTabData>  $panels
      * @param  Option<ProjectLocationData>  $location  the project the chat's agent works in; none while it works in none
-     * @param  string|null  $contextMenu  the mark of the chat's own menu, such as Rename and Delete
+     * @param  Option<string>  $contextMenu  the mark of the chat's own menu, such as Rename and Delete
      * @param  string  $menuSubject
      */
     public function __construct(
@@ -33,7 +33,7 @@ final class ChatToolbarData extends JournalData implements Contextual
         public readonly array $panels,
         #[WithCastAndTransformer(OptionCast::class, ProjectLocationData::class)]
         public readonly Option $location,
-        public readonly string|null $contextMenu,
+        public readonly Option $contextMenu,
         public readonly string $menuSubject,
     ) {}
 }

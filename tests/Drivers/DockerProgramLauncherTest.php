@@ -77,7 +77,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
 
         $this->assertSame(new AgentContainer($this->actorId)->name(), $container->name);
         $this->assertSame(['sleep', 'infinity'], $container->command);
-        $this->assertSame('/projects/scratch', $container->workingFolder);
+        $this->assertSame('/projects/scratch', $container->workingFolder->getOrElse(null));
         $this->assertSame(Mount::DRIVER_STDIO_FOLDER, $container->mounts[0]->target);
         $this->assertCount(2, $docker->execs);
 
@@ -344,7 +344,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $launcher->stopAgentContainer($this->actorId);
 
         $this->assertSame(['container-1'], $docker->removedContainers);
-        $this->assertNull($docker->inspectNamed(new AgentContainer($this->actorId)->name()));
+        $this->assertTrue($docker->inspectNamed(new AgentContainer($this->actorId)->name())->isEmpty());
     }
 
     public function test_a_terminal_program_runs_in_a_pseudo_terminal_of_a_separate_session(): void

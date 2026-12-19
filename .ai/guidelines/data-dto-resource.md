@@ -39,8 +39,8 @@ public readonly string|Optional $name,
 `DataExitValidator` traces where each class's values go and fails on a wrong base or a Dto named Data. `php tools/refactor data-bases` shows the diff of the same faults, and `--apply` switches the bases and moves the classes with every reference.
 
 
-A method returns the shape its callers use. An optional cursor returns `string | null` from its request getter,
-so each caller can pass it on directly. Put sentinel conversion and defaults that belong to the value in the method
+A method returns the shape its callers use. An optional cursor returns an `Option<string>` from its
+request getter, so each caller can pass it on directly. Put sentinel conversion and defaults that belong to the value in the method
 that produces it. `SourceShapedValueScan` checks ternaries, matches and fallbacks that reshape method results.
 
 Two values of one class are compared by asking one of them, never by comparing one property or method of both: its class

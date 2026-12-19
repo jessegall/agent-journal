@@ -27,7 +27,7 @@ final class ToolPayload extends JournalDto
      */
     public static function fromHookCall(HookCall $call): self
     {
-        $command = (string) $call->shellCommand();
+        $command = (string) $call->shellCommand()->getOrElse(null);
 
         return new self($call->event, $call->toolName->get(), $command);
     }

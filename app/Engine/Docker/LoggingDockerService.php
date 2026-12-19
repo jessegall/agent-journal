@@ -9,7 +9,6 @@ use App\Engine\Docker\Contracts\DockerImage;
 use App\Engine\Docker\Data\ContainerUsageData;
 use App\Engine\Docker\Data\MachineCapacityData;
 use App\Engine\Docker\Dto\Container;
-use App\Engine\Docker\Dto\ContainerInspection;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\ExecState;
@@ -109,9 +108,9 @@ final readonly class LoggingDockerService implements Contracts\DockerService
      * {@inheritDoc}
      */
     #[Override]
-    public function inspectNamed(string $name): ContainerInspection|null
+    public function inspectNamed(string $name): Option
     {
-        return $this->logged('find container', $name, fn () => $this->docker->inspectNamed($name));
+        return $this->logged('find container', $name, fn (): Option => $this->docker->inspectNamed($name));
     }
 
     /**
@@ -235,9 +234,9 @@ final readonly class LoggingDockerService implements Contracts\DockerService
      * {@inheritDoc}
      */
     #[Override]
-    public function exitCodeOf(string $containerId): int|null
+    public function exitCodeOf(string $containerId): Option
     {
-        return $this->logged('read exit code', $containerId, fn () => $this->docker->exitCodeOf($containerId));
+        return $this->logged('read exit code', $containerId, fn (): Option => $this->docker->exitCodeOf($containerId));
     }
 
     /**

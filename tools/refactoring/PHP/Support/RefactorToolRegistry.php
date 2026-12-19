@@ -66,6 +66,7 @@ use Tools\Refactoring\PHP\Tools\Data\InstanceComparisonWriter;
 use Tools\Refactoring\PHP\Tools\Data\JournalBaseSwitcher;
 use Tools\Refactoring\PHP\Tools\Data\KeyedDtoWriter;
 use Tools\Refactoring\PHP\Tools\Data\LazyPageValueWriter;
+use Tools\Refactoring\PHP\Tools\Data\NullOptionWriter;
 use Tools\Refactoring\PHP\Tools\Data\OneValueMethodWriter;
 use Tools\Refactoring\PHP\Tools\Data\OptionCastAttributeRemover;
 use Tools\Refactoring\PHP\Tools\Data\ValidationAttributeListWriter;
@@ -98,7 +99,6 @@ use Tools\Refactoring\PHP\Tools\Edits\ConstructorParameterDropper;
 use Tools\Refactoring\PHP\Tools\Edits\EnumCaseReplacer;
 use Tools\Refactoring\PHP\Tools\Edits\JournalReferenceRemover;
 use Tools\Refactoring\PHP\Tools\Edits\MethodRemover;
-use Tools\Refactoring\PHP\Tools\Edits\OptionParameterWriter;
 use Tools\Refactoring\PHP\Tools\Edits\RemoveAttribute;
 use Tools\Refactoring\PHP\Tools\Edits\RemoveDocumentTag;
 use Tools\Refactoring\PHP\Tools\Edits\RemoveInterface;
@@ -327,6 +327,7 @@ final class RefactorToolRegistry
         'value-from' => ValueFromWriter::class,
         'keyed-dtos' => KeyedDtoWriter::class,
         'blank-strings' => BlankStringWriter::class,
+        'null-options' => NullOptionWriter::class,
 
         'tests-into-validators' => TestValidatorMover::class,
         'rule-test-sections' => RuleTestSectionWriter::class,
@@ -337,7 +338,6 @@ final class RefactorToolRegistry
 
         'remove-methods' => MethodRemover::class,
         'remove-constructor-parameter' => ConstructorParameterDropper::class,
-        'option-parameters' => OptionParameterWriter::class,
         'add-trait' => TraitAdder::class,
         'remove-attribute' => RemoveAttribute::class,
         'add-doc-tag' => AddDocumentTag::class,

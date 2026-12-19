@@ -77,7 +77,7 @@ final readonly class StateBuilder
     {
         $name = $property->name();
         $value = $values[$name] ?? null;
-        $text = Option::fromValue($value);
+        $text = Option::ensure($value);
 
         if (self::holdsOption($property)) {
             $property->writeTo($state, $text);

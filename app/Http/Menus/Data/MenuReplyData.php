@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Menus\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Menus\Enums\MenuReplyStatus;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -14,12 +17,19 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class MenuReplyData extends JournalData
 {
+    /**
+     * @param  string  $opening
+     * @param  string  $key
+     * @param  string  $subject
+     * @param  MenuReplyStatus  $status
+     * @param  Option<MenuData>  $menu
+     */
     public function __construct(
         public readonly string $opening,
         public readonly string $key,
         public readonly string $subject,
         public readonly MenuReplyStatus $status,
-        public readonly MenuData|null $menu = null,
+        public readonly Option $menu = new None(),
     ) {}
 
     /**
@@ -27,7 +37,7 @@ final class MenuReplyData extends JournalData
      */
     public static function ready(string $opening, string $key, string $subject, MenuData $menu): self
     {
-        return new self($opening, $key, $subject, MenuReplyStatus::Ready, $menu);
+        return new self($opening, $key, $subject, MenuReplyStatus::Ready, new Some($menu));
     }
 
     /**
@@ -36,24 +46,24 @@ final class MenuReplyData extends JournalData
      */
     public function withPageMenu(MenuData $page): self
     {
-        if ($this->menu === null) {
+        if ($this->menu->isEmpty()) {
             return $this;
         }
 
-        $withPage = $this->menu;
+        $withPage = $this->menu->get();
 
         foreach ($page->groups as $group) {
             $withPage = $withPage->withGroup($group);
         }
 
         $forms = [
-            ...$this->menu->forms,
+            ...$this->menu->get()->forms,
             ...$page->forms,
         ];
 
-        $menu = MenuData::forSubject($this->menu->key, $this->menu->subject, $withPage->groups, $forms);
+        $menu = MenuData::forSubject($this->menu->get()->key, $this->menu->get()->subject, $withPage->groups, $forms);
 
-        return clone ($this, ['menu' => $menu]);
+        return clone ($this, ['menu' => Option::fromValue($menu)]);
     }
 
     /**

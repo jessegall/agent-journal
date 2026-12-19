@@ -17,7 +17,7 @@ use Override;
 /**
  * The test run the editor shows, with the runs to choose from; null while the script has none.
  *
- * @implements PageResolver<ScriptTestPanelData|null>
+ * @implements PageResolver<Option<ScriptTestPanelData>>
  */
 final readonly class ScriptTestPanelDataResolver implements PageResolver
 {
@@ -29,12 +29,14 @@ final readonly class ScriptTestPanelDataResolver implements PageResolver
     public function __construct(private ScriptTestRunRequest $request, private ActorNameReader $names) {}
 
     /**
-     * The Test tab's content.
+     * The Test tab's content; none without a test run.
+     *
+     * @return Option<ScriptTestPanelData>
      */
     #[Override]
-    public function resolve(): ScriptTestPanelData|null
+    public function resolve(): Option
     {
-        return $this->request->testRun()->map($this->panelOf(...))->getOrElse(null);
+        return $this->request->testRun()->map($this->panelOf(...));
     }
 
     /**

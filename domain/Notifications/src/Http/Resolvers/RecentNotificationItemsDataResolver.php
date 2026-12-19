@@ -44,8 +44,8 @@ final readonly class RecentNotificationItemsDataResolver implements PageResolver
      */
     private static function itemOf(Notification $notification): ListPageItemData
     {
-        $mark = RecordMenu::markOf($notification);
+        $item = $notification->toListItem();
 
-        return $notification->toListItem()->withContextMenu($mark);
+        return RecordMenu::markOf($notification)->map($item->withContextMenu(...))->getOrElse($item);
     }
 }

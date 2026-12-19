@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Reflection\Concerns;
 
 use App\Engine\Options\None;
-use App\Engine\Options\Some;
+use App\Engine\Options\Option;
 use App\Engine\Reflection\DeclaredType;
 use ReflectionType;
 
@@ -15,17 +15,13 @@ use ReflectionType;
 trait InspectsDeclaredType
 {
     /**
-     * The reflected type, or none when nothing is declared.
+     * The reflected type; none when nothing is declared.
      *
-     * @param  ReflectionType|null  $type
-     * @return None|Some<DeclaredType>
+     * @param  Option<ReflectionType>  $type
+     * @return Option<DeclaredType>
      */
-    private function declaredType(ReflectionType|null $type = null): None|Some
+    private function declaredType(Option $type = new None()): Option
     {
-        if ($type === null) {
-            return None::create();
-        }
-
-        return new Some(new DeclaredType($type));
+        return $type->map(static fn (ReflectionType $declared): DeclaredType => new DeclaredType($declared));
     }
 }

@@ -7,6 +7,7 @@ namespace App\Http\Data\Builders;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
+use App\Engine\Options\Option;
 use App\Http\Data\ListFrameData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageComponentData;
@@ -74,10 +75,10 @@ final class ListFrameDataBuilding extends ValueBuilding
     /**
      * The builder with the note set.
      *
-     * @param  (string | null)  $note
+     * @param  Option<string>|string  $note
      * @return self
      */
-    public function note(string|null $note = null): self
+    public function note(mixed $note): self
     {
         return $this->with('note', $note);
     }
@@ -173,10 +174,10 @@ final class ListFrameDataBuilding extends ValueBuilding
     /**
      * The builder with the menu set.
      *
-     * @param  (MenuData | null)  $menu
+     * @param  Option<MenuData>|MenuData  $menu
      * @return self
      */
-    public function menu(MenuData|null $menu = null): self
+    public function menu(mixed $menu): self
     {
         return $this->with('menu', $menu);
     }

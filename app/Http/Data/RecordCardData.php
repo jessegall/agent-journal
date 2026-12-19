@@ -6,6 +6,9 @@ namespace App\Http\Data;
 
 use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Enums\IconMark;
 use App\Http\Enums\RecordCardStatus;
@@ -20,6 +23,18 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 class RecordCardData extends JournalData implements Contextual
 {
+    /**
+     * @param  string  $label
+     * @param  string  $title
+     * @param  Icon  $icon
+     * @param  ReaderStateData  $badge
+     * @param  RecordCardStatus  $status
+     * @param  string  $href
+     * @param  PageComponentData|Optional  $body
+     * @param  Option<string>  $contextMenu
+     * @param  RecordCardValueData|Optional  $value
+     * @param  Option<IconMark>  $mark
+     */
     public function __construct(
         public readonly string $label,
         public readonly string $title,
@@ -28,9 +43,9 @@ class RecordCardData extends JournalData implements Contextual
         public readonly RecordCardStatus $status,
         public readonly string $href,
         public readonly PageComponentData|Optional $body = new Optional(),
-        public readonly string|null $contextMenu = null,
+        public readonly Option $contextMenu = new None(),
         public readonly RecordCardValueData|Optional $value = new Optional(),
-        public readonly IconMark|null $mark = null,
+        public readonly Option $mark = new None(),
     ) {}
 
     /**
@@ -38,7 +53,7 @@ class RecordCardData extends JournalData implements Contextual
      */
     public function withContextMenu(string $mark): static
     {
-        return clone ($this, ['contextMenu' => $mark]);
+        return clone ($this, ['contextMenu' => new Some($mark)]);
     }
 
     /**
@@ -46,7 +61,7 @@ class RecordCardData extends JournalData implements Contextual
      */
     public function withoutContextMenu(): static
     {
-        return clone ($this, ['contextMenu' => null]);
+        return clone ($this, ['contextMenu' => new None()]);
     }
 
     /**
@@ -62,7 +77,7 @@ class RecordCardData extends JournalData implements Contextual
      */
     public function withMark(IconMark $mark): static
     {
-        return clone ($this, ['mark' => $mark]);
+        return clone ($this, ['mark' => new Some($mark)]);
     }
 
     /**

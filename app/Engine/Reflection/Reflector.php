@@ -644,7 +644,7 @@ final class Reflector implements Contracts\Reflector, InstanceComparator
 
         $backing = new ReflectionEnum($name)->getBackingType();
 
-        return $this->backingType = $this->backingTypeName($backing);
+        return $this->backingType = $this->backingTypeName(Option::fromValue($backing));
     }
 
     /**
@@ -1044,7 +1044,7 @@ final class Reflector implements Contracts\Reflector, InstanceComparator
 
         $constructor = $this->type->getConstructor();
 
-        return $this->constructor = $this->constructorMethod($constructor);
+        return $this->constructor = $this->constructorMethod(Option::fromValue($constructor));
     }
 
     /**
@@ -1148,16 +1148,16 @@ final class Reflector implements Contracts\Reflector, InstanceComparator
     /**
      * The constructor of the type, none when there is none.
      *
-     * @param  ReflectionMethod|null  $constructor
+     * @param  Option<ReflectionMethod>  $constructor
      * @return None|Some<ReflectedMethod>
      */
-    private function constructorMethod(ReflectionMethod|null $constructor = null): None|Some
+    private function constructorMethod(Option $constructor = new None()): None|Some
     {
-        if ($constructor === null) {
+        if ($constructor->isEmpty()) {
             return None::create();
         }
 
-        return new Some($this->method($constructor->getName()));
+        return new Some($this->method($constructor->get()->getName()));
     }
 
     /**
@@ -1178,16 +1178,16 @@ final class Reflector implements Contracts\Reflector, InstanceComparator
     /**
      * The name of the scalar type that backs the enum, none when it has none.
      *
-     * @param  ReflectionNamedType|null  $backing
+     * @param  Option<ReflectionNamedType>  $backing
      * @return None|Some<string>
      */
-    private function backingTypeName(ReflectionNamedType|null $backing = null): None|Some
+    private function backingTypeName(Option $backing = new None()): None|Some
     {
-        if ($backing === null) {
+        if ($backing->isEmpty()) {
             return None::create();
         }
 
-        return new Some((string) $backing);
+        return new Some((string) $backing->get());
     }
 
     /**

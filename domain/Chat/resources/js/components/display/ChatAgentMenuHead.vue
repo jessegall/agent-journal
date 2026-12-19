@@ -24,6 +24,8 @@ defineProps<{
             </template>
             <template #subline>{{ agent.line }}</template>
         </NameBlock>
-        <ItemMenuButton :mark="agent.contextMenu" :subject="agent.name" />
+        <template v-if="agent.contextMenu">
+            <ItemMenuButton :mark="agent.contextMenu" :subject="agent.name" />
+        </template>
     </div>
 </template>

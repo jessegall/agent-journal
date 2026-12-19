@@ -8,6 +8,7 @@ use App\Engine\Drivers\Accounts\Commands\DeleteAccount\DeleteAccountCommand;
 use App\Engine\Drivers\Accounts\Commands\UpdateAccount\UpdateAccountCommand;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
@@ -67,7 +68,9 @@ final readonly class AccountMenu implements ContextMenu, LazyMenu
      */
     public static function ofAccount(Account $account): MenuData
     {
-        return MenuData::forSubject(self::KEY, $account->id, [MenuGroupData::ofDelete(self::removalOf($account))])
+        $removal = new Some(self::removalOf($account));
+
+        return MenuData::forSubject(self::KEY, $account->id, [MenuGroupData::ofDelete($removal)])
             ->withGroup(MenuGroupData::ofActions('account', self::actionsOf($account)))
             ->withForm(__('agents.account.rename'), self::renameFormOf($account));
     }

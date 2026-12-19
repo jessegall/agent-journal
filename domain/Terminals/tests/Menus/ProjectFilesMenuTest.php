@@ -39,8 +39,8 @@ final class ProjectFilesMenuTest extends EngineTestCase
         $screen = new ProjectFilesMenu($this->frame(), $this->connection())->toMenuResponse();
 
         $this->assertFalse($screen->sections[2]->isChoosable);
-        $this->assertSame('/Users/someone/journal', $screen->sections[2]->items[0]->line);
-        $this->assertSame('Ready', $screen->sections[2]->items[1]->line);
+        $this->assertSame('/Users/someone/journal', $screen->sections[2]->items[0]->line->get());
+        $this->assertSame('Ready', $screen->sections[2]->items[1]->line->get());
     }
 
     public function test_the_start_screen_shows_the_state_of_the_copy_beside_the_tab(): void

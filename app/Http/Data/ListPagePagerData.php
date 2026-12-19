@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Spatie\LaravelData\Attributes\MapOutputName;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -15,17 +17,25 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ListPagePagerData extends JournalData
 {
+    /**
+     * @param  int  $page
+     * @param  int  $lastPage
+     * @param  Option<string>  $firstPageUrl
+     * @param  Option<string>  $previousPageUrl
+     * @param  Option<string>  $nextPageUrl
+     * @param  Option<string>  $lastPageUrl
+     */
     public function __construct(
         public readonly int $page,
         public readonly int $lastPage,
         #[MapOutputName('first_page_url')]
-        public readonly string|null $firstPageUrl = null,
+        public readonly Option $firstPageUrl = new None(),
         #[MapOutputName('prev_page_url')]
-        public readonly string|null $previousPageUrl = null,
+        public readonly Option $previousPageUrl = new None(),
         #[MapOutputName('next_page_url')]
-        public readonly string|null $nextPageUrl = null,
+        public readonly Option $nextPageUrl = new None(),
         #[MapOutputName('last_page_url')]
-        public readonly string|null $lastPageUrl = null,
+        public readonly Option $lastPageUrl = new None(),
     ) {}
 
     /**
@@ -38,13 +48,13 @@ final class ListPagePagerData extends JournalData
     {
         $lastPage = $paginator->lastPage();
 
-        return new self(
-            $paginator->currentPage(),
-            $lastPage,
-            $paginator->url(1),
-            $paginator->previousPageUrl(),
-            $paginator->nextPageUrl(),
-            $paginator->url($lastPage),
-        );
+        return self::from([
+            'page' => $paginator->currentPage(),
+            'lastPage' => $lastPage,
+            'firstPageUrl' => $paginator->url(1),
+            'previousPageUrl' => $paginator->previousPageUrl(),
+            'nextPageUrl' => $paginator->nextPageUrl(),
+            'lastPageUrl' => $paginator->url($lastPage),
+        ]);
     }
 }

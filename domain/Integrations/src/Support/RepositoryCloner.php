@@ -63,7 +63,7 @@ final readonly class RepositoryCloner
      */
     public function findAttempt(string $containerName): Option
     {
-        return Option::fromValue($this->docker->inspectNamed($containerName))->map(self::idOf(...));
+        return $this->docker->inspectNamed($containerName)->map(self::idOf(...));
     }
 
     /**

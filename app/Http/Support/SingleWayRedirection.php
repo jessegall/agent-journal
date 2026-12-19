@@ -42,7 +42,7 @@ final readonly class SingleWayRedirection
             return $this->back->map($this->backAddress(...));
         }
 
-        return Option::fromValue($this->options[0]->href);
+        return $this->options[0]->href;
     }
 
     /**
@@ -58,6 +58,6 @@ final readonly class SingleWayRedirection
      */
     private function backAddress(string $href): string
     {
-        return SetupActionData::back($href)->href ?? $href;
+        return SetupActionData::back($href)->href->getOrElse($href);
     }
 }

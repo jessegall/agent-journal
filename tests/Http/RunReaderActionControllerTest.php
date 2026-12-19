@@ -306,6 +306,6 @@ final class RunReaderActionControllerTest extends EngineTestCase
     {
         $delete = Task::query()->findOrFail($taskId)->recordActions()->delete;
 
-        return (string) $delete?->href;
+        return $delete->get()->href->get();
     }
 }

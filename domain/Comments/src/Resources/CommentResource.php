@@ -33,6 +33,7 @@ final class CommentResource extends JournalResource implements ActionNotice
      * @param  string  $record
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  Option<CommentResource>  $parentComment
      * @param  Collection<int, CommentResource>  $replies
      */
     public function __construct(
@@ -44,6 +45,8 @@ final class CommentResource extends JournalResource implements ActionNotice
         public readonly string $record,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        #[RelatedResourceOf(Comment::class)]
+        public readonly Option $parentComment,
         #[RelatedResourceOf(Comment::class)]
         #[DataCollectionOf(CommentResource::class)]
         public readonly Collection $replies,

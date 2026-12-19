@@ -6,7 +6,9 @@ namespace App\Http\Data;
 
 use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Support\SafeMarkdown;
@@ -30,9 +32,9 @@ class RecordReaderData extends JournalData implements Contextual
      * @param  string|Optional  $meta
      * @param  string|Optional  $subtitle
      * @param  list<string>  $facts
-     * @param  string|null  $contextMenu
-     * @param  MenuData|null  $menu
-     * @param  string|null  $bodyMarkdown
+     * @param  Option<string>  $contextMenu
+     * @param  Option<MenuData>  $menu
+     * @param  Option<string>  $bodyMarkdown
      * @param  list<ReaderFieldData>  $fields
      * @param  list<ReaderSettingData>  $settings
      * @param  string|Optional  $body
@@ -51,10 +53,10 @@ class RecordReaderData extends JournalData implements Contextual
         public readonly string|Optional $meta = new Optional(),
         public readonly string|Optional $subtitle = new Optional(),
         public readonly array $facts = [],
-        public readonly string|null $contextMenu = null,
-        public readonly MenuData|null $menu = null,
+        public readonly Option $contextMenu = new None(),
+        public readonly Option $menu = new None(),
         #[Hidden]
-        public readonly string|null $bodyMarkdown = null,
+        public readonly Option $bodyMarkdown = new None(),
         #[DataCollectionOf(ReaderFieldData::class)]
         public readonly array $fields = [],
         #[DataCollectionOf(ReaderSettingData::class)]
@@ -109,10 +111,14 @@ class RecordReaderData extends JournalData implements Contextual
     /**
      * The reader with the menu of what can be done with its record, and the mark that opens it again; no mark for a menu
      * no list opens.
+     *
+     * @param  Option<string>|string  $mark
+     * @param  MenuData  $menu
+     * @return static
      */
-    public function withContextMenu(string|null $mark, MenuData $menu): static
+    public function withContextMenu(Option|string $mark, MenuData $menu): static
     {
-        return clone ($this, ['contextMenu' => $mark, 'menu' => $menu]);
+        return clone ($this, ['contextMenu' => Option::ensure($mark), 'menu' => new Some($menu)]);
     }
 
     /**
@@ -195,7 +201,7 @@ class RecordReaderData extends JournalData implements Contextual
     {
         $html = SafeMarkdown::htmlOf($markdown);
 
-        return clone ($this, ['bodyHtml' => $html, 'bodyMarkdown' => $markdown]);
+        return clone ($this, ['bodyHtml' => $html, 'bodyMarkdown' => new Some($markdown)]);
     }
 
     /**
@@ -226,11 +232,11 @@ class RecordReaderData extends JournalData implements Contextual
      */
     public function withOutline(string $title): static
     {
-        if ($this->bodyMarkdown === null) {
+        if ($this->bodyMarkdown->isEmpty()) {
             return $this;
         }
 
-        $entries = SafeMarkdown::outlineOf($this->bodyMarkdown);
+        $entries = SafeMarkdown::outlineOf($this->bodyMarkdown->get());
 
         if ($entries === []) {
             return $this;
@@ -244,11 +250,11 @@ class RecordReaderData extends JournalData implements Contextual
      */
     public function withTextBlocksOf(string $reference): static
     {
-        if ($this->bodyMarkdown === null) {
+        if ($this->bodyMarkdown->isEmpty()) {
             return $this;
         }
 
-        return clone ($this, ['textBlocks' => TextBlockData::listOf($this->bodyMarkdown, $reference)]);
+        return clone ($this, ['textBlocks' => TextBlockData::listOf($this->bodyMarkdown->get(), $reference)]);
     }
 
     /**

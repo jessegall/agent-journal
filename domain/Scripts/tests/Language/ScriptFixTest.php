@@ -44,9 +44,9 @@ final class ScriptFixTest extends EngineTestCase
     private function fixOf(string $source): ScriptFixData
     {
         $problems = ScriptCompilationData::ofSource($source)->problems;
-        $fixed = array_values(array_filter($problems, static fn ($problem): bool => $problem->fix !== null));
+        $fixed = array_values(array_filter($problems, static fn ($problem): bool => $problem->fix->isDefined()));
 
-        return $fixed[0]->fix;
+        return $fixed[0]->fix->get();
     }
 
     /**
@@ -56,8 +56,8 @@ final class ScriptFixTest extends EngineTestCase
     {
         $label = ScriptFix::writeAtLineEnd(1, '')->label;
         $problems = ScriptCompilationData::ofSource($source)->problems;
-        $problem = array_find($problems, static fn ($problem): bool => $problem->fix?->label === $label);
+        $problem = array_find($problems, static fn ($problem): bool => $problem->fix->filter(static fn (ScriptFixData $fix): bool => $fix->label === $label)->isDefined());
 
-        return $problem->fix;
+        return $problem->fix->get();
     }
 }

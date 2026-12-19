@@ -98,8 +98,11 @@ interface DockerService
 
     /**
      * The container under the name as Docker reports it, running or not, if Docker holds one.
+     *
+     * @param  string  $name
+     * @return Option<ContainerInspection>
      */
-    public function inspectNamed(string $name): ContainerInspection|null;
+    public function inspectNamed(string $name): Option;
 
     /**
      * Starts a container that was made but never started.
@@ -146,8 +149,11 @@ interface DockerService
 
     /**
      * The exit code of a container that stopped; none while it runs.
+     *
+     * @param  string  $containerId
+     * @return Option<int>
      */
-    public function exitCodeOf(string $containerId): int|null;
+    public function exitCodeOf(string $containerId): Option;
 
     /**
      * Removes the container of the id, stopping it first when it still runs.

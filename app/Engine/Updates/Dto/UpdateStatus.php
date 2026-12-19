@@ -7,6 +7,7 @@ namespace App\Engine\Updates\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Updates\Enums\UpdateBarStatus;
 use App\Engine\Updates\Enums\UpdateResult;
 use App\Engine\Updates\Enums\UpdateStep;
@@ -204,7 +205,7 @@ final class UpdateStatus extends JournalDto
             return None::create();
         }
 
-        return $this->result->map(self::endedBarOf(...))->filter(self::isShown(...));
+        return $this->result->flatMap(self::endedBarOf(...));
     }
 
     /**
@@ -293,22 +294,17 @@ final class UpdateStatus extends JournalDto
 
     /**
      * The bar of an update that ended with the result: done when it updated, failed when it failed, none otherwise.
+     *
+     * @param  UpdateResult  $result
+     * @return Option<UpdateBarStatus>
      */
-    private static function endedBarOf(UpdateResult $result): UpdateBarStatus|null
+    private static function endedBarOf(UpdateResult $result): Option
     {
         return match (true) {
-            $result->is(UpdateResult::Updated) => UpdateBarStatus::Done,
-            $result->is(UpdateResult::Failed) => UpdateBarStatus::Failed,
-            default => null,
+            $result->is(UpdateResult::Updated) => new Some(UpdateBarStatus::Done),
+            $result->is(UpdateResult::Failed) => new Some(UpdateBarStatus::Failed),
+            default => new None(),
         };
-    }
-
-    /**
-     * Whether a bar was chosen.
-     */
-    private static function isShown(UpdateBarStatus|null $status = null): bool
-    {
-        return $status !== null;
     }
 
     /**

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Memory\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\IntegerValuesBetween;
 use Laravel\Mcp\Request;
 use Override;
@@ -34,10 +35,13 @@ final class WeighMemoriesData extends JournalData
 
     /**
      * The weight given to the memory of the number; null when it is not weighed.
+     *
+     * @param  int  $number
+     * @return Option<int>
      */
-    public function weightOf(int $number): int|null
+    public function weightOf(int $number): Option
     {
-        return $this->weights[$number] ?? null;
+        return Option::fromValue($this->weights[$number] ?? null);
     }
 
     /**

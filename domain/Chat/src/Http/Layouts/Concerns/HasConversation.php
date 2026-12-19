@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Layouts\Concerns;
 
 use App\Engine\Actors\CurrentActor;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Presence\Events\PresenceEvent;
 use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Http\Attributes\DataResolver;
@@ -34,6 +36,7 @@ use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentWaitEvent;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Resources\MessageResource;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
 use Inertia\ScrollProp;
@@ -43,8 +46,8 @@ use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
+use Spatie\TypeScriptTransformer\Attributes\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
-use Domain\Core\Inboxes\Resources\MessageResource;
 
 /**
  * A page that holds the conversation of the chat its address names: the chat's own page, or a panel of another page. The
@@ -91,9 +94,13 @@ trait HasConversation
 
     /**
      * The newest of them, read again as something happens in the chat.
+     *
+     * @var LiveProp|Option<ChatEntryListData>
      */
+    #[Optional]
+    #[TypeScriptType(Option::class.'<'.ChatEntryListData::class.'>')]
     #[DataResolver(NewestChatEntriesDataResolver::class, reloadSignals: ChatPageLayout::CONVERSATION_EVENTS)]
-    public LiveProp|ChatEntryListData|null $newestEntries;
+    public LiveProp|Option $newestEntries;
 
     /**
      * The agent's latest commands, each broadcast delivering them without a reload, unthrottled.
@@ -102,7 +109,7 @@ trait HasConversation
      */
     #[DataCollectionOf(ChatAgentActivityData::class)]
     #[TypeScriptType('list<'.ChatAgentActivityData::class.'>')]
-    #[DataResolver(ChatAgentActivityDataResolver::class, reloadSignals: [ChatAgentActivityShown::class], throttle: 0)]
+    #[DataResolver(ChatAgentActivityDataResolver::class, reloadSignals: [ChatAgentActivityShown::class], throttle: new Some(0))]
     public LiveProp|array $agentActivity;
 
     /**
@@ -125,9 +132,13 @@ trait HasConversation
     /**
      * The menu of the chat's agent below the message box, read again when the agent or its runs change; none for a chat
      * without an agent.
+     *
+     * @var LiveProp|Option<ChatAgentMenuData>
      */
     #[Computed]
-    public LiveProp|ChatAgentMenuData|null $agentMenu {
+    #[Optional]
+    #[TypeScriptType(Option::class.'<'.ChatAgentMenuData::class.'>')]
+    public LiveProp|Option $agentMenu {
         get => DataResolver::liveReadOf($this->agentMenuOf(...), [
             AgentEvent::class,
             ChatEvent::class,
@@ -145,12 +156,13 @@ trait HasConversation
 
     /**
      * Builds the menu of the chat's agent, or none for a chat without an agent.
+     *
+     * @return Option<ChatAgentMenuData>
      */
-    private function agentMenuOf(): ChatAgentMenuData|null
+    private function agentMenuOf(): Option
     {
         return $this->agentBars->agent()
-            ->map(static fn (ChatAgentData $agent): ChatAgentMenuData => ChatAgentMenuData::from(['agent' => $agent]))
-            ->getOrElse(null);
+            ->map(static fn (ChatAgentData $agent): ChatAgentMenuData => ChatAgentMenuData::from(['agent' => $agent]));
     }
 
     /**

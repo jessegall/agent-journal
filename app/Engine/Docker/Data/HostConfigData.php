@@ -115,13 +115,13 @@ final class HostConfigData extends JournalData
      */
     private static function limitsOf(ContainerStart $start): array
     {
-        if ($start->limit === null) {
+        if ($start->limit->isEmpty()) {
             return [];
         }
 
         return [
-            'nanoCpus' => $start->limit->nanoCpus,
-            'memoryBytes' => $start->limit->memoryBytes,
+            'nanoCpus' => $start->limit->get()->nanoCpus,
+            'memoryBytes' => $start->limit->get()->memoryBytes,
         ];
     }
 
@@ -133,9 +133,9 @@ final class HostConfigData extends JournalData
      */
     private static function networkOf(ContainerStart $start): array
     {
-        if ($start->networkOf !== null) {
+        if ($start->networkOf->isDefined()) {
             return [
-                'networkMode' => "container:{$start->networkOf}",
+                'networkMode' => "container:{$start->networkOf->get()}",
             ];
         }
 

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Actions;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Http\Actions\Dto\MarkPreview;
 use App\Http\Pages\Enums\MarkStep;
 use App\Mcp\JournalTool;
@@ -21,9 +23,9 @@ final readonly class ActionDefinition
      * @param  MarkPreview  $line
      * @param  list<class-string<JournalTool>>  $tools
      * @param  bool  $isDefault
-     * @param  class-string|null  $writer  the class that writes the line; none for a line written at the request itself
-     * @param  class-string|null  $dialog  the class that reads what the line opens; none for a line of public facts only
      * @param  int  $version  the version of the content the line keeps for its dialog
+     * @param  Option<class-string>  $writer  the class that writes the line; none for a line written at the request itself
+     * @param  Option<class-string>  $dialog  the class that reads what the line opens; none for a line of public facts only
      */
     public function __construct(
         public string $name,
@@ -31,9 +33,9 @@ final readonly class ActionDefinition
         public MarkPreview $line,
         public array $tools = [],
         public bool $isDefault = false,
-        public string|null $writer = null,
-        public string|null $dialog = null,
         public int $version = 1,
+        public Option $writer = new None(),
+        public Option $dialog = new None(),
     ) {}
 
     /**

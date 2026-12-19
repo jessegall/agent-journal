@@ -92,22 +92,10 @@ final class ScriptEvaluation implements ScriptRun
         $hasProperty = is_object($holder) && Reflector::of($holder)->hasProperty($name);
 
         if ($hasProperty) {
-            return self::scriptValueOf($holder->{$name});
+            return Option::plainValueOf($holder->{$name});
         }
 
         return null;
-    }
-
-    /**
-     * The value as a script reads it: what an Option holds, or null for an Option of none.
-     */
-    private static function scriptValueOf(mixed $value): mixed
-    {
-        if ($value instanceof Option) {
-            return $value->getOrElse(null);
-        }
-
-        return $value;
     }
 
     /**

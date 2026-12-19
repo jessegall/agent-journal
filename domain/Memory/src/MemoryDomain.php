@@ -7,6 +7,7 @@ namespace Domain\Memory;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
+use App\Engine\Options\Some;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
@@ -108,8 +109,8 @@ final readonly class MemoryDomain implements ActionMarkProvider, Domain, RecordC
                 [
                     CreateMemoryTool::class,
                 ],
-                writer: MarkMemory::class,
-                dialog: MemoryDialog::class,
+                writer: new Some(MarkMemory::class),
+                dialog: new Some(MemoryDialog::class),
             ),
             new ActionDefinition(
                 MarkMemory::EDITED,
@@ -118,8 +119,8 @@ final readonly class MemoryDomain implements ActionMarkProvider, Domain, RecordC
                 [
                     UpdateMemoryTool::class,
                 ],
-                writer: MarkMemory::class,
-                dialog: MemoryDialog::class,
+                writer: new Some(MarkMemory::class),
+                dialog: new Some(MemoryDialog::class),
             ),
             new ActionDefinition(
                 MarkMemory::WEIGHED,
@@ -128,7 +129,7 @@ final readonly class MemoryDomain implements ActionMarkProvider, Domain, RecordC
                 [
                     WeighMemoriesTool::class,
                 ],
-                writer: MarkMemory::class,
+                writer: new Some(MarkMemory::class),
             ),
         ];
     }

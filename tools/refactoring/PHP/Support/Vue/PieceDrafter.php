@@ -246,7 +246,7 @@ final class PieceDrafter
     {
         $value = $this->script->valueOf($code);
 
-        if (ScriptRole::Model->isNot($value?->role)) {
+        if (! ScriptRole::Model->isRoleOf($value)) {
             throw MarkupLeft::because("it changes {$code}");
         }
 
@@ -280,13 +280,13 @@ final class PieceDrafter
 
         $value = $this->script->valueOf($name);
 
-        if (ScriptRole::Import->is($value?->role)) {
+        if (ScriptRole::Import->isRoleOf($value)) {
             $this->imports[] = $name;
 
             return;
         }
 
-        if (ScriptRole::Model->isNot($value?->role) && $this->movesAlong($name)) {
+        if (! ScriptRole::Model->isRoleOf($value) && $this->movesAlong($name)) {
             return;
         }
 
@@ -399,7 +399,7 @@ final class PieceDrafter
                 continue;
             }
 
-            throw_if(ScriptRole::Import->isNot($this->script->valueOf($name)?->role) && ! $this->movesAlong($name), MarkupLeft::because($name));
+            throw_if(! ScriptRole::Import->isRoleOf($this->script->valueOf($name)) && ! $this->movesAlong($name), MarkupLeft::because($name));
 
             if (! isset($this->declarations[$name])) {
                 $this->imports[] = $name;
@@ -500,8 +500,8 @@ final class PieceDrafter
 
         $value = $this->script->valueOf($match[1]);
 
-        if (ScriptRole::Action->isNot($value?->role)) {
-            throw_if(ScriptRole::Import->isNot($value?->role), MarkupLeft::because("a listener does more than one call: {$code}"));
+        if (! ScriptRole::Action->isRoleOf($value)) {
+            throw_if(! ScriptRole::Import->isRoleOf($value), MarkupLeft::because("a listener does more than one call: {$code}"));
 
             $this->readCode($code);
 

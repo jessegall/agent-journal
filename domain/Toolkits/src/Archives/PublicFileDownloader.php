@@ -8,6 +8,7 @@ use App\Engine\Http\Contracts\DnsHostResolver;
 use App\Engine\Http\Contracts\PrivateHttpClient;
 use App\Engine\Http\Exceptions\PublicAddressRefused;
 use App\Engine\Http\PublicLink;
+use App\Engine\Options\Some;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
 use GuzzleHttp\Psr7\UriResolver;
 use GuzzleHttp\Psr7\Utils;
@@ -120,10 +121,10 @@ final readonly class PublicFileDownloader
                 ->get($link->url);
         } catch (ConnectionException $failed) {
             if (str_contains($failed->getMessage(), self::TOO_LARGE)) {
-                throw ArchiveRefused::tooLarge($failed);
+                throw ArchiveRefused::tooLarge(new Some($failed));
             }
 
-            throw ArchiveRefused::unreachable($failed);
+            throw ArchiveRefused::unreachable(new Some($failed));
         }
     }
 

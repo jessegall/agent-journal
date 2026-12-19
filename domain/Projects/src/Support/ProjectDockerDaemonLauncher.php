@@ -11,7 +11,6 @@ use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\DockerImage;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Dto\VolumeRemoval;
-use App\Engine\Options\Option;
 
 /**
  * Starts and stops the rootless Docker daemon of one project folder, which answers on the socket in the folder's socket
@@ -68,7 +67,7 @@ final readonly class ProjectDockerDaemonLauncher
      */
     public function start(ProjectDockerFolder $folder, string $writerId, array $projectMounts): void
     {
-        $daemon = Option::fromValue($this->docker->inspectNamed($folder->daemonName()));
+        $daemon = $this->docker->inspectNamed($folder->daemonName());
         $serving = $daemon->filter($this->serves(?, $writerId));
 
         if ($serving->isDefined()) {
@@ -106,7 +105,7 @@ final readonly class ProjectDockerDaemonLauncher
      */
     public function isRunning(ProjectDockerFolder $folder): bool
     {
-        $daemon = Option::fromValue($this->docker->inspectNamed($folder->daemonName()));
+        $daemon = $this->docker->inspectNamed($folder->daemonName());
 
         return $daemon->filter(static fn (ContainerInspection $found): bool => $found->isRunning())->isDefined();
     }
@@ -130,7 +129,7 @@ final readonly class ProjectDockerDaemonLauncher
      */
     public function stop(ProjectDockerFolder $folder): void
     {
-        $daemon = Option::fromValue($this->docker->inspectNamed($folder->daemonName()));
+        $daemon = $this->docker->inspectNamed($folder->daemonName());
 
         foreach ($daemon as $found) {
             $this->docker->stopContainer($found->id, self::STOP_GRACE_SECONDS);

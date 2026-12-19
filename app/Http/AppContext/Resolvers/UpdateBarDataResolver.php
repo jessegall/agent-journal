@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\AppContext\Resolvers;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Updates\CommitFormatter;
 use App\Engine\Updates\Dto\UpdateStatus;
 use App\Engine\Updates\Enums\UpdateBarStatus;
@@ -17,7 +19,7 @@ use Override;
 /**
  * The bar above the settings, from the status the host updater last wrote; none when no update works or ended lately.
  *
- * @implements PageResolver<UpdateBarData|null>
+ * @implements PageResolver<Option<UpdateBarData>>
  */
 final readonly class UpdateBarDataResolver implements PageResolver
 {
@@ -25,18 +27,15 @@ final readonly class UpdateBarDataResolver implements PageResolver
 
     /**
      * The bar for the update that works or ended lately; none when there is none.
+     *
+     * @return Option<UpdateBarData>
      */
     #[Override]
-    public function resolve(): UpdateBarData|null
+    public function resolve(): Option
     {
         $status = $this->folder->status();
-        $barStatus = $status->barStatus(CarbonImmutable::now());
 
-        if ($barStatus->isEmpty()) {
-            return null;
-        }
-
-        return $this->barOf($status, $barStatus->get());
+        return $status->barStatus(CarbonImmutable::now())->map($this->barOf($status, ?));
     }
 
     /**
@@ -49,10 +48,10 @@ final readonly class UpdateBarDataResolver implements PageResolver
         $stepNumber = $step->number();
         $workingStepLabel = $this->stepLabelOf($step);
         $number = $isWorking ? $stepNumber : 0;
-        $stepLabel = $isWorking ? $workingStepLabel : null;
-        $startedAt = $status->started->map(self::isoTimeOf(...))->getOrElse(null);
+        $stepLabel = Option::when($isWorking, $workingStepLabel);
+        $startedAt = $status->started->map(self::isoTimeOf(...));
         $updatesHref = route('settings');
-        $logHref = $barStatus->is(UpdateBarStatus::Failed) ? $updatesHref : null;
+        $logHref = Option::when($barStatus->is(UpdateBarStatus::Failed), $updatesHref);
 
         return UpdateBarData::builder()
             ->status($barStatus)
@@ -107,21 +106,25 @@ final readonly class UpdateBarDataResolver implements PageResolver
 
     /**
      * The muted line: what the step does, which version keeps running after a failure, nothing for a finished update.
+     *
+     * @param  UpdateStatus  $status
+     * @param  UpdateBarStatus  $barStatus
+     * @param  UpdateStep  $step
+     * @return Option<string>
      */
-    private function detailOf(UpdateStatus $status, UpdateBarStatus $barStatus, UpdateStep $step): string|null
+    private function detailOf(UpdateStatus $status, UpdateBarStatus $barStatus, UpdateStep $step): Option
     {
         if ($barStatus->is(UpdateBarStatus::Working)) {
-            return $step->detail();
+            return Option::fromValue($step->detail());
         }
 
         if ($barStatus->is(UpdateBarStatus::Failed)) {
             return $status->installed
                 ->map(CommitFormatter::shortOf(...))
-                ->map(self::keepsRunningOf(...))
-                ->getOrElse(null);
+                ->map(self::keepsRunningOf(...));
         }
 
-        return null;
+        return new None();
     }
 
     /**

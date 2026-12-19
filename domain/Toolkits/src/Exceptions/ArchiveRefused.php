@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Exceptions;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Toolkits\Archives\Dto\ArchiveMember;
 use Illuminate\Support\Number;
 use Throwable;
@@ -29,8 +31,11 @@ final class ArchiveRefused extends DomainRefusal
 
     /**
      * Refuses an archive with more or larger files than a tool needs.
+     *
+     * @param  Option<Throwable>  $previous
+     * @return self
      */
-    public static function tooLarge(Throwable|null $previous = null): self
+    public static function tooLarge(Option $previous = new None()): self
     {
         return new self('archive.too_large', __('toolkits.archive_refused.too_large'), previous: $previous);
     }
@@ -68,8 +73,11 @@ final class ArchiveRefused extends DomainRefusal
 
     /**
      * Refuses a link that does not answer with a file.
+     *
+     * @param  Option<Throwable>  $previous
+     * @return self
      */
-    public static function unreachable(Throwable|null $previous = null): self
+    public static function unreachable(Option $previous = new None()): self
     {
         return new self('archive.unreachable', __('toolkits.archive_refused.unreachable'), previous: $previous);
     }

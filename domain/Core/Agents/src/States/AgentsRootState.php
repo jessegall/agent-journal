@@ -143,7 +143,7 @@ final class AgentsRootState extends ActorState
             'segmentId' => $event->segmentId,
             'command' => $event->command,
             'title' => $event->title,
-            'inboxId' => $event->inboxId->getOrElse(null),
+            'inboxId' => $event->inboxId,
         ], $this->actorId);
     }
 

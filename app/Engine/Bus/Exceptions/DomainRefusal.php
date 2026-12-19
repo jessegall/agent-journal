@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Bus\Exceptions;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use RuntimeException;
 use Throwable;
@@ -14,13 +15,19 @@ use Throwable;
  */
 abstract class DomainRefusal extends RuntimeException
 {
+    /**
+     * @param  string  $refusal
+     * @param  string  $message
+     * @param  Option<string>|string  $field
+     * @param  Option<Throwable>|Throwable  $previous
+     */
     final protected function __construct(
         public readonly string $refusal,
         string $message,
-        private readonly string|null $field = null,
-        Throwable|null $previous = null,
+        private readonly Option|string $field = new None(),
+        Option|Throwable $previous = new None(),
     ) {
-        parent::__construct($message, previous: $previous);
+        parent::__construct($message, previous: Option::ensure($previous)->getOrElse(null));
     }
 
     /**
@@ -30,6 +37,6 @@ abstract class DomainRefusal extends RuntimeException
      */
     public function field(): Option
     {
-        return Option::fromValue($this->field);
+        return Option::ensure($this->field);
     }
 }

@@ -11,6 +11,7 @@ use Domain\Integrations\Enums\RepositoryImportStatus;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\RepositoryImport;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * The GitHub account and the import the setup is connecting, read from the session.
@@ -34,7 +35,7 @@ final readonly class SetupGithubAccountResolver
      */
     public function import(): RepositoryImport
     {
-        $importId = (string) $this->kept()->importId;
+        $importId = $this->kept()->importId->getOrThrow(new NotFoundHttpException());
 
         return $this->account()->getImport($importId);
     }

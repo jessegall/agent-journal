@@ -66,7 +66,7 @@ final readonly class DeclaredTypeReader
                     'string',
                 ],
             $expression instanceof Expr\Variable && is_string($expression->name) => $this->variableTypes($expression, $depth),
-            $expression instanceof Expr\PropertyFetch => $this->propertyTypes($expression),
+            $expression instanceof Expr\PropertyFetch => $this->propertyTypes($expression, $depth),
             $expression instanceof Expr\MethodCall, $expression instanceof Expr\NullsafeMethodCall => $this->replyTypes(
                 $expression,
                 $depth,
@@ -163,14 +163,23 @@ final readonly class DeclaredTypeReader
 
     /**
      * @param  Expr\PropertyFetch  $fetch
+     * @param  int  $depth
      * @return list<string>
      */
-    private function propertyTypes(Expr\PropertyFetch $fetch): array
+    private function propertyTypes(Expr\PropertyFetch $fetch, int $depth): array
     {
         $class = self::enclosing($fetch, Stmt\ClassLike::class);
 
         if (! $class instanceof Stmt\ClassLike || ! $fetch->name instanceof Identifier) {
             return [];
+        }
+
+        $readsThis = $fetch->var instanceof Expr\Variable && $fetch->var->name === 'this';
+
+        if (! $readsThis) {
+            $declaredType = self::declaredTypeOf(?, $fetch->name->toString());
+
+            return array_merge([], ...array_map($declaredType, $this->typesOf($fetch->var, $depth + 1)));
         }
 
         foreach ($class->getProperties() as $property) {
@@ -252,6 +261,22 @@ final readonly class DeclaredTypeReader
             fn (string $receiver) => self::declaredReturnOf($receiver, $call->name->toString()),
             $receivers,
         ));
+    }
+
+    /**
+     * The declared type of a known class's property; none for an unknown class or property.
+     *
+     * @param  string  $class
+     * @param  string  $property
+     * @return list<string>
+     */
+    private static function declaredTypeOf(string $class, string $property): array
+    {
+        if (! Reflector::exists($class) || ! Reflector::of($class)->hasProperty($property)) {
+            return [];
+        }
+
+        return array_values(iterator_to_array(Reflector::of($class)->property($property)->namedType()));
     }
 
     /**

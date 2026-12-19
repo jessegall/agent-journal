@@ -45,7 +45,11 @@ final readonly class ConstructorCallReader
 
         $placed = $call->args[$position] ?? null;
 
-        return $placed instanceof Arg && $placed->name === null ? $position : null;
+        if ($placed instanceof Arg && $placed->name === null) {
+            return $position;
+        }
+
+        return null;
     }
 
     /**

@@ -135,14 +135,14 @@ final class HandlerRegistry
     ];
 
     /**
-     * @var array<class-string<Command>, class-string<CommandHandler>>|null
+     * @var array<class-string<Command>, class-string<CommandHandler>>
      */
-    private array|null $handlers = null;
+    private array $handlers;
 
     /**
-     * @var array<string, class-string<Command>>|null
+     * @var array<string, class-string<Command>>
      */
-    private array|null $commandsByName = null;
+    private array $commandsByName;
 
     public function __construct(private readonly DomainRegistry $domains) {}
 
@@ -177,10 +177,16 @@ final class HandlerRegistry
      */
     private function all(): array
     {
-        if ($this->handlers !== null) {
-            return $this->handlers;
-        }
+        return $this->handlers ??= $this->handlersByCommand();
+    }
 
+    /**
+     * The handler beside every command of the engine and of the domains that run, by the command.
+     *
+     * @return array<class-string<Command>, class-string<CommandHandler>>
+     */
+    private function handlersByCommand(): array
+    {
         $domainCommands = $this->domains->classesOf(Domain::class, self::commandsOf(...));
 
         $commands = [
@@ -194,7 +200,7 @@ final class HandlerRegistry
             $handlers[$command] = self::handlerBeside($command);
         }
 
-        return $this->handlers = $handlers;
+        return $handlers;
     }
 
     /**

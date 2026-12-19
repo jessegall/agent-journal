@@ -30,9 +30,9 @@ use Illuminate\Support\Str;
 final class ScriptRegistry
 {
     /**
-     * @var list<RegisteredTrigger>|null
+     * @var list<RegisteredTrigger>
      */
-    private array|null $triggers = null;
+    private array $triggers;
 
     public function __construct(private readonly DomainRegistry $domains, private readonly Container $container) {}
 

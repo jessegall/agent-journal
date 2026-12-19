@@ -25,7 +25,7 @@ final class DialogDraftResolverTest extends EngineTestCase
 
         $draft = $resolver->resolve();
 
-        $this->assertNull($draft);
+        $this->assertTrue($draft->isEmpty());
         $this->assertSame(0, $queries);
     }
 }

@@ -9,6 +9,7 @@ use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Engine\Shell\Support\FolderRemover;
@@ -29,7 +30,7 @@ final class ChatTerminalLineData extends JournalData implements Contextual
      * @param  string  $text
      * @param  Option<string>  $output  none while the command runs, when it printed nothing, and for a file
      * @param  Option<string>  $refusal
-     * @param  string|null  $contextMenu
+     * @param  Option<string>  $contextMenu
      */
     public function __construct(
         #[Ulid]
@@ -38,7 +39,7 @@ final class ChatTerminalLineData extends JournalData implements Contextual
         public readonly string $text,
         public readonly Option $output,
         public readonly Option $refusal,
-        public readonly string|null $contextMenu = null,
+        public readonly Option $contextMenu = new None(),
     ) {}
 
     /**
@@ -75,6 +76,6 @@ final class ChatTerminalLineData extends JournalData implements Contextual
      */
     public function withContextMenu(string $mark): self
     {
-        return clone ($this, ['contextMenu' => $mark]);
+        return clone ($this, ['contextMenu' => new Some($mark)]);
     }
 }

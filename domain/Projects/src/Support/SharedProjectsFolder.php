@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Support;
 
+use App\Engine\Attributes\ConfigOption;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Projects\Dto\HostFolderAvailability;
 use Domain\Projects\Exceptions\ProjectRefused;
@@ -15,11 +17,15 @@ use Illuminate\Container\Attributes\Config;
  */
 final readonly class SharedProjectsFolder
 {
+    /**
+     * @param  bool  $hasHostFolders
+     * @param  Option<string>  $folder
+     */
     public function __construct(
         #[Config('journal.projects.host_folders')]
         private bool $hasHostFolders,
-        #[Config('journal.projects.host_folder')]
-        private string|null $folder = null,
+        #[ConfigOption('journal.projects.host_folder')]
+        private Option $folder = new None(),
     ) {}
 
     /**
@@ -27,9 +33,9 @@ final readonly class SharedProjectsFolder
      */
     public function contains(string $folder): bool
     {
-        $shared = rtrim((string) $this->folder, '/');
-
-        return Option::fromValue($shared)->isDefined() && str_starts_with($folder, "{$shared}/");
+        return $this->folder
+            ->filter(static fn (string $shared): bool => str_starts_with($folder, rtrim($shared, '/').'/'))
+            ->isDefined();
     }
 
     /**

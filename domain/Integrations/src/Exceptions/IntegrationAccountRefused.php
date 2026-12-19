@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Integrations\Exceptions;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Integrations\Enums\IntegrationReadiness;
 use Throwable;
 
@@ -115,8 +117,12 @@ final class IntegrationAccountRefused extends DomainRefusal
 
     /**
      * Refuses for now when the service cannot be reached or fails to answer.
+     *
+     * @param  string  $provider
+     * @param  Option<Throwable>  $cause
+     * @return self
      */
-    public static function unreachable(string $provider, Throwable|null $cause = null): self
+    public static function unreachable(string $provider, Option $cause = new None()): self
     {
         $message = __('integrations.account_refused.not_answering', ['provider' => $provider]);
 

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Pages\Setups\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Setups\Dto\Setup;
 use App\Engine\Setups\Enums\SetupRunChange;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -20,9 +22,13 @@ final class SetupActionData extends JournalData
      */
     public const string BACK_PARAMETER = 'back';
 
+    /**
+     * @param  string  $label
+     * @param  Option<string>  $href
+     */
     public function __construct(
         public readonly string $label,
-        public readonly string|null $href = null,
+        public readonly Option $href = new None(),
     ) {}
 
     /**
@@ -33,7 +39,7 @@ final class SetupActionData extends JournalData
         $separator = str_contains($href, '?') ? '&' : '?';
         $marked = $href.$separator.self::BACK_PARAMETER.'=1';
 
-        return new self(__('core.pages.setups.action.back.label'), $marked);
+        return new self(__('core.pages.setups.action.back.label'), Option::fromValue($marked));
     }
 
     /**
@@ -43,6 +49,6 @@ final class SetupActionData extends JournalData
     {
         $href = route('setups.update', ['setup' => $setup->key, 'change' => SetupRunChange::Skip]);
 
-        return new self(__('core.pages.setups.action.skip.label'), $href);
+        return new self(__('core.pages.setups.action.skip.label'), Option::fromValue($href));
     }
 }

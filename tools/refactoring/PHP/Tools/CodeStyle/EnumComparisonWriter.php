@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
+use App\Engine\Options\Option;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
@@ -17,6 +18,7 @@ use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\NullsafeMethodCall;
 use PhpParser\Node\Expr\NullsafePropertyFetch;
+use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Enum_;
 use PhpParser\Node\Stmt\TraitUse;
@@ -32,7 +34,7 @@ use Tools\Refactoring\PHP\Support\TreeFile;
 /**
  * Fixes what EnumComparisonValidator finds: every enum of the project uses ComparesSelf, a case compared with === or
  * !== becomes is() or isNot() on the other value, and in_array over cases becomes isOneOf() or isNotOneOf(). A value
- * that may be missing, named in the --list file as `<file>:<line>`, is handed to the case instead:
+ * that may be missing, named in the --list file as `<file>:<line>`, becomes an Option that selects the case:
  *   php tools/refactor compare-enums [--list=<file>] [--apply]
  */
 final class EnumComparisonWriter extends RefactorTool implements ArgumentReceiver
@@ -110,7 +112,7 @@ final class EnumComparisonWriter extends RefactorTool implements ArgumentReceive
         }
 
         if ($expression instanceof Identical || $expression instanceof NotIdentical) {
-            $file->replace($expression, self::callOfComparison($expression, $cases[0], $this->isNullable($file, $expression)));
+            $file->replace($expression, self::callOfComparison($file, $expression, $cases[0], $this->isNullable($file, $expression)));
 
             return;
         }
@@ -129,15 +131,25 @@ final class EnumComparisonWriter extends RefactorTool implements ArgumentReceive
     }
 
     /**
-     * The is() or isNot() call that compares the same values as the comparison.
+     * The is() or isNot() call that compares the same values as the comparison; a value that may be missing becomes an
+     * Option that selects the case.
      */
-    private static function callOfComparison(Identical|NotIdentical $comparison, ClassConstFetch $case, bool $isNullable): MethodCall
-    {
+    private static function callOfComparison(
+        TreeFile $file,
+        Identical|NotIdentical $comparison,
+        ClassConstFetch $case,
+        bool $isNullable,
+    ): MethodCall {
         $method = $comparison instanceof Identical ? 'is' : 'isNot';
         $other = $comparison->left === $case ? $comparison->right : $comparison->left;
 
         if ($isNullable) {
-            return new MethodCall($case, $method, [new Arg($other)]);
+            $file->import(Option::class);
+
+            $option = new StaticCall(new Name('Option'), 'fromValue', [new Arg($other)]);
+            $selected = new MethodCall($option, 'select', [new Arg($case)]);
+
+            return new MethodCall($selected, $method === 'is' ? 'isDefined' : 'isEmpty');
         }
 
         return new MethodCall($other, $method, [new Arg($case)]);
@@ -252,7 +264,7 @@ final class EnumComparisonWriter extends RefactorTool implements ArgumentReceive
     // ----------[ Tests ]----------
 
     /**
-     * Every enum gets the trait, and its compared cases go through it; a value that may be missing is handed to the case.
+     * Every enum gets the trait, and its compared cases go through it; a value that may be missing becomes an Option.
      */
     #[Override]
     public static function tests(): RefactorToolTestCase
@@ -267,7 +279,7 @@ final class EnumComparisonWriter extends RefactorTool implements ArgumentReceive
             {
                 return [
                     new ToolFixtureCase(
-                        'an enum gets ComparesSelf, === and !== become is() and isNot(), in_array becomes isOneOf() or isNotOneOf(), a listed value goes to the case, and a constant stays',
+                        'an enum gets ComparesSelf, === and !== become is() and isNot(), in_array becomes isOneOf() or isNotOneOf(), a value that may be missing becomes an Option that selects the case, and a constant stays',
                         EnumComparisonWriter::fromArguments([
                             'tests/Fixtures/RefactorTools/EnumComparisons/Garden.php:17',
                         ]),

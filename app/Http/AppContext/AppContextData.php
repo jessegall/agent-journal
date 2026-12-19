@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\AppContext;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use App\Engine\Updates\Events\UpdateEvent;
 use App\Http\AppContext\Resolvers\InstallationDataResolver;
 use App\Http\AppContext\Resolvers\MenuReplyResolver;
@@ -55,10 +56,10 @@ final class AppContextData extends JournalData implements ProvidesInertiaPropert
      * The update the journal works on or finished lately, shown above every page and read again whenever the updater
      * reports a change; none when no update shows.
      *
-     * @var LiveProp|UpdateBarData|null
+     * @var LiveProp|Option<UpdateBarData>
      */
     #[DataResolver(UpdateBarDataResolver::class, reloadSignals: [UpdateEvent::class])]
-    public LiveProp|UpdateBarData|null $updateBar;
+    public LiveProp|Option $updateBar;
 
     /**
      * The records the search palette lists for the words a partial reload sends; read only when requested.

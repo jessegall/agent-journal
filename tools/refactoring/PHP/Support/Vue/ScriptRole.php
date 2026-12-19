@@ -17,4 +17,12 @@ enum ScriptRole
     case Model;
     case Action;
     case Emitter;
+
+    /**
+     * Whether the name's value has this role; false for a name the script does not explain.
+     */
+    public function isRoleOf(ScriptValue|null $value): bool
+    {
+        return $value instanceof ScriptValue && $value->role->is($this);
+    }
 }

@@ -10,6 +10,7 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Instructions\Contracts\InstructionSourceProvider;
+use App\Engine\Options\Some;
 use App\Engine\Scripting\Contracts\ScriptPageProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
@@ -167,28 +168,33 @@ final readonly class ChatDomain implements ActionMarkProvider, ContextMenuProvid
                 MarkRegistry::START,
                 MarkStep::Lifecycle,
                 $startLine,
-                writer: MarkSessionStart::class,
-                dialog: SessionDialog::class,
+                writer: new Some(MarkSessionStart::class),
+                dialog: new Some(SessionDialog::class),
             ),
             new ActionDefinition(
                 MarkRegistry::COMPACT,
                 MarkStep::Lifecycle,
                 $compactLine,
-                writer: MarkSessionCompaction::class,
+                writer: new Some(MarkSessionCompaction::class),
             ),
-            new ActionDefinition(MarkRegistry::DONE, MarkStep::Lifecycle, $doneLine, writer: MarkTurnDone::class),
+            new ActionDefinition(
+                MarkRegistry::DONE,
+                MarkStep::Lifecycle,
+                $doneLine,
+                writer: new Some(MarkTurnDone::class),
+            ),
             new ActionDefinition(
                 MarkRegistry::STOPPED,
                 MarkStep::Lifecycle,
                 $stoppedLine,
-                writer: MarkStoppedRun::class,
+                writer: new Some(MarkStoppedRun::class),
             ),
             new ActionDefinition(
                 MarkRegistry::PROCESS,
                 MarkStep::Process,
                 $processLine,
-                writer: MarkProcessOfChat::class,
-                dialog: ProcessDialog::class,
+                writer: new Some(MarkProcessOfChat::class),
+                dialog: new Some(ProcessDialog::class),
             ),
         ];
     }

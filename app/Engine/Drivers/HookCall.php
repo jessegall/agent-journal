@@ -134,10 +134,12 @@ final readonly class HookCall
 
     /**
      * The shell command of the call; null when the call is not about the shell.
+     *
+     * @return Option<string>
      */
-    public function shellCommand(): string|null
+    public function shellCommand(): Option
     {
-        return $this->shellCall->map(static fn (ShellCall $shell): string => $shell->command)->getOrElse(null);
+        return $this->shellCall->map(static fn (ShellCall $shell): string => $shell->command);
     }
 
     /**

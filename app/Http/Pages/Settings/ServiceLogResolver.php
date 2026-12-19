@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Settings;
 
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Dto\ContainerInspection;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -79,7 +80,7 @@ final readonly class ServiceLogResolver implements PageResolver
     {
         $inspection = $this->docker->inspectNamed($container);
 
-        if ($inspection?->hasLabel(ContainerStart::PROBE_LABEL, 'yes') === true) {
+        if ($inspection->filter(self::isProbe(...))->isDefined()) {
             return None::create();
         }
 
@@ -95,5 +96,13 @@ final readonly class ServiceLogResolver implements PageResolver
     private static function printedLinesOf(string $text): array
     {
         return array_values(array_filter(explode("\n", $text)));
+    }
+
+    /**
+     * Whether the container only probes an agent's image.
+     */
+    private static function isProbe(ContainerInspection $container): bool
+    {
+        return $container->hasLabel(ContainerStart::PROBE_LABEL, 'yes');
     }
 }

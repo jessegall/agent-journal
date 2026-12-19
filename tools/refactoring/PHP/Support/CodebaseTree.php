@@ -247,15 +247,14 @@ final class CodebaseTree
         }
 
         $file = $this->declaringFileOf($class);
-        $declarations = $this->finder->findInstanceOf($file->statements, ClassLike::class);
 
-        foreach ($declarations as $declaration) {
-            if ($declaration->namespacedName?->toString() === $class) {
-                return $declaration;
-            }
-        }
+        /** @var ClassLike|null $declaration */
+        $declaration = $this->finder->findFirst(
+            $file->statements,
+            static fn (Node $node): bool => $node instanceof ClassLike && $node->namespacedName?->toString() === $class,
+        );
 
-        return null;
+        return $declaration;
     }
 
     /**

@@ -56,7 +56,7 @@ final readonly class ServicesDataResolver implements PageResolver
         return ServicesData::from([
             'engine' => $engine,
             'agents' => $agents,
-            'reportedAt' => $reportedAt->map(self::isoOf(...))->getOrElse(null),
+            'reportedAt' => $reportedAt->map(self::isoOf(...)),
             'staleNotice' => $this->staleNotice($reportedAt),
             'labels' => $this->labels(),
         ]);
@@ -222,22 +222,22 @@ final readonly class ServicesDataResolver implements PageResolver
      * The notice that the updater stopped reporting, or none while it reports.
      *
      * @param  Option<CarbonImmutable>  $reportedAt
-     * @return string|null
+     * @return Option<string>
      */
-    private function staleNotice(Option $reportedAt = new None()): string|null
+    private function staleNotice(Option $reportedAt = new None()): Option
     {
         if ($reportedAt->isEmpty()) {
-            return __('core.pages.settings.services.never_reported');
+            return Option::fromValue(__('core.pages.settings.services.never_reported'));
         }
 
         $silentSeconds = (int) $reportedAt->get()->diffInSeconds(CarbonImmutable::now(), true);
         $silentMinutes = intdiv($silentSeconds, 60);
 
         if ($silentSeconds < self::SILENT_AFTER_SECONDS) {
-            return null;
+            return new None();
         }
 
-        return trans_choice('core.pages.settings.services.silent', $silentMinutes, ['minutes' => $silentMinutes]);
+        return Option::fromValue(trans_choice('core.pages.settings.services.silent', $silentMinutes, ['minutes' => $silentMinutes]));
     }
 
     /**

@@ -6,7 +6,6 @@ namespace Domain\Core\Agents\Commands\HoldAgentNotice;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Options\Option;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Generator;
@@ -23,6 +22,6 @@ final readonly class HoldAgentNoticeHandler extends CommandHandler
      */
     public function handle(HoldAgentNoticeCommand $command, HoldAgentNoticeData $data): Generator
     {
-        yield new AgentNoticeHeld($command->actorId, $data->source, $data->text, Option::fromValue($data->inboxId));
+        yield new AgentNoticeHeld($command->actorId, $data->source, $data->text, $data->inboxId);
     }
 }

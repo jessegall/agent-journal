@@ -22,7 +22,7 @@ use Override;
  * The signed-in actor's newest draft of a creation dialog, read from the domain that drafts them; none while no domain
  * does.
  *
- * @implements PageResolver<DialogDraftData|null>
+ * @implements PageResolver<Option<DialogDraftData>>
  */
 final readonly class DialogDraftResolver implements PageResolver
 {
@@ -40,35 +40,40 @@ final readonly class DialogDraftResolver implements PageResolver
 
     /**
      * The draft the page's address names, or none; an address that names no draft reads nothing.
+     *
+     * @return Option<DialogDraftData>
      */
     #[Override]
-    public function resolve(): DialogDraftData|null
+    public function resolve(): Option
     {
         $id = $this->request->draftId();
 
         if (Option::fromValue($id)->isEmpty()) {
-            return null;
+            return new None();
         }
 
         return $this->reader()
-            ->flatMap(fn (DialogDraftReader $reader): Option => $reader->find($this->current->actor(), $id))
-            ->getOrElse(null);
+            ->flatMap(fn (DialogDraftReader $reader): Option => $reader->find($this->current->actor(), $id));
     }
 
     /**
      * The address a form is drafted at; null when no domain drafts.
+     *
+     * @return Option<string>
      */
-    public function address(): string|null
+    public function address(): Option
     {
-        return $this->reader()->map(static fn (DialogDraftReader $reader): string => $reader->address())->getOrElse(null);
+        return $this->reader()->map(static fn (DialogDraftReader $reader): string => $reader->address());
     }
 
     /**
      * Why no agent can draft now; null while agents can, or when no domain drafts.
+     *
+     * @return Option<DraftingOffData>
      */
-    public function offReason(): DraftingOffData|null
+    public function offReason(): Option
     {
-        return $this->reader()->flatMap(self::offReasonOf(...))->getOrElse(null);
+        return $this->reader()->flatMap(self::offReasonOf(...));
     }
 
     /**

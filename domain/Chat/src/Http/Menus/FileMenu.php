@@ -15,8 +15,8 @@ use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\MenuRequest;
 use Domain\Chat\Data\FileActionsData;
 use Domain\Core\Inboxes\InboxesApi;
-use Override;
 use Domain\Core\Inboxes\Resources\UploadResource;
+use Override;
 
 /**
  * The menu of one file given in a chat: its actions, the same as on its preview, and copying its name; none for a file

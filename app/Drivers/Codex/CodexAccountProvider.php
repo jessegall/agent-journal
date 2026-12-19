@@ -236,9 +236,7 @@ final readonly class CodexAccountProvider extends AccountProvider
      */
     private static function emailOf(string $token): Option
     {
-        $identity = CodexIdentity::from(json_decode(self::payloadOf($token), true));
-
-        return Option::fromValue($identity->email);
+        return CodexIdentity::from(json_decode(self::payloadOf($token), true))->email;
     }
 
     /**

@@ -14,7 +14,8 @@ use App\Engine\Bus\Contracts;
 use App\Engine\Bus\Exceptions\TargetUnresolved;
 use App\Engine\Domains\DomainModel;
 use App\Engine\Domains\RootModel;
-use App\Engine\Options\Option;
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedParameter;
@@ -73,7 +74,7 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
         $values = [];
         $children = [];
         $targets = [];
-        $root = null;
+        $root = new None();
 
         foreach ($this->publicPropertiesOf($command) as $property) {
             foreach ($property->findAttribute(AuthenticatedActor::class) as $authenticated) {
@@ -87,39 +88,23 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
 
                 $targets[$target->propertyName()] = $resolved;
 
-                $root ??= $resolved instanceof RootModel ? $resolved : null;
+                if ($root->isEmpty() && $resolved instanceof RootModel) {
+                    $root = new Some($resolved);
+                }
             }
 
             array_push($children, ...$property->findAttribute(Child::class));
         }
 
         foreach ($children as $child) {
-            $under = $child->parentIn($targets)->getOrElse($root);
+            $under = $child->parentIn($targets)->orElse($root)->getOrThrow(
+                TargetUnresolved::childWithoutRoot($command::class, $child->propertyName()),
+            );
 
-            $values[$child->parameterName()] = $child->childIn($command, self::rootFor($command, $child, $under));
+            $values[$child->parameterName()] = $child->childIn($command, $under);
         }
 
         return $values;
-    }
-
-    /**
-     * The root target a child is found under, or an Option of it; refused when the command targets none.
-     *
-     * @param  Command  $command
-     * @param  Child  $child
-     * @param  RootModel|Option<RootModel>|null  $root
-     * @return RootModel|Option<RootModel>
-     */
-    private static function rootFor(
-        Command $command,
-        Child $child,
-        RootModel|Option|null $root = null,
-    ): RootModel|Option {
-        if ($root === null) {
-            throw TargetUnresolved::childWithoutRoot($command::class, $child->propertyName());
-        }
-
-        return $root;
     }
 
     /**

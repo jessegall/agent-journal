@@ -50,7 +50,7 @@ final readonly class ContainerDescriptor
     public static function ofStart(ContainerStart $start): self
     {
         $mounts = array_map(self::requestedMount(...), $start->mounts);
-        $workingFolder = Option::fromValue($start->workingFolder);
+        $workingFolder = $start->workingFolder;
 
         return self::described($start->image, $start->command, $start->labels, $mounts, $workingFolder);
     }

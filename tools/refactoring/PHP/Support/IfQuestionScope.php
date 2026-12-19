@@ -261,13 +261,13 @@ final readonly class IfQuestionScope
             return null;
         }
 
-        $reply = $type->method($method)->returnType()->getOrElse(null);
+        $reply = $type->method($method)->returnType();
 
-        if ($reply === null) {
+        if ($reply->isEmpty()) {
             return null;
         }
 
-        return self::typeCode($reply, new Some($class));
+        return self::typeCode($reply->get(), new Some($class));
     }
 
     /**

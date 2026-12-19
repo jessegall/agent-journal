@@ -123,6 +123,7 @@ use Tests\Architecture\Validators\Data\JournalBaseValidator;
 use Tests\Architecture\Validators\Data\JsonDecodeScan;
 use Tests\Architecture\Validators\Data\KeyedDtoValidator;
 use Tests\Architecture\Validators\Data\ManualDataMappingValidator;
+use Tests\Architecture\Validators\Data\NullableTypeValidator;
 use Tests\Architecture\Validators\Data\OneValueBuildValidator;
 use Tests\Architecture\Validators\Data\OptionCastAttributeValidator;
 use Tests\Architecture\Validators\Data\TypeShapeScan;
@@ -602,6 +603,7 @@ final class CodeValidatorRegistry
         ManualDataMappingValidator::class,
         FirstWrappedInOptionValidator::class,
         WrappedOptionValueValidator::class,
+        NullableTypeValidator::class,
         OptionCastAttributeValidator::class,
         RelationIdsValidator::class,
         RelationHasValidator::class,

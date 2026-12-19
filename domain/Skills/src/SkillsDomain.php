@@ -10,6 +10,7 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Instructions\Contracts\InstructionSourceProvider;
+use App\Engine\Options\Some;
 use App\Engine\Publishing\Contracts\AgentFileSourceProvider;
 use App\Engine\Publishing\Contracts\PublishedChangeProvider;
 use App\Engine\Search\Contracts\SearchProvider;
@@ -114,8 +115,8 @@ final readonly class SkillsDomain implements ActionMarkProvider, AgentFileSource
                 [
                     ReadSkillTool::class,
                 ],
-                writer: MarkSkillRead::class,
-                dialog: SkillDialog::class,
+                writer: new Some(MarkSkillRead::class),
+                dialog: new Some(SkillDialog::class),
             ),
         ];
     }

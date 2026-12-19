@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\States;
 
 use App\Engine\Drivers\Enums\HookDecision;
-use App\Engine\Options\None;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
@@ -160,7 +159,7 @@ final class ValidateChangesStateTest extends EngineTestCase
     private function startWait(string $segmentId): void
     {
         $agentId = $this->agent->getKey();
-        $event = new AgentWaitStarted($agentId, $segmentId, self::TESTS['command'], self::TESTS['name'], new None());
+        $event = new AgentWaitStarted($agentId, $segmentId, self::TESTS['command'], self::TESTS['name']);
 
         $this->dispatch(new ListenEventCommand($agentId, $event));
     }

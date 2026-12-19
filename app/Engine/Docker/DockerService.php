@@ -9,7 +9,6 @@ use App\Engine\Docker\Contracts\DockerImage;
 use App\Engine\Docker\Data\ContainerUsageData;
 use App\Engine\Docker\Data\MachineCapacityData;
 use App\Engine\Docker\Dto\Container;
-use App\Engine\Docker\Dto\ContainerInspection;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\ExecState;
@@ -22,7 +21,9 @@ use App\Engine\Docker\Exceptions\ExecStreamFailed;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Docker\Exceptions\MountsRefused;
 use App\Engine\Docker\Exceptions\VolumeRefused;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Support\Sleep;
@@ -98,8 +99,8 @@ final readonly class DockerService implements Contracts\DockerService
         foreach ($this->client->buildSteps($image, $deadline) as $step) {
             $step->assertSucceeded($image);
 
-            if ($step->stream !== null) {
-                $receive($step->stream);
+            if ($step->stream->isDefined()) {
+                $receive($step->stream->get());
             }
 
             $isComplete = $isComplete || $step->isCompletion();
@@ -185,7 +186,7 @@ final readonly class DockerService implements Contracts\DockerService
      * {@inheritDoc}
      */
     #[Override]
-    public function inspectNamed(string $name): ContainerInspection|null
+    public function inspectNamed(string $name): Option
     {
         return $this->client->findContainer($name);
     }
@@ -323,15 +324,15 @@ final readonly class DockerService implements Contracts\DockerService
      * {@inheritDoc}
      */
     #[Override]
-    public function exitCodeOf(string $containerId): int|null
+    public function exitCodeOf(string $containerId): Option
     {
         $state = $this->client->inspectContainer($containerId)->state;
 
         if ($state->isRunning) {
-            return null;
+            return new None();
         }
 
-        return $state->exitCode;
+        return new Some($state->exitCode);
     }
 
     /**
@@ -388,7 +389,7 @@ final readonly class DockerService implements Contracts\DockerService
             $state = $this->client->inspectExec($execId);
         }
 
-        return $state->exitCode ?? self::STILL_RUNNING;
+        return $state->exitCode->getOrElse(self::STILL_RUNNING);
     }
 
     /**

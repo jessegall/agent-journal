@@ -15,7 +15,9 @@ use App\Engine\Shell\Resources\ProcessResource;
 use Domain\Chat\Data\ChatMarkDetailData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Resources\MessageResource;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -49,6 +51,7 @@ final class ChatMarkResource extends JournalResource
      * @param  Option<string>  $preview
      * @param  Option<InboxResource>  $inbox
      * @param  Option<ProcessResource>  $process
+     * @param  Option<MessageResource>  $replyMessage
      * @param  Option<DriverRunHookCallResource>  $toolCall
      */
     public function __construct(
@@ -75,6 +78,8 @@ final class ChatMarkResource extends JournalResource
         public readonly Option $inbox,
         #[RelatedResourceOf(Process::class)]
         public readonly Option $process,
+        #[RelatedResourceOf(Message::class)]
+        public readonly Option $replyMessage,
         #[RelatedResourceOf(DriverRunHookCall::class)]
         public readonly Option $toolCall,
     ) {}

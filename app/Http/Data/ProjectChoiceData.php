@@ -46,4 +46,12 @@ final class ProjectChoiceData extends JournalData
     {
         return new self($option, Some::create($startCommand), true, false);
     }
+
+    /**
+     * Whether the work starts in the project, rather than at the page the choice opens.
+     */
+    public function isProject(): bool
+    {
+        return $this->option->href->isEmpty();
+    }
 }

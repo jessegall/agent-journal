@@ -7,6 +7,9 @@ namespace App\Http\Data;
 use App\Engine\Bus\Command;
 use App\Engine\Data\JournalData;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
@@ -26,42 +29,44 @@ final class PageActionData extends JournalData
 {
     /**
      * @param  string  $label
-     * @param  Icon|null  $icon
-     * @param  string|null  $href
-     * @param  string|null  $dialog
+     * @param  Option<Icon>  $icon
+     * @param  Option<string>  $href
+     * @param  Option<string>  $dialog
      * @param  list<PageActionData>  $options
      * @param  bool  $isDrafted
-     * @param  string|null  $optionsLabel
+     * @param  Option<string>  $optionsLabel
      * @param  list<string>  $only
      * @param  PageActionMethod  $method
-     * @param  string|null  $confirm
+     * @param  Option<string>  $confirm
      * @param  bool  $isDownload
      * @param  bool  $isDangerous
-     * @param  string|null  $disabledReason
+     * @param  Option<string>  $disabledReason
      */
     public function __construct(
         public readonly string $label,
-        public readonly Icon|null $icon,
-        public readonly string|null $href,
-        public readonly string|null $dialog,
+        public readonly Option $icon,
+        public readonly Option $href,
+        public readonly Option $dialog,
         #[DataCollectionOf(PageActionData::class)]
         public readonly array $options,
         public readonly bool $isDrafted,
-        public readonly string|null $optionsLabel,
+        public readonly Option $optionsLabel,
         public readonly array $only,
         public readonly PageActionMethod $method = PageActionMethod::Get,
-        public readonly string|null $confirm = null,
+        public readonly Option $confirm = new None(),
         public readonly bool $isDownload = false,
         public readonly bool $isDangerous = false,
-        public readonly string|null $disabledReason = null,
+        public readonly Option $disabledReason = new None(),
     ) {}
 
     /**
      * The dialog the action opens, or else its address, by which it is found; never its label.
+     *
+     * @var Option<string>
      */
     #[Computed]
-    public string|null $key {
-        get => $this->dialog ?? $this->href;
+    public Option $key {
+        get => $this->dialog->orElse($this->href);
     }
 
     /**
@@ -145,7 +150,7 @@ final class PageActionData extends JournalData
      */
     public function onPage(string $href): self
     {
-        return clone ($this, ['href' => $href]);
+        return clone ($this, ['href' => new Some($href)]);
     }
 
     /**
@@ -208,7 +213,7 @@ final class PageActionData extends JournalData
      */
     public function withConfirm(string $confirm): self
     {
-        return clone ($this, ['confirm' => $confirm]);
+        return clone ($this, ['confirm' => new Some($confirm)]);
     }
 
     /**
@@ -216,6 +221,6 @@ final class PageActionData extends JournalData
      */
     public function withIcon(Icon $icon): self
     {
-        return clone ($this, ['icon' => $icon]);
+        return clone ($this, ['icon' => new Some($icon)]);
     }
 }

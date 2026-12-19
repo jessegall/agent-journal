@@ -81,14 +81,14 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         $socketFolder = Mount::readOnly($folder, '/run/project-docker');
         $agentStart = $this->startedNamed($docker, 'journal-agent-');
         $daemonStart = $this->startedNamed($docker, 'journal-project-docker-');
-        $agentId = $docker->inspectNamed($agentStart->name)->id;
+        $agentId = $docker->inspectNamed($agentStart->name)->get()->id;
 
         $this->assertContainsEquals($socketFolder, $agentStart->mounts);
         $this->assertSame(['1000'], $agentStart->groups);
         $this->assertDirectoryExists($folder);
         $this->assertTrue($daemonStart->runsDocker);
         $this->assertEquals($this->startOf($agent)->mounts, array_slice($daemonStart->mounts, -2));
-        $this->assertSame($agentId, $daemonStart->networkOf);
+        $this->assertSame($agentId, $daemonStart->networkOf->get());
         $this->assertSame(1, $this->dockerStores()->heldBy($agentId)->count());
 
         $this->startAgent($agent);
@@ -97,7 +97,7 @@ final class ProjectDockerRunnerTest extends EngineTestCase
 
         $this->app->make(DockerProgramLauncher::class)->stopAgentContainer($agent->getKey());
 
-        $this->assertNull($docker->inspectNamed($daemonStart->name));
+        $this->assertTrue($docker->inspectNamed($daemonStart->name)->isEmpty());
         $this->assertSame(0, $this->dockerStores()->heldBy($agentId)->count());
     }
 
@@ -113,7 +113,7 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         $terminalId = $this->idOf($docker, $terminalStart);
 
         $this->assertSame(['1000'], $terminalStart->groups);
-        $this->assertSame($terminalId, $daemonStart->networkOf);
+        $this->assertSame($terminalId, $daemonStart->networkOf->get());
         $this->assertSame(1, $this->dockerStores()->heldBy($terminalId)->count());
 
         $terminal->close();
@@ -148,19 +148,19 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         $this->travel(10)->minutes();
         $this->runner()->stopIdle();
 
-        $this->assertNotNull($docker->inspectNamed($firstDaemon->name));
+        $this->assertTrue($docker->inspectNamed($firstDaemon->name)->isDefined());
 
         $this->travel(6)->minutes();
         $this->runner()->stopIdle();
 
-        $this->assertNull($docker->inspectNamed($firstDaemon->name));
+        $this->assertTrue($docker->inspectNamed($firstDaemon->name)->isEmpty());
         $this->assertSame(1, $this->dockerStores()->count());
 
         $this->startAgent($agent);
 
         $nextDaemon = $this->startedNamed($docker, 'journal-project-docker-');
 
-        $this->assertNotNull($docker->inspectNamed($nextDaemon->name));
+        $this->assertTrue($docker->inspectNamed($nextDaemon->name)->isDefined());
         $this->assertEquals($firstDaemon->mounts, $nextDaemon->mounts);
     }
 
@@ -179,7 +179,7 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         $this->assertCount(2, $daemons);
         $this->assertNotSame($daemons[0]->name, $daemons[1]->name);
 
-        $networks = array_map(static fn (ContainerStart $daemon): string|null => $daemon->networkOf, $daemons);
+        $networks = array_map(static fn (ContainerStart $daemon): string => $daemon->networkOf->get(), $daemons);
 
         $this->assertSame($writerIds, $networks);
     }
@@ -209,7 +209,7 @@ final class ProjectDockerRunnerTest extends EngineTestCase
      */
     private function idOf(SeenDocker $docker, ContainerStart $start): string
     {
-        return $docker->inspectNamed($start->name)->id;
+        return $docker->inspectNamed($start->name)->get()->id;
     }
 
     /**

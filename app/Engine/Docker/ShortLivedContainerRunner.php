@@ -144,7 +144,7 @@ final readonly class ShortLivedContainerRunner implements Contracts\ShortLivedCo
         try {
             return new Some($this->docker->waitForExit($containerId, $seconds));
         } catch (ConnectionException) {
-            return Option::fromValue($this->docker->exitCodeOf($containerId));
+            return $this->docker->exitCodeOf($containerId);
         }
     }
 

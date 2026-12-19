@@ -22,6 +22,13 @@ final class TypeFamilyIndex
      */
     private array $ancestors = [];
 
+    /**
+     * The named classes that use each trait; read once, when first asked.
+     *
+     * @var array<string, list<string>>|null
+     */
+    private array|null $users = null;
+
     public function __construct(
         private readonly CodebaseTree $tree,
     ) {}
@@ -70,14 +77,30 @@ final class TypeFamilyIndex
      */
     public function usersOf(string $trait): array
     {
+        $this->users ??= $this->usersByTrait();
+
+        return $this->users[$trait] ?? [];
+    }
+
+    /**
+     * The named classes that use each trait, from the types at the top of each file.
+     *
+     * @return array<string, list<string>>
+     */
+    #[AllowsEveryFile('the index holds the users of every trait')]
+    private function usersByTrait(): array
+    {
         $users = [];
 
-        foreach ($this->tree->nodesOf(ClassLike::class, ClassNameText::shortName($trait)) as [, $type]) {
-            $name = $type->namespacedName?->toString();
-            $isUser = $name !== null && in_array($trait, self::relatedOf($type), true);
+        foreach ($this->tree->files() as $file) {
+            foreach ($file->namespaceNode()->stmts ?? [] as $type) {
+                $name = $type instanceof ClassLike ? $type->namespacedName?->toString() : null;
 
-            if ($isUser) {
-                $users[] = $name;
+                foreach ($name === null ? [] : $type->getTraitUses() as $use) {
+                    foreach ($use->traits as $trait) {
+                        $users[CodebaseTree::resolvedNameOf($trait)][] = $name;
+                    }
+                }
             }
         }
 

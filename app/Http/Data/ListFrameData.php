@@ -6,6 +6,8 @@ namespace App\Http\Data;
 
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Http\Data\Builders\ListFrameDataBuilder;
 use App\Http\Menus\Data\MenuData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -26,7 +28,7 @@ final class ListFrameData extends JournalData
      * @param  string  $title
      * @param  PageActionSetData  $actions
      * @param  list<PageLinkData>  $views
-     * @param  string|null  $note
+     * @param  Option<string>  $note
      * @param  PageNoticeData  $empty
      * @param  PageComponentData|Optional  $itemComponent
      * @param  PageComponentData|Optional  $slotComponent
@@ -35,14 +37,14 @@ final class ListFrameData extends JournalData
      * @param  list<CreationFormData>  $forms
      * @param  list<PageDialogData>  $dialogs
      * @param  bool  $isListHidden
-     * @param  MenuData|null  $menu
+     * @param  Option<MenuData>  $menu
      */
     public function __construct(
         public readonly string $title,
         public readonly PageActionSetData $actions,
         #[DataCollectionOf(PageLinkData::class)]
         public readonly array $views,
-        public readonly string|null $note,
+        public readonly Option $note,
         public readonly PageNoticeData $empty,
         public readonly PageComponentData|Optional $itemComponent,
         public readonly PageComponentData|Optional $slotComponent,
@@ -53,6 +55,6 @@ final class ListFrameData extends JournalData
         #[DataCollectionOf(PageDialogData::class)]
         public readonly array $dialogs,
         public readonly bool $isListHidden = false,
-        public readonly MenuData|null $menu = null,
+        public readonly Option $menu = new None(),
     ) {}
 }

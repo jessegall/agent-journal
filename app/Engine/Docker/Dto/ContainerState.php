@@ -37,9 +37,17 @@ final class ContainerState extends JournalDto
     ) {}
 
     /**
+     * Whether the container's work is over: it was made and never started, or its command ended before the time.
+     */
+    public function isOverBefore(CarbonImmutable $time): bool
+    {
+        return $this->isCreatedOnly() || $this->hasExitedBefore($time);
+    }
+
+    /**
      * Whether Docker made the container but nothing ever started it.
      */
-    public function isCreatedOnly(): bool
+    private function isCreatedOnly(): bool
     {
         return $this->status === 'created';
     }
@@ -55,7 +63,7 @@ final class ContainerState extends JournalDto
     /**
      * Whether the container's command ended before the time.
      */
-    public function hasExitedBefore(CarbonImmutable $time): bool
+    private function hasExitedBefore(CarbonImmutable $time): bool
     {
         return $this->hasExited() && $this->hasFinishedBefore($time);
     }

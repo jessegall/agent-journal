@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Queue;
 
+use App\Engine\Attributes\ConfigOption;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Queue\Events\Looping;
 
@@ -14,10 +15,14 @@ use Illuminate\Queue\Events\Looping;
  */
 final readonly class RecordWorkerHeartbeat
 {
+    /**
+     * @param  Filesystem  $files
+     * @param  Option<string>  $heartbeat
+     */
     public function __construct(
         private Filesystem $files,
-        #[Config('journal.worker_heartbeat')]
-        private string|null $heartbeat = null,
+        #[ConfigOption('journal.worker_heartbeat')]
+        private Option $heartbeat = new None(),
     ) {}
 
     /**
@@ -33,7 +38,7 @@ final readonly class RecordWorkerHeartbeat
      */
     public function touch(): void
     {
-        $path = Option::fromValue($this->heartbeat)->filter(self::isNamed(...));
+        $path = $this->heartbeat->filter(self::isNamed(...));
 
         foreach ($path as $file) {
             $this->files->ensureDirectoryExists(dirname($file));

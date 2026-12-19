@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Integrations\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Illuminate\Contracts\Session\Session;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
@@ -19,11 +21,15 @@ final class SetupGithubData extends JournalData
      */
     private const string SESSION_KEY = 'setup.github';
 
+    /**
+     * @param  string  $accountId
+     * @param  Option<string>  $importId
+     */
     public function __construct(
         #[Ulid]
         public readonly string $accountId,
         #[Ulid]
-        public readonly string|null $importId = null,
+        public readonly Option $importId = new None(),
     ) {}
 
     /**
@@ -42,7 +48,7 @@ final class SetupGithubData extends JournalData
      */
     public function withImport(string $importId): self
     {
-        return new self($this->accountId, $importId);
+        return new self($this->accountId, new Some($importId));
     }
 
     /**

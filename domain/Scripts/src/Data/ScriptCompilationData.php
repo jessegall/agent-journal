@@ -61,7 +61,7 @@ final class ScriptCompilationData extends JournalData
             'column' => $error->column,
             'length' => $error->length,
             'message' => $error->reason,
-            'fix' => $error->fix->getOrElse(null),
+            'fix' => $error->fix->map(ScriptFixData::from(...)),
         ]);
     }
 }

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Instructions\Http\Controllers;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Http\Responses\PageActionResponder;
 use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
 use Domain\Instructions\Data\CreateUserInstructionData;
@@ -36,8 +38,8 @@ final readonly class UploadUserInstructionsController
         foreach ($request->uploads() as $file) {
             $refusal = $this->refusalOf($file);
 
-            if ($refusal !== null) {
-                $refused[] = $refusal;
+            if ($refusal->isDefined()) {
+                $refused[] = $refusal->get();
             }
         }
 
@@ -50,8 +52,11 @@ final readonly class UploadUserInstructionsController
 
     /**
      * Creates the piece of the file; why it was not created, naming the file, when it was refused.
+     *
+     * @param  UploadedFile  $file
+     * @return Option<string>
      */
-    private function refusalOf(UploadedFile $file): string|null
+    private function refusalOf(UploadedFile $file): Option
     {
         $name = $file->getClientOriginalName();
 
@@ -59,7 +64,7 @@ final readonly class UploadUserInstructionsController
         $isMarkdown = $extension === self::EXTENSION;
 
         if (! $isMarkdown) {
-            return __('instructions.upload.not_markdown', ['file' => $name]);
+            return Option::fromValue(__('instructions.upload.not_markdown', ['file' => $name]));
         }
 
         try {
@@ -70,9 +75,12 @@ final readonly class UploadUserInstructionsController
 
             $this->commands->dispatch(new CreateUserInstructionCommand($data));
         } catch (ValidationException $refusal) {
-            return __('instructions.upload.refused', ['file' => $name, 'reason' => $refusal->getMessage()]);
+            return Option::fromValue(__('instructions.upload.refused', [
+                'file' => $name,
+                'reason' => $refusal->getMessage(),
+            ]));
         }
 
-        return null;
+        return new None();
     }
 }

@@ -23,10 +23,10 @@ final class SafeMarkdownTest extends EngineTestCase
             null,
             $code,
             null,
-        ], array_map(static fn (MarkdownBlock $block): string|null => $block->code, $blocks));
+        ], array_map(static fn (MarkdownBlock $block): string|null => $block->code->getOrElse(null), $blocks));
 
-        $this->assertStringContainsString('Before.', (string) $blocks[0]->html);
-        $this->assertStringContainsString('After.', (string) $blocks[2]->html);
+        $this->assertStringContainsString('Before.', (string) $blocks[0]->html->getOrElse(null));
+        $this->assertStringContainsString('After.', (string) $blocks[2]->html->getOrElse(null));
     }
 
     public function test_a_code_block_inside_a_list_stays_in_the_html(): void
@@ -36,7 +36,7 @@ final class SafeMarkdownTest extends EngineTestCase
         $blocks = SafeMarkdown::blocksOf($markdown);
 
         $this->assertCount(1, $blocks);
-        $this->assertNull($blocks[0]->code);
+        $this->assertNull($blocks[0]->code->getOrElse(null));
     }
 
     public function test_a_reference_link_still_resolves_across_a_code_block(): void
@@ -53,6 +53,6 @@ final class SafeMarkdownTest extends EngineTestCase
 
         $blocks = SafeMarkdown::blocksOf($markdown);
 
-        $this->assertStringContainsString('href="https://example.com/guide"', (string) $blocks[0]->html);
+        $this->assertStringContainsString('href="https://example.com/guide"', (string) $blocks[0]->html->getOrElse(null));
     }
 }

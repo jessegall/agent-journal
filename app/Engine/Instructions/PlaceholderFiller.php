@@ -7,6 +7,9 @@ namespace App\Engine\Instructions;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Instructions\Contracts\InstructionPlaceholder;
 use App\Engine\Instructions\Exceptions\InstructionRefused;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Parsing\MatchRemover;
 
 /**
@@ -45,8 +48,8 @@ final readonly class PlaceholderFiller
         foreach (self::linesOf($text) as [$line, $isCode]) {
             $filled = $this->lineFor($line, $isCode, $actor, $placeholders);
 
-            if ($filled !== null) {
-                $kept[] = $filled;
+            if ($filled->isDefined()) {
+                $kept[] = $filled->get();
             }
         }
 
@@ -142,12 +145,12 @@ final readonly class PlaceholderFiller
      * @param  bool  $isCode
      * @param  Actor  $actor
      * @param  array<string, InstructionPlaceholder>  $placeholders
-     * @return string|null
+     * @return Option<string>
      */
-    private function lineFor(string $line, bool $isCode, Actor $actor, array $placeholders): string|null
+    private function lineFor(string $line, bool $isCode, Actor $actor, array $placeholders): Option
     {
         if ($isCode) {
-            return $line;
+            return new Some($line);
         }
 
         return $this->filledLine($line, $actor, $placeholders);
@@ -159,9 +162,9 @@ final readonly class PlaceholderFiller
      * @param  string  $line
      * @param  Actor  $actor
      * @param  array<string, InstructionPlaceholder>  $placeholders
-     * @return string|null
+     * @return Option<string>
      */
-    private function filledLine(string $line, Actor $actor, array $placeholders): string|null
+    private function filledLine(string $line, Actor $actor, array $placeholders): Option
     {
         foreach (self::placeholdersIn($line, false) as $key) {
             $placeholder = $placeholders[$key] ?? throw InstructionRefused::unknownPlaceholder(
@@ -172,12 +175,12 @@ final readonly class PlaceholderFiller
             $value = $placeholder->valueFor($actor);
 
             if ($value->isEmpty()) {
-                return null;
+                return new None();
             }
 
             $line = (string) preg_replace('/\{\{\s*'.preg_quote($key, '/').'\s*\}\}/', $value->get(), $line);
         }
 
-        return $line;
+        return new Some($line);
     }
 }

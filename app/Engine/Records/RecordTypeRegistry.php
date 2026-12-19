@@ -52,13 +52,7 @@ final readonly class RecordTypeRegistry
      */
     public function findClassOf(string $type): Option
     {
-        $class = Relation::getMorphedModel($type);
-
-        if ($this->isNotRootModel($class)) {
-            return None::create();
-        }
-
-        return new Some($class);
+        return Option::fromValue(Relation::getMorphedModel($type))->flatMap(self::rootModelOf(...));
     }
 
     /**
@@ -82,6 +76,24 @@ final readonly class RecordTypeRegistry
      */
     public function findRecords(array $references): array
     {
+        $records = $this->recordsByReference($references);
+        $found = [];
+
+        foreach ($references as $reference) {
+            array_push($found, ...Option::fromArraysValue($records, $reference->toText()));
+        }
+
+        return $found;
+    }
+
+    /**
+     * The records the references name, each by its reference as text, read once per type.
+     *
+     * @param  list<RecordReference>  $references
+     * @return array<string, RootModel>
+     */
+    private function recordsByReference(array $references): array
+    {
         $idsByType = [];
         $records = [];
 
@@ -93,12 +105,7 @@ final readonly class RecordTypeRegistry
             $records += $this->recordsOfType($type, $ids);
         }
 
-        $found = array_map(
-            static fn (RecordReference $reference): RootModel|null => $records[$reference->toText()] ?? null,
-            $references,
-        );
-
-        return array_values(array_filter($found));
+        return $records;
     }
 
     /**
@@ -197,16 +204,17 @@ final readonly class RecordTypeRegistry
     }
 
     /**
-     * Whether the class is missing or is no root model.
+     * The class when it is a root model; none for any other.
      *
-     * @param  string|null  $class
-     *
-     * @phpstan-assert-if-false class-string<RootModel> $class
-     *
-     * @return bool
+     * @param  string  $class
+     * @return Option<class-string<RootModel>>
      */
-    private function isNotRootModel(string|null $class = null): bool
+    private static function rootModelOf(string $class): Option
     {
-        return $class === null || ! Reflector::matchesType($class, RootModel::class);
+        if (Reflector::isStrictSubtype($class, RootModel::class)) {
+            return new Some($class);
+        }
+
+        return new None();
     }
 }

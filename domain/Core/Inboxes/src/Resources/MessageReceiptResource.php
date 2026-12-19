@@ -31,6 +31,7 @@ final class MessageReceiptResource extends JournalResource
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  Option<DriverRunResource>  $lastRun
+     * @param  Option<MessageResource>  $reply
      * @param  Option<MessageResource>  $root
      */
     public function __construct(
@@ -46,6 +47,8 @@ final class MessageReceiptResource extends JournalResource
         public readonly Carbon $updatedAt,
         #[RelatedResourceOf(DriverRun::class)]
         public readonly Option $lastRun,
+        #[RelatedResourceOf(Message::class)]
+        public readonly Option $reply,
         #[RelatedResourceOf(Message::class)]
         public readonly Option $root,
     ) {}

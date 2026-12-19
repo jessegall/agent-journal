@@ -19,7 +19,7 @@ final class ScriptVersionData extends JournalData
     /**
      * @param  int  $number
      * @param  string  $savedBy
-     * @param  string|null  $savedAt
+     * @param  Option<string>  $savedAt
      * @param  string  $source
      * @param  bool  $isCurrent
      * @param  Option<string>  $sourceBefore  the text of the version before it; none for the first version
@@ -27,7 +27,7 @@ final class ScriptVersionData extends JournalData
     public function __construct(
         public readonly int $number,
         public readonly string $savedBy,
-        public readonly string|null $savedAt,
+        public readonly Option $savedAt,
         public readonly string $source,
         public readonly bool $isCurrent,
         public readonly Option $sourceBefore = new None(),

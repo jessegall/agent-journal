@@ -172,7 +172,7 @@ final class ReflectedMethod
 
         $type = $this->method->getReturnType();
 
-        $this->returnType = $this->declaredType($type);
+        $this->returnType = $this->declaredType(Option::fromValue($type));
 
         return $this->returnType;
     }

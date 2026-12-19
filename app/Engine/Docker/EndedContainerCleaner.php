@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Docker;
 
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Dto\ContainerInspection;
 use App\Engine\Docker\Dto\ContainerSummary;
 use Carbon\CarbonImmutable;
 
@@ -49,12 +50,12 @@ final readonly class EndedContainerCleaner
 
         $inspection = $this->docker->inspectNamed($container->name());
 
-        if ($inspection === null) {
-            return false;
+        if ($container->isProbe()) {
+            return $inspection->isDefined();
         }
 
-        $isOver = $inspection->state->isCreatedOnly() || $inspection->state->hasExitedBefore($time);
-
-        return $isOver || $container->isProbe();
+        return $inspection
+            ->filter(static fn (ContainerInspection $found): bool => $found->state->isOverBefore($time))
+            ->isDefined();
     }
 }

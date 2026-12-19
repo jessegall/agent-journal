@@ -55,7 +55,7 @@ final class ClearableOption extends Option implements Castable
         /** @var class-string<Data>|null $dataClass */
         $dataClass = $arguments[0] ?? null;
 
-        return OptionCast::clearable($dataClass);
+        return OptionCast::clearable(Option::fromValue($dataClass));
     }
 
     /**

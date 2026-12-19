@@ -80,8 +80,8 @@ final readonly class BlankDefault extends FlowParameter
     /**
      * The parameter as a text whose reads the tool rewrites.
      */
-    public function variable(): BlankTextVariable
+    public function variable(): TreeVariable
     {
-        return new BlankTextVariable($this->class, $this->method, $this->parameter);
+        return new TreeVariable($this->class, $this->method, $this->parameter);
     }
 }

@@ -288,7 +288,7 @@ final class BlankReturnPlanner
      */
     private function planLocal(TreeFile $file, Assign $assignment): void
     {
-        $variable = BlankTextVariable::ofLocal($assignment);
+        $variable = TreeVariable::ofLocal($assignment);
 
         foreach (new BlankDefaultReadFinder($variable, $this->followHandOn)->replacements() as $replacement) {
             $this->reads[] = new FileReplacement($file, $replacement);

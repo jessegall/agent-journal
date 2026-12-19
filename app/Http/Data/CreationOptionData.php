@@ -7,6 +7,9 @@ namespace App\Http\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Domains\Concerns\ComparesInstances;
 use App\Engine\Domains\Contracts\InstanceComparator;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Enums\Icon;
 use Override;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -21,14 +24,23 @@ final class CreationOptionData extends JournalData implements InstanceComparator
 {
     use ComparesInstances;
 
+    /**
+     * @param  string  $value
+     * @param  string  $label
+     * @param  Option<string>  $parentValue
+     * @param  Option<string>  $note
+     * @param  bool  $isUnavailable
+     * @param  Option<string>  $href
+     * @param  Option<Icon>  $icon
+     */
     public function __construct(
         public readonly string $value,
         public readonly string $label,
-        public readonly string|null $parentValue = null,
-        public readonly string|null $note = null,
+        public readonly Option $parentValue = new None(),
+        public readonly Option $note = new None(),
         public readonly bool $isUnavailable = false,
-        public readonly string|null $href = null,
-        public readonly Icon|null $icon = null,
+        public readonly Option $href = new None(),
+        public readonly Option $icon = new None(),
     ) {}
 
     /**
@@ -36,7 +48,7 @@ final class CreationOptionData extends JournalData implements InstanceComparator
      */
     public static function under(string $parentValue, string $value): self
     {
-        return new self($value, $value, $parentValue);
+        return new self($value, $value, new Some($parentValue));
     }
 
     /**
@@ -47,11 +59,11 @@ final class CreationOptionData extends JournalData implements InstanceComparator
         return new self(
             $value,
             $label,
-            null,
-            $note,
+            new None(),
+            new Some($note),
             false,
-            $href,
-            $icon,
+            new Some($href),
+            new Some($icon),
         );
     }
 
@@ -63,6 +75,6 @@ final class CreationOptionData extends JournalData implements InstanceComparator
     {
         return $other instanceof self
             && $this->value === $other->value
-            && $this->parentValue === $other->parentValue;
+            && $this->parentValue->isSameAs($other->parentValue);
     }
 }

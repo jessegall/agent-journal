@@ -52,7 +52,15 @@ final class CommandCardTest extends EngineTestCase
         $this->assertSame("<b>ok</b>\n", $card->output->get());
         $this->assertSame(RecordCardStatus::Ended, $card->status);
         $this->assertSame(route(ChatTerminalPage::route(), ['inbox' => $chatId]), $card->href);
-        $this->assertSame([IconMark::Done, ProcessOutcome::Success->label()], [$card->mark, $card->badge->label]);
+
+        $this->assertSame([
+            IconMark::Done,
+            ProcessOutcome::Success->label(),
+        ], [
+            $card->mark->get(),
+            $card->badge->label,
+        ]);
+
         $this->assertFalse($card->value?->isCounting);
     }
 
@@ -72,11 +80,11 @@ final class CommandCardTest extends EngineTestCase
             IconMark::Failed,
             ProcessOutcome::Failed->label(),
         ], [
-            $failedCard->mark,
+            $failedCard->mark->get(),
             $failedCard->badge->label,
         ]);
 
-        $this->assertSame(IconMark::Busy, $runningCard->mark);
+        $this->assertSame(IconMark::Busy, $runningCard->mark->get());
         $this->assertTrue($runningCard->value?->isCounting);
     }
 
@@ -93,7 +101,7 @@ final class CommandCardTest extends EngineTestCase
         $this->assertSame(__('chat.command_card.output_when_ended'), $waited->emptyText);
         $this->assertTrue($stopped->stop->isEmpty());
         $this->assertSame(RecordCardStatus::Ended, $stopped->status);
-        $this->assertSame(IconMark::Ended, $stopped->mark);
+        $this->assertSame(IconMark::Ended, $stopped->mark->get());
     }
 
     /**

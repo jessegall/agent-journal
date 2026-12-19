@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Archives;
 
 use App\Engine\Files\JournalFilesystem;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
 
 /**
@@ -25,25 +27,25 @@ final readonly class StreamCopier
      *
      * @param  resource  $source
      * @param  string  $destination
-     * @param  int|null  $length
+     * @param  Option<int>  $length
      * @return void
      *
      * @throws ArchiveRefused
      */
-    public function copy(mixed $source, string $destination, int|null $length = null): void
+    public function copy(mixed $source, string $destination, Option $length = new None()): void
     {
-        if ($length !== null && $length > self::PROGRAM_BYTES_LIMIT) {
+        if ($length->isDefined() && $length->get() > self::PROGRAM_BYTES_LIMIT) {
             throw ArchiveRefused::tooLarge();
         }
 
-        $written = $this->files->writeStream($destination, $source, $length ?? self::PROGRAM_BYTES_LIMIT + 1);
+        $written = $this->files->writeStream($destination, $source, $length->getOrCall(static fn () => self::PROGRAM_BYTES_LIMIT + 1));
         $copied = $written->getOrThrow(ArchiveRefused::unreadable());
 
         if ($copied > self::PROGRAM_BYTES_LIMIT) {
             throw ArchiveRefused::tooLarge();
         }
 
-        if ($length !== null && $copied !== $length) {
+        if ($length->isDefined() && $copied !== $length->get()) {
             throw ArchiveRefused::unreadable();
         }
     }

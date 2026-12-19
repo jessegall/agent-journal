@@ -9,6 +9,7 @@ use App\Engine\Http\Contracts\PrivateHttpClient;
 use App\Engine\Http\Exceptions\PublicAddressRefused;
 use App\Engine\Http\PublicLink;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Closure;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\IntegrationToolData;
@@ -446,7 +447,7 @@ final readonly class IntegrationClient
         } catch (ConnectionException|RequestException|TransferException $failed) {
             $this->assertWithinLimit($service, $limit);
 
-            throw IntegrationAccountRefused::unreachable($service->name, $failed);
+            throw IntegrationAccountRefused::unreachable($service->name, new Some($failed));
         }
 
         $this->assertUsable($service, $response, $read->byteLimit);

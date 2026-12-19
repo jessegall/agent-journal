@@ -450,13 +450,13 @@ final class ApiResourceWriter extends RefactorTool
     private static function writeReturnLine(TreeFile $file, ClassMethod $method, ResourceTypeMap $resources): void
     {
         $comment = Option::fromValue($method->getDocComment()?->getText());
-        $documented = $comment->map(DocumentationComment::returnTypeOf(...))->getOrElse(null);
+        $documented = $comment->map(DocumentationComment::returnTypeOf(...));
 
-        if ($documented === null) {
+        if ($documented->isEmpty()) {
             return;
         }
 
-        $full = ResourceTypeMap::mappedNames($documented, $file->fullNameOf(...));
+        $full = ResourceTypeMap::mappedNames($documented->get(), $file->fullNameOf(...));
         $short = ResourceTypeMap::mappedNames($resources->withResources($full), ClassNameText::shortName(...));
         $written = DocumentationComment::withTag('@return', (string) $short, $comment);
 

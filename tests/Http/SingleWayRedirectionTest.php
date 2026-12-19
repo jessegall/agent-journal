@@ -32,7 +32,7 @@ final class SingleWayRedirectionTest extends EngineTestCase
         $withBack = new SingleWayRedirection([$this->way()], true, None::create(), new Some(self::BACK_ADDRESS));
         $withoutBack = new SingleWayRedirection([$this->way()], true);
 
-        $this->assertSame(SetupActionData::back(self::BACK_ADDRESS)->href, $withBack->address()->get());
+        $this->assertSame(SetupActionData::back(self::BACK_ADDRESS)->href->getOrElse(null), $withBack->address()->get());
         $this->assertTrue($withoutBack->address()->isEmpty());
     }
 

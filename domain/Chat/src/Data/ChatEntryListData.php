@@ -35,14 +35,14 @@ final class ChatEntryListData extends JournalData implements ScrollMetadataProvi
     /**
      * @param  string  $chatKey
      * @param  list<ChatEntryData>  $items
-     * @param  string|null  $previousPosition  the position of the entry just before; null at the start of the chat
+     * @param  Option<string>  $previousPosition  the position of the entry just before; null at the start of the chat
      * @param  bool  $isAtEnd
      */
     public function __construct(
         public readonly string $chatKey,
         #[DataCollectionOf(ChatEntryData::class)]
         public readonly array $items,
-        public readonly string|null $previousPosition,
+        public readonly Option $previousPosition,
         public readonly bool $isAtEnd,
     ) {}
 
@@ -58,7 +58,7 @@ final class ChatEntryListData extends JournalData implements ScrollMetadataProvi
     {
         $position = $page->previous->map(static fn (ChronologicalPosition $previous): string => $previous->toText());
 
-        return new self($chatKey, $items, $position->getOrElse(null), ! $page->hasNewer);
+        return new self($chatKey, $items, $position, ! $page->hasNewer);
     }
 
     /**
@@ -80,7 +80,7 @@ final class ChatEntryListData extends JournalData implements ScrollMetadataProvi
      */
     private function cursorToOlder(): Option
     {
-        $first = Option::fromValue($this->items[0] ?? null)->filter(fn (): bool => $this->previousPosition !== null);
+        $first = Option::fromValue($this->items[0] ?? null)->filter(fn (): bool => $this->previousPosition->isDefined());
 
         return $first->map(static fn (ChatEntryData $entry): string => ChatEntryCursor::olderThan($entry->position));
     }

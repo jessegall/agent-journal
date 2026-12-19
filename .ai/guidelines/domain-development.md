@@ -156,7 +156,7 @@ code. Read it before writing or changing a domain.
   rows by the column its `WORDS_COLUMN` names, and a status enum that `use StaysEnded` refuses a move once it has ended.
 - Every enum uses the engine's trait `ComparesSelf` and is compared only through it: `$status->is(TaskStatus::Open)`,
   `isNot`, `isOneOf(...)` and `isNotOneOf(...)`, never `===`, `!==` or `in_array` over its cases. A value that may be
-  missing goes to the case: `TaskStatus::Open->is($status)` (`EnumComparisonValidator`,
+  missing is an `Option` and selects the case: `$status->select(TaskStatus::Open)->isDefined()` (`EnumComparisonValidator`,
   `php tools/refactor compare-enums --apply`).
 - A column cast to a date or time is given the time, never a text made from it (`->toIso8601String()`, `->format(...)`)
   (`TimeTextValidator`, `php tools/refactor time-texts --apply`).
@@ -169,6 +169,11 @@ code. Read it before writing or changing a domain.
   `php tools/refactor model-attribute-defaults --apply`).
 - A value not there yet is an `Option`, never null or a blank string: every Option column of a model casts to `ClearableOption::class` (or `ClearableOption::asCast(Data::class)`), an Option of ours that `App\Casts\OptionCast` hands out (`OptionCastNameValidator`, `php tools/refactor option-cast-names --apply`), and
   the model's Resource keeps the same `Option` property through the same cast.
+- No parameter, property or result of our own may be null: it is an `Option`, and one that overrides a vendor's method
+  keeps the signature it is given. A property worked out once has no default and is filled with `??=`. A prop of a page
+  that may be missing is `LiveProp|Option` with its resolver giving the `Option`, a setting that may be missing comes in
+  through `#[ConfigOption('<key>')]`, and what a vendor gives goes into `Option::fromValue()` where it comes in
+  (`NullableTypeValidator`, `php tools/refactor null-options --apply`, which lists what it leaves for a hand fix).
 - A value there only sometimes is made with one maker, never a ternary between `new Some(...)` and `new None()`:
   `Option::fromValue($value)` when the value itself may be null, a blank text or an empty list, which it all gives as
   empty (0 and false are values), `Option::when($condition, $value)` when something else

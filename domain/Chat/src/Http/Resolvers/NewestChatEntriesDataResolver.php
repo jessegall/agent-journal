@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Entries\ChatEntryPager;
@@ -16,7 +19,7 @@ use Override;
  * The newest entries of the chat the address names, read as something happens in it. A visit of the page sends none, as it
  * brings a page of the chat already.
  *
- * @implements PageResolver<ChatEntryListData|null>
+ * @implements PageResolver<Option<ChatEntryListData>>
  */
 final readonly class NewestChatEntriesDataResolver implements PageResolver
 {
@@ -27,19 +30,21 @@ final readonly class NewestChatEntriesDataResolver implements PageResolver
     ) {}
 
     /**
-     * The newest entries as the viewer sees them, the oldest first; null on a visit.
+     * The newest entries as the viewer sees them, the oldest first; none on a visit.
+     *
+     * @return Option<ChatEntryListData>
      */
     #[Override]
-    public function resolve(): ChatEntryListData|null
+    public function resolve(): Option
     {
         $isReadAgain = $this->request->hasHeader(Header::PARTIAL_ONLY);
 
         if (! $isReadAgain) {
-            return null;
+            return new None();
         }
 
         $inbox = $this->request->record();
 
-        return $this->reader->listOf($inbox, $this->pager->newest($inbox));
+        return new Some($this->reader->listOf($inbox, $this->pager->newest($inbox)));
     }
 }

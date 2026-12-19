@@ -6,6 +6,7 @@ namespace App\Http\Data;
 
 use App\Engine\Bus\Command;
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Actions\ReaderActionAddress;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -25,8 +26,8 @@ final class CreationFormData extends JournalData
      * @param  string  $submit
      * @param  string  $cancel
      * @param  string  $url
-     * @param  string|null  $draftUrl  where an agent drafts the form from a sentence; null when nobody does
-     * @param  DraftingOffData|null  $draftingOff  why no agent can draft it now; null while one can
+     * @param  Option<string>  $draftUrl  where an agent drafts the form from a sentence; null when nobody does
+     * @param  Option<DraftingOffData>  $draftingOff  why no agent can draft it now; null while one can
      */
     public function __construct(
         public readonly string $dialog,
@@ -36,14 +37,18 @@ final class CreationFormData extends JournalData
         public readonly string $submit,
         public readonly string $cancel,
         public readonly string $url,
-        public readonly string|null $draftUrl = null,
-        public readonly DraftingOffData|null $draftingOff = null,
+        public readonly Option $draftUrl = new None(),
+        public readonly Option $draftingOff = new None(),
     ) {}
 
     /**
      * The form that says where an agent drafts it; null for a form nobody drafts.
+     *
+     * @param  Option<string>  $address
+     * @param  Option<DraftingOffData>  $draftingOff
+     * @return self
      */
-    public function draftedAt(string|null $address = null, DraftingOffData|null $draftingOff = null): self
+    public function draftedAt(Option $address = new None(), Option $draftingOff = new None()): self
     {
         return clone ($this, ['draftUrl' => $address, 'draftingOff' => $draftingOff]);
     }

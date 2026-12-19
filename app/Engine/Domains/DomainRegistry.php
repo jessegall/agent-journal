@@ -28,16 +28,16 @@ final class DomainRegistry implements Contracts\DomainRegistry
     /**
      * The domains that run, worked out once.
      *
-     * @var list<Domain>|null
+     * @var list<Domain>
      */
-    private array|null $domains = null;
+    private array $domains;
 
     /**
      * Every listed domain whose code is there, on or off, made once.
      *
-     * @var list<Domain>|null
+     * @var list<Domain>
      */
-    private array|null $listed = null;
+    private array $listed;
 
     /**
      * Whether each class requested can be used, by its name.

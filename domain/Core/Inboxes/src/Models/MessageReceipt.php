@@ -38,8 +38,8 @@ use Override;
  * @property-write string|Option<string> $reply_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Message|null $answer
  * @property-read DriverRun|null $lastRun
+ * @property-read Message|null $reply
  * @property-read Message $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)

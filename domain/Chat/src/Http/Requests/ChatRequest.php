@@ -43,16 +43,16 @@ final class ChatRequest extends RecordRequest
     /**
      * The inbox the address names, read once for the request.
      *
-     * @var Option<InboxResource>|null
+     * @var Option<InboxResource>
      */
-    private Option|null $inbox = null;
+    private Option $inbox;
 
     /**
      * The first message of the chat the viewer has not read, read once for the request.
      *
-     * @var Option<MessageResource>|null
+     * @var Option<MessageResource>
      */
-    private Option|null $firstUnreadMessage = null;
+    private Option $firstUnreadMessage;
 
     /**
      * The inbox the chat is; not found when it does not exist.

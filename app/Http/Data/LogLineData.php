@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Parsing\MatchRemover;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -19,8 +21,12 @@ final class LogLineData extends JournalData
      */
     private const string COLOUR_CODE = '/\e\[[0-9;]*[A-Za-z]/';
 
+    /**
+     * @param  Option<string>  $time
+     * @param  string  $text
+     */
     public function __construct(
-        public readonly string|null $time,
+        public readonly Option $time,
         public readonly string $text,
     ) {}
 
@@ -34,9 +40,9 @@ final class LogLineData extends JournalData
         $hasTime = count($fields) === 2 && preg_match('/^\d{4}-\d{2}-\d{2}T/', $fields[0]) === 1;
 
         if (! $hasTime) {
-            return new self(null, $line);
+            return new self(new None(), $line);
         }
 
-        return new self($fields[0], $fields[1]);
+        return new self(Option::fromValue($fields[0]), $fields[1]);
     }
 }

@@ -6,6 +6,7 @@ namespace App\Http\AppContext;
 
 use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Search\SearchHit;
 use App\Http\Menus\RecordMenu;
@@ -22,14 +23,14 @@ final class SearchResultData extends JournalData implements Contextual
      * @param  string  $title
      * @param  Option<string>  $line
      * @param  string  $address
-     * @param  string|null  $contextMenu
+     * @param  Option<string>  $contextMenu
      */
     public function __construct(
         public readonly string $key,
         public readonly string $title,
         public readonly Option $line,
         public readonly string $address,
-        public readonly string|null $contextMenu = null,
+        public readonly Option $contextMenu = new None(),
     ) {}
 
     /**

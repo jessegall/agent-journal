@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Pages\Settings;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Setups\Dto\Setup;
 use App\Engine\Setups\Enums\SetupRunStatus;
 use App\Engine\Setups\Models\SetupRun;
@@ -12,6 +15,7 @@ use App\Engine\Setups\SetupRegistry;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\SetupsData;
+use App\Http\Enums\IconMark;
 use App\Http\Menus\SetupMenu;
 use App\Http\Pages\Contracts\PageResolver;
 use Carbon\CarbonImmutable;
@@ -102,14 +106,17 @@ final readonly class SetupsDataResolver implements PageResolver
 
     /**
      * The mark of the setup's row for its status.
+     *
+     * @param  SetupRunStatus  $status
+     * @return Option<string>
      */
-    private static function markOf(SetupRunStatus $status): string|null
+    private static function markOf(SetupRunStatus $status): Option
     {
         return match ($status) {
-            SetupRunStatus::NotStarted => null,
-            SetupRunStatus::Completed => 'done',
-            SetupRunStatus::Skipped => 'ended',
-            SetupRunStatus::InProgress, SetupRunStatus::Restarted => 'busy',
+            SetupRunStatus::NotStarted => new None(),
+            SetupRunStatus::Completed => new Some(IconMark::Done->value),
+            SetupRunStatus::Skipped => new Some(IconMark::Ended->value),
+            SetupRunStatus::InProgress, SetupRunStatus::Restarted => new Some(IconMark::Busy->value),
         };
     }
 }

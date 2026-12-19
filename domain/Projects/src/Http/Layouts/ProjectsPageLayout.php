@@ -100,7 +100,7 @@ abstract class ProjectsPageLayout extends ListPageLayout
      */
     private static function hasAddress(SetupOptionData $option): bool
     {
-        return $option->href !== null;
+        return $option->href->isDefined();
     }
 
     /**
@@ -108,7 +108,7 @@ abstract class ProjectsPageLayout extends ListPageLayout
      */
     private static function wayOf(SetupOptionData $option): WayData
     {
-        $action = PageActionData::visit($option->title, (string) $option->href);
+        $action = PageActionData::visit($option->title, $option->href->get());
 
         return WayData::of($option->icon, $action, $option->line);
     }

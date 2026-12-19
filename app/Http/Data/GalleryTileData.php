@@ -18,25 +18,25 @@ final class GalleryTileData extends ListPageItemData
     /**
      * @param  string  $key
      * @param  string  $label
-     * @param  string|null  $line
      * @param  Icon  $icon
      * @param  FilePreviewData  $thumbnail
-     * @param  string|null  $mark
-     * @param  string|null  $markLabel
-     * @param  string|null  $contextMenu
      * @param  list<PageActionData>  $actions
+     * @param  Option<string>  $line
+     * @param  Option<string>  $mark
+     * @param  Option<string>  $markLabel
+     * @param  Option<string>  $contextMenu
      * @param  Option<string>  $href
      */
     public function __construct(
         string $key,
         string $label,
-        string|null $line,
         Icon $icon,
         public readonly FilePreviewData $thumbnail,
-        string|null $mark = null,
-        string|null $markLabel = null,
-        string|null $contextMenu = null,
         array $actions = [],
+        Option $line = new None(),
+        Option $mark = new None(),
+        Option $markLabel = new None(),
+        Option $contextMenu = new None(),
         Option $href = new None(),
     ) {
         parent::__construct(

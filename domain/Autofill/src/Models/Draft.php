@@ -183,7 +183,7 @@ final class Draft extends RootModel
             'dialog' => $this->dialog,
             'status' => $this->status,
             'values' => $values,
-            'refusal' => $this->refusal->getOrElse(null),
+            'refusal' => $this->refusal,
         ]);
     }
 

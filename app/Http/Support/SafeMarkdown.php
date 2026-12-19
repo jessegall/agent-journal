@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
+use App\Engine\Options\Option;
 use App\Http\Data\OutlineEntryData;
 use League\CommonMark\Environment\Environment;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
@@ -103,7 +104,7 @@ final readonly class SafeMarkdown
                 $blocks = [
                     ...$blocks,
                     ...self::htmlBlockOf($renderer, $between),
-                    new MarkdownBlock(code: $node->getLiteral()),
+                    new MarkdownBlock(code: Option::fromValue($node->getLiteral())),
                 ];
 
                 $between = [];
@@ -134,7 +135,7 @@ final readonly class SafeMarkdown
         }
 
         return [
-            new MarkdownBlock((string) $renderer->renderNodes($nodes)),
+            new MarkdownBlock(Option::fromValue((string) $renderer->renderNodes($nodes))),
         ];
     }
 

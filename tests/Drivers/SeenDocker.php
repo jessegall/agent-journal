@@ -272,9 +272,9 @@ final class SeenDocker implements DockerService
      * {@inheritDoc}
      */
     #[Override]
-    public function inspectNamed(string $name): ContainerInspection|null
+    public function inspectNamed(string $name): Option
     {
-        return $this->kept[$name] ?? null;
+        return Option::fromArraysValue($this->kept, $name);
     }
 
     /**
@@ -463,13 +463,9 @@ final class SeenDocker implements DockerService
      * {@inheritDoc}
      */
     #[Override]
-    public function exitCodeOf(string $containerId): int|null
+    public function exitCodeOf(string $containerId): Option
     {
-        if ($this->isStillRunning) {
-            return null;
-        }
-
-        return $this->exitCode;
+        return Option::when(! $this->isStillRunning, $this->exitCode);
     }
 
     /**
@@ -584,7 +580,7 @@ final class SeenDocker implements DockerService
         $config = [
             'Image' => $start->image,
             'Cmd' => $start->command,
-            'WorkingDir' => (string) $start->workingFolder,
+            'WorkingDir' => (string) $start->workingFolder->getOrElse(null),
             'Labels' => $start->labels,
         ];
 

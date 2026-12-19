@@ -324,6 +324,23 @@ final class DocumentationComment
     }
 
     /**
+     * The comment with the type of its @return line made an Option of what it holds besides null; as it is when it has
+     * no such line.
+     */
+    public static function withOptionReturn(string $comment): string
+    {
+        $node = self::parse($comment);
+
+        foreach ($node->getReturnTagValues() as $tag) {
+            $option = new IdentifierTypeNode(new ReflectionClass(Option::class)->getShortName());
+
+            $tag->type = new GenericTypeNode($option, [self::withoutNull($tag->type)]);
+        }
+
+        return new Printer()->print($node);
+    }
+
+    /**
      * The type without its null.
      */
     private static function withoutNull(TypeNode $type): TypeNode
@@ -338,7 +355,11 @@ final class DocumentationComment
 
         $types = array_values(array_filter($type->types, static fn (TypeNode $joined): bool => (string) $joined !== 'null'));
 
-        return count($types) === 1 ? $types[0] : new UnionTypeNode($types);
+        if (count($types) === 1) {
+            return $types[0];
+        }
+
+        return new UnionTypeNode($types);
     }
 
     /**

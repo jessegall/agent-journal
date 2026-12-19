@@ -219,7 +219,7 @@ final readonly class ProfileForm
                 __('profiles.form.native_dispatch'),
                 $access->canDispatchNativeSubagents,
                 __('profiles.form.native_dispatch_hint'),
-                'canDispatchSubagents',
+                new Some('canDispatchSubagents'),
             ),
         ];
     }

@@ -12,7 +12,9 @@ use App\Engine\Bus\Exceptions\NestedCommandRefused;
 use App\Engine\Domains\DomainModel;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Domains\TransactionLock;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use Generator;
 use Illuminate\Contracts\Bus;
@@ -30,7 +32,12 @@ use Throwable;
  */
 final class CommandBus implements Contracts\CommandBus
 {
-    private Command|null $running = null;
+    /**
+     * The command that runs now; none between commands.
+     *
+     * @var Option<Command<*>>
+     */
+    private Option $running;
 
     /**
      * @param  Container  $container
@@ -56,7 +63,9 @@ final class CommandBus implements Contracts\CommandBus
         private readonly DomainRegistry $domains,
         private readonly DisplayDelivery $displays,
         private readonly array $middleware,
-    ) {}
+    ) {
+        $this->running = new None();
+    }
 
     /**
      * {@inheritDoc}
@@ -64,7 +73,7 @@ final class CommandBus implements Contracts\CommandBus
     #[Override]
     public function dispatchAfterCommit(Command $command): void
     {
-        if ($this->running === null) {
+        if ($this->running->isEmpty()) {
             $this->dispatch($command);
 
             return;
@@ -85,8 +94,8 @@ final class CommandBus implements Contracts\CommandBus
     #[Override]
     public function dispatch(Command $command): mixed
     {
-        if ($this->running !== null) {
-            return $this->runInside($this->running, $command);
+        if ($this->running->isDefined()) {
+            return $this->runInside($this->running->get(), $command);
         }
 
         $result = $this->runInTransaction($command);
@@ -135,10 +144,13 @@ final class CommandBus implements Contracts\CommandBus
 
     /**
      * Runs the command in one database transaction, dropping the collected messages when it fails.
+     *
+     * @param  Command<*>  $command
+     * @return mixed
      */
     private function runInTransaction(Command $command): mixed
     {
-        $this->running = $command;
+        $this->running = new Some($command);
 
         $this->messages->open();
 
@@ -149,7 +161,7 @@ final class CommandBus implements Contracts\CommandBus
 
             throw $failure;
         } finally {
-            $this->running = null;
+            $this->running = new None();
         }
     }
 

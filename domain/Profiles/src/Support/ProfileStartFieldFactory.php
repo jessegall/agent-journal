@@ -7,6 +7,7 @@ namespace Domain\Profiles\Support;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationOptionData;
 use Domain\Profiles\Models\Profile;
@@ -88,14 +89,14 @@ final readonly class ProfileStartFieldFactory
                 __('profiles.start_field.fields.label.model'),
                 $models,
                 Option::fromValue($this->model),
-                self::PROGRAM,
+                new Some(self::PROGRAM),
             ),
             CreationFieldData::choice(
                 'effort',
                 __('profiles.start_field.fields.label.effort'),
                 $efforts,
                 Option::fromValue($this->effort),
-                self::PROGRAM,
+                new Some(self::PROGRAM),
             ),
         ];
     }

@@ -36,4 +36,22 @@ final readonly class NodeReplacer
 
         return $parent;
     }
+
+    /**
+     * Gives every node below the node its parent, so a node moved into a new one knows where it now stands.
+     */
+    public static function linkChildren(Node $node): void
+    {
+        foreach ($node->getSubNodeNames() as $name) {
+            $children = is_array($node->$name) ? $node->$name : [$node->$name];
+
+            foreach ($children as $child) {
+                if ($child instanceof Node) {
+                    $child->setAttribute('parent', $node);
+
+                    self::linkChildren($child);
+                }
+            }
+        }
+    }
 }

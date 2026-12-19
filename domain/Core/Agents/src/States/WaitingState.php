@@ -44,9 +44,11 @@ final class WaitingState extends ActorState implements AwaitingState
     public string $title;
 
     /**
-     * The inbox the agent worked in when it began to wait; null outside one.
+     * The inbox the agent worked in when it began to wait; none outside one.
+     *
+     * @var Option<string>
      */
-    public string|null $inboxId = null;
+    public Option $inboxId;
 
     /**
      * Whether the agent's turn ended while it waited.
@@ -183,7 +185,7 @@ final class WaitingState extends ActorState implements AwaitingState
 
         $this->isDone = true;
 
-        foreach (Option::fromValue($this->inboxId) as $inboxId) {
+        foreach ($this->inboxId as $inboxId) {
             yield new ReplyToNotice($this->actorId, $inboxId, $this->notice());
         }
     }

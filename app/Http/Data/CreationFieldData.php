@@ -7,6 +7,7 @@ namespace App\Http\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Enums\CreationFieldType;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -27,15 +28,15 @@ final class CreationFieldData extends JournalData
      * @param  list<CreationFieldData>  $columns  the fields each entry of a field of entries has
      * @param  list<array<string, string>>  $entries  the entries a field of entries starts with
      * @param  Option<string>  $addLabel  the button that adds an entry
-     * @param  string|null  $placeholder  the words an empty field shows; null for a field that is never empty
+     * @param  Option<string>  $placeholder  the words an empty field shows; null for a field that is never empty
      * @param  Option<string>  $value  the text the field starts with; none for an empty field
-     * @param  string|null  $parentName  the field whose choice decides which options are offered; null for none
+     * @param  Option<string>  $parentName  the field whose choice decides which options are offered; null for none
      */
     public function __construct(
         public readonly string $name,
         public readonly string $label,
         public readonly CreationFieldType $type,
-        public readonly string|null $placeholder,
+        public readonly Option $placeholder,
         public readonly Option $value = new None(),
         #[DataCollectionOf(CreationOptionData::class)]
         public readonly array $options = [],
@@ -45,18 +46,25 @@ final class CreationFieldData extends JournalData
         public readonly array $columns = [],
         public readonly array $entries = [],
         public readonly Option $addLabel = new None(),
-        public readonly string|null $parentName = null,
+        public readonly Option $parentName = new None(),
     ) {}
 
     /**
      * A switch that is on or off, sent as 1 or 0; with a parent, it can be on only while its parent switch is.
+     *
+     * @param  string  $name
+     * @param  string  $label
+     * @param  bool  $isOn
+     * @param  string  $hint
+     * @param  Option<string>  $parentName
+     * @return self
      */
     public static function toggle(
         string $name,
         string $label,
         bool $isOn,
         string $hint,
-        string|null $parentName = null,
+        Option $parentName = new None(),
     ): self {
         $value = $isOn ? '1' : '0';
 
@@ -64,7 +72,7 @@ final class CreationFieldData extends JournalData
             $name,
             $label,
             CreationFieldType::Toggle,
-            null,
+            new None(),
             Option::fromValue($value),
             hint: Option::fromValue($hint),
             parentName: $parentName,
@@ -76,13 +84,19 @@ final class CreationFieldData extends JournalData
      *
      * @param  string  $name
      * @param  string  $label
-     * @param  string|null  $placeholder
+     * @param  Option<string>|string  $placeholder
      * @param  Option<string>  $value
      * @return self
      */
-    public static function text(string $name, string $label, string|null $placeholder, Option $value = new None()): self
-    {
-        return new self($name, $label, CreationFieldType::Text, $placeholder, $value);
+    public static function text(
+        string $name,
+        string $label,
+        Option|string $placeholder,
+        Option $value = new None(),
+    ): self {
+        $shownPlaceholder = Option::ensure($placeholder);
+
+        return new self($name, $label, CreationFieldType::Text, $shownPlaceholder, $value);
     }
 
     /**
@@ -96,7 +110,7 @@ final class CreationFieldData extends JournalData
      */
     public static function folder(string $name, string $label, string $placeholder, Option $value = new None()): self
     {
-        return new self($name, $label, CreationFieldType::Folder, $placeholder, $value);
+        return new self($name, $label, CreationFieldType::Folder, new Some($placeholder), $value);
     }
 
     /**
@@ -115,7 +129,7 @@ final class CreationFieldData extends JournalData
             $name,
             $label,
             CreationFieldType::Markdown,
-            $placeholder,
+            new Some($placeholder),
             $value,
             $placeholders,
         );
@@ -132,7 +146,7 @@ final class CreationFieldData extends JournalData
      */
     public static function files(string $name, string $label, string $accepted, Option $hint = new None()): self
     {
-        return new self($name, $label, CreationFieldType::Files, $accepted, hint: $hint);
+        return new self($name, $label, CreationFieldType::Files, new Some($accepted), hint: $hint);
     }
 
     /**
@@ -156,7 +170,7 @@ final class CreationFieldData extends JournalData
             $name,
             $label,
             CreationFieldType::Multiline,
-            $placeholder,
+            new Some($placeholder),
             $value,
             hint: $hint,
         );
@@ -169,7 +183,7 @@ final class CreationFieldData extends JournalData
      * @param  string  $label
      * @param  list<CreationOptionData>  $options
      * @param  Option<string>  $value
-     * @param  string|null  $parentName
+     * @param  Option<string>  $parentName
      * @return self
      */
     public static function choice(
@@ -177,13 +191,13 @@ final class CreationFieldData extends JournalData
         string $label,
         array $options,
         Option $value = new None(),
-        string|null $parentName = null,
+        Option $parentName = new None(),
     ): self {
         return new self(
             $name,
             $label,
             CreationFieldType::Choice,
-            null,
+            new None(),
             $value,
             options: $options,
             parentName: $parentName,
@@ -213,7 +227,7 @@ final class CreationFieldData extends JournalData
             $name,
             $label,
             CreationFieldType::Choices,
-            $placeholder,
+            new Some($placeholder),
             options: $options,
             chosen: $chosen,
             hint: $hint,
@@ -245,7 +259,7 @@ final class CreationFieldData extends JournalData
             $name,
             $label,
             CreationFieldType::Entries,
-            $placeholder,
+            new Some($placeholder),
             hint: $hint,
             columns: $columns,
             entries: $entries,

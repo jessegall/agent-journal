@@ -260,27 +260,60 @@ final class ValueFlowTracer
      */
     public function foreignReadsOf(FlowParameter $property): array
     {
+        foreach ($this->untypedReadsOf($property) as [$file, $read]) {
+            $line = $read->getStartLine();
+
+            throw ValueFlowStopped::because("its property is read on an object the tool cannot type at {$file->path}:{$line}");
+        }
+
+        $this->assertNotFilled($property);
+
+        return $this->typedReadsOf($property);
+    }
+
+    /**
+     * Every read of the property's name on an object known to be of its class, outside the class, with its file.
+     *
+     * @param  FlowParameter  $property
+     * @return list<array{TreeFile, PropertyFetch|NullsafePropertyFetch}>
+     */
+    public function typedReadsOf(FlowParameter $property): array
+    {
+        return $this->readsOutside($property, fn (string|null $type): bool => $type !== null && $this->isOfClass($type, $property->className));
+    }
+
+    /**
+     * Every read of the property's name on an object the tree cannot type, which may be of its class, with its file.
+     *
+     * @param  FlowParameter  $property
+     * @return list<array{TreeFile, PropertyFetch|NullsafePropertyFetch}>
+     */
+    public function untypedReadsOf(FlowParameter $property): array
+    {
+        return $this->readsOutside($property, static fn (string|null $type): bool => $type === null);
+    }
+
+    /**
+     * Every read of the property's name outside its class on an object whose type passes the test, with its file.
+     *
+     * @param  FlowParameter  $property
+     * @param  \Closure(string|null): bool  $isWanted
+     * @return list<array{TreeFile, PropertyFetch|NullsafePropertyFetch}>
+     */
+    private function readsOutside(FlowParameter $property, \Closure $isWanted): array
+    {
         $reads = [];
 
         foreach ($this->propertyReads[$property->name()] ?? [] as [$file, $read]) {
             $isSameClass = TreeMethod::classOf($read) === $property->class && $read->var instanceof Variable && $read->var->name === 'this';
-            $type = $isSameClass ? null : $this->valueTypes->typeOf($read->var);
 
-            if (! $isSameClass && $type === null) {
-                $line = $read->getStartLine();
-
-                throw ValueFlowStopped::because("its property is read on an object the tool cannot type at {$file->path}:{$line}");
-            }
-
-            if (! $isSameClass && $this->isOfClass($type, $property->className)) {
+            if (! $isSameClass && $isWanted($this->valueTypes->typeOf($read->var))) {
                 $reads[] = [
                     $file,
                     $read,
                 ];
             }
         }
-
-        $this->assertNotFilled($property);
 
         return $reads;
     }

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Http\Support\MarkdownBlock;
 use App\Http\Support\SafeMarkdown;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -15,9 +17,13 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class TextBlockData extends JournalData
 {
+    /**
+     * @param  Option<string>  $html
+     * @param  Option<CodeBlockData>  $code
+     */
     public function __construct(
-        public readonly string|null $html = null,
-        public readonly CodeBlockData|null $code = null,
+        public readonly Option $html = new None(),
+        public readonly Option $code = new None(),
     ) {}
 
     /**
@@ -31,7 +37,7 @@ final class TextBlockData extends JournalData
     public static function listOf(string $markdown, string $subject): array
     {
         $blocks = SafeMarkdown::blocksOf($markdown);
-        $hasCode = array_any($blocks, static fn (MarkdownBlock $block): bool => $block->code !== null);
+        $hasCode = array_any($blocks, static fn (MarkdownBlock $block): bool => $block->code->isDefined());
 
         if (! $hasCode) {
             return [];
@@ -53,7 +59,7 @@ final class TextBlockData extends JournalData
         $listed = [];
 
         foreach ($blocks as $block) {
-            if ($block->code === null) {
+            if ($block->code->isEmpty()) {
                 $listed[] = self::from(['html' => $block->html]);
 
                 continue;
@@ -61,7 +67,7 @@ final class TextBlockData extends JournalData
 
             $position++;
 
-            $listed[] = self::from(['code' => CodeBlockData::of("{$subject}#{$position}", $block->code)]);
+            $listed[] = self::from(['code' => CodeBlockData::of("{$subject}#{$position}", $block->code->get())]);
         }
 
         return $listed;

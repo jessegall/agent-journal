@@ -6,6 +6,9 @@ namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Domains\DomainFolder;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -20,8 +23,12 @@ final class PageComponentData extends JournalData
      */
     private const string DOMAIN_NAMESPACE = 'Domain';
 
+    /**
+     * @param  Option<string>  $owner
+     * @param  string  $path
+     */
     public function __construct(
-        public readonly string|null $owner,
+        public readonly Option $owner,
         public readonly string $path,
     ) {}
 
@@ -42,14 +49,14 @@ final class PageComponentData extends JournalData
      * The folder under domain/ of the domain a page belongs to; none for a core page.
      *
      * @param  class-string  $page
-     * @return string|null
+     * @return Option<string>
      */
-    private static function ownerFolderOf(string $page): string|null
+    private static function ownerFolderOf(string $page): Option
     {
         if (! str_starts_with($page, self::DOMAIN_NAMESPACE.'\\')) {
-            return null;
+            return new None();
         }
 
-        return DomainFolder::of($page);
+        return new Some(DomainFolder::of($page));
     }
 }

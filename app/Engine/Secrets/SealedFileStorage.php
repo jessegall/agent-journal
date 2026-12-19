@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Secrets;
 
+use App\Engine\Attributes\ConfigOption;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Secrets\Exceptions\SecretKeyMissing;
 use App\Engine\Secrets\Exceptions\SecretServiceUnreachable;
@@ -35,13 +38,18 @@ final readonly class SealedFileStorage implements SecretStorage
      */
     private const string FILE_MODE_TEXT = '0600';
 
+    /**
+     * @param  Filesystem  $files
+     * @param  string  $folder
+     * @param  Option<string>  $key
+     */
     public function __construct(
         private Filesystem $files,
-        #[SensitiveParameter]
-        #[Config('journal.secrets.key')]
-        private string|null $key,
         #[Config('journal.secrets.folder')]
         private string $folder,
+        #[SensitiveParameter]
+        #[ConfigOption('journal.secrets.key')]
+        private Option $key = new None(),
     ) {}
 
     /**
@@ -191,7 +199,7 @@ final readonly class SealedFileStorage implements SecretStorage
      */
     private function keyBytes(): string
     {
-        $bytes = base64_decode((string) $this->key, true);
+        $bytes = base64_decode($this->key->getOrThrow(SecretKeyMissing::forSetting('journal.secrets.key')), true);
 
         if ($this->isWrongKeyLength($bytes)) {
             throw SecretKeyMissing::forSetting('journal.secrets.key');

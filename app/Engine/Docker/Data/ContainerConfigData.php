@@ -43,13 +43,14 @@ final class ContainerConfigData extends JournalData
     public static function fromStart(ContainerStart $start): self
     {
         $labels = (object) $start->labels;
+        $workingFolder = (string) $start->workingFolder->getOrElse(null);
 
         return new self(
             $start->image,
             $start->command,
             $start->environmentEntries(),
             $labels,
-            (string) $start->workingFolder,
+            $workingFolder,
             HostConfigData::fromStart($start),
         );
     }

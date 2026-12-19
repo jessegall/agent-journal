@@ -81,14 +81,14 @@ final readonly class AgentAccountForm
                 __('agents.account_form.fields.label.model'),
                 $models,
                 Option::fromValue($model),
-                self::ACCOUNT,
+                new Some(self::ACCOUNT),
             ),
             CreationFieldData::choice(
                 'effort',
                 __('agents.account_form.fields.label.effort'),
                 $efforts,
                 Option::fromValue($effort),
-                self::ACCOUNT,
+                new Some(self::ACCOUNT),
             ),
         ];
     }

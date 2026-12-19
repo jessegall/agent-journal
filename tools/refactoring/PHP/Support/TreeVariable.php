@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support;
 
-use PhpParser\Node;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Param;
@@ -17,7 +16,7 @@ use Tools\Refactoring\PHP\Support\Exceptions\BlankDefaultLeft;
  * A text of a method that may be blank and becomes an Option: a parameter, a promoted property, or a local that one
  * statement of the method gives its value.
  */
-final readonly class BlankTextVariable
+final readonly class TreeVariable
 {
     /**
      * @param  ClassLike  $class
@@ -89,14 +88,6 @@ final readonly class BlankTextVariable
     public function isPromoted(): bool
     {
         return $this->source instanceof Param && $this->source->isPromoted();
-    }
-
-    /**
-     * Whether the node is the local as the assignment that gives its value writes it.
-     */
-    public function isDefinition(Node $node): bool
-    {
-        return $this->source instanceof Assign && $this->source->var === $node;
     }
 
     /**

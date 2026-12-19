@@ -62,7 +62,6 @@ use Tools\Refactoring\PHP\Support\BlankDefault;
 use Tools\Refactoring\PHP\Support\BlankDefaultReadFinder;
 use Tools\Refactoring\PHP\Support\BlankReturnPlan;
 use Tools\Refactoring\PHP\Support\BlankReturnPlanner;
-use Tools\Refactoring\PHP\Support\BlankTextVariable;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\DocumentationComment;
 use Tools\Refactoring\PHP\Support\Exceptions\BlankDefaultLeft;
@@ -72,6 +71,7 @@ use Tools\Refactoring\PHP\Support\FlowParameter;
 use Tools\Refactoring\PHP\Support\FollowedMethodValidator;
 use Tools\Refactoring\PHP\Support\MethodCallIndex;
 use Tools\Refactoring\PHP\Support\NodeReplacement;
+use Tools\Refactoring\PHP\Support\NodeReplacer;
 use Tools\Refactoring\PHP\Support\OptionNodeBuilder;
 use Tools\Refactoring\PHP\Support\ParameterTagLine;
 use Tools\Refactoring\PHP\Support\RefactorTool;
@@ -79,6 +79,7 @@ use Tools\Refactoring\PHP\Support\TreeFile;
 use Tools\Refactoring\PHP\Support\TreeMethod;
 use Tools\Refactoring\PHP\Support\TreeNodeIndex;
 use Tools\Refactoring\PHP\Support\TreeTypeReader;
+use Tools\Refactoring\PHP\Support\TreeVariable;
 use Tools\Refactoring\PHP\Support\TypeFamilyIndex;
 use Tools\Refactoring\PHP\Support\ValueChain;
 use Tools\Refactoring\PHP\Support\ValueFlowTracer;
@@ -737,7 +738,7 @@ final class BlankStringWriter extends RefactorTool
 
         $property->setDocComment(new Doc(DocumentationComment::withVar(self::OPTION_NAME, self::TEXT_TYPE, $comment)));
 
-        self::linkChildren($property);
+        NodeReplacer::linkChildren($property);
 
         $file->import(Option::class);
 
@@ -952,7 +953,7 @@ final class BlankStringWriter extends RefactorTool
         $parameter->type = OptionNodeBuilder::optionType();
         $parameter->default = $takesNone ? OptionNodeBuilder::none() : null;
 
-        self::linkChildren($parameter);
+        NodeReplacer::linkChildren($parameter);
 
         $default->method->setDocComment(new Doc($comment));
 
@@ -972,25 +973,7 @@ final class BlankStringWriter extends RefactorTool
     {
         $file->replace($replacement->old, $replacement->new);
 
-        self::linkChildren($replacement->new);
-    }
-
-    /**
-     * Gives every node below the node its parent, so a node moved into a new one knows where it now stands.
-     */
-    private static function linkChildren(Node $node): void
-    {
-        foreach ($node->getSubNodeNames() as $name) {
-            $children = is_array($node->$name) ? $node->$name : [$node->$name];
-
-            foreach ($children as $child) {
-                if ($child instanceof Node) {
-                    $child->setAttribute('parent', $node);
-
-                    self::linkChildren($child);
-                }
-            }
-        }
+        NodeReplacer::linkChildren($replacement->new);
     }
 
     /**
@@ -1021,7 +1004,7 @@ final class BlankStringWriter extends RefactorTool
             $file->import(Option::class);
         }
 
-        self::linkChildren($argument);
+        NodeReplacer::linkChildren($argument);
 
         $file->markChanged();
     }
@@ -1153,14 +1136,14 @@ final class BlankStringWriter extends RefactorTool
     {
         $new = OptionNodeBuilder::optionOf($assignment->expr);
 
-        if (! BlankTextVariable::isLocalStatement($assignment) || OptionNodeBuilder::leavesBlank($new)) {
+        if (! TreeVariable::isLocalStatement($assignment) || OptionNodeBuilder::leavesBlank($new)) {
             return;
         }
 
         $this->flow->start();
 
         try {
-            $variable = BlankTextVariable::ofLocal($assignment);
+            $variable = TreeVariable::ofLocal($assignment);
 
             FollowedMethodValidator::assertFreeNames($file, OptionNodeBuilder::CLASSES);
 
@@ -1513,7 +1496,7 @@ final class BlankStringWriter extends RefactorTool
 
         array_splice($owner->stmts, $lastIndex + 1, 0, [$joined]);
 
-        self::linkChildren($owner);
+        NodeReplacer::linkChildren($owner);
 
         $file->markChanged();
     }

@@ -34,14 +34,24 @@ final class FilePreviewData extends JournalData
      */
     private const int THUMBNAIL_LENGTH_LIMIT = 800;
 
+    /**
+     * @param  FilePreviewType  $type
+     * @param  string  $name
+     * @param  string  $extension
+     * @param  Option<string>  $text
+     * @param  Option<string>  $html
+     * @param  Option<string>  $language
+     * @param  Option<string>  $contentHref
+     * @param  PageNoticeData|Optional  $notice
+     */
     public function __construct(
         public readonly FilePreviewType $type,
         public readonly string $name,
         public readonly string $extension,
-        public readonly string|null $text,
-        public readonly string|null $html,
-        public readonly string|null $language,
-        public readonly string|null $contentHref,
+        public readonly Option $text = new None(),
+        public readonly Option $html = new None(),
+        public readonly Option $language = new None(),
+        public readonly Option $contentHref = new None(),
         public readonly PageNoticeData|Optional $notice = new Optional(),
     ) {}
 
@@ -55,7 +65,7 @@ final class FilePreviewData extends JournalData
         $preview = self::basedOn($file, $text, $contentHref);
 
         return clone ($preview, [
-            'html' => self::htmlOf($preview->type, $text)->getOrElse(null),
+            'html' => self::htmlOf($preview->type, $text),
             'notice' => self::noticeOf($preview->type, $file)->getOrElse(Optional::create()),
         ]);
     }
@@ -82,15 +92,15 @@ final class FilePreviewData extends JournalData
     {
         $type = FilePreviewType::of($file, $text);
         $language = CodeLanguage::ofExtension($file->fileExtension())->map(self::labelOf(...));
+        $isShownAsFile = $type->isOneOf(FilePreviewType::Image, FilePreviewType::Pdf);
 
         return self::from([
             'type' => $type,
             'name' => $file->fileName(),
             'extension' => mb_strtoupper($file->fileExtension()),
-            'text' => $text->getOrElse(null),
-            'html' => null,
-            'language' => $language->getOrElse(null),
-            'contentHref' => self::contentHrefOf($type, $contentHref)->getOrElse(null),
+            'text' => $text,
+            'language' => $language,
+            'contentHref' => Option::fromValue($contentHref)->filter(static fn (): bool => $isShownAsFile),
         ]);
     }
 
@@ -112,22 +122,6 @@ final class FilePreviewData extends JournalData
         $start = implode("\n", $firstLines);
 
         return mb_substr($start, 0, self::THUMBNAIL_LENGTH_LIMIT);
-    }
-
-    /**
-     * The address an image or a PDF loads from; none for a file of another type.
-     *
-     * @param  FilePreviewType  $type
-     * @param  string  $contentHref
-     * @return Option<string>
-     */
-    private static function contentHrefOf(FilePreviewType $type, string $contentHref): Option
-    {
-        if ($type->isNotOneOf(FilePreviewType::Image, FilePreviewType::Pdf)) {
-            return None::create();
-        }
-
-        return new Some($contentHref);
     }
 
     /**

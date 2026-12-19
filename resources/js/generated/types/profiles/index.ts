@@ -13,7 +13,7 @@ readonly root: ProfileResource | null,
 export type ArrangeToolkitSelectionData = {
 readonly arrangement: string[],
 };
-export type CreateHiddenProfile = {
+export type CreateHiddenProfileData = {
 readonly key: string,
 readonly profile: CreateProfileData,
 };

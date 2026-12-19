@@ -573,8 +573,8 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     {
         $running = $this->runningOperationOn($storage->id);
 
-        if ($running !== null) {
-            return $running;
+        if ($running->isDefined()) {
+            return $running->get();
         }
 
         $storage->unlink($this);
@@ -1730,18 +1730,21 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
 
     /**
      * The running work on the storage; none while nothing runs on it.
+     *
+     * @param  string  $storageId
+     * @return Option<StorageOperation>
      */
-    private function runningOperationOn(string $storageId): StorageOperation|null
+    private function runningOperationOn(string $storageId): Option
     {
         foreach ($this->allOperations() as $operation) {
             $isRunningOnStorage = $operation->storage_id === $storageId && $operation->isRunning();
 
             if ($isRunningOnStorage) {
-                return $operation;
+                return Option::fromValue($operation);
             }
         }
 
-        return null;
+        return new None();
     }
 
     /**

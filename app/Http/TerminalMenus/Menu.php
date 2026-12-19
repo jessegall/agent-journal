@@ -270,8 +270,13 @@ final class Menu
     /**
      * A text field that shows the value of the screen's state of its name, with the error kept beside it as
      * <name>_error.
+     *
+     * @param  string  $name
+     * @param  string  $label
+     * @param  Option<string>  $placeholder
+     * @return MenuFieldData
      */
-    public static function stateField(string $name, string $label, string|null $placeholder = null): MenuFieldData
+    public static function stateField(string $name, string $label, Option $placeholder = new None()): MenuFieldData
     {
         $field = CreationFieldData::text($name, $label, $placeholder, new Some("{state.{$name}}"));
 

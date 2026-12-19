@@ -45,7 +45,7 @@ abstract class EngineTestCase extends TestCase
 {
     use RefreshDatabase;
 
-    private EventFake|null $events = null;
+    private EventFake $events;
 
     /**
      * Every test runs with exception handling off, so the real error shows; a test that asserts a handled answer turns
@@ -310,10 +310,12 @@ abstract class EngineTestCase extends TestCase
      * @template TEvent of object
      *
      * @param  class-string<TEvent>  $event
-     * @param  (callable(TEvent): bool)|null  $matches
+     * @param  Closure(TEvent): bool  $matches
      * @return void
      */
-    protected function assertRaised(string $event, callable|null $matches = null): void
+    protected function assertRaised(string $event, Closure $matches = static function (): bool {
+        return true;
+    }): void
     {
         $this->recordedEvents()->assertDispatched($event, $matches);
     }

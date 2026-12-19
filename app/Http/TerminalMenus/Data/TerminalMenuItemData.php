@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Data;
 
+use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\TerminalMenus\Actions\MenuAction;
@@ -33,7 +34,7 @@ final class TerminalMenuItemData extends ListPageItemData
      */
     public function withDetail(string $detail): static
     {
-        return clone ($this, ['markLabel' => $detail]);
+        return clone ($this, ['markLabel' => new Some($detail)]);
     }
 
     /**

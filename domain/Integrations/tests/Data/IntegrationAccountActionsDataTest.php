@@ -26,11 +26,11 @@ final class IntegrationAccountActionsDataTest extends EngineTestCase
 
         $actions = IntegrationAccountActionsData::from($account);
 
-        $this->assertSame(route('integrations.approve', $account->id), $actions->primaryActions[0]->href);
+        $this->assertSame(route('integrations.approve', $account->id), $actions->primaryActions[0]->href->get());
         $this->assertNotSame([], $actions->forms);
-        $this->assertSame(__('integrations.form.disconnect'), $actions->delete?->label);
-        $this->assertStringContainsString($recipient, (string) $actions->delete?->confirm);
-        $this->assertTrue($actions->delete?->isDangerous);
+        $this->assertSame(__('integrations.form.disconnect'), $actions->delete->get()->label);
+        $this->assertStringContainsString($recipient, $actions->delete->get()->confirm->get());
+        $this->assertTrue($actions->delete->get()->isDangerous);
     }
 
     public function test_a_removed_service_leaves_the_account_visible_and_disconnectable_but_unused(): void
@@ -45,7 +45,7 @@ final class IntegrationAccountActionsDataTest extends EngineTestCase
         $reader = $account->toRecordReader();
 
         $this->assertSame([], $actions->forms);
-        $this->assertNotNull($actions->delete);
+        $this->assertTrue($actions->delete->isDefined());
         $this->assertFalse($account->canClone());
         $this->assertContains(__('integrations.account.unavailable'), $reader->facts);
     }

@@ -92,7 +92,7 @@ final readonly class ConnectionMenuReader
      */
     private static function choiceItemOf(SetupOptionData $option): TerminalMenuItemData
     {
-        $address = url((string) $option->href);
+        $address = url($option->href->get());
         $page = new OpenPage($address);
 
         return TerminalMenuItemData::withoutAddress(

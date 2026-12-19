@@ -137,7 +137,7 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
     private function runningContainerOf(string $actorId): Option
     {
         $name = new AgentContainer($actorId)->name();
-        $container = Option::fromValue($this->docker->inspectNamed($name));
+        $container = $this->docker->inspectNamed($name);
 
         return $container->filter(static fn (ContainerInspection $found): bool => $found->isRunning());
     }

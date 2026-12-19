@@ -129,7 +129,7 @@ final class ReflectedParameter
 
         $type = $this->parameter->getType();
 
-        return $this->type = $this->declaredType($type);
+        return $this->type = $this->declaredType(Option::fromValue($type));
     }
 
     /**

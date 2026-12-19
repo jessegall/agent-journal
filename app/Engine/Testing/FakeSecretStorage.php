@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Testing;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Secrets\Exceptions\SecretUnreadable;
 use Override;
@@ -42,7 +44,7 @@ final class FakeSecretStorage implements SecretStorage
     {
         $entry = $this->kept[$reference] ?? null;
 
-        if ($this->isMissingOrDifferentOwner($entry, $owner)) {
+        if ($this->isMissingOrDifferentOwner($owner, Option::fromValue($entry))) {
             throw SecretUnreadable::at($reference);
         }
 
@@ -77,14 +79,12 @@ final class FakeSecretStorage implements SecretStorage
     /**
      * Whether there is no entry or it belongs to another owner.
      *
-     * @param  array{secret: string, owner: string}|null  $entry
      * @param  string  $owner
+     * @param  Option<array{secret: string, owner: string}>  $entry
      * @return bool
-     *
-     * @phpstan-assert-if-false !=null $entry
      */
-    private function isMissingOrDifferentOwner(array|null $entry, string $owner): bool
+    private function isMissingOrDifferentOwner(string $owner, Option $entry = new None()): bool
     {
-        return $entry === null || $entry['owner'] !== $owner;
+        return $entry->isEmpty() || $entry->get()['owner'] !== $owner;
     }
 }

@@ -221,16 +221,19 @@ final readonly class DockerClient
 
     /**
      * The container under the name, running or not, if Docker holds one.
+     *
+     * @param  string  $name
+     * @return Option<ContainerInspection>
      */
-    public function findContainer(string $name): ContainerInspection|null
+    public function findContainer(string $name): Option
     {
         $response = $this->containers()->get("{$name}/json");
 
         if ($response->notFound()) {
-            return null;
+            return new None();
         }
 
-        return ContainerInspection::from($response->throw()->json());
+        return new Some(ContainerInspection::from($response->throw()->json()));
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Pages;
 
+use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageComponentData;
@@ -22,10 +23,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ScriptTestPage extends ScriptPanelPageLayout
 {
     /**
-     * @var LiveProp|ScriptTestPanelData|null
+     * @var LiveProp|Option<ScriptTestPanelData>
      */
     #[DataResolver(ScriptTestPanelDataResolver::class, reloadSignals: [ScriptEvent::class])]
-    public LiveProp|ScriptTestPanelData|null $test;
+    public LiveProp|Option $test;
 
     #[Override]
     public static function key(): string

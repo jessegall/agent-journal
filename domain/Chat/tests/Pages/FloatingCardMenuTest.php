@@ -28,7 +28,7 @@ final class FloatingCardMenuTest extends EngineTestCase
         $chatItems = $groups[0]->items;
 
         $this->assertCount(1, $groups);
-        $this->assertSame(route('chats.show', $chatId), $chatItems[0]->action->page->href);
+        $this->assertSame(route('chats.show', $chatId), $chatItems[0]->action->get()->page->href->get());
         $this->assertCount(2, $chatItems);
     }
 

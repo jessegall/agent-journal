@@ -37,18 +37,18 @@ final class Mount extends JournalDto
     /**
      * @param  string  $target
      * @param  bool  $isReadOnly
-     * @param  MountType|null  $type
+     * @param  Option<MountType>  $type
      * @param  Option<string>  $subpath  the folder inside a volume the container sees; none for the whole volume
      * @param  Option<string>  $source  the folder or volume the container sees; none for a tmpfs, which has no source
      */
     public function __construct(
         public readonly string $target,
         public readonly bool $isReadOnly,
-        MountType|null $type = null,
+        Option $type = new None(),
         public readonly Option $subpath = new None(),
         public readonly Option $source = new None(),
     ) {
-        $this->type = $type ?? $this->typeOfSource();
+        $this->type = $type->getOrCall(fn () => $this->typeOfSource());
     }
 
     /**
@@ -88,7 +88,7 @@ final class Mount extends JournalDto
      */
     public static function volumeFolder(string $volume, string $subpath, string $target, bool $isReadOnly): self
     {
-        return new self($target, $isReadOnly, MountType::Volume, new Some($subpath), new Some($volume));
+        return new self($target, $isReadOnly, new Some(MountType::Volume), new Some($subpath), new Some($volume));
     }
 
     /**
@@ -96,7 +96,7 @@ final class Mount extends JournalDto
      */
     public static function mask(string $target): self
     {
-        return new self($target, true, MountType::Tmpfs);
+        return new self($target, true, new Some(MountType::Tmpfs));
     }
 
     /**

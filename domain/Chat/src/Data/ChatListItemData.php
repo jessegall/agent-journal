@@ -28,6 +28,6 @@ final class ChatListItemData extends ListPageItemData
         public readonly Option $count = new None(),
         Option $href = new None(),
     ) {
-        parent::__construct(key: $key, label: $label, line: null, icon: Icon::Speech, href: $href);
+        parent::__construct(key: $key, label: $label, line: new None(), icon: Icon::Speech, href: $href);
     }
 }

@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Pages\Setups\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Enums\Icon;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -15,12 +18,19 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class SetupOptionData extends JournalData
 {
+    /**
+     * @param  string  $choice
+     * @param  Icon  $icon
+     * @param  string  $title
+     * @param  string  $line
+     * @param  Option<string>  $href
+     */
     public function __construct(
         public readonly string $choice,
         public readonly Icon $icon,
         public readonly string $title,
         public readonly string $line,
-        public readonly string|null $href = null,
+        public readonly Option $href = new None(),
     ) {}
 
     /**
@@ -36,6 +46,6 @@ final class SetupOptionData extends JournalData
      */
     public static function linkTo(string $href, string $choice, Icon $icon, string $title, string $line): self
     {
-        return new self($choice, $icon, $title, $line, $href);
+        return new self($choice, $icon, $title, $line, new Some($href));
     }
 }

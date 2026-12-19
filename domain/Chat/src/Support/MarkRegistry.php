@@ -120,7 +120,7 @@ final readonly class MarkRegistry
         $isAction = in_array($source->action, $definition->tools, true)
             || ($definition->tools === [] && $source->action === $definition->name);
 
-        return $definition->writer === $source->writer
+        return $definition->writer->select($source->writer)->isDefined()
             && $definition->when->is($source->step)
             && $isAction;
     }
@@ -225,11 +225,11 @@ final readonly class MarkRegistry
         );
 
         foreach ($definition as $installed) {
-            if ($installed->dialog === null) {
+            if ($installed->dialog->isEmpty()) {
                 return MarkDialogData::facts($mark, []);
             }
 
-            $reader = $this->container->make($installed->dialog);
+            $reader = $this->container->make($installed->dialog->get());
 
             $payload = $mark->snapshot->flatMap(
                 $this->seal->opened(?, $binding),

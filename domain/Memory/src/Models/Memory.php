@@ -270,11 +270,11 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     {
         $weight = $data->weightOf($this->number);
 
-        if ($weight === null) {
+        if ($weight->isEmpty()) {
             return false;
         }
 
-        $this->weight = $weight;
+        $this->weight = $weight->get();
 
         $this->save();
 

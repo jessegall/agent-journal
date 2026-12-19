@@ -33,13 +33,15 @@ final class ChatEntryData extends JournalData implements Contextual
 {
     /**
      * The mark of the entry's menu: its message or its mark; none for a card.
+     *
+     * @var Option<string>
      */
     #[Computed]
-    public string|null $contextMenu {
+    public Option $contextMenu {
         get => match ($this->type) {
-            ChatEntryType::Message => MessageMenu::KEY.'/'.$this->id,
-            ChatEntryType::Mark => MarkMenu::KEY.'/'.$this->id,
-            ChatEntryType::Card => null,
+            ChatEntryType::Message => new Some(MessageMenu::KEY.'/'.$this->id),
+            ChatEntryType::Mark => new Some(MarkMenu::KEY.'/'.$this->id),
+            ChatEntryType::Card => new None(),
         };
     }
 

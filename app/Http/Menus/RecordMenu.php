@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Menus;
 
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\RecordTypeRegistry;
 use App\Http\Menus\Contracts\ContextMenu;
@@ -70,14 +72,17 @@ final readonly class RecordMenu implements ContextMenu, LazyMenu
 
     /**
      * The mark of the record's menu, such as record/document:42; none for a record without actions.
+     *
+     * @param  object  $record
+     * @return Option<string>
      */
-    public static function markOf(object $record): string|null
+    public static function markOf(object $record): Option
     {
         if (! $record instanceof ActionableRecord || ! $record instanceof Model) {
-            return null;
+            return new None();
         }
 
-        return self::KEY.'/'.self::subjectOf($record);
+        return new Some(self::KEY.'/'.self::subjectOf($record));
     }
 
     /**

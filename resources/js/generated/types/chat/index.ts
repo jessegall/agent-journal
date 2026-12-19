@@ -51,7 +51,7 @@ readonly mark: DriverMarkData,
 readonly line: string,
 readonly href: string,
 readonly settings: ReaderSettingData[],
-readonly contextMenu: string,
+readonly contextMenu: string | null,
 readonly settingsNote: string | null,
 readonly context: UsageData | null,
 };

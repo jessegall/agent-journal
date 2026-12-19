@@ -180,7 +180,7 @@ abstract class SetupStepPageLayout extends PageObject implements RedirectingPage
 
         return SetupHeaderData::from([
             'title' => $this->headerTitle(),
-            'stage' => $stage->getOrElse(null),
+            'stage' => $stage,
             'stageCount' => $stageCount->getOrElse(0),
             'skip' => $this->skip($position),
         ]);

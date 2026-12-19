@@ -266,7 +266,7 @@ final class ChatNewPage extends PageObject implements Screen
     {
         $taken = $this->inboxes->forActor($this->current->actor())->map(self::labelOf(...))->values()->all();
         $placeholder = __('chat.pages.new.form_of.name_placeholder');
-        $openable = array_filter($projects, self::isProject(...));
+        $openable = array_filter($projects, static fn (ProjectChoiceData $choice): bool => $choice->isProject());
 
         $projectNames = array_map(
             self::projectChatNameOf(?, $taken),
@@ -299,14 +299,6 @@ final class ChatNewPage extends PageObject implements Screen
         $project = new Some($choice->option->value);
 
         return self::chatNameOf($choice->option->label, $taken, $project);
-    }
-
-    /**
-     * Whether the choice is a project a chat starts in, not a way to connect one.
-     */
-    private static function isProject(ProjectChoiceData $choice): bool
-    {
-        return $choice->option->href === null;
     }
 
     /**

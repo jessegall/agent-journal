@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Instructions\Exceptions;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Throwable;
 
 /**
@@ -32,14 +34,14 @@ final class InstructionRefused extends DomainRefusal
      *
      * @param  list<string>  $chain
      * @param  string  $reason
-     * @param  Throwable|null  $cause
+     * @param  Option<Throwable>  $cause
      * @return self
      */
-    public static function importRefused(array $chain, string $reason, Throwable|null $cause = null): self
+    public static function importRefused(array $chain, string $reason, Option $cause = new None()): self
     {
         return new self('instructions.import_refused', __('core.instructions.import_refused', [
             'chain' => implode(' → ', $chain),
             'reason' => $reason,
-        ]), null, $cause);
+        ]), new None(), $cause);
     }
 }

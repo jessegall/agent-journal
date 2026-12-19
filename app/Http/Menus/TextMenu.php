@@ -79,7 +79,7 @@ final readonly class TextMenu implements ContextMenu, LazyMenu
     private static function itemOf(TextEdit $edit): MenuItemData
     {
         $action = TextEditMenuActionData::from(['edit' => $edit]);
-        $icon = $edit->is(TextEdit::Copy) ? Icon::Copy : null;
+        $icon = Option::when($edit->is(TextEdit::Copy), Icon::Copy);
 
         return MenuItemData::action($edit->value, $edit->label(), $action, $icon);
     }

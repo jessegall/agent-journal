@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Attributes;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\Contracts\ScrollMetadataProvider;
 use App\Http\Live\LiveGroup;
@@ -56,14 +57,14 @@ final readonly class DataResolver implements InjectsPropertyValue
     /**
      * @param  class-string<PageResolver<mixed>>  $resolver
      * @param  list<class-string>  $reloadSignals  the event groups whose changes reload a LiveProp
-     * @param  int|null  $throttle  the least milliseconds between two writes of a LiveProp; Inertia's own when null
      * @param  array<string, mixed>  $parameters  the values the resolver's constructor takes by name beside its services
+     * @param  Option<int>  $throttle  the least milliseconds between two writes of a LiveProp; Inertia's own when null
      */
     public function __construct(
         public string $resolver,
         public array $reloadSignals = [],
-        public int|null $throttle = null,
         public array $parameters = [],
+        public Option $throttle = new None(),
     ) {}
 
     /**
@@ -84,7 +85,7 @@ final readonly class DataResolver implements InjectsPropertyValue
     ): mixed {
         $read = $this->sentValue(...);
 
-        return match ($this->propertyTypeOf($dataProperty)) {
+        return match ($this->propertyTypeOf($dataProperty)->getOrElse(null)) {
             ClosureLazy::class => Lazy::closure($read),
             OptionalProp::class => new OptionalProp($read),
             DeferProp::class => new DeferProp($read),
@@ -111,16 +112,24 @@ final readonly class DataResolver implements InjectsPropertyValue
      *
      * @param  Closure  $read
      * @param  list<class-string>  $reloadSignals
-     * @param  int|null  $throttle
+     * @param  Option<int>  $throttle
      * @return LiveProp
      */
-    public static function liveReadOf(Closure $read, array $reloadSignals, int|null $throttle = null): LiveProp
+    public static function liveReadOf(Closure $read, array $reloadSignals, Option $throttle = new None()): LiveProp
     {
         $guard = Container::getInstance()->make(Guard::class);
         $channel = ViewerChannel::of((string) $guard->id());
         $events = array_map(self::broadcastNameOf(...), $reloadSignals);
 
-        return new LiveProp($read, $events, $channel, $throttle);
+        return new LiveProp(static fn (): mixed => Option::plainValueOf($read()), $events, $channel, $throttle->getOrElse(null));
+    }
+
+    /**
+     * A prop that reads its value with the closure when Inertia sends it; for a page that builds a prop itself.
+     */
+    public static function lazyReadOf(Closure $read): ClosureLazy
+    {
+        return Lazy::closure(static fn (): mixed => Option::plainValueOf($read()));
     }
 
     /**
@@ -155,13 +164,7 @@ final readonly class DataResolver implements InjectsPropertyValue
      */
     private function sentValue(): mixed
     {
-        $value = $this->read();
-
-        if ($value instanceof Option) {
-            return $value->getOrElse(null);
-        }
-
-        return $value;
+        return Option::plainValueOf($this->read());
     }
 
     /**
@@ -174,15 +177,18 @@ final readonly class DataResolver implements InjectsPropertyValue
 
     /**
      * The prop type the property is declared with, or none for a value sent at once.
+     *
+     * @param  DataProperty  $property
+     * @return Option<string>
      */
-    private function propertyTypeOf(DataProperty $property): string|null
+    private function propertyTypeOf(DataProperty $property): Option
     {
         foreach (self::PROPERTY_TYPES as $type) {
             if ($property->type->type->acceptsType($type)) {
-                return $type;
+                return Option::fromValue($type);
             }
         }
 
-        return null;
+        return new None();
     }
 }

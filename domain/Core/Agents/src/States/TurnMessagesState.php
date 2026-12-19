@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\States\ActorState;
@@ -109,7 +110,7 @@ final class TurnMessagesState extends ActorState
             $reason = StateResponse::deny($this->textAfter(__('agents.states.turn_messages.at_a_stop'), $messages));
 
             yield $reason;
-            yield new OnDelivery(fn (): Generator => $this->read($messages), $reason);
+            yield new OnDelivery(fn (): Generator => $this->read($messages), Option::fromValue($reason));
         }
     }
 

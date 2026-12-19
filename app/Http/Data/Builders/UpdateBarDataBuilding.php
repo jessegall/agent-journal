@@ -7,6 +7,7 @@ namespace App\Http\Data\Builders;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
+use App\Engine\Options\Option;
 use App\Engine\Updates\Enums\UpdateBarStatus;
 use App\Http\Data\UpdateBarData;
 
@@ -58,10 +59,10 @@ final class UpdateBarDataBuilding extends ValueBuilding
     /**
      * The builder with the detail set.
      *
-     * @param  (string | null)  $detail
+     * @param  Option<string>|string  $detail
      * @return self
      */
-    public function detail(string|null $detail = null): self
+    public function detail(mixed $detail): self
     {
         return $this->with('detail', $detail);
     }
@@ -91,10 +92,10 @@ final class UpdateBarDataBuilding extends ValueBuilding
     /**
      * The builder with the step label set.
      *
-     * @param  (string | null)  $stepLabel
+     * @param  Option<string>|string  $stepLabel
      * @return self
      */
-    public function stepLabel(string|null $stepLabel = null): self
+    public function stepLabel(mixed $stepLabel): self
     {
         return $this->with('stepLabel', $stepLabel);
     }
@@ -102,10 +103,10 @@ final class UpdateBarDataBuilding extends ValueBuilding
     /**
      * The builder with the started at set.
      *
-     * @param  (string | null)  $startedAt
+     * @param  Option<string>|string  $startedAt
      * @return self
      */
-    public function startedAt(string|null $startedAt = null): self
+    public function startedAt(mixed $startedAt): self
     {
         return $this->with('startedAt', $startedAt);
     }
@@ -113,10 +114,10 @@ final class UpdateBarDataBuilding extends ValueBuilding
     /**
      * The builder with the log href set.
      *
-     * @param  (string | null)  $logHref
+     * @param  Option<string>|string  $logHref
      * @return self
      */
-    public function logHref(string|null $logHref = null): self
+    public function logHref(mixed $logHref): self
     {
         return $this->with('logHref', $logHref);
     }

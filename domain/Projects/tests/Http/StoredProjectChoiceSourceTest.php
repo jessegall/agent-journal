@@ -31,8 +31,8 @@ final class StoredProjectChoiceSourceTest extends EngineTestCase
 
         $this->assertSame($local->id, $choice->option->value);
         $this->assertFalse($choice->option->isUnavailable);
-        $this->assertSame(__('projects.choices.source.machine', ['folder' => '~/journal']), $choice->option->note);
-        $this->assertSame(Icon::Laptop, $choice->option->icon);
+        $this->assertSame(__('projects.choices.source.machine', ['folder' => '~/journal']), $choice->option->note->get());
+        $this->assertSame(Icon::Laptop, $choice->option->icon->get());
         $this->assertSame("cd '/Users/someone/journal' && journal", $choice->startCommand->get());
     }
 
@@ -44,8 +44,8 @@ final class StoredProjectChoiceSourceTest extends EngineTestCase
 
         $choice = new StoredProjectChoiceSource()->choicesFor($actor)[0];
 
-        $this->assertSame(__('projects.choices.source.server', ['folder' => '/projects/atlas']), $choice->option->note);
-        $this->assertSame(Icon::Project, $choice->option->icon);
+        $this->assertSame(__('projects.choices.source.server', ['folder' => '/projects/atlas']), $choice->option->note->get());
+        $this->assertSame(Icon::Project, $choice->option->icon->get());
         $this->assertTrue($choice->isFolderOffered);
         $this->assertTrue($choice->isCopyOffered);
     }

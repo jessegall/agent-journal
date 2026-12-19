@@ -100,7 +100,7 @@ already does the job, is a fault.
 - **Inline arguments, ternaries, if conditions, nested closures** named as locals or private methods:
   `hoist-arguments`, `name-ternaries`, `name-if-conditions`, `name-closures`, `inline-if-conditions`.
 - **Long lines**: `break-long-calls`, `break-long-conditions`, `split-long-strings`.
-- **Models and values**: `constructors-always-make`, `data-bases`, `trailing-nulls`.
+- **Models and values**: `constructors-always-make`, `data-bases`, `trailing-nulls`, `null-options`.
 - **Names and tests**: `shared-prefix-names`, `test-names-after-subjects`, `typed-test-attributes`, `name-words` (prints
   the words in use).
 - **Dead code**: `remove-dead-classes`. **Frontend files moved**: `move-frontend`.

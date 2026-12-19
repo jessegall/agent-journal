@@ -6,6 +6,7 @@ namespace App\Engine\Actors;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Exceptions\ActorMissing;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Closure;
 use Illuminate\Log\Context\Repository;
@@ -63,21 +64,23 @@ final readonly class CurrentActor implements Contracts\CurrentActor
         try {
             return $work();
         } finally {
-            $this->restore($actingId);
+            $this->restore(Option::fromValue($actingId));
         }
     }
 
     /**
      * Acts as the actor that acted before, or as nobody when nobody did.
+     *
+     * @param  Option<string>  $actorId
      */
-    private function restore(string|null $actorId = null): void
+    private function restore(Option $actorId = new None()): void
     {
-        if ($actorId === null) {
+        if ($actorId->isEmpty()) {
             $this->context->forgetHidden(self::ACTOR_ID);
 
             return;
         }
 
-        $this->context->addHidden(self::ACTOR_ID, $actorId);
+        $this->context->addHidden(self::ACTOR_ID, $actorId->get());
     }
 }

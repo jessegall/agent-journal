@@ -97,14 +97,14 @@ readonly startsRepository: boolean,
 readonly remote?: string,
 readonly folder: string | null,
 };
-export type CreateProjectLeftover = {
+export type CreateProjectLeftoverData = {
 readonly projectName: string,
 readonly projectNumber: number,
 readonly backups: LeftoverBackupData[],
 readonly volumes: LeftoverVolumeData[],
 readonly folderGrants: string[],
 };
-export type CreateProjectStorage = {
+export type CreateProjectStorageData = {
 readonly type: StorageType,
 readonly location: string,
 };
@@ -115,7 +115,7 @@ readonly machineList: string,
 export type CreateStorageLockData = {
 readonly holderName: string,
 };
-export type CreateStorageOperation = {
+export type CreateStorageOperationData = {
 readonly type: StorageOperationType,
 readonly reservedBytes: number,
 };

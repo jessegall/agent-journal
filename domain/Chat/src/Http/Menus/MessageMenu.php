@@ -18,8 +18,8 @@ use Domain\Chat\Http\Menus\Actions\ReactToMessageMenuActionData;
 use Domain\Chat\Http\Menus\Actions\ReplyToMessageMenuActionData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\InboxesApi;
-use Override;
 use Domain\Core\Inboxes\Resources\MessageResource;
+use Override;
 
 /**
  * The menu of one chat message: Reply, Quote and React, then Copy message with its exact text; none for a message that

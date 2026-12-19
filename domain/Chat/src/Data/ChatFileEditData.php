@@ -6,6 +6,9 @@ namespace Domain\Chat\Data;
 
 use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use Domain\Chat\Http\Menus\ChangedFileMenu;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -16,6 +19,15 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ChatFileEditData extends JournalData implements Contextual
 {
+    /**
+     * @param  string  $key
+     * @param  DriverRunFileChangeResource  $change
+     * @param  bool  $isLong
+     * @param  int  $shownLines
+     * @param  string  $showAllLabel
+     * @param  string  $showFewerLabel
+     * @param  Option<string>  $contextMenu
+     */
     public function __construct(
         public readonly string $key,
         public readonly DriverRunFileChangeResource $change,
@@ -23,7 +35,7 @@ final class ChatFileEditData extends JournalData implements Contextual
         public readonly int $shownLines,
         public readonly string $showAllLabel,
         public readonly string $showFewerLabel,
-        public readonly string|null $contextMenu = null,
+        public readonly Option $contextMenu = new None(),
     ) {}
 
     /**
@@ -49,6 +61,6 @@ final class ChatFileEditData extends JournalData implements Contextual
      */
     public function withContextMenu(string $mark): self
     {
-        return clone ($this, ['contextMenu' => $mark]);
+        return clone ($this, ['contextMenu' => new Some($mark)]);
     }
 }

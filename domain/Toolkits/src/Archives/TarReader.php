@@ -50,7 +50,7 @@ final readonly class TarReader implements ArchiveReader
         try {
             foreach (self::headersOf($archive) as $header) {
                 if ($header->isFile() && $header->path === $member) {
-                    $this->copier->copy($archive, $destination, $header->bytes);
+                    $this->copier->copy($archive, $destination, Option::fromValue($header->bytes));
 
                     return;
                 }

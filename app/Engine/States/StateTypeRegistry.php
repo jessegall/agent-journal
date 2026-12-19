@@ -24,14 +24,14 @@ use Illuminate\Container\Container;
 final class StateTypeRegistry
 {
     /**
-     * @var list<class-string<ActorState>>|null
+     * @var list<class-string<ActorState>>
      */
-    private array|null $states = null;
+    private array $states;
 
     /**
-     * @var array<string, class-string<ActorState>>|null
+     * @var array<string, class-string<ActorState>>
      */
-    private array|null $classesByName = null;
+    private array $classesByName;
 
     /**
      * The State attribute of each state class read so far.

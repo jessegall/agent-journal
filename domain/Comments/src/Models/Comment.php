@@ -56,9 +56,9 @@ use Override;
  * @property Carbon|null $updated_at
  * @property-read ClearableOption<string> $parent_comment_id
  * @property-write string|Option<string> $parent_comment_id
+ * @property-read Comment|null $parentComment
  * @property-read Collection<int, Comment> $replies
  * @property-read int|null $replies_count
- * @property-read Comment|null $repliesToComment
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)

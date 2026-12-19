@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -14,9 +17,14 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class RecordCardValueData extends JournalData
 {
+    /**
+     * @param  Option<string>  $text
+     * @param  Option<int>  $elapsedMs
+     * @param  bool  $isCounting
+     */
     private function __construct(
-        public readonly string|null $text,
-        public readonly int|null $elapsedMs,
+        public readonly Option $text,
+        public readonly Option $elapsedMs,
         public readonly bool $isCounting,
     ) {}
 
@@ -25,7 +33,7 @@ final class RecordCardValueData extends JournalData
      */
     public static function text(string $text): self
     {
-        return new self($text, null, false);
+        return new self(new Some($text), new None(), false);
     }
 
     /**
@@ -33,6 +41,6 @@ final class RecordCardValueData extends JournalData
      */
     public static function elapsed(int $elapsedMs, bool $isCounting): self
     {
-        return new self(null, $elapsedMs, $isCounting);
+        return new self(new None(), new Some($elapsedMs), $isCounting);
     }
 }

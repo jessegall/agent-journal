@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Menus\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\PageActionData;
 use App\Http\Menus\Actions\MenuActionData;
@@ -22,33 +25,43 @@ final class MenuItemData extends JournalData
     /**
      * @param  string  $key
      * @param  string  $label
-     * @param  Icon|null  $icon
-     * @param  MenuActionData|null  $action
+     * @param  Option<Icon>  $icon
+     * @param  Option<MenuActionData>  $action
      * @param  list<MenuItemData>  $items
-     * @param  string|null  $disabledReason
+     * @param  Option<string>  $disabledReason
      * @param  bool  $dangerous
-     * @param  string|null  $shortcut
-     * @param  MenuItemDisplay|null  $display
+     * @param  Option<string>  $shortcut
+     * @param  Option<MenuItemDisplay>  $display
      */
     public function __construct(
         public readonly string $key,
         public readonly string $label,
-        public readonly Icon|null $icon,
-        public readonly MenuActionData|null $action,
+        public readonly Option $icon,
+        public readonly Option $action,
         #[DataCollectionOf(MenuItemData::class)]
         public readonly array $items = [],
-        public readonly string|null $disabledReason = null,
+        public readonly Option $disabledReason = new None(),
         public readonly bool $dangerous = false,
-        public readonly string|null $shortcut = null,
-        public readonly MenuItemDisplay|null $display = null,
+        public readonly Option $shortcut = new None(),
+        public readonly Option $display = new None(),
     ) {}
 
     /**
      * An item that runs one action.
+     *
+     * @param  string  $key
+     * @param  string  $label
+     * @param  MenuActionData  $action
+     * @param  Option<Icon>|Icon  $icon
+     * @return self
      */
-    public static function action(string $key, string $label, MenuActionData $action, Icon|null $icon = null): self
-    {
-        return new self($key, $label, $icon, $action);
+    public static function action(
+        string $key,
+        string $label,
+        MenuActionData $action,
+        Option|Icon $icon = new None(),
+    ): self {
+        return new self($key, $label, Option::ensure($icon), new Some($action));
     }
 
     /**
@@ -57,12 +70,12 @@ final class MenuItemData extends JournalData
      * @param  string  $key
      * @param  string  $label
      * @param  list<MenuItemData>  $items
-     * @param  Icon|null  $icon
+     * @param  Option<Icon>|Icon  $icon
      * @return self
      */
-    public static function options(string $key, string $label, array $items, Icon|null $icon = null): self
+    public static function options(string $key, string $label, array $items, Option|Icon $icon = new None()): self
     {
-        return new self($key, $label, $icon, null, $items);
+        return new self($key, $label, Option::ensure($icon), new None(), $items);
     }
 
     /**
@@ -74,7 +87,7 @@ final class MenuItemData extends JournalData
         $items = array_values($collected);
 
         return new self(
-            (string) $page->key,
+            $page->key->getOrElse($page->label),
             $page->label,
             $page->icon,
             self::actionOf($page, $items),
@@ -89,7 +102,7 @@ final class MenuItemData extends JournalData
      */
     public function withDisabledReason(string $reason): self
     {
-        return clone ($this, ['disabledReason' => $reason]);
+        return clone ($this, ['disabledReason' => new Some($reason)]);
     }
 
     /**
@@ -105,7 +118,7 @@ final class MenuItemData extends JournalData
      */
     public function withShortcut(string $keys): self
     {
-        return clone ($this, ['shortcut' => $keys]);
+        return clone ($this, ['shortcut' => new Some($keys)]);
     }
 
     /**
@@ -113,7 +126,7 @@ final class MenuItemData extends JournalData
      */
     public function whenCollapsed(): self
     {
-        return clone ($this, ['display' => MenuItemDisplay::Collapsed]);
+        return clone ($this, ['display' => new Some(MenuItemDisplay::Collapsed)]);
     }
 
     /**
@@ -121,7 +134,7 @@ final class MenuItemData extends JournalData
      */
     public function whenExpanded(): self
     {
-        return clone ($this, ['display' => MenuItemDisplay::Expanded]);
+        return clone ($this, ['display' => new Some(MenuItemDisplay::Expanded)]);
     }
 
     /**
@@ -129,14 +142,14 @@ final class MenuItemData extends JournalData
      *
      * @param  PageActionData  $page
      * @param  list<MenuItemData>  $items
-     * @return PageMenuActionData|null
+     * @return Option<PageMenuActionData>
      */
-    private static function actionOf(PageActionData $page, array $items): PageMenuActionData|null
+    private static function actionOf(PageActionData $page, array $items): Option
     {
         if ($items !== []) {
-            return null;
+            return new None();
         }
 
-        return PageMenuActionData::from(['page' => $page]);
+        return new Some(PageMenuActionData::from(['page' => $page]));
     }
 }

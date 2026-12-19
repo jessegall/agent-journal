@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Menus\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -63,12 +65,13 @@ final class MenuGroupData extends JournalData
 
     /**
      * The group of the record's delete; empty for a record that has none.
+     *
+     * @param  Option<PageActionData>  $delete
+     * @return self
      */
-    public static function ofDelete(PageActionData|null $delete = null): self
+    public static function ofDelete(Option $delete = new None()): self
     {
-        $deletes = array_filter([$delete]);
-
-        $items = MenuItemData::collect($deletes);
+        $items = MenuItemData::collect([...$delete]);
 
         return new self(self::DELETE, array_values($items));
     }

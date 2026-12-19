@@ -151,7 +151,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     public function agentContainerStartedAt(string $actorId): Option
     {
         $name = new AgentContainer($actorId)->name();
-        $container = Option::fromValue($this->docker->inspectNamed($name));
+        $container = $this->docker->inspectNamed($name);
         $running = $container->filter(static fn (ContainerInspection $found): bool => $found->isRunning());
 
         return $running->map(static fn (ContainerInspection $found): CarbonImmutable => $found->startedAt());
@@ -164,7 +164,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     public function stopAgentContainer(string $actorId): void
     {
         $name = new AgentContainer($actorId)->name();
-        $container = Option::fromValue($this->docker->inspectNamed($name));
+        $container = $this->docker->inspectNamed($name);
 
         foreach ($container as $found) {
             $this->beforeProjectDockerRemoval($found->id);
@@ -185,7 +185,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     {
         $wanted = $this->wantedContainerOf($start, $this->preparedImageOf($start));
         $name = new AgentContainer($start->actorId)->name();
-        $existing = Option::fromValue($this->docker->inspectNamed($name));
+        $existing = $this->docker->inspectNamed($name);
 
         $this->assertReplaceable($start->actorId, $existing, $wanted);
     }
@@ -253,7 +253,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         $wanted = $this->wantedContainerOf($start, $image);
         $scratch = $this->scratchMountOf($start->actorId);
 
-        $existing = Option::fromValue($this->docker->inspectNamed($name));
+        $existing = $this->docker->inspectNamed($name);
 
         $kept = $existing->filter(static fn (ContainerInspection $found): bool => $found->isRunning()
             && $found->matchesImageAndStart($wanted));
@@ -403,7 +403,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
                 self::JOURNAL_HOST => $this->journalAddress,
             ],
             mounts: $mounts,
-            workingFolder: $start->workingFolder,
+            workingFolder: Option::fromValue($start->workingFolder),
         );
 
         return $container->withLabels([ContainerStart::ACTOR_LABEL => $start->actorId]);

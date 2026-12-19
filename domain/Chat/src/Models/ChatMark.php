@@ -76,9 +76,9 @@ use Override;
  * @property-write string|Option<string> $preview
  * @property-read ClearableOption<string> $snapshot
  * @property-write string|Option<string> $snapshot
- * @property-read Message|null $answerMessage
  * @property-read Inbox $inbox
  * @property-read Process|null $process
+ * @property-read Message|null $replyMessage
  * @property-read DriverRunHookCall|null $toolCall
  *
  * @method static \App\Engine\Domains\ModelQuery<static> firstUpTo(int $limit)

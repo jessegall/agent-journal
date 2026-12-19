@@ -30,7 +30,7 @@ final class ChatAgentData extends JournalData implements Contextual
      * @param  string  $line
      * @param  string  $href
      * @param  list<ReaderSettingData>  $settings
-     * @param  string  $contextMenu  the mark of the agent's own menu
+     * @param  Option<string>  $contextMenu  the mark of the agent's own menu
      * @param  Option<string>  $settingsNote  what the menu says in place of the settings its driver cannot change
      * @param  Option<UsageData>  $context  how full the agent's context is; none while it reports none
      */
@@ -43,7 +43,7 @@ final class ChatAgentData extends JournalData implements Contextual
         public readonly string $href,
         #[DataCollectionOf(ReaderSettingData::class)]
         public readonly array $settings,
-        public readonly string $contextMenu,
+        public readonly Option $contextMenu,
         public readonly Option $settingsNote,
         #[WithCastAndTransformer(OptionCast::class, UsageData::class)]
         public readonly Option $context,

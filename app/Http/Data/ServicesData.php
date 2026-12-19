@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -18,8 +19,8 @@ final class ServicesData extends JournalData
     /**
      * @param  list<EngineServiceItemData>  $engine
      * @param  list<AgentContainerItemData>  $agents
-     * @param  string|null  $reportedAt
-     * @param  string|null  $staleNotice
+     * @param  Option<string>  $reportedAt
+     * @param  Option<string>  $staleNotice
      * @param  ServicesLabelsData  $labels
      */
     public function __construct(
@@ -27,8 +28,8 @@ final class ServicesData extends JournalData
         public readonly array $engine,
         #[DataCollectionOf(AgentContainerItemData::class)]
         public readonly array $agents,
-        public readonly string|null $reportedAt,
-        public readonly string|null $staleNotice,
+        public readonly Option $reportedAt,
+        public readonly Option $staleNotice,
         public readonly ServicesLabelsData $labels,
     ) {}
 }

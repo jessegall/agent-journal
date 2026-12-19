@@ -22,10 +22,15 @@ abstract class SourceCursor
 
     private readonly int $end;
 
-    public function __construct(public readonly string $source, int $start = 0, int|null $end = null)
+    /**
+     * @param  string  $source
+     * @param  int  $start
+     * @param  Option<int>  $end
+     */
+    public function __construct(public readonly string $source, int $start = 0, Option $end = new None())
     {
         $this->position = $start;
-        $this->end = $end ?? strlen($source);
+        $this->end = $end->getOrCall(static fn () => strlen($source));
     }
 
     /**

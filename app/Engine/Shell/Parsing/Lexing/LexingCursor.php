@@ -6,6 +6,7 @@ namespace App\Engine\Shell\Parsing\Lexing;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Parsing\SourceCursor;
 use App\Engine\Parsing\Token;
 use App\Engine\Shell\Parsing\Dto\Argument;
@@ -43,12 +44,19 @@ final class LexingCursor extends SourceCursor
      */
     private array $waitingBodies = [];
 
+    /**
+     * @param  ShellLexer  $lexer
+     * @param  string  $source
+     * @param  ShellDialect  $dialect
+     * @param  int  $start
+     * @param  Option<int>  $end
+     */
     public function __construct(
         private readonly ShellLexer $lexer,
         string $source,
         public readonly ShellDialect $dialect,
         int $start = 0,
-        int|null $end = null,
+        Option $end = new None(),
     ) {
         parent::__construct($source, $start, $end);
     }
@@ -58,7 +66,7 @@ final class LexingCursor extends SourceCursor
      */
     public function range(int $start, int $end): self
     {
-        return new self($this->lexer, $this->source, $this->dialect, $start, $end);
+        return new self($this->lexer, $this->source, $this->dialect, $start, new Some($end));
     }
 
     // ----------[ Tokens ]----------

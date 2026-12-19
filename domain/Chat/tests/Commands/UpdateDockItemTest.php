@@ -66,12 +66,12 @@ final class UpdateDockItemTest extends EngineTestCase
 
         $pin = DockItemData::ofActions($this->storedDockItem($item->id))->pin;
 
-        $this->from('/')->post((string) $pin->href)->assertRedirect('/');
+        $this->from('/')->post($pin->href->get())->assertRedirect('/');
 
         $pinned = $this->storedDockItem($item->id);
         $unpin = DockItemData::ofActions($pinned)->pin;
 
-        $this->from('/')->post((string) $unpin->href)->assertRedirect('/');
+        $this->from('/')->post($unpin->href->get())->assertRedirect('/');
 
         $this->assertTrue($pinned->is_pinned);
         $this->assertFalse($this->storedDockItem($item->id)->is_pinned);

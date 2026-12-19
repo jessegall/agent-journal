@@ -48,9 +48,11 @@ final class WalkResult
     public array $startedChildren = [];
 
     /**
-     * The answer that decided the walk; null while no state allowed or refused.
+     * The answer that decided the walk; none while no state allowed or refused.
+     *
+     * @var Option<StateResponse>
      */
-    public StateResponse|null $winner = null;
+    public Option $winner;
 
     /**
      * The line the requested shell tool runs in place of the one requested, when a state rewrote it.
@@ -68,7 +70,12 @@ final class WalkResult
 
     private HookDecision $frameDecision = HookDecision::Neutral;
 
-    private StateResponse|null $frameWinner = null;
+    /**
+     * The answer that decided the frame in hand; none while no receiver allowed or refused.
+     *
+     * @var Option<StateResponse>
+     */
+    private Option $frameWinner;
 
     /**
      * The children the frame in hand yielded to start with the hook call, until the walk starts them.
@@ -94,6 +101,8 @@ final class WalkResult
         $this->reason = None::create();
         $this->frameReason = None::create();
         $this->shellCommand = None::create();
+        $this->winner = new None();
+        $this->frameWinner = new None();
     }
 
     /**
@@ -195,7 +204,7 @@ final class WalkResult
 
         $this->frameDecision = $response->decision;
         $this->frameReason = $response->reason;
-        $this->frameWinner = $response;
+        $this->frameWinner = new Some($response);
     }
 
     /**

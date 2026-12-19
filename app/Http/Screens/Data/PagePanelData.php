@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Screens\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\PageComponentData;
 use App\Http\Menus\Data\MenuData;
@@ -40,9 +41,11 @@ final class PagePanelData extends JournalData
 
     /**
      * The panel's menu with Close panel; none for a panel that cannot be closed.
+     *
+     * @var Option<MenuData>
      */
     #[Computed]
-    public MenuData|null $menu {
+    public Option $menu {
         get => $this->menuOf();
     }
 
@@ -68,14 +71,16 @@ final class PagePanelData extends JournalData
 
     /**
      * The panel's menu with Close panel; none for a panel that cannot be closed.
+     *
+     * @return Option<MenuData>
      */
-    private function menuOf(): MenuData|null
+    private function menuOf(): Option
     {
         if ($this->closeHref instanceof Optional) {
-            return null;
+            return new None();
         }
 
-        return PanelMenu::ofPanel($this->key, $this->closeLabel, $this->closeHref);
+        return Option::fromValue(PanelMenu::ofPanel($this->key, $this->closeLabel, $this->closeHref));
     }
 
     /**

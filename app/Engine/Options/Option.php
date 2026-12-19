@@ -109,6 +109,18 @@ abstract class Option extends PhpOption\Option
     }
 
     /**
+     * What a value holds when it is an Option, or null for none; any other value as it is.
+     */
+    public static function plainValueOf(mixed $value): mixed
+    {
+        if ($value instanceof PhpOption\Option) {
+            return $value->getOrElse(null);
+        }
+
+        return $value;
+    }
+
+    /**
      * Whether the other Option holds the same value, or is empty as this one is.
      *
      * @param  PhpOption\Option<mixed>  $other

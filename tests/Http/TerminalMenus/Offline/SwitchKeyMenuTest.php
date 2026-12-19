@@ -19,7 +19,7 @@ final class SwitchKeyMenuTest extends EngineTestCase
 
         $this->assertSame('switch-key', $response->key);
         $this->assertCount(13, $items);
-        $this->assertSame('{state.mark_F1}', $items[0]->mark);
+        $this->assertSame('{state.mark_F1}', $items[0]->mark->get());
         $this->assertSame(new SetSwitchKey('off')->selection(), $items[12]->onSelect);
     }
 }

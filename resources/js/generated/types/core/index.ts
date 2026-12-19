@@ -331,10 +331,10 @@ export type CreateBackgroundProcessData = {
 readonly name: string,
 readonly command: string,
 };
-export type CreateDomainSwitch = {
+export type CreateDomainSwitchData = {
 readonly domain: string,
 };
-export type CreateDriverRun = {
+export type CreateDriverRunData = {
 readonly subject: string,
 readonly tokenHash: string,
 readonly driver: string,
@@ -343,7 +343,7 @@ readonly workingFolder: string | null,
 readonly programImage: ProgramImageData | null,
 readonly folderKey: string | null,
 };
-export type CreateDriverRunHookCall = {
+export type CreateDriverRunHookCallData = {
 readonly id?: string,
 readonly event: string,
 readonly payload: Record<string, any>,
@@ -356,13 +356,13 @@ readonly decision: HookDecision,
 readonly turnId: string,
 readonly nativeSubagentKey: string | null,
 };
-export type CreateFirstUser = {
+export type CreateFirstUserData = {
 readonly firstName: string,
 readonly lastName: string,
 readonly email: string,
 readonly password: string,
 };
-export type CreateLearnedClassification = {
+export type CreateLearnedClassificationData = {
 readonly shape: string,
 readonly program: string,
 readonly actions: Action[],
@@ -370,7 +370,7 @@ readonly actions: Action[],
 export type CreateLocalAccountData = {
 readonly provider: string,
 };
-export type CreateProcess = {
+export type CreateProcessData = {
 readonly toolCallId: string,
 readonly command: string,
 };
@@ -380,7 +380,7 @@ readonly files: PublishedFileData[],
 export type CreateRemovedTextData = {
 readonly key: string,
 };
-export type CreateSetupRun = {
+export type CreateSetupRunData = {
 readonly setup: string,
 };
 export type CreationFieldData = {
@@ -1596,7 +1596,7 @@ readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
 readonly delete: PageActionData | null,
 };
-export type RecordAgentSession = {
+export type RecordAgentSessionData = {
 readonly driver: string,
 readonly providerSessionId: string,
 readonly programImage: ProgramImageData | null,

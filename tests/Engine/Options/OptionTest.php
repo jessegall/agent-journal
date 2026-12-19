@@ -56,9 +56,9 @@ final class OptionTest extends EngineTestCase
         $this->assertFalse(Option::isNone(null));
     }
 
-    #[TestWith([null])]
     #[TestWith([''])]
     #[TestWith([[]])]
+    #[TestWith([null])]
     public function test_null_a_text_without_characters_and_an_empty_list_are_none(mixed $value): void
     {
         $this->assertTrue(Option::fromValue($value)->isEmpty());
@@ -66,9 +66,9 @@ final class OptionTest extends EngineTestCase
     }
 
     #[TestWith([0])]
-    #[TestWith([false])]
     #[TestWith(['0'])]
     #[TestWith([' '])]
+    #[TestWith([false])]
     #[TestWith([[null]])]
     public function test_every_other_value_is_some(mixed $value): void
     {

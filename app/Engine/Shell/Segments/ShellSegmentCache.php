@@ -96,10 +96,8 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader
     public function awaitableSegmentOf(string $actorId, string $command): Option
     {
         $ids = $this->searchedIdsOf($actorId);
-        $times = array_map($this->timeOf(...), $ids);
-        $kept = array_filter($times);
 
-        return self::newestAwaitable($kept, trim($command));
+        return self::newestAwaitable($this->timesOf($ids), trim($command));
     }
 
     /**
@@ -108,10 +106,9 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader
     public function hasRunningSegmentSince(string $actorId, CarbonInterface $since): bool
     {
         $recentIds = $this->cache->get($this->actorKey($actorId), []);
-        $times = array_map($this->timeOf(...), $recentIds);
-        $kept = array_filter($times);
+        $times = $this->timesOf($recentIds);
 
-        return array_any($kept, static fn (ShellSegmentTime $time): bool => $time->isRunningSince($since));
+        return array_any($times, static fn (ShellSegmentTime $time): bool => $time->isRunningSince($since));
     }
 
     /**
@@ -222,32 +219,41 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader
     #[Override]
     public function segment(string $segmentId): Option
     {
-        return Option::fromValue($this->timeOf($segmentId));
-    }
-
-    /**
-     * The time of one kept segment, or null when it is no longer kept.
-     */
-    private function timeOf(string $segmentId): ShellSegmentTime|null
-    {
         $record = $this->cache->get($this->segmentKey($segmentId));
 
         if ($record === null) {
-            return null;
+            return new None();
         }
 
         $startedAt = Option::fromValue($record['startedAt'] ?? null);
         $stoppedAt = Option::fromValue($record['stoppedAt'] ?? null);
         $exitCode = Option::fromValue($record['exitCode'] ?? null);
 
-        return new ShellSegmentTime(
+        return new Some(new ShellSegmentTime(
             $segmentId,
             $record['callId'],
             $record['text'],
             $startedAt,
             $stoppedAt,
             $exitCode,
-        );
+        ));
+    }
+
+    /**
+     * The times of the segments that are still kept.
+     *
+     * @param  array<string>  $segmentIds
+     * @return list<ShellSegmentTime>
+     */
+    private function timesOf(array $segmentIds): array
+    {
+        $times = [];
+
+        foreach ($segmentIds as $segmentId) {
+            array_push($times, ...$this->segment($segmentId));
+        }
+
+        return $times;
     }
 
     /**

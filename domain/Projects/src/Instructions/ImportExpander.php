@@ -158,7 +158,7 @@ final readonly class ImportExpander
         try {
             $read = $this->files->readImported($walk->actor, $path, $walk->format->privateFiles);
         } catch (CheckoutFileRefused $refusal) {
-            throw InstructionRefused::importRefused($chain, $refusal->getMessage(), $refusal);
+            throw InstructionRefused::importRefused($chain, $refusal->getMessage(), new Some($refusal));
         }
 
         return $read->getOrThrow(
