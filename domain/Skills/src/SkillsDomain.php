@@ -10,7 +10,6 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
-use App\Engine\Instructions\Contracts\InstructionSourceProvider;
 use App\Engine\Publishing\Contracts\AgentFileSourceProvider;
 use App\Engine\Publishing\Contracts\PublishedChangeProvider;
 use App\Engine\Search\Contracts\SearchProvider;
@@ -33,7 +32,6 @@ use Domain\Skills\Events\SkillUpdated;
 use Domain\Skills\Http\Pages\SkillShowPage;
 use Domain\Skills\Http\Pages\SkillsIndexPage;
 use Domain\Skills\Instructions\ReplacedSkillPreviewExtension;
-use Domain\Skills\Instructions\SkillsInstructionSource;
 use Domain\Skills\Marks\ReadSkillMark;
 use Domain\Skills\Mcp\Tools\CreateSkillTool;
 use Domain\Skills\Mcp\Tools\DeleteSkillTool;
@@ -49,7 +47,7 @@ use Override;
 /**
  * The Skills domain: instructions an agent reads before a kind of work: a name, when to read it, and its Markdown body.
  */
-final readonly class SkillsDomain implements AgentFileSourceProvider, Domain, ExtensionProvider, InstructionPreviewExtensionProvider, InstructionSourceProvider, PublishedChangeProvider, ScreenProvider
+final readonly class SkillsDomain implements AgentFileSourceProvider, Domain, ExtensionProvider, InstructionPreviewExtensionProvider, PublishedChangeProvider, ScreenProvider
 {
     #[Override]
     public function title(): string
@@ -175,12 +173,6 @@ final readonly class SkillsDomain implements AgentFileSourceProvider, Domain, Ex
     public function instructionPreviewExtensions(): array
     {
         return [ReplacedSkillPreviewExtension::class];
-    }
-
-    #[Override]
-    public function instructionSources(): array
-    {
-        return [SkillsInstructionSource::class];
     }
 
     #[Override]

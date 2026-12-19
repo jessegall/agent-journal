@@ -14,6 +14,7 @@ use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
+use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
@@ -28,6 +29,7 @@ use Domain\Plans\Http\Pages\PlanShowPage;
 use Domain\Plans\Http\Pages\PlansIndexPage;
 use Domain\Plans\Http\Pages\PlanTasksPage;
 use Domain\Plans\Http\PlanCard;
+use Domain\Plans\Http\PlanCommentTarget;
 use Domain\Plans\Mcp\Tools\AddPhaseTaskTool;
 use Domain\Plans\Mcp\Tools\CreatePhaseTool;
 use Domain\Plans\Mcp\Tools\CreatePlanTool;
@@ -64,7 +66,7 @@ final readonly class PlansDomain implements Domain, ExtensionProvider, ScreenPro
     {
         return new DependencyDeclaration(
             required: [TasksDomain::class, AgentsDomain::class],
-            optional: [ChatDomain::class, ScriptsDomain::class],
+            optional: [ChatDomain::class, CommentsDomain::class, ScriptsDomain::class],
         );
     }
 
@@ -166,6 +168,6 @@ final readonly class PlansDomain implements Domain, ExtensionProvider, ScreenPro
     #[Override]
     public function extensions(): array
     {
-        return [PlanCompletedTrigger::class, PlanCard::class];
+        return [PlanCompletedTrigger::class, PlanCard::class, PlanCommentTarget::class];
     }
 }

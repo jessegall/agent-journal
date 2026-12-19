@@ -7,14 +7,14 @@ namespace Domain\Delegation;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
-use App\Engine\Instructions\Contracts\InstructionSourceProvider;
+use App\Engine\Instructions\Contracts\InstructionFilterProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
-use Domain\Delegation\Instructions\DelegationInstructionSource;
+use Domain\Delegation\Instructions\SubagentInstructionFilter;
 use Domain\Delegation\Mcp\Tools\DispatchAgentTool;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\ProjectsDomain;
@@ -23,7 +23,7 @@ use Override;
 /**
  * Agents start subagents of their own on a profile, each with one job, in their project folder or a copy of it.
  */
-final readonly class DelegationDomain implements Domain, InstructionSourceProvider
+final readonly class DelegationDomain implements Domain, InstructionFilterProvider
 {
     #[Override]
     public function title(): string
@@ -118,8 +118,8 @@ final readonly class DelegationDomain implements Domain, InstructionSourceProvid
     }
 
     #[Override]
-    public function instructionSources(): array
+    public function instructionFilters(): array
     {
-        return [DelegationInstructionSource::class];
+        return [SubagentInstructionFilter::class];
     }
 }

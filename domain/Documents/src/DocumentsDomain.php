@@ -14,11 +14,13 @@ use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
+use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\DeleteDocument\DeleteDocumentCommand;
 use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
 use Domain\Documents\Http\DocumentCard;
+use Domain\Documents\Http\DocumentCommentTarget;
 use Domain\Documents\Http\Pages\ChatDocumentPage;
 use Domain\Documents\Http\Pages\ChatDocumentsPage;
 use Domain\Documents\Http\Pages\DocumentRevisionPage;
@@ -53,7 +55,7 @@ final readonly class DocumentsDomain implements Domain, ExtensionProvider, Scree
     {
         return new DependencyDeclaration(
             required: [AgentsDomain::class],
-            optional: [ChatDomain::class],
+            optional: [ChatDomain::class, CommentsDomain::class],
         );
     }
 
@@ -143,6 +145,6 @@ final readonly class DocumentsDomain implements Domain, ExtensionProvider, Scree
     #[Override]
     public function extensions(): array
     {
-        return [DocumentCard::class];
+        return [DocumentCard::class, DocumentCommentTarget::class];
     }
 }

@@ -4,31 +4,36 @@ declare(strict_types=1);
 
 namespace Domain\Delegation\Tests\Instructions;
 
-use App\Engine\Instructions\Dto\Instruction;
+use App\Engine\Instructions\InstructionComposer;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
-use Domain\Delegation\Instructions\DelegationInstructionSource;
+use Domain\Delegation\Instructions\SubagentInstructionFilter;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
 
-#[Tests(DelegationInstructionSource::class)]
-final class DelegationInstructionSourceTest extends EngineTestCase
+#[Tests(SubagentInstructionFilter::class)]
+final class SubagentInstructionFilterTest extends EngineTestCase
 {
     use SeedsNativeHosts;
 
+    /**
+     * The line over the piece that says how to dispatch.
+     */
+    private const string DISPATCH_PIECE = '=== dispatch ===';
+
     public function test_an_agent_whose_profile_allows_subagents_reads_how_to_dispatch(): void
     {
-        $this->assertStringContainsString('agents_dispatch', $this->instructionsOnProfile(true));
+        $this->assertStringContainsString(self::DISPATCH_PIECE, $this->instructionsOnProfile(true));
     }
 
     public function test_an_agent_whose_profile_does_not_allow_subagents_reads_nothing_of_it(): void
     {
-        $this->assertSame('', $this->instructionsOnProfile(false));
+        $this->assertStringNotContainsString(self::DISPATCH_PIECE, $this->instructionsOnProfile(false));
     }
 
     /**
-     * The dispatch instructions an agent on a profile with journal subagents on or off reads.
+     * The instructions an agent on a profile with journal subagents on or off reads.
      */
     private function instructionsOnProfile(bool $canDispatch): string
     {
@@ -46,8 +51,7 @@ final class DelegationInstructionSourceTest extends EngineTestCase
         $this->dispatch(new AddProfileAgentCommand($profile->id, $host->actorId));
 
         $actor = $this->domain(ActorsApi::class)->findOrFail($host->actorId);
-        $pieces = $this->app->make(DelegationInstructionSource::class)->instructionsFor($actor);
 
-        return implode("\n", array_map(static fn (Instruction $piece): string => $piece->text, $pieces));
+        return $this->app->make(InstructionComposer::class)->textFor($actor);
     }
 }

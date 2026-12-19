@@ -14,6 +14,7 @@ use App\Engine\Instructions\Contracts\InstructionSourceProvider;
 use App\Engine\Instructions\Dto\Instruction;
 use App\Engine\Instructions\Enums\InstructionSection;
 use App\Engine\Instructions\Placeholders\JournalToolsPlaceholder;
+use App\Engine\Instructions\Sources\DomainInstructionSource;
 use App\Engine\Instructions\Sources\JournalInstructionSource;
 use Closure;
 use Illuminate\Contracts\Container\Container;
@@ -27,7 +28,7 @@ final readonly class InstructionComposer
     /**
      * The engine sources.
      */
-    private const array ENGINE_SOURCES = [JournalInstructionSource::class];
+    private const array ENGINE_SOURCES = [JournalInstructionSource::class, DomainInstructionSource::class];
 
     /**
      * The engine placeholders.

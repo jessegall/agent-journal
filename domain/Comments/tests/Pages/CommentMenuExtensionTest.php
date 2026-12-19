@@ -19,6 +19,7 @@ use Domain\Comments\Http\CommentForm;
 use Domain\Comments\Http\Menus\CommentMenuExtension;
 use Domain\Documents\DocumentsApi;
 use Domain\Memory\MemoryApi;
+use Domain\Rules\RulesApi;
 
 #[Tests(CommentMenuExtension::class)]
 final class CommentMenuExtensionTest extends EngineTestCase
@@ -44,6 +45,15 @@ final class CommentMenuExtensionTest extends EngineTestCase
             $this->assertSame(DialogReferenceData::to(CommentForm::class)->key, array_last($dialogs));
             $this->assertSame(MenuGroupData::DELETE, array_last($groups)['key']);
         }
+    }
+
+    public function test_a_rule_offers_comment_in_a_group_of_its_own(): void
+    {
+        $this->actor();
+
+        $rule = $this->domain(RulesApi::class)->create(text: 'Use tabs');
+
+        $this->assertContains(DialogReferenceData::to(CommentForm::class)->key, $this->groupKeysOf("rule:{$rule->id}"));
     }
 
     public function test_the_comment_form_of_a_record_comments_on_it_when_sent(): void

@@ -34,7 +34,6 @@ use App\Engine\Publishing\Listeners\PublishChange;
 use App\Engine\Queue\RecordWorkerHeartbeat;
 use App\Engine\Reflection\CachedReflectorFactory;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
-use App\Engine\Reflection\Reflector;
 use App\Engine\Reflection\ReflectorCache;
 use App\Engine\Sessions;
 use App\Engine\Sessions\AbandonedTurnCleaner;
@@ -256,7 +255,7 @@ final class EngineServiceProvider extends ServiceProvider
     private function loadTextsOf(Domain $domain): void
     {
         $this->callAfterResolving('translation.loader', static function (FileLoader $loader) use ($domain): void {
-            $loader->addPath(self::folderOf($domain).'/lang');
+            $loader->addPath(DomainFolder::pathOf($domain).'/lang');
         });
     }
 
@@ -370,16 +369,6 @@ final class EngineServiceProvider extends ServiceProvider
     {
         $appPages = substr(resource_path('js/pages'), strlen(base_path()));
 
-        return self::folderOf($domain).$appPages;
-    }
-
-    /**
-     * The domain's own folder, with its code, its pages and its texts.
-     */
-    private static function folderOf(Domain $domain): string
-    {
-        $source = Reflector::of($domain)->fileName()->get();
-
-        return dirname($source, 2);
+        return DomainFolder::pathOf($domain).$appPages;
     }
 }

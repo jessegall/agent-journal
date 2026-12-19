@@ -39,4 +39,6 @@ End the skill with how to find and read existing work when that is part of the j
 
 Keep these author instructions out of the shipped text. Put the journal's Markdown in `resources/instructions` and a domain's in `domain/<Domain>/resources/instructions`; the file's path without `.md` is its key, and the key orders the pieces within their part. Give the file one title matching the skill name and distinct section headings.
 
-A domain ships its folder through an `InstructionSource` that reads it with `App\Engine\Instructions\InstructionReader`, named in its domain class's `instructionSources()` (`InstructionSourceProvider`). A switched-off domain takes its pieces away. A text may use the placeholders the journal and the domains register, such as `{{ agent.name }}` and `{{ journal.tools }}`; text in a code example is left as it is.
+The journal reads the folder of every running domain by itself, so a switched-off domain takes its pieces away. Each domain
+writes about its own tools only; the journal's own pieces name none of them. A piece an agent may not always get is left out
+by an `InstructionFilter`, named in the domain class's `instructionFilters()`. A text may use the placeholders the journal and the domains register, such as `{{ agent.name }}` and `{{ journal.tools }}`; text in a code example is left as it is.

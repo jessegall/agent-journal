@@ -4,24 +4,24 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Http\Menus;
 
+use App\Engine\Domains\Contracts\DomainRegistry;
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\RecordTypeRegistry;
-use App\Engine\Reflection\Reflector;
 use App\Http\Menus\Contracts\MenuExtension;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
-use App\Http\Pages\Contracts\CommentTarget;
-use App\Http\Pages\Contracts\LeadingCommentTarget;
+use Domain\Comments\Contracts\CommentTarget;
 use Domain\Comments\Http\CommentForm;
 use Override;
 
 /**
- * Adds Comment to the menu of a record that is a comment target, among its leading actions when it is a leading one.
+ * Adds Comment to the menu of a record that takes comments, among its leading actions when its target says so.
  */
 final readonly class CommentMenuExtension implements MenuExtension
 {
-    public function __construct(private RecordTypeRegistry $recordTypes) {}
+    public function __construct(private RecordTypeRegistry $recordTypes, private DomainRegistry $domains) {}
 
     /**
      * {@inheritDoc}
@@ -38,16 +38,16 @@ final readonly class CommentMenuExtension implements MenuExtension
     #[Override]
     public function addTo(MenuData $menu, MenuRequest $request): MenuData
     {
-        $subject = RecordReference::findInText($request->subject);
+        $target = RecordReference::findInText($request->subject)->flatMap($this->targetOf(...));
 
-        if ($subject->filter($this->isTarget(...))->isEmpty()) {
+        if ($target->isEmpty()) {
             return $menu;
         }
 
         $label = __('comments.comment_form.label');
         $form = CommentForm::forRecord($request->subject);
 
-        if ($subject->filter($this->isLeading(...))->isDefined()) {
+        if ($target->get()::isLeading()) {
             return $menu->withLeadingForm($label, $form);
         }
 
@@ -55,34 +55,20 @@ final readonly class CommentMenuExtension implements MenuExtension
     }
 
     /**
-     * Whether the record's type is a comment target.
+     * The comment target of the record's type; none for a type that takes no comments.
+     *
+     * @param  RecordReference  $record
+     * @return Option<CommentTarget>
      */
-    private function isTarget(RecordReference $record): bool
+    private function targetOf(RecordReference $record): Option
     {
-        return $this->recordTypes->findClassOf($record->type)->filter(self::isTargetClass(...))->isDefined();
-    }
+        $recordClass = $this->recordTypes->findClassOf($record->type);
 
-    /**
-     * Whether the record's type shows Comment as a button.
-     */
-    private function isLeading(RecordReference $record): bool
-    {
-        return $this->recordTypes->findClassOf($record->type)->filter(self::isLeadingClass(...))->isDefined();
-    }
+        $target = array_find(
+            $this->domains->extensionsOf(CommentTarget::class),
+            static fn (CommentTarget $target): bool => $recordClass->select($target::recordClass())->isDefined(),
+        );
 
-    /**
-     * Whether the class is a comment target that shows Comment as a button.
-     */
-    private static function isLeadingClass(string $class): bool
-    {
-        return Reflector::matchesType($class, LeadingCommentTarget::class);
-    }
-
-    /**
-     * Whether the class is a comment target.
-     */
-    private static function isTargetClass(string $class): bool
-    {
-        return Reflector::matchesType($class, CommentTarget::class);
+        return Option::fromValue($target);
     }
 }

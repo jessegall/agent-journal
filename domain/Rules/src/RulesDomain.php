@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Rules;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
@@ -12,6 +13,7 @@ use App\Engine\Domains\NavigationSection;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Screens\Contracts\ScreenProvider;
+use Domain\Comments\CommentsDomain;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
@@ -19,6 +21,7 @@ use Domain\Rules\Commands\DeleteRule\DeleteRuleCommand;
 use Domain\Rules\Commands\UpdateRule\UpdateRuleCommand;
 use Domain\Rules\Http\Pages\RuleShowPage;
 use Domain\Rules\Http\Pages\RulesIndexPage;
+use Domain\Rules\Http\RuleCommentTarget;
 use Domain\Rules\Mcp\Tools\CreateRuleTool;
 use Domain\Rules\Mcp\Tools\DeleteRuleTool;
 use Domain\Rules\Mcp\Tools\IndexRulesTool;
@@ -30,7 +33,7 @@ use Override;
 /**
  * The Rules domain: a standing instruction for the whole project.
  */
-final readonly class RulesDomain implements Domain, ScreenProvider
+final readonly class RulesDomain implements Domain, ExtensionProvider, ScreenProvider
 {
     #[Override]
     public function title(): string
@@ -49,6 +52,7 @@ final readonly class RulesDomain implements Domain, ScreenProvider
     {
         return new DependencyDeclaration(
             required: [AgentsDomain::class, ActorsDomain::class],
+            optional: [CommentsDomain::class],
         );
     }
 
@@ -68,6 +72,12 @@ final readonly class RulesDomain implements Domain, ScreenProvider
     public function tools(): array
     {
         return [IndexRulesTool::class, CreateRuleTool::class, UpdateRuleTool::class, DeleteRuleTool::class];
+    }
+
+    #[Override]
+    public function extensions(): array
+    {
+        return [RuleCommentTarget::class];
     }
 
     #[Override]

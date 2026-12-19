@@ -15,6 +15,7 @@ use App\Enums\Icon;
 use App\Http\Menus\Contracts\MenuExtensionProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
+use Domain\Comments\CommentsDomain;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Scripts\ScriptsDomain;
@@ -29,6 +30,7 @@ use Domain\Tasks\Http\Pages\ChatTasksPage;
 use Domain\Tasks\Http\Pages\TaskShowPage;
 use Domain\Tasks\Http\Pages\TasksIndexPage;
 use Domain\Tasks\Http\TaskCard;
+use Domain\Tasks\Http\TaskCommentTarget;
 use Domain\Tasks\Mcp\Tools\CreateTaskLogTool;
 use Domain\Tasks\Mcp\Tools\CreateTaskTool;
 use Domain\Tasks\Mcp\Tools\DeleteTaskTool;
@@ -62,7 +64,7 @@ final readonly class TasksDomain implements Domain, ExtensionProvider, MenuExten
     {
         return new DependencyDeclaration(
             required: [AgentsDomain::class, ActorsDomain::class],
-            optional: [ChatDomain::class, ScriptsDomain::class],
+            optional: [ChatDomain::class, CommentsDomain::class, ScriptsDomain::class],
         );
     }
 
@@ -164,6 +166,6 @@ final readonly class TasksDomain implements Domain, ExtensionProvider, MenuExten
     #[Override]
     public function extensions(): array
     {
-        return [TaskCreatedTrigger::class, StatusEnum::class, TaskCard::class];
+        return [TaskCreatedTrigger::class, StatusEnum::class, TaskCard::class, TaskCommentTarget::class];
     }
 }

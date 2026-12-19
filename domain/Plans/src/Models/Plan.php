@@ -19,7 +19,6 @@ use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\AddressedRecord;
-use App\Http\Pages\Contracts\LeadingCommentTarget;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Plans\Data\CreatePhaseData;
@@ -87,7 +86,7 @@ use Override;
 #[Table('plans')]
 #[SequenceNumber('number')]
 #[ReloadSignal(PlanEvent::class, TaskEvent::class)]
-final class Plan extends RootModel implements ActionableRecord, AddressedRecord, LeadingCommentTarget, ListedRecord, ReadableRecord, SequentialRecord
+final class Plan extends RootModel implements ActionableRecord, AddressedRecord, ListedRecord, ReadableRecord, SequentialRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;

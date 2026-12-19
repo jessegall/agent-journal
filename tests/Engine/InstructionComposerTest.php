@@ -13,6 +13,7 @@ use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
+use App\Mcp\ToolIndex;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
@@ -47,11 +48,17 @@ final class InstructionComposerTest extends EngineTestCase
 
     public function test_every_tool_the_instructions_name_is_a_tool_of_the_journal(): void
     {
-        preg_match_all('/`([a-z]+(?:_[a-z]+)+)`/', $this->textFor(), $named);
+        $this->assertSame([], $this->missingTools());
+    }
 
-        $missing = array_values(array_diff(array_unique($named[1]), JournalServer::toolNames()));
+    public function test_with_every_domain_off_that_can_be_off_no_text_names_a_tool_that_is_gone(): void
+    {
+        config(['journal.domains' => []]);
 
-        $this->assertSame([], $missing);
+        $this->app->forgetInstance(DomainRegistry::class);
+        $this->app->forgetInstance(ToolIndex::class);
+
+        $this->assertSame([], $this->missingTools());
     }
 
     public function test_a_domain_adds_its_piece_after_the_journal_and_takes_it_away_when_it_is_off(): void
@@ -139,6 +146,18 @@ final class InstructionComposerTest extends EngineTestCase
         );
 
         return $agent;
+    }
+
+    /**
+     * The tools the instructions of a new actor name that the journal does not have.
+     *
+     * @return list<string>
+     */
+    private function missingTools(): array
+    {
+        preg_match_all('/`([a-z]+(?:_[a-z]+)+)`/', $this->textFor(), $named);
+
+        return array_values(array_diff(array_unique($named[1]), JournalServer::toolNames()));
     }
 
     /**

@@ -18,7 +18,6 @@ use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\AddressedRecord;
-use App\Http\Pages\Contracts\CommentTarget;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Rules\Data\CreateRuleData;
@@ -66,7 +65,7 @@ use Override;
 #[Table('rules')]
 #[SequenceNumber('number')]
 #[ReloadSignal(RuleEvent::class)]
-final class Rule extends RootModel implements ActionableRecord, AddressedRecord, CommentTarget, ListedRecord, ReadableRecord, SequentialRecord
+final class Rule extends RootModel implements ActionableRecord, AddressedRecord, ListedRecord, ReadableRecord, SequentialRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;

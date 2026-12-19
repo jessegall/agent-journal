@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains;
 
+use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Options\Option;
+use App\Engine\Reflection\Reflector;
 
 /**
  * The folder under domain/ that holds a domain's class: <Name> for Domain\<Name>\..., Core/<Name> for a core domain's
@@ -65,5 +67,13 @@ final class DomainFolder
         $name = self::nameOf($class);
 
         return self::DOMAIN_NAMESPACE."{$namespace}\\{$name}Domain";
+    }
+
+    /**
+     * The path of the domain's folder on the disk, which holds its code, pages, texts and instructions.
+     */
+    public static function pathOf(Domain $domain): string
+    {
+        return dirname(Reflector::of($domain)->fileName()->get(), 2);
     }
 }

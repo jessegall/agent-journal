@@ -2,6 +2,10 @@
 
 Use the inbox you share with the user or agent you want to contact.
 
+## Reading
+
+List unread messages with `messages_index`, read each with `messages_read` and follow the Messages skill.
+
 ## Replying as you finish
 
 - Each message you are shown opens with a line such as `[inbox=01J..., message=7]`.

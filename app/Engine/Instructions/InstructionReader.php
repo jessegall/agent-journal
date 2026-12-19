@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Instructions;
 
+use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\DomainFolder;
 use App\Engine\Instructions\Dto\Instruction;
 use App\Engine\Instructions\Enums\InstructionSection;
 use Illuminate\Filesystem\Filesystem;
@@ -22,14 +24,16 @@ final readonly class InstructionReader
     public function __construct(private Filesystem $files) {}
 
     /**
-     * The instructions a domain ships in its resources/instructions folder, in the domains' part.
+     * The instructions the domain ships in its resources/instructions folder, in the domains' part.
      *
-     * @param  string  $domainFolder
+     * @param  Domain  $domain
      * @return list<Instruction>
      */
-    public function piecesOfDomain(string $domainFolder): array
+    public function piecesOfDomain(Domain $domain): array
     {
-        return $this->piecesIn($domainFolder.'/'.self::DOMAIN_FOLDER, InstructionSection::Domain);
+        $folder = DomainFolder::pathOf($domain).'/'.self::DOMAIN_FOLDER;
+
+        return $this->piecesIn($folder, InstructionSection::Domain);
     }
 
     /**

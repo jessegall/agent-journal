@@ -31,6 +31,7 @@ use App\Http\Pages\Setups\Contracts\SetupOptionProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Events\ChatStartedInProject;
+use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Events\NativeOccurrenceChanged;
 use Domain\Core\Inboxes\InboxesDomain;
@@ -94,6 +95,7 @@ use Domain\Projects\Http\Pages\UnusedFilesPage;
 use Domain\Projects\Http\ProjectAgentsReaderExtension;
 use Domain\Projects\Http\ProjectCard;
 use Domain\Projects\Http\ProjectCheckoutCard;
+use Domain\Projects\Http\ProjectCommentTarget;
 use Domain\Projects\Http\Setups\FolderSetupOption;
 use Domain\Projects\Http\Setups\NewProjectSetupOption;
 use Domain\Projects\Http\StoredProjectChoiceSource;
@@ -152,7 +154,7 @@ final readonly class ProjectsDomain implements Domain, ExtensionProvider, Instru
     {
         return new DependencyDeclaration(
             required: [AgentsDomain::class, InboxesDomain::class],
-            optional: [ChatDomain::class],
+            optional: [ChatDomain::class, CommentsDomain::class],
         );
     }
 
@@ -381,6 +383,6 @@ final readonly class ProjectsDomain implements Domain, ExtensionProvider, Instru
     #[Override]
     public function extensions(): array
     {
-        return [ProjectCard::class, ProjectCheckoutCard::class];
+        return [ProjectCard::class, ProjectCheckoutCard::class, ProjectCommentTarget::class];
     }
 }
