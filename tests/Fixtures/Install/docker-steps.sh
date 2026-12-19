@@ -36,15 +36,15 @@ main() {
         profile) allow_agents_docker "$RELEASE" yes ;;
         guide)
             # Docker counts as installed once the guide was shown as often as the test names.
-            docker_installed() { [ "$(wc -l < "$HOME/shown")" -ge "${GUIDES_BEFORE_DOCKER:-1}" ]; }
-            docker_answers() { true; }
+            is_docker_installed() { [ "$(wc -l < "$HOME/shown")" -ge "${GUIDES_BEFORE_DOCKER:-1}" ]; }
+            is_docker_running() { true; }
             show_docker_guide "$RELEASE" apt
             ;;
         access) show_docker_access_guide "$RELEASE" ;;
         checksum)
             # The Mac's shasum, answering with the digest the test worked out for the download.
             shasum() { printf '%s  %s\n' "$DOWNLOAD_DIGEST" "$3"; }
-            check_docker_desktop "$HOME/download"
+            verify_docker_desktop "$HOME/download"
             ;;
         remove | keep)
             as_admin() { keep_admin_command "$@"; }
@@ -57,14 +57,14 @@ main() {
 }
 
 # Mocks the screen: keeps its name and gives the choice the test named.
-screen_run() {
+run_one_screen() {
     basename "$1" .json >> "$HOME/shown"
     chosen_answer "$1" "${CHOICE:-continue}"
 }
 
-docker_work_folder() { printf '%s\n' "$HOME"; }
+print_docker_work_folder() { printf '%s\n' "$HOME"; }
 
-docker_values() { printf '%s\n' "$1"; }
+write_docker_values() { printf '%s\n' "$1"; }
 
 # Docker's packages are on the machine when the test says they were there before the run.
 dpkg() { [ "${DOCKER_PRESENT:-no}" = yes ]; }

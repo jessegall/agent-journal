@@ -18,12 +18,12 @@ allow_agents_docker() {
     needs_agent_profile || return 0
     ! has_agent_profile "$release" || return 0
     if [ "$shown" = yes ]; then
-        gain_admin_rights "$release" "$(text_of agents.profile_password)" ||
-            fail "$(text_of agents.profile_refused)"
+        gain_admin_rights "$release" "$(print_text agents.profile_password)" ||
+            fail "$(print_text agents.profile_refused)"
     elif ! is_admin_without_password; then
-        fail "$(text_of agents.profile_rights)"
+        fail "$(print_text agents.profile_rights)"
     fi
-    add_agent_profile "$release" || fail "$(text_of agents.profile_failed)"
+    add_agent_profile "$release" || fail "$(print_text agents.profile_failed)"
 }
 
 # The system limits user namespaces and its own Docker runs containers under AppArmor; a Docker in a machine of its own,
@@ -52,14 +52,14 @@ add_agent_profile() {
 # Under rootless Docker the agents' Docker cannot make a user namespace of its own inside the user's one, so it runs as a
 # plain Docker-in-Docker there: privileged only inside the user's namespace, which is all a rootless host gives it.
 fit_agents_docker() {
-    docker_is_rootless || return 0
+    is_docker_rootless || return 0
     set_setting AGENT_DAEMON_IMAGE docker:28-dind
     set_setting AGENT_DAEMON_PRIVILEGED true
     set_setting AGENT_DAEMON_DATA /var/lib/docker
     set_setting AGENT_DAEMON_SOCKET_GROUP 1000
 }
 
-docker_is_rootless() {
+is_docker_rootless() {
     docker info --format '{{.SecurityOptions}}' 2> /dev/null | grep -q 'name=rootless'
 }
 
@@ -72,10 +72,10 @@ name_agent_profile() {
 # only projects' own Docker is missing.
 widen_user_ids() {
     local release=$1 shown=$2
-    docker_is_rootless || return 0
+    is_docker_rootless || return 0
     ! has_nested_ids || return 0
     if [ "$shown" = yes ]; then
-        gain_admin_rights "$release" "$(text_of agents.ids_password)" || { skip_nested_ids; return 0; }
+        gain_admin_rights "$release" "$(print_text agents.ids_password)" || { skip_nested_ids; return 0; }
     elif ! is_admin_without_password; then
         skip_nested_ids
         return 0
@@ -84,11 +84,11 @@ widen_user_ids() {
 }
 
 has_nested_ids() {
-    [ "$(id_count "$SUBUID_FILE")" -ge "$NESTED_IDS" ] && [ "$(id_count "$SUBGID_FILE")" -ge "$NESTED_IDS" ]
+    [ "$(count_ids "$SUBUID_FILE")" -ge "$NESTED_IDS" ] && [ "$(count_ids "$SUBGID_FILE")" -ge "$NESTED_IDS" ]
 }
 
 # How many ids the file gives the user, over all of the user's lines.
-id_count() {
+count_ids() {
     local total=0 count
     for count in $(grep "^$(id -un):" "$1" 2> /dev/null | cut -d: -f3); do
         total=$((total + count))
@@ -117,5 +117,5 @@ free_id_start() {
 }
 
 skip_nested_ids() {
-    printf '%s\n' "$(text_of agents.ids_skipped)" >&2
+    printf '%s\n' "$(print_text agents.ids_skipped)" >&2
 }

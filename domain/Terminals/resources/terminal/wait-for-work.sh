@@ -134,7 +134,7 @@ read_wake_way() {
     way=$(tr -d '\r' < "$1" 2> /dev/null | sed -n 's/^[Jj]ournal-[Ww]ake-[Ww]ay: *//p' | head -n 1)
     case "$way" in
         typing) is_behind_display && printf 'typing\n' || printf 'own\n' ;;
-        channel) takes_channel "$2" && printf 'channel\n' || printf 'own\n' ;;
+        channel) is_channel_open "$2" && printf 'channel\n' || printf 'own\n' ;;
         interrupt) is_behind_display && printf 'interrupt\n' || printf 'none\n' ;;
         *) printf 'own\n' ;;
     esac
@@ -151,7 +151,7 @@ wake_program() {
         channel) wake_by_channel "$2" "$3" ;;
         interrupt) leave_interrupt_for_display ;;
         none) ;;
-        *) wake_by_own_way "$2" "$3" ;;
+        *) start_turn_from_hook "$2" "$3" ;;
     esac
 }
 

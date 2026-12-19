@@ -11,7 +11,7 @@ use Override;
 
 /**
  * The texts the installer's and the terminal's scripts print, one to a line as its key, a tab and its text, with
- * :name marks for the values a script fills in; a script looks a text up by its key with text_of.
+ * :name marks for the values a script fills in; a script looks a text up by its key with print_text.
  */
 final readonly class TerminalTextsFile implements PregeneratedFile
 {

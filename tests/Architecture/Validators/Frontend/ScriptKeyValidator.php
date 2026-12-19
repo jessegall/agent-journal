@@ -44,7 +44,7 @@ final readonly class ScriptKeyValidator extends CodeValidator
     /**
      * The start of the names of the functions that read a key and name it.
      */
-    private const string KEY_READER = 'menu_read_';
+    private const string KEY_READER = 'read_';
 
     /**
      * A function's declaration in a script, its name the first group.
@@ -94,7 +94,7 @@ final readonly class ScriptKeyValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'script-keys:1';
+        return 'script-keys:2';
     }
 
     /**

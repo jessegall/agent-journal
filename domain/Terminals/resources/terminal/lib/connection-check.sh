@@ -5,9 +5,9 @@ refuse_shared_connection() {
     local shared
     shared=$(git_kept_files "$JOURNAL_SERVER_FOLDER") || return 0
     [ -n "$shared" ] || return 0
-    text_of connection.in_git >&2
+    print_text connection.in_git >&2
     printf '%s\n' "$shared" >&2
-    text_of connection.out_of_git >&2
+    print_text connection.out_of_git >&2
     exit 1
 }
 
@@ -17,9 +17,9 @@ offer_leftover_logins_removal() {
     folders=$(old_chat_folders)
     kept=$(git_kept_files "$JOURNAL_PROJECT_ROOT/.journal") || kept=
     [ -n "$folders" ] || [ -n "$kept" ] || return 0
-    text_of connection.leftover_logins >&2
+    print_text connection.leftover_logins >&2
     printf '%s\n' "$folders" "$kept" | sed '/^$/d; s/^/  /' >&2
-    [ -z "$kept" ] || text_of connection.logins_out_of_git >&2
+    [ -z "$kept" ] || print_text connection.logins_out_of_git >&2
     [ -n "$folders" ] || return 0
     ( : < /dev/tty ) 2> /dev/null || return 0
     confirm_leftover_logins_removal "$folders" || return 0
@@ -32,7 +32,7 @@ confirm_leftover_logins_removal() {
     values=$(mktemp) || return 1
     printf '%s\n' "$1" | jq -R -s --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" \
         '{project: $project, folders: [split("\n")[] | select(. != "") | {folder: .}]}' > "$values" &&
-        screen_act "$JOURNAL_BUNDLE/offline/leftover-logins.json" "$values" < /dev/tty 2> /dev/tty || status=1
+        run_screen "$JOURNAL_BUNDLE/offline/leftover-logins.json" "$values" < /dev/tty 2> /dev/tty || status=1
     rm -f -- "$values"
     return "$status"
 }
@@ -63,7 +63,7 @@ remove_old_chat_folders() {
     printf '%s\n' "$1" | while IFS= read -r folder; do
         [ -n "$folder" ] && rm -rf -- "$folder"
     done
-    text_of connection.removed >&2
+    print_text connection.removed >&2
 }
 
 # Git's own answer decides first: outside a repository nothing is kept.

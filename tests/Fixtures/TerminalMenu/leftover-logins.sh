@@ -24,7 +24,7 @@ main() {
 }
 
 # Mocks the screen: keeps its name and its values, and ends as the choice the test names would.
-screen_act() {
+run_screen() {
     basename "$1" .json >> "$HOME/shown"
     cp "$2" "$HOME/values"
     [ "$CHOICE" = remove ]

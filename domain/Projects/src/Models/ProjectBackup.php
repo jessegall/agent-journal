@@ -6,7 +6,6 @@ namespace Domain\Projects\Models;
 
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
-use App\Engine\Options\Option;
 use Domain\Projects\Data\TestedRestoreData;
 use Domain\Projects\Data\WrittenBackupData;
 use Domain\Projects\Enums\BackupDisk;
@@ -33,18 +32,13 @@ use Override;
  * @property string $storage_id
  * @property string $operation_id
  * @property string $generation
- * @property-read ClearableOption<string> $location
- * @property-write string|Option<string> $location
- * @property-read ClearableOption<string> $digest
- * @property-write string|Option<string> $digest
- * @property-read ClearableOption<string> $key_reference
- * @property-write string|Option<string> $key_reference
+ * @property ClearableOption<string> $location
+ * @property ClearableOption<string> $digest
+ * @property ClearableOption<string> $key_reference
  * @property BackupDisk $disk
  * @property bool $is_restore_tested
- * @property-read ClearableOption<string> $restore_fault
- * @property-write string|Option<string> $restore_fault
- * @property-read ClearableOption<string> $restore_operation_id
- * @property-write string|Option<string> $restore_operation_id
+ * @property ClearableOption<string> $restore_fault
+ * @property ClearableOption<string> $restore_operation_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Project $root

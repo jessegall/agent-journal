@@ -28,7 +28,7 @@ tell_not_connected() (
         . "$JOURNAL_BUNDLE/lib/menu.sh"
         values=$(mktemp) || exit 1
         jq -n --arg folder "$(basename "$(pwd -P)")" '{folder: $folder}' > "$values"
-        screen_run "$JOURNAL_BUNDLE/offline/folder-not-connected.json" "$values" < /dev/tty > /dev/null 2> /dev/tty || :
+        run_one_screen "$JOURNAL_BUNDLE/offline/folder-not-connected.json" "$values" < /dev/tty > /dev/null 2> /dev/tty || :
         rm -f -- "$values"
         exit 0
     fi

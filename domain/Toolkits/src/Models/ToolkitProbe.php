@@ -6,7 +6,6 @@ namespace Domain\Toolkits\Models;
 
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
-use App\Engine\Options\Option;
 use Domain\Toolkits\Data\ProgramProbeData;
 use Domain\Toolkits\Enums\ProbeStatus;
 use Domain\Toolkits\Models\Concerns\Api\ToolkitProbeRelationApi;
@@ -30,14 +29,11 @@ use Override;
  * @property string $tool
  * @property string $alias
  * @property string $expected_path
- * @property-read ClearableOption<string> $resolved_path
- * @property-write string|Option<string> $resolved_path
+ * @property ClearableOption<string> $resolved_path
  * @property ProbeStatus $status
- * @property-read ClearableOption<int> $exit_code
- * @property-write int|Option<int> $exit_code
+ * @property ClearableOption<int> $exit_code
  * @property int $elapsed_ms
- * @property-read ClearableOption<string> $tail
- * @property-write string|Option<string> $tail
+ * @property ClearableOption<string> $tail
  * @property int $dropped_bytes
  * @property int $dropped_lines
  * @property Carbon|null $created_at

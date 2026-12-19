@@ -46,8 +46,7 @@ use Override;
  * @property string $name
  * @property string $body
  * @property string|null $text_digest
- * @property-read ClearableOption<string> $text_actor_id
- * @property-write string|Option<string> $text_actor_id
+ * @property ClearableOption<string> $text_actor_id
  * @property bool $is_enabled
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at

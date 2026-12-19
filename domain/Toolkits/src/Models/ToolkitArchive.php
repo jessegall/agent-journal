@@ -9,7 +9,6 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Data\DataCollection;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
-use App\Engine\Options\Option;
 use Domain\Toolkits\Data\ArchiveFileData;
 use Domain\Toolkits\Data\ArchiveFindingsData;
 use Domain\Toolkits\Data\InstallStepData;
@@ -35,8 +34,7 @@ use Override;
  * @property string $platform
  * @property DataCollection<int, ArchiveFileData> $programs
  * @property ArchiveStatus $status
- * @property-read ClearableOption<string> $problem
- * @property-write string|Option<string> $problem
+ * @property ClearableOption<string> $problem
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *

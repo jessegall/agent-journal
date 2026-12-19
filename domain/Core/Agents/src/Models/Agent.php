@@ -79,14 +79,10 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property DriverEffort $effort
- * @property-read ClearableOption<string> $parent_id
- * @property-write string|Option<string> $parent_id
- * @property-read ClearableOption<SubagentType> $subagent_type
- * @property-write SubagentType|Option<SubagentType> $subagent_type
- * @property-read ClearableOption<string> $origin_subject
- * @property-write string|Option<string> $origin_subject
- * @property-read ClearableOption<string> $native_key
- * @property-write string|Option<string> $native_key
+ * @property ClearableOption<string> $parent_id
+ * @property ClearableOption<SubagentType> $subagent_type
+ * @property ClearableOption<string> $origin_subject
+ * @property ClearableOption<string> $native_key
  * @property-read Account $account
  * @property-read Collection<int, Agent> $children
  * @property-read int|null $children_count

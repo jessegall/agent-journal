@@ -37,20 +37,14 @@ use Override;
  * @property array<array-key, mixed> $payload
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read ClearableOption<string> $tool_name
- * @property-write string|Option<string> $tool_name
+ * @property ClearableOption<string> $tool_name
  * @property ToolType $tool_type
- * @property-read ClearableOption<string> $detail
- * @property-write string|Option<string> $detail
- * @property-read ClearableOption<string> $refusal
- * @property-write string|Option<string> $refusal
- * @property-read ClearableOption<string> $driver_call_id
- * @property-write string|Option<string> $driver_call_id
+ * @property ClearableOption<string> $detail
+ * @property ClearableOption<string> $refusal
+ * @property ClearableOption<string> $driver_call_id
  * @property HookDecision|null $decision
- * @property-read ClearableOption<string> $turn_id
- * @property-write string|Option<string> $turn_id
- * @property-read ClearableOption<string> $native_subagent_key
- * @property-write string|Option<string> $native_subagent_key
+ * @property ClearableOption<string> $turn_id
+ * @property ClearableOption<string> $native_subagent_key
  * @property-read DriverRun $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> after(int $number)

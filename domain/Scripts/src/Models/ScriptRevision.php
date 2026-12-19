@@ -10,7 +10,6 @@ use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Options\ClearableOption;
-use App\Engine\Options\Option;
 use Domain\Scripts\Data\CompiledScriptData;
 use Domain\Scripts\Language\Grammar\ScriptParser;
 use Domain\Scripts\Language\ScriptValidator;
@@ -31,8 +30,7 @@ use Override;
  * @property string $source
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read ClearableOption<CompiledScriptData> $compiled
- * @property-write CompiledScriptData|Option<CompiledScriptData> $compiled
+ * @property ClearableOption<CompiledScriptData> $compiled
  * @property-read Script $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)

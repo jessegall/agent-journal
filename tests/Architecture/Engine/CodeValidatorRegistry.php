@@ -229,6 +229,7 @@ use Tests\Architecture\Validators\Infrastructure\EnvironmentVariableValidator;
 use Tests\Architecture\Validators\Infrastructure\GatewayProgramsImageValidator;
 use Tests\Architecture\Validators\Infrastructure\HookAttributeValidator;
 use Tests\Architecture\Validators\Infrastructure\ImageInstructionValidator;
+use Tests\Architecture\Validators\Infrastructure\ShellFunctionCallValidator;
 use Tests\Architecture\Validators\Infrastructure\ShellScriptValidator;
 use Tests\Architecture\Validators\Models\AccessorReadValidator;
 use Tests\Architecture\Validators\Models\ArrayCastValidator;
@@ -577,6 +578,7 @@ final class CodeValidatorRegistry
         MenuKeyActionValidator::class,
         ScriptChoiceValidator::class,
         ScriptKeyValidator::class,
+        ShellFunctionCallValidator::class,
         ScriptTextValidator::class,
         SourceShapedValueScan::class,
         StateBehaviourScan::class,

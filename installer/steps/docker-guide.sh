@@ -7,7 +7,7 @@ main() {
     # shellcheck disable=SC1091
     . "$release/installer/lib/libraries.sh"
     load_installer_libraries "$release"
-    show_docker_guide "$release" "$(docker_system)"
+    show_docker_guide "$release" "$(find_docker_system)"
 }
 
 main "$@"

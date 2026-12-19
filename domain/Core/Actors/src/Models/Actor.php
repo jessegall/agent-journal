@@ -22,8 +22,7 @@ use Override;
  * @property string $id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read ClearableOption<string> $name
- * @property-write string|Option<string> $name
+ * @property ClearableOption<string> $name
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()

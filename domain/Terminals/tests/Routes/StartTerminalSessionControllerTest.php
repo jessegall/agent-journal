@@ -115,7 +115,7 @@ final class StartTerminalSessionControllerTest extends EngineTestCase
 
         $response = $this->withToken($key)->withHeader('Journal-Typing', 'no')->postJson('/terminal/sessions', $chat);
 
-        $response->assertOk()->assertJson(['deliveryMethod' => DeliveryMethod::Channel->value]);
+        $response->assertOk()->assertJson(['deliveryMethod' => DeliveryMethod::BackgroundHook->value]);
 
         $this->assertDatabaseHas('terminal_chats', [
             'start_code' => 'a1b2c3',
@@ -138,7 +138,7 @@ final class StartTerminalSessionControllerTest extends EngineTestCase
 
         $response = $this->withToken($key)->withHeader('Journal-Typing', 'yes')->postJson('/terminal/sessions', $chat);
 
-        $response->assertOk()->assertJson(['deliveryMethod' => DeliveryMethod::Typing->value]);
+        $response->assertOk()->assertJson(['deliveryMethod' => DeliveryMethod::BackgroundHook->value]);
     }
 
     public function test_a_key_no_folder_holds_starts_nothing(): void

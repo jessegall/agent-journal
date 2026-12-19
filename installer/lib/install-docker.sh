@@ -11,22 +11,22 @@ LINUX_DOCKER_PACKAGES="https://download.docker.com/linux"
 # Ends at once when Docker answers; otherwise offers to start or install it, and ends with 1 when the user stops.
 offer_docker() {
     local release=$1 system
-    system=$(docker_system)
-    if docker_answers; then
-        compose_answers && return 0
+    system=$(find_docker_system)
+    if is_docker_running; then
+        is_compose_available && return 0
         offer_compose_install "$release" "$system"
         return
     fi
-    if docker_refuses_user; then
+    if is_docker_access_refused; then
         show_docker_access_guide "$release"
-    elif docker_installed "$system"; then
+    elif is_docker_installed "$system"; then
         offer_docker_start "$release" "$system"
     else
         offer_docker_install "$release" "$system"
     fi
 }
 
-compose_answers() {
+is_compose_available() {
     env PATH="$PATH:$MAC_DOCKER_COMMANDS" docker compose version --short > /dev/null 2>&1
 }
 
@@ -42,14 +42,14 @@ offer_compose_install() {
             ;;
     esac
     distribution=$(linux_distribution "$system")
-    folder=$(docker_work_folder) || return 1
-    gain_admin_rights "$release" "$(text_of docker.compose_password)" ||
+    folder=$(print_docker_work_folder) || return 1
+    gain_admin_rights "$release" "$(print_text docker.compose_password)" ||
         return 1
     remember_installed_docker "$system-compose"
-    run_while_waiting "$release" "$folder/compose.json" "$(text_of docker.compose_title)" \
-        "$(text_of docker.compose_text)" "$(text_of docker.installing)" \
+    run_while_waiting "$release" "$folder/compose.json" "$(print_text docker.compose_title)" \
+        "$(print_text docker.compose_text)" "$(print_text docker.installing)" \
         set_up_compose "$system" "$distribution" "$folder/compose.log" ||
-        fail "$(text_of docker.compose_failed reason "$(last_lines_of "$folder/compose.log")")"
+        fail "$(print_text docker.compose_failed reason "$(last_lines_of "$folder/compose.log")")"
 }
 
 # Adds Docker's package source and installs Compose from it, writing what they print to the log.
@@ -68,17 +68,17 @@ install_dnf_compose_package() {
     as_admin dnf install -y docker-compose-plugin
 }
 
-docker_answers() {
+is_docker_running() {
     env PATH="$PATH:$MAC_DOCKER_COMMANDS" docker info --format '{{.ServerVersion}}' > /dev/null 2>&1
 }
 
 # A running engine that refuses this user, who is not in its group yet.
-docker_refuses_user() {
+is_docker_access_refused() {
     docker info 2>&1 | grep -qi 'permission denied'
 }
 
 # mac, wsl for Linux inside Windows, apt for Ubuntu and Debian, dnf for Fedora, RHEL and CentOS, or other.
-docker_system() {
+find_docker_system() {
     if [ "$(uname -s)" = Darwin ]; then
         printf 'mac\n'
     elif grep -qi microsoft /proc/version 2> /dev/null; then
@@ -109,7 +109,7 @@ linux_codename() (
     if [ "$1" = ubuntu ]; then printf '%s\n' "${UBUNTU_CODENAME:-${VERSION_CODENAME:-}}"; else printf '%s\n' "${VERSION_CODENAME:-}"; fi
 )
 
-docker_installed() {
+is_docker_installed() {
     command -v docker > /dev/null 2>&1 && return 0
     case "$1" in
         mac) [ -d /Applications/Docker.app ] || [ -d /Applications/OrbStack.app ] ;;
@@ -128,7 +128,7 @@ offer_docker_install() {
             return
             ;;
     esac
-    ask_screen "$release/installer/menus/install-docker.json"
+    run_screen_alone "$release/installer/menus/install-docker.json"
 }
 
 # Installs Docker the way the system takes it: Docker Desktop on a Mac, Docker Engine on Linux; ends with 3 on Back at
@@ -143,17 +143,17 @@ install_docker_for_system() {
 # Asks before the step that needs the password, downloads Docker Desktop, checks it, runs its own installer and starts it.
 install_docker_desktop() {
     local release=$1 folder download
-    folder=$(docker_work_folder) || return 1
+    folder=$(print_docker_work_folder) || return 1
     gain_admin_rights "$release" \
-        "$(text_of docker.desktop_password)" ||
+        "$(print_text docker.desktop_password)" ||
         return 3
     remember_installed_docker mac
     download="$folder/download"
     mkdir -p "$download" || return 1
-    run_while_waiting "$release" "$folder/desktop.json" "$(text_of docker.desktop_title)" \
-        "$(text_of docker.desktop_text)" \
-        "$(text_of docker.installing)" set_up_docker_desktop "$download" "$folder/desktop.log" ||
-        fail "$(text_of docker.desktop_failed reason "$(last_lines_of "$folder/desktop.log")")"
+    run_while_waiting "$release" "$folder/desktop.json" "$(print_text docker.desktop_title)" \
+        "$(print_text docker.desktop_text)" \
+        "$(print_text docker.installing)" set_up_docker_desktop "$download" "$folder/desktop.log" ||
+        fail "$(print_text docker.desktop_failed reason "$(last_lines_of "$folder/desktop.log")")"
     rm -rf -- "$download"
     start_docker mac
     wait_for_docker "$release" mac
@@ -163,15 +163,15 @@ install_docker_desktop() {
 install_docker_engine() {
     local release=$1 system=$2 distribution folder
     distribution=$(linux_distribution "$system")
-    folder=$(docker_work_folder) || return 1
-    gain_admin_rights "$release" "$(text_of docker.engine_password)" ||
+    folder=$(print_docker_work_folder) || return 1
+    gain_admin_rights "$release" "$(print_text docker.engine_password)" ||
         return 3
     remember_installed_docker "$system"
-    run_while_waiting "$release" "$folder/engine.json" "$(text_of docker.engine_title)" \
-        "$(text_of docker.engine_text)" \
-        "$(text_of docker.installing)" set_up_docker_engine "$system" "$distribution" "$folder/engine.log" ||
-        fail "$(text_of docker.engine_failed reason "$(last_lines_of "$folder/engine.log")")"
-    docker_refuses_user && {
+    run_while_waiting "$release" "$folder/engine.json" "$(print_text docker.engine_title)" \
+        "$(print_text docker.engine_text)" \
+        "$(print_text docker.installing)" set_up_docker_engine "$system" "$distribution" "$folder/engine.log" ||
+        fail "$(print_text docker.engine_failed reason "$(last_lines_of "$folder/engine.log")")"
+    is_docker_access_refused && {
         show_docker_access_guide "$release"
         return
     }
@@ -183,7 +183,7 @@ install_docker_engine() {
 set_up_docker_desktop() {
     {
         download_docker_desktop "$1" &&
-            check_docker_desktop "$1" &&
+            verify_docker_desktop "$1" &&
             run_docker_desktop_installer "$1"
     } > "$2" 2>&1
 }
@@ -220,22 +220,22 @@ remove_installed_docker() {
     installed=$(cat "$INSTALL_WORK/docker-installed" 2> /dev/null) || return 0
     keep_installed_docker
     if [ "$(id -u)" -ne 0 ] && ! sudo -n true 2> /dev/null; then
-        text_of docker.removal_kept command "$(docker_removal_command "$installed")"
+        print_text docker.removal_kept command "$(print_docker_removal "$installed")"
         return 0
     fi
-    text_of docker.removing
+    print_text docker.removing
     "remove_$(printf '%s' "$installed" | tr '-' '_')_docker" > "$INSTALL_WORK/removal.log" 2>&1 ||
-        text_of docker.removal_failed reason "$(last_lines_of "$INSTALL_WORK/removal.log")"
+        print_text docker.removal_failed reason "$(last_lines_of "$INSTALL_WORK/removal.log")"
 }
 
 # The command that removes what this run installed of Docker, for a person to run.
-docker_removal_command() {
+print_docker_removal() {
     case "$1" in
-        apt) text_of docker.removal_apt ;;
-        dnf) text_of docker.removal_dnf ;;
-        apt-compose) text_of docker.removal_apt_compose ;;
-        dnf-compose) text_of docker.removal_dnf_compose ;;
-        *) text_of docker.desktop_uninstaller ;;
+        apt) print_text docker.removal_apt ;;
+        dnf) print_text docker.removal_dnf ;;
+        apt-compose) print_text docker.removal_apt_compose ;;
+        dnf-compose) print_text docker.removal_dnf_compose ;;
+        *) print_text docker.desktop_uninstaller ;;
     esac
 }
 
@@ -258,18 +258,18 @@ set_up_docker_engine() {
 gain_admin_rights() {
     [ "$(id -u)" -eq 0 ] && return 0
     command -v sudo > /dev/null 2>&1 ||
-        fail "$(text_of docker.no_sudo)"
+        fail "$(print_text docker.no_sudo)"
     sudo -n true 2> /dev/null && return 0
-    ask_permission "$1" "$2" || return 1
-    sudo -v < /dev/tty || fail "$(text_of docker.password_refused)"
+    confirm_permission "$1" "$2" || return 1
+    sudo -v < /dev/tty || fail "$(print_text docker.password_refused)"
 }
 
 # Asks before a step that needs the user's password; Back ends with 1.
-ask_permission() {
+confirm_permission() {
     local folder values
-    folder=$(docker_work_folder) || return 1
-    values=$(docker_values "$folder/permission.json" permission_step "$2")
-    ask_screen "$1/installer/menus/install-permission.json" "$values"
+    folder=$(print_docker_work_folder) || return 1
+    values=$(write_docker_values "$folder/permission.json" permission_step "$2")
+    run_screen_alone "$1/installer/menus/install-permission.json" "$values"
 }
 
 add_apt_docker_source() {
@@ -301,23 +301,23 @@ install_dnf_docker_packages() {
 # stops after the screen.
 show_docker_access_guide() {
     local folder values
-    folder=$(docker_work_folder) || return 1
-    values=$(docker_values "$folder/access.json" access_command "sudo usermod -aG docker $(id -un)" \
+    folder=$(print_docker_work_folder) || return 1
+    values=$(write_docker_values "$folder/access.json" access_command "sudo usermod -aG docker $(id -un)" \
         access_address "https://docs.docker.com/engine/install/linux-postinstall/")
-    ask_screen "$1/installer/menus/docker-access.json" "$values"
-    fail "$(text_of docker.access_refused user "$(id -un)")"
+    run_screen_alone "$1/installer/menus/docker-access.json" "$values"
+    fail "$(print_text docker.access_refused user "$(id -un)")"
 }
 
 # The folder of the Docker steps' screens, logs and downloads: inside the installer's temporary folder, so nothing of it
 # stays after the run, also when it fails.
-docker_work_folder() {
+print_docker_work_folder() {
     local folder
-    folder="${INSTALL_WORK:-$(dirname "$(install_place_file)")}/docker"
+    folder="${INSTALL_WORK:-$(dirname "$(print_location_file)")}/docker"
     mkdir -p "$folder" && chmod 700 "$folder" && printf '%s\n' "$folder"
 }
 
 # The PATH with Docker Desktop's own commands at its end, so every check and Compose call finds the same docker.
-docker_search_path() {
+print_docker_path() {
     printf '%s:%s\n' "$PATH" "$MAC_DOCKER_COMMANDS"
 }
 
@@ -336,15 +336,15 @@ download_docker_desktop() {
         curl -q -fsSL --retry 2 -o "$1/Docker.dmg" "$address/Docker.dmg"
 }
 
-check_docker_desktop() {
+verify_docker_desktop() {
     local expected found
-    expected=$(listed_digest < "$1/checksums.txt")
+    expected=$(read_listed_digest < "$1/checksums.txt")
     found=$(shasum -a 256 "$1/Docker.dmg")
     [ -n "$expected" ] && [ "$expected" = "${found%% *}" ]
 }
 
 # The digest the list read from standard input gives Docker.dmg.
-listed_digest() {
+read_listed_digest() {
     local digest name rest
     while read -r digest name rest || [ -n "$digest" ]; do
         case $name in
@@ -364,7 +364,7 @@ run_docker_desktop_installer() {
     hdiutil attach -nobrowse -readonly -mountpoint "$mount" "$folder/Docker.dmg" > /dev/null || return 1
     # shellcheck disable=SC2064
     trap "hdiutil detach '$mount' > /dev/null 2>&1" INT TERM HUP
-    text_of docker.mac_password
+    print_text docker.mac_password
     sudo "$mount/Docker.app/Contents/MacOS/install" || status=$?
     hdiutil detach "$mount" > /dev/null 2>&1 || :
     trap - INT TERM HUP
@@ -373,28 +373,28 @@ run_docker_desktop_installer() {
 
 offer_docker_start() {
     local release=$1 system=$2 folder values
-    folder=$(docker_work_folder) || return 1
-    values=$(docker_values "$folder/start.json" start_text "$(docker_start_text "$system")")
-    ask_screen "$release/installer/menus/start-docker.json" "$values" || return 1
+    folder=$(print_docker_work_folder) || return 1
+    values=$(write_docker_values "$folder/start.json" start_text "$(print_docker_start_text "$system")")
+    run_screen_alone "$release/installer/menus/start-docker.json" "$values" || return 1
     case "$system" in
         mac | wsl) start_docker "$system" ;;
         *)
-            gain_admin_rights "$release" "$(text_of docker.service_password)" || return 1
-            as_admin systemctl start docker || fail "$(text_of docker.unstarted)"
+            gain_admin_rights "$release" "$(print_text docker.service_password)" || return 1
+            as_admin systemctl start docker || fail "$(print_text docker.unstarted)"
             ;;
     esac
-    if docker_refuses_user; then
+    if is_docker_access_refused; then
         show_docker_access_guide "$release"
         return
     fi
     wait_for_docker "$release" "$system"
 }
 
-docker_start_text() {
+print_docker_start_text() {
     if [ "$1" = wsl ] && ! command -v docker > /dev/null 2>&1; then
-        text_of docker.wsl_unreached
+        print_text docker.wsl_unreached
     else
-        text_of docker.not_running
+        print_text docker.not_running
     fi
 }
 
@@ -414,22 +414,22 @@ start_orbstack() {
 # The waiting screen goes on by itself once Docker answers; Esc stops waiting.
 wait_for_docker() {
     local release=$1 system=$2 folder
-    folder=$(docker_work_folder) || return 1
-    run_while_waiting "$release" "$folder/wait.json" "$(text_of docker.wait_title)" "$(docker_wait_text "$system")" \
-        "$(text_of docker.wait_doing)" wait_until_docker_answers
+    folder=$(print_docker_work_folder) || return 1
+    run_while_waiting "$release" "$folder/wait.json" "$(print_text docker.wait_title)" "$(print_docker_wait_text "$system")" \
+        "$(print_text docker.wait_doing)" wait_until_docker_runs
 }
 
-docker_wait_text() {
+print_docker_wait_text() {
     case "$1" in
-        mac) text_of docker.starting_mac ;;
-        wsl) text_of docker.starting_wsl ;;
-        apt | dnf) text_of docker.starting_linux ;;
-        *) text_of docker.start_it ;;
+        mac) print_text docker.starting_mac ;;
+        wsl) print_text docker.starting_wsl ;;
+        apt | dnf) print_text docker.starting_linux ;;
+        *) print_text docker.start_it ;;
     esac
 }
 
-wait_until_docker_answers() {
-    until docker_answers; do
+wait_until_docker_runs() {
+    until is_docker_running; do
         sleep 2
     done
 }
@@ -438,39 +438,39 @@ wait_until_docker_answers() {
 # so, while Docker is not installed yet.
 show_docker_guide() {
     local release=$1 system=$2 folder notice=""
-    folder=$(docker_work_folder) || return 1
+    folder=$(print_docker_work_folder) || return 1
     show_guide_once "$release" "$folder" "$system" "" || return 1
-    notice="$(text_of docker.not_installed_yet) "
-    until docker_installed "$system"; do
+    notice="$(print_text docker.not_installed_yet) "
+    until is_docker_installed "$system"; do
         show_guide_once "$release" "$folder" "$system" "$notice" || return 1
     done
-    docker_answers || wait_for_docker "$release" "$system"
+    is_docker_running || wait_for_docker "$release" "$system"
 }
 
 # Shows the guide for the system with the notice before its text; ends with 1 when the user closes it.
 show_guide_once() {
     local values
-    values=$(docker_guide_values "$2/guide.json" "$3" "$4")
-    ask_screen "$1/installer/menus/install-guide.json" "$values"
+    values=$(write_guide_values "$2/guide.json" "$3" "$4")
+    run_screen_alone "$1/installer/menus/install-guide.json" "$values"
 }
 
 # Writes the guide's values for the system, its text after the notice, which is empty the first time.
-docker_guide_values() {
+write_guide_values() {
     case "$2" in
-        mac) docker_values "$1" guide_title "$(text_of docker.guide_title)" \
-            guide_text "$3$(text_of docker.guide_mac)" \
-            guide_address "https://docs.docker.com/desktop/" guide_then "$(text_of docker.guide_then)" ;;
-        wsl) docker_values "$1" guide_title "$(text_of docker.guide_title)" \
-            guide_text "$3$(text_of docker.guide_wsl)" \
-            guide_address "https://docs.docker.com/desktop/features/wsl/" guide_then "$(text_of docker.guide_then)" ;;
-        *) docker_values "$1" guide_title "$(text_of docker.guide_title)" \
-            guide_text "$3$(text_of docker.guide_linux)" \
-            guide_address "https://docs.docker.com/engine/install/" guide_then "$(text_of docker.guide_then)" ;;
+        mac) write_docker_values "$1" guide_title "$(print_text docker.guide_title)" \
+            guide_text "$3$(print_text docker.guide_mac)" \
+            guide_address "https://docs.docker.com/desktop/" guide_then "$(print_text docker.guide_then)" ;;
+        wsl) write_docker_values "$1" guide_title "$(print_text docker.guide_title)" \
+            guide_text "$3$(print_text docker.guide_wsl)" \
+            guide_address "https://docs.docker.com/desktop/features/wsl/" guide_then "$(print_text docker.guide_then)" ;;
+        *) write_docker_values "$1" guide_title "$(print_text docker.guide_title)" \
+            guide_text "$3$(print_text docker.guide_linux)" \
+            guide_address "https://docs.docker.com/engine/install/" guide_then "$(print_text docker.guide_then)" ;;
     esac
 }
 
 # Writes the given names and values as the screen's values file, and prints its path.
-docker_values() {
+write_docker_values() {
     local file=$1
     shift
     jq -n --args '$ARGS.positional as $words
@@ -481,12 +481,12 @@ docker_values() {
 # Runs a step beside the waiting screen, which goes on by itself when the step ends; Esc stops the step.
 run_while_waiting() {
     local release=$1 values=$2 worker status=0
-    docker_values "$values" wait_title "$3" wait_text "$4" wait_doing "$5" > /dev/null || return 1
+    write_docker_values "$values" wait_title "$3" wait_text "$4" wait_doing "$5" > /dev/null || return 1
     shift 5
     ("$@"; mark_waiting_finished "$values") &
     worker=$!
     # Esc stops the install, which is no failure: what the step installed is removed on the way out.
-    if ! screen_run "$release/installer/menus/wait-for-docker.json" "$values" < /dev/tty > /dev/null 2> /dev/tty; then
+    if ! run_one_screen "$release/installer/menus/wait-for-docker.json" "$values" < /dev/tty > /dev/null 2> /dev/tty; then
         kill "$worker" 2> /dev/null
         quit_install
     fi

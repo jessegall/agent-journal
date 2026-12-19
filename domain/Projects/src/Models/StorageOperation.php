@@ -40,15 +40,12 @@ use Override;
  * @property string $generation
  * @property int $progress
  * @property StorageOperationStatus $status
- * @property-read ClearableOption<string> $outcome
- * @property-write string|Option<string> $outcome
+ * @property ClearableOption<string> $outcome
  * @property int $reserved_bytes
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read ClearableOption<StorageContentsData> $agreed_files
- * @property-write StorageContentsData|Option<StorageContentsData> $agreed_files
- * @property-read ClearableOption<string> $source_id
- * @property-write string|Option<string> $source_id
+ * @property ClearableOption<StorageContentsData> $agreed_files
+ * @property ClearableOption<string> $source_id
  * @property int $failed_tries
  * @property-read Project $root
  *

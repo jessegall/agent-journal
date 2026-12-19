@@ -37,13 +37,10 @@ use Override;
  * @property string $actor_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read ClearableOption<string> $selected_digest
- * @property-write string|Option<string> $selected_digest
+ * @property ClearableOption<string> $selected_digest
  * @property int $requested_number
- * @property-read ClearableOption<string> $delivery_failure
- * @property-write string|Option<string> $delivery_failure
- * @property-read ClearableOption<string> $current_digest
- * @property-write string|Option<string> $current_digest
+ * @property ClearableOption<string> $delivery_failure
+ * @property ClearableOption<string> $current_digest
  * @property-read Collection<int, PublicationVersion> $newestVersion
  * @property-read int|null $newest_version_count
  *

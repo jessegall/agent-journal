@@ -42,12 +42,9 @@ use Override;
  * @property string $label
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read ClearableOption<string> $actor_id
- * @property-write string|Option<string> $actor_id
- * @property-read ClearableOption<DeliveryMethod> $delivery_method
- * @property-write DeliveryMethod|Option<DeliveryMethod> $delivery_method
- * @property-read ClearableOption<string> $usage_week
- * @property-write string|Option<string> $usage_week
+ * @property ClearableOption<string> $actor_id
+ * @property ClearableOption<DeliveryMethod> $delivery_method
+ * @property ClearableOption<string> $usage_week
  * @property int $used_tokens
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)

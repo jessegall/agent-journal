@@ -11,7 +11,6 @@ use App\Engine\Docker\Enums\VolumeLabel;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
-use App\Engine\Options\Option;
 use App\Engine\Projects\StorageFormat;
 use Domain\Projects\Data\MoveProjectStorageData;
 use Domain\Projects\Data\NameProjectVolumeData;
@@ -59,20 +58,14 @@ use Override;
  * @property string $location
  * @property string $generation
  * @property ProjectStorageStatus $status
- * @property-read ClearableOption<int> $free_bytes
- * @property-write int|Option<int> $free_bytes
- * @property-read ClearableOption<int> $total_bytes
- * @property-write int|Option<int> $total_bytes
- * @property-read ClearableOption<string> $checked_at
- * @property-write string|Option<string>|\DateTimeInterface $checked_at
+ * @property ClearableOption<int> $free_bytes
+ * @property ClearableOption<int> $total_bytes
+ * @property ClearableOption<string> $checked_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read ClearableOption<VolumeInspectionData> $volume
- * @property-write VolumeInspectionData|Option<VolumeInspectionData> $volume
- * @property-read ClearableOption<string> $note
- * @property-write string|Option<string> $note
- * @property-read ClearableOption<string> $identity
- * @property-write string|Option<string> $identity
+ * @property ClearableOption<VolumeInspectionData> $volume
+ * @property ClearableOption<string> $note
+ * @property ClearableOption<string> $identity
  * @property StoragePurpose $purpose
  * @property int $format
  * @property-read Project $root

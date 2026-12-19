@@ -53,8 +53,8 @@ main() {
     given_model=$(read_argument --model "$@")
     given_effort=$(read_argument --effort "$@")
     address=$(start_address "$program" "$given_model" "$given_effort" '' "$(skip_given "$@")" "$(default_name)" "$(git_given)")
-    if menu_has_terminal; then
-        chosen=$(menu_held show_start_screen "$origin" "$key" "$address") || exit $?
+    if has_menu_terminal; then
+        chosen=$(run_held_menu show_start_screen "$origin" "$key" "$address") || exit $?
     else
         chosen=$(read_start_values "$origin" "$key" "$address" "$program" "$given_model" "$given_effort") || exit $?
     fi
@@ -69,8 +69,8 @@ main() {
         values=$(build_chat_values "$chosen") || exit 1
         token=$(make_secret)
         reply=$(register_chat "$origin" "$key" "$token" "$start" "$values") && break
-        menu_has_terminal || stop_unregistered
-        chosen=$(menu_held show_start_screen "$origin" "$key" "$(start_address_again "$values")") || exit $?
+        has_menu_terminal || stop_unregistered
+        chosen=$(run_held_menu show_start_screen "$origin" "$key" "$(start_address_again "$values")") || exit $?
     done
     values=$(printf '%s\n' "$values" "$reply" | jq -sc '.[0] + .[1]') || stop_unregistered
     open_new_chat "$values"
@@ -81,20 +81,20 @@ main() {
 # one line says how to move it to the installed client.
 print_old_link_notice() {
     [ -f "$JOURNAL_BUNDLE/repository" ] && return 0
-    text_of launcher.old_link >&2
+    print_text launcher.old_link >&2
 }
 
 # The journal answers before anything is asked of it; while it does not, the offline screen offers to try again.
 wait_for_journal() {
     local values
     is_journal_reachable "$1" && return 0
-    if ! menu_has_terminal; then
-        text_of launcher.unreached address "$1" reason "$(reach_failure "$1")" >&2
+    if ! has_menu_terminal; then
+        print_text launcher.unreached address "$1" reason "$(reach_failure "$1")" >&2
         exit 1
     fi
     values=$(mktemp) || exit 1
     print_offline_names > "$values"
-    if ! menu_held offer_retry "$1" "$values"; then
+    if ! run_held_menu offer_retry "$1" "$values"; then
         rm -f -- "$values"
         exit 1
     fi
@@ -105,10 +105,10 @@ wait_for_journal() {
 # reconnect, which starts the journal command again, or to go on with the program without the journal.
 offer_reconnect() {
     local values status=0 RECONNECT_PROGRAM=$1
-    menu_has_terminal || return 0
+    has_menu_terminal || return 0
     values=$(mktemp) || return 0
     print_offline_names > "$values"
-    menu_held screen_act "$JOURNAL_BUNDLE/offline/disconnected.json" "$values" || status=$?
+    run_held_menu run_screen "$JOURNAL_BUNDLE/offline/disconnected.json" "$values" || status=$?
     rm -f -- "$values"
     [ "$status" -eq 0 ] || return 0
     exec sh "$JOURNAL_BUNDLE/launcher.sh"
@@ -117,14 +117,14 @@ offer_reconnect() {
 # Without the journal on the disconnected screen: the program starts again in the project on its own.
 action_work_without_journal() {
     cd "$JOURNAL_PROJECT_ROOT" || return 1
-    menu_release
+    release_menu
     exec "$RECONNECT_PROGRAM"
 }
 
 # The offline screen until the journal answers; ends with 1 when it is left.
 offer_retry() {
     until is_journal_reachable "$1"; do
-        screen_act "$JOURNAL_BUNDLE/offline/journal-offline.json" "$2" || return 1
+        run_screen "$JOURNAL_BUNDLE/offline/journal-offline.json" "$2" || return 1
     done
 }
 
@@ -133,7 +133,7 @@ offer_retry() {
 # nothing is shown or printed.
 show_start_screen() {
     local origin=$1 key=$2 address=$3 folder refresher status posted START_FOLDER
-    menu_has_terminal || return 0
+    has_menu_terminal || return 0
     require_safe_origin "$origin"
     folder=$(mktemp -d) || exit 1
     fetch_screen "$origin" "$key" "$address" "$folder/screen.json" 20 || stop_for_first_screen "$?"
@@ -144,7 +144,7 @@ show_start_screen() {
     refresher=$!
     while :; do
         status=0
-        screen_act "$folder/screen.json" "$folder/values.json" || status=$?
+        run_screen "$folder/screen.json" "$folder/values.json" || status=$?
         [ "$status" -ne 0 ] || status=$(jq -r '.ended // 0' "$folder/values.json")
         if [ "$status" != 0 ] || [ -s "$folder/continued" ]; then
             break
@@ -185,7 +185,7 @@ post_start() {
 # its place with what was typed kept; without one the screen stays as it was.
 show_refused_start() {
     [ -f "$1/action.json" ] || return 0
-    menu_keep_typed "$1/action.json" "$1/values.json.typed"
+    keep_typed_fields "$1/action.json" "$1/values.json.typed"
     replace_screen "$1/action.json" "$1/screen.json"
     cp "$1/screen.json" "$1/good.json"
 }
@@ -206,7 +206,7 @@ continue_chat() {
     folder=$(mktemp -d) || return 1
     CHATS_FOLDER=$folder
     fetch_screen "$origin" "$key" "$CHATS_SCREEN" "$folder/screen.json" 20 || status=$?
-    [ "$status" -ne 0 ] || screen_act "$folder/screen.json" || :
+    [ "$status" -ne 0 ] || run_screen "$folder/screen.json" || :
     [ ! -f "$folder/continued" ] || cat "$folder/continued"
     rm -rf -- "$folder"
 }
@@ -275,7 +275,7 @@ continue_latest_chat() {
         refuse_shared_connection
         start_program "$origin" "$chosen" "$(start_value "$chosen" token)" "$@"
     fi
-    text_of launcher.nothing_to_continue >&2
+    print_text launcher.nothing_to_continue >&2
 }
 
 # The address of the folder's chats, only those of the program when one is named.
@@ -305,7 +305,7 @@ wait_for_owner() {
         "$folder/continue.json" > "$folder/waiting.json" || return 1
     poll_reconnect "$origin" "$key" "$chat" "$folder" &
     poller=$!
-    choice=$(screen_run "$JOURNAL_BUNDLE/continue/waiting-for-owner.json" "$folder/waiting.json" < /dev/tty 2> /dev/tty) ||
+    choice=$(run_one_screen "$JOURNAL_BUNDLE/continue/waiting-for-owner.json" "$folder/waiting.json" < /dev/tty 2> /dev/tty) ||
         choice=
     kill "$poller" 2> /dev/null
     [ "$(printf '%s\n' "$choice" | jq -r '.action // ""' 2> /dev/null)" = finished ] || return 1
@@ -342,7 +342,7 @@ poll_reconnect() {
 show_refusal() {
     local message
     message=$(jq -r '.message // empty' "$1" 2> /dev/null) || message=
-    tell_failure "$(text_of launcher.refused_title)" "${message:-$(text_of launcher.continuation_refused)}"
+    show_failure "$(print_text launcher.refused_title)" "${message:-$(print_text launcher.continuation_refused)}"
 }
 
 # The start screen's address with what was named on the command line, so it opens with that chosen, and with the notice
@@ -388,11 +388,11 @@ start_address_again() {
 # The files of this folder's project, for journal tools.
 open_project_files() {
     local folder status=0
-    menu_has_terminal || return 1
+    has_menu_terminal || return 1
     require_safe_origin "$1"
     folder=$(mktemp -d) || return 1
     fetch_screen "$1" "$2" "$FILES_SCREEN" "$folder/screen.json" 20 || status=$?
-    [ "$status" -ne 0 ] || screen_act "$folder/screen.json" || :
+    [ "$status" -ne 0 ] || run_screen "$folder/screen.json" || :
     rm -rf -- "$folder"
 }
 
@@ -476,24 +476,24 @@ show_offline() {
 require_safe_origin() {
     case "$1" in
         https://* | http://127.0.0.1 | http://127.0.0.1:* | http://localhost | http://localhost:* | 'http://[::1]' | 'http://[::1]:'*) ;;
-        *) text_of launcher.plain_http address "$1" >&2 ;;
+        *) print_text launcher.plain_http address "$1" >&2 ;;
     esac
 }
 
 # The first screen's address missing means the journal is older than this command.
 stop_for_first_screen() {
-    [ "$1" != 3 ] || stop_screen "$(text_of launcher.screen_missing)"
+    [ "$1" != 3 ] || stop_screen "$(print_text launcher.screen_missing)"
     stop_for_screen "$1"
 }
 
 # Says why a screen cannot be shown, from what fetch_screen ended with.
 stop_for_screen() {
     case "$1" in
-        2) stop_screen "$(text_of launcher.unlinked)" ;;
-        3) stop_screen "$(text_of launcher.gone)" ;;
-        4) stop_screen "$(text_of launcher.screen_unknown)" ;;
-        6) stop_screen "$(text_of launcher.address_unfollowed)" ;;
-        *) stop_screen "$(text_of launcher.screen_unsent)" ;;
+        2) stop_screen "$(print_text launcher.unlinked)" ;;
+        3) stop_screen "$(print_text launcher.gone)" ;;
+        4) stop_screen "$(print_text launcher.screen_unknown)" ;;
+        6) stop_screen "$(print_text launcher.address_unfollowed)" ;;
+        *) stop_screen "$(print_text launcher.screen_unsent)" ;;
     esac
 }
 
@@ -528,7 +528,7 @@ read_start_values() {
     rm -f -- "$file"
     [ "$status" = 0 ] || stop_for_first_screen "$status"
     if [ -n "$program" ] && [ "$(start_value "$values" program)" != "$program" ]; then
-        text_of launcher.no_program program "$program" >&2
+        print_text launcher.no_program program "$program" >&2
         return 2
     fi
     # Without a screen nothing else is chosen, so the model and effort given on the command line are used as they are.
@@ -585,7 +585,7 @@ register_chat() {
 }
 
 stop_unregistered() {
-    text_of launcher.unregistered >&2
+    print_text launcher.unregistered >&2
     exit 1
 }
 
@@ -601,7 +601,7 @@ start_program() {
         '' | *[!0-9a-z-]*) program=none ;;
     esac
     if [ ! -f "$JOURNAL_BUNDLE/lib/programs/$program.sh" ]; then
-        text_of launcher.program_unknown >&2
+        print_text launcher.program_unknown >&2
         exit 1
     fi
     . "$JOURNAL_BUNDLE/lib/programs/$program.sh"
@@ -641,7 +641,7 @@ make_copy_folder() {
 }
 
 stop_copy_failed() {
-    text_of launcher.copy_failed >&2
+    print_text launcher.copy_failed >&2
     exit 1
 }
 
@@ -664,7 +664,7 @@ print_chats_folder() {
 }
 
 stop_unconfigured() {
-    text_of launcher.unconfigured >&2
+    print_text launcher.unconfigured >&2
     exit 1
 }
 
@@ -673,7 +673,7 @@ run_program() {
     local JOURNAL_TOKEN JOURNAL_ORIGIN_FILE JOURNAL_CONTEXT_USAGE_READER
     JOURNAL_TOKEN=$3
     JOURNAL_ORIGIN_FILE="$JOURNAL_SERVER_FOLDER/origin"
-    JOURNAL_CONTEXT_USAGE_READER=$(context_usage_reader)
+    JOURNAL_CONTEXT_USAGE_READER=$(print_usage_reader)
     shift 6
     export JOURNAL_TOKEN JOURNAL_ORIGIN_FILE JOURNAL_CONTEXT_USAGE_READER
 
@@ -719,7 +719,7 @@ run_program() {
     # Ctrl-C belongs to the program; a closed terminal or a stop still ends the chat's run.
     trap ':' INT
     trap 'forget_run "$config"; end_chat_run; exit 129' HUP TERM
-    launch_program "$config" "$model" "$effort" "$@"
+    run_provider "$config" "$model" "$effort" "$@"
     status=$?
     forget_run "$config"
     end_chat_run
@@ -750,7 +750,7 @@ open_settings() {
     runs=$(list_running_chats)
     case "$(printf '%s' "$runs" | grep -c .)" in
         0)
-            text_of launcher.no_run >&2
+            print_text launcher.no_run >&2
             return 1
             ;;
         1) config=$runs ;;
@@ -777,7 +777,7 @@ choose_running_chat() {
     local folder choice=
     folder=$(mktemp -d) || return 1
     if write_running_chats "$1" "$folder"; then
-        choice=$(screen_run "$folder/screen.json" "$folder/values.json" < /dev/tty 2> /dev/tty) || choice=
+        choice=$(run_one_screen "$folder/screen.json" "$folder/values.json" < /dev/tty 2> /dev/tty) || choice=
     fi
     rm -rf -- "$folder"
     printf '%s\n' "$choice" | jq -er '.key | select(. != null and . != "")'
@@ -799,7 +799,7 @@ run_shown() {
     local JOURNAL_SWITCH_KEY
     JOURNAL_SWITCH_KEY=$(switch_key)
     export JOURNAL_SWITCH_KEY
-    if ! menu_has_terminal || [ "$JOURNAL_SWITCH_KEY" = off ]; then
+    if ! has_menu_terminal || [ "$JOURNAL_SWITCH_KEY" = off ]; then
         "$@"
         return
     fi
@@ -807,7 +807,7 @@ run_shown() {
         sh "$JOURNAL_BUNDLE/lib/terminal-display.sh" "$@"
         return
     fi
-    text_of launcher.settings_elsewhere key "$JOURNAL_SWITCH_KEY" >&2
+    print_text launcher.settings_elsewhere key "$JOURNAL_SWITCH_KEY" >&2
     "$@"
 }
 

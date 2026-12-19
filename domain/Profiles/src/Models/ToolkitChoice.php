@@ -33,8 +33,7 @@ use Override;
  * @property ToolkitManifestData $manifest
  * @property string $digest
  * @property string $actor_id
- * @property-read ClearableOption<int> $restored_from
- * @property-write int|Option<int> $restored_from
+ * @property ClearableOption<int> $restored_from
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read ToolkitSelection $root

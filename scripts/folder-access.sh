@@ -11,7 +11,7 @@ main() {
     cd "$folder"
     load_libraries
     requests=project-exports/asked.list
-    [ -s "$requests" ] || { text_of access.none_waiting; exit 0; }
+    [ -s "$requests" ] || { print_text access.none_waiting; exit 0; }
     cp "$requests" project-exports/.handled
     bound=$(read_bound)
     wanted=$(plan_folders "$folder" "$bound")
@@ -20,7 +20,7 @@ main() {
         apply_folders "$wanted"
     fi
     write_receipts "$wanted"
-    text_of access.given
+    print_text access.given
 }
 
 find_installation_folder() {
@@ -63,10 +63,10 @@ plan_folders() {
 wait_for_idle_agents() {
     local tries=0
     until [ -z "$(docker compose exec -T agent-docker docker ps -q)" ]; do
-        [ -s project-exports/asked.list ] || { rm -f project-exports/status; text_of access.cancelled; exit 0; }
-        [ "$tries" -lt "${JOURNAL_FOLDER_WAIT_TRIES:-120}" ] || { text_of access.agents_run >&2; exit 3; }
+        [ -s project-exports/asked.list ] || { rm -f project-exports/status; print_text access.cancelled; exit 0; }
+        [ "$tries" -lt "${JOURNAL_FOLDER_WAIT_TRIES:-120}" ] || { print_text access.agents_run >&2; exit 3; }
         printf 'waiting\n' > project-exports/status
-        text_of access.waiting
+        print_text access.waiting
         sleep "${JOURNAL_FOLDER_WAIT_SECONDS:-5}"
         tries=$((tries + 1))
     done
@@ -80,9 +80,9 @@ apply_folders() {
     use_compose_file
     if ! docker compose up -d --no-deps --wait agent-docker > project-exports/.restart 2>&1; then
         restore_folders
-        refuse_given "$(text_of access.refused_mac)"
+        refuse_given "$(print_text access.refused_mac)"
         write_refusals
-        text_of access.refused >&2
+        print_text access.refused >&2
         exit 1
     fi
     verify_mounts "$1"
@@ -91,7 +91,7 @@ apply_folders() {
 # The compose file that gives the agents' Docker each folder at /srv/journal/project-exports/<grant>, and never makes one.
 write_compose_file() {
     local grant identity path
-    printf '# %s\n' "$(text_of access.file_header)"
+    printf '# %s\n' "$(print_text access.file_header)"
     printf 'services:\n    agent-docker:\n'
     if [ -z "$1" ]; then
         printf '        volumes: []\n'
@@ -124,7 +124,7 @@ verify_mounts() {
     local grant identity path
     printf '%s\n' "$1" | sed '/^$/d' | while read -r grant identity path; do
         docker compose exec -T agent-docker test -d "/srv/journal/project-exports/$grant" ||
-            { text_of access.not_shown grant "$grant" >&2; exit 1; }
+            { print_text access.not_shown grant "$grant" >&2; exit 1; }
     done
 }
 

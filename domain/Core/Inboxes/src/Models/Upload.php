@@ -38,8 +38,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  *
  * @property string $id
  * @property string $inbox_id
- * @property-read ClearableOption<string> $message_id
- * @property-write string|Option<string> $message_id
+ * @property ClearableOption<string> $message_id
  * @property string $actor_id
  * @property string $name
  * @property string $mime_type

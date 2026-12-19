@@ -7,35 +7,35 @@ set -u
 main() {
     local folder=$1
     pass_lines "$folder" "$$" &
-    answer_requests "$folder"
+    handle_requests "$folder"
 }
 
 # Answers each request; the channel opens once the program says it is initialized.
-answer_requests() {
+handle_requests() {
     local line method id
     while IFS= read -r line; do
         method=$(printf '%s' "$line" | jq -r '.method // ""')
         id=$(printf '%s' "$line" | jq -c '.id // null')
         case "$method" in
-            initialize) answer_initialize "$id" ;;
+            initialize) send_initialize_result "$id" ;;
             notifications/initialized) touch "$1/channel-open" ;;
-            ping) answer_ping "$id" ;;
-            tools/list) answer_no_tools "$id" ;;
+            ping) send_ping_result "$id" ;;
+            tools/list) send_empty_tools "$id" ;;
             *) [ "$id" = null ] || refuse "$id" ;;
         esac
     done
     rm -f "$1/channel-open"
 }
 
-answer_initialize() {
+send_initialize_result() {
     jq -c --argjson id "$1" '{jsonrpc: "2.0", id: $id, result: .}' "$(dirname "$0")/claude-channel.json"
 }
 
-answer_ping() {
+send_ping_result() {
     jq -nc --argjson id "$1" '{jsonrpc: "2.0", id: $id, result: {}}'
 }
 
-answer_no_tools() {
+send_empty_tools() {
     jq -nc --argjson id "$1" '{jsonrpc: "2.0", id: $id, result: {tools: []}}'
 }
 

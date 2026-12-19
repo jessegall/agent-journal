@@ -7,24 +7,24 @@ clear_chosen_folder() {
     local release=$1 folder=$2 notice= facts INSTALL_RELEASE=$1
     while :; do
         is_folder_free "$folder" && return 0
-        if holds_unfinished_journal "$folder"; then
+        if is_unfinished_journal "$folder"; then
             # Resume keeps it, and Start over here has deleted it: either way the folder is ready for the install.
-            ask_about_folder "$release" install-unfinished "$(folder_values "$folder")"
+            confirm_folder_use "$release" install-unfinished "$(build_folder_values "$folder")"
             return
         fi
-        if ! holds_journal "$folder"; then
-            ask_about_folder "$release" install-folder-in-use "$(folder_values "$folder")" || :
+        if ! is_journal_folder "$folder"; then
+            confirm_folder_use "$release" install-folder-in-use "$(build_folder_values "$folder")" || :
             return 1
         fi
-        facts=$(journal_facts "$folder") || return 2
-        ask_about_folder "$release" install-existing "$(existing_values "$facts" "$notice")" || return 1
+        facts=$(list_journal_facts "$folder") || return 2
+        confirm_folder_use "$release" install-existing "$(build_existing_values "$facts" "$notice")" || return 1
         notice=
         confirm_replacement "$release" "$facts" || continue
-        if [ "$(journal_facts "$folder")" = "$facts" ]; then
+        if [ "$(list_journal_facts "$folder")" = "$facts" ]; then
             remember_replacement "$folder" "$facts"
             return 0
         fi
-        notice=$(text_of existing.changed)
+        notice=$(print_text existing.changed)
     done
 }
 
@@ -36,7 +36,7 @@ is_folder_free() {
 
 # A folder the installer made: a journal with settings of its own and the commit it installed, and no checkout somebody
 # works in; another Compose application never counts as one.
-holds_journal() {
+is_journal_folder() {
     [ ! -L "$1" ] && [ -f "$1/compose.yaml" ] && [ ! -e "$1/.git" ] &&
         grep -q '^COMPOSE_PROJECT_NAME=.' "$1/.env" 2> /dev/null &&
         grep -qE '^[0-9a-f]{40}$' "$1/.installed-commit" 2> /dev/null
@@ -49,7 +49,7 @@ remember_made_folder() {
 }
 
 # The highest folder of the path that is not there yet, which the install makes with its parents below it.
-first_missing_folder() {
+find_missing_folder() {
     local folder=$1
     while [ ! -d "$(dirname "$folder")" ]; do
         folder=$(dirname "$folder")
@@ -74,8 +74,8 @@ remove_made_folder() {
     top=$(sed -n 2p "$INSTALL_WORK/made-folder")
     rm -f -- "$INSTALL_WORK/made-folder"
     [ -d "$folder" ] && [ ! -L "$folder" ] || return 0
-    ! holds_journal "$folder" || return 0
-    text_of existing.removing_unfinished folder "$folder"
+    ! is_journal_folder "$folder" || return 0
+    print_text existing.removing_unfinished folder "$folder"
     remove_unfinished_journal "$folder" || rm -rf -- "${folder:?}"
     remove_made_parents "$folder" "${top:-$folder}"
 }
@@ -83,7 +83,7 @@ remove_made_folder() {
 # Takes the unfinished install in the folder down with its containers, volumes, the images it built and the build cache
 # they left, and deletes the folder.
 remove_unfinished_journal() {
-    holds_unfinished_journal "$1" || return 1
+    is_unfinished_journal "$1" || return 1
     (cd "$1" && docker compose down --volumes --remove-orphans) > /dev/null 2>&1 || :
     remove_built_images "$1"
     rm -rf -- "${1:?}"
@@ -96,7 +96,7 @@ remove_built_images() {
     project=$(sed -n 's/^COMPOSE_PROJECT_NAME=//p' "$1/.env" 2> /dev/null | tail -n 1)
     [ -n "$project" ] || return 0
     docker image rm -f "$project-app" "$project-credentials" "$project-web" > /dev/null 2>&1 || :
-    for image in $(added_images "$1"); do
+    for image in $(list_added_images "$1"); do
         docker image rm "$image" > /dev/null 2>&1 || :
     done
     docker builder prune -f > /dev/null 2>&1 || :
@@ -104,7 +104,7 @@ remove_built_images() {
 
 # The images the services of the install in the folder use that Docker did not hold before the install, by their ids;
 # none when the install kept no record of what was there.
-added_images() {
+list_added_images() {
     local image id
     [ -f "${INSTALL_WORK:-}/images-before" ] || return 0
     for image in $( (cd "$1" && docker compose config --images) 2> /dev/null); do
@@ -118,39 +118,39 @@ added_images() {
 action_start_over() {
     local folder
     folder=$(jq -r '.existing_folder' "$2")
-    ask_screen "$INSTALL_RELEASE/installer/menus/install-start-over.json" "$2" || return 3
+    run_screen_alone "$INSTALL_RELEASE/installer/menus/install-start-over.json" "$2" || return 3
     remove_unfinished_journal "$folder"
 }
 
 # A folder the installer made for a journal whose install did not finish: its settings name the journal's repository,
 # and its commit is not written; another Compose application never counts as one.
-holds_unfinished_journal() {
+is_unfinished_journal() {
     [ ! -L "$1" ] && [ -f "$1/compose.yaml" ] && [ ! -e "$1/.git" ] && [ ! -s "$1/.installed-commit" ] &&
         grep -q '^COMPOSE_PROJECT_NAME=.' "$1/.env" 2> /dev/null && grep -q '^JOURNAL_REPOSITORY=.' "$1/.env" 2> /dev/null
 }
 
 # What is compared right before the journal is deleted: its name, folder, Docker, version and the work agents have there.
-journal_facts() {
+list_journal_facts() {
     local daemon
     daemon=$(docker info --format '{{.ID}}' 2> /dev/null) || return 1
     jq -cn --arg name "$(find_installation_name "$1")" --arg folder "$(cd -P "$1" && pwd -P)" --arg daemon "$daemon" \
-        --arg version "$(cat "$1/.installed-commit" 2> /dev/null)" --arg work "$(agent_work "$1")" \
+        --arg version "$(cat "$1/.installed-commit" 2> /dev/null)" --arg work "$(list_agent_work "$1")" \
         '{name: $name, folder: $folder, daemon: $daemon, version: $version, work: $work}'
 }
 
 # The projects agents have files of, or that they made files of their own; nothing when they have none there.
-agent_work() {
+list_agent_work() {
     local projects
-    projects=$(find "$1/projects" -mindepth 1 -maxdepth 1 ! -name '.*' 2> /dev/null | sort | joined_names)
+    projects=$(find "$1/projects" -mindepth 1 -maxdepth 1 ! -name '.*' 2> /dev/null | sort | join_names)
     if [ -n "$projects" ]; then
-        text_of existing.agent_projects projects "$projects"
+        print_text existing.agent_projects projects "$projects"
     elif [ -n "$(list_agent_storage "$1")" ]; then
-        text_of existing.agent_files
+        print_text existing.agent_files
     fi
 }
 
 # The last part of each path read from standard input, joined by commas.
-joined_names() {
+join_names() {
     local path names= separator=
     while IFS= read -r path; do
         names=$names$separator${path##*/}
@@ -162,28 +162,28 @@ joined_names() {
 # Asks before the journal is deleted, and a second time when agents have work there. Ends with 1 when it is kept.
 confirm_replacement() {
     local release=$1 values
-    values=$(existing_values "$2" '')
-    ask_about_folder "$release" install-replace "$values" || return 1
+    values=$(build_existing_values "$2" '')
+    confirm_folder_use "$release" install-replace "$values" || return 1
     [ -n "$(printf '%s\n' "$2" | jq -r .work)" ] || return 0
-    ask_about_folder "$release" install-review "$values"
+    confirm_folder_use "$release" install-review "$values"
 }
 
-folder_values() {
+build_folder_values() {
     jq -cn --arg folder "$1" '{existing_folder: $folder}'
 }
 
-existing_values() {
+build_existing_values() {
     printf '%s\n' "$1" | jq -c --arg notice "$2" \
         '{existing_folder: .folder, existing_work: .work, existing_notice: $notice}'
 }
 
 # Shows the question with its values filled in; ends with 0 when the user goes on, and 1 when the user keeps what is
 # there or presses Esc.
-ask_about_folder() {
+confirm_folder_use() {
     local release=$1 screen=$2 values status=0
-    values="$(dirname "$(install_place_file)")/$screen.json"
+    values="$(dirname "$(print_location_file)")/$screen.json"
     write_findings "$values" "$3"
-    ask_screen "$release/installer/menus/$screen.json" "$values" || status=$?
+    run_screen_alone "$release/installer/menus/$screen.json" "$values" || status=$?
     rm -f -- "$values"
     return "$status"
 }
@@ -191,7 +191,7 @@ ask_about_folder() {
 # Keeps the folder and what the user looked at, so the journal is deleted only after every later check.
 remember_replacement() {
     local folder
-    folder=$(replacement_folder)
+    folder=$(print_replacement_folder)
     printf '%s\n' "$1" > "$folder/replaced-folder"
     printf '%s\n' "$2" > "$folder/replaced-facts"
 }
@@ -200,16 +200,16 @@ remember_replacement() {
 # confirmed none here, and stops when it changed since.
 replace_confirmed_journal() {
     local folder
-    folder=$(replacement_folder)
+    folder=$(print_replacement_folder)
     [ "$(cat "$folder/replaced-folder" 2> /dev/null)" = "$1" ] || return 1
-    [ "$(journal_facts "$1")" = "$(cat "$folder/replaced-facts")" ] ||
-        fail "$(text_of existing.changed_after folder "$1")"
-    remove_journal "$1" || fail "$(text_of existing.undeleted folder "$1")"
+    [ "$(list_journal_facts "$1")" = "$(cat "$folder/replaced-facts")" ] ||
+        fail "$(print_text existing.changed_after folder "$1")"
+    remove_journal "$1" || fail "$(print_text existing.undeleted folder "$1")"
 }
 
-replacement_folder() {
+print_replacement_folder() {
     local folder
-    folder="${INSTALL_WORK:-$(dirname "$(install_place_file)")}/replacement"
+    folder="${INSTALL_WORK:-$(dirname "$(print_location_file)")}/replacement"
     mkdir -p "$folder" && chmod 700 "$folder" && printf '%s\n' "$folder"
 }
 

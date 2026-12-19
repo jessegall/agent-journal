@@ -14,8 +14,8 @@ JOURNAL_BUNDLE=${JOURNAL_BUNDLE:-$(dirname "$0")}
 main() {
     local values status=0
     values=$(mktemp) || exit 1
-    write_choices "$(switch_key)" "$(text_of switch.current)" > "$values" &&
-        screen_act "$JOURNAL_BUNDLE/offline/switch-key.json" "$values" || status=$?
+    write_choices "$(switch_key)" "$(print_text switch.current)" > "$values" &&
+        run_screen "$JOURNAL_BUNDLE/offline/switch-key.json" "$values" || status=$?
     rm -f -- "$values"
     return "$status"
 }
@@ -33,9 +33,9 @@ action_set_switch_key() {
     name=$(action_value "$1" key)
     save_key "$name" || return 1
     if [ "$name" = off ]; then
-        printf '%s\n' "$(text_of switch.off)" > /dev/tty
+        printf '%s\n' "$(print_text switch.off)" > /dev/tty
     else
-        printf '%s\n' "$(text_of switch.set key "$name")" > /dev/tty
+        printf '%s\n' "$(print_text switch.set key "$name")" > /dev/tty
     fi
     return 0
 }

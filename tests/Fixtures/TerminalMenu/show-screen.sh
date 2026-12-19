@@ -11,7 +11,7 @@ main() {
     . "$JOURNAL_BUNDLE/lib/texts.sh"
     # shellcheck disable=SC1091
     . "$JOURNAL_BUNDLE/lib/menu.sh"
-    screen_run "$RELEASE/installer/menus/$SCREEN.json" > "$HOME/result"
+    run_one_screen "$RELEASE/installer/menus/$SCREEN.json" > "$HOME/result"
 }
 
 main "$@"

@@ -54,28 +54,18 @@ use Override;
  * @property string $subject
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read ClearableOption<string> $icon
- * @property-write string|Option<string> $icon
+ * @property ClearableOption<string> $icon
  * @property DataCollection<int, ChatMarkDetailData> $details
- * @property-read ClearableOption<string> $tool_call_id
- * @property-write string|Option<string> $tool_call_id
- * @property-read ClearableOption<string> $reply_message_id
- * @property-write string|Option<string> $reply_message_id
- * @property-read ClearableOption<string> $owner
- * @property-write string|Option<string> $owner
- * @property-read ClearableOption<string> $mark_key
- * @property-write string|Option<string> $mark_key
+ * @property ClearableOption<string> $tool_call_id
+ * @property ClearableOption<string> $reply_message_id
+ * @property ClearableOption<string> $owner
+ * @property ClearableOption<string> $mark_key
  * @property int $version
- * @property-read ClearableOption<string> $run_id
- * @property-write string|Option<string> $run_id
- * @property-read ClearableOption<string> $occurrence
- * @property-write string|Option<string> $occurrence
- * @property-read ClearableOption<string> $process_id
- * @property-write string|Option<string> $process_id
- * @property-read ClearableOption<string> $preview
- * @property-write string|Option<string> $preview
- * @property-read ClearableOption<string> $snapshot
- * @property-write string|Option<string> $snapshot
+ * @property ClearableOption<string> $run_id
+ * @property ClearableOption<string> $occurrence
+ * @property ClearableOption<string> $process_id
+ * @property ClearableOption<string> $preview
+ * @property ClearableOption<string> $snapshot
  * @property-read Inbox $inbox
  * @property-read Process|null $process
  * @property-read Message|null $replyMessage

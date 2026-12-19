@@ -60,8 +60,7 @@ use Override;
  * @property Carbon|null $updated_at
  * @property bool $is_required
  * @property string|null $text_digest
- * @property-read ClearableOption<string> $text_actor_id
- * @property-write string|Option<string> $text_actor_id
+ * @property ClearableOption<string> $text_actor_id
  * @property string $folder_name
  * @property-read Collection<int, SkillReader> $readers
  * @property-read int|null $readers_count

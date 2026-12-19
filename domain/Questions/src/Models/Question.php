@@ -12,7 +12,6 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
-use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -53,13 +52,11 @@ use Override;
  * @property int $number
  * @property string $title
  * @property string $context
- * @property-read ClearableOption<string> $answer
- * @property-write string|Option<string> $answer
+ * @property ClearableOption<string> $answer
  * @property QuestionStatus $status
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read ClearableOption<string> $inbox_id
- * @property-write string|Option<string> $inbox_id
+ * @property ClearableOption<string> $inbox_id
  * @property-read Inbox|null $inbox
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)

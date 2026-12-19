@@ -3,7 +3,7 @@
 . "$JOURNAL_BUNDLE/lib/project-skills.sh"
 
 # The reader of how full the program's context is, which the hook relay runs.
-context_usage_reader() {
+print_usage_reader() {
     printf '%s\n' "$JOURNAL_BUNDLE/claude-context-usage.jq"
 }
 
@@ -21,7 +21,7 @@ prepare_program() {
     write_claude_state "$config" && copy_claude_login "$config"
 }
 
-launch_program() {
+run_provider() {
     local config=$1 model=$2 effort=$3
     shift 3
     if is_channel_chosen "$config"; then

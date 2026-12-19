@@ -133,7 +133,6 @@ use Tools\Refactoring\PHP\Tools\Models\ModelSetCallWriter;
 use Tools\Refactoring\PHP\Tools\Models\NoneAttributeWriter;
 use Tools\Refactoring\PHP\Tools\Models\OptionCastNameWriter;
 use Tools\Refactoring\PHP\Tools\Models\OptionClearWriter;
-use Tools\Refactoring\PHP\Tools\Models\OptionPropertyWriter;
 use Tools\Refactoring\PHP\Tools\Models\OptionValueWriter;
 use Tools\Refactoring\PHP\Tools\Models\PrivateStepInliner;
 use Tools\Refactoring\PHP\Tools\Models\QueryOptionCallWriter;
@@ -273,7 +272,6 @@ final class RefactorToolRegistry
         'state-sections' => StateSectionSorter::class,
         'record-data' => RecordDataWriter::class,
         'scope-stubs' => ScopeStubWriter::class,
-        'option-property-writes' => OptionPropertyWriter::class,
         'buildable-values' => BuildableValueWriter::class,
         'omitted-values' => OmittedValueRemover::class,
         'lazy-page-values' => LazyPageValueWriter::class,

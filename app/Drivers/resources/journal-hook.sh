@@ -67,7 +67,7 @@ request_display_settings() {
     . "$bundle/lib/texts.sh"
     JOURNAL_TEXTS=$bundle/texts.tsv
     : > "$JOURNAL_DISPLAY_FOLDER/open-settings"
-    text_of hook.settings_opening
+    print_text hook.settings_opening
 }
 
 # Drivers run a tool unless its hook ends 2; elsewhere 2 would block a stop, so other moments fail with 1.

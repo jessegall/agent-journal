@@ -4,58 +4,58 @@
 # Welcomes the user, looks at what this machine has, and asks where the journal goes until that folder is free; Esc on
 # the folder screen goes back to the checks. Prints the folder and the address chosen, as name=value lines.
 install_menu_run() {
-    local release=$1 folder=$2 address=$3 place
-    screen_run "$release/installer/menus/install.json" < /dev/tty > /dev/null 2> /dev/tty || quit_install
+    local release=$1 folder=$2 address=$3 location
+    run_one_screen "$release/installer/menus/install.json" < /dev/tty > /dev/null 2> /dev/tty || quit_install
     offer_docker "$release" || quit_install
     while :; do
         inspect_machine "$release" "${address##*:}" || quit_install
-        ask_where_it_runs "$release" "$folder" "$address" || continue
-        place=$(choose_install_place "$release" "$folder" "$(jq -r '.address' "$(install_place_file)")") && break
+        choose_machine "$release" "$folder" "$address" || continue
+        location=$(choose_install_location "$release" "$folder" "$(jq -r '.address' "$(print_location_file)")") && break
     done
-    printf '%s\n' "$place"
+    printf '%s\n' "$location"
 }
 
 # Asks whether the journal runs on this machine or on a server, and keeps the answer with the address it offers: this
 # machine's localhost, or the server's own address; ends with 1 on Esc.
-ask_where_it_runs() {
-    local release=$1 port=${3##*:} saved place
-    saved=$(install_place_file)
-    write_install_place "$release" "$saved" "$2" "$3" null
-    ask_screen "$release/installer/menus/install-where.json" "$saved" || return 1
-    place=$(jq -r '.place // "machine"' "$saved")
-    ask_sharing "$release" "$place" "$saved" || return 1
-    jq --arg address "$(offered_host "$place"):$port" '. + {address: $address}' "$saved" > "$saved.new" &&
+choose_machine() {
+    local release=$1 port=${3##*:} saved machine_type
+    saved=$(print_location_file)
+    write_install_location "$release" "$saved" "$2" "$3" null
+    run_screen_alone "$release/installer/menus/install-where.json" "$saved" || return 1
+    machine_type=$(jq -r '.place // "machine"' "$saved")
+    choose_sharing "$release" "$machine_type" "$saved" || return 1
+    jq --arg address "$(offered_host "$machine_type"):$port" '. + {address: $address}' "$saved" > "$saved.new" &&
         mv "$saved.new" "$saved"
 }
 
 # On this machine, asks whether the journal may read the home folder; a journal on a server never does, and asks how
 # people reach it instead.
-ask_sharing() {
+choose_sharing() {
     if [ "$2" = machine ]; then
-        ask_screen "$1/installer/menus/install-sharing.json" "$3" || return 1
+        run_screen_alone "$1/installer/menus/install-sharing.json" "$3" || return 1
         return 0
     fi
     jq '. + {bridge: "off"}' "$3" > "$3.new" && mv "$3.new" "$3"
-    ask_reach "$1" "$3"
+    choose_reach "$1" "$3"
 }
 
 # Asks how people reach the journal on a server, and the domain for the two ways that use one; ends with 1 on Esc.
-ask_reach() {
+choose_reach() {
     local reach
-    ask_screen "$1/installer/menus/install-reach.json" "$2" || return 1
+    run_screen_alone "$1/installer/menus/install-reach.json" "$2" || return 1
     reach=$(jq -r '.reach // "address"' "$2")
     [ "$reach" = address ] && return 0
-    ask_domain "$1" "$2" "$reach"
+    choose_domain "$1" "$2" "$reach"
 }
 
 # Asks the domain until the way chosen can use it: a host name, and for a domain the journal serves, ports 80 and 443
 # free on this server.
-ask_domain() {
+choose_domain() {
     local domain refusal
     while :; do
-        ask_screen "$1/installer/menus/install-domain.json" "$2" || return 1
+        run_screen_alone "$1/installer/menus/install-domain.json" "$2" || return 1
         domain=$(host_of_address "$(jq -r '.domain // ""' "$2.typed")")
-        refusal=$(domain_refusal "$domain" "$3")
+        refusal=$(print_domain_refusal "$domain" "$3")
         if [ -z "$refusal" ]; then
             jq --arg domain "$domain" '. + {domain: $domain, domain_error: ""}' "$2" > "$2.new" && mv "$2.new" "$2"
             return 0
@@ -71,27 +71,27 @@ host_of_address() {
 }
 
 # Why the domain cannot be used the way chosen; nothing when it can.
-domain_refusal() {
+print_domain_refusal() {
     case "$1" in
         '' | *[!A-Za-z0-9.-]* | .* | *. | *..*)
-            text_of menu.domain_invalid
+            print_text menu.domain_invalid
             return
             ;;
     esac
     [ "$2" = served ] || return 0
     if is_port_taken 80 || is_port_taken 443; then
-        text_of menu.web_ports_taken
+        print_text menu.web_ports_taken
     fi
 }
 
 # The host the address screen offers: localhost on this machine, the server's first address on a server.
 offered_host() {
     [ "$1" = server ] || { printf 'localhost\n'; return; }
-    machine_addresses | head -n 1
+    list_machine_addresses | head -n 1
 }
 
 # The addresses this machine is reached at, besides the loopback ones, one a line.
-machine_addresses() {
+list_machine_addresses() {
     if command -v hostname > /dev/null 2>&1 && hostname -I > /dev/null 2>&1; then
         hostname -I | tr ' ' '\n' | grep -v '^$' | grep -v '^127\.' | grep -v ':'
     else
@@ -129,44 +129,44 @@ host_addresses() {
 
 # Whether the host leads to one of this machine's own addresses.
 host_points_here() {
-    local ours found
-    ours=$(machine_addresses)
+    local machine_addresses found
+    machine_addresses=$(list_machine_addresses)
     for found in $(host_addresses "$1"); do
-        ! printf '%s\n' "$ours" | grep -qxF "$found" || return 0
+        ! printf '%s\n' "$machine_addresses" | grep -qxF "$found" || return 0
     done
     return 1
 }
 
 # Asks where the journal goes until the folder chosen is free, and prints the place as name=value lines; ends with 1 on
 # Esc.
-choose_install_place() {
-    local release=$1 folder=$2 address=$3 place chosen status
+choose_install_location() {
+    local release=$1 folder=$2 address=$3 location chosen status
     while :; do
         status=0
-        place=$(ask_install_place "$release" "$folder" "$address") || return 1
-        chosen=$(absolute_folder "$(place_value "$place" folder)")
-        if ! keep_address_error "$(place_value "$place" address)"; then
+        location=$(read_install_location "$release" "$folder" "$address") || return 1
+        chosen=$(absolute_folder "$(read_location_value "$location" folder)")
+        if ! keep_address_error "$(read_location_value "$location" address)"; then
             continue
         fi
-        if ! keep_name_error "$(place_value "$place" name)"; then
+        if ! keep_name_error "$(read_location_value "$location" name)"; then
             continue
         fi
         clear_chosen_folder "$release" "$chosen" || status=$?
         [ "$status" -ne 0 ] || break
-        [ "$status" -ne 2 ] || fail "$(text_of menu.docker_silent)"
+        [ "$status" -ne 2 ] || fail "$(print_text menu.docker_silent)"
     done
-    printf '%s\n' "$place"
+    printf '%s\n' "$location"
 }
 
 # Asks for the folder and the address, offering what was typed the last time, and prints both as name=value lines; ends
 # with 1 when the user quits.
-ask_install_place() {
-    local release=$1 folder=$2 address=$3 saved answer status=0
-    saved=$(install_place_file)
-    write_install_place "$release" "$saved" "$folder" "$address" null
+read_install_location() {
+    local release=$1 folder=$2 address=$3 saved choice status=0
+    saved=$(print_location_file)
+    write_install_location "$release" "$saved" "$folder" "$address" null
     write_reach_note "$saved"
-    answer=$(screen_run "$release/installer/menus/install-location.json" "$saved" < /dev/tty 2> /dev/tty) || status=$?
-    write_install_place "$release" "$saved" "$folder" "$address" "${answer:-null}"
+    choice=$(run_one_screen "$release/installer/menus/install-location.json" "$saved" < /dev/tty 2> /dev/tty) || status=$?
+    write_install_location "$release" "$saved" "$folder" "$address" "${choice:-null}"
     # A quit stops the installer, a subshell this was asked from included, as Ctrl+C does.
     [ "$status" -ne 130 ] || { kill -INT 0; exit 130; }
     [ "$status" -eq 0 ] || return 1
@@ -179,7 +179,7 @@ keep_address_error() {
     local error saved found
     error=$(address_error_of "$1")
     [ -n "$error" ] || return 0
-    saved=$(install_place_file)
+    saved=$(print_location_file)
     found=$(jq -c --arg error "$error" '. + {screen: "install-location", address_error: $error}' "$saved")
     write_findings "$saved" "$found"
     return 1
@@ -190,7 +190,7 @@ keep_name_error() {
     local error saved found
     error=$(name_error_of "$1")
     [ -n "$error" ] || return 0
-    saved=$(install_place_file)
+    saved=$(print_location_file)
     found=$(jq -c --arg error "$error" '. + {screen: "install-location", name_error: $error}' "$saved")
     write_findings "$saved" "$found"
     return 1
@@ -199,50 +199,50 @@ keep_name_error() {
 # What is wrong with the name typed: it is written into the journal's settings, so it holds only plain characters.
 name_error_of() {
     case "$1" in
-        '') text_of menu.name_empty ;;
-        *[!A-Za-z0-9\ ._\'-]*) text_of menu.name_characters ;;
-        *) [ "${#1}" -le 40 ] || text_of menu.name_characters ;;
+        '') print_text menu.name_empty ;;
+        *[!A-Za-z0-9\ ._\'-]*) print_text menu.name_characters ;;
+        *) [ "${#1}" -le 40 ] || print_text menu.name_characters ;;
     esac
 }
 
 # The name the location screen offers: this machine's own name, so two journals in one browser are told apart.
-proposed_name() {
+propose_name() {
     printf '%s journal\n' "$(hostname -s 2> /dev/null || hostname)"
 }
 
 # What is wrong with the address typed; nothing when the journal can listen there. It answers only on this machine.
 address_error_of() {
-    local host port place
+    local host port machine_type
     port=${1##*:}
     host=${1%:*}
     [ "$host" = "$1" ] && host=localhost
-    place=$(jq -r '.place // "machine"' "$(install_place_file)" 2> /dev/null)
-    case "$place:$host" in
+    machine_type=$(jq -r '.place // "machine"' "$(print_location_file)" 2> /dev/null)
+    case "$machine_type:$host" in
         machine:localhost | machine:127.0.0.1) ;;
         machine:*)
-            text_of menu.address_elsewhere
+            print_text menu.address_elsewhere
             return
             ;;
         server:localhost | server:127.0.0.1)
-            text_of menu.address_server
+            print_text menu.address_server
             return
             ;;
         *)
             if ! host_points_here "$host"; then
-                text_of menu.address_not_here host "$host"
+                print_text menu.address_not_here host "$host"
                 return
             fi
             ;;
     esac
     if ! is_port_number "$port"; then
-        text_of menu.port_number
+        print_text menu.port_number
     elif is_port_taken "$port"; then
-        text_of menu.port_in_use port "$port"
+        print_text menu.port_in_use port "$port"
     fi
 }
 
 # The value of that name among the name=value lines of the chosen place.
-place_value() {
+read_location_value() {
     printf '%s\n' "$1" | sed -n "s/^$2=//p" | jq -r .
 }
 
@@ -258,7 +258,7 @@ install_until_done() {
     failed=$(cat "$outcome")
     while [ -n "$failed" ]; do
         # Esc on the progress screen stops the install; the installer ends with a line that says so.
-        [ "$failed" != quit ] || fail "$(text_of menu.stopped)"
+        [ "$failed" != quit ] || fail "$(print_text menu.stopped)"
         offer_try_again "$release" "$failed" "$folder" || return 1
         keep_port_free "$folder"
         install_with_progress "$release" "$folder" > "$outcome"
@@ -281,7 +281,7 @@ install_with_progress() {
     mkdir -p "$INSTALL_WORK" && printf '%s\n' "$worker" > "$INSTALL_WORK/worker"
     # Esc and Ctrl+C stop the install and what it runs; D shows or hides its last lines under the bars; the screen ends
     # by itself when the steps end.
-    screen_act "$release/installer/menus/install-progress.json" "$progress" || {
+    run_screen "$release/installer/menus/install-progress.json" "$progress" || {
         stop_details_feeder "$progress"
         stop_install_worker
         rm -f -- "$progress" "$progress.log" "$progress.more"
@@ -299,7 +299,7 @@ install_with_progress() {
 # Shows the last lines the steps printed under the bars, or hides them again, and keeps the progress screen.
 action_toggle_details() {
     stop_details_feeder "$2"
-    if shown_details "$2"; then
+    if has_open_details "$2"; then
         hide_details "$2"
     else
         show_details "$2"
@@ -308,7 +308,7 @@ action_toggle_details() {
 }
 
 # Whether the screen shows its details now, by what its values say.
-shown_details() {
+has_open_details() {
     [ "$(jq -r '.details != null' "$1.more" 2> /dev/null)" = true ]
 }
 
@@ -316,9 +316,9 @@ shown_details() {
 show_details() {
     local label
     stop_details_feeder "$1"
-    label=$(text_of menu.hide_details)
+    label=$(print_text menu.hide_details)
     write_findings "$1.more" "$(jq -n -c --arg label "$label" '{details_label: $label, details: []}')"
-    feed_details "$1" "$DETAILS_FOLDER" &
+    refresh_details "$1" "$DETAILS_FOLDER" &
     printf '%s\n' "$!" > "$1.feeder"
 }
 
@@ -332,18 +332,18 @@ stop_details_feeder() {
 # The details closed: no lines at all, so neither their title nor their room shows, and the key that shows them.
 hide_details() {
     local label
-    label=$(text_of menu.show_details)
+    label=$(print_text menu.show_details)
     write_findings "$1.more" "$(jq -n -c --arg label "$label" '{details_label: $label, details: null}')"
 }
 
 # Keeps the last lines the steps printed beside the screen's values every second, while the details are open.
-feed_details() {
+refresh_details() {
     local project lines label
-    label=$(text_of menu.hide_details)
+    label=$(print_text menu.hide_details)
     while :; do
         # The settings appear only once a step writes them, so the project's name is read again each time.
         project=$(sed -n 's/^COMPOSE_PROJECT_NAME=//p' "$2/.env" 2> /dev/null || :)
-        lines=$(detail_lines "${DETAILS_LOG:-$1.log}" "$project")
+        lines=$(print_detail_lines "${DETAILS_LOG:-$1.log}" "$project")
         write_findings "$1.more" "$(jq -n -c --argjson lines "${lines:-[]}" --arg label "$label" '{details_label: $label, details: $lines}')"
         sleep 1
     done
@@ -352,7 +352,7 @@ feed_details() {
 # The last 13 lines with words the steps printed, each as its source and its message: an image or container is the source of its
 # own line, a build step is its service's, a network or volume is Compose's, and any other line stands alone; colour
 # codes go and other text, Unicode too, stays.
-detail_lines() {
+print_detail_lines() {
     local escape
     escape=$(printf '\033')
     sed "s/${escape}\[[0-9;]*[A-Za-z]//g" "$1" 2> /dev/null | tr -d '\000-\010\013-\037\177' |
@@ -396,7 +396,7 @@ stop_process_tree() {
 }
 
 install_progress_file() {
-    printf '%s/install-progress.json\n' "$(dirname "$(install_place_file)")"
+    printf '%s/install-progress.json\n' "$(dirname "$(print_location_file)")"
 }
 
 # The step that was running when the steps stopped.
@@ -410,31 +410,31 @@ offer_try_again() {
     local release=$1 values status=0 DETAILS_FOLDER=$3 DETAILS_LOG
     values="$(install_progress_file).failure"
     DETAILS_LOG="$(install_progress_file).log"
-    failure_values "$2" "$(failure_reason)" > "$values" || return 1
+    build_step_failure_values "$2" "$(read_failure_reason)" > "$values" || return 1
     hide_details "$values"
-    ask_screen "$release/installer/menus/install-failure.json" "$values" || status=$?
+    run_screen_alone "$release/installer/menus/install-failure.json" "$values" || status=$?
     stop_details_feeder "$values"
     rm -f -- "$values" "$values.more"
     return "$status"
 }
 
 # The screen's values for the step that stopped: its name, the reason the step gave, and what to do.
-failure_values() {
+build_step_failure_values() {
     case "$1" in
-        preparing) failure_of "$(text_of menu.preparing_stopped)" "$2" "$(text_of menu.preparing_hint)" ;;
-        downloading) failure_of "$(text_of menu.downloading_stopped)" "$2" "$(text_of menu.downloading_hint)" ;;
-        database) failure_of "$(text_of menu.database_stopped)" "$2" "$(text_of menu.docker_hint)" ;;
-        *) failure_of "$(text_of menu.installing_stopped)" "$2" "$(text_of menu.docker_hint)" ;;
+        preparing) build_failure_values "$(print_text menu.preparing_stopped)" "$2" "$(print_text menu.preparing_hint)" ;;
+        downloading) build_failure_values "$(print_text menu.downloading_stopped)" "$2" "$(print_text menu.downloading_hint)" ;;
+        database) build_failure_values "$(print_text menu.database_stopped)" "$2" "$(print_text menu.docker_hint)" ;;
+        *) build_failure_values "$(print_text menu.installing_stopped)" "$2" "$(print_text menu.docker_hint)" ;;
     esac
 }
 
-failure_of() {
-    jq -n --arg title "$1" --arg text "${2:-$(text_of menu.see_details)}" --arg hint "$3" \
+build_failure_values() {
+    jq -n --arg title "$1" --arg text "${2:-$(print_text menu.see_details)}" --arg hint "$3" \
         '{failed_title: $title, failed_text: $text, failed_hint: $hint}'
 }
 
 # The reason the stopped step gave, which it wrote as its last words.
-failure_reason() {
+read_failure_reason() {
     [ ! -f "${INSTALL_FAILURE:-}" ] || head -n 1 "$INSTALL_FAILURE"
 }
 
@@ -457,9 +457,9 @@ keep_port_free() {
 show_ready() {
     local release=$1 values
     values="$(install_progress_file).ready"
-    jq -n --arg address "$2/setup" --arg reach "$(remote_reach_line "$2")" --arg folder "$(text_of menu.installed_in folder "$3")" \
+    jq -n --arg address "$2/setup" --arg reach "$(remote_reach_line "$2")" --arg folder "$(print_text menu.installed_in folder "$3")" \
         '{setup_address: $address, reach: $reach, installed_in: $folder}' > "$values"
-    screen_act "$release/installer/menus/install-ready.json" "$values" || :
+    run_screen "$release/installer/menus/install-ready.json" "$values" || :
     keep_build_cache_choice "$(jq -r '.build_cache // "keep"' "$values")"
     rm -f -- "$values"
 }
@@ -479,19 +479,19 @@ remote_reach_line() {
     domain=$(read_setting JOURNAL_DOMAIN)
     port=$(read_setting APP_PORT)
     if [ -n "$domain" ]; then
-        host_points_here "$domain" || text_of menu.domain_not_here domain "$domain"
+        host_points_here "$domain" || print_text menu.domain_not_here domain "$domain"
         return 0
     fi
     case "$1" in
         https://*)
-            text_of menu.proxy_to_port port "$port"
+            print_text menu.proxy_to_port port "$port"
             return 0
             ;;
     esac
     [ -n "${SSH_CONNECTION:-}" ] || return 0
     [ "$(read_setting JOURNAL_ON_SERVER)" != yes ] || return 0
     server=$(printf '%s\n' "$SSH_CONNECTION" | cut -d ' ' -f 3)
-    text_of menu.ssh_tunnel port "$port" user "$(id -un)" server "$server"
+    print_text menu.ssh_tunnel port "$port" user "$(id -un)" server "$server"
 }
 
 # The steps, with the screen told it may go on when they end, also when one failed.
@@ -532,7 +532,7 @@ mark_install_amount() {
 }
 
 quit_install() {
-    text_of menu.quit >&2
+    print_text menu.quit >&2
     exit 1
 }
 
@@ -540,13 +540,13 @@ quit_install() {
 # goes on by itself once all are found. While Docker does not answer, it keeps asking.
 inspect_machine() {
     local release=$1 port=$2 results inspector status=0
-    results="$(dirname "$(install_place_file)")/install-requirements.json"
+    results="$(dirname "$(print_location_file)")/install-requirements.json"
     write_findings "$results" '{}'
     inspect_requirements "$results" "$port" &
     inspector=$!
     # The screen stays until Enter once every check is done; Enter before that shows it again.
     while :; do
-        screen_run "$release/installer/menus/install-requirements.json" "$results" < /dev/tty > /dev/null 2> /dev/tty || {
+        run_one_screen "$release/installer/menus/install-requirements.json" "$results" < /dev/tty > /dev/null 2> /dev/tty || {
             status=$?
             break
         }
@@ -572,24 +572,24 @@ inspect_requirements() {
     found=$(with_finding "$found" docker_running running "Checking")
     write_findings "$results" "$found"
     until docker info --format '{{.ServerVersion}}' > /dev/null 2>&1; do
-        found=$(with_finding "$found" docker_running running "$(text_of menu.waiting_for_docker)")
+        found=$(with_finding "$found" docker_running running "$(print_text menu.waiting_for_docker)")
         write_findings "$results" "$found"
         sleep 2
     done
     found=$(with_finding "$found" docker_running done "Yes")
-    found=$(checking "$results" "$found" version)
-    found=$(checked "$results" "$found" version "$(version_state)")
-    found=$(checking "$results" "$found" address)
-    found=$(checked "$results" "$found" address "$(address_state "$port")")
-    found=$(checking "$results" "$found" space)
-    found=$(checked "$results" "$found" space "$(free_space)")
-    found=$(checking "$results" "$found" earlier)
-    found=$(checked "$results" "$found" earlier "$(earlier_state)")
+    found=$(mark_requirement_running "$results" "$found" version)
+    found=$(write_requirement_result "$results" "$found" version "$(version_state)")
+    found=$(mark_requirement_running "$results" "$found" address)
+    found=$(write_requirement_result "$results" "$found" address "$(address_state "$port")")
+    found=$(mark_requirement_running "$results" "$found" space)
+    found=$(write_requirement_result "$results" "$found" space "$(free_space)")
+    found=$(mark_requirement_running "$results" "$found" earlier)
+    found=$(write_requirement_result "$results" "$found" earlier "$(is_installed_before)")
     write_findings "$results" "$(printf '%s\n' "$found" | jq -c '. + {checked: "yes"}')"
 }
 
 # Marks one check as running before it is looked at, and prints the findings with it.
-checking() {
+mark_requirement_running() {
     local found
     found=$(with_finding "$2" "$3" running "Checking")
     write_findings "$1" "$found"
@@ -597,7 +597,7 @@ checking() {
 }
 
 # Writes one check's result, done or failed by its word, and prints the findings with it.
-checked() {
+write_requirement_result() {
     local found state=done
     case "$4" in
         "Not supported" | "In use" | "Only "*) state=failed ;;
@@ -617,8 +617,8 @@ version_state() {
 }
 
 # Whether a journal was installed in the default folder before.
-earlier_state() {
-    if holds_journal "$HOME/agent-journal"; then
+is_installed_before() {
+    if is_journal_folder "$HOME/agent-journal"; then
         printf 'Found\n'
     else
         printf 'None\n'
@@ -630,7 +630,7 @@ system_name() {
     local name
     name="$(uname -s), $(uname -m)"
     if grep -qi microsoft /proc/version 2> /dev/null; then
-        name=$(text_of menu.wsl_name name "$name")
+        name=$(print_text menu.wsl_name name "$name")
     fi
     printf '%s\n' "$name"
 }
@@ -670,7 +670,7 @@ write_findings() {
 }
 
 # The installer's place lies in the user's own state folder, outside every installation.
-install_place_file() {
+print_location_file() {
     local folder
     folder="${XDG_STATE_HOME:-$HOME/.local/state}/journal"
     mkdir -p "$folder" && chmod 700 "$folder"
@@ -678,10 +678,10 @@ install_place_file() {
 }
 
 # The place is written whole: beside the saved one, then moved over it.
-write_install_place() {
+write_install_location() {
     local release=$1 saved=$2 before=null
     [ -s "$saved" ] && before=$(cat "$saved")
-    jq -n --argjson saved "$before" --arg folder "$3" --arg address "$4" --arg name "$(proposed_name)" --argjson answer "$5" \
+    jq -n --argjson saved "$before" --arg folder "$3" --arg address "$4" --arg name "$(propose_name)" --argjson answer "$5" \
         -f "$release/installer/install-state.jq" > "$saved.new" && mv "$saved.new" "$saved"
 }
 
@@ -692,14 +692,14 @@ write_reach_note() {
     reach=$(jq -r '.reach // "address"' "$1")
     domain=$(jq -r '.domain // ""' "$1")
     case "$reach" in
-        proxy) note=$(text_of menu.reach_note_proxy domain "$domain") ;;
-        served) note=$(text_of menu.reach_note_served domain "$domain") ;;
+        proxy) note=$(print_text menu.reach_note_proxy domain "$domain") ;;
+        served) note=$(print_text menu.reach_note_served domain "$domain") ;;
         *) note= ;;
     esac
     jq --arg note "$note" '. + {reach_note: (if $note == "" then [] else [$note] end)}' "$1" > "$1.new" && mv "$1.new" "$1"
 }
 
 # A finished installation forgets the place, so a later run starts at the first screen.
-forget_install_place() {
-    rm -f -- "$(install_place_file)"
+clear_install_location() {
+    rm -f -- "$(print_location_file)"
 }

@@ -10,7 +10,6 @@ use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Options\ClearableOption;
-use App\Engine\Options\Option;
 use App\Http\Data\ReaderLineData;
 use Domain\Documents\Models\Concerns\Api\DocumentRevisionRelationApi;
 use Domain\Documents\Resources\DocumentRevisionResource;
@@ -27,10 +26,8 @@ use Override;
  * @property int $number
  * @property string $actor_id
  * @property string $title
- * @property-read ClearableOption<string> $abstract
- * @property-write string|Option<string> $abstract
- * @property-read ClearableOption<string> $body
- * @property-write string|Option<string> $body
+ * @property ClearableOption<string> $abstract
+ * @property ClearableOption<string> $body
  * @property Carbon $created_at
  * @property-read Document $root
  *

@@ -18,7 +18,7 @@ write_project_tool_skills() {
 }
 
 # The reader of how full the program's context is, which the hook relay runs.
-context_usage_reader() {
+print_usage_reader() {
     printf '%s\n' "$JOURNAL_BUNDLE/codex-context-usage.jq"
 }
 
@@ -45,7 +45,7 @@ prepare_program() {
     fi
 }
 
-launch_program() {
+run_provider() {
     local config=$1 model=$2 effort=$3
     shift 3
     # The bundle supplies the hooks; the program runs in the project, so its AGENTS.md loads; its skills were copied into the chat folder.

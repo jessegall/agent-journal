@@ -8,7 +8,6 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
-use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -53,8 +52,7 @@ use Override;
  * @property int $version
  * @property EntryDefinitionData $definition
  * @property string $words
- * @property-read ClearableOption<string> $archived_at
- * @property-write string|Option<string>|\DateTimeInterface $archived_at
+ * @property ClearableOption<string> $archived_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read ToolkitRevision|null $latestRevision

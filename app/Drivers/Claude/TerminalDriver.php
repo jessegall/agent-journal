@@ -90,7 +90,7 @@ final readonly class TerminalDriver implements TerminalProgram
     #[Override]
     public static function deliveryMethods(): array
     {
-        return [DeliveryMethod::Typing, DeliveryMethod::Channel, DeliveryMethod::BackgroundHook];
+        return [DeliveryMethod::BackgroundHook, DeliveryMethod::Channel, DeliveryMethod::Typing];
     }
 
     #[Override]

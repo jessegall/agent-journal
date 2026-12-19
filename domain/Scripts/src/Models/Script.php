@@ -60,10 +60,8 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property list<string> $missing
- * @property-read ClearableOption<string> $binding_type
- * @property-write string|Option<string> $binding_type
- * @property-read ClearableOption<string> $binding_id
- * @property-write string|Option<string> $binding_id
+ * @property ClearableOption<string> $binding_type
+ * @property ClearableOption<string> $binding_id
  * @property-read ScriptRevision|null $newestRevision
  * @property-read Collection<int, ScriptRevision> $newestRevisions
  * @property-read int|null $newest_revisions_count

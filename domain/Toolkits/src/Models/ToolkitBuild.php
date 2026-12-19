@@ -49,13 +49,10 @@ use Override;
  * @property BuildTargetData $target
  * @property BuildStatus $status
  * @property int $version
- * @property-read ClearableOption<int> $active_attempt
- * @property-write int|Option<int> $active_attempt
- * @property-read ClearableOption<int> $published_attempt
- * @property-write int|Option<int> $published_attempt
+ * @property ClearableOption<int> $active_attempt
+ * @property ClearableOption<int> $published_attempt
  * @property int $recoveries
- * @property-read ClearableOption<string> $queued_at
- * @property-write string|Option<string>|\DateTimeInterface $queued_at
+ * @property ClearableOption<string> $queued_at
  * @property string $availability
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at

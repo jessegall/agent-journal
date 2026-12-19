@@ -47,19 +47,14 @@ use Override;
  * @property ProjectCheckoutStatus $status
  * @property string $operation_id
  * @property string $generation
- * @property-read ClearableOption<string> $start_commit
- * @property-write string|Option<string> $start_commit
- * @property-read ClearableOption<string> $branch
- * @property-write string|Option<string> $branch
+ * @property ClearableOption<string> $start_commit
+ * @property ClearableOption<string> $branch
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property CheckoutRole $role
- * @property-read ClearableOption<string> $shared_from_id
- * @property-write string|Option<string> $shared_from_id
- * @property-read ClearableOption<string> $occurrence
- * @property-write string|Option<string> $occurrence
- * @property-read ClearableOption<string> $assignment_inbox_id
- * @property-write string|Option<string> $assignment_inbox_id
+ * @property ClearableOption<string> $shared_from_id
+ * @property ClearableOption<string> $occurrence
+ * @property ClearableOption<string> $assignment_inbox_id
  * @property string $source_generation
  * @property-read Inbox|null $assignmentInbox
  * @property-read Project $project

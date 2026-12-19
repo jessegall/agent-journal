@@ -17,14 +17,14 @@ main() {
     . "$RELEASE/resources/terminal/lib/menu.sh"
     case "${STEP:-screens}" in
         screens) run_two_screens ;;
-        held) menu_held run_slow_screens ;;
-        stopped) menu_held stop_between_screens ;;
+        held) run_held_menu run_slow_screens ;;
+        stopped) run_held_menu stop_between_screens ;;
         chosen) draw_chosen_row ;;
-        turns) spinner_turns "$STATE_JSON" > "$HOME/result" ;;
+        turns) is_spinner_turning "$STATE_JSON" > "$HOME/result" ;;
         details) printf '%s' "$LOG_TEXT" > "$HOME/steps.log"
             # shellcheck disable=SC1091
             . "$RELEASE/installer/lib/install-menu.sh"
-            detail_lines "$HOME/steps.log" journal-fake > "$HOME/result" ;;
+            print_detail_lines "$HOME/steps.log" journal-fake > "$HOME/result" ;;
         enter) press_enter_on "$RELEASE/installer/menus/$SCREEN.json" ;;
         fill) jq -c --argjson state "$VALUES" -f "$RELEASE/resources/terminal/screen-fill.jq" "$RELEASE/installer/menus/$SCREEN.json" |
             jq -c '[.sections[] | select(.type == "text" or .type == "details") | .lines[]]' > "$HOME/result" ;;
@@ -50,26 +50,26 @@ main() {
 run_two_screens() {
     local saved
     saved=$(stty -g < /dev/tty)
-    [ "${HELD:-no}" = no ] || menu_hold
-    menu_enter && menu_restore "$saved" "$(mktemp -d)"
-    menu_enter && menu_restore "$saved" "$(mktemp -d)"
-    menu_release
+    [ "${HELD:-no}" = no ] || hold_menu
+    enter_menu && restore_menu "$saved" "$(mktemp -d)"
+    enter_menu && restore_menu "$saved" "$(mktemp -d)"
+    release_menu
 }
 
 # Two screens with a slow reply between them, as a request the journal answers late, on one held screen.
 run_slow_screens() {
     local saved
     saved=$(stty -g < /dev/tty)
-    menu_enter && menu_restore "$saved" "$(mktemp -d)"
+    enter_menu && restore_menu "$saved" "$(mktemp -d)"
     sleep 0.3
-    menu_enter && menu_restore "$saved" "$(mktemp -d)"
+    enter_menu && restore_menu "$saved" "$(mktemp -d)"
 }
 
 # One screen, then the script stops, as a step that fails does.
 stop_between_screens() {
     local saved
     saved=$(stty -g < /dev/tty)
-    menu_enter && menu_restore "$saved" "$(mktemp -d)"
+    enter_menu && restore_menu "$saved" "$(mktemp -d)"
     exit 3
 }
 
@@ -92,7 +92,7 @@ draw_filled() {
 # The screen given in SCREEN_JSON with its focus, drawn without colour at WIDTH by HEIGHT, its escape codes left out.
 draw_sized() {
     local wide
-    wide=$(shows_details "$SCREEN_JSON")
+    wide=$(has_details "$SCREEN_JSON")
     printf '%s' "$SCREEN_JSON" |
         jq -r --argjson height "$HEIGHT" --argjson width "$WIDTH" --arg colors "${COLORS:-no}" --arg glyphs "${GLYPHS:-ascii}" --arg theme "${THEME:-dark}" --argjson tick 0 \
             --argjson wide "$wide" -f "$RELEASE/resources/terminal/screen-draw.jq" |

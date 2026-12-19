@@ -7,7 +7,6 @@ namespace Domain\Terminals\Models;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
-use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
 use Carbon\CarbonInterface;
 use Domain\Core\Actors\Models;
@@ -54,14 +53,10 @@ use Override;
  * @property bool $is_connected
  * @property Carbon $connected_until
  * @property int $version
- * @property-read ClearableOption<string> $continue_code
- * @property-write string|Option<string> $continue_code
- * @property-read ClearableOption<string> $continue_secret_digest
- * @property-write string|Option<string> $continue_secret_digest
- * @property-read ClearableOption<string> $continue_machine
- * @property-write string|Option<string> $continue_machine
- * @property-read ClearableOption<string> $continue_until
- * @property-write string|Option<string> $continue_until
+ * @property ClearableOption<string> $continue_code
+ * @property ClearableOption<string> $continue_secret_digest
+ * @property ClearableOption<string> $continue_machine
+ * @property ClearableOption<string> $continue_until
  * @property bool $is_continue_allowed
  * @property bool $skips_permissions
  * @property bool $can_type

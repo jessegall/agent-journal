@@ -8,7 +8,6 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
-use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Inboxes\Dto\TurnPresentation;
 use Domain\Core\Inboxes\Models\Concerns\Api\MessageReceiptRelationApi;
@@ -28,14 +27,10 @@ use Override;
  * @property string $message_id
  * @property string $actor_id
  * @property Carbon $first_read_at
- * @property-read ClearableOption<string> $last_run_id
- * @property-write string|Option<string> $last_run_id
- * @property-read ClearableOption<string> $last_turn_id
- * @property-write string|Option<string> $last_turn_id
- * @property-read ClearableOption<string> $settled_at
- * @property-write string|Option<string>|\DateTimeInterface $settled_at
- * @property-read ClearableOption<string> $reply_id
- * @property-write string|Option<string> $reply_id
+ * @property ClearableOption<string> $last_run_id
+ * @property ClearableOption<string> $last_turn_id
+ * @property ClearableOption<string> $settled_at
+ * @property ClearableOption<string> $reply_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read DriverRun|null $lastRun
@@ -44,6 +39,7 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> lastShownIn(\Domain\Core\Inboxes\Dto\TurnPresentation $presentation)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()

@@ -44,18 +44,14 @@ use Override;
  * @property ProjectTransferStatus $status
  * @property string $machine_list
  * @property string $machine_list_digest
- * @property-read ClearableOption<string> $server_list_digest
- * @property-write string|Option<string> $server_list_digest
- * @property-read ClearableOption<string> $base
- * @property-write string|Option<string> $base
+ * @property ClearableOption<string> $server_list_digest
+ * @property ClearableOption<string> $base
  * @property bool $includes_history
- * @property-read ClearableOption<TransferPreviewData> $preview
- * @property-write TransferPreviewData|Option<TransferPreviewData> $preview
+ * @property ClearableOption<TransferPreviewData> $preview
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property list<string> $chosen_paths
- * @property-read ClearableOption<string> $operation_id
- * @property-write string|Option<string> $operation_id
+ * @property ClearableOption<string> $operation_id
  * @property bool $is_separate_copy
  * @property list<string> $left_paths
  * @property-read Project $root

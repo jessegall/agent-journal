@@ -48,7 +48,7 @@ has_terminal() {
 # A link that opens the journal keeps the confirm screen, its chosen row turning, until the journal's first screen draws
 # over it; the journal runs in this same process, so it finds the screen held.
 hold_for_journal() {
-    [ -z "$OPENS" ] || menu_hold
+    [ -z "$OPENS" ] || hold_menu
 }
 
 # Prints a line for the user only while no menu holds the screen: a link that opens the journal keeps its screen until
@@ -133,7 +133,7 @@ confirm_folder() {
         return 0
     fi
     jq -n --arg journal "$JOURNAL_ADDRESS" --arg folder "$3" '{journal: $journal, folder: $folder}' > "$2/screen.json"
-    (JOURNAL_BUNDLE=$1 && . "$1/lib/menu.sh" && hold_for_journal && screen_run "$1/offline/link-confirm.json" "$2/screen.json" < /dev/tty > /dev/null 2> /dev/tty) ||
+    (JOURNAL_BUNDLE=$1 && . "$1/lib/menu.sh" && hold_for_journal && run_one_screen "$1/offline/link-confirm.json" "$2/screen.json" < /dev/tty > /dev/null 2> /dev/tty) ||
         status=$?
     [ "$status" -eq 0 ] || fail "the folder was not linked: run the line again to link it"
 }

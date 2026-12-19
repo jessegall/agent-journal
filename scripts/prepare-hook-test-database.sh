@@ -15,11 +15,11 @@ main() {
 
 create_database() {
     if [ "$(has_database "$1")" = "1" ]; then
-        echo "$(text_of dev.database_exists database "$1")"
+        echo "$(print_text dev.database_exists database "$1")"
         return
     fi
     docker compose exec -T postgres sh -c "createdb -U \"\$POSTGRES_USER\" $1"
-    echo "$(text_of dev.database_created database "$1")"
+    echo "$(print_text dev.database_created database "$1")"
 }
 
 has_database() {

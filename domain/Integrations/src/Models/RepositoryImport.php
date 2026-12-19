@@ -40,19 +40,15 @@ use Override;
  * @property string $account_id
  * @property string $repository
  * @property RepositoryImportStatus $status
- * @property-read ClearableOption<string> $project_id
- * @property-write string|Option<string> $project_id
+ * @property ClearableOption<string> $project_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property string $branch
  * @property string $commit
  * @property int $attempt
- * @property-read ClearableOption<string> $token_digest
- * @property-write string|Option<string> $token_digest
- * @property-read ClearableOption<string> $note
- * @property-write string|Option<string> $note
- * @property-read ClearableOption<string> $fill_operation_id
- * @property-write string|Option<string> $fill_operation_id
+ * @property ClearableOption<string> $token_digest
+ * @property ClearableOption<string> $note
+ * @property ClearableOption<string> $fill_operation_id
  * @property-read IntegrationAccount $account
  * @property-read Project|null $project
  *

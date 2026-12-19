@@ -51,10 +51,8 @@ use Override;
  * @property string $actor_id
  * @property int $number
  * @property string $title
- * @property-read ClearableOption<string> $abstract
- * @property-write string|Option<string> $abstract
- * @property-read ClearableOption<string> $body
- * @property-write string|Option<string> $body
+ * @property ClearableOption<string> $abstract
+ * @property ClearableOption<string> $body
  * @property DocumentStatus $status
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at

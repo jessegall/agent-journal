@@ -19,7 +19,7 @@ main() {
 # The settings screen the journal sends for this run, until it is left.
 show_settings() {
     local origin=$1 folder=$2 JOURNAL_ORIGIN=$1 JOURNAL_SCREEN_KEY=$JOURNAL_TOKEN
-    menu_held show_fetched_settings "$origin" "$folder" || :
+    run_held_menu show_fetched_settings "$origin" "$folder" || :
 }
 
 # Reads the settings screen and shows it; while the journal does not answer, the offline screen offers to try again.
@@ -27,7 +27,7 @@ show_fetched_settings() {
     until fetch_screen "$1" "$JOURNAL_TOKEN" "$SETTINGS_SCREEN" "$2/screen.json" 20; do
         show_offline || return 0
     done
-    screen_act "$2/screen.json" || :
+    run_screen "$2/screen.json" || :
 }
 
 main "$@"

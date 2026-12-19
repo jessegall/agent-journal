@@ -1,6 +1,6 @@
 # How the waiter reaches Codex: it has no channel, and takes a queued line as a turn of its own.
 
-takes_channel() {
+is_channel_open() {
     return 1
 }
 
@@ -9,7 +9,7 @@ wake_by_channel() {
 }
 
 # Codex takes a queued line as a turn of its own once it is idle and its prompt is empty.
-wake_by_own_way() {
+start_turn_from_hook() {
     local thread
     thread=$(cat "$1/session" 2> /dev/null)
     [ -n "$thread" ] || return 0

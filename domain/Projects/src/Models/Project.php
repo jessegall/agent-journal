@@ -102,8 +102,7 @@ use Override;
  * @property Carbon|null $updated_at
  * @property bool $is_docker_allowed
  * @property string|null $joined_project_id
- * @property-read ClearableOption<string> $remote
- * @property-write string|Option<string> $remote
+ * @property ClearableOption<string> $remote
  * @property-read Collection<int, ProjectBackup> $backups
  * @property-read int|null $backups_count
  * @property-read Collection<int, ProjectCheckout> $checkouts

@@ -186,7 +186,7 @@
         "models:docs": [
             "@php tools/model-docs/write",
             "@php -r \"is_file('_ide_helper_models.php') && unlink('_ide_helper_models.php');\"",
-            "@php -d memory_limit=1G tools/refactor scope-stubs option-property-writes --apply",
+            "@php -d memory_limit=1G tools/refactor scope-stubs --apply",
             "pint --dirty --format agent"
         ],
         "ide:helpers": [

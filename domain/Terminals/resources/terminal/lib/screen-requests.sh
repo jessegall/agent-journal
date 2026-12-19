@@ -45,7 +45,7 @@ show_offline() {
     values=$(mktemp) || return 1
     jq -n --arg journal "${JOURNAL_SERVER_FOLDER##*/}" --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" \
         '{journal: $journal, project: $project}' > "$values"
-    screen_act "$JOURNAL_BUNDLE/offline/journal-offline.json" "$values" > /dev/null || status=$?
+    run_screen "$JOURNAL_BUNDLE/offline/journal-offline.json" "$values" > /dev/null || status=$?
     rm -f -- "$values"
     return "$status"
 }

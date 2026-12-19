@@ -33,8 +33,7 @@ use Override;
  * @property SetupRunStatus $status
  * @property int $stage
  * @property CarbonImmutable $status_changed_at
- * @property-read ClearableOption<string> $completed_at
- * @property-write string|Option<string>|\DateTimeInterface $completed_at
+ * @property ClearableOption<string> $completed_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *

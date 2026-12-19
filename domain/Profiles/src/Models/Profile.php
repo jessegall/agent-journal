@@ -67,11 +67,9 @@ use Override;
  * @property bool $is_main_agent
  * @property ProfileAccessData $access
  * @property DataCollection<int, ProfileRequirementData> $requirements
- * @property-read ClearableOption<string> $key
- * @property-write string|Option<string> $key
+ * @property ClearableOption<string> $key
  * @property string|null $text_digest
- * @property-read ClearableOption<string> $text_actor_id
- * @property-write string|Option<string> $text_actor_id
+ * @property ClearableOption<string> $text_actor_id
  * @property string $effort
  * @property list<string> $excluded_instructions
  * @property-read Collection<int, AgentProfile> $agents

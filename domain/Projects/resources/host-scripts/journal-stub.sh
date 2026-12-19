@@ -15,7 +15,7 @@ main() {
     # shellcheck disable=SC1091
     . "$client/lib/texts.sh"
     if [ "${1:-}" = --server ]; then
-        [ "$#" -ge 2 ] || { text_of stub.server_name >&2; exit 2; }
+        [ "$#" -ge 2 ] || { print_text stub.server_name >&2; exit 2; }
         requested=$2
         shift 2
     fi
@@ -61,7 +61,7 @@ choose_server() {
                    return
                fi ;;
         esac
-        text_of stub.not_linked server "$requested" >&2
+        print_text stub.not_linked server "$requested" >&2
         return 1
     fi
 
@@ -71,12 +71,12 @@ choose_server() {
         chosen=$candidate
     done
     case "$count" in
-        0) text_of stub.no_link >&2; return 1 ;;
+        0) print_text stub.no_link >&2; return 1 ;;
         1) printf '%s\n' "$chosen"; return ;;
     esac
 
     if ! ( : </dev/tty ) 2>/dev/null; then
-        text_of stub.several_journals >&2
+        print_text stub.several_journals >&2
         return 1
     fi
     chosen=$(show_servers "$folder" "$client") || return 1
@@ -104,7 +104,7 @@ show_screen() {
     local JOURNAL_BUNDLE=$1
     # shellcheck disable=SC1091
     . "$JOURNAL_BUNDLE/lib/menu.sh"
-    screen_act "$2/screen.json" "$2/values.json"
+    run_screen "$2/screen.json" "$2/values.json"
 }
 
 # A journal chosen on the list: its name is printed, and the list ends.

@@ -29,27 +29,20 @@ use Override;
  * @property string $id
  * @property string $toolkit_build_id
  * @property int $number
- * @property-read ClearableOption<string> $lease_hash
- * @property-write string|Option<string> $lease_hash
- * @property-read ClearableOption<string> $lease_until
- * @property-write string|Option<string> $lease_until
+ * @property ClearableOption<string> $lease_hash
+ * @property ClearableOption<string> $lease_until
  * @property string $release
- * @property-read ClearableOption<string> $observed_target
- * @property-write string|Option<string> $observed_target
+ * @property ClearableOption<string> $observed_target
  * @property list<string> $steps
  * @property list<string> $artifact_refs
- * @property-read ClearableOption<string> $image_digest
- * @property-write string|Option<string> $image_digest
- * @property-read ClearableOption<string> $proof_digest
- * @property-write string|Option<string> $proof_digest
+ * @property ClearableOption<string> $image_digest
+ * @property ClearableOption<string> $proof_digest
  * @property BuildStatus $status
- * @property-read ClearableOption<string> $tail
- * @property-write string|Option<string> $tail
+ * @property ClearableOption<string> $tail
  * @property int $dropped_bytes
  * @property int $dropped_lines
  * @property Carbon $started_at
- * @property-read ClearableOption<string> $ended_at
- * @property-write string|Option<string>|\DateTimeInterface $ended_at
+ * @property ClearableOption<string> $ended_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read ToolkitBuild $root

@@ -91,12 +91,12 @@ final readonly class TranslationKeyValidator extends CodeValidator
     /**
      * A script's look-up of a text by its key, which stands under terminal_texts in the language file of its owner.
      */
-    private const string SCRIPT_TRANSLATION = '/\btext_of ([a-z][a-z0-9_.]*)/';
+    private const string SCRIPT_TRANSLATION = '/\bprint_text ([a-z][a-z0-9_.]*)/';
 
     /**
-     * The start of a key a script ends with a value, such as text_of "install.cluster_step_$stage".
+     * The start of a key a script ends with a value, such as print_text "install.cluster_step_$stage".
      */
-    private const string SCRIPT_KEY_START = '/\btext_of "([a-z][a-z0-9_.]*)\$/';
+    private const string SCRIPT_KEY_START = '/\bprint_text "([a-z][a-z0-9_.]*)\$/';
 
     /**
      * The frontend translation.
@@ -116,7 +116,7 @@ final readonly class TranslationKeyValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'translation-keys:5';
+        return 'translation-keys:6';
     }
 
     /**

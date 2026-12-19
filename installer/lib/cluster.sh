@@ -95,7 +95,7 @@ install_chart_stage() {
 }
 
 # The address of the first node, where the journal answers on its node port without a domain.
-node_address() {
+find_node_address() {
     local addresses
     addresses=$(kubectl --request-timeout=15s get nodes -o jsonpath='{range .items[0].status.addresses[*]}{.type}={.address}{"\n"}{end}') ||
         return 1
@@ -128,14 +128,14 @@ deliver_cluster_images() {
         return 0
     fi
     case "$context" in
-        kind-*) load_into_kind "$registry" "$commit" "${context#kind-}" ;;
+        kind-*) load_cluster_images "$registry" "$commit" "${context#kind-}" ;;
         k3d-*) load_into_k3d "$registry" "$commit" "${context#k3d-}" ;;
         minikube) load_into_minikube "$registry" "$commit" ;;
         *) load_into_k3s "$registry" "$commit" ;;
     esac
 }
 
-load_into_kind() {
+load_cluster_images() {
     kind load docker-image "$1/app:$2" "$1/credentials:$2" "$1/web:$2" --name "$3"
 }
 

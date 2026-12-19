@@ -353,7 +353,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
 
         File::put("{$home}/functions.sh", $functions);
 
-        $steps = '. "$1/functions.sh"; OPENS=$2; menu_hold() { : > "$TMPDIR/journal-held.$$"; }; hold_for_journal; '
+        $steps = '. "$1/functions.sh"; OPENS=$2; hold_menu() { : > "$TMPDIR/journal-held.$$"; }; hold_for_journal; '
             .'is_screen_held && echo held; release_held_screen 2> /dev/null; is_screen_held || echo released';
 
         $starting = Process::env(['TMPDIR' => $home])->run(['sh', '-c', $steps, 'link', $home, 'yes']);
@@ -374,7 +374,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
 
         File::put("{$home}/functions.sh", $functions);
 
-        $steps = '. "$1/functions.sh"; OPENS=$2; menu_hold() { : > "$TMPDIR/journal-held.$$"; }; hold_for_journal; '
+        $steps = '. "$1/functions.sh"; OPENS=$2; hold_menu() { : > "$TMPDIR/journal-held.$$"; }; hold_for_journal; '
             .'say notice; release_held_screen 2> /dev/null';
 
         $starting = Process::env(['TMPDIR' => $home])->run(['sh', '-c', $steps, 'link', $home, 'yes']);

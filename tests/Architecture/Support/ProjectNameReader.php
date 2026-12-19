@@ -26,7 +26,10 @@ final class ProjectNameReader
     public const array PROJECT_FOLDERS = [
         'app',
         'domain',
-        'resources/js',
+        'resources',
+        'installer',
+        'install.sh',
+        'update.sh',
         'tests',
         'tools',
         'scripts',

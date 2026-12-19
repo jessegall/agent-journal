@@ -38,16 +38,12 @@ use Override;
  * @property string $content_key
  * @property string $private_tag
  * @property int $generation
- * @property-read ClearableOption<string> $owner_hash
- * @property-write string|Option<string> $owner_hash
+ * @property ClearableOption<string> $owner_hash
  * @property CarbonImmutable|null $expires_at
  * @property ProgramImageStatus $status
- * @property-read ClearableOption<string> $image_digest
- * @property-write string|Option<string> $image_digest
- * @property-read ClearableOption<string> $last_used_at
- * @property-write string|Option<string>|\DateTimeInterface $last_used_at
- * @property-read ClearableOption<string> $removed_at
- * @property-write string|Option<string>|\DateTimeInterface $removed_at
+ * @property ClearableOption<string> $image_digest
+ * @property ClearableOption<string> $last_used_at
+ * @property ClearableOption<string> $removed_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Collection<int, ProgramImageUse> $uses

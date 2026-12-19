@@ -7,7 +7,6 @@ namespace Domain\Core\Agents\Models;
 use App\Engine\Actors\Contracts;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
-use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Agents\Dto\OccurrenceChange;
@@ -34,8 +33,7 @@ use Override;
  * @property NativeStatus $status
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read ClearableOption<string> $child_id
- * @property-write string|Option<string> $child_id
+ * @property ClearableOption<string> $child_id
  * @property-read DriverRun $driverRun
  * @property-read Actor $hostActor
  * @property-read Agent|null $root

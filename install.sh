@@ -4,7 +4,7 @@
 set -eu
 
 main() {
-    local repository branch private folder port answers commit tools host=${JOURNAL_HOST:-localhost} place=machine shown=no JOURNAL_BUNDLE JOURNAL_TEXTS JOURNAL_COMMANDS INSTALL_FAILURE INSTALL_WORK
+    local repository branch private folder port location commit tools host=${JOURNAL_HOST:-localhost} machine_type=machine shown=no JOURNAL_BUNDLE JOURNAL_TEXTS JOURNAL_COMMANDS INSTALL_FAILURE INSTALL_WORK
     umask 077
     branch=${JOURNAL_BRANCH:-version-6}
     repository=${JOURNAL_REPOSITORY:-https://github.com/jessegall/agent-journal}
@@ -25,64 +25,64 @@ main() {
     # A choice on a screen runs a step or shows a screen of the release, which the steps load their libraries from.
     JOURNAL_COMMANDS=$private/release
     export JOURNAL_TEXTS JOURNAL_COMMANDS
-    command -v jq > /dev/null 2>&1 || text_of install.getting_jq >&2
+    command -v jq > /dev/null 2>&1 || print_text install.getting_jq >&2
     tools=$(provide_jq "$private")
     [ -z "$tools" ] || PATH=$tools:$PATH
-    PATH=$(docker_search_path)
+    PATH=$(print_docker_path)
     commit=$(commit_of_release "$private/branch.tar.gz")
-    [ -n "$commit" ] || fail "$(text_of install.no_commit)"
+    [ -n "$commit" ] || fail "$(print_text install.no_commit)"
     if [ "${JOURNAL_PLACE:-}" = cluster ]; then
         install_into_cluster "$private/release" "$commit"
         exit 0
     fi
     if can_show_menu; then
         command -v jq > /dev/null 2>&1 ||
-            fail "$(text_of install.no_jq)"
+            fail "$(print_text install.no_jq)"
         JOURNAL_BUNDLE=$private/release/resources/terminal
         export JOURNAL_BUNDLE
         load_screen_library "$JOURNAL_BUNDLE"
-        menu_hold
+        hold_menu
         # A fault is kept until the held screen is given back, so its message stands on the user's own screen.
         INSTALL_FAILURE=$private/failure
         export INSTALL_FAILURE
         # shellcheck disable=SC2064
         trap "clean_up_shown_install '$private'" EXIT
-        answers=$(show_install_menu "$private/release" "$HOME/agent-journal" "$(find_free_port "${JOURNAL_FIRST_PORT:-54700}")") ||
+        location=$(show_install_menu "$private/release" "$HOME/agent-journal" "$(find_free_port "${JOURNAL_FIRST_PORT:-54700}")") ||
             exit 1
         shown=yes
-        folder=$(place_value "$answers" folder)
-        port=$(place_value "$answers" address | sed 's/.*://')
-        host=$(place_value "$answers" address | sed 's/:[^:]*$//')
-        place=$(place_value "$answers" place)
-        JOURNAL_NAME=$(place_value "$answers" name)
-        JOURNAL_SYSTEM_BRIDGE=$(place_value "$answers" bridge)
-        JOURNAL_REACH=$(place_value "$answers" reach)
-        JOURNAL_DOMAIN=$(place_value "$answers" domain)
+        folder=$(read_location_value "$location" folder)
+        port=$(read_location_value "$location" address | sed 's/.*://')
+        host=$(read_location_value "$location" address | sed 's/:[^:]*$//')
+        machine_type=$(read_location_value "$location" place)
+        JOURNAL_NAME=$(read_location_value "$location" name)
+        JOURNAL_SYSTEM_BRIDGE=$(read_location_value "$location" bridge)
+        JOURNAL_REACH=$(read_location_value "$location" reach)
+        JOURNAL_DOMAIN=$(read_location_value "$location" domain)
         export JOURNAL_NAME JOURNAL_SYSTEM_BRIDGE JOURNAL_REACH JOURNAL_DOMAIN
     else
         require_docker
-        [ "$host" = localhost ] || place=server
-        [ "$place" = machine ] || host_points_here "$host" || fail "$(text_of menu.address_not_here host "$host")"
+        [ "$host" = localhost ] || machine_type=server
+        [ "$machine_type" = machine ] || host_points_here "$host" || fail "$(print_text menu.address_not_here host "$host")"
         folder=${JOURNAL_FOLDER:-$HOME/agent-journal}
         port=${APP_PORT:-$(choose_port)}
     fi
     folder=$(absolute_folder "$folder")
-    check_port "$port"
+    require_free_port "$port"
     allow_agents_docker "$private/release" "$shown"
     offer_replacement "$folder"
     if [ "$shown" = yes ]; then
-        install_until_done "$private/release" "$folder" || fail "$(text_of install.nothing_more)"
+        install_until_done "$private/release" "$folder" || fail "$(print_text install.nothing_more)"
         cd "$folder"
     else
         run_install_steps
     fi
-    forget_install_place
+    clear_install_location
     port=$(read_setting APP_PORT)
     if [ "$shown" = yes ]; then
         show_ready "$private/release" "$(read_setting APP_URL)" "$folder"
         # A fault a later try got past is no longer one to show.
         rm -f -- "$INSTALL_FAILURE"
-        menu_release
+        release_menu
     fi
     print_warnings
     print_address "$(read_setting APP_URL)" "$folder"
@@ -94,28 +94,28 @@ install_into_cluster() {
     local release=$1 commit=$2 context namespace registry values stage address dns
     mkdir -p "$INSTALL_WORK"
     use_k3s_config "$INSTALL_WORK"
-    context=$(current_cluster) || fail "$(text_of install.cluster_silent)"
-    echo "$(text_of install.cluster_named context "$context")"
+    context=$(current_cluster) || fail "$(print_text install.cluster_silent)"
+    echo "$(print_text install.cluster_named context "$context")"
     provide_cluster_helm
     namespace=${JOURNAL_NAMESPACE:-agent-journal}
     registry=${JOURNAL_IMAGE_REGISTRY:-docker.io/journal}
-    address=$(cluster_address) || fail "$(text_of install.cluster_no_address)"
+    address=$(cluster_address) || fail "$(print_text install.cluster_no_address)"
     require_docker_engine
-    echo "$(text_of install.cluster_step_images)"
-    build_cluster_images "$release" "$registry" "$commit" || fail "$(text_of install.cluster_images_unbuilt)"
-    deliver_cluster_images "$registry" "$commit" "$context" || fail "$(text_of install.cluster_images_unloaded)"
-    make_cluster_namespace "$namespace" || fail "$(text_of install.cluster_refused namespace "$namespace")"
-    write_cluster_keys "$namespace" "$INSTALL_WORK" || fail "$(text_of install.cluster_refused namespace "$namespace")"
-    dns=$(cluster_dns_address) || fail "$(text_of install.cluster_no_dns)"
+    echo "$(print_text install.cluster_step_images)"
+    build_cluster_images "$release" "$registry" "$commit" || fail "$(print_text install.cluster_images_unbuilt)"
+    deliver_cluster_images "$registry" "$commit" "$context" || fail "$(print_text install.cluster_images_unloaded)"
+    make_cluster_namespace "$namespace" || fail "$(print_text install.cluster_refused namespace "$namespace")"
+    write_cluster_keys "$namespace" "$INSTALL_WORK" || fail "$(print_text install.cluster_refused namespace "$namespace")"
+    dns=$(cluster_dns_address) || fail "$(print_text install.cluster_no_dns)"
     values=$(write_cluster_values "$INSTALL_WORK" "$commit" "$address" "$dns")
     for stage in data schema serve; do
-        echo "$(text_of "install.cluster_step_$stage")"
+        echo "$(print_text "install.cluster_step_$stage")"
         install_chart_stage "$release/installer/helm/journal" "$namespace" "$values" "$stage" ||
-            fail "$(text_of install.cluster_stage_failed namespace "$namespace")"
+            fail "$(print_text install.cluster_stage_failed namespace "$namespace")"
     done
     echo
-    text_of install.running address "$address"
-    text_of install.open_setup address "$address"
+    print_text install.running address "$address"
+    print_text install.open_setup address "$address"
 }
 
 # A helm 3 on the PATH, downloaded for the install when the machine has none.
@@ -123,7 +123,7 @@ provide_cluster_helm() {
     local tools
     tools=$(provide_helm "$private")
     [ -z "$tools" ] || export PATH="$tools:$PATH"
-    helm_is_three || fail "$(text_of install.helm_needed)"
+    helm_is_three || fail "$(print_text install.helm_needed)"
 }
 
 make_cluster_namespace() {
@@ -142,7 +142,7 @@ cluster_address() {
         echo "https://$JOURNAL_DOMAIN"
         return 0
     fi
-    node=$(node_address) || return 1
+    node=$(find_node_address) || return 1
     echo "http://$node:${JOURNAL_NODE_PORT:-30700}"
 }
 
@@ -170,13 +170,13 @@ require_tools() {
 # Without a user at the screen Docker is checked here; with one, the check screen shows each check as it runs.
 require_docker() {
     require_docker_engine
-    docker compose version --short >/dev/null 2>&1 || fail "$(text_of install.compose_needed)"
+    docker compose version --short >/dev/null 2>&1 || fail "$(print_text install.compose_needed)"
 }
 
 # Docker itself, which builds the journal's images also for a cluster.
 require_docker_engine() {
-    command -v docker >/dev/null 2>&1 || fail "$(text_of install.docker_needed)"
-    docker info --format '{{.ServerVersion}}' >/dev/null 2>&1 || fail "$(text_of install.docker_silent)"
+    command -v docker >/dev/null 2>&1 || fail "$(print_text install.docker_needed)"
+    docker info --format '{{.ServerVersion}}' >/dev/null 2>&1 || fail "$(print_text install.docker_silent)"
 }
 
 # A folder only the installing user reads, for the download; it is removed on every exit.
@@ -239,7 +239,7 @@ show_install_menu() {
 }
 
 choose_port() {
-    find_free_port "${JOURNAL_FIRST_PORT:-54700}" || fail "$(text_of install.no_free_port)"
+    find_free_port "${JOURNAL_FIRST_PORT:-54700}" || fail "$(print_text install.no_free_port)"
 }
 
 # The installation goes into a folder named by its whole path.
@@ -250,9 +250,9 @@ absolute_folder() {
     esac
 }
 
-check_port() {
-    is_port_number "$1" || fail "$(text_of install.no_port_number port "$1")"
-    ! is_port_taken "$1" || fail "$(text_of install.port_taken port "$1")"
+require_free_port() {
+    is_port_number "$1" || fail "$(print_text install.no_port_number port "$1")"
+    ! is_port_taken "$1" || fail "$(print_text install.port_taken port "$1")"
 }
 
 # An installation already in the folder is removed, with its containers and volumes, only when JOURNAL_REPLACE=yes.
@@ -260,10 +260,10 @@ offer_replacement() {
     [ -e "$1" ] || [ -L "$1" ] || return 0
     ! replace_confirmed_journal "$1" || return 0
     # An install that did not finish goes on in its folder, with its settings and data.
-    ! holds_unfinished_journal "$1" || return 0
-    [ "${JOURNAL_REPLACE:-}" = yes ] || fail "$(text_of install.folder_exists folder "$1")"
-    [ ! -L "$1" ] || fail "$(text_of install.folder_link folder "$1")"
-    holds_journal "$1" || fail "$(text_of install.folder_foreign folder "$1")"
+    ! is_unfinished_journal "$1" || return 0
+    [ "${JOURNAL_REPLACE:-}" = yes ] || fail "$(print_text install.folder_exists folder "$1")"
+    [ ! -L "$1" ] || fail "$(print_text install.folder_link folder "$1")"
+    is_journal_folder "$1" || fail "$(print_text install.folder_foreign folder "$1")"
     confirm_storage_loss "$1"
     [ ! -f "$1/compose.yaml" ] || (cd "$1" && docker compose down --volumes --remove-orphans)
     rm -rf "$1"
@@ -271,18 +271,18 @@ offer_replacement() {
 
 # What agents made lies in the installation's agent volume and in its projects folder; losing it takes a second yes.
 confirm_storage_loss() {
-    local storage answer
+    local storage typed
     storage=$(list_agent_storage "$1")
     [ -n "$storage" ] || return 0
-    printf '%s\n' "$(text_of install.replace_deletes folder "$1")" "$storage" >&2
+    printf '%s\n' "$(print_text install.replace_deletes folder "$1")" "$storage" >&2
     [ "${JOURNAL_REPLACE_STORAGE:-}" != yes ] || return 0
-    (: </dev/tty) 2>/dev/null || fail "$(text_of install.replace_unasked)"
-    printf '%s ' "$(text_of install.replace_question)" >/dev/tty
-    read -r answer </dev/tty || answer=
-    [ "$answer" = yes ] || fail "$(text_of install.nothing_changed)"
+    (: </dev/tty) 2>/dev/null || fail "$(print_text install.replace_unasked)"
+    printf '%s ' "$(print_text install.replace_question)" >/dev/tty
+    read -r typed </dev/tty || typed=
+    [ "$typed" = yes ] || fail "$(print_text install.nothing_changed)"
 }
 
-place_release() {
+move_release() {
     mkdir -p "$(dirname "$2")"
     mkdir -m 700 "$2"
     cp -Rp "$1/." "$2"
@@ -291,42 +291,42 @@ place_release() {
 # Prepares the folder, downloads, installs and sets up the database, saying each step as it begins. The steps work with
 # main's values: the release, the folder, the port, the branch and the commit.
 run_install_steps() {
-    report_step preparing "$(text_of install.step_preparing)"
+    show_step preparing "$(print_text install.step_preparing)"
     prepare_folder
-    report_step downloading "$(text_of install.step_downloading)"
+    show_step downloading "$(print_text install.step_downloading)"
     download_services
-    report_step installing "$(text_of install.step_installing)"
+    show_step installing "$(print_text install.step_installing)"
     start_services
-    report_step database "$(text_of install.step_database)"
+    show_step database "$(print_text install.step_database)"
     migrate_database
     wait_for_install "http://127.0.0.1:$(read_setting APP_PORT)"
     build_agent_images
     # The commit is written last: a stopped install leaves an unfinished one, which its exit takes away.
     finish_install
     keep_installed_docker
-    report_step finished ""
+    show_step finished ""
 }
 
 # Copies the release into the folder and writes its settings, once: a try again finds them and goes on in the folder.
 prepare_folder() {
     if [ ! -f "$folder/.env" ]; then
-        remember_made_folder "$folder" "$(first_missing_folder "$folder")"
-        place_release "$private/release" "$folder"
-        cd "$folder" || fail "$(text_of install.folder_unopened folder "$folder")"
-        write_environment "$folder" "$port" "$host" "$place"
+        remember_made_folder "$folder" "$(find_missing_folder "$folder")"
+        move_release "$private/release" "$folder"
+        cd "$folder" || fail "$(print_text install.folder_unopened folder "$folder")"
+        write_environment "$folder" "$port" "$host" "$machine_type"
         name_agent_profile
         fit_agents_docker
         widen_user_ids "$private/release" "$shown"
         remember_release "$repository" "$branch"
         write_credentials_key
     else
-        place_release_over "$private/release" "$folder"
+        replace_release_files "$private/release" "$folder"
     fi
-    cd "$folder" || fail "$(text_of install.folder_unopened folder "$folder")"
+    cd "$folder" || fail "$(print_text install.folder_unopened folder "$folder")"
 }
 
 # An install that goes on takes this release's files, and keeps the settings, keys and data it wrote before.
-place_release_over() {
+replace_release_files() {
     local release=$1 folder=$2 entry name
     for entry in "$release"/* "$release"/.[!.]*; do
         [ -e "$entry" ] || continue
@@ -342,10 +342,10 @@ place_release_over() {
 finish_install() {
     write_installed_commit "$commit"
     install_client "$private/release" "$commit" "$repository" "$branch" ||
-        keep_warning "$(text_of install.no_command)"
-    keep_client_jq "$tools" || keep_warning "$(text_of install.jq_not_kept)"
+        keep_warning "$(print_text install.no_command)"
+    keep_client_jq "$tools" || keep_warning "$(print_text install.jq_not_kept)"
     install_updater "$folder" ||
-        keep_warning "$(text_of install.no_updater folder "$folder")"
+        keep_warning "$(print_text install.no_updater folder "$folder")"
 }
 
 keep_warning() {
@@ -354,25 +354,25 @@ keep_warning() {
 
 # Runs a Docker step and keeps its bar at how far it is in hundredths, as the reader named first counts it from what the
 # step printed, never moving back; what the step printed stays in the step's output.
-report_while() {
+run_with_progress() {
     local reader=$1 log worker done shown=0 printed=0 status=0
     shift
     # The log lies in the install's own folder, which every exit takes away, also when the step is stopped.
     mkdir -p "$INSTALL_WORK" && log=$(mktemp "$INSTALL_WORK/step-log.XXXXXXXX") || return 1
     "$@" > "$log" 2>&1 &
     worker=$!
-    report_amount 0 100
+    show_step_progress 0 100
     while kill -0 "$worker" 2> /dev/null; do
         done=$("$reader" "$log")
         if [ "$done" -gt "$shown" ]; then
-            report_amount "$done" 100
+            show_step_progress "$done" 100
             shown=$done
         fi
         printed=$(print_new_lines "$log" "$printed")
         sleep 1
     done
     wait "$worker" || status=$?
-    [ "$status" -ne 0 ] || report_amount 100 100
+    [ "$status" -ne 0 ] || show_step_progress 100 100
     print_new_lines "$log" "$printed" > /dev/null
     rm -f -- "$log"
     return "$status"
@@ -390,12 +390,12 @@ print_new_lines() {
 # How far the downloads and the build are, in hundredths, from what Docker printed: the images downloaded of those it
 # began to download fill the first fifth, and the build steps Docker finished of those its stages count fill the rest.
 build_progress() {
-    jq -R -s -r --argjson planned "$(planned_build_steps)" -f "$JOURNAL_COMMANDS/installer/build-progress.jq" "$1" 2> /dev/null ||
+    jq -R -s -r --argjson planned "$(list_build_steps)" -f "$JOURNAL_COMMANDS/installer/build-progress.jq" "$1" 2> /dev/null ||
         echo 0
 }
 
 # The build steps the journal's Dockerfiles plan, known before Docker starts the stages that hold them.
-planned_build_steps() {
+list_build_steps() {
     cat .docker/app/Dockerfile .docker/web/Dockerfile 2> /dev/null | grep -cE '^(FROM|RUN|COPY|ADD|WORKDIR)[[:space:]]' || :
 }
 
@@ -418,24 +418,24 @@ remember_images_before() {
 
 # What the journal downloads and builds once.
 download_services() {
-    prepare_backups_folder || fail "$(text_of install.no_backups_folder)"
+    prepare_backups_folder || fail "$(print_text install.no_backups_folder)"
     remember_images_before
-    report_while build_progress fetch_images || fail "$(download_failure)"
+    run_with_progress build_progress fetch_images || fail "$(download_failure)"
 }
 
 # Why the download stopped: the download server out of reach, or else that it did not finish.
 download_failure() {
     if curl -s --max-time 5 --output /dev/null "${JOURNAL_DOWNLOAD_SERVER:-https://registry-1.docker.io/v2/}"; then
-        text_of install.download_unfinished
+        print_text install.download_unfinished
     else
-        text_of install.download_server_unreachable
+        print_text install.download_server_unreachable
     fi
 }
 
 # The journal starts in steps: its database until it is healthy, then the rest, its bar counting the containers started.
 start_services() {
-    docker compose up -d --wait postgres || fail "$(text_of install.database_unstarted)"
-    report_while start_progress docker compose up -d --no-build || fail "$(text_of install.journal_unstarted)"
+    docker compose up -d --wait postgres || fail "$(print_text install.database_unstarted)"
+    run_with_progress start_progress docker compose up -d --no-build || fail "$(print_text install.journal_unstarted)"
 }
 
 # How far starting is, in hundredths: the containers Compose says it started of all the journal runs, below 100.
@@ -449,11 +449,11 @@ start_progress() {
 
 # A step that begins is said on its own line, or marked on the progress screen when one shows the steps.
 # How far the step in hand is, for its bar: nothing without the progress screen.
-report_amount() {
+show_step_progress() {
     [ -z "${INSTALL_PROGRESS_FILE:-}" ] || mark_install_amount "$INSTALL_PROGRESS_FILE" "$1" "$2"
 }
 
-report_step() {
+show_step() {
     if [ -n "${INSTALL_PROGRESS_FILE:-}" ]; then
         mark_install_step "$INSTALL_PROGRESS_FILE" "$1" "$2"
     elif [ -n "$2" ]; then
@@ -463,19 +463,19 @@ report_step() {
 
 # A fresh database gets its tables before the first page is asked for.
 migrate_database() {
-    prepare_database || fail "$(text_of install.database_unprepared)"
+    prepare_database || fail "$(print_text install.database_unprepared)"
 }
 
 wait_for_install() {
-    wait_for_up "$1" 600 || fail "$(text_of install.journal_silent address "$1")"
+    wait_for_up "$1" 600 || fail "$(print_text install.journal_silent address "$1")"
 }
 
 print_address() {
     echo
-    text_of install.running address "$1"
+    print_text install.running address "$1"
     remote_reach_line "$1"
-    text_of install.open_setup address "$1"
-    text_of install.folder_is folder "$2"
+    print_text install.open_setup address "$1"
+    print_text install.folder_is folder "$2"
 }
 
 fail() {
@@ -493,7 +493,7 @@ clean_up_shown_install() {
     local INSTALL_WORK=$1/work JOURNAL_TEXTS=$1/release/resources/terminal/texts.tsv
     local JOURNAL_BUNDLE=$1/release/resources/terminal
     stop_install_worker
-    menu_release
+    release_menu
     remove_made_folder
     remove_installed_docker
     [ ! -f "$1/failure" ] || cat "$1/failure" >&2

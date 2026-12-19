@@ -23,11 +23,11 @@ is_tool_running() {
 }
 
 # Esc on the step's screen.
-screen_run() {
+run_one_screen() {
     return 1
 }
 
-tell_finished() {
+is_work_finished() {
     return 1
 }
 
@@ -35,7 +35,7 @@ show_line() {
     :
 }
 
-text_of() {
+print_text() {
     printf '%s' "$1"
 }
 

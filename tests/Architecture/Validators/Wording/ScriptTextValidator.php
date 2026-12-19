@@ -103,7 +103,7 @@ final readonly class ScriptTextValidator extends CodeValidator
     #[Override]
     public function message(): string
     {
-        return 'Give each text a user reads a key in the language file and look it up with text_of; a script writes no sentence itself.';
+        return 'Give each text a user reads a key in the language file and look it up with print_text; a script writes no sentence itself.';
     }
 
     /**

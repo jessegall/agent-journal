@@ -3,7 +3,7 @@
 # Sourced by install.sh and by a folder's link script.
 
 # The folder every installed client lies in, one folder for each commit.
-client_folder() {
+print_client_folder() {
     printf '%s/journal\n' "${XDG_DATA_HOME:-$HOME/.local/share}"
 }
 
@@ -11,7 +11,7 @@ client_folder() {
 # never the one that runs.
 install_client() {
     local release=$1 commit=$2 repository=$3 branch=$4 clients staged
-    clients=$(client_folder)
+    clients=$(print_client_folder)
     mkdir -p "$clients" && chmod 700 "$clients" || return 1
     if [ ! -f "$clients/$commit/launcher.sh" ]; then
         staged=$(mktemp -d "$clients/.$commit.XXXXXXXX") || return 1
@@ -31,7 +31,7 @@ install_client() {
 keep_client_jq() {
     local clients
     [ -n "$1" ] || return 0
-    clients=$(client_folder)
+    clients=$(print_client_folder)
     mkdir -p "$clients/bin" && cp "$1/jq" "$clients/bin/jq" && chmod 700 "$clients/bin/jq"
 }
 

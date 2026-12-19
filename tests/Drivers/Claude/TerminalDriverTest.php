@@ -63,12 +63,12 @@ final class TerminalDriverTest extends EngineTestCase
         $this->assertSame(self::SESSION, $run->sessionId());
     }
 
-    public function test_a_waiting_message_is_typed_as_a_prompt_by_default_and_the_stop_hook_is_the_last_way(): void
+    public function test_a_waiting_message_reaches_claude_through_its_background_hook_by_default_and_typing_is_the_last_way(): void
     {
         $deliveryMethods = TerminalDriver::deliveryMethods();
 
-        $this->assertSame(DeliveryMethod::Typing, $deliveryMethods[0]);
-        $this->assertSame(DeliveryMethod::BackgroundHook, end($deliveryMethods));
+        $this->assertSame(DeliveryMethod::BackgroundHook, $deliveryMethods[0]);
+        $this->assertSame(DeliveryMethod::Typing, end($deliveryMethods));
     }
 
     public function test_a_stop_the_journal_refused_does_not_end_the_turn(): void

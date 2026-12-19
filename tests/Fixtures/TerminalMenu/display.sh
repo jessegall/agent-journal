@@ -7,7 +7,7 @@ main() {
     local folder=$1 before after status=0
     stty rows 17 cols 72
     before=$(stty -g)
-    screen_run "$folder/start-screen.json" > "$folder/values" || status=$?
+    run_one_screen "$folder/start-screen.json" > "$folder/values" || status=$?
     after=$(stty -g)
     printf '%s\n%s\n' "$before" "$after" > "$folder/modes"
     printf '%s\n' "$status" > "$folder/status"

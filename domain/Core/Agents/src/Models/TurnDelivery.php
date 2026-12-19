@@ -8,7 +8,6 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
-use App\Engine\Options\Option;
 use Domain\Core\Agents\Data\DeliveryVersionData;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
@@ -41,8 +40,7 @@ use Override;
  * @property list<string> $message_ids
  * @property TurnDeliveryStatus $status
  * @property int $version
- * @property-read ClearableOption<string> $reason
- * @property-write string|Option<string> $reason
+ * @property ClearableOption<string> $reason
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Inbox $inbox

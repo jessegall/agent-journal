@@ -3,7 +3,7 @@
 set -eu
 
 main() {
-    screen_run "$1"
+    run_one_screen "$1"
 }
 
 main "$@"

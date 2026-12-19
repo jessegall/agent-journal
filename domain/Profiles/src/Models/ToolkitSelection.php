@@ -37,17 +37,13 @@ use Override;
  * @property int $version
  * @property int $applied_version
  * @property list<string> $applied_keys
- * @property-read ClearableOption<ToolkitManifestData> $draft
- * @property-write ToolkitManifestData|Option<ToolkitManifestData> $draft
- * @property-read ClearableOption<string> $draft_actor_id
- * @property-write string|Option<string> $draft_actor_id
- * @property-read ClearableOption<string> $draft_at
- * @property-write string|Option<string>|\DateTimeInterface $draft_at
+ * @property ClearableOption<ToolkitManifestData> $draft
+ * @property ClearableOption<string> $draft_actor_id
+ * @property ClearableOption<string> $draft_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property list<string> $arrangement
- * @property-read ClearableOption<string> $applied_digest
- * @property-write string|Option<string> $applied_digest
+ * @property ClearableOption<string> $applied_digest
  * @property-read Collection<int, ToolkitChoice> $choices
  * @property-read int|null $choices_count
  * @property-read Models\Actor|null $draftActor

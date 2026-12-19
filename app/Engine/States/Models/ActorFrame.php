@@ -30,8 +30,7 @@ use Override;
  * @property array<array-key, mixed> $data
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read ClearableOption<string> $parent_id
- * @property-write string|Option<string> $parent_id
+ * @property ClearableOption<string> $parent_id
  * @property-read ActorFrame|null $parent
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)

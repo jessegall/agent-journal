@@ -27,7 +27,7 @@ show_transfer() {
     printf '{"read":0}\n' > "$5/values.json"
     refresh_screen "$origin" "$key" "$5" &
     refresher=$!
-    screen_act "$5/screen.json" "$5/values.json" || status=$?
+    run_screen "$5/screen.json" "$5/values.json" || status=$?
     kill "$refresher" 2> /dev/null
     return "$status"
 }
@@ -45,7 +45,7 @@ confirm_transfer() {
     local direction=$1 values status=0
     values=$(mktemp) || return 1
     jq -n --arg folder "$JOURNAL_PROJECT_ROOT" '{folder: $folder}' > "$values"
-    screen_act "$JOURNAL_BUNDLE/transfer/confirm-$direction.json" "$values" > /dev/null || status=1
+    run_screen "$JOURNAL_BUNDLE/transfer/confirm-$direction.json" "$values" > /dev/null || status=1
     rm -f -- "$values"
     return "$status"
 }
@@ -72,11 +72,11 @@ run_behind_screen() {
     run_step_worker "$folder" "$@" &
     worker=$!
     while :; do
-        if ! screen_run "$JOURNAL_BUNDLE/transfer/$screen.json" "$folder/step.json" < /dev/tty > /dev/null 2> /dev/tty; then
+        if ! run_one_screen "$JOURNAL_BUNDLE/transfer/$screen.json" "$folder/step.json" < /dev/tty > /dev/null 2> /dev/tty; then
             stop_step_worker "$worker" "$folder"
             return 1
         fi
-        tell_finished "$folder/step.json" > /dev/null && return 0
+        is_work_finished "$folder/step.json" > /dev/null && return 0
     done
 }
 
@@ -104,7 +104,7 @@ stop_tool() {
 # Stops the step behind the screen and waits until it has ended, saying so while it does.
 stop_step_worker() {
     : > "$2/cancelled"
-    show_line "$(text_of transfer.stopping)"
+    show_line "$(print_text transfer.stopping)"
     kill "$1" 2> /dev/null
     wait "$1" 2> /dev/null || :
 }
@@ -113,5 +113,5 @@ stop_step_worker() {
 show_transfer_fault() {
     local message
     message=$(tail -n 1 "$1" | sed 's/^journal: //')
-    tell_failure "$(text_of transfer.failed_title)" "${message:-$(text_of transfer.unmoved)}"
+    show_failure "$(print_text transfer.failed_title)" "${message:-$(print_text transfer.unmoved)}"
 }

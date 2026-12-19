@@ -17,7 +17,6 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
-use App\Engine\Options\Option;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -32,12 +31,9 @@ use Override;
  * @property string $actor_id
  * @property AccountProvider $provider
  * @property AccountLoginStatus $status
- * @property-read ClearableOption<string> $challenge_url
- * @property-write string|Option<string> $challenge_url
- * @property-read ClearableOption<string> $challenge_code
- * @property-write string|Option<string> $challenge_code
- * @property-read ClearableOption<string> $failure
- * @property-write string|Option<string> $failure
+ * @property ClearableOption<string> $challenge_url
+ * @property ClearableOption<string> $challenge_code
+ * @property ClearableOption<string> $failure
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *

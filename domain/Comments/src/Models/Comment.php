@@ -54,8 +54,7 @@ use Override;
  * @property string $record
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read ClearableOption<string> $parent_comment_id
- * @property-write string|Option<string> $parent_comment_id
+ * @property ClearableOption<string> $parent_comment_id
  * @property-read Comment|null $parentComment
  * @property-read Collection<int, Comment> $replies
  * @property-read int|null $replies_count

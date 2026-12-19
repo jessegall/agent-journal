@@ -8,7 +8,6 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
-use App\Engine\Options\Option;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Events\StorageLockCreated;
 use Domain\Projects\Events\StorageLockDeleted;
@@ -31,8 +30,7 @@ use Override;
  * @property string $actor_id
  * @property string $holder_name
  * @property string $location
- * @property-read ClearableOption<string> $identity
- * @property-write string|Option<string> $identity
+ * @property ClearableOption<string> $identity
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Project $root

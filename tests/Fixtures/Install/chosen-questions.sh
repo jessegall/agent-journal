@@ -18,13 +18,13 @@ main() {
         clear) clear_chosen_folder "$RELEASE" "$CHOSEN_FOLDER" ;;
         replace) clear_chosen_folder "$RELEASE" "$CHOSEN_FOLDER" && replace_confirmed_journal "$CHOSEN_FOLDER" ;;
         where)
-            ask_where_it_runs "$RELEASE" "$CHOSEN_FOLDER" localhost:1 || exit 1
-            place=$(choose_install_place "$RELEASE" "$CHOSEN_FOLDER" "$(jq -r '.address' "$(install_place_file)")")
+            choose_machine "$RELEASE" "$CHOSEN_FOLDER" localhost:1 || exit 1
+            place=$(choose_install_location "$RELEASE" "$CHOSEN_FOLDER" "$(jq -r '.address' "$(print_location_file)")")
             printf '%s\n' "$place"
             ;;
         reach)
-            ask_where_it_runs "$RELEASE" "$CHOSEN_FOLDER" localhost:1 || exit 1
-            jq -r '.domain' "$(install_place_file)"
+            choose_machine "$RELEASE" "$CHOSEN_FOLDER" localhost:1 || exit 1
+            jq -r '.domain' "$(print_location_file)"
             ;;
         stopped)
             INSTALL_WORK=$HOME/work
@@ -37,22 +37,22 @@ main() {
             read_project_name "$CHOSEN_FOLDER"
             ;;
         choose)
-            place=$(choose_install_place "$RELEASE" "$CHOSEN_FOLDER" localhost:1)
-            place_value "$place" folder
+            place=$(choose_install_location "$RELEASE" "$CHOSEN_FOLDER" localhost:1)
+            read_location_value "$place" folder
             ;;
         details)
             # The progress screen opens with its details, shown twice as a second try does, and one D hides them for good.
             DETAILS_FOLDER=$HOME
             show_details "$HOME/progress"
             show_details "$HOME/progress"
-            shown_details "$HOME/progress" && printf 'open\n'
+            has_open_details "$HOME/progress" && printf 'open\n'
             # The settings do not exist yet when the details open, as at the start of an install.
             printf 'step one says hello\n' > "$HOME/progress.log"
             sleep 2
             jq -r '.details[].text' "$HOME/progress.more"
             action_toggle_details '' "$HOME/progress" || :
             sleep 2
-            shown_details "$HOME/progress" || printf 'hidden\n'
+            has_open_details "$HOME/progress" || printf 'hidden\n'
             stop_details_feeder "$HOME/progress"
             ;;
     esac
@@ -67,7 +67,7 @@ load_installer() {
     JOURNAL_TEXTS="$RELEASE/resources/terminal/texts.tsv"
     JOURNAL_BUNDLE="$RELEASE/resources/terminal"
     . "$RELEASE/resources/terminal/lib/menu.sh"
-    screen_run() { fake_screen_run "$@"; }
+    run_one_screen() { fake_screen_run "$@"; }
     . "$RELEASE/installer/lib/install-menu.sh"
     . "$RELEASE/installer/lib/install-existing.sh"
 }
@@ -88,7 +88,7 @@ fake_screen_run() {
         place-other-host) printf '{"action":"choose","key":"continue","values":{"folder":"%s","address":"example.com:1"}}\n' "$CHOSEN_FOLDER" ;;
         domain-address) printf '{"action":"choose","key":"continue","values":{"domain":"https://Journal.Example.com:443/start"}}\n' ;;
         offered) printf '{"action":"choose","key":"continue","values":{"folder":"%s","address":"%s"}}\n' "$CHOSEN_FOLDER" "$(jq -r '.address' "$2")" ;;
-        server-address) printf '{"action":"choose","key":"continue","values":{"folder":"%s","address":"%s:1"}}\n' "$CHOSEN_FOLDER" "$(machine_addresses | head -n 1)" ;;
+        server-address) printf '{"action":"choose","key":"continue","values":{"folder":"%s","address":"%s:1"}}\n' "$CHOSEN_FOLDER" "$(list_machine_addresses | head -n 1)" ;;
         server-localhost) printf '{"action":"choose","key":"continue","values":{"folder":"%s","address":"localhost:1"}}\n' "$CHOSEN_FOLDER" ;;
         place-elsewhere) printf '{"action":"choose","key":"continue","values":{"folder":"%s","address":"localhost:1"}}\n' "$HOME/elsewhere" ;;
         change-and-replace) mkdir -p "$CHOSEN_FOLDER/projects/new"; chosen_answer "$1" replace ;;
@@ -99,7 +99,7 @@ fake_screen_run() {
 # shellcheck disable=SC1091
 . "$(dirname "$0")/chosen-answer.sh"
 
-check_port() { :; }
+require_free_port() { :; }
 
 absolute_folder() { printf '%s\n' "$1"; }
 

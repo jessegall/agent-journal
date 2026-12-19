@@ -33,10 +33,8 @@ use Override;
  * @property string $storage_id
  * @property string $generation
  * @property ProjectDockerStatus $status
- * @property-read ClearableOption<string> $writer_id
- * @property-write string|Option<string> $writer_id
- * @property-read ClearableOption<string> $actor_id
- * @property-write string|Option<string> $actor_id
+ * @property ClearableOption<string> $writer_id
+ * @property ClearableOption<string> $actor_id
  * @property CarbonImmutable $used_at
  * @property int $grant_version
  * @property Carbon|null $created_at

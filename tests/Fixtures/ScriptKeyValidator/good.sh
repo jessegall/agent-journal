@@ -1,16 +1,16 @@
 #!/bin/sh
 # Names the key read and lets the screen's bindings say what it does.
 
-menu_read_key() {
+read_key() {
     case "$1" in
         "$(printf '\033')") printf 'escape' ;;
         *) printf 'text:%s' "$1" ;;
     esac
 }
 
-screen_loop() {
+run_screen_loop() {
     local key state
-    key=$(menu_read_key "$1")
+    key=$(read_key "$1")
     case "$key" in
         interrupt) return 130 ;;
         idle)
@@ -21,4 +21,4 @@ screen_loop() {
     jq -c --arg key "$key" -f menu-state.jq
 }
 
-screen_loop "$@"
+run_screen_loop "$@"

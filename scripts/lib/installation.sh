@@ -38,7 +38,7 @@ write_environment() {
 write_agents_network() {
     local range
     range=$(find_free_range) || {
-        text_of installation.no_range >&2
+        print_text installation.no_range >&2
         return 1
     }
     set_setting JOURNAL_DOCKER_SUBNET "$range.0/24"
@@ -167,7 +167,7 @@ list_agent_storage() {
     local folder=$1 volume
     volume="$(find_installation_name "$folder")_agent-docker-data"
     if docker volume inspect --format '{{.Name}}' "$volume" >/dev/null 2>&1; then
-        printf '  %s\n' "$(text_of installation.volume volume "$volume")"
+        printf '  %s\n' "$(print_text installation.volume volume "$volume")"
     fi
     if [ -n "$(ls -A "$folder/projects" 2>/dev/null)" ]; then
         echo "  the folder $folder/projects"

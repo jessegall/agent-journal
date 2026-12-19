@@ -27,11 +27,6 @@ final readonly class DocumentedPropertyReader
     private const string READ_TAG = '@property-read';
 
     /**
-     * The tag of a property that is only written.
-     */
-    private const string WRITE_TAG = '@property-write';
-
-    /**
      * @param  array<string, TypeNode>  $types
      * @param  list<string>  $writable
      */
@@ -41,7 +36,7 @@ final readonly class DocumentedPropertyReader
     ) {}
 
     /**
-     * The properties the class's doc block names, of one read and written apart the type read.
+     * The properties the class's doc block names.
      */
     public static function of(ClassLike $class): self
     {
@@ -56,14 +51,10 @@ final readonly class DocumentedPropertyReader
             }
 
             $name = substr($value->propertyName, 1);
-            $isWritten = $tag->name !== self::READ_TAG;
-            $isRead = $tag->name !== self::WRITE_TAG;
 
-            if ($isRead || ! isset($types[$name])) {
-                $types[$name] = $value->type;
-            }
+            $types[$name] = $value->type;
 
-            if ($isWritten) {
+            if ($tag->name !== self::READ_TAG) {
                 $writable[] = $name;
             }
         }

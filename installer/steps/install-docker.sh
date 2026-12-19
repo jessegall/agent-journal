@@ -5,7 +5,7 @@ main() {
     local release
     release=$(cd "$(dirname "$0")/../.." && pwd -P)
     load_step_libraries "$release"
-    install_docker_for_system "$release" "$(docker_system)"
+    install_docker_for_system "$release" "$(find_docker_system)"
 }
 
 load_step_libraries() {

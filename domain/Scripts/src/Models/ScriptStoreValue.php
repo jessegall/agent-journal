@@ -27,10 +27,8 @@ use Override;
  * A value a script keeps between its runs: for the script and an actor, or for the script alone, under its name.
  *
  * @property string $id
- * @property-read ClearableOption<string> $script_id
- * @property-write string|Option<string> $script_id
- * @property-read ClearableOption<string> $actor_id
- * @property-write string|Option<string> $actor_id
+ * @property ClearableOption<string> $script_id
+ * @property ClearableOption<string> $actor_id
  * @property string $name
  * @property StoreValueData $value
  * @property Carbon|null $created_at

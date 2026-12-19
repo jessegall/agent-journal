@@ -35,21 +35,15 @@ use Override;
  * @property string $id
  * @property string $project_id
  * @property ProjectLinkStatus $status
- * @property-read ClearableOption<string> $code_digest
- * @property-write string|Option<string> $code_digest
+ * @property ClearableOption<string> $code_digest
  * @property Carbon $code_expires_at
- * @property-read ClearableOption<string> $folder
- * @property-write string|Option<string> $folder
- * @property-read ClearableOption<string> $remote
- * @property-write string|Option<string> $remote
+ * @property ClearableOption<string> $folder
+ * @property ClearableOption<string> $remote
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read ClearableOption<string> $key_digest
- * @property-write string|Option<string> $key_digest
- * @property-read ClearableOption<string> $key_issued_at
- * @property-write string|Option<string>|\DateTimeInterface $key_issued_at
- * @property-read ClearableOption<string> $machine
- * @property-write string|Option<string> $machine
+ * @property ClearableOption<string> $key_digest
+ * @property ClearableOption<string> $key_issued_at
+ * @property ClearableOption<string> $machine
  * @property bool $keeps_files
  * @property-read Project $root
  *

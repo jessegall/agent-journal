@@ -52,21 +52,21 @@ stale_refresh() {
 mock_screens() {
     PRESSES=0
     POSTS=0
-    menu_has_terminal() { return 0; }
+    has_menu_terminal() { return 0; }
     refresh_screen() { :; }
     fetch_screen() { printf '%s\n' "$SCREEN_JSON" > "$4"; }
 }
 
 esc() {
     mock_screens
-    screen_act() { return 1; }
+    run_screen() { return 1; }
     show_start_screen http://127.0.0.1:1 key /terminal/menus/v1/start > "$HOME/stdout" 2> "$HOME/stderr"
     printf '%s\n' "$?" > "$HOME/status"
 }
 
 refused() {
     mock_screens
-    screen_act() {
+    run_screen() {
         PRESSES=$((PRESSES + 1))
         jq -r '.values.revision' "$1" >> "$HOME/shown-revisions"
         printf '{"revision":"saw-%s"}\n' "$PRESSES" > "$2.seen"
@@ -89,7 +89,7 @@ refused() {
 
 unreachable() {
     mock_screens
-    screen_act() {
+    run_screen() {
         PRESSES=$((PRESSES + 1))
         [ "$PRESSES" -gt 1 ] || return 0
         jq -r '.key' "$1" > "$HOME/second-screen"
@@ -115,7 +115,7 @@ reachable() {
 }
 
 unreached_plain() {
-    menu_has_terminal() {
+    has_menu_terminal() {
         return 1
     }
     (wait_for_journal http://127.0.0.1:1) > "$HOME/stdout" 2> "$HOME/stderr"

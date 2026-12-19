@@ -63,17 +63,12 @@ use Override;
  * @property bool $is_ended
  * @property class-string<Driver> $driver
  * @property DriverRunType $type
- * @property-read ClearableOption<string> $working_folder
- * @property-write string|Option<string> $working_folder
+ * @property ClearableOption<string> $working_folder
  * @property bool $is_stop_requested
- * @property-read ClearableOption<ProgramImageData> $program_image
- * @property-write ProgramImageData|Option<ProgramImageData> $program_image
- * @property-read ClearableOption<string> $current_turn_id
- * @property-write string|Option<string> $current_turn_id
- * @property-read ClearableOption<int> $context_percent
- * @property-write int|Option<int> $context_percent
- * @property-read ClearableOption<string> $folder_key
- * @property-write string|Option<string> $folder_key
+ * @property ClearableOption<ProgramImageData> $program_image
+ * @property ClearableOption<string> $current_turn_id
+ * @property ClearableOption<int> $context_percent
+ * @property ClearableOption<string> $folder_key
  * @property-read Collection<int, DriverRunFileChange> $fileChanges
  * @property-read int|null $file_changes_count
  * @property-read Collection<int, DriverRunFileChange> $fileChangesInOrder

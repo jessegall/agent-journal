@@ -39,6 +39,16 @@ final class ShellScript
     private const string NOT_A_COMMAND_SETTING = '(?![^\s;&|()]*\s+(?![A-Za-z_0-9]+=)[\w.\/"$])';
 
     /**
+     * A call of a function of the project, whose name has two words or more, where a statement may start.
+     */
+    private const string FUNCTION_CALL = '/(?:^|[;{(|!]|&&|\b(?:then|do|else|if|while|until)\b)\s*([a-z]+(?:_[a-z0-9]+)+)(?=[\s);]|$)/m';
+
+    /**
+     * The words of a case's arm, which run nothing.
+     */
+    private const string CASE_ARM = '/^\s*[^\s|()]+(?:\s*\|\s*[^\s|()]+)*\)/m';
+
+    /**
      * The different languages.
      */
     private const array DIFFERENT_LANGUAGES = ['python3 -c', 'python -c', 'php -r', 'node -e', 'perl -e'];
@@ -120,6 +130,32 @@ final class ShellScript
         }
 
         return array_values(array_unique($names));
+    }
+
+    /**
+     * The functions the script declares, by their names.
+     *
+     * @return list<string>
+     */
+    public function declaredFunctions(): array
+    {
+        preg_match_all('/^\s*('.self::NAME.')\(\)\s*[{(]/m', implode("\n", $this->lines), $declared);
+
+        return $declared[1];
+    }
+
+    /**
+     * The functions of the project the script calls, each once.
+     *
+     * @return list<string>
+     */
+    public function calledFunctions(): array
+    {
+        $code = (string) preg_replace(self::CASE_ARM, '', $this->codeWithoutTexts());
+
+        preg_match_all(self::FUNCTION_CALL, $code, $called);
+
+        return array_values(array_unique($called[1]));
     }
 
     /**
@@ -384,6 +420,35 @@ PATTERN;
     private static function withoutQuotes(string $line): string
     {
         return (string) preg_replace('/"(?:[^"\\\\]|\\\\.)*"|\'[^\']*\'/', '""', $line);
+    }
+
+    /**
+     * The script without its comments and quoted texts, with what a quoted text runs in $( ) kept.
+     */
+    private function codeWithoutTexts(): string
+    {
+        $pieces = preg_split('/(\\\\.|\$\(|["\'()\n]|(?<=\s)#|^#)/s', implode("\n", $this->lines), -1, PREG_SPLIT_DELIM_CAPTURE) ?: [];
+        $code = '';
+        $quotes = [''];
+
+        foreach ($pieces as $piece) {
+            $quote = array_last($quotes);
+            $isText = $quote === "'" || $quote === '#' || ($quote === '"' && $piece !== '$(');
+
+            match (true) {
+                $piece === $quote, $quote === '#' && $piece === "\n", $quote === ')' && $piece === ')' => array_pop($quotes),
+                $isText => null,
+                $piece === '$(' || $piece === '(' => $quotes[] = ')',
+                in_array($piece, ['"', "'", '#'], true) => $quotes[] = $piece,
+                default => null,
+            };
+
+            if (! $isText || $piece === "\n") {
+                $code .= $piece === "\\\n" ? ' ' : $piece;
+            }
+        }
+
+        return $code;
     }
 
     /**

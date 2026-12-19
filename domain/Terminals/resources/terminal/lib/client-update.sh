@@ -14,11 +14,11 @@ renew_client() {
     work=$(mktemp -d) || return 0
     if install_commit "$work" "$commit" "$repository" "$branch"; then
         rm -rf -- "$work"
-        exec env JOURNAL_CLIENT_RENEWED=1 JOURNAL_BUNDLE="$(client_folder)/$commit" JOURNAL_TEXTS= \
-            sh "$(client_folder)/$commit/launcher.sh" "$@"
+        exec env JOURNAL_CLIENT_RENEWED=1 JOURNAL_BUNDLE="$(print_client_folder)/$commit" JOURNAL_TEXTS= \
+            sh "$(print_client_folder)/$commit/launcher.sh" "$@"
     fi
     rm -rf -- "$work"
-    text_of launcher.not_renewed >&2
+    print_text launcher.not_renewed >&2
     return 0
 }
 

@@ -12,8 +12,8 @@ main() {
     trap 'exit 1' HUP INT TERM
     fetch_release "$origin" "$folder" || return 1
     fetch_installer "$origin/releases/$version/$platform/scripts/install-relay.sh" "$folder" || return 1
-    check_release "$version" "$platform" "$relay_sha256" "$folder/manifest.json" || return 1
-    check_installer "$relay_sha256" "$folder/install-relay.sh" || return 1
+    verify_release "$version" "$platform" "$relay_sha256" "$folder/manifest.json" || return 1
+    verify_installer "$relay_sha256" "$folder/install-relay.sh" || return 1
     run_installer "$origin" "$version" "$folder"
 }
 
@@ -56,7 +56,7 @@ fetch_installer() {
     return 1
 }
 
-check_release() {
+verify_release() {
     if ! grep -qF "{\"version\":\"$1\"," "$4"; then
         echo "journal: the journal has a newer release now. Copy a new install line." >&2
         return 1
@@ -67,7 +67,7 @@ check_release() {
     fi
 }
 
-check_installer() {
+verify_installer() {
     local digest
     if command -v sha256sum >/dev/null 2>&1; then
         digest=$(sha256sum "$2") || return 1

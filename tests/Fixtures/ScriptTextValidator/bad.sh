@@ -3,7 +3,7 @@
 
 main() {
     printf 'The install was stopped. Run the install line again.\n'
-    stop_with "$(text_of install.stopped)"
+    stop_with "$(print_text install.stopped)"
 }
 
 fail() { echo "Docker could not be installed: check your connection." >&2; }
