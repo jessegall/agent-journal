@@ -19,6 +19,9 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
+use Domain\Core\Agents\Dto\DeliveryObservation;
+use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\MessageFilters;
@@ -32,6 +35,7 @@ use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Runners\TerminalAgentRunner;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Queue;
 
 #[Tests(TerminalAgentRunner::class)]
 final class TerminalAgentRunnerTest extends EngineTestCase
@@ -233,6 +237,59 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $this->asActor($agent, fn () => $inboxes->findMessages(MessageFilters::inInbox($chat->inbox_id)->only([
             $message->id,
         ])));
+
+        $call = new HookCall(
+            'UserPromptSubmit',
+            ['prompt' => 'Go on.'],
+            ToolType::Other,
+            shellCall: None::create(),
+            toolSummary: None::create(),
+        );
+
+        $context = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse('');
+
+        $this->assertStringNotContainsString($message->body, $context);
+    }
+
+    public function test_a_message_a_turn_may_have_handed_over_is_not_handed_to_the_terminal_too(): void
+    {
+        $this->actor();
+
+        $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: '/projects/journal');
+
+        $data = TerminalAgentData::from([
+            'name' => 'Grace',
+            'driver' => TerminalDriver::class,
+            'model' => 'gpt-6-luna',
+            'effort' => 'low',
+        ]);
+
+        $chatData = CreateTerminalChatData::from(['startCode' => 'a1b2c3']);
+        $tokenHash = DriverRun::hashOf('a-terminal-token');
+        $localAccountId = '01JAAAAAAAAAAAAAAAAAAAAAAA';
+
+        $command = new StartTerminalSessionCommand(
+            $project->id,
+            $data,
+            $tokenHash,
+            new CodexAccountProvider(),
+            $localAccountId,
+            $chatData,
+        );
+
+        $run = $this->dispatch($command);
+        $chat = TerminalChat::query()->forAgent($run->actorId)->firstOrFail();
+        $inboxes = $this->domain(Inboxes::class);
+
+        Queue::fake([ReplyToMessage::class]);
+
+        $message = $inboxes->send($chat->inbox_id, 'Hello');
+
+        $observation = new DeliveryObservation("chat:{$chat->inbox_id}", [$message->id], TurnDeliveryStatus::Sending);
+
+        $this->dispatch(new RecordTurnDeliveryCommand($run->actorId, $chat->inbox_id, $observation));
+
+        $this->app->call([new ReplyToMessage($run->actorId, $chat->inbox_id, $message->id), 'handle']);
 
         $call = new HookCall(
             'UserPromptSubmit',

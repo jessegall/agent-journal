@@ -6,6 +6,7 @@ namespace Domain\Terminals\States;
 
 use App\Engine\Actors\ActorProgramReader;
 use App\Engine\Actors\ActorResolver;
+use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\JournalPrompt;
@@ -54,7 +55,7 @@ final class TerminalChatState extends ActorState
      * Writes what the user typed in the program in the chat as the user's message, which the agent already has.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, CreateTerminalMessageCommand>
+     * @return Generator<mixed, AtomicCommandBatch>
      */
     #[Hook(HookType::PromptSubmitted)]
     public function onPromptSubmitted(HookCall $call): Generator
@@ -66,13 +67,25 @@ final class TerminalChatState extends ActorState
         }
 
         foreach (TerminalChat::query()->forAgent($this->actorId)->option() as $chat) {
-            yield new CreateTerminalMessageCommand($chat->owner_id, $chat->inbox_id, CreateMessageData::new($prompt), [
-                $this->actorId,
-            ]);
+            yield new AtomicCommandBatch($this->writeOf($chat, $prompt));
         }
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The command that writes the prompt in the chat as its owner, with the agent as its reader.
+     *
+     * @param  TerminalChat  $chat
+     * @param  string  $prompt
+     * @return Generator<int, CreateTerminalMessageCommand>
+     */
+    private function writeOf(TerminalChat $chat, string $prompt): Generator
+    {
+        yield new CreateTerminalMessageCommand($chat->owner_id, $chat->inbox_id, CreateMessageData::new($prompt), [
+            $this->actorId,
+        ]);
+    }
 
     /**
      * Whether the prompt is empty, the journal's own or the program's own feedback, so the user did not write it.

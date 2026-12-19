@@ -7,6 +7,7 @@ namespace App\Drivers\Codex;
 use App\Drivers\JsonLinesRun;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverOutputType;
+use App\Engine\Drivers\Enums\PromptOutcome;
 use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -44,9 +45,25 @@ final class AppServerRun extends JsonLinesRun
     #[Override]
     public function send(string $prompt, PromptDelivery $delivery): void
     {
-        $delivery->transfer(fn () => $this->writeJson(AppServerRequest::startTurn($this->sessionId(), $prompt)));
+        $outcome = $delivery->transfer(fn (): PromptOutcome => $this->startTurn($prompt));
 
-        $this->readTurn();
+        if ($outcome->is(PromptOutcome::Refused)) {
+            $this->deliver(DriverOutputType::TurnFailed);
+        }
+
+        if ($outcome->is(PromptOutcome::Taken)) {
+            $this->readTurn();
+        }
+    }
+
+    /**
+     * Requests a turn on the prompt, and reads whether the program started one.
+     */
+    private function startTurn(string $prompt): PromptOutcome
+    {
+        $this->writeJson(AppServerRequest::startTurn($this->sessionId(), $prompt));
+
+        return $this->responseTo(AppServerRequest::TURN_ID)->promptOutcome();
     }
 
     /**

@@ -42,8 +42,8 @@ final class MessageResource extends JournalResource implements ActionNotice, Mes
      * @param  string  $body
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
-     * @param  Option<bool>  $hasAnswer
-     * @param  Option<bool>  $awaitsOthers
+     * @param  Option<int>  $repliesByOthersCount
+     * @param  Option<int>  $awaitedReadersCount
      * @param  Option<Collection<int, InboxMemberResource>>  $inboxMembers
      * @param  Option<Collection<int, MessageReactionResource>>  $reactions
      * @param  Option<Collection<int, MessageReaderResource>>  $readers
@@ -64,8 +64,8 @@ final class MessageResource extends JournalResource implements ActionNotice, Mes
         public readonly string $body,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
-        public readonly Option $hasAnswer,
-        public readonly Option $awaitsOthers,
+        public readonly Option $repliesByOthersCount,
+        public readonly Option $awaitedReadersCount,
         #[RelatedResourceOf(InboxMember::class)]
         public readonly Option $inboxMembers,
         #[RelatedResourceOf(MessageReaction::class)]
@@ -90,7 +90,7 @@ final class MessageResource extends JournalResource implements ActionNotice, Mes
     #[Override]
     public function hasAnswer(): bool
     {
-        return $this->hasAnswer->getOrThrow(RelationNotSelected::named('hasAnswer'));
+        return $this->repliesByOthersCount->getOrThrow(RelationNotSelected::named('repliesByOthersCount')) > 0;
     }
 
     /**
@@ -99,7 +99,7 @@ final class MessageResource extends JournalResource implements ActionNotice, Mes
     #[Override]
     public function awaitsOthers(): bool
     {
-        return $this->awaitsOthers->getOrThrow(RelationNotSelected::named('awaitsOthers'));
+        return $this->awaitedReadersCount->getOrThrow(RelationNotSelected::named('awaitedReadersCount')) > 0;
     }
 
     /**

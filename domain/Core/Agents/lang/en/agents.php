@@ -172,7 +172,6 @@ return [
     'refused.delivery_changed' => 'These messages are no longer waiting, or were resumed already.',
     'refused.invalid_parent' => 'This agent already belongs to a parent, or would be its own parent.',
     'refused.key_reused' => 'This key was used before for other work. Use a new key for new work.',
-    'refused.delivery_backward' => 'These messages were handed to the agent already.',
     'refused.command_not_running' => 'No command of yours that reads ":command" is running. Name one command of the line exactly as you wrote it.',
     'refused.subject_without_inbox' => 'A turn about an inbox names the inbox.',
     'refused.busy' => ':name is busy. :reason Delete it with force to end its work.',
@@ -259,4 +258,8 @@ return [
     'filters.list.label.all' => 'All',
     'filters.list.label.journal' => 'Journal',
     'filters.list.label.terminal' => 'Terminal',
+
+    // ----------[ Turns ]----------
+
+    'turns.inbox_turn_runner.prompt_refused' => 'The driver did not take the messages.',
 ];

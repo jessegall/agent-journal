@@ -107,6 +107,7 @@ use Tests\Architecture\Validators\CodeStyle\UnpackedObjectValidator;
 use Tests\Architecture\Validators\CodeStyle\UntypedConstantScan;
 use Tests\Architecture\Validators\CodeStyle\UnusedParameterValidator;
 use Tests\Architecture\Validators\Data\BlankStringValidator;
+use Tests\Architecture\Validators\Data\BooleanOptionValidator;
 use Tests\Architecture\Validators\Data\BuildableValueValidator;
 use Tests\Architecture\Validators\Data\CommandDataValidator;
 use Tests\Architecture\Validators\Data\ConstructorValidationValidator;
@@ -611,6 +612,7 @@ final class CodeValidatorRegistry
         WrappedOptionValueValidator::class,
         NullableTypeValidator::class,
         OptionCastAttributeValidator::class,
+        BooleanOptionValidator::class,
         RelationIdsValidator::class,
         RelationHasValidator::class,
         ScriptWordValidator::class,

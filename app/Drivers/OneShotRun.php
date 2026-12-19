@@ -11,6 +11,7 @@ use App\Engine\Drivers\Contracts\RunningDriver;
 use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverOutputType;
+use App\Engine\Drivers\Enums\PromptOutcome;
 use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -44,11 +45,7 @@ abstract class OneShotRun implements RunningDriver
         $connection = $this->launcher->start($program);
 
         try {
-            $delivery->transfer(static function () use ($connection, $prompt): void {
-                $connection->write($prompt);
-
-                $connection->endInput();
-            });
+            $delivery->transfer(static fn (): PromptOutcome => self::handOver($connection, $prompt));
 
             $this->readTurn($connection);
         } finally {
@@ -78,6 +75,18 @@ abstract class OneShotRun implements RunningDriver
      * Reads what the call printed and delivers its answer and the turn's end.
      */
     abstract protected function readTurn(ProgramConnection $connection): void;
+
+    /**
+     * Writes the whole prompt to the call and ends its input.
+     */
+    private static function handOver(ProgramConnection $connection, string $prompt): PromptOutcome
+    {
+        $connection->write($prompt);
+
+        $connection->endInput();
+
+        return PromptOutcome::Taken;
+    }
 
     /**
      * Passes the tokens the program reported on to the run's listener.

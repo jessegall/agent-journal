@@ -24,6 +24,7 @@ final class PrepareUploadFoldersTest extends EngineTestCase
 
         $inboxes->create(label: 'Empty', members: [$member]);
         $inboxes->create(label: 'Elsewhere', members: [$this->newActor()]);
+
         $inboxes->send($withFile->id, 'Read this', files: UploadedFile::fake()->create('notes.txt', 2));
 
         $folders = $this->dispatch(new PrepareUploadFoldersCommand($member->getKey()));

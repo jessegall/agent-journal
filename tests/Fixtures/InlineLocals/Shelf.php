@@ -159,4 +159,17 @@ final class Shelf
 
         return true;
     }
+
+    public function labelBeforeRead(string $first): array
+    {
+        $label = $this->labelOf($first);
+        $before = $this->labelOf('before');
+
+        $this->place(
+            $label,
+            $first,
+        );
+
+        return [$before, $this->labelOf('after')];
+    }
 }

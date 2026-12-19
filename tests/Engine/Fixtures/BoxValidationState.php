@@ -123,6 +123,8 @@ final class BoxValidationState extends ActorState
         return [];
     }
 
+    // ----------[ Internals ]----------
+
     /**
      * Whether the call is of the forbidden tool.
      */

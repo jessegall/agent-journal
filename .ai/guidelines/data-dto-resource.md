@@ -7,7 +7,7 @@ A Spatie value class takes its base only from where its values go. Choose it whe
   - a model cast or custom cast column, a command receipt (what a handler's `handle()` returns);
   - a queued job, an event, an agent state's saved values, a file the journal writes and reads (a `Declarations` folder);
   - anything held inside one of these.
-- **Resource**: the Data that stands for a model. Only the model makes it, through its own method (`$task->asResource()`, which is `TaskResource::from($this)`); nothing outside the model builds one. It may be sent out of the journal or used inside it, such as handed by a command handler to a class it uses, but it is never stored and read back. A value that stands for a model but is stored stays Data.
+- **Resource**: the Data that stands for a model. Only the model makes it, through its own method (`$task->asResource()`, which is `TaskResource::from($this)`); nothing outside the model builds one. It may be sent out of the journal or used inside it, such as handed by a command handler to a class it uses, but it is never stored and read back. A value that stands for a model but is stored stays Data. What a domain's API gives back is this same Resource, under the small contract it implements, such as `MessageContract`.
 - **Dto**: its values never leave the server and are never stored. Values coming in (a request's input, a parsed command output, a Docker answer) may be a Dto.
 - A Dto is never named `...Data`. Name it for what it is (`DefaultAccountLabel`, `CheckoutFileOutput`), not for its base.
   The values of a command or of a model's own change are the exception: they are `<Verb><Model>Data`, also as a Dto

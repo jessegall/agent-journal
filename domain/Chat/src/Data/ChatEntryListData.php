@@ -16,6 +16,7 @@ use Inertia\ProvidesScrollMetadata;
 use Inertia\ScrollMetadata;
 use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -39,6 +40,8 @@ final class ChatEntryListData extends JournalData implements ScrollMetadataProvi
      * @param  list<ChatEntryData>  $items
      * @param  Option<string>  $previousPosition  the position of the entry just before; null at the start of the chat
      * @param  bool  $isAtEnd
+     * @param  Option<string>  $firstPosition  where the page begins, also when its first entry is gone since
+     * @param  Option<string>  $lastPosition  where the page ends, also when its last entry is gone since
      * @param  Option<string>  $firstUnreadKey  the first message the viewer had not read when it opened the chat with this page
      */
     public function __construct(
@@ -47,6 +50,10 @@ final class ChatEntryListData extends JournalData implements ScrollMetadataProvi
         public readonly array $items,
         public readonly Option $previousPosition,
         public readonly bool $isAtEnd,
+        #[Hidden]
+        public readonly Option $firstPosition,
+        #[Hidden]
+        public readonly Option $lastPosition,
         public readonly Option $firstUnreadKey = new None(),
     ) {}
 
@@ -60,9 +67,18 @@ final class ChatEntryListData extends JournalData implements ScrollMetadataProvi
      */
     public static function ofPage(string $chatKey, ChatEntryPage $page, array $items): self
     {
-        $position = $page->previous->map(static fn (ChronologicalPosition $previous): string => $previous->toText());
+        $previousPosition = $page->previous->map(self::textOf(...));
+        $firstPosition = $page->firstPosition()->map(self::textOf(...));
+        $lastPosition = $page->lastPosition()->map(self::textOf(...));
 
-        return new self($chatKey, $items, $position, ! $page->hasNewer);
+        return new self(
+            $chatKey,
+            $items,
+            $previousPosition,
+            ! $page->hasNewer,
+            $firstPosition,
+            $lastPosition,
+        );
     }
 
     /**
@@ -92,9 +108,9 @@ final class ChatEntryListData extends JournalData implements ScrollMetadataProvi
      */
     private function cursorToOlder(): Option
     {
-        $first = Option::fromValue($this->items[0] ?? null)->filter(fn (): bool => $this->previousPosition->isDefined());
-
-        return $first->map(static fn (ChatEntryData $entry): string => ChatEntryCursor::olderThan($entry->position));
+        return $this->firstPosition
+            ->filter(fn (): bool => $this->previousPosition->isDefined())
+            ->map(ChatEntryCursor::olderThan(...));
     }
 
     /**
@@ -104,8 +120,16 @@ final class ChatEntryListData extends JournalData implements ScrollMetadataProvi
      */
     private function cursorToNewer(): Option
     {
-        $last = Option::fromValue(array_last($this->items))->filterNot(fn (): bool => $this->isAtEnd);
+        return $this->lastPosition
+            ->filterNot(fn (): bool => $this->isAtEnd)
+            ->map(ChatEntryCursor::newerThan(...));
+    }
 
-        return $last->map(static fn (ChatEntryData $entry): string => ChatEntryCursor::newerThan($entry->position));
+    /**
+     * The position as a cursor holds it.
+     */
+    private static function textOf(ChronologicalPosition $position): string
+    {
+        return $position->toText();
     }
 }

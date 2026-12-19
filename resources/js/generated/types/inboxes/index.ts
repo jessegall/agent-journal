@@ -148,8 +148,8 @@ readonly number: number,
 readonly body: string,
 readonly createdAt: string,
 readonly updatedAt: string,
-readonly hasAnswer: boolean | null,
-readonly awaitsOthers: boolean | null,
+readonly repliesByOthersCount: number | null,
+readonly awaitedReadersCount: number | null,
 readonly inboxMembers: InboxMemberResource[] | null,
 readonly reactions: MessageReactionResource[] | null,
 readonly readers: MessageReaderResource[] | null,
@@ -191,7 +191,7 @@ readonly label: string,
 export type UpdateMessageData = {
 readonly body: string,
 };
-export type UploadFolder = {
+export type UploadFolderData = {
 readonly name: string,
 readonly path: string,
 };

@@ -9,20 +9,17 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
-use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
-use App\Engine\States\Enums\HookType;
 use Generator;
 
 #[Handles(ReceiveHookCallCommand::class)]
 final readonly class ReceiveHookCallHandler extends CommandHandler
 {
-    public function __construct(private CommandBus $commands, private CurrentRun $run) {}
+    public function __construct(private CommandBus $commands) {}
 
     /**
-     * Gives the call to the states of the run's actor and records it with their response once that is written down; a stop
-     * the states let through is noted, so the words the turn closed with are its reply.
+     * Gives the call to the states of the run's actor and records it with their response once that is written down.
      *
      * @param  ReceiveHookCallCommand  $command
      * @param  DriverRun  $run
@@ -31,11 +28,6 @@ final readonly class ReceiveHookCallHandler extends CommandHandler
     public function handle(ReceiveHookCallCommand $command, DriverRun $run): Generator
     {
         $response = $this->commands->dispatch(new ListenHookCommand($run->actor_id, $command->call));
-        $isAcceptedStop = $command->call->isOf(HookType::StopRequested) && $response->refusal()->isEmpty();
-
-        if ($isAcceptedStop) {
-            $this->run->acceptStop();
-        }
 
         yield new RecordHookCallCommand($command->runId, $command->call, $response);
 

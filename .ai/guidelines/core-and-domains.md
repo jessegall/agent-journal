@@ -68,7 +68,7 @@
 - A domain names each domain it uses itself in `dependencies()`, also when another one it requires brings it along
   (`DomainRequirementValidator`).
 - What a domain may use of one it names is what that domain offers: its API, its events to listen to, its contracts to fill
-  in, the values its API takes and gives back, its models as the type of what the API gave, and the layout a child page
+  in, the values its API takes and gives back with the contracts and filters that name them, and the layout a child page
   extends. Its helpers, its commands, its statuses and the records below a record are its own: ask its API, or let it do the
   work. A record of a domain it requires is linked by its id and a declared relation; a record of any other domain is not held at all (`ForeignUseValidator`). A state may listen to any
   event of a domain it requires and answer it with that domain's commands.

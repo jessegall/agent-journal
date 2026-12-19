@@ -95,9 +95,10 @@ final class ProfileRootStateTest extends EngineTestCase
 
     public function test_a_changed_profile_counts_from_the_next_tool(): void
     {
+        $profileId = $this->limitTo(['tools' => ['read']]);
         $before = $this->request('Bash', ToolType::Shell);
 
-        $this->dispatch(new UpdateProfileCommand($this->limitTo(['tools' => ['read']]), UpdateProfileData::from([
+        $this->dispatch(new UpdateProfileCommand($profileId, UpdateProfileData::from([
             'access' => ['tools' => ['read', 'shell']],
         ])));
 

@@ -88,7 +88,9 @@ final class InboxFiltersTest extends EngineTestCase
     {
         $actor = $this->actor();
         $inboxes = $this->domain(Inboxes::class);
+
         $inboxes->create(label: 'Half done', members: [$actor]);
+
         $found = $inboxes->create(label: '50% done', members: [$actor]);
 
         $page = $inboxes->paginate(5, InboxFilters::forActor($actor)->labelContains('% DONE')->withUnreadCount($actor));

@@ -9,7 +9,9 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Drivers\PromptDelivery;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Projects\WorkingFolderReader;
 use App\Engine\Sessions\SessionRunner;
 use App\Engine\Sessions\SessionSettings;
@@ -20,7 +22,6 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Uploads\UploadMountResolver;
 use Domain\Core\Inboxes\Contracts\Inboxes;
-use Domain\Core\Inboxes\MessageFilters;
 
 /**
  * Runs an agent's turn in an inbox and writes the reply the turn ends with there.
@@ -72,11 +73,10 @@ final readonly class InboxTurnRunner
      */
     public function keepWaiting(string $actorId, string $inboxId, array $messageIds, DomainRefusal $refusal): void
     {
-        $causeKey = self::causeKeyOf($inboxId, $messageIds);
         $reason = Option::fromValue($refusal->getMessage());
-        $observation = new DeliveryObservation($causeKey, $messageIds, TurnDeliveryStatus::Waiting, $reason);
+        $observation = self::observationOf($inboxId, $messageIds, TurnDeliveryStatus::Waiting, $reason);
 
-        $this->commands->dispatch(new RecordTurnDeliveryCommand($actorId, $inboxId, $observation));
+        $this->record($actorId, $inboxId, $observation);
     }
 
     /**
@@ -126,7 +126,8 @@ final readonly class InboxTurnRunner
 
     /**
      * The delivery of the messages: recorded as being handed over just before the program may take them, and as taken,
-     * with the agent recorded as their reader, once it did; a turn about something else follows nothing.
+     * with the agent recorded as their reader, once it did; refused, they wait for Resume. A turn about something else
+     * follows nothing.
      *
      * @param  string  $actorId
      * @param  string  $inboxId
@@ -139,19 +140,24 @@ final readonly class InboxTurnRunner
             return PromptDelivery::unfollowed();
         }
 
-        $sendingObservation = $this->observationOf($inboxId, $messageIds, TurnDeliveryStatus::Sending);
-        $acceptedObservation = $this->observationOf($inboxId, $messageIds, TurnDeliveryStatus::Accepted);
+        $sendingObservation = self::observationOf($inboxId, $messageIds, TurnDeliveryStatus::Sending);
+        $acceptedObservation = self::observationOf($inboxId, $messageIds, TurnDeliveryStatus::Accepted);
+        $reason = new Some(__('agents.turns.inbox_turn_runner.prompt_refused'));
+        $refusedObservation = self::observationOf($inboxId, $messageIds, TurnDeliveryStatus::Waiting, $reason);
 
         return new PromptDelivery(
-            function () use ($actorId, $inboxId, $sendingObservation): void {
-                $this->commands->dispatch(new RecordTurnDeliveryCommand($actorId, $inboxId, $sendingObservation));
-            },
-            function () use ($actorId, $inboxId, $acceptedObservation, $messageIds): void {
-                $this->commands->dispatch(new RecordTurnDeliveryCommand($actorId, $inboxId, $acceptedObservation));
-
-                $this->inboxes->findMessages(MessageFilters::inInbox($inboxId)->only($messageIds));
-            },
+            fn () => $this->record($actorId, $inboxId, $sendingObservation),
+            fn () => $this->record($actorId, $inboxId, $acceptedObservation),
+            fn () => $this->record($actorId, $inboxId, $refusedObservation),
         );
+    }
+
+    /**
+     * Records what the turn observed of the delivery.
+     */
+    private function record(string $actorId, string $inboxId, DeliveryObservation $observation): void
+    {
+        $this->commands->dispatch(new RecordTurnDeliveryCommand($actorId, $inboxId, $observation));
     }
 
     /**
@@ -160,14 +166,16 @@ final readonly class InboxTurnRunner
      * @param  string  $inboxId
      * @param  list<string>  $messageIds
      * @param  TurnDeliveryStatus  $status
+     * @param  Option<string>  $reason  why the messages wait again
      * @return DeliveryObservation
      */
     private static function observationOf(
         string $inboxId,
         array $messageIds,
         TurnDeliveryStatus $status,
+        Option $reason = new None(),
     ): DeliveryObservation {
-        return new DeliveryObservation(self::causeKeyOf($inboxId, $messageIds), $messageIds, $status);
+        return new DeliveryObservation(self::causeKeyOf($inboxId, $messageIds), $messageIds, $status, $reason);
     }
 
     /**

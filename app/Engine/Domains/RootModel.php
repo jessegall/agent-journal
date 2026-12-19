@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Domains;
 
 use App\Engine\Options\Option;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Collection;
 
 /**
  * The root of a domain: a model addressed by its own id. Only a root is a command's target.
@@ -26,22 +26,22 @@ abstract class RootModel extends DomainModel
     }
 
     /**
-     * The root with this id, locked for the running command; refused when there is none.
-     */
-    public static function findLockedOrFail(string $id): static
-    {
-        return static::findLocked($id)->getOrThrow(new ModelNotFoundException()->setModel(static::class, [$id]));
-    }
-
-    /**
-     * The root with this id, locked for the running command; none when there is none.
+     * The roots with these ids by their id, locked for the running command in the order of their ids; an id no root has
+     * is left out.
      *
-     * @param  string  $id
-     * @return Option<static>
+     * @param  list<string>  $ids
+     * @return Collection<string, static>
      */
-    public static function findLocked(string $id): Option
+    public static function lockMany(array $ids): Collection
     {
-        return new static()->newQuery()->whereKey($id)->lockForUpdate()->option();
+        $query = new static()->newQuery();
+
+        return $query->whereKey($ids)
+            ->orderBy($query->getModel()->getKeyName())
+            ->lockForUpdate()
+            ->get()
+            ->toBase()
+            ->keyBy(static fn (self $root): string => $root->getKey());
     }
 
     /**

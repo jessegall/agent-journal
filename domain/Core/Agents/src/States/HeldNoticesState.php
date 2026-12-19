@@ -14,6 +14,7 @@ use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
+use App\Engine\States\OnDelivery;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\States\Concerns\ForgetsLeftInboxes;
@@ -88,7 +89,7 @@ final class HeldNoticesState extends ActorState
      * Gives the agent its held notices when its turn starts.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, ContextLine|ReadMessageCommand>
+     * @return Generator<mixed, ContextLine|OnDelivery>
      */
     #[Hook(HookType::SessionStarted)]
     public function onSessionStarted(HookCall $call): Generator
@@ -100,7 +101,7 @@ final class HeldNoticesState extends ActorState
      * Gives the agent its held notices before its next tool.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, ContextLine|ReadMessageCommand>
+     * @return Generator<mixed, ContextLine|OnDelivery>
      */
     #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): Generator
@@ -112,7 +113,7 @@ final class HeldNoticesState extends ActorState
      * Gives the agent its held notices with the prompt it is sent.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, ContextLine|ReadMessageCommand>
+     * @return Generator<mixed, ContextLine|OnDelivery>
      */
     #[Hook(HookType::PromptSubmitted)]
     public function onPromptSubmitted(HookCall $call): Generator
@@ -157,21 +158,30 @@ final class HeldNoticesState extends ActorState
     // ----------[ Internals ]----------
 
     /**
-     * The held notices as lines, each message's notice with the read of its message; the notices are given once.
+     * The held notices as lines, let go once the agent is shown them: a refused tool shows only its refusal.
      *
-     * @return Generator<mixed, ContextLine|ReadMessageCommand>
+     * @return Generator<mixed, ContextLine|OnDelivery>
      */
     private function noticeLines(): Generator
     {
-        $notices = $this->heldNotices;
+        foreach ($this->heldNotices as $text) {
+            yield new ContextLine($text);
+        }
+
+        yield new OnDelivery($this->release(...));
+    }
+
+    /**
+     * Lets go of every held notice, with the read of each message one was about.
+     *
+     * @return Generator<mixed, ReadMessageCommand>
+     */
+    private function release(): Generator
+    {
         $inboxIds = $this->heldInboxIds;
 
         $this->heldNotices = [];
         $this->heldInboxIds = [];
-
-        foreach ($notices as $text) {
-            yield new ContextLine($text);
-        }
 
         foreach ($inboxIds as $source => $inboxId) {
             yield new ReadMessageCommand($inboxId, substr($source, strlen('message:')));

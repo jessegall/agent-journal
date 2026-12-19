@@ -191,6 +191,8 @@ public function assignMessage(Message $message): void
   that may be missing is `LiveProp|Option` with its resolver giving the `Option`, a setting that may be missing comes in
   through `#[ConfigOption('<key>')]`, and what a vendor gives goes into `Option::fromValue()` where it comes in
   (`NullableTypeValidator`, `php tools/refactor null-options --apply`, which lists what it leaves for a hand fix).
+- A yes or no is never an `Option`, as that gives three answers: it is the plain bool. A fact that has to be asked for is a
+  method that throws when it was not, and a third answer is an enum (`BooleanOptionValidator`).
 - A value there only sometimes is made with one maker, never a ternary between `new Some(...)` and `new None()`:
   `Option::fromValue($value)` when the value itself may be null, a blank text or an empty list, which it all gives as
   empty (0 and false are values), `Option::when($condition, $value)` when something else
@@ -246,6 +248,9 @@ public function assignMessage(Message $message): void
   when it is not, so no handler reads an optional id and looks it up itself. Each binding attribute is handed its property by the reflector (`PropertyAttribute`) and
   reads, resolves and names it itself; code never reaches back to the property beside its attribute (`PropertyAttributeValidator`). One attribute is read with `findAttribute(X::class)`, an Option, never
   `attributes(X)->first()` (`php tools/refactor find-attribute --apply`). A handler only calls models, checks nothing itself, and uses only idempotent classes. It calls no `assert...` method of a model: the model asserts its own rules inside the constructor or change it offers (`HandlerAssertValidator`).
+- The bus locks every root a command names in one order, by class and id, so two commands never wait for each other. A
+  command that changes a root it has no target for, such as an inbox its text names, gives those ids in
+  `furtherRootIds()`.
 - A handler gives back the record it created or changed (the model, or the resource another command answered), never
   its id; the caller reads the id (`HandlerReturnsRecordValidator`).
 - A command says what dispatching it gives back with `@extends Command<T>` (or its base, `@extends TaskCommand<T>`):
@@ -312,14 +317,13 @@ public function assignMessage(Message $message): void
   provider, settings, states, its pages and the screens it adds to another page (`screens()`, through `ScreenProvider`) and its `navigation()` (a `Navigation` of
   `NavigationItem`s and `NavigationGroup`s).
   Nothing is discovered.
-- What an API exposes and what its calls look like stands in "A domain's API exposes only what others need". It goes before
-  the lines below, which hold for the API of a domain that is not rebuilt to it yet.
-- Each domain has exactly one API, `<Name>Api` (`TasksApi`), also when it is still empty. Its domain class declares it
-  in `api()` (`DomainApiValidator`). It is for access from outside the domain only:
-  another domain, or core, reads and writes the domain through it and nothing else. Its reads return the Resources of the domain's
-  own models or an `Option` of one, never a model and never null; outside its domain a model is only named as its
-  Resource (`ApiModelReturnValidator`, `php tools/refactor api-resources --apply`); its writes dispatch the domain's
-  own commands and give back their result.
+- Each domain has exactly one API, also when it is still empty, and its domain class declares it in `api()`
+  (`DomainApiValidator`). It is for access from outside the domain only: another domain, or core, reads and writes the
+  domain through it and nothing else. What it exposes and how it is built stands in "A domain's API exposes only what
+  others need".
+- A domain that is not rebuilt to that shape yet has only its class, `TasksApi`. Its reads return the Resources of the
+  domain's own models or an `Option` of one, never a model and never null (`ApiModelReturnValidator`, `php tools/refactor
+  api-resources --apply`); its writes dispatch the domain's own commands and give back their result.
 - The domain is the only place that queries its own models: code outside it (core, another domain, a
   page or listener of another domain) never calls a static read, a scope or a query on them, and reads and writes the
   domain only through its API.
@@ -336,7 +340,7 @@ public function assignMessage(Message $message): void
   code outside a domain querying its models.
 - An API never returns a query of any kind, a builder, a relation or a `ListQuery` (`StoreQueryValidator`): every read returns the records themselves. A domain's own list page builds its `ListQuery` from its own
   models (`new ListQuery(Task::query()->newestNumberFirst())`); a page listing another domain's records gets one
-  finished page of their Resources, or of their list items, from that domain's API, `paginator(...)` returning a
+  finished page of their Resources, or of their list items, from that domain's API, `paginate(...)` returning a
   `LengthAwarePaginator`, and hands it to the layout as `new FinishedPage($paginator)`. Both are a `ListSource`.
 - The enabled domains are listed by class in `config/journal.php`, outside the app; the app never names a domain
   (`CoreNamesDomainValidator`). A listed domain whose required domain is not enabled is left out, and so is every domain

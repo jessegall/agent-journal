@@ -38,6 +38,19 @@ final class AppServerDriverTest extends EngineTestCase
         $this->assertSame(['begin', 'taken'], $counted->moments);
     }
 
+    public function test_a_turn_the_program_refuses_fails_and_its_prompt_is_not_taken(): void
+    {
+        $counted = new CountedDelivery();
+        $events = new EventRecorder();
+        $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-app-server-refused-turn.jsonl'));
+        $run = new AppServerDriver($program)->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Luna, 'fake-cwd', 'unused', accountId: None::create(), effort: None::create(), resumedSessionId: None::create()), $events);
+
+        $run->send('Reply with exactly the word: apple', $counted->delivery());
+
+        $this->assertSame(['begin', 'refused'], $counted->moments);
+        $this->assertSame([DriverOutputType::TurnFailed], $events->turnEnds);
+    }
+
     public function test_two_turns_are_replied_and_a_third_is_stopped(): void
     {
         $events = new EventRecorder();

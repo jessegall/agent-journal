@@ -14,6 +14,7 @@ use App\Engine\Drivers\Contracts\TerminalConnection;
 use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverOutputType;
+use App\Engine\Drivers\Enums\PromptOutcome;
 use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -82,7 +83,11 @@ abstract class InteractiveRun implements RunningDriver
 
         $this->isBusy = true;
 
-        $delivery->transfer(fn () => $this->handOver($prompt));
+        $delivery->transfer(function () use ($prompt): PromptOutcome {
+            $this->handOver($prompt);
+
+            return PromptOutcome::Taken;
+        });
 
         $this->readTurn($this->terminal->get(), $token);
 

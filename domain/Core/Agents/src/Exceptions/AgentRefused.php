@@ -77,14 +77,6 @@ final class AgentRefused extends DomainRefusal
     }
 
     /**
-     * Refuses to move the delivery of waiting messages back to a step it passed.
-     */
-    public static function deliveryBackward(): self
-    {
-        return new self('agent.delivery_backward', __('agents.refused.delivery_backward'));
-    }
-
-    /**
      * Refuses to resume a delivery that is no longer waiting or changed since it was shown.
      */
     public static function deliveryChanged(): self

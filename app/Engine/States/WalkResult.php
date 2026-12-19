@@ -145,13 +145,13 @@ final class WalkResult
     }
 
     /**
-     * Runs the effects whose answer the walk chose, taking the states and messages they yield; drops the others.
+     * Runs each effect that waited for the walk's answer, taking the states and messages it yields.
      */
     public function settle(): void
     {
         foreach ($this->deliveries as [$position, $delivery]) {
-            if ($delivery->isSelectedBy($this)) {
-                $this->addDelivered($position, $delivery);
+            foreach ($delivery->yieldsAfter($this) as $yielded) {
+                $this->addAt($position, OnDelivery::class, $yielded);
             }
         }
 
@@ -238,16 +238,6 @@ final class WalkResult
         }
 
         return [$this->reachedFrames, $delivery];
-    }
-
-    /**
-     * Runs a chosen effect and takes what it yields as if the frame that yielded it had.
-     */
-    private function addDelivered(int $position, OnDelivery $delivery): void
-    {
-        foreach (($delivery->commit)() as $yielded) {
-            $this->addAt($position, OnDelivery::class, $yielded);
-        }
     }
 
     /**

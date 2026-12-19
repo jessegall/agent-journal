@@ -19,10 +19,12 @@ use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\Models\Message;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\States\ClosingWordsState;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\Event;
+use RuntimeException;
 
 #[StateTest(ClosingWordsState::class)]
 final class ClosingWordsStateTest extends EngineTestCase
@@ -59,6 +61,29 @@ final class ClosingWordsStateTest extends EngineTestCase
         $closing = array_filter($this->messagesOf($chat), static fn ($message): bool => $message->body === self::SAMPLE_CLOSING_WORDS);
 
         $this->assertCount(2, $closing);
+    }
+
+    public function test_closing_words_that_could_not_be_written_are_written_at_the_next_stop(): void
+    {
+        $chat = $this->chat();
+        $isFailing = true;
+
+        Message::creating(static function () use (&$isFailing): void {
+            if ($isFailing) {
+                throw new RuntimeException('The database is gone.');
+            }
+        });
+
+        $this->assertThrows(
+            fn () => $this->hook($chat, 'Stop', ['last_assistant_message' => self::SAMPLE_CLOSING_WORDS]),
+            RuntimeException::class,
+        );
+
+        $isFailing = false;
+
+        $this->hook($chat, 'Stop', ['last_assistant_message' => self::SAMPLE_CLOSING_WORDS]);
+
+        $this->assertCount(1, $this->messagesOf($chat));
     }
 
     public function test_a_stop_without_closing_words_writes_nothing(): void

@@ -48,4 +48,36 @@ final class ChatEntryPage extends JournalDto
     {
         return $this->records->whereInstanceOf(ChatMark::class)->values();
     }
+
+    /**
+     * Where the page begins; none for a page without entries.
+     *
+     * @return Option<ChronologicalPosition>
+     */
+    public function firstPosition(): Option
+    {
+        return Option::fromValue($this->records->first())->map(self::positionOf(...));
+    }
+
+    /**
+     * Where the page ends; none for a page without entries.
+     *
+     * @return Option<ChronologicalPosition>
+     */
+    public function lastPosition(): Option
+    {
+        return Option::fromValue($this->records->last())->map(self::positionOf(...));
+    }
+
+    /**
+     * The place in time of a message or a mark.
+     */
+    public static function positionOf(MessageHeader|ChatMark $record): ChronologicalPosition
+    {
+        if ($record instanceof ChatMark) {
+            return ChronologicalPosition::of($record);
+        }
+
+        return ChronologicalPosition::at($record->createdAt, $record->id);
+    }
 }

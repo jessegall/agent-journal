@@ -223,6 +223,7 @@ readonly email: string | null,
 export type CodexLogin = {
 readonly tokens: Record<string, any>,
 };
+export type CommandData = object;
 export type CommandListNode = {
 readonly items: NodeSequence,
 };

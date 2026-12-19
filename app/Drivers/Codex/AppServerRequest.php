@@ -24,7 +24,7 @@ final class AppServerRequest
     /**
      * The turn id.
      */
-    private const string TURN_ID = 'turn';
+    public const string TURN_ID = 'turn';
 
     /**
      * The client name.

@@ -38,3 +38,27 @@ A domain nobody asks anything of has an empty API.
 - A thing that always follows from a read belongs to the read: fetching messages as an actor opens them, and a list of
   headers does not.
 - The domain itself uses its own models and commands, never its API.
+
+## How one is built
+
+Inboxes shows every piece; build the next one in this order.
+
+1. **The contract**: an interface in the domain's `Contracts`, named after the domain, `Inboxes`. It extends
+   `ResourceApi` when other domains look its records up, else `DomainApi`, and binds its class with
+   `#[Bind(InboxesApi::class)]`. Tests and callers take it with `domain(Inboxes::class)` or in their constructor.
+2. **The class**: `InboxesApi`, named in the domain class's `api()`. Each method reads with the filters, or dispatches one
+   command; nothing else.
+3. **The records**: a small interface per record that extends `ApiRecord`, such as `MessageContract`. It names the facts
+   others use and nothing more. The model's Resource implements it, so no second value is written.
+   - A fact that is always there is a property; one that has to be asked for with a filter is a method that gives the plain
+     value and throws `RelationNotSelected` when it was not asked for: `unreadCount(): int`, `hasAnswer(): bool`.
+   - An `Option` stands only around a value that can truly be missing, never around a yes or no, a count or a list.
+4. **The filters**: a class per record that extends `ResourceFilters`, such as `MessageFilters`. It starts with where to
+   look (`inInbox($id)`, `acrossInboxes()`), each step calls a scope of the model, a step that loads something is named
+   `with...`, and one that says how much to read is bounded. Write only the steps somebody uses.
+5. **The Data of a command that the API fills**: it extends `CommandData` and has a `new(...)` that checks its rules, as
+   `CreateMessageData::new($body, ...$files)`; a tool and a page make it with `::from($request)`
+   (`CommandDataValidator`, `php tools/refactor command-data --apply`).
+6. **What goes**: every method the five questions remove, with the commands, queries and tests only it used.
+
+When an architecture rule refuses this shape, the rule is changed to fit it, never the shape to fit the rule.

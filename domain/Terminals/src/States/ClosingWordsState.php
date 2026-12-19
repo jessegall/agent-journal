@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\States;
 
+use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -12,6 +13,7 @@ use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
+use App\Engine\States\OnDelivery;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Terminals\Commands\CreateTerminalMessage\CreateTerminalMessageCommand;
@@ -32,6 +34,8 @@ final class ClosingWordsState extends ActorState
      */
     public Option $writtenWords;
 
+    // ----------[ Hooks ]----------
+
     /**
      * Starts a new turn, which may close with the same words.
      *
@@ -47,10 +51,11 @@ final class ClosingWordsState extends ActorState
     }
 
     /**
-     * Writes the closing words of the agent's turn in the chat as the agent's message, once.
+     * Writes the closing words of the agent's turn in the chat as the agent's message, once: the reply of its turn when
+     * the agent may stop.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, CreateTerminalMessageCommand>
+     * @return Generator<mixed, OnDelivery>
      */
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): Generator
@@ -68,7 +73,35 @@ final class ClosingWordsState extends ActorState
         foreach (TerminalChat::query()->forAgent($this->actorId)->option() as $chat) {
             $this->writtenWords = new Some($words);
 
-            yield new CreateTerminalMessageCommand($this->actorId, $chat->inbox_id, CreateMessageData::new($words), [], isClosingWords: true);
+            yield new OnDelivery(
+                fn (): array => [$this->batchOf($chat->inbox_id, $words, isTurnReply: true)],
+                otherwise: new Some(fn (): array => [$this->batchOf($chat->inbox_id, $words, isTurnReply: false)]),
+            );
         }
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * The write of the words in the inbox, in the transaction of the hook: the words count as written only when it succeeds.
+     */
+    private function batchOf(string $inboxId, string $words, bool $isTurnReply): AtomicCommandBatch
+    {
+        return new AtomicCommandBatch($this->writeOf($inboxId, $words, $isTurnReply));
+    }
+
+    /**
+     * The command that writes the words in the inbox as the agent.
+     *
+     * @param  string  $inboxId
+     * @param  string  $words
+     * @param  bool  $isTurnReply
+     * @return Generator<int, CreateTerminalMessageCommand>
+     */
+    private function writeOf(string $inboxId, string $words, bool $isTurnReply): Generator
+    {
+        $data = CreateMessageData::new($words);
+
+        yield new CreateTerminalMessageCommand($this->actorId, $inboxId, $data, [], $isTurnReply);
     }
 }

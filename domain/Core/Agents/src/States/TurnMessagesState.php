@@ -81,7 +81,7 @@ final class TurnMessagesState extends ActorState
      * Gives the agent the messages with the tool it just finished.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, ContextLine|ReadMessagesCommand>
+     * @return Generator<mixed, ContextLine|OnDelivery>
      */
     #[Hook(HookType::ToolFinished)]
     public function onToolFinished(HookCall $call): Generator
@@ -90,7 +90,7 @@ final class TurnMessagesState extends ActorState
 
         if ($messageIds !== []) {
             yield new ContextLine($this->textAfter(__('agents.states.turn_messages.while_working'), $messageIds));
-            yield from $this->read($messageIds);
+            yield new OnDelivery(fn (): Generator => $this->read($messageIds));
         }
     }
 

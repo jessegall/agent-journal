@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Concerns\AccessesCommandProperty;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Exceptions\TargetUnresolved;
+use App\Engine\Bus\LockedRootRegistry;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -60,35 +61,58 @@ final class Target implements PropertyAttribute
     }
 
     /**
-     * The root or actor the property's id stands for in the command, or a list of them for a list of ids.
+     * The ids of the roots the property names in the command, by their class; empty for an actor and for an id left out.
+     *
+     * @param  Command  $command
+     * @return array<class-string<RootModel>, list<string>>
      */
-    public function targetIn(Command $command, ActorResolver $actors): mixed
+    public function rootIdsIn(Command $command): array
+    {
+        $value = $this->valueIn($command);
+        $values = is_iterable($value) ? [...$value] : [$value];
+        $ids = array_values(array_map(strval(...), $values));
+
+        return $this->recordClass()
+            ->filter(static fn (): bool => $ids !== [])
+            ->map(static fn (string $class): array => [$class => $ids])
+            ->getOrElse([]);
+    }
+
+    /**
+     * The locked root or the actor the property's id stands for in the command, or a list of them for a list of ids.
+     */
+    public function targetIn(Command $command, LockedRootRegistry $roots, ActorResolver $actors): mixed
     {
         $value = $this->valueIn($command);
 
         if ($value instanceof Option) {
-            return $value->flatMap($this->foundTargetOf($command, ?, $actors));
+            return $value->flatMap($this->foundTargetOf($command, ?, $roots, $actors));
         }
 
         if (is_array($value)) {
-            return array_map($this->targetOf($command, ?, $actors), $value);
+            return array_map($this->targetOf($command, ?, $roots, $actors), $value);
         }
 
-        return $this->targetOf($command, $value, $actors);
+        return $this->targetOf($command, $value, $roots, $actors);
     }
 
     /**
-     * The root, loaded and locked, or the actor the id stands for; none when no record has the id.
+     * The locked root or the actor the id stands for; none when no record has the id.
      *
      * @param  Command  $command
      * @param  mixed  $id
+     * @param  LockedRootRegistry  $roots
      * @param  ActorResolver  $actors
      * @return Option<object>
      */
-    private function foundTargetOf(Command $command, mixed $id, ActorResolver $actors): Option
-    {
+    private function foundTargetOf(
+        Command $command,
+        mixed $id,
+        LockedRootRegistry $roots,
+        ActorResolver $actors,
+    ): Option {
         if (Reflector::isStrictSubtype($this->class, RootModel::class)) {
-            return $this->class::findLocked((string) $id);
+            return $roots->find($this->class, (string) $id);
         }
 
         if (Reflector::matchesType($this->class, Actor::class)) {
@@ -99,12 +123,12 @@ final class Target implements PropertyAttribute
     }
 
     /**
-     * The root, loaded and locked, or the actor the id stands for.
+     * The locked root or the actor the id stands for.
      */
-    private function targetOf(Command $command, mixed $id, ActorResolver $actors): object
+    private function targetOf(Command $command, mixed $id, LockedRootRegistry $roots, ActorResolver $actors): object
     {
         if (Reflector::isStrictSubtype($this->class, RootModel::class)) {
-            return $this->class::findLockedOrFail((string) $id);
+            return $roots->findOrFail($this->class, (string) $id);
         }
 
         if (Reflector::matchesType($this->class, Actor::class)) {

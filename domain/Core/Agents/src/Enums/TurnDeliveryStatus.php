@@ -17,25 +17,4 @@ enum TurnDeliveryStatus: string
     case Waiting = 'waiting';
     case Sending = 'sending';
     case Accepted = 'accepted';
-
-    /**
-     * Whether a delivery of that status may get this one: never an earlier one, but any after it was accepted, as for a
-     * message marked unread again.
-     */
-    public function canFollow(self $previous): bool
-    {
-        return $previous->is(self::Accepted) || $this->step() >= $previous->step();
-    }
-
-    /**
-     * The place of the status in a delivery's way.
-     */
-    private function step(): int
-    {
-        return match ($this) {
-            self::Waiting => 0,
-            self::Sending => 1,
-            self::Accepted => 2,
-        };
-    }
 }

@@ -15,9 +15,12 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Inboxes\Commands\MessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\Dto\TaggedReplyText;
 use Domain\Core\Inboxes\Dto\TurnReply;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Replies\TaggedReply;
 use Domain\Core\Inboxes\Resources\MessageResource;
+use Override;
 
 /**
  * Writes the reply an agent's turn ended with in the inbox the turn worked in, as the journal itself does after the
@@ -49,6 +52,23 @@ final readonly class WriteTurnReplyCommand extends MessageCommand implements Aut
         public Option $turnId = new None(),
         public Option $closingHookId = new None(),
     ) {}
+
+    /**
+     * The inboxes of the messages the words answer with the reply command.
+     */
+    #[Override]
+    public function furtherRootIds(): array
+    {
+        return [Inbox::class => array_column($this->taggedText()->replies, 'inboxId')];
+    }
+
+    /**
+     * The words of the turn, split at each reply command in them.
+     */
+    public function taggedText(): TaggedReplyText
+    {
+        return new TaggedReply()->textOf($this->data->body);
+    }
 
     /**
      * The turn the reply ends, in the run; none for a reply of no known turn.

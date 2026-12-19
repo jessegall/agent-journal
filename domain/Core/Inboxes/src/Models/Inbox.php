@@ -240,19 +240,6 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     }
 
     /**
-     * Records the actor as a reader of the messages it has not read yet.
-     *
-     * @param  Actor  $actor
-     * @param  list<string>  $messageIds
-     */
-    public function readMessages(Actor $actor, array $messageIds): void
-    {
-        foreach ($this->getMessagesUnreadBy($actor, $messageIds) as $message) {
-            $message->read($actor);
-        }
-    }
-
-    /**
      * Adds the answer final words gave to the message with the reply command, as a reply to it; a message the actor
      * already replied to keeps that one reply, and the dropped answer is announced.
      */

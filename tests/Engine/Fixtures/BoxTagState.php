@@ -59,6 +59,8 @@ final class BoxTagState extends ActorState
         $this->stocked++;
     }
 
+    // ----------[ Hooks ]----------
+
     /**
      * @param  HookCall  $call
      * @return Generator<mixed, StateResponse|StartWithHook|OnDelivery>
@@ -83,6 +85,8 @@ final class BoxTagState extends ActorState
             yield StateResponse::deny(self::REFUSED_SHIP_TOOL);
         }
     }
+
+    // ----------[ Internals ]----------
 
     /**
      * Counts a shipment.

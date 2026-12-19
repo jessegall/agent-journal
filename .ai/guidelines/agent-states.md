@@ -26,9 +26,11 @@
   state takes another place.
 - A state that pushes a child while it answers a hook yields `StartWithHook`: the child enters at once and answers that
   same hook call, before the walk goes on.
-- An effect that only holds when the agent is shown the answer, such as marking a notice delivered, is yielded as
-  `OnDelivery`: it runs only when the answer it belongs to is the one the walk chose, and is dropped when another state
-  refused the hook call.
+- An effect that only holds when the agent is shown the answer, such as letting go of a notice and marking its message
+  read, is yielded as `OnDelivery`: it runs only when the answer it belongs to is the one the walk chose. A refused call
+  shows the agent only the refusal, so its notices stay held.
+- A write whose state must not count it as done when it fails is yielded in an `AtomicCommandBatch`: it runs in the
+  transaction of the hook, and a failure undoes the state with it.
 - A state that finished stays silent until it leaves. Children leave before their parents, so a parent with work still
   open beneath it stays.
 

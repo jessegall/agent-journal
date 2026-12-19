@@ -12,10 +12,13 @@ use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Entries\ChatEntryCursor;
 use Domain\Chat\Entries\ChatEntryPager;
+use Domain\Chat\Entries\ChatEntryReader;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
+use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -46,6 +49,28 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $this->assertSame($expected, $actual);
 
         $this->assertNull($oldest['previousPosition']);
+    }
+
+    public function test_a_page_whose_messages_were_all_deleted_since_still_leads_to_the_pages_beside_it(): void
+    {
+        $chatId = $this->chatWith($this->actor());
+
+        $this->writeMessages($chatId, self::MESSAGE_COUNT);
+
+        $newest = $this->entriesOf($chatId);
+        $cursor = ChatEntryCursor::fromText(ChatEntryCursor::olderThan($newest['items'][0]['position']));
+        $inbox = $this->domain(Inboxes::class)->findOrFail($chatId, InboxFilters::all()->withMembers());
+        $page = $this->app->make(ChatEntryPager::class)->at($inbox, $cursor);
+
+        foreach ($page->messageIds() as $messageId) {
+            $this->dispatch(new DeleteMessageCommand($chatId, $messageId));
+        }
+
+        $entries = $this->app->make(ChatEntryReader::class)->listOf($inbox, $page);
+
+        $this->assertSame([], $entries->items);
+        $this->assertSame(ChatEntryCursor::olderThan($page->firstPosition()->get()->toText()), $entries->scroll()->getPreviousPage());
+        $this->assertSame(ChatEntryCursor::newerThan($page->lastPosition()->get()->toText()), $entries->scroll()->getNextPage());
     }
 
     public function test_entries_of_one_time_keep_one_order_and_none_is_lost_between_pages(): void

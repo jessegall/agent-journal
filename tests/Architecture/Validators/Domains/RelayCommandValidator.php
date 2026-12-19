@@ -6,10 +6,12 @@ namespace Tests\Architecture\Validators\Domains;
 
 use Override;
 use PhpParser\Node;
+use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
@@ -38,7 +40,7 @@ final readonly class RelayCommandValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'relay-command:1';
+        return 'relay-command:2';
     }
 
     /**
@@ -97,7 +99,29 @@ final readonly class RelayCommandValidator extends CodeValidator
             }
         }
 
-        return $commands !== [];
+        return $commands !== [] && ! self::handsResultOn($statements, $commands);
+    }
+
+    /**
+     * Whether one of the commands takes what dispatching an earlier one gave back, which makes them one piece of work.
+     *
+     * @param  array<Node>  $statements
+     * @param  array<Node>  $commands
+     * @return bool
+     */
+    private static function handsResultOn(array $statements, array $commands): bool
+    {
+        $results = [];
+
+        foreach (NodeIndex::findInstanceOf($statements, Assign::class) as $assign) {
+            if (self::isDispatch($assign->expr) && $assign->var instanceof Variable) {
+                $results[] = $assign->var->name;
+            }
+        }
+
+        $taken = NodeIndex::findInstanceOf($commands, Variable::class);
+
+        return array_any($taken, static fn (Variable $variable): bool => in_array($variable->name, $results, true));
     }
 
     /**
@@ -142,7 +166,7 @@ final readonly class RelayCommandValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a handler that only sends commands is found; one that changes a model or sends a job is not',
+                        'a handler that only sends commands is found; one that changes a model, sends a job or hands one command the result of another is not',
                         ['tests/Fixtures/RelayCommands'],
                         ["17\tShelveBooksHandler only sends other commands"],
                     ),

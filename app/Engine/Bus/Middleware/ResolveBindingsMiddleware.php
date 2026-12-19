@@ -12,6 +12,7 @@ use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandCall;
 use App\Engine\Bus\Contracts;
 use App\Engine\Bus\Exceptions\TargetUnresolved;
+use App\Engine\Bus\LockedRootRegistry;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\DomainFolder;
 use App\Engine\Domains\DomainModel;
@@ -78,6 +79,7 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
         $children = [];
         $targets = [];
         $root = new None();
+        $roots = LockedRootRegistry::of($this->rootIdsOf($command));
 
         foreach ($this->publicPropertiesOf($command) as $property) {
             foreach ($property->findAttribute(AuthenticatedActor::class) as $authenticated) {
@@ -85,7 +87,7 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
             }
 
             foreach ($property->findAttribute(Target::class) as $target) {
-                $resolved = $target->targetIn($command, $this->actors);
+                $resolved = $target->targetIn($command, $roots, $this->actors);
 
                 $values[$target->parameterName()] = $resolved;
 
@@ -108,6 +110,25 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
         }
 
         return $values;
+    }
+
+    /**
+     * The ids of every root the command works on, by their class.
+     *
+     * @param  Command  $command
+     * @return array<class-string<RootModel>, list<string>>
+     */
+    private function rootIdsOf(Command $command): array
+    {
+        $ids = [$command->furtherRootIds()];
+
+        foreach ($this->publicPropertiesOf($command) as $property) {
+            foreach ($property->findAttribute(Target::class) as $target) {
+                $ids[] = $target->rootIdsIn($command);
+            }
+        }
+
+        return array_merge_recursive(...$ids);
     }
 
     /**

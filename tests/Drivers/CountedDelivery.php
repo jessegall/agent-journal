@@ -12,7 +12,7 @@ use App\Engine\Drivers\PromptDelivery;
 final class CountedDelivery
 {
     /**
-     * Each moment reported: begin or taken.
+     * Each moment reported: begin, taken or refused.
      *
      * @var list<string>
      */
@@ -23,7 +23,7 @@ final class CountedDelivery
      */
     public function delivery(): PromptDelivery
     {
-        return new PromptDelivery($this->begin(...), $this->taken(...));
+        return new PromptDelivery($this->begin(...), $this->taken(...), $this->refused(...));
     }
 
     /**
@@ -32,6 +32,14 @@ final class CountedDelivery
     private function begin(): void
     {
         $this->moments[] = 'begin';
+    }
+
+    /**
+     * Keeps that the program refused the prompt.
+     */
+    private function refused(): void
+    {
+        $this->moments[] = 'refused';
     }
 
     /**

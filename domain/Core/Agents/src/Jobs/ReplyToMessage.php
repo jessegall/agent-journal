@@ -93,7 +93,7 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
     }
 
     /**
-     * The messages that wait for the agent in the inbox, the oldest first.
+     * The messages that wait for the agent in the inbox and may be handed over, the oldest first.
      *
      * @param  Inboxes  $inboxes
      * @param  Actor  $actor
@@ -103,12 +103,14 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
     {
         $waiting = MessageFilters::inInbox($this->inboxId)->waitingFor($actor);
 
-        return $inboxes->messageHeaders($waiting)->keys()->values()->all();
+        $waitingIds = $inboxes->messageHeaders($waiting)->keys()->values()->all();
+
+        return $this->deliverableIdsOf($waitingIds);
     }
 
     /**
      * Runs one turn on all messages that wait, which the agent has read once its program takes them; nothing when a turn
-     * covered this job's message already.
+     * covered this job's message already, or when it stopped waiting while the settings were made.
      */
     private function reply(
         Inboxes $inboxes,
@@ -118,7 +120,7 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
         Factory $queues,
     ): void {
         $actor = $actors->actorOf($this->actorId);
-        $waitingIds = $this->deliverableIdsOf($this->waitingIds($inboxes, $actor));
+        $waitingIds = $this->waitingIds($inboxes, $actor);
 
         if (! in_array($this->messageId, $waitingIds, true)) {
             return;
@@ -138,9 +140,15 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
             return;
         }
 
-        $prompt = $writer->textsOf($this->inboxId, $waitingIds, $actor);
+        $takenIds = $this->waitingIds($inboxes, $actor);
 
-        $runner->run($this->actorId, $this->inboxId, $settings, $prompt, $waitingIds);
+        if (! in_array($this->messageId, $takenIds, true)) {
+            return;
+        }
+
+        $prompt = $writer->textsOf($this->inboxId, $takenIds, $actor);
+
+        $runner->run($this->actorId, $this->inboxId, $settings, $prompt, $takenIds);
     }
 
     /**

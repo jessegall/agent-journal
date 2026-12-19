@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Codex;
 
 use App\Drivers\JsonLine;
+use App\Engine\Drivers\Enums\PromptOutcome;
 use App\Engine\Options\Option;
 
 /**
@@ -72,6 +73,21 @@ final readonly class AppServerMessage
      */
     private const string COMPLETED_STATUS = 'completed';
 
+    /**
+     * The type of an item that holds words of the agent.
+     */
+    private const string AGENT_ITEM_TYPE = 'agentMessage';
+
+    /**
+     * The id of the turn an answer started.
+     */
+    private const array STARTED_TURN_ID = ['result', 'turn', 'id'];
+
+    /**
+     * Why a request was refused.
+     */
+    private const array ERROR_MESSAGE = ['error', 'message'];
+
     public function __construct(private JsonLine $line) {}
 
     /**
@@ -109,15 +125,24 @@ final readonly class AppServerMessage
     }
 
     /**
+     * What the answer to a request for a turn says of its prompt.
+     */
+    public function promptOutcome(): PromptOutcome
+    {
+        return match (true) {
+            $this->line->text(...self::STARTED_TURN_ID)->isDefined() => PromptOutcome::Taken,
+            $this->line->text(...self::ERROR_MESSAGE)->isDefined() => PromptOutcome::Refused,
+            default => PromptOutcome::Unknown,
+        };
+    }
+
+    /**
      * Whether the message says an agent message finished.
      */
     public function isAgentMessage(): bool
     {
-        $isItem = $this->line->isTextAt(self::ITEM_COMPLETED, self::METHOD);
-
-        $agentMessage = __('core.drivers.codex.app_server_message.agent_message');
-
-        return $isItem && $this->line->isTextAt($agentMessage, ...self::ITEM_TYPE);
+        return $this->line->isTextAt(self::ITEM_COMPLETED, self::METHOD)
+            && $this->line->isTextAt(self::AGENT_ITEM_TYPE, ...self::ITEM_TYPE);
     }
 
     /**

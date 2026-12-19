@@ -17,14 +17,11 @@ use Domain\Core\Inboxes\Dto\TaggedReplyBody;
 use Domain\Core\Inboxes\Dto\TaggedReplyText;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
-use Domain\Core\Inboxes\Replies\TaggedReply;
 use Illuminate\Http\UploadedFile;
 
 #[Handles(WriteTurnReplyCommand::class)]
 final readonly class WriteTurnReplyHandler extends CommandHandler
 {
-    public function __construct(private TaggedReply $taggedReply) {}
-
     /**
      * Creates the actor's reply in the inbox once per turn, and the reply to each message a command names; gives the
      * turn's reply, the first of the others when it has none, or none when it must settle a question and was shown none.
@@ -45,7 +42,7 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
     ): Option {
         $given = $command->repliesToMessageId->map($inbox->getMessage(...));
         $turn = new ReplyTurn($actor, $given, $command->turnReplyIn($run));
-        $tagged = $this->taggedReply->textOf($data->body);
+        $tagged = $command->taggedText();
         $writtenReplies = $this->writtenRepliesTo($tagged->replies, $turn);
 
         $body = $this->turnBodyOf($tagged, $writtenReplies);

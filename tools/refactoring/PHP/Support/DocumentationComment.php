@@ -166,6 +166,21 @@ final class DocumentationComment
     }
 
     /**
+     * Every generic type the comment names, such as Option<string>, also one inside another.
+     *
+     * @param  string  $comment
+     * @return list<GenericTypeNode>
+     */
+    public static function genericTypesOf(string $comment): array
+    {
+        $collector = new GenericTypeCollector();
+
+        new NodeTraverser([$collector])->traverse([self::parse($comment)]);
+
+        return $collector->types;
+    }
+
+    /**
      * The comment's sentences without its tags.
      */
     public static function textOf(string $comment): string

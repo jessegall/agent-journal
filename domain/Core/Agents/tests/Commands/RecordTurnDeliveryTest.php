@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Commands;
 
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
@@ -12,7 +13,6 @@ use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Events\TurnDeliveryDeleted;
 use Domain\Core\Agents\Events\TurnDeliveryMoved;
 use Domain\Core\Agents\Events\TurnDeliveryReduced;
-use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 
@@ -40,16 +40,19 @@ final class RecordTurnDeliveryTest extends EngineTestCase
         $this->assertRaisedTimes(TurnDeliveryMoved::class, 1);
     }
 
-    public function test_a_delivery_never_goes_back(): void
+    public function test_messages_the_program_refused_wait_again_with_the_reason(): void
     {
         $actorId = $this->actor()->getKey();
+        $sending = $this->observed(TurnDeliveryStatus::Sending);
+        $refused = new DeliveryObservation($sending->causeKey, $sending->messageIds, TurnDeliveryStatus::Waiting, new Some('The program did not take them.'));
 
-        $this->dispatch(new RecordTurnDeliveryCommand($actorId, $this->inboxId(), $this->observed(TurnDeliveryStatus::Sending)));
+        $this->dispatch(new RecordTurnDeliveryCommand($actorId, $this->inboxId(), $sending));
+        $this->dispatch(new RecordTurnDeliveryCommand($actorId, $this->inboxId(), $refused));
 
-        $this->assertThrows(
-            fn () => $this->dispatch(new RecordTurnDeliveryCommand($actorId, $this->inboxId(), $this->observed(TurnDeliveryStatus::Waiting))),
-            AgentRefused::class,
-        );
+        $delivery = TurnDelivery::query()->sole();
+
+        $this->assertSame(TurnDeliveryStatus::Waiting, $delivery->status);
+        $this->assertSame('The program did not take them.', $delivery->reason->get());
     }
 
     public function test_an_accepted_delivery_starts_anew_for_a_message_marked_unread_again(): void

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\States;
 
+use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
@@ -12,6 +13,8 @@ use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
+use App\Engine\States\StackWalk;
+use App\Engine\States\StateBuilder;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
@@ -23,6 +26,7 @@ use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Illuminate\Support\Facades\Queue;
+use Tests\Engine\Fixtures\BoxValidationState;
 
 #[StateTest(HeldNoticesState::class)]
 final class HeldNoticesStateTest extends EngineTestCase
@@ -70,6 +74,39 @@ final class HeldNoticesStateTest extends EngineTestCase
         $this->travel(31)->seconds();
 
         $this->assertSame($wake, $this->wakeOf($actorId)->context->getOrElse(''));
+    }
+
+    public function test_a_notice_beside_a_refused_tool_stays_held_and_its_message_unread(): void
+    {
+        Queue::fake([ReplyToMessage::class]);
+
+        $agent = $this->agentActor();
+        $inboxes = $this->domain(Inboxes::class);
+        $inbox = $inboxes->create(label: 'Talk', members: [$this->actor(), $agent]);
+        $message = $inboxes->send($inbox->id, 'Hello');
+
+        $data = HoldAgentNoticeData::from([
+            'source' => "message:{$message->id}",
+            'text' => 'A message waits for you.',
+            'inboxId' => $inbox->id,
+        ]);
+
+        $this->dispatch(new HoldAgentNoticeCommand($agent->getKey(), $data));
+
+        $state = $this->app->make(StateBuilder::class)->build(HeldNoticesState::class, [
+            'heldNotices' => [$data->source => $data->text],
+            'heldInboxIds' => [$data->source => $inbox->id],
+        ], $agent->getKey());
+
+        $refusingState = new BoxValidationState();
+
+        $refusingState->forbiddenTool = 'Bash';
+
+        $walk = new StackWalk()->requestStates([$state, $refusingState], HookType::ToolRequested, $this->toolCall());
+
+        $this->assertSame(HookDecision::Deny, $walk->decision);
+        $this->assertSame([$data->source => $data->text], $state->heldNotices);
+        $this->assertSame([], $walk->messages);
     }
 
     public function test_held_work_of_a_deleted_message_is_let_go(): void
@@ -134,7 +171,15 @@ final class HeldNoticesStateTest extends EngineTestCase
      */
     private function toolRequestOf(string $actorId): HookResponse
     {
-        $call = new HookCall(
+        return $this->dispatch(new ListenHookCommand($actorId, $this->toolCall()));
+    }
+
+    /**
+     * A request to use the shell.
+     */
+    private function toolCall(): HookCall
+    {
+        return new HookCall(
             'PreToolUse',
             [],
             ToolType::Shell,
@@ -142,7 +187,5 @@ final class HeldNoticesStateTest extends EngineTestCase
             shellCall: None::create(),
             toolSummary: None::create(),
         );
-
-        return $this->dispatch(new ListenHookCommand($actorId, $call));
     }
 }

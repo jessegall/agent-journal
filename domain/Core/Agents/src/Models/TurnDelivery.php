@@ -91,15 +91,12 @@ final class TurnDelivery extends RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * The delivery of the batch after what the turn observed: made at its first observation, moved on at each later one,
-     * and refused when it would go back.
+     * The delivery of the batch after what the turn observed: made at its first observation, and changed at each later one.
      *
      * @param  Actor  $actor
      * @param  InboxContract  $inbox
      * @param  DeliveryObservation  $observation
      * @return self
-     *
-     * @throws AgentRefused
      */
     public static function record(
         Actor $actor,
@@ -130,19 +127,11 @@ final class TurnDelivery extends RootModel
     // ----------[ Mutations ]----------
 
     /**
-     * Moves the delivery on to the observed status with the messages the turn holds now, one version up; refused when it
-     * would go back.
-     *
-     * @param  DeliveryObservation  $observation
-     *
-     * @throws AgentRefused
+     * Gives the delivery the observed status, why it waits and the messages the turn holds now, one version up.
      */
     public function moveTo(DeliveryObservation $observation): void
     {
-        $this->assertForward($observation);
-
-        $this->status = $observation->status;
-        $this->message_ids = $observation->messageIds;
+        $this->fillFromData($observation);
 
         $this->version++;
 
@@ -227,20 +216,6 @@ final class TurnDelivery extends RootModel
     }
 
     // ----------[ Asserts ]----------
-
-    /**
-     * Refuses a status that cannot follow the one the delivery has.
-     *
-     * @param  DeliveryObservation  $observation
-     *
-     * @throws AgentRefused
-     */
-    private function assertForward(DeliveryObservation $observation): void
-    {
-        if (! $observation->status->canFollow($this->status)) {
-            throw AgentRefused::deliveryBackward();
-        }
-    }
 
     /**
      * Refuses to resume a delivery that is not waiting, or whose version changed since it was shown.

@@ -37,6 +37,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use Override;
 
 /**
@@ -69,8 +70,8 @@ use Override;
  * @property-read Inbox $root
  * @property-read Collection<int, Upload> $uploads
  * @property-read int|null $uploads_count
- * @property-read bool $has_answer
- * @property-read bool $awaits_others
+ * @property-read int $replies_by_others_count
+ * @property-read int $awaited_readers_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> firstUpTo(int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -121,8 +122,8 @@ final class Message extends ChildModel implements ApiRecordProvider
             'replies_to_message_id' => ClearableOption::class,
             'turn_id' => ClearableOption::class,
             'closing_hook_id' => ClearableOption::class,
-            'has_answer' => 'boolean',
-            'awaits_others' => 'boolean',
+            'replies_by_others_count' => 'integer',
+            'awaited_readers_count' => 'integer',
         ];
     }
 
@@ -217,6 +218,39 @@ final class Message extends ChildModel implements ApiRecordProvider
         $this->createReader($actor);
 
         $this->raise(new MessageRead($this->inbox_id, $this->id, $actor->getKey()));
+    }
+
+    /**
+     * Records that the actor opened messages it had not read, each with a reader and a receipt, written at once; a
+     * receipt that is there already stays.
+     *
+     * @param  Collection<int, self>  $messages
+     * @param  Actor  $actor
+     */
+    public static function readAll(Collection $messages, Actor $actor): void
+    {
+        $readers = [];
+        $receipts = [];
+
+        foreach ($messages as $message) {
+            $reader = [
+                'message_id' => $message->id,
+                'actor_id' => $actor->getKey(),
+            ];
+
+            $readers[] = $reader;
+
+            $receipts[] = [
+                ...$reader,
+                'first_read_at' => Date::now(),
+            ];
+
+            $message->raise(new MessageRead($message->inbox_id, $message->id, $actor->getKey()));
+        }
+
+        new MessageReader()->newQuery()->fillAndInsert($readers);
+
+        new MessageReceipt()->newQuery()->fillAndInsertOrIgnore($receipts);
     }
 
     /**
@@ -638,8 +672,8 @@ final class Message extends ChildModel implements ApiRecordProvider
     }
 
     /**
-     * Adds to each message how far it came to the others: whether another actor than the viewer replied to it, as
-     * has_answer, and whether another member than its writer and the viewer has not read it, as awaits_others.
+     * Adds to each message how far it came to the others: how many replies another actor than the viewer wrote, as
+     * replies_by_others_count, and how many members other than its writer and the viewer have not read it, as awaited_readers_count.
      *
      * @param  Builder<self>  $query
      * @param  Actor  $viewer
@@ -647,9 +681,9 @@ final class Message extends ChildModel implements ApiRecordProvider
     #[Scope]
     protected function withDelivery(Builder $query, Actor $viewer): void
     {
-        $query->withExists([
-            'replies as has_answer' => self::writtenByOthers(?, $viewer),
-            'inboxMembers as awaits_others' => self::withoutReading(?, $viewer),
+        $query->withCount([
+            'replies as replies_by_others_count' => self::writtenByOthers(?, $viewer),
+            'inboxMembers as awaited_readers_count' => self::withoutReading(?, $viewer),
         ]);
     }
 

@@ -13,8 +13,8 @@ use Domain\Projects\Data\TransferPreviewData;
 use Domain\Projects\Data\UpdateProjectTransferData;
 use Domain\Projects\Dto\ListedFolder;
 use Domain\Projects\Enums\TransferChangeType;
-use Domain\Projects\Models\Project;
-use Domain\Projects\Models\ProjectTransfer;
+use Domain\Projects\Resources\ProjectResource;
+use Domain\Projects\Resources\ProjectTransferResource;
 use Domain\Projects\Tests\Support\SeedsTransfers;
 use Domain\Terminals\Http\Controllers\ChooseTransferMenuController;
 
@@ -81,7 +81,7 @@ final class ChooseTransferMenuControllerTest extends EngineTestCase
     /**
      * A transfer to send whose comparison found two changed files.
      */
-    private function comparedTransferOf(Project $project): ProjectTransfer
+    private function comparedTransferOf(ProjectResource $project): ProjectTransferResource
     {
         $transfer = $this->transferOf($project, self::LIST);
         $changes = array_map(self::changeOf(...), ['README', 'notes.md']);

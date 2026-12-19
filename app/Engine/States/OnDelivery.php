@@ -17,13 +17,33 @@ final readonly class OnDelivery
     /**
      * @param  Closure(): iterable<mixed>  $commit  the effect, which yields the child states and messages it makes
      * @param  Option<StateResponse>  $reason  the answer it belongs to; none for any answer that lets the call through
+     * @param  Option<Closure(): iterable<mixed>>  $otherwise  the effect when the walk chose another answer
      */
-    public function __construct(public Closure $commit, public Option $reason = new None()) {}
+    public function __construct(
+        public Closure $commit,
+        public Option $reason = new None(),
+        public Option $otherwise = new None(),
+    ) {}
+
+    /**
+     * What the effect yields after the walk: the states and messages of the answer it chose.
+     *
+     * @param  WalkResult  $walk
+     * @return iterable<mixed>
+     */
+    public function yieldsAfter(WalkResult $walk): iterable
+    {
+        if ($this->isSelectedBy($walk)) {
+            return ($this->commit)();
+        }
+
+        return $this->otherwise->map(static fn (Closure $effect): iterable => $effect())->getOrElse([]);
+    }
 
     /**
      * Whether the walk chose the answer the effect belongs to.
      */
-    public function isSelectedBy(WalkResult $walk): bool
+    private function isSelectedBy(WalkResult $walk): bool
     {
         return $this->reason
             ->map(static fn (StateResponse $response): bool => $walk->winner->select($response)->isDefined())

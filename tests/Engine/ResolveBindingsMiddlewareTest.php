@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
+use App\Engine\Bus\LockedRootRegistry;
 use App\Engine\Bus\Middleware\ResolveBindingsMiddleware;
 use App\Engine\Testing\Attributes\EngineTest;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Tests\Engine\Fixtures\Box;
 use Tests\Engine\Fixtures\FindBookCommand;
 use Tests\Engine\Fixtures\NameReadersCommand;
 use Tests\Engine\Fixtures\ShelveBookCommand;
@@ -43,5 +45,20 @@ final class ResolveBindingsMiddlewareTest extends TestDomainTestCase
         $ids = $this->dispatch(new NameReadersCommand($readerIds));
 
         $this->assertSame($readerIds, $ids);
+    }
+
+    public function test_the_roots_of_a_command_are_locked_once_in_the_order_of_their_ids(): void
+    {
+        $this->actor();
+
+        $first = $this->dispatch(new StockBoxCommand('Fiction'))->id;
+        $second = $this->dispatch(new StockBoxCommand('History'))->id;
+
+        $this->assertSame([$first, $second], Box::lockMany([$second, $first, $second])->keys()->all());
+
+        $roots = LockedRootRegistry::of([Box::class => [$second, $first, 'gone']]);
+
+        $this->assertSame($second, $roots->findOrFail(Box::class, $second)->getKey());
+        $this->assertTrue($roots->find(Box::class, 'gone')->isEmpty());
     }
 }

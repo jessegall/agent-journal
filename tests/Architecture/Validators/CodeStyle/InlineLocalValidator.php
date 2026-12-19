@@ -77,7 +77,7 @@ final readonly class InlineLocalValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'inline-local:4';
+        return 'inline-local:5';
     }
 
     /**
@@ -184,8 +184,9 @@ final readonly class InlineLocalValidator extends CodeValidator
     }
 
     /**
-     * The statement the local is used in, past the locals after it that hold calls with plain arguments and do not use it:
-     * those move into their own statement the same way, so the whole run stands in place.
+     * The statement the local is used in, past the locals after it that hold calls with plain arguments and that only this
+     * statement uses as well: those move into it the same way. A local after it that stays where it is keeps this one too,
+     * as the two would run in another order.
      *
      * @param  array<int, Stmt>  $statements
      * @param  int  $position
@@ -194,7 +195,8 @@ final readonly class InlineLocalValidator extends CodeValidator
      */
     private static function spreadTargetOf(array $statements, int $position, string $name): Stmt
     {
-        $target = $statements[$position + 1];
+        $next = $statements[$position + 1];
+        $passed = [];
 
         for ($index = $position + 1; isset($statements[$index]); $index++) {
             $target = $statements[$index];
@@ -202,11 +204,15 @@ final readonly class InlineLocalValidator extends CodeValidator
             $isLocalOfCall = $assign !== null && InlineArgumentScan::isPlainCall($assign->expr) && self::usesOf([$target], $name) === 0;
 
             if (! $isLocalOfCall || ! isset($statements[$index + 1])) {
-                return $target;
+                $usesPassed = array_all($passed, static fn (string $local): bool => self::usesOf([$target], $local) === 1);
+
+                return $usesPassed ? $target : $next;
             }
+
+            $passed[] = self::assignedNameOf($assign);
         }
 
-        return $target;
+        return $next;
     }
 
     /**
@@ -316,6 +322,18 @@ final readonly class InlineLocalValidator extends CodeValidator
         $isCall = ($node instanceof MethodCall || $node instanceof StaticCall) && $node->name instanceof Identifier;
 
         return $isCall && self::regexMatch(self::RECORD_READ, $node->name->name) === 1;
+    }
+
+    /**
+     * The name of the variable the assignment sets.
+     */
+    private static function assignedNameOf(Assign $assign): string
+    {
+        if ($assign->var instanceof Variable && is_string($assign->var->name)) {
+            return $assign->var->name;
+        }
+
+        return '$';
     }
 
     /**
@@ -512,7 +530,7 @@ final readonly class InlineLocalValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a local the next return or yield hands on, and an enum comparison the next condition joins, is found; '
-                            .'a call with plain arguments the next call over several lines takes as an argument is found too; one passed as a plain argument, used twice, not handed on next, a call that works something out or another value is not',
+                            .'a call with plain arguments the next call over several lines takes as an argument is found too; one passed as a plain argument, used twice, not handed on next, one before a local that stays, a call that works something out or another value is not',
                         ['tests/Fixtures/InlineLocals'],
                         [
                             "13\t\$labels",

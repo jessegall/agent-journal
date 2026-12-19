@@ -15,6 +15,7 @@ use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
+use App\Engine\States\OnDelivery;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\States\Concerns\ForgetsReadMessages;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
@@ -83,7 +84,7 @@ final class SubagentResultState extends ActorState
      * Quotes the answers when a turn about the subject starts.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, ContextLine|ReadMessageCommand>
+     * @return Generator<mixed, ContextLine|OnDelivery>
      */
     #[Hook(HookType::SessionStarted)]
     public function onSessionStarted(HookCall $call): Generator
@@ -95,7 +96,7 @@ final class SubagentResultState extends ActorState
      * Quotes the answers with the prompt of a turn about the subject.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, ContextLine|ReadMessageCommand>
+     * @return Generator<mixed, ContextLine|OnDelivery>
      */
     #[Hook(HookType::PromptSubmitted)]
     public function onPromptSubmitted(HookCall $call): Generator
@@ -107,7 +108,7 @@ final class SubagentResultState extends ActorState
      * Quotes the answers before the next tool of a turn about the subject.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, ContextLine|ReadMessageCommand>
+     * @return Generator<mixed, ContextLine|OnDelivery>
      */
     #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): Generator
@@ -118,9 +119,10 @@ final class SubagentResultState extends ActorState
     // ----------[ Internals ]----------
 
     /**
-     * The oldest answers quoted and marked read, while the agent's turn is about the subject; none in another turn.
+     * The oldest answers quoted, while the agent's turn is about the subject; let go and marked read once the agent is
+     * shown them, as a refused tool shows only its refusal.
      *
-     * @return Generator<mixed, ContextLine|ReadMessageCommand>
+     * @return Generator<mixed, ContextLine|OnDelivery>
      */
     private function quotes(): Generator
     {
@@ -131,11 +133,27 @@ final class SubagentResultState extends ActorState
         }
 
         $page = array_slice($this->replies, 0, self::QUOTE_LIMIT, true);
+        $messages = $this->messagesOf($page);
 
+        foreach ($messages as $message) {
+            yield new ContextLine($this->quoteOf($message));
+        }
+
+        yield new OnDelivery(fn (): Generator => $this->release($page, $messages));
+    }
+
+    /**
+     * Lets go of the answers of the page, those deleted since too, with the read of each one quoted.
+     *
+     * @param  array<string, string>  $page
+     * @param  Collection<string, covariant MessageContract>  $messages
+     * @return Generator<mixed, ReadMessageCommand>
+     */
+    private function release(array $page, Collection $messages): Generator
+    {
         $this->replies = array_diff_key($this->replies, $page);
 
-        foreach ($this->messagesOf($page) as $message) {
-            yield new ContextLine($this->quoteOf($message));
+        foreach ($messages as $message) {
             yield new ReadMessageCommand($message->inboxId, $message->id);
         }
     }

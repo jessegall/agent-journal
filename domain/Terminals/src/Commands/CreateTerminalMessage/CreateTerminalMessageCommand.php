@@ -23,13 +23,13 @@ final readonly class CreateTerminalMessageCommand extends TerminalCommand
      * @param  string  $inboxId
      * @param  CreateMessageData  $data
      * @param  list<string>  $readerIds  the actors that already have the message, as they heard it in the program
-     * @param  bool  $isClosingWords  whether the agent wrote it as it asked to stop, so it can end its turn
+     * @param  bool  $isTurnReply  whether the agent closed its turn with it
      */
     public function __construct(
         public string $writerId,
         public string $inboxId,
         public CreateMessageData $data,
         public array $readerIds,
-        public bool $isClosingWords = false,
+        public bool $isTurnReply = false,
     ) {}
 }
