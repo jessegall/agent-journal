@@ -10,10 +10,6 @@ use App\Engine\Shell\Wrapping\Dto\WrappedLine;
 use App\Engine\Shell\Wrapping\LineWrapper;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
-use Illuminate\Contracts\Process\ProcessResult;
-use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Process;
-use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 #[EngineTest(LineWrapper::class)]
@@ -23,16 +19,6 @@ final class LineWrapperTest extends EngineTestCase
      * The unclosed.
      */
     private const string UNCLOSED = 'echo "unclosed';
-
-    /**
-     * The bearer header.
-     */
-    private const string BEARER_HEADER = 'Authorization: Bearer the-token';
-
-    /**
-     * The script.
-     */
-    private const string SCRIPT = 'app/Drivers/resources/journal-command-executor.sh';
 
     /**
      * The sample cat.
@@ -126,69 +112,6 @@ final class LineWrapperTest extends EngineTestCase
 
         $this->assertFalse($line->isWrapped());
         $this->assertSame(self::UNCLOSED, $line->source);
-    }
-
-    public function test_the_wrapper_script_reports_the_start_and_stop_and_keeps_the_exit_code(): void
-    {
-        $folder = $this->scriptFolder();
-
-        File::put("{$folder}/origin", "http://journal.test\n");
-
-        $run = $this->runScript($folder, ['seg_1', 'sh', '-c', 'echo out; exit 3']);
-
-        $this->assertSame(3, $run->exitCode());
-        $this->assertSame("out\n", $run->output());
-
-        $calls = File::get("{$folder}/curl.log");
-
-        $this->assertSame(2, substr_count($calls, 'http://journal.test/shell-segments/seg_1'));
-        $this->assertStringContainsString('{"signal":"started","at":', $calls);
-        $this->assertStringContainsString('{"signal":"stopped","exitCode":3,"at":', $calls);
-        $this->assertStringContainsString(self::BEARER_HEADER, $calls);
-    }
-
-    public function test_the_wrapper_script_runs_the_segment_unreported_without_the_journals_address(): void
-    {
-        $folder = $this->scriptFolder();
-
-        $run = $this->runScript($folder, ['seg_2', 'sh', '-c', 'exit 0']);
-
-        $this->assertSame(0, $run->exitCode());
-        $this->assertFalse(File::exists("{$folder}/curl.log"));
-    }
-
-    /**
-     * A folder with a curl that writes its arguments and standard input to curl.log instead of sending anything.
-     */
-    private function scriptFolder(): string
-    {
-        $folder = sys_get_temp_dir().'/segment-wrapper-'.Str::random(8);
-
-        File::ensureDirectoryExists("{$folder}/bin");
-        File::put("{$folder}/bin/curl", "#!/bin/sh\n{ printf '%s ' \"\$@\"; cat; echo; } >> \"{$folder}/curl.log\"\n");
-        File::chmod("{$folder}/bin/curl", 0755);
-
-        $this->beforeApplicationDestroyed(fn () => File::deleteDirectory($folder));
-
-        return $folder;
-    }
-
-    /**
-     * Runs the wrapper script with the folder's curl, origin file and a token.
-     *
-     * @param  string  $folder
-     * @param  list<string>  $arguments
-     * @return ProcessResult
-     */
-    private function runScript(string $folder, array $arguments): ProcessResult
-    {
-        $environment = [
-            'PATH' => "{$folder}/bin:".getenv('PATH'),
-            'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
-            'JOURNAL_TOKEN' => 'the-token',
-        ];
-
-        return Process::env($environment)->run(['sh', base_path(self::SCRIPT), ...$arguments]);
     }
 
     /**

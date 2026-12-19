@@ -82,6 +82,7 @@ final class CommandExecutorScriptTest extends EngineTestCase
         $calls = $this->repliedCall($folder).$this->repliedCall($folder);
 
         $this->assertLessThan(1, $seconds);
+        $this->assertStringContainsString('/shell-segments/segment-1', $calls);
         $this->assertLessThan(strpos($calls, 'signal=stopped'), strpos($calls, 'signal=started'));
     }
 

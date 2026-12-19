@@ -59,7 +59,7 @@ final class Target implements PropertyAttribute
     public static function isActorAt(ReflectedParameter $parameter): bool
     {
         return $parameter->findAttribute(self::class)
-            ->filter(static fn (self $target): bool => Reflector::matchesType($target->class, Actor::class))
+            ->filter(static fn (self $target): bool => $target->class === Actor::class)
             ->isDefined();
     }
 

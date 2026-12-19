@@ -146,7 +146,7 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
     #[Override]
     public function idOf(string $class, string|int $given): string
     {
-        $type = new $class()->getMorphClass();
+        $type = (string) Relation::getMorphAlias($class);
         $named = Str::chopStart((string) $given, "{$type}:");
 
         if (! self::isNumberOf($class, $named)) {

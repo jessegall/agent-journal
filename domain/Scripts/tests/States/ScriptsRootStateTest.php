@@ -118,6 +118,8 @@ final class ScriptsRootStateTest extends EngineTestCase
 
     public function test_a_message_in_a_chat_of_the_agent_runs_its_handler_as_the_agent(): void
     {
+        Bus::fake([ReplyToMessage::class]);
+
         $user = $this->actor();
         $writer = $this->agentActor();
         $reader = $this->agentActor();
