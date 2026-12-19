@@ -27,6 +27,11 @@ final class InstallChosenFolderTest extends EngineTestCase
      */
     private const string DOWN = 'compose down --volumes --remove-orphans';
 
+    /**
+     * The call that lists the images Docker holds.
+     */
+    private const string IMAGE_LIST = 'image ls -q --no-trunc';
+
     private RecordedDocker|null $docker = null;
 
     /**
@@ -234,7 +239,11 @@ final class InstallChosenFolderTest extends EngineTestCase
         mkdir($folder, 0777, true);
 
         file_put_contents("{$folder}/compose.yaml", "services: {}\n");
-        file_put_contents("{$folder}/.env", "COMPOSE_PROJECT_NAME=agent-journal\nJOURNAL_REPOSITORY=https://github.com/jessegall/agent-journal\n");
+
+        file_put_contents(
+            "{$folder}/.env",
+            "COMPOSE_PROJECT_NAME=agent-journal\nJOURNAL_REPOSITORY=https://github.com/jessegall/agent-journal\n",
+        );
 
         $run = $docker->run(dirname(__DIR__).'/Fixtures/Install/chosen-questions.sh', [
             'RELEASE' => dirname(__DIR__, 2),
@@ -246,6 +255,28 @@ final class InstallChosenFolderTest extends EngineTestCase
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
         $this->assertDirectoryDoesNotExist($made);
         $this->assertDirectoryExists($docker->home);
+    }
+
+    public function test_the_images_there_before_an_install_are_kept_only_from_a_list_read_whole(): void
+    {
+        $recordings = dirname(__DIR__).'/Recordings/Docker';
+        $docker = $this->recordedDocker();
+
+        $docker->respondAs("{$recordings}/uninstall-alone.json", self::IMAGE_LIST, self::IMAGE_LIST);
+
+        $docker->respondOnceFrom("{$recordings}/image-list-failed.json", self::IMAGE_LIST);
+
+        $listed = $this->runChosen($docker, 'images-before', "{$docker->home}/absent", []);
+
+        $this->assertStringStartsWith('sha256:', $listed->output);
+
+        $this->docker?->stop();
+
+        $failing = $this->recordedDocker();
+
+        $failing->respondAs("{$recordings}/image-list-failed.json", self::IMAGE_LIST, self::IMAGE_LIST);
+
+        $this->assertSame('', $this->runChosen($failing, 'images-before', "{$failing->home}/absent", [])->output);
     }
 
     public function test_a_stopped_install_leaves_a_finished_journal_where_it_is(): void
@@ -519,7 +550,11 @@ final class InstallChosenFolderTest extends EngineTestCase
         mkdir($folder);
 
         file_put_contents("{$folder}/compose.yaml", "services: {}\n");
-        file_put_contents("{$folder}/.env", "COMPOSE_PROJECT_NAME=agent-journal\nJOURNAL_REPOSITORY=https://github.com/jessegall/agent-journal\n");
+
+        file_put_contents(
+            "{$folder}/.env",
+            "COMPOSE_PROJECT_NAME=agent-journal\nJOURNAL_REPOSITORY=https://github.com/jessegall/agent-journal\n",
+        );
 
         return $folder;
     }
@@ -550,7 +585,11 @@ final class InstallChosenFolderTest extends EngineTestCase
      */
     private function valuesOfScreen(RecordedDocker $docker, int $number): array
     {
-        return json_decode((string) file_get_contents("{$docker->home}/values-{$number}"), true, flags: JSON_THROW_ON_ERROR);
+        return json_decode(
+            (string) file_get_contents("{$docker->home}/values-{$number}"),
+            true,
+            flags: JSON_THROW_ON_ERROR,
+        );
     }
 
     /**

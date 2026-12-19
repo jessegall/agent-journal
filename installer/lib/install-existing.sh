@@ -102,6 +102,14 @@ remove_built_images() {
     docker builder prune -f > /dev/null 2>&1 || :
 }
 
+# The images Docker held before the install downloads or builds any, so a stopped install removes only those it added;
+# a try again keeps the record of the first try, and a list that could not be read whole is not kept.
+remember_images_before() {
+    local record=$INSTALL_WORK/images-before
+    [ ! -f "$record" ] || return 0
+    mkdir -p "$INSTALL_WORK" && docker image ls -q --no-trunc > "$record.new" 2> /dev/null && mv "$record.new" "$record" || :
+}
+
 # The images the services of the install in the folder use that Docker did not hold before the install, by their ids;
 # none when the install kept no record of what was there.
 list_added_images() {

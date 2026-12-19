@@ -9,6 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedDocker;
 use App\Engine\Testing\ShellRun;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 
 /**
  * The host updater, run for one round for real in a shell against an installation whose update.sh only notes that it
@@ -170,7 +171,7 @@ final class UpdaterScriptTest extends EngineTestCase
 
     public function test_an_uninstall_removes_the_services_with_their_data_and_the_folder_and_keeps_docker(): void
     {
-        $this->docker = RecordedDocker::fromFile(dirname(__DIR__).'/Recordings/Docker/uninstall-shared.json');
+        $this->docker = self::dockerOfUninstall('uninstall-shared');
 
         $folder = $this->installation();
         $apt = $this->dockerPackages();
@@ -191,6 +192,7 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->docker = RecordedDocker::fromFiles([
             "{$recordings}/uninstall-as-user.json",
             "{$recordings}/uninstall-shared.json",
+            "{$recordings}/uninstall-alone.json",
         ]);
 
         $folder = $this->installation();
@@ -215,7 +217,7 @@ final class UpdaterScriptTest extends EngineTestCase
 
     public function test_an_uninstall_with_docker_removes_docker_when_it_holds_nothing_but_the_journal(): void
     {
-        $this->docker = RecordedDocker::fromFile(dirname(__DIR__).'/Recordings/Docker/uninstall-alone.json');
+        $this->docker = self::dockerOfUninstall();
 
         $folder = $this->installation();
         $apt = $this->dockerPackages();
@@ -232,9 +234,29 @@ final class UpdaterScriptTest extends EngineTestCase
         );
     }
 
-    public function test_docker_is_kept_and_not_offered_while_it_holds_more_than_the_journal(): void
+    public function test_docker_is_kept_when_it_holds_something_else_by_the_time_it_would_go(): void
     {
-        $this->docker = RecordedDocker::fromFile(dirname(__DIR__).'/Recordings/Docker/uninstall-shared.json');
+        $this->docker = self::dockerOfUninstall('uninstall-other-image');
+
+        $folder = $this->installation();
+        $apt = $this->dockerPackages();
+        $script = "{$this->docker->home}/uninstall-all.sh";
+
+        file_put_contents($script, "exec sh {$folder}/scripts/uninstall.sh yes\n");
+
+        $this->docker->run($script);
+
+        $this->assertDirectoryDoesNotExist($folder);
+        $this->assertFileDoesNotExist($apt);
+    }
+
+    #[TestWith(['uninstall-shared'], 'a container of another project')]
+    #[TestWith(['uninstall-other-image'], 'an image of no project')]
+    #[TestWith(['uninstall-other-volume'], 'a volume of no project')]
+    #[TestWith(['image-list-failed'], 'images that cannot be listed')]
+    public function test_docker_is_kept_and_not_offered_while_it_may_hold_more_than_the_journal(string $recording): void
+    {
+        $this->docker = self::dockerOfUninstall($recording);
 
         $folder = $this->installation();
         $apt = $this->dockerPackages();
@@ -345,6 +367,19 @@ final class UpdaterScriptTest extends EngineTestCase
             'JOURNAL_UPDATES_API' => 'http://127.0.0.1:1',
             'UPDATER_ROUND' => 'once',
         ]);
+    }
+
+    /**
+     * A Docker that holds nothing but the journal, or what the named recordings put beside it.
+     */
+    private static function dockerOfUninstall(string ...$recordings): RecordedDocker
+    {
+        $paths = array_map(
+            static fn (string $name): string => dirname(__DIR__)."/Recordings/Docker/{$name}.json",
+            [...array_values($recordings), 'uninstall-alone'],
+        );
+
+        return RecordedDocker::fromFiles($paths);
     }
 
     /**

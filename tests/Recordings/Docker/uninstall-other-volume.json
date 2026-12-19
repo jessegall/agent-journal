@@ -1,0 +1,15 @@
+[
+  {
+    "arguments": [
+      "volume",
+      "ls",
+      "--filter",
+      "dangling=true",
+      "--format",
+      "{{.Name}} {{.Label \"com.docker.compose.project\"}}"
+    ],
+    "output": "photos \n",
+    "error": "",
+    "exit": 0
+  }
+]

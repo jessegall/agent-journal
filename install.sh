@@ -476,13 +476,6 @@ print_warnings() {
     [ ! -f "$INSTALL_WORK/warnings" ] || cat "$INSTALL_WORK/warnings"
 }
 
-# The images Docker held before the install downloads or builds any, so a stopped install removes only those it added;
-# a try again keeps the record of the first try.
-remember_images_before() {
-    [ ! -f "$INSTALL_WORK/images-before" ] || return 0
-    mkdir -p "$INSTALL_WORK" && docker image ls -q --no-trunc > "$INSTALL_WORK/images-before" 2> /dev/null || :
-}
-
 # What the journal downloads and builds once.
 download_services() {
     prepare_shared_folders || fail "$(print_text install.no_shared_folders)"

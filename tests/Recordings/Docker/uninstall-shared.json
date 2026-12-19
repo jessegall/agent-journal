@@ -3,37 +3,12 @@
     "arguments": [
       "ps",
       "-a",
+      "--no-trunc",
       "--format",
-      "{{.Label \"com.docker.compose.project\"}}"
+      "{{.ID}} {{.Label \"com.docker.compose.project\"}}"
     ],
-    "output": "journal-fake\nother-app\n",
+    "output": "f8c7315c57b69586771656575cd6ef76a0253e487b3b1bfc706afeb114d50bfa journal-fake\n40f9be96d652900f71ad799ee331c78b1fb7ef56a97b7a972e40beb5e9e637f6 journal-fake\n331ad137e085007f4dfa4c6f9cd59c21926ae118b5627036704487073f9ed3e6 journal-fake\n6e9de8b6401dcc6c89d8836898c77e39118c9fd5fc3178336b0ce990716d7a5e journal-fake\nb651eef6eebb139135a503b98950b758170e15867251086d4b1857bef2a1eaa9 journal-fake\n118c2490fd07b157d515cddf13360eb82cd924d4e5cd17d2ac255a4eb89d618c journal-fake\nbbe625ae9430b7bd64054b9dd1b887e1a5b63067f8ace81199eb1a4c8fb629d3 journal-fake\n140d524dff1cc6375ad3f983cc2d76a1ed8f5edb821c85f25f42920b6924ebc0 journal-fake\nb36b275c4a9475d14d522dc17a6a951bfe1b7bd3d25ba7f533f6a376c29502c3 journal-fake\n997fd35e6abd9a1a469bf8118423357fce8bf76e082bb12bbefc54428dae099b journal-fake\n1b9adf6c3fce1391cbdbb5090fff101c09ee400a8a5d3c51e92f714ac6434eb7 journal-fake\nbe39dea18d3c68892c48febd7eed41919b6d675ffc17f9f23375875345e9f245 journal-fake\n41eddf3e4f484ca128eeb715b545417a3df18a789dc9e62654c2ddb6c3e22b5a journal-fake\nc6ecf6e4bfb91dcda579f6837b7a5c0ea233807d9dc39f3b5a710b23f1ecb30d other-app\n",
     "error": "",
-    "exit": 0
-  },
-  {
-    "arguments": [
-      "volume",
-      "ls",
-      "--filter",
-      "dangling=true",
-      "--format",
-      "{{.Label \"com.docker.compose.project\"}}"
-    ],
-    "output": "",
-    "error": "",
-    "exit": 0
-  },
-  {
-    "arguments": [
-      "compose",
-      "down",
-      "--volumes",
-      "--remove-orphans",
-      "--rmi",
-      "local"
-    ],
-    "output": "",
-    "error": " Container journal-fake-credentials-1 Stopping \n Container journal-fake-web-1 Stopping \n Container journal-fake-scheduler-1 Stopping \n Container journal-fake-signins-1 Stopping \n Container journal-fake-images-1 Stopping \n Container journal-fake-queue-1 Stopping \n Container journal-fake-reverb-1 Stopping \n Container journal-fake-agent-docker-1 Stopping \n Container journal-fake-images-2 Stopping \n Container journal-fake-turns-1 Stopping \n Container journal-fake-signins-1 Stopped \n Container journal-fake-signins-1 Removing \n Container journal-fake-credentials-1 Stopped \n Container journal-fake-credentials-1 Removing \n Container journal-fake-turns-1 Stopped \n Container journal-fake-turns-1 Removing \n Container journal-fake-web-1 Stopped \n Container journal-fake-web-1 Removing \n Container journal-fake-scheduler-1 Stopped \n Container journal-fake-scheduler-1 Removing \n Container journal-fake-reverb-1 Stopped \n Container journal-fake-reverb-1 Removing \n Container journal-fake-agent-docker-1 Stopped \n Container journal-fake-agent-docker-1 Removing \n Container journal-fake-queue-1 Stopped \n Container journal-fake-queue-1 Removing \n Container journal-fake-images-1 Stopped \n Container journal-fake-images-1 Removing \n Container journal-fake-images-2 Stopped \n Container journal-fake-images-2 Removing \n Container journal-fake-reverb-1 Removed \n Container journal-fake-web-1 Removed \n Container journal-fake-app-1 Stopping \n Container journal-fake-app-1 Stopped \n Container journal-fake-app-1 Removing \n Container journal-fake-images-1 Removed \n Container journal-fake-credentials-1 Removed \n Container journal-fake-scheduler-1 Removed \n Container journal-fake-agent-docker-1 Removed \n Container journal-fake-images-2 Removed \n Container journal-fake-queue-1 Removed \n Container journal-fake-turns-1 Removed \n Container journal-fake-signins-1 Removed \n Container journal-fake-app-1 Removed \n Container journal-fake-redis-1 Stopping \n Container journal-fake-postgres-1 Stopping \n Container journal-fake-redis-1 Stopped \n Container journal-fake-redis-1 Removing \n Container journal-fake-postgres-1 Stopped \n Container journal-fake-postgres-1 Removing \n Container journal-fake-redis-1 Removed \n Container journal-fake-postgres-1 Removed \n Volume journal-fake_driver-stdio-data Removing \n Volume journal-fake_postgres-data Removing \n Volume journal-fake_agent-docker-data Removing \n Volume journal-fake_credentials-data Removing \n Volume journal-fake_agent-docker-socket Removing \n Volume journal-fake_redis-data Removing \n Volume journal-fake_uploads-data Removing \n Volume journal-fake_session-skills-data Removing \n Volume journal-fake_project-docker-data Removing \n Volume journal-fake_process-output-data Removing \n Volume journal-fake_credentials-socket Removing \n Volume journal-fake_accounts-data Removing \n Network journal-fake_agent-egress Removing \n Network journal-fake_default Removing \n Volume journal-fake_agent-docker-data Removed \n Volume journal-fake_driver-stdio-data Removed \n Volume journal-fake_postgres-data Removed \n Volume journal-fake_agent-docker-socket Removed \n Volume journal-fake_accounts-data Removed \n Volume journal-fake_redis-data Removed \n Volume journal-fake_credentials-data Removed \n Network journal-fake_agent-egress Removed \n Volume journal-fake_project-docker-data Removed \n Volume journal-fake_uploads-data Removed \n Volume journal-fake_session-skills-data Removed \n Volume journal-fake_process-output-data Removed \n Volume journal-fake_credentials-socket Removed \n Network journal-fake_default Removed \n Image journal-fake-web:latest Removing \n Image journal-fake-app:latest Removing \n Image journal-fake-credentials:latest Removing \n Image journal-fake-credentials:latest Removed \n Image journal-fake-web:latest Removed \n Image journal-fake-app:latest Removed \n",
     "exit": 0
   }
 ]

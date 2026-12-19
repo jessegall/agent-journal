@@ -1,0 +1,13 @@
+[
+  {
+    "arguments": [
+      "image",
+      "ls",
+      "-q",
+      "--no-trunc"
+    ],
+    "output": "sha256:aaaf265afe464ab90d40cc9a1d2487ec595d9a84635d2ab723e38a4696a17a92\nsha256:f8b805d31c4dc04b4d35ad4d263ba2d4c0a29eceae4b37059d2b1786412c82a0\nsha256:6b93ad2827aa30aa29180935b533da5e9edc052ce279b879e643753703b1703c\nsha256:5418c3bba55a56cc4b75dc81f9303aac561e8f32306d1e5e46bdf75caea5bba9\nsha256:cea38e00522bc65b8c08b553bbc54306e0f8c5ee5b509d0a57fce203647a9eac\nsha256:7612609e15d9ca765b7466e5dc0a624f062bd6f12f41354dfabdf3444d48abe5\nsha256:094b3ccad892c5e8ac6325cd6278e4b6e45f376b8db9a7ac8a7cf757efcff7cd\n",
+    "error": "",
+    "exit": 0
+  }
+]

@@ -126,22 +126,15 @@ run_uninstall() {
     exec sh "$1/scripts/uninstall.sh" "$removes_docker" > /dev/null 2>&1
 }
 
-# Writes whether Docker holds nothing but this journal's containers and volumes and can be removed without a password,
-# so the uninstall offers to remove it too.
+# Writes whether Docker holds nothing but this journal and can be removed without a password, so the uninstall offers to
+# remove it too.
 write_docker_alone() {
     local project alone=no
     project=$(read_installation_setting "$1" COMPOSE_PROJECT_NAME "")
-    if hold_only_project "$project" && (cd "$1" && . ./scripts/lib/docker-removal.sh && can_remove_docker); then
+    if (cd "$1" && . ./scripts/lib/docker-removal.sh && can_remove_docker && hold_only_journal "$project" 2> /dev/null); then
         alone=yes
     fi
     printf '%s\n' "$alone" > "$2/docker-alone"
-}
-
-# Whether every container and volume Docker holds belongs to the Compose project; a volume in use is its container's.
-hold_only_project() {
-    local labels
-    labels=$({ docker ps -a --format '{{.Label "com.docker.compose.project"}}' && docker volume ls --filter dangling=true --format '{{.Label "com.docker.compose.project"}}'; } 2> /dev/null) || return 1
-    [ "$(printf '%s\n' "$labels" | grep -cvx -- "$1")" -eq 0 ]
 }
 
 # Puts the journal back to a bare new installation, with what it prints kept beside the update's log.

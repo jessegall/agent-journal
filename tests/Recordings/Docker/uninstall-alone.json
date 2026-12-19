@@ -3,10 +3,11 @@
     "arguments": [
       "ps",
       "-a",
+      "--no-trunc",
       "--format",
-      "{{.Label \"com.docker.compose.project\"}}"
+      "{{.ID}} {{.Label \"com.docker.compose.project\"}}"
     ],
-    "output": "journal-fake\njournal-fake\n",
+    "output": "f8c7315c57b69586771656575cd6ef76a0253e487b3b1bfc706afeb114d50bfa journal-fake\n40f9be96d652900f71ad799ee331c78b1fb7ef56a97b7a972e40beb5e9e637f6 journal-fake\n331ad137e085007f4dfa4c6f9cd59c21926ae118b5627036704487073f9ed3e6 journal-fake\n6e9de8b6401dcc6c89d8836898c77e39118c9fd5fc3178336b0ce990716d7a5e journal-fake\nb651eef6eebb139135a503b98950b758170e15867251086d4b1857bef2a1eaa9 journal-fake\n118c2490fd07b157d515cddf13360eb82cd924d4e5cd17d2ac255a4eb89d618c journal-fake\nbbe625ae9430b7bd64054b9dd1b887e1a5b63067f8ace81199eb1a4c8fb629d3 journal-fake\n140d524dff1cc6375ad3f983cc2d76a1ed8f5edb821c85f25f42920b6924ebc0 journal-fake\nb36b275c4a9475d14d522dc17a6a951bfe1b7bd3d25ba7f533f6a376c29502c3 journal-fake\n997fd35e6abd9a1a469bf8118423357fce8bf76e082bb12bbefc54428dae099b journal-fake\n1b9adf6c3fce1391cbdbb5090fff101c09ee400a8a5d3c51e92f714ac6434eb7 journal-fake\nbe39dea18d3c68892c48febd7eed41919b6d675ffc17f9f23375875345e9f245 journal-fake\n41eddf3e4f484ca128eeb715b545417a3df18a789dc9e62654c2ddb6c3e22b5a journal-fake\n",
     "error": "",
     "exit": 0
   },
@@ -17,9 +18,60 @@
       "--filter",
       "dangling=true",
       "--format",
-      "{{.Label \"com.docker.compose.project\"}}"
+      "{{.Name}} {{.Label \"com.docker.compose.project\"}}"
     ],
     "output": "",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "image",
+      "ls",
+      "-q",
+      "--no-trunc"
+    ],
+    "output": "sha256:aaaf265afe464ab90d40cc9a1d2487ec595d9a84635d2ab723e38a4696a17a92\nsha256:f8b805d31c4dc04b4d35ad4d263ba2d4c0a29eceae4b37059d2b1786412c82a0\nsha256:6b93ad2827aa30aa29180935b533da5e9edc052ce279b879e643753703b1703c\nsha256:5418c3bba55a56cc4b75dc81f9303aac561e8f32306d1e5e46bdf75caea5bba9\nsha256:cea38e00522bc65b8c08b553bbc54306e0f8c5ee5b509d0a57fce203647a9eac\nsha256:7612609e15d9ca765b7466e5dc0a624f062bd6f12f41354dfabdf3444d48abe5\n",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "image",
+      "ls",
+      "-q",
+      "--no-trunc",
+      "--filter",
+      "label=com.docker.compose.project=journal-fake"
+    ],
+    "output": "sha256:aaaf265afe464ab90d40cc9a1d2487ec595d9a84635d2ab723e38a4696a17a92\nsha256:f8b805d31c4dc04b4d35ad4d263ba2d4c0a29eceae4b37059d2b1786412c82a0\nsha256:6b93ad2827aa30aa29180935b533da5e9edc052ce279b879e643753703b1703c\n",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "compose",
+      "config",
+      "--images"
+    ],
+    "output": "journal-fake-app\njournal-fake-app\njournal-fake-app\npostgres:18-alpine\njournal-fake-credentials\nredis:8-alpine\njournal-fake-web\ndocker:28-dind\n",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "image",
+      "inspect",
+      "-f",
+      "{{.Id}}",
+      "docker:28-dind",
+      "journal-fake-app",
+      "journal-fake-credentials",
+      "journal-fake-web",
+      "postgres:18-alpine",
+      "redis:8-alpine"
+    ],
+    "output": "sha256:7612609e15d9ca765b7466e5dc0a624f062bd6f12f41354dfabdf3444d48abe5\nsha256:aaaf265afe464ab90d40cc9a1d2487ec595d9a84635d2ab723e38a4696a17a92\nsha256:f8b805d31c4dc04b4d35ad4d263ba2d4c0a29eceae4b37059d2b1786412c82a0\nsha256:6b93ad2827aa30aa29180935b533da5e9edc052ce279b879e643753703b1703c\nsha256:5418c3bba55a56cc4b75dc81f9303aac561e8f32306d1e5e46bdf75caea5bba9\nsha256:cea38e00522bc65b8c08b553bbc54306e0f8c5ee5b509d0a57fce203647a9eac\n",
     "error": "",
     "exit": 0
   },

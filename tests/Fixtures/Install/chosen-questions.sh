@@ -31,6 +31,12 @@ main() {
             remember_made_folder "$CHOSEN_FOLDER" "${MADE_TOP:-$CHOSEN_FOLDER}"
             remove_made_folder
             ;;
+        images-before)
+            INSTALL_WORK=$HOME/work
+            remember_images_before
+            remember_images_before
+            [ ! -f "$INSTALL_WORK/images-before" ] || cat "$INSTALL_WORK/images-before"
+            ;;
         name)
             # The user's id and name are the ones the test names.
             id() { if [ "$1" = -u ]; then printf '%s\n' "${USER_ID:-0}"; else printf '%s\n' "${USER_NAME:-root}"; fi; }

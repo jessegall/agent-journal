@@ -4,18 +4,18 @@
 set -eu
 
 main() {
-    local folder removes_docker service
+    local folder removes_docker project
     folder=$(cd "$(dirname "$0")/.." && pwd -P)
     removes_docker=${1:-no}
     cd "$folder"
     load_libraries
     is_installation "$folder" || exit 1
-    service=journal-updater-$(read_setting COMPOSE_PROJECT_NAME)
+    project=$(read_setting COMPOSE_PROJECT_NAME)
     hand_over_folder "$folder"
     remove_services
-    [ "$removes_docker" != yes ] || remove_docker
+    [ "$removes_docker" != yes ] || remove_docker "$project"
     remove_folder "$folder"
-    remove_updater_service "$service"
+    remove_updater_service "journal-updater-$project"
 }
 
 load_libraries() {
@@ -42,10 +42,11 @@ remove_services() {
     docker compose down --volumes --remove-orphans --rmi local
 }
 
-# Removes Docker only while it can be done without asking for a password, as no one is there to type one.
+# Removes Docker only while it holds nothing else, as it is now, and without asking for a password, as no one is there to
+# type one.
 remove_docker() {
     local way
-    can_remove_docker || return 0
+    hold_only_journal "$1" && can_remove_docker || return 0
     way=$(find_docker_install_way)
     "remove_${way}_docker" || :
 }

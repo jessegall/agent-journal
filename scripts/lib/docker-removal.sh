@@ -27,6 +27,33 @@ can_remove_docker() {
     [ "$(id -u)" -eq 0 ] || sudo -n true > /dev/null 2>&1
 }
 
+# Whether Docker holds nothing but the journal of this folder, whose Compose project is given; no as well when a part of
+# what it holds cannot be read.
+hold_only_journal() {
+    local held journal_images id
+    held=$(list_docker_contents) || return 1
+    journal_images=$(list_journal_images "$1") || return 1
+    for id in $(printf '%s\n' "$held" | grep -v " $1\$" | cut -d ' ' -f 1); do
+        printf '%s\n' "$journal_images" | grep -qxF -- "$id" || return 1
+    done
+}
+
+# Every container, every volume no container uses and every image Docker holds, the first two with their Compose project.
+list_docker_contents() {
+    docker ps -a --no-trunc --format '{{.ID}} {{.Label "com.docker.compose.project"}}' &&
+        docker volume ls --filter dangling=true --format '{{.Name}} {{.Label "com.docker.compose.project"}}' &&
+        docker image ls -q --no-trunc
+}
+
+# The images of the journal: those built for the project, and those the services of this folder use, downloaded ones too.
+list_journal_images() {
+    local names
+    docker image ls -q --no-trunc --filter "label=com.docker.compose.project=$1" || return 1
+    names=$(docker compose config --images) || return 1
+    # shellcheck disable=SC2046
+    docker image inspect -f '{{.Id}}' $(printf '%s\n' "$names" | sort -u) 2> /dev/null || :
+}
+
 # Waits for a package step still running, such as the install that Esc left, to let go of its lock first. The packages
 # are named by pattern, as a newer Docker brings plugins of its own.
 remove_apt_docker() {
