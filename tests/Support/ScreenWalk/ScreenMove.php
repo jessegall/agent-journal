@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Support\InstallerWalk;
+namespace Tests\Support\ScreenWalk;
 
 /**
  * One action a user can take on an installer screen: choose one of its rows or press one of its keys, with the keys a
@@ -11,24 +11,14 @@ namespace Tests\Support\InstallerWalk;
 final readonly class ScreenMove
 {
     /**
-     * The action types that end the installer or step back out of a screen.
+     * The action types that end the script or step back out of a screen.
      */
     private const array LEAVING = ['quit', 'go_back', 'close', 'cancel'];
 
     /**
-     * The action types that go on, back or out, which every screen shares.
+     * The action of waiting on a screen that goes on by itself.
      */
-    private const array COMMON = [
-        'quit',
-        'go_back',
-        'close',
-        'cancel',
-        'choose',
-        'go_on',
-        'start',
-        'try_again',
-        'set_value',
-    ];
+    public const string WAIT = 'wait';
 
     /**
      * @param  string  $key
@@ -44,7 +34,15 @@ final readonly class ScreenMove
     ) {}
 
     /**
-     * Whether the move ends the installer.
+     * The move of waiting until the screen goes on by itself.
+     */
+    public static function waiting(): self
+    {
+        return new self(self::WAIT, 'waits', [], self::WAIT);
+    }
+
+    /**
+     * Whether the move ends the script.
      */
     public function isQuit(): bool
     {
@@ -52,16 +50,7 @@ final readonly class ScreenMove
     }
 
     /**
-     * Whether the move does something of its screen's own, such as showing details or starting over, which may open a
-     * screen no other move opens.
-     */
-    public function isScreenAction(): bool
-    {
-        return ! in_array($this->action, self::COMMON, true);
-    }
-
-    /**
-     * Whether the move ends the installer or steps back out of its screen.
+     * Whether the move ends the script or steps back out of its screen.
      */
     public function isLeaving(): bool
     {

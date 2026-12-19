@@ -1,0 +1,330 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Screens;
+
+use App\Engine\Options\None;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Testing\Attributes\WalkerTest;
+use App\Engine\Testing\EngineTestCase;
+use Closure;
+use Domain\Projects\Commands\UpdateProjectTransfer\UpdateProjectTransferCommand;
+use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
+use Domain\Projects\Data\TransferChangeData;
+use Domain\Projects\Data\TransferPreviewData;
+use Domain\Projects\Data\UpdateProjectTransferData;
+use Domain\Projects\Data\UpdateStorageOperationData;
+use Domain\Projects\Dto\ListedFolder;
+use Domain\Projects\Enums\ProjectTransferStatus;
+use Domain\Projects\Enums\TransferChangeType;
+use Domain\Projects\Jobs\PreviewProjectTransfer;
+use Domain\Projects\Jobs\SendFirstProjectTransfer;
+use Domain\Projects\Jobs\SendProjectTransfer;
+use Domain\Projects\Models\Project;
+use Domain\Projects\Tests\Support\SeedsTransfers;
+use Domain\Terminals\Commands\AllowTerminalChatContinuation\AllowTerminalChatContinuationCommand;
+use Domain\Terminals\Data\AllowTerminalChatContinuationData;
+use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Tests\Concerns\LinksFolders;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Screens\JournalWalk\JournalCommandMachine;
+use Tests\Screens\JournalWalk\JournalCommandWorld;
+use Tests\Screens\JournalWalk\JournalServer;
+use Tests\Support\ScreenWalk\ScreenReport;
+use Tests\Support\ScreenWalk\ScreenTour;
+use Tests\Support\ScreenWalk\TourWalk;
+use Tests\Support\TimeLimits\TimeLimit;
+
+/**
+ * The journal command walked end to end on its real screens: the installed command runs in a real terminal, its requests
+ * are answered by the real routes, and only the programs it starts are mocks. Run with composer test:screens.
+ */
+#[WalkerTest]
+#[TimeLimit(240, 'it walks every move of every screen a user of the journal command can reach')]
+final class JournalCommandScreensTest extends EngineTestCase
+{
+    use LinksFolders;
+    use SeedsTransfers;
+
+    /**
+     * What a shell writes when a script itself is broken.
+     */
+    private const string SHELL_FAULTS = '/: not found|syntax error|parameter not set|bad substitution|jq: error|permission denied/i';
+
+    /**
+     * The code the earlier chat was started with.
+     */
+    private const string START_CODE = 'a1b2c3';
+
+    /**
+     * The token of the earlier chat's program.
+     */
+    private const string TOKEN = 'a-terminal-token';
+
+    private JournalCommandMachine|null $machine = null;
+
+    /**
+     * @return iterable<string, array{JournalCommandWorld}>
+     */
+    public static function worlds(): iterable
+    {
+        foreach (JournalCommandWorld::cases() as $world) {
+            yield $world->value => [$world];
+        }
+    }
+
+    #[DataProvider('worlds')]
+    public function test_every_move_of_every_screen_ends_well(JournalCommandWorld $world): void
+    {
+        $tour = new ScreenTour(fn (): JournalCommandMachine => $this->machineOf($world), $world->passingMove(...));
+
+        foreach ($tour->walks() as $walk) {
+            $this->assertKeepsPromises($walk);
+        }
+
+        $this->assertSame([], $tour->map->untakenMoves());
+        $this->assertSame([], array_diff($world->screens(), $tour->map->screens()));
+
+        ScreenReport::add('The journal command', $tour->map->screens(), $tour->map->takenCount());
+    }
+
+    /**
+     * The walk ended by itself, without a fault of the shell and without a file left behind.
+     */
+    private function assertKeepsPromises(TourWalk $walk): void
+    {
+        $report = $walk->report();
+
+        $this->assertNull($walk->problem, $report);
+        $this->assertNotNull($walk->exitCode, $report);
+        $this->assertSame([], $walk->outputLinesMatching(self::SHELL_FAULTS), $report);
+        $this->assertSame([], $walk->leftovers, $report);
+    }
+
+    /**
+     * A fresh machine of the world, with the journal as it was before the first walk.
+     */
+    private function machineOf(JournalCommandWorld $world): JournalCommandMachine
+    {
+        DB::statement($this->machine === null ? 'SAVEPOINT walk' : 'ROLLBACK TO SAVEPOINT walk');
+
+        $this->withExceptionHandling();
+
+        $server = new JournalServer($this->respondTo(...));
+        $machine = new JournalCommandMachine($server, $world->arguments(), $this->meanwhileIn($world, $server));
+        $key = $this->linkedKey($world);
+
+        $this->machine = $machine;
+
+        if ($world->isNot(JournalCommandWorld::NotLinked)) {
+            $machine->link($key);
+        }
+
+        match ($world) {
+            JournalCommandWorld::SeveralJournals => $machine->link($key, 'second.example'),
+            JournalCommandWorld::AllowedChat => $this->startAndEndChat($key),
+            JournalCommandWorld::LeftoverLogins => $machine->addOldLogin(),
+            JournalCommandWorld::UnsentFiles => $machine->addProjectFile('README', 'new'),
+            JournalCommandWorld::RunningChat => $this->runChats($machine, $key, 'Grace'),
+            JournalCommandWorld::RunningChats => $this->runChats($machine, $key, 'Grace', 'Ada'),
+            JournalCommandWorld::EndedChat => $machine->endChats(),
+            default => $machine,
+        };
+
+        if ($world->isNot(JournalCommandWorld::JournalDown)) {
+            $server->start();
+        }
+
+        return $machine;
+    }
+
+    /**
+     * What happens in the journal while the user looks: a journal that was down answers again once the user saw it is, and
+     * an owner allows the terminal that waits for it.
+     *
+     * @return Closure(JournalCommandMachine): void
+     */
+    private function meanwhileIn(JournalCommandWorld $world, JournalServer $server): Closure
+    {
+        return function (JournalCommandMachine $machine) use ($world, $server): void {
+            if ($world->is(
+                JournalCommandWorld::JournalDown,
+            ) && $machine->hasShown('journal-offline') && ! $server->isRunning()) {
+                $server->start();
+            }
+
+            if ($world->is(JournalCommandWorld::UnsentFiles)) {
+                $this->compareFiles();
+
+                $this->writeSentFiles();
+            }
+
+            if ($world->is(JournalCommandWorld::AllowedChat) && $machine->hasShown('waiting-for-owner')) {
+                $this->allowWaitingChat();
+            }
+        };
+    }
+
+    /**
+     * The owner allows the chat's terminal, as on the project's page.
+     */
+    private function allowWaitingChat(): void
+    {
+        $chat = TerminalChat::query()->withStartCode(self::START_CODE)->firstOrFail();
+
+        foreach ($chat->continue_code as $code) {
+            $data = AllowTerminalChatContinuationData::new($code);
+
+            $this->dispatch(new AllowTerminalChatContinuationCommand($chat->id, $data));
+        }
+    }
+
+    /**
+     * The key of the project folder; a folder with files to send is linked to a project with a ready copy of its files.
+     */
+    private function linkedKey(JournalCommandWorld $world): string
+    {
+        $this->actor();
+
+        if ($world->isNot(JournalCommandWorld::UnsentFiles)) {
+            return $this->linkedFolderKey($this->actor());
+        }
+
+        Bus::fake([PreviewProjectTransfer::class, SendProjectTransfer::class, SendFirstProjectTransfer::class]);
+
+        return $this->linkProject($this->readyProject());
+    }
+
+    /**
+     * Compares the files of the transfer that waits for it, as the job does in the background.
+     */
+    private function compareFiles(): void
+    {
+        foreach (Project::query()->firstOrFail()->allTransfers() as $transfer) {
+            if ($transfer->status->isNot(ProjectTransferStatus::Previewing)) {
+                continue;
+            }
+
+            $change = TransferChangeData::from([
+                'path' => 'README',
+                'type' => TransferChangeType::Added,
+                'bytes' => 3,
+                'isTracked' => true,
+            ]);
+
+            $preview = TransferPreviewData::from(['sending' => [$change]]);
+            $data = UpdateProjectTransferData::previewed(ListedFolder::empty(), $preview, None::create());
+
+            $this->dispatch(new UpdateProjectTransferCommand($transfer->project_id, $transfer->id, $data));
+        }
+    }
+
+    /**
+     * Ends the work that writes the sent files in the project, as the job does in the background.
+     */
+    private function writeSentFiles(): void
+    {
+        $project = Project::query()->firstOrFail();
+
+        foreach ($project->allTransfers() as $transfer) {
+            if ($transfer->status->isNot(ProjectTransferStatus::Sending)) {
+                continue;
+            }
+
+            $operationId = $transfer->operation_id->get();
+
+            $this->dispatch(
+                new UpdateStorageOperationCommand($project->id, $operationId, UpdateStorageOperationData::filled()),
+            );
+        }
+    }
+
+    /**
+     * Starts a chat of each agent from the folder, whose programs run on the machine.
+     */
+    private function runChats(JournalCommandMachine $machine, string $key, string ...$agents): void
+    {
+        foreach ($agents as $agent) {
+            $this->startChat($key, $agent, "token-of-{$agent}", strtolower($agent));
+
+            $machine->addRunningChat(strtolower($agent), "token-of-{$agent}", "Codex {$agent}");
+        }
+    }
+
+    /**
+     * Starts a chat from the folder and ends it, so it stands among the folder's earlier conversations.
+     */
+    private function startAndEndChat(string $key): void
+    {
+        $this->startChat($key, 'Grace', self::TOKEN, self::START_CODE);
+
+        $this->withToken(self::TOKEN)->post(route('terminals.end'))->assertNoContent();
+        $this->flushHeaders();
+    }
+
+    /**
+     * Starts a chat of the agent from the folder, as the start screen's Start does.
+     */
+    private function startChat(string $key, string $agent, string $token, string $startCode): void
+    {
+        $chat = [
+            'command' => 'codex',
+            'name' => $agent,
+            'model' => 'gpt-6-luna',
+            'effort' => 'high',
+            'token_digest' => DriverRun::hashOf($token),
+            'start' => $startCode,
+        ];
+
+        $this->withToken($key)->postJson('/terminal/sessions', $chat)->assertOk();
+
+        $this->flushHeaders();
+    }
+
+    /**
+     * The file the command uploaded, as a request holds it.
+     */
+    private static function uploadOf(string $path): UploadedFile
+    {
+        return new UploadedFile($path, basename($path), test: true);
+    }
+
+    /**
+     * The application's answer to a request the command made.
+     *
+     * @param  array{method: string, address: string, headers: array<string, string>, fields: array<string, mixed>, files: array<string, string>, body: string}  $request
+     * @return array{status: int, headers: array<string, string>, body: string}
+     */
+    private function respondTo(array $request): array
+    {
+        $server = $this->transformHeadersToServerVars($request['headers']);
+        $files = array_map(self::uploadOf(...), $request['files']);
+
+        $response = $this->call(
+            $request['method'],
+            $request['address'],
+            $request['fields'],
+            [],
+            $files,
+            $server,
+            $request['body'],
+        );
+
+        $body = (string) $response->getContent();
+        $screen = json_decode($body, true);
+
+        if (isset($screen['sections'])) {
+            $this->machine?->addScreen($screen);
+        }
+
+        return [
+            'status' => $response->getStatusCode(),
+            'headers' => ['Content-Type' => (string) $response->headers->get('Content-Type')],
+            'body' => $body,
+        ];
+    }
+}

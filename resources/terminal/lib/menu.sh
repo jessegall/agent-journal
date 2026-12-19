@@ -37,10 +37,32 @@ hold_menu() {
     printf '\033[?1049h\033[?25l' > /dev/tty
 }
 
+# Gives the script one folder for all it keeps while it runs, the screens and what is typed in them included, removed
+# however the script ends: by itself, with Ctrl+C or Ctrl+D, or with its terminal.
+keep_work_folder() {
+    local folder
+    folder=$(mktemp -d "${TMPDIR:-/tmp}/journal-work.XXXXXXXX") || exit 1
+    export TMPDIR="$folder"
+    trap remove_work_folder 0
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+    trap 'exit 129' HUP
+}
+
+# Removes the script's folder, before another program takes the script's place or runs for the user; a script that keeps
+# none has nothing to remove.
+remove_work_folder() {
+    case "${TMPDIR:-}" in */journal-work.*) ;; *) return 0 ;; esac
+    trap - 0 INT TERM HUP
+    rm -rf -- "$TMPDIR"
+    export TMPDIR="${TMPDIR%/*}"
+}
+
 # Runs the command on one held screen, from its first screen to its last, and gives the screen back however it ends,
-# also when it stops the script; the command's status is kept.
-run_held_menu() {
-    local status=0
+# also when it stops the script; the command's status is kept. It runs in a shell of its own, so the script's own traps
+# stay.
+run_held_menu() (
+    status=0
     has_menu_terminal || {
         "$@"
         return
@@ -48,10 +70,8 @@ run_held_menu() {
     hold_menu
     trap release_menu 0
     "$@" || status=$?
-    trap - 0
-    release_menu
     return "$status"
-}
+)
 
 # Gives the terminal back after a held screen: the spinner stops and the user's own screen returns.
 release_menu() {

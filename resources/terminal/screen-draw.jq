@@ -257,7 +257,9 @@ def notice_drawn($section):
        else ({good: "✓", warning: "!", danger: "✕"}[$role] // "i") end) as $sign
     | (" " * (($sign | length) + 1)) as $indent
     | ($role == "accent" or $role == "warning" or $colors == "no") as $boldSign
-    | [row([(if $boldSign then strong($sign; $role) else piece($sign; $role) end), piece(" " + $section.notice.title; "text")]; []; false)]
+    | ($section.notice.title | wrapped(column - ($indent | length))) as $title
+    | [row([(if $boldSign then strong($sign; $role) else piece($sign; $role) end), piece(" " + $title[0]; "text")]; []; false)]
+      + [$title[1:][] | row([piece($indent + .; "text")]; []; false)]
       + [$section.notice.text // empty | select(. != "") | wrapped(column - ($indent | length))[] | row([piece($indent + .; "muted")]; []; false)];
 
 # A notice: nothing while it has no words, else drawn with its sign.

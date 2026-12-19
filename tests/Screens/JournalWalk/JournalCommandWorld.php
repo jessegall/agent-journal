@@ -1,0 +1,89 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Screens\JournalWalk;
+
+use App\Engine\Domains\Concerns\ComparesSelf;
+use Tests\Support\ScreenWalk\ScreenMove;
+use Tests\Support\ScreenWalk\WalkedScreen;
+
+/**
+ * What a user finds when they type journal in a project's folder.
+ */
+enum JournalCommandWorld: string
+{
+    use ComparesSelf;
+
+    case NotLinked = 'a folder without a journal';
+    case FirstChat = 'a linked folder without a chat';
+    case SeveralJournals = 'a folder linked to two journals';
+    case AllowedChat = 'a folder with an earlier chat its owner allows to go on';
+    case JournalDown = 'a journal that does not answer until it is tried again';
+    case LeftoverLogins = 'a folder that still holds logins of old chats';
+    case SwitchKey = 'journal switch-key';
+    case ProjectFiles = 'journal tools';
+    case UnsentFiles = 'journal tools with files the journal does not have';
+    case RunningChat = 'journal settings beside a running chat';
+    case RunningChats = 'journal settings beside two running chats';
+    case EndedChat = 'a chat the journal ended while its program ran';
+
+    /**
+     * What the user types after journal.
+     *
+     * @return list<string>
+     */
+    public function arguments(): array
+    {
+        return match ($this) {
+            self::SwitchKey => ['switch-key'],
+            self::ProjectFiles, self::UnsentFiles => ['tools'],
+            self::RunningChat, self::RunningChats => ['settings'],
+            default => [],
+        };
+    }
+
+    /**
+     * The move on a screen the world's walks only pass, and the way out when it shows again; none on one they tour.
+     */
+    public function passingMove(WalkedScreen $screen, int $visit): ScreenMove|null
+    {
+        $moves = match ($this) {
+            self::NotLinked, self::FirstChat, self::SwitchKey, self::ProjectFiles, self::RunningChat => [],
+            self::AllowedChat => ['start' => 'key:text:c'],
+            self::LeftoverLogins, self::EndedChat => ['start' => 'item:start'],
+            self::UnsentFiles => ['project-files' => 'item:send'],
+            self::RunningChats => ['settings' => 'key:escape'],
+            self::SeveralJournals, self::JournalDown => ['start' => 'key:escape'],
+        };
+
+        if (! isset($moves[$screen->key])) {
+            return null;
+        }
+
+        return $visit === 1 ? $screen->move($moves[$screen->key]) : $screen->exitMove();
+    }
+
+    /**
+     * The screens a tour of the world has to show, by their keys.
+     *
+     * @return list<string>
+     */
+    public function screens(): array
+    {
+        return match ($this) {
+            self::NotLinked => ['folder-not-connected'],
+            self::FirstChat => ['start', 'start-choice model', 'connection', 'project-files', 'profiles', 'chats'],
+            self::SeveralJournals => ['choose-server'],
+            self::AllowedChat => ['chats', 'waiting-for-owner'],
+            self::JournalDown => ['journal-offline'],
+            self::LeftoverLogins => ['leftover-logins'],
+            self::SwitchKey => ['switch-key'],
+            self::ProjectFiles => ['project-files', 'open-page', 'comparing'],
+            self::UnsentFiles => ['transfer', 'confirm-send', 'moving'],
+            self::RunningChat => ['settings', 'start-choice model'],
+            self::RunningChats => ['running-conversations'],
+            self::EndedChat => ['disconnected'],
+        };
+    }
+}

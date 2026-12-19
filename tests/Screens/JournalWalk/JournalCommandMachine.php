@@ -1,0 +1,359 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Screens\JournalWalk;
+
+use App\Engine\Testing\RecordedDocker;
+use Closure;
+use Illuminate\Filesystem\Filesystem;
+use Override;
+use Tests\Support\ScreenWalk\TouredMachine;
+use Tests\Support\ScreenWalk\WalkedScreen;
+
+/**
+ * A user's machine with the journal command installed and a project folder linked to a journal the test answers for.
+ */
+final class JournalCommandMachine implements TouredMachine
+{
+    /**
+     * The commit of the client installed on the machine.
+     */
+    public const string COMMIT = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+
+    /**
+     * A program that ends as soon as it is started, and first notes in its chat folder that the journal ended the chat when
+     * the machine says so.
+     */
+    private const string PROGRAM = <<<'SHELL'
+        #!/bin/sh
+        config=${CLAUDE_CONFIG_DIR:-${CODEX_HOME:-}}
+        [ ! -f "$HOME/chat-ends" ] || [ -z "$config" ] || : > "$config/disconnected"
+        SHELL;
+
+    /**
+     * The machine's own tools the command uses beside those every script's world has.
+     */
+    private const array TOOLS = ['find', 'git', 'mkfifo', 'paste', 'readlink', 'sha256sum', 'sort', 'tar', 'tty', 'wc'];
+
+    public readonly RecordedDocker $world;
+
+    private readonly Filesystem $files;
+
+    /**
+     * The screens the machine's own files hold and those the journal answered with, by their key.
+     *
+     * @var array<string, WalkedScreen>
+     */
+    private array $screens = [];
+
+    /**
+     * The keys of the screens the terminal showed.
+     *
+     * @var array<string, true>
+     */
+    private array $shown = [];
+
+    /**
+     * @var list<string>
+     */
+    private array $temporaryBefore = [];
+
+    /**
+     * @param  JournalServer  $server
+     * @param  list<string>  $arguments  what the user types after journal
+     * @param  Closure(self): void|null  $meanwhile  what happens in the journal while the user looks
+     */
+    public function __construct(
+        private readonly JournalServer $server,
+        private readonly array $arguments = [],
+        private readonly Closure|null $meanwhile = null,
+    ) {
+        $this->world = RecordedDocker::missing();
+        $this->files = new Filesystem();
+
+        $this->installClient();
+
+        foreach (self::TOOLS as $tool) {
+            $this->world->addProgram($tool, "#!/bin/sh\nexec /usr/bin/{$tool} \"\$@\"\n");
+        }
+
+        $this->world->addProgram('claude', self::PROGRAM);
+        $this->world->addProgram('codex', self::PROGRAM);
+    }
+
+    /**
+     * The project folder the command runs in.
+     */
+    public function projectFolder(): string
+    {
+        return $this->world->home.'/project';
+    }
+
+    /**
+     * The folder of a linked journal in the project.
+     */
+    public function serverFolder(string $name = 'journal.example'): string
+    {
+        return "{$this->projectFolder()}/.journal/{$name}";
+    }
+
+    /**
+     * Links the project folder to the journal with the key, as the project page's link line does.
+     */
+    public function link(string $key, string $name = 'journal.example'): self
+    {
+        $this->files->ensureDirectoryExists($this->serverFolder($name));
+
+        $this->files->put($this->serverFolder($name).'/origin', $this->server->origin()."\n");
+        $this->files->put($this->serverFolder($name).'/key', "{$key}\n");
+
+        $this->files->copy(
+            self::root().'/domain/Projects/resources/host-scripts/journal-stub.sh',
+            $this->projectFolder().'/.journal/journal',
+        );
+
+        return $this;
+    }
+
+    /**
+     * Leaves a chat folder with a login in it, as chats did before their logins moved out of the project.
+     */
+    public function addOldLogin(): self
+    {
+        $this->files->ensureDirectoryExists($this->serverFolder().'/oldchat');
+
+        $this->files->put($this->serverFolder().'/oldchat/auth.json', '{}');
+
+        return $this;
+    }
+
+    /**
+     * The journal ends each chat while its program runs.
+     */
+    public function endChats(): self
+    {
+        $this->files->put($this->world->home.'/chat-ends', 'yes');
+
+        return $this;
+    }
+
+    /**
+     * Puts a file in the project.
+     */
+    public function addProjectFile(string $name, string $text): self
+    {
+        $this->files->put("{$this->projectFolder()}/{$name}", $text);
+
+        return $this;
+    }
+
+    /**
+     * Notes a conversation that runs in the project now, its program calling with the token.
+     */
+    public function addRunningChat(string $session, string $token, string $program): self
+    {
+        $folder = "{$this->serverFolder()}/chats/{$session}";
+
+        $this->files->ensureDirectoryExists($folder);
+
+        $this->files->put("{$folder}/token", $token);
+
+        $this->files->put("{$folder}/running.json", (string) json_encode([
+            'folder' => realpath($this->projectFolder()),
+            'pid' => getmypid(),
+            'program' => $program,
+            'started' => '09:00',
+        ]));
+
+        return $this;
+    }
+
+    /**
+     * Whether the terminal showed the screen.
+     */
+    public function hasShown(string $screen): bool
+    {
+        return isset($this->shown[$screen]);
+    }
+
+    /**
+     * Keeps the screen the journal answered with, so it is known when the terminal shows it.
+     *
+     * @param  array<string, mixed>  $screen
+     * @return void
+     */
+    public function addScreen(array $screen): void
+    {
+        $key = $screen['key'].(isset($screen['values']['item']) ? " {$screen['values']['item']}" : '');
+
+        $this->screens[$key] = WalkedScreen::fromJson($key, $screen);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function command(): string
+    {
+        $this->temporaryBefore = $this->temporaryEntries();
+
+        $folder = escapeshellarg($this->projectFolder());
+        $launcher = escapeshellarg(self::root().'/domain/Projects/resources/host-scripts/journal-launcher.sh');
+        $arguments = implode(' ', array_map(escapeshellarg(...), $this->arguments));
+
+        return 'sh -c '.escapeshellarg("cd {$folder} && exec sh {$launcher} {$arguments}");
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function environment(): array
+    {
+        return $this->world->worldEnvironment();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function screenShowing(string $shown): WalkedScreen|null
+    {
+        $plain = WalkedScreen::plain($shown);
+        $best = null;
+        $bestCount = 0;
+
+        foreach ($this->screens as $screen) {
+            $count = $screen->matchCount($plain);
+
+            if ($count !== null && $count > $bestCount) {
+                $best = $screen;
+                $bestCount = $count;
+            }
+        }
+
+        if ($best !== null) {
+            $this->shown[$best->key] = true;
+        }
+
+        return $best;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function typedAt(WalkedScreen $screen, int $visit): array
+    {
+        return [];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function attend(): void
+    {
+        $this->server->respond();
+
+        if ($this->meanwhile !== null) {
+            ($this->meanwhile)($this);
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function leftovers(): array
+    {
+        return [
+            ...array_values(array_diff($this->temporaryEntries(), $this->temporaryBefore)),
+            ...$this->runningCommands(),
+        ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function dispose(): void
+    {
+        $this->server->dispose();
+
+        $this->world->stop();
+    }
+
+    /**
+     * Puts the client's files on the machine as the installer does, beside an empty project, and knows the screens among them.
+     */
+    private function installClient(): void
+    {
+        $this->files->ensureDirectoryExists($this->projectFolder());
+
+        $clients = $this->world->home.'/.local/share/journal';
+        $client = "{$clients}/".self::COMMIT;
+        $lines = $this->files->lines(self::root().'/installer/client-files.txt')->filter();
+
+        foreach ($lines as $line) {
+            [$target, $source] = explode("\t", $line);
+
+            $this->files->ensureDirectoryExists(dirname("{$client}/{$target}"));
+            $this->files->copy(self::root()."/{$source}", "{$client}/{$target}");
+            $this->files->chmod("{$client}/{$target}", fileperms(self::root()."/{$source}") & 0777);
+
+            $isScreen = preg_match('~^(offline|continue|transfer|browser)/.*\.json$~', $target) === 1;
+
+            if ($isScreen) {
+                $key = basename($target, '.json');
+
+                $this->screens[$key] = WalkedScreen::fromJson($key, $this->files->json("{$client}/{$target}"));
+            }
+        }
+
+        $this->files->put("{$client}/repository", "https://example.com/journal\n");
+        $this->files->put("{$clients}/current", self::COMMIT."\n");
+    }
+
+    /**
+     * The commands that still run with this machine's home, such as a reader in the background the script forgot.
+     *
+     * @return list<string>
+     */
+    private function runningCommands(): array
+    {
+        $commands = [];
+
+        foreach (glob('/proc/[0-9]*') ?: [] as $process) {
+            $environment = explode("\0", (string) @file_get_contents("{$process}/environ"));
+
+            if (in_array("HOME={$this->world->home}", $environment, true)) {
+                $commands[] = trim(str_replace("\0", ' ', (string) @file_get_contents("{$process}/cmdline")));
+            }
+        }
+
+        return array_values(array_filter($commands));
+    }
+
+    /**
+     * The temporary files and folders in the machine's temporary folder.
+     *
+     * @return list<string>
+     */
+    private function temporaryEntries(): array
+    {
+        return array_map(basename(...), [
+            ...$this->files->glob($this->world->home.'/tmp.*'),
+            ...$this->files->glob($this->world->home.'/journal-*'),
+        ]);
+    }
+
+    /**
+     * The project's folder.
+     */
+    private static function root(): string
+    {
+        return dirname(__DIR__, 3);
+    }
+}

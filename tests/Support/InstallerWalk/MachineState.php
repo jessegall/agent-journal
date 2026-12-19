@@ -13,18 +13,14 @@ final readonly class MachineState
     /**
      * @param  array<string, FolderStatus>  $folders
      * @param  list<string>  $dockerCalls
-     * @param  list<string>  $adminCalls
      * @param  bool  $hasDocker
-     * @param  list<string>  $temporaryEntries
      * @param  bool  $keepsSavedStep
      * @param  bool  $keepsUserFiles
      */
     public function __construct(
         public array $folders,
         public array $dockerCalls,
-        public array $adminCalls,
         public bool $hasDocker,
-        public array $temporaryEntries,
         public bool $keepsSavedStep,
         public bool $keepsUserFiles,
     ) {}

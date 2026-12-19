@@ -11,10 +11,10 @@ set -u
 . "$JOURNAL_BUNDLE/lib/switch-key.sh"
 . "$JOURNAL_BUNDLE/lib/transfer-files.sh"
 
-# The addresses of the start screen, the folder's conversations and its files.
+# The addresses of the start screen, the folder's conversations and its files, shown on their own.
 START_SCREEN=/terminal/menus/v1/start
 CHATS_SCREEN=/terminal/menus/v1/chats
-FILES_SCREEN=/terminal/menus/v1/project-files
+FILES_SCREEN='/terminal/menus/v1/project-files?alone=yes'
 
 main() {
     local origin key program token session given_model given_effort values start chosen address reply status
@@ -26,9 +26,11 @@ main() {
     if [ "${1:-}" = tools ]; then
         shift
         [ "$#" -eq 0 ] || exec sh "$JOURNAL_BUNDLE/project-tools.sh" "$@"
+        keep_work_folder
         open_project_files "$origin" "$(cat "$JOURNAL_SERVER_FOLDER/key")"
         exit $?
     fi
+    keep_work_folder
     if [ "${1:-}" = settings ]; then
         open_settings
         exit $?
@@ -106,11 +108,13 @@ wait_for_journal() {
 offer_reconnect() {
     local values status=0 RECONNECT_PROGRAM=$1
     has_menu_terminal || return 0
+    keep_work_folder
     values=$(mktemp) || return 0
     print_offline_names > "$values"
     run_held_menu run_screen "$JOURNAL_BUNDLE/offline/disconnected.json" "$values" || status=$?
     rm -f -- "$values"
     [ "$status" -eq 0 ] || return 0
+    remove_work_folder
     exec sh "$JOURNAL_BUNDLE/launcher.sh"
 }
 
@@ -118,6 +122,7 @@ offer_reconnect() {
 action_work_without_journal() {
     cd "$JOURNAL_PROJECT_ROOT" || return 1
     release_menu
+    remove_work_folder
     exec "$RECONNECT_PROGRAM"
 }
 
@@ -716,6 +721,7 @@ run_program() {
     # The start screen's switch decides, and the program gets its own spelling of the flag once.
     [ -z "$skip_flag" ] || set -- "$skip_flag" "$@"
     cd "$JOURNAL_PROJECT_ROOT" || stop_unconfigured
+    remove_work_folder
     # Ctrl-C belongs to the program; a closed terminal or a stop still ends the chat's run.
     trap ':' INT
     trap 'forget_run "$config"; end_chat_run; exit 129' HUP TERM

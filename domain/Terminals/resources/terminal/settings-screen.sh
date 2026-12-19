@@ -11,9 +11,9 @@ SETTINGS_SCREEN=/terminal/menus/v1/settings
 main() {
     local origin folder
     origin=$(head -n 1 "$JOURNAL_ORIGIN_FILE") || exit 1
+    keep_work_folder
     folder=$(mktemp -d) || exit 1
     show_settings "$origin" "$folder"
-    rm -rf -- "$folder"
 }
 
 # The settings screen the journal sends for this run, until it is left.

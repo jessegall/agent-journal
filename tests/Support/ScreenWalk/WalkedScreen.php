@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Support\InstallerWalk;
+namespace Tests\Support\ScreenWalk;
 
 use RuntimeException;
 
@@ -10,7 +10,7 @@ use RuntimeException;
  * One screen of the installer as its JSON file describes it: the fixed texts it shows, which separate it from others on a
  * terminal, the moves a user has on it, and the fields a user types in.
  */
-final readonly class InstallerScreen
+final readonly class WalkedScreen
 {
     /**
      * The action types that only move the cursor or edit a field, so they are no branch of the installer.
@@ -36,7 +36,7 @@ final readonly class InstallerScreen
     /**
      * The action types a user takes to go on, best first, when a screen offers several.
      */
-    private const array FORWARD = ['go_on', 'start', 'try_again', 'run_step', 'set_value', 'choose'];
+    private const array FORWARD = [ScreenMove::WAIT, 'go_on', 'start', 'try_again', 'run_step', 'set_value', 'choose'];
 
     /**
      * @param  string  $key
@@ -56,23 +56,25 @@ final readonly class InstallerScreen
     ) {}
 
     /**
-     * The screen the JSON file of an installer screen describes.
+     * The screen the JSON describes, under the key.
      *
-     * @param  string  $path
+     * @param  string  $key
      * @param  array<string, mixed>  $screen
      * @return self
      */
-    public static function fromJson(string $path, array $screen): self
+    public static function fromJson(string $key, array $screen): self
     {
         $sections = $screen['sections'];
-        $itemMoves = self::itemMovesOf($sections);
+        $itemMoves = [...self::itemMovesOf($sections), ...self::tabMovesOf($sections)];
+        $waitsForWork = self::hasSection($sections, 'progress');
+        $waitMoves = $waitsForWork ? [ScreenMove::waiting()] : [];
 
         return new self(
-            basename($path, '.json'),
+            $key,
             self::textsOf($sections),
-            [...$itemMoves, ...self::keyMovesOf($screen, $itemMoves)],
+            [...$waitMoves, ...$itemMoves, ...self::keyMovesOf($screen, $itemMoves)],
             self::fieldsOf($sections),
-            self::hasSection($sections, 'progress'),
+            $waitsForWork,
             self::saysDone($sections),
         );
     }
@@ -92,14 +94,10 @@ final readonly class InstallerScreen
     }
 
     /**
-     * The move a user takes to go on; none on a screen that goes on by itself once its work is done.
+     * The move a user takes to go on; on a screen that goes on by itself once its work is done, to wait for that.
      */
-    public function defaultMove(): ScreenMove|null
+    public function defaultMove(): ScreenMove
     {
-        if ($this->waitsForWork) {
-            return null;
-        }
-
         foreach (self::FORWARD as $action) {
             foreach ($this->moves as $move) {
                 if ($move->action === $action) {
@@ -108,7 +106,7 @@ final readonly class InstallerScreen
             }
         }
 
-        return $this->moves[0] ?? null;
+        return $this->moves[0];
     }
 
     /**
@@ -208,6 +206,8 @@ final readonly class InstallerScreen
             ],
             'notice' => [$section['notice']['title'] ?? null, $section['notice']['text'] ?? null],
             'field' => [$section['field']['label'] ?? null],
+            'button' => [$section['label'] ?? null],
+            'tabs' => array_column($section['tabItems'] ?? [], 'label'),
             'progress' => [$section['label'] ?? null],
             'steps' => array_column($section['steps'] ?? [], 'label'),
             'keys' => self::keyTextsOf($section['keys'] ?? []),
@@ -259,7 +259,7 @@ final readonly class InstallerScreen
      */
     private static function isFixedText(mixed $text): bool
     {
-        return is_string($text) && trim($text) !== '' && ! str_contains($text, '{state.');
+        return is_string($text) && trim($text) !== '' && preg_match('/\{(state|row)\./', $text) === 0;
     }
 
     /**
@@ -274,22 +274,55 @@ final readonly class InstallerScreen
         $position = 0;
 
         foreach ($sections as $section) {
-            $isChoosable = $section['type'] === 'confirm' || ($section['type'] === 'list' && ($section['isChoosable'] ?? false));
+            foreach (self::choosableItemsOf($section) as $item) {
+                $presses = [...array_fill(0, $position++, 'down'), 'enter'];
+                $action = $item['onSelect']['type'] ?? 'choose';
 
-            if (! $isChoosable) {
-                continue;
+                $moves[] = new ScreenMove('item:'.$item['key'], $item['label'] ?? $item['key'], $presses, $action);
             }
+        }
 
-            foreach ($section['items'] as $item) {
-                $action = $item['onSelect']['type'] ?? null;
+        return $moves;
+    }
 
-                if (is_string($action)) {
-                    $presses = [...array_fill(0, $position, 'down'), 'enter'];
+    /**
+     * The rows of the section the cursor can stand on: the items of a list or a question, or the one of a button.
+     *
+     * @param  array<string, mixed>  $section
+     * @return list<array<string, mixed>>
+     */
+    private static function choosableItemsOf(array $section): array
+    {
+        $isChoosable = $section['type'] === 'confirm' || ($section['type'] === 'list' && ($section['isChoosable'] ?? false));
 
-                    $moves[] = new ScreenMove('item:'.$item['key'], $item['label'] ?? $item['key'], $presses, $action);
+        return match (true) {
+            $isChoosable => $section['items'],
+            $section['type'] === 'button' => [$section],
+            default => [],
+        };
+    }
+
+    /**
+     * A move for each tab that is not open: from the row of tabs, above the first row, as many tabs to the right.
+     *
+     * @param  list<array<string, mixed>>  $sections
+     * @return list<ScreenMove>
+     */
+    private static function tabMovesOf(array $sections): array
+    {
+        $moves = [];
+
+        foreach ($sections as $section) {
+            $tabs = $section['type'] === 'tabs' ? $section['tabItems'] : [];
+            $keys = array_column($tabs, 'key');
+            $open = (int) array_search($section['openKey'] ?? null, $keys, true);
+
+            foreach ($tabs as $position => $tab) {
+                if ($position !== $open) {
+                    $steps = ($position - $open + count($tabs)) % count($tabs);
+
+                    $moves[] = new ScreenMove("tab:{$tab['key']}", $tab['label'], ['up', ...array_fill(0, $steps, 'right')], 'next_tab');
                 }
-
-                $position++;
             }
         }
 

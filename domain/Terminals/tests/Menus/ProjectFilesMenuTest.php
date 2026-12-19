@@ -8,6 +8,7 @@ use App\Engine\Options\Option;
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\TerminalMenus\Actions\OpenPage;
+use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Dto\ProjectConnection;
@@ -59,7 +60,7 @@ final class ProjectFilesMenuTest extends EngineTestCase
      */
     private function frame(): StartMenuTabFrame
     {
-        return new StartMenuTabFrame('Journal', []);
+        return new StartMenuTabFrame('Journal', [TerminalMenuItemData::of('project-files', 'Files')]);
     }
 
     /**

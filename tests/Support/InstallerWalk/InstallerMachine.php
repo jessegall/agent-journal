@@ -6,14 +6,19 @@ namespace Tests\Support\InstallerWalk;
 
 use App\Engine\Testing\RecordedDocker;
 use Illuminate\Filesystem\Filesystem;
+use Override;
 use RuntimeException;
 use Tests\Install\ReleaseRepository;
+use Tests\Support\ScreenWalk\ScreenReader;
+use Tests\Support\ScreenWalk\TouredMachine;
+use Tests\Support\ScreenWalk\TourWalk;
+use Tests\Support\ScreenWalk\WalkedScreen;
 
 /**
  * The machine a walked installer runs on: a home folder whose docker answers from recordings, whose user needs sudo,
  * and whose sudo and Docker install only act out what they would do; a world prepares it with its fault.
  */
-final class InstallerMachine
+final class InstallerMachine implements TouredMachine
 {
     /**
      * The files of the project the release the installer downloads holds.
@@ -66,6 +71,15 @@ final class InstallerMachine
 
     private int $firstPort;
 
+    private MachineState|null $before = null;
+
+    /**
+     * The temporary files and folders there were before the walk.
+     *
+     * @var list<string>
+     */
+    private array $temporaryBefore = [];
+
     private function __construct(public readonly RecordedDocker $docker)
     {
         $this->files = new Filesystem();
@@ -110,10 +124,21 @@ final class InstallerMachine
     }
 
     /**
-     * The environment install.sh runs in.
-     *
-     * @return array<string, string>
+     * {@inheritDoc}
      */
+    #[Override]
+    public function command(): string
+    {
+        $this->before = $this->look();
+        $this->temporaryBefore = $this->temporaryEntries();
+
+        return 'sh '.dirname(__DIR__, 3).'/install.sh';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function environment(): array
     {
         return $this->docker->worldEnvironment($this->environment + [
@@ -125,14 +150,10 @@ final class InstallerMachine
     }
 
     /**
-     * What a user types in the fields of the screen at its visit: what the world names the first time, and a fresh
-     * folder and a free address each later time, so a question asked again gets a new answer.
-     *
-     * @param  InstallerScreen  $screen
-     * @param  int  $visit
-     * @return array<string, string>
+     * {@inheritDoc}
      */
-    public function typedAt(InstallerScreen $screen, int $visit): array
+    #[Override]
+    public function typedAt(WalkedScreen $screen, int $visit): array
     {
         $alwaysTyped = array_intersect_key(['domain' => self::DOMAIN], array_flip($screen->fields));
 
@@ -173,9 +194,7 @@ final class InstallerMachine
         return new MachineState(
             $folders,
             $this->docker->calls(),
-            $this->linesOf($this->mockFolder.'/admin-calls'),
             $this->files->exists($this->docker->home.'/bin/docker'),
-            $this->temporaryEntries(),
             $this->files->exists($this->docker->home.'/.local/state/journal/install-place.json'),
             $this->files->exists($this->defaultFolder().'/notes.txt'),
         );
@@ -333,8 +352,57 @@ final class InstallerMachine
     }
 
     /**
-     * Stops what the machine started and removes it.
+     * {@inheritDoc}
      */
+    #[Override]
+    public function screenShowing(string $shown): WalkedScreen|null
+    {
+        return InstallerScreenRegistry::identify($shown);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function attend(): void {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function leftovers(): array
+    {
+        return array_values(array_diff($this->temporaryEntries(), $this->temporaryBefore));
+    }
+
+    /**
+     * Waits until the installer makes the docker call the world holds.
+     */
+    public function waitForHold(): void
+    {
+        $deadline = microtime(true) + ScreenReader::PATIENCE_SECONDS;
+
+        while (! $this->docker->isHolding()) {
+            if (microtime(true) > $deadline) {
+                throw new RuntimeException('The installer never made the call that is held.');
+            }
+
+            usleep(50_000);
+        }
+    }
+
+    /**
+     * What the walk came to on this machine, which was looked at when the installer started.
+     */
+    public function outcomeOf(TourWalk $walk): WalkOutcome
+    {
+        return new WalkOutcome($walk, $this->before ?? $this->look(), $this->look());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function dispose(): void
     {
         foreach ($this->listeners as $listener) {
@@ -474,21 +542,6 @@ final class InstallerMachine
         ];
 
         return array_values(array_map(basename(...), $entries));
-    }
-
-    /**
-     * The lines of a file, without blank ones; none when there is no such file.
-     *
-     * @param  string  $file
-     * @return list<string>
-     */
-    private function linesOf(string $file): array
-    {
-        if (! $this->files->exists($file)) {
-            return [];
-        }
-
-        return array_values(array_filter(explode("\n", $this->files->get($file))));
     }
 
     /**

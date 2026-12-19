@@ -52,6 +52,11 @@ made by the backend. The shell only draws it.
 
 ## Every screen
 
+- A script that shows screens calls `keep_work_folder` first: all its temporary files stand in one folder, which goes however
+  the script ends.
+- Every screen is walked by `composer test:screens`: a tour takes every move of each screen of the installer and of the
+  journal command in a real terminal. A new screen gets a place in the `screens()` of an `InstallerWorld` or a
+  `JournalCommandWorld`, or a world of its own.
 - Esc leaves every screen and its key line says so; Ctrl+C always stops the script, the work it started included.
 - A screen looks exactly like its page in the Terminal menus design (the owner's artifact YPXtgsHjKE6vrsfoVbynf4): its
   words, where each stands, its colours, bars and key line, with colour and without. A screen without a page follows the

@@ -7,6 +7,7 @@ namespace Domain\Terminals\Menus;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Screens\Contracts\ChildScreen;
+use App\Http\TerminalMenus\Actions\Choose;
 use App\Http\TerminalMenus\Actions\GoBack;
 use App\Http\TerminalMenus\Actions\GoOn;
 use App\Http\TerminalMenus\Actions\MenuAction;
@@ -72,19 +73,37 @@ abstract class StartMenuTab extends TerminalMenu implements ChildScreen
     {
         return [
             Menu::header($this->title(), $this->frame->line),
-            Menu::tabs('tabs', $this->frame->tabItems, static::key()),
+            ...$this->tabs(),
             ...$this->tabSections(),
-            Menu::keys(self::tabKeys()),
+            Menu::keys($this->tabKeys()),
         ];
     }
 
     /**
-     * The keys of every tab.
+     * The row of tabs with this one open; none on a tab shown on its own.
+     *
+     * @return list<MenuSection>
+     */
+    private function tabs(): array
+    {
+        if ($this->frame->tabItems === []) {
+            return [];
+        }
+
+        return [Menu::tabs('tabs', $this->frame->tabItems, static::key())];
+    }
+
+    /**
+     * The keys of every tab; a tab on its own has no other to go on to.
      *
      * @return list<MenuAction>
      */
-    private static function tabKeys(): array
+    private function tabKeys(): array
     {
+        if ($this->frame->tabItems === []) {
+            return [new Choose(), new GoBack()];
+        }
+
         return [new Next(), new GoOn(), new GoBack()];
     }
 }

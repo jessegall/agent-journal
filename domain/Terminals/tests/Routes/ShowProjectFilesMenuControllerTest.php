@@ -33,6 +33,16 @@ final class ShowProjectFilesMenuControllerTest extends EngineTestCase
         $this->assertSame(route('projects.show', $project->id), $actions['page']['values']['address']);
     }
 
+    public function test_the_files_shown_on_their_own_offer_no_other_tab(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+
+        $sections = $this->withToken($key)->getJson(self::FILES.'?alone=yes')->assertOk()->json('sections');
+
+        $this->assertNotContains('tabs', array_column($sections, 'type'));
+        $this->assertSame(['send', 'get', 'page'], array_column($sections[2]['items'], 'key'));
+    }
+
     public function test_a_key_no_folder_holds_is_refused(): void
     {
         $this->withExceptionHandling();

@@ -89,7 +89,10 @@ final class RecordedDocker
 
         $this->linkTools();
 
-        file_put_contents($this->state.'/router.php', "<?php\nhttp_response_code(\$_SERVER['REQUEST_URI'] === '/up' ? 200 : 404);\n");
+        file_put_contents(
+            $this->state.'/router.php',
+            "<?php\nhttp_response_code(\$_SERVER['REQUEST_URI'] === '/up' ? 200 : 404);\n",
+        );
     }
 
     /**
@@ -133,6 +136,9 @@ final class RecordedDocker
      */
     public function addProgram(string $name, string $script): void
     {
+        // A name that links to the machine's own program is unlinked first, or the script would be written over that program.
+        $this->files->delete($this->bin.'/'.$name);
+
         $this->files->put($this->bin.'/'.$name, $script);
 
         $this->files->chmod($this->bin.'/'.$name, 0755);
@@ -398,7 +404,9 @@ final class RecordedDocker
      */
     private function recordingIn(string $path): array
     {
-        return array_values(RecordedCall::collect(json_decode($this->files->get($path), true, flags: JSON_THROW_ON_ERROR)));
+        return array_values(
+            RecordedCall::collect(json_decode($this->files->get($path), true, flags: JSON_THROW_ON_ERROR)),
+        );
     }
 
     /**

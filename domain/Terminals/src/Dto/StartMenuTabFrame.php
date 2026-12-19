@@ -15,11 +15,11 @@ final class StartMenuTabFrame extends JournalDto
 {
     /**
      * @param  string  $line
-     * @param  list<TerminalMenuItemData>  $tabItems
+     * @param  list<TerminalMenuItemData>  $tabItems  none for a tab shown on its own
      */
     public function __construct(
         public readonly string $line,
         #[DataCollectionOf(TerminalMenuItemData::class)]
-        public readonly array $tabItems,
+        public readonly array $tabItems = [],
     ) {}
 }

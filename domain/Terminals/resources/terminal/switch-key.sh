@@ -13,10 +13,10 @@ JOURNAL_BUNDLE=${JOURNAL_BUNDLE:-$(dirname "$0")}
 
 main() {
     local values status=0
+    keep_work_folder
     values=$(mktemp) || exit 1
     write_choices "$(switch_key)" "$(print_text switch.current)" > "$values" &&
         run_screen "$JOURNAL_BUNDLE/offline/switch-key.json" "$values" || status=$?
-    rm -f -- "$values"
     return "$status"
 }
 

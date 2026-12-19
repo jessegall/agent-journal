@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\InstallerWalk;
 
 use RuntimeException;
+use Tests\Support\ScreenWalk\WalkedScreen;
 
 /**
  * Every screen of the installer, read from installer/menus, and the one a terminal shows.
@@ -12,14 +13,14 @@ use RuntimeException;
 final class InstallerScreenRegistry
 {
     /**
-     * @var array<string, InstallerScreen>|null
+     * @var array<string, WalkedScreen>|null
      */
     private static array|null $screens = null;
 
     /**
      * Every screen of the installer by its key, the name of its file.
      *
-     * @return array<string, InstallerScreen>
+     * @return array<string, WalkedScreen>
      */
     public static function all(): array
     {
@@ -29,7 +30,7 @@ final class InstallerScreenRegistry
     /**
      * The screen of the key.
      */
-    public static function of(string $key): InstallerScreen
+    public static function of(string $key): WalkedScreen
     {
         return self::all()[$key] ?? throw new RuntimeException("The installer has no screen {$key}.");
     }
@@ -38,9 +39,9 @@ final class InstallerScreenRegistry
      * The screen whose fixed texts the terminal shows, the one with the most of them when several fit; none when no
      * screen fits.
      */
-    public static function identify(string $shown): InstallerScreen|null
+    public static function identify(string $shown): WalkedScreen|null
     {
-        $plain = InstallerScreen::plain($shown);
+        $plain = WalkedScreen::plain($shown);
         $best = null;
         $bestCount = 0;
 
@@ -59,7 +60,7 @@ final class InstallerScreenRegistry
     /**
      * The installer's screens, read from their files.
      *
-     * @return array<string, InstallerScreen>
+     * @return array<string, WalkedScreen>
      */
     private static function read(): array
     {
@@ -68,7 +69,7 @@ final class InstallerScreenRegistry
 
         foreach ($paths as $path) {
             $json = json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
-            $screen = InstallerScreen::fromJson($path, $json);
+            $screen = WalkedScreen::fromJson(basename($path, '.json'), $json);
 
             $screens[$screen->key] = $screen;
         }

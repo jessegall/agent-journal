@@ -56,7 +56,15 @@ final readonly class StartMenuTabReader
             $tabItems[] = self::itemOf($tab, $selection, MenuTarget::Open);
         }
 
-        return new StartMenuTabFrame("{$this->journalName} · {$project->name}", $tabItems);
+        return new StartMenuTabFrame($this->lineOf($project), $tabItems);
+    }
+
+    /**
+     * What stands around a tab of the project shown on its own, without the other tabs.
+     */
+    public function loneFrameOf(ProjectContract $project): StartMenuTabFrame
+    {
+        return new StartMenuTabFrame($this->lineOf($project));
     }
 
     /**
@@ -65,6 +73,14 @@ final readonly class StartMenuTabReader
     public function startAddressOf(StartSelection $selection): string
     {
         return route('terminals.menus.start', $selection->values(), false);
+    }
+
+    /**
+     * The line under a tab's title: the journal and the project.
+     */
+    private function lineOf(ProjectContract $project): string
+    {
+        return "{$this->journalName} · {$project->name}";
     }
 
     /**

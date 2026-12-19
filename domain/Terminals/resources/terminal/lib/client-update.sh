@@ -14,6 +14,7 @@ renew_client() {
     work=$(mktemp -d) || return 0
     if install_commit "$work" "$commit" "$repository" "$branch"; then
         rm -rf -- "$work"
+        remove_work_folder
         exec env JOURNAL_CLIENT_RENEWED=1 JOURNAL_BUNDLE="$(print_client_folder)/$commit" JOURNAL_TEXTS= \
             sh "$(print_client_folder)/$commit/launcher.sh" "$@"
     fi

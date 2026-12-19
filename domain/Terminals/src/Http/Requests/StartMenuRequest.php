@@ -29,6 +29,14 @@ final class StartMenuRequest extends TerminalRequest
     }
 
     /**
+     * Whether the screen stands on its own, not among the tabs of the start screen, as for journal tools.
+     */
+    public function isAlone(): bool
+    {
+        return $this->boolean('alone');
+    }
+
+    /**
      * The notice the terminal requests the screen to show; none when it requests none, or one the screen does not know.
      *
      * @return Option<StartNotice>

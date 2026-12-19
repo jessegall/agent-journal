@@ -20,7 +20,7 @@ final class ConnectionMenuTest extends EngineTestCase
 {
     public function test_the_tab_shows_the_connection_and_the_ways_to_connect_under_the_tabs(): void
     {
-        $frame = new StartMenuTabFrame('Journal', []);
+        $frame = new StartMenuTabFrame('Journal', [TerminalMenuItemData::of('project-files', 'Files')]);
         $connectionItems = [TerminalMenuItemData::of('journal', 'Journal')];
         $choiceItems = [TerminalMenuItemData::of('github', 'GitHub')];
 
@@ -36,7 +36,7 @@ final class ConnectionMenuTest extends EngineTestCase
 
     public function test_the_tab_has_the_keys_every_tab_has(): void
     {
-        $frame = new StartMenuTabFrame('Journal', []);
+        $frame = new StartMenuTabFrame('Journal', [TerminalMenuItemData::of('project-files', 'Files')]);
 
         $screen = new ConnectionMenu($frame, [], [])->toMenuResponse();
 
