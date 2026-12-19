@@ -38,6 +38,7 @@ final class SignalListenerTest extends EngineTestCase
         $this->redis = new Redis();
 
         $this->redis->connect($host, $port);
+
         $this->redis->rawCommand('ACL', 'SETUSER', 'journal', 'on', ">{$password}", '~signals', '-@all', '+xread', '+xdel');
 
         File::put($file, $password);
@@ -50,6 +51,7 @@ final class SignalListenerTest extends EngineTestCase
 
         $this->beforeApplicationDestroyed(function () use ($file): void {
             $this->redis->del('signals');
+
             $this->redis->rawCommand('ACL', 'DELUSER', 'journal');
 
             File::delete($file);
@@ -100,6 +102,7 @@ final class SignalListenerTest extends EngineTestCase
         $listener = $this->app->make(SignalListener::class);
 
         $listener->connect();
+
         $listener->listen();
     }
 }

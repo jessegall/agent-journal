@@ -46,6 +46,7 @@ final class CommandExecutorScriptTest extends EngineTestCase
         $lines = explode("\r\n", $sent);
 
         $this->assertSame(1, $result->exitCode());
+
         $this->assertSame([
             'AUTH agent signals',
             'XADD signals MAXLEN ~ 10000 * token the-token segment segment-1 signal started exitCode 0',
