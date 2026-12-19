@@ -156,6 +156,8 @@ final class Upload extends ChildModel implements PreviewableUpload
 
         $upload->stored_path = (string) Storage::disk(self::DISK)->putFileAs($folder, $file, basename($upload->name));
 
+        $upload->deleteFileOnRollback($upload->stored_path);
+
         $upload->save();
 
         $upload->raise(new UploadCreated($inbox->id, $upload->id));
@@ -176,7 +178,7 @@ final class Upload extends ChildModel implements PreviewableUpload
     }
 
     /**
-     * Moves the file to the shared folder, where every agent finds it.
+     * Moves the file to the shared folder, where every agent finds it; the first copy goes once the move is saved.
      */
     public function share(): void
     {
@@ -184,7 +186,10 @@ final class Upload extends ChildModel implements PreviewableUpload
 
         $sharedPath = self::SHARED_FOLDER.'/'.Str::ulid().'/'.basename($this->stored_path);
 
-        Storage::disk(self::DISK)->move($this->stored_path, $sharedPath);
+        Storage::disk(self::DISK)->copy($this->stored_path, $sharedPath);
+
+        $this->deleteFileOnRollback($sharedPath);
+        $this->deleteFileOnCommit($this->stored_path);
 
         $this->stored_path = $sharedPath;
 
@@ -194,11 +199,11 @@ final class Upload extends ChildModel implements PreviewableUpload
     }
 
     /**
-     * Deletes the file and its stored copy.
+     * Deletes the file, and its stored copy once that is saved.
      */
     public function deleteWithFile(): void
     {
-        Storage::disk(self::DISK)->delete($this->stored_path);
+        $this->deleteFileOnCommit($this->stored_path);
 
         $this->delete();
 
@@ -505,6 +510,22 @@ final class Upload extends ChildModel implements PreviewableUpload
         }
 
         return new Some(mb_scrub($start));
+    }
+
+    /**
+     * Deletes the stored file once the change is saved, so a change that fails loses nothing.
+     */
+    private function deleteFileOnCommit(string $path): void
+    {
+        $this->getConnection()->afterCommit(static fn (): bool => Storage::disk(self::DISK)->delete($path));
+    }
+
+    /**
+     * Deletes the stored file when the change is not saved, so nothing is left of it.
+     */
+    private function deleteFileOnRollback(string $path): void
+    {
+        $this->getConnection()->afterRollBack(static fn (): bool => Storage::disk(self::DISK)->delete($path));
     }
 
     // ----------[ Scopes ]----------

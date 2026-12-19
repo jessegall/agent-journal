@@ -14,7 +14,9 @@ use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 
 #[CommandTest(UpdateUploadCommand::class)]
 final class UpdateUploadTest extends EngineTestCase
@@ -69,5 +71,26 @@ final class UpdateUploadTest extends EngineTestCase
         $this->expectExceptionObject(InboxRefused::uploadShared($upload->id));
 
         $this->dispatch(new UpdateUploadCommand($inbox->id, $upload->id));
+    }
+
+    public function test_a_move_that_is_not_saved_leaves_the_file_where_it_was(): void
+    {
+        Storage::fake('uploads');
+
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$this->actor()]);
+        $file = CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)]);
+        $upload = $this->dispatch(new CreateUploadCommand($inbox->id, $file));
+        $stored = Inbox::query()->findOrFail($inbox->id)->getUpload($upload->id)->stored_path;
+
+        try {
+            DB::transaction(function () use ($inbox, $upload): void {
+                $this->dispatch(new UpdateUploadCommand($inbox->id, $upload->id));
+
+                throw new RuntimeException();
+            });
+        } catch (RuntimeException) {
+        }
+
+        $this->assertSame([$stored], Storage::disk('uploads')->allFiles());
     }
 }

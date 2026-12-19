@@ -7,12 +7,13 @@ namespace Domain\Scripts\Broadcasts;
 use App\Http\Live\ViewerChannel;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
+use Illuminate\Contracts\Broadcasting\ShouldRescue;
 use Override;
 
 /**
  * The broadcast to one user that a script moves the page they have open to an address.
  */
-final readonly class ScriptPageOpened implements ShouldBroadcastNow
+final readonly class ScriptPageOpened implements ShouldBroadcastNow, ShouldRescue
 {
     public function __construct(public string $userId, public string $address) {}
 

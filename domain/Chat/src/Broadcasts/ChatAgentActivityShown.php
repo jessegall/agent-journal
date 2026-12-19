@@ -7,13 +7,14 @@ namespace Domain\Chat\Broadcasts;
 use App\Http\Live\ViewerChannel;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
+use Illuminate\Contracts\Broadcasting\ShouldRescue;
 use Override;
 
 /**
  * The broadcast to one member of a chat that its agent did something, so an open page of that chat reads its
  * activity again; it carries no text of what was done.
  */
-final readonly class ChatAgentActivityShown implements ShouldBroadcastNow
+final readonly class ChatAgentActivityShown implements ShouldBroadcastNow, ShouldRescue
 {
     public function __construct(public string $userId, public string $inboxId) {}
 

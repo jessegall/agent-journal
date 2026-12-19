@@ -9,6 +9,9 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Http\Live\RecordChangeBroadcaster;
 use App\Http\Live\RecordsChanged;
 use App\Models\User;
+use Illuminate\Broadcasting\BroadcastException;
+use Illuminate\Contracts\Broadcasting\Broadcaster;
+use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Tests\Engine\Fixtures\BoxStocked;
@@ -65,5 +68,24 @@ final class RecordChangeBroadcasterTest extends TestDomainTestCase
         $userReads = array_filter(DB::getQueryLog(), static fn (array $query): bool => str_contains($query['query'], 'select "id" from "users"'));
 
         $this->assertCount(1, $userReads);
+    }
+
+    public function test_work_goes_on_when_the_server_for_live_updates_cannot_be_reached(): void
+    {
+        $this->actor();
+
+        $broadcaster = $this->createMock(Broadcaster::class);
+
+        $broadcaster->expects($this->once())->method('broadcast')->willThrowException(new BroadcastException());
+
+        Broadcast::extend('unreachable', static fn (): Broadcaster => $broadcaster);
+
+        config([
+            'broadcasting.default' => 'unreachable',
+            'broadcasting.connections.unreachable' => ['driver' => 'unreachable'],
+        ]);
+
+        event(new BoxStocked('shelf-1'));
+        event(new MessagesSent());
     }
 }

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Drivers;
 
 use App\Drivers\Contracts\ProgramSocket;
-use App\Drivers\Exceptions\ProgramUnreachable;
 use App\Engine\Drivers\Contracts\ProgramConnection;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -22,17 +21,7 @@ final readonly class SocketConnection implements ProgramConnection
     #[Override]
     public function write(string $line): void
     {
-        $bytes = $line."\n";
-
-        while (Option::fromValue($bytes)->isDefined()) {
-            $written = fwrite($this->socket->stream(), $bytes);
-
-            if ($written === false || $written === 0) {
-                throw ProgramUnreachable::writeFailed();
-            }
-
-            $bytes = substr($bytes, $written);
-        }
+        new SocketWriter($this->socket)->write($line."\n");
     }
 
     #[Override]
@@ -50,7 +39,7 @@ final readonly class SocketConnection implements ProgramConnection
     #[Override]
     public function endInput(): void
     {
-        stream_socket_shutdown($this->socket->stream(), STREAM_SHUT_WR);
+        new SocketWriter($this->socket)->end();
     }
 
     #[Override]

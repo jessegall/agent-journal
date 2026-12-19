@@ -6,13 +6,14 @@ namespace App\Http\Live;
 
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
+use Illuminate\Contracts\Broadcasting\ShouldRescue;
 use Override;
 
 /**
- * The broadcast that records of one event group changed, such as NoteEvent, sent to one user's channel. It carries
- * no data: a page with a live prop on that group reloads the prop.
+ * The broadcast that records of one event group changed, such as NoteEvent, sent to one user's channel without data. A
+ * broadcast that cannot be sent is reported and stops no work.
  */
-final readonly class RecordsChanged implements ShouldBroadcastNow
+final readonly class RecordsChanged implements ShouldBroadcastNow, ShouldRescue
 {
     public function __construct(public string $userId, public string $group) {}
 

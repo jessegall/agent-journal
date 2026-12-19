@@ -149,6 +149,7 @@ final class TurnDispatcherTest extends EngineTestCase
         Process::assertNothingRan();
 
         $this->travel(6)->seconds();
+
         $this->dispatcher()->dispatch(self::ignoreOutput(...));
 
         Process::assertRanTimes(self::isTurnWorker(...), 1);

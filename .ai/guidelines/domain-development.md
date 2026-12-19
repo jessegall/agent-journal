@@ -312,6 +312,8 @@ public function assignMessage(Message $message): void
   provider, settings, states, its pages and the screens it adds to another page (`screens()`, through `ScreenProvider`) and its `navigation()` (a `Navigation` of
   `NavigationItem`s and `NavigationGroup`s).
   Nothing is discovered.
+- What an API exposes and what its calls look like stands in "A domain's API exposes only what others need". It goes before
+  the lines below, which hold for the API of a domain that is not rebuilt to it yet.
 - Each domain has exactly one API, `<Name>Api` (`TasksApi`), also when it is still empty. Its domain class declares it
   in `api()` (`DomainApiValidator`). It is for access from outside the domain only:
   another domain, or core, reads and writes the domain through it and nothing else. Its reads return the Resources of the domain's

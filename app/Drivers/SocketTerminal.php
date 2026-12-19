@@ -34,7 +34,7 @@ final readonly class SocketTerminal implements TerminalConnection
     #[Override]
     public function type(string $text): void
     {
-        fwrite($this->socket->stream(), $text);
+        new SocketWriter($this->socket)->write($text);
     }
 
     /**

@@ -11,10 +11,13 @@ use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\Events\UploadCreated;
+use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 
 #[CommandTest(CreateUploadCommand::class)]
 final class CreateUploadTest extends EngineTestCase
@@ -65,5 +68,24 @@ final class CreateUploadTest extends EngineTestCase
         $this->assertStringEndsWith('/notes.txt', $storedPath);
 
         Storage::disk('uploads')->assertExists($storedPath);
+    }
+
+    public function test_a_file_whose_message_is_not_saved_leaves_nothing_on_the_disk(): void
+    {
+        Storage::fake('uploads');
+
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$this->actor()]);
+        $file = CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)]);
+
+        try {
+            DB::transaction(function () use ($inbox, $file): void {
+                $this->dispatch(new CreateUploadCommand($inbox->id, $file));
+
+                throw new RuntimeException();
+            });
+        } catch (RuntimeException) {
+        }
+
+        $this->assertSame([], Storage::disk('uploads')->allFiles());
     }
 }
