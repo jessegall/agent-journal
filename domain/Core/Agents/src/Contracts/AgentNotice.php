@@ -32,4 +32,11 @@ interface AgentNotice
      * @return Option<string>
      */
     public function messageInboxId(): Option;
+
+    /**
+     * The version of that message the text holds; none for other work.
+     *
+     * @return Option<int>
+     */
+    public function messageVersion(): Option;
 }

@@ -17,12 +17,14 @@ final class HoldAgentNoticeData extends CommandData
      * @param  string  $source
      * @param  string  $text
      * @param  Option<string>  $inboxId
+     * @param  Option<int>  $version  the version of the message the text holds
      */
     public function __construct(
         public readonly string $source,
         public readonly string $text,
         #[Ulid]
         public readonly Option $inboxId,
+        public readonly Option $version,
     ) {}
 
     /**
@@ -31,10 +33,15 @@ final class HoldAgentNoticeData extends CommandData
      * @param  string  $source
      * @param  string  $text
      * @param  string|Option<string>|null  $inboxId
+     * @param  int|Option<int>|null  $version
      * @return static
      */
-    public static function new(string $source, string $text, string|Option|null $inboxId = null): static
-    {
+    public static function new(
+        string $source,
+        string $text,
+        string|Option|null $inboxId = null,
+        int|Option|null $version = null,
+    ): static {
         return self::validateAndCreate(get_defined_vars());
     }
 }

@@ -17,6 +17,7 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
 use App\Engine\States\StateResponse;
 use Domain\Core\Actors\Models\Actor;
+use Domain\Core\Agents\Dto\MessageBatch;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\States\Concerns\ForgetsLeftInboxes;
 use Domain\Core\Agents\States\Concerns\ForgetsReadMessages;
@@ -89,8 +90,10 @@ final class TurnMessagesState extends ActorState
         $messageIds = $this->pendingIds();
 
         if ($messageIds !== []) {
-            yield new ContextLine($this->textAfter(__('agents.states.turn_messages.while_working'), $messageIds));
-            yield new OnDelivery(fn (): Generator => $this->read($messageIds));
+            $written = $this->written($messageIds);
+
+            yield new ContextLine(self::textAfter(__('agents.states.turn_messages.while_working'), $written));
+            yield new OnDelivery(fn (): Generator => $this->read($written->versions));
         }
     }
 
@@ -107,10 +110,11 @@ final class TurnMessagesState extends ActorState
         $messageIds = $this->pendingIds();
 
         if ($messageIds !== []) {
-            $reason = StateResponse::deny($this->textAfter(__('agents.states.turn_messages.at_a_stop'), $messageIds));
+            $written = $this->written($messageIds);
+            $reason = StateResponse::deny(self::textAfter(__('agents.states.turn_messages.at_a_stop'), $written));
 
             yield $reason;
-            yield new OnDelivery(fn (): Generator => $this->read($messageIds), Option::fromValue($reason));
+            yield new OnDelivery(fn (): Generator => $this->read($written->versions), Option::fromValue($reason));
         }
     }
 
@@ -175,28 +179,33 @@ final class TurnMessagesState extends ActorState
     }
 
     /**
-     * The opening line and the messages, as the agent reads them.
+     * The messages as the agent reads them.
      *
-     * @param  string  $opening
      * @param  list<string>  $messageIds
-     * @return string
+     * @return MessageBatch
      */
-    private function textAfter(string $opening, array $messageIds): string
+    private function written(array $messageIds): MessageBatch
     {
-        $reader = $this->actors->actorOf($this->actorId);
+        return $this->writer->textsOf($this->inboxId, $messageIds, $this->actors->actorOf($this->actorId));
+    }
 
-        return implode("\n\n", [$opening, $this->writer->textsOf($this->inboxId, $messageIds, $reader)]);
+    /**
+     * The messages after their opening line.
+     */
+    private static function textAfter(string $opening, MessageBatch $written): string
+    {
+        return implode("\n\n", [$opening, $written->text]);
     }
 
     /**
      * Records that the agent read the messages it was given.
      *
-     * @param  list<string>  $messageIds
+     * @param  array<string, int>  $versions
      * @return Generator<mixed, ReadMessagesCommand>
      */
-    private function read(array $messageIds): Generator
+    private function read(array $versions): Generator
     {
-        yield new ReadMessagesCommand($this->inboxId, $messageIds);
+        yield new ReadMessagesCommand([$this->inboxId], $versions);
     }
 
     /**

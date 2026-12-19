@@ -192,7 +192,10 @@ final class ModelSectionReader
         $start = self::startOf($method);
         $lineStart = strrpos(substr($source, 0, $start), "\n") + 1;
         $text = substr($source, $lineStart, $method->getEndFilePos() + 1 - $lineStart);
-        $lines = array_filter(explode("\n", $text), fn (string $line) => preg_match(SectionFaultFinder::MARKER, $line) !== 1);
+        $lines = array_filter(
+            explode("\n", $text),
+            fn (string $line) => preg_match(SectionFaultFinder::MARKER, $line) !== 1,
+        );
 
         return trim(implode("\n", $lines), "\n");
     }
@@ -225,7 +228,10 @@ final class ModelSectionReader
      */
     public static function builderCandidates(string $source, Class_ $class): array
     {
-        $constructors = array_map(fn (ClassMethod $method) => $method->name->toString(), self::constructorsOf($source, $class));
+        $constructors = array_map(
+            fn (ClassMethod $method) => $method->name->toString(),
+            self::constructorsOf($source, $class),
+        );
         $callers = [];
 
         foreach ($class->getMethods() as $caller) {
@@ -247,7 +253,11 @@ final class ModelSectionReader
             $name = $method->name->toString();
             $selfCallers = $callers[$name] ?? [];
 
-            $body = substr($source, $method->getStartFilePos(), $method->getEndFilePos() + 1 - $method->getStartFilePos());
+            $body = substr(
+                $source,
+                $method->getStartFilePos(),
+                $method->getEndFilePos() + 1 - $method->getStartFilePos(),
+            );
 
             $isBuilder = $method->isStatic() && preg_match(ModelClassReader::ITEM_MAKES, $body) === 1;
 
@@ -324,13 +334,17 @@ final class ModelSectionReader
     {
         $handed = array_any(
             self::assertedArgumentsOf($statement),
-            fn (Node\Arg $argument) => $argument->value instanceof Node\Expr\Variable && $argument->value->name === $variable,
+            fn (
+                Node\Arg $argument,
+            ) => $argument->value instanceof Node\Expr\Variable && $argument->value->name === $variable,
         );
 
         $throws = $statement instanceof Node\Stmt\If_
             && array_any($statement->stmts, fn (Node $node) => $node instanceof Node\Stmt\Expression && $node->expr instanceof Node\Expr\Throw_);
 
-        $compared = $throws && new NodeFinder()->findFirst([$statement->cond], fn (Node $node) => $node instanceof Node\Expr\BinaryOp\Identical
+        $compared = $throws && new NodeFinder()->findFirst([
+            $statement->cond,
+        ], fn (Node $node) => $node instanceof Node\Expr\BinaryOp\Identical
             && ($node->left instanceof Node\Expr\Variable && $node->left->name === $variable || $node->right instanceof Node\Expr\Variable && $node->right->name === $variable)
             && ($node->left instanceof Node\Expr\ConstFetch || $node->right instanceof Node\Expr\ConstFetch)) !== null;
 
@@ -361,7 +375,9 @@ final class ModelSectionReader
                 $inner = $parameter->type instanceof NullableType ? [$parameter->type->type] : $types;
                 $takesModel = array_any($inner, fn ($type) => $type instanceof Name);
 
-                if ($isNullable && $takesModel && $parameter->var instanceof Node\Expr\Variable && is_string($parameter->var->name)) {
+                if ($isNullable && $takesModel && $parameter->var instanceof Node\Expr\Variable && is_string(
+                    $parameter->var->name,
+                )) {
                     $faults[] = "{$method->getStartLine()}\tassert {$name} takes the nullable \${$parameter->var->name}: an assert guards a"
                         .' precondition, so read the row with firstOr or findOr instead';
                 }
@@ -510,7 +526,10 @@ final class ModelSectionReader
 
             foreach ($bodies as $name => $body) {
                 foreach (array_keys($writers) as $writer) {
-                    if (! isset($writers[$name]) && preg_match('/(->|::)'.preg_quote((string) $writer, '/').'\(/', $body) === 1) {
+                    if (! isset($writers[$name]) && preg_match(
+                        '/(->|::)'.preg_quote((string) $writer, '/').'\(/',
+                        $body,
+                    ) === 1) {
                         $writers[$name] = true;
                     }
                 }
@@ -521,8 +540,8 @@ final class ModelSectionReader
     }
 
     /**
-     * The names of the public instance methods of the class that write a record or raise an event, the ones another
-     * model's mutation can call.
+     * The names of the public methods of the class that write a record or raise an event, the ones another model's
+     * mutation can call: every instance method, and a static one that gives nothing back, as any other makes a record.
      *
      * @param  string  $source
      * @param  Class_  $class
@@ -536,7 +555,9 @@ final class ModelSectionReader
         foreach ($class->getMethods() as $method) {
             $name = $method->name->toString();
 
-            if ($method->isPublic() && ! $method->isStatic() && isset($writers[$name])) {
+            $makesRecord = $method->isStatic() && self::returnedName($method) !== 'void';
+
+            if ($method->isPublic() && ! $makesRecord && isset($writers[$name])) {
                 $names[] = $name;
             }
         }
@@ -618,8 +639,12 @@ final class ModelSectionReader
      * @param  string  $section
      * @return string|null
      */
-    private static function typeFaultOf(string $source, array $marked, ClassMethod $method, string $section): string|null
-    {
+    private static function typeFaultOf(
+        string $source,
+        array $marked,
+        ClassMethod $method,
+        string $section,
+    ): string|null {
         $start = self::startOf($method);
         $body = substr($source, $start, $method->getEndFilePos() + 1 - $start);
         $placed = self::placedSection($marked, $method, $body);
@@ -693,7 +718,12 @@ final class ModelSectionReader
         };
 
         return [
-            ...(self::needsNoSections($source, $class) ? [] : SectionFaultFinder::of($source, $class, self::SECTIONS, $validation)),
+            ...(self::needsNoSections($source, $class) ? [] : SectionFaultFinder::of(
+                $source,
+                $class,
+                self::SECTIONS,
+                $validation,
+            )),
             ...self::assertFaultsOf($class),
         ];
     }

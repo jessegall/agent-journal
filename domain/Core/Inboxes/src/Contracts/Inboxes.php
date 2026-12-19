@@ -120,6 +120,14 @@ interface Inboxes extends ResourceApi
     public function findMessages(MessageFilters $filters): Collection;
 
     /**
+     * Records the acting actor as a reader of the messages it was shown before; one that changed since stays unread.
+     *
+     * @param  string  $inboxId
+     * @param  array<string, int>  $versions  the version of each message that was shown, by the message's id
+     */
+    public function read(string $inboxId, array $versions): void;
+
+    /**
      * Writes a message of the acting actor in the inbox, as a reply or on its own, with the files sent with it. From a
      * run it is the reply its turn ended with, and replies to the messages its words name as well.
      *

@@ -21,7 +21,7 @@ use App\Engine\States\OnDelivery;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\States\Concerns\ForgetsLeftInboxes;
 use Domain\Core\Agents\States\Concerns\ForgetsReadMessages;
-use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
+use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
@@ -151,18 +151,23 @@ final class SubagentResultState extends ActorState
     }
 
     /**
-     * Lets go of the answers of the page, those deleted since too, with the read of each one quoted.
+     * Lets go of the answers of the page that were deleted, and reads each one quoted, which lets go of it too; one that
+     * changed since it was quoted stays, to be quoted again.
      *
      * @param  array<string, string>  $page
      * @param  Collection<string, covariant MessageContract>  $messages
-     * @return Generator<mixed, ReadMessageCommand>
+     * @return Generator<mixed, ReadMessagesCommand>
      */
     private function release(array $page, Collection $messages): Generator
     {
-        $this->replies = array_diff_key($this->replies, $page);
+        $deleted = array_diff_key($page, $messages->all());
 
-        foreach ($messages as $message) {
-            yield new ReadMessageCommand($message->inboxId, $message->id);
+        $this->replies = array_diff_key($this->replies, $deleted);
+
+        if ($messages->isNotEmpty()) {
+            $inboxIds = $messages->pluck('inboxId')->unique()->values()->all();
+
+            yield new ReadMessagesCommand($inboxIds, $messages->pluck('version', 'id')->all());
         }
     }
 

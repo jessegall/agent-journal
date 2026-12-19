@@ -14,7 +14,10 @@ use Domain\Core\Agents\Events\TurnDeliveryDeleted;
 use Domain\Core\Agents\Events\TurnDeliveryMoved;
 use Domain\Core\Agents\Events\TurnDeliveryReduced;
 use Domain\Core\Agents\Models\TurnDelivery;
+use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Data\UpdateMessageData;
+use Domain\Core\Inboxes\MessageFilters;
 
 #[CommandTest(RecordTurnDeliveryCommand::class)]
 final class RecordTurnDeliveryTest extends EngineTestCase
@@ -28,11 +31,15 @@ final class RecordTurnDeliveryTest extends EngineTestCase
     {
         $actorId = $this->actor()->getKey();
 
-        $this->dispatch(new RecordTurnDeliveryCommand($actorId, $this->inboxId(), $this->observed(TurnDeliveryStatus::Sending)));
+        $this->dispatch(
+            new RecordTurnDeliveryCommand($actorId, $this->inboxId(), $this->observed(TurnDeliveryStatus::Sending)),
+        );
 
         $this->recordEvents();
 
-        $this->dispatch(new RecordTurnDeliveryCommand($actorId, $this->inboxId(), $this->observed(TurnDeliveryStatus::Accepted)));
+        $this->dispatch(
+            new RecordTurnDeliveryCommand($actorId, $this->inboxId(), $this->observed(TurnDeliveryStatus::Accepted)),
+        );
 
         $delivery = TurnDelivery::query()->sole();
 
@@ -44,7 +51,13 @@ final class RecordTurnDeliveryTest extends EngineTestCase
     {
         $actorId = $this->actor()->getKey();
         $sending = $this->observed(TurnDeliveryStatus::Sending);
-        $refused = new DeliveryObservation($sending->causeKey, $sending->messageIds, TurnDeliveryStatus::Waiting, new Some('The program did not take them.'));
+
+        $refused = new DeliveryObservation(
+            $sending->causeKey,
+            $sending->messageIds,
+            TurnDeliveryStatus::Waiting,
+            new Some('The program did not take them.'),
+        );
 
         $this->dispatch(new RecordTurnDeliveryCommand($actorId, $this->inboxId(), $sending));
         $this->dispatch(new RecordTurnDeliveryCommand($actorId, $this->inboxId(), $refused));
@@ -59,10 +72,41 @@ final class RecordTurnDeliveryTest extends EngineTestCase
     {
         $actorId = $this->actor()->getKey();
 
-        $this->dispatch(new RecordTurnDeliveryCommand($actorId, $this->inboxId(), $this->observed(TurnDeliveryStatus::Accepted)));
-        $this->dispatch(new RecordTurnDeliveryCommand($actorId, $this->inboxId(), $this->observed(TurnDeliveryStatus::Sending)));
+        $this->dispatch(
+            new RecordTurnDeliveryCommand($actorId, $this->inboxId(), $this->observed(TurnDeliveryStatus::Accepted)),
+        );
+
+        $this->dispatch(
+            new RecordTurnDeliveryCommand($actorId, $this->inboxId(), $this->observed(TurnDeliveryStatus::Sending)),
+        );
 
         $this->assertSame(TurnDeliveryStatus::Sending, TurnDelivery::query()->sole()->status);
+    }
+
+    public function test_the_program_taking_a_text_that_changed_meanwhile_leaves_the_message_waiting(): void
+    {
+        $reader = $this->actor();
+        $writer = $this->newActor();
+        $inboxes = $this->domain(Inboxes::class);
+        $message = $this->asActor($writer, fn () => $inboxes->send($this->inboxId(), 'First'));
+        $accepted = $this->observedOf([$message->id], TurnDeliveryStatus::Accepted);
+        $unread = MessageFilters::inInbox($this->inboxId())->unreadBy($reader);
+
+        $taken = new RecordTurnDeliveryCommand(
+            $reader->getKey(),
+            $this->inboxId(),
+            $accepted,
+            [$message->id => $message->version],
+        );
+
+        $this->asActor($writer, fn () => $this->dispatch(
+            new UpdateMessageCommand($this->inboxId(), $message->id, UpdateMessageData::new('Second')),
+        ));
+
+        $this->dispatch($taken);
+        $this->dispatch($taken);
+
+        $this->assertSame([$message->id], $inboxes->messageHeaders($unread)->keys()->all());
     }
 
     public function test_a_retry_holds_only_the_messages_still_waiting(): void
@@ -82,8 +126,21 @@ final class RecordTurnDeliveryTest extends EngineTestCase
         $firstActorId = $this->actor()->getKey();
         $secondActorId = $this->newActor()->getKey();
 
-        $this->dispatch(new RecordTurnDeliveryCommand($firstActorId, $this->inboxId(), $this->observed(TurnDeliveryStatus::Sending)));
-        $this->dispatch(new RecordTurnDeliveryCommand($secondActorId, $this->inboxId(), $this->observed(TurnDeliveryStatus::Waiting)));
+        $this->dispatch(
+            new RecordTurnDeliveryCommand(
+                $firstActorId,
+                $this->inboxId(),
+                $this->observed(TurnDeliveryStatus::Sending),
+            ),
+        );
+
+        $this->dispatch(
+            new RecordTurnDeliveryCommand(
+                $secondActorId,
+                $this->inboxId(),
+                $this->observed(TurnDeliveryStatus::Waiting),
+            ),
+        );
 
         $this->assertSame(2, TurnDelivery::query()->count());
     }

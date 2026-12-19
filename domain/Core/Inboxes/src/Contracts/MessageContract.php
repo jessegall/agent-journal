@@ -19,6 +19,11 @@ interface MessageContract extends MessageHeader
     public string $body { get; }
 
     /**
+     * The version of its text, one higher each time the text changes.
+     */
+    public int $version { get; }
+
+    /**
      * The message this one replies to; none when it replies to none.
      *
      * @var Option<string>

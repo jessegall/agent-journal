@@ -32,9 +32,23 @@ final class UpdateMessageTest extends EngineTestCase
         $this->assertDatabaseHas('messages', [
             'id' => $message->id,
             'body' => 'Final',
+            'version' => 2,
         ]);
 
         $this->assertRaised(MessageUpdated::class);
+    }
+
+    public function test_the_same_text_is_no_new_version(): void
+    {
+        $inbox = $this->inboxWith($this->actor());
+        $message = $this->domain(Inboxes::class)->send($inbox->id, 'Draft');
+
+        $this->dispatch(new UpdateMessageCommand($inbox->id, $message->id, UpdateMessageData::new('Draft')));
+
+        $this->assertDatabaseHas('messages', [
+            'id' => $message->id,
+            'version' => 1,
+        ]);
     }
 
     public function test_another_actor_changes_the_body_too(): void

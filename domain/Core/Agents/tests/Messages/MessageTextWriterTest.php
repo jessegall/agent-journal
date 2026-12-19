@@ -74,7 +74,7 @@ final class MessageTextWriterTest extends EngineTestCase
 
         DB::flushQueryLog();
 
-        $text = $writer->textsOf($inbox->id, [$question->id, $reply->id, $secondReply->id], $reader);
+        $text = $writer->textsOf($inbox->id, [$question->id, $reply->id, $secondReply->id], $reader)->text;
 
         $readsForThree = count(DB::getQueryLog());
 
@@ -114,6 +114,9 @@ final class MessageTextWriterTest extends EngineTestCase
         $here = MessageFilters::inInbox($inbox->id)->withQuoteAndFiles();
         $upload = $inboxes->findMessage($message->id, $here)->get()->attachedUploads()->sole();
 
-        return [$this->app->make(MessageTextWriter::class)->textsOf($inbox->id, [$message->id], $agentActor), $upload];
+        return [
+            $this->app->make(MessageTextWriter::class)->textsOf($inbox->id, [$message->id], $agentActor)->text,
+            $upload,
+        ];
     }
 }

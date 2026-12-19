@@ -197,6 +197,15 @@ final readonly class InboxesApi implements Inboxes
      * {@inheritDoc}
      */
     #[Override]
+    public function read(string $inboxId, array $versions): void
+    {
+        $this->commands->dispatch(new ReadMessagesCommand([$inboxId], $versions));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function send(
         string $inboxId,
         string $body,
@@ -342,10 +351,11 @@ final readonly class InboxesApi implements Inboxes
             $messageIds = $messages->keys()->values()->all();
             $unread = self::messagesWith(MessageFilters::acrossInboxes()->only($messageIds)->unreadBy($actor));
 
-            foreach ($unread->groupBy('inbox_id') as $inboxId => $opened) {
-                $openedIds = $opened->map(static fn (Message $message): string => $message->id)->values()->all();
+            if ($unread->isNotEmpty()) {
+                $shown = $messages->only($unread->keys()->all());
+                $inboxIds = $shown->pluck('inbox_id')->unique()->values()->all();
 
-                $this->commands->dispatch(new ReadMessagesCommand((string) $inboxId, $openedIds));
+                $this->commands->dispatch(new ReadMessagesCommand($inboxIds, $shown->pluck('version', 'id')->all()));
             }
         }
     }

@@ -22,11 +22,18 @@ use Domain\Core\Inboxes\Models\Inbox;
 #[Atomic]
 final readonly class RecordTurnDeliveryCommand extends Command implements InternalCommand
 {
+    /**
+     * @param  string  $actorId
+     * @param  string  $inboxId
+     * @param  DeliveryObservation  $observation
+     * @param  array<string, int>  $versions  the version of each message the program took, by its id
+     */
     public function __construct(
         #[Target(Actor::class)]
         public string $actorId,
         #[Target(Inbox::class)]
         public string $inboxId,
         public DeliveryObservation $observation,
+        public array $versions = [],
     ) {}
 }

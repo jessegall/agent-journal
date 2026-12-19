@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Core\Agents\Dto\MessageBatch;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Uploads\UploadMountResolver;
 use Domain\Core\Inboxes\Contracts\Inboxes;
@@ -35,9 +36,9 @@ final readonly class MessageTextWriter
      * @param  string  $inboxId
      * @param  list<string>  $messageIds
      * @param  Actor  $reader
-     * @return string
+     * @return MessageBatch
      */
-    public function textsOf(string $inboxId, array $messageIds, Actor $reader): string
+    public function textsOf(string $inboxId, array $messageIds, Actor $reader): MessageBatch
     {
         $chosen = MessageFilters::inInbox($inboxId)->only($messageIds)->withQuoteAndFiles();
         $messages = $this->current->withoutActor(fn (): Collection => $this->inboxes->findMessages($chosen));
@@ -50,7 +51,7 @@ final readonly class MessageTextWriter
             $texts[] = self::textOf($message, $files, $subject);
         }
 
-        return implode("\n\n", $texts);
+        return new MessageBatch(implode("\n\n", $texts), $messages->pluck('version', 'id')->all());
     }
 
     /**

@@ -21,12 +21,12 @@ final readonly class ReadMessagesCommand extends InboxCommand implements Authent
     use HasAuthenticatedActor;
 
     /**
-     * @param  string  $inboxId
-     * @param  list<string>  $messageIds
+     * @param  list<string>  $inboxIds  the inboxes the messages are in
+     * @param  array<string, int>  $versions  the version of each message that was shown, by the message's id
      */
     public function __construct(
         #[Target(Inbox::class)]
-        public string $inboxId,
-        public array $messageIds,
+        public array $inboxIds,
+        public array $versions,
     ) {}
 }

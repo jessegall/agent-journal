@@ -67,4 +67,13 @@ final class TextNotice extends JournalDto implements AgentNotice
     {
         return None::create();
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function messageVersion(): Option
+    {
+        return None::create();
+    }
 }

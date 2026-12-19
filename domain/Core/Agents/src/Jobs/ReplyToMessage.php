@@ -86,9 +86,13 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
         $waitingIds = $this->waitingIds($inboxes, $actor);
 
         if (in_array($this->messageId, $waitingIds, true)) {
-            $messageText = $writer->textsOf($this->inboxId, [$this->messageId], $actor);
+            $written = $writer->textsOf($this->inboxId, [$this->messageId], $actor);
 
-            $runner->deliver(InboxMessageNotice::of($this->actorId, $this->inboxId, $this->messageId, $messageText));
+            foreach ($written->versions as $messageId => $version) {
+                $runner->deliver(
+                    InboxMessageNotice::of($this->actorId, $this->inboxId, $messageId, $written->text, $version),
+                );
+            }
         }
     }
 
@@ -146,9 +150,9 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
             return;
         }
 
-        $prompt = $writer->textsOf($this->inboxId, $takenIds, $actor);
+        $written = $writer->textsOf($this->inboxId, $takenIds, $actor);
 
-        $runner->run($this->actorId, $this->inboxId, $settings, $prompt, $takenIds);
+        $runner->run($this->actorId, $this->inboxId, $settings, $written->text, $written->versions);
     }
 
     /**

@@ -88,18 +88,19 @@ final readonly class InboxTurnRunner
      * @param  string  $inboxId
      * @param  SessionSettings  $settings
      * @param  string  $prompt
-     * @param  list<string>  $messageIds  none for a turn about something else, whose reply is a message on its own
+     * @param  array<string, int>  $versions  the version of each message the prompt holds, by its id; none for a turn
+     *                                        about something else, whose reply is a message on its own
      */
     public function run(
         string $actorId,
         string $inboxId,
         SessionSettings $settings,
         string $prompt,
-        array $messageIds,
+        array $versions,
     ): void {
         $actor = $this->actors->actorOf($actorId);
-        $newestId = Option::fromValue(array_last($messageIds));
-        $delivery = $this->deliveryOf($actorId, $inboxId, $messageIds);
+        $newestId = Option::fromValue(array_key_last($versions));
+        $delivery = $this->deliveryOf($actorId, $inboxId, $versions);
         $reply = $this->sessions->request($actor, $settings, $prompt, $delivery);
 
         foreach ($reply as $reply) {
@@ -131,15 +132,16 @@ final readonly class InboxTurnRunner
      *
      * @param  string  $actorId
      * @param  string  $inboxId
-     * @param  list<string>  $messageIds
+     * @param  array<string, int>  $versions
      * @return PromptDelivery
      */
-    private function deliveryOf(string $actorId, string $inboxId, array $messageIds): PromptDelivery
+    private function deliveryOf(string $actorId, string $inboxId, array $versions): PromptDelivery
     {
-        if ($messageIds === []) {
+        if ($versions === []) {
             return PromptDelivery::unfollowed();
         }
 
+        $messageIds = array_keys($versions);
         $sendingObservation = self::observationOf($inboxId, $messageIds, TurnDeliveryStatus::Sending);
         $acceptedObservation = self::observationOf($inboxId, $messageIds, TurnDeliveryStatus::Accepted);
         $reason = new Some(__('agents.turns.inbox_turn_runner.prompt_refused'));
@@ -147,17 +149,26 @@ final readonly class InboxTurnRunner
 
         return new PromptDelivery(
             fn () => $this->record($actorId, $inboxId, $sendingObservation),
-            fn () => $this->record($actorId, $inboxId, $acceptedObservation),
+            fn () => $this->record($actorId, $inboxId, $acceptedObservation, $versions),
             fn () => $this->record($actorId, $inboxId, $refusedObservation),
         );
     }
 
     /**
      * Records what the turn observed of the delivery.
+     *
+     * @param  string  $actorId
+     * @param  string  $inboxId
+     * @param  DeliveryObservation  $observation
+     * @param  array<string, int>  $versions  the version of each message the program took, by its id
      */
-    private function record(string $actorId, string $inboxId, DeliveryObservation $observation): void
-    {
-        $this->commands->dispatch(new RecordTurnDeliveryCommand($actorId, $inboxId, $observation));
+    private function record(
+        string $actorId,
+        string $inboxId,
+        DeliveryObservation $observation,
+        array $versions = [],
+    ): void {
+        $this->commands->dispatch(new RecordTurnDeliveryCommand($actorId, $inboxId, $observation, $versions));
     }
 
     /**

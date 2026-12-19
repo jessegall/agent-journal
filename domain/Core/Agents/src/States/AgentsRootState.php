@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\States\ActorState;
@@ -81,7 +82,8 @@ final class AgentsRootState extends ActorState
         if ($event->actorId === $this->actorId) {
             $values = [
                 'heldNotices' => [$event->source => $event->text],
-                'heldInboxIds' => self::heldInboxIdsOf($event),
+                'heldInboxIds' => self::bySource($event->source, $event->inboxId),
+                'heldVersions' => self::bySource($event->source, $event->version),
             ];
 
             yield $this->states->build(HeldNoticesState::class, $values, $this->actorId);
@@ -144,20 +146,17 @@ final class AgentsRootState extends ActorState
     // ----------[ Internals ]----------
 
     /**
-     * The inbox of the held notice by its source, when the notice is about a message.
+     * The value under the source of its notice; an empty list when there is none.
      *
-     * @param  AgentNoticeHeld  $event
-     * @return array<string, string>
+     * @template TValue
+     *
+     * @param  string  $source
+     * @param  Option<TValue>  $value
+     * @return array<string, TValue>
      */
-    private static function heldInboxIdsOf(AgentNoticeHeld $event): array
+    private static function bySource(string $source, Option $value = new None()): array
     {
-        $inboxIds = [];
-
-        foreach ($event->inboxId as $inboxId) {
-            $inboxIds[$event->source] = $inboxId;
-        }
-
-        return $inboxIds;
+        return $value->map(static fn (mixed $held): array => [$source => $held])->getOrElse([]);
     }
 
     /**

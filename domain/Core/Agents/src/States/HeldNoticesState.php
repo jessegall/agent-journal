@@ -19,7 +19,7 @@ use Carbon\CarbonImmutable;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\States\Concerns\ForgetsLeftInboxes;
 use Domain\Core\Agents\States\Concerns\ForgetsReadMessages;
-use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
+use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Events\MessageDeleted;
 use Generator;
 use Override;
@@ -53,6 +53,13 @@ final class HeldNoticesState extends ActorState
     public array $heldInboxIds = [];
 
     /**
+     * The version of the message each held notice about one holds, by its source.
+     *
+     * @var array<string, int>
+     */
+    public array $heldVersions = [];
+
+    /**
      * When the program was last signalled for the held notices; none while it was not.
      *
      * @var Option<string>
@@ -69,6 +76,8 @@ final class HeldNoticesState extends ActorState
             $this->heldNotices = [...$this->heldNotices, ...$incoming->heldNotices];
 
             $this->heldInboxIds = [...$this->heldInboxIds, ...$incoming->heldInboxIds];
+
+            $this->heldVersions = [...$this->heldVersions, ...$incoming->heldVersions];
 
             $this->wakeSentAt = new None();
         }
@@ -174,17 +183,23 @@ final class HeldNoticesState extends ActorState
     /**
      * Lets go of every held notice, with the read of each message one was about.
      *
-     * @return Generator<mixed, ReadMessageCommand>
+     * @return Generator<mixed, ReadMessagesCommand>
      */
     private function release(): Generator
     {
-        $inboxIds = $this->heldInboxIds;
+        $inboxIds = array_values(array_unique($this->heldInboxIds));
+        $versions = [];
+
+        foreach ($this->heldVersions as $source => $version) {
+            $versions[substr($source, strlen('message:'))] = $version;
+        }
 
         $this->heldNotices = [];
         $this->heldInboxIds = [];
+        $this->heldVersions = [];
 
-        foreach ($inboxIds as $source => $inboxId) {
-            yield new ReadMessageCommand($inboxId, substr($source, strlen('message:')));
+        if ($versions !== []) {
+            yield new ReadMessagesCommand($inboxIds, $versions);
         }
     }
 
@@ -193,7 +208,7 @@ final class HeldNoticesState extends ActorState
      */
     private function forget(string $source): void
     {
-        unset($this->heldNotices[$source], $this->heldInboxIds[$source]);
+        unset($this->heldNotices[$source], $this->heldInboxIds[$source], $this->heldVersions[$source]);
     }
 
     /**

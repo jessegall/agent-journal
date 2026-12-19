@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Bus\Attributes\Concerns;
 
 use App\Engine\Bus\Command;
-use App\Engine\Parsing\MatchRemover;
 use App\Engine\Reflection\ReflectedProperty;
+use Illuminate\Support\Str;
 
 /**
  * A command attribute handed the property it is written on: it reads that property's value from a command and names
@@ -40,13 +40,17 @@ trait AccessesCommandProperty
 
     /**
      * The handle() parameter the property fills: its name without the Id or Ids it ends in (recordId fills $record,
-     * memberIds fills $members).
+     * inboxIds fills $inboxes).
      */
     public function parameterName(): string
     {
-        $name = (string) preg_replace('/Ids$/', 's', $this->property->name());
+        $name = $this->property->name();
 
-        return MatchRemover::remove('/Id$/', $name);
+        if (str_ends_with($name, 'Ids')) {
+            return Str::plural(Str::chopEnd($name, 'Ids'));
+        }
+
+        return Str::chopEnd($name, 'Id');
     }
 
     /**

@@ -23,14 +23,20 @@ final class InboxMessageNotice extends JournalDto implements AgentNotice
         #[Ulid]
         public readonly string $messageId,
         public readonly string $messageText,
+        public readonly int $version,
     ) {}
 
     /**
      * The message of the inbox, waiting for the agent, with its text as the agent reads it.
      */
-    public static function of(string $agentActorId, string $inboxId, string $messageId, string $messageText): self
-    {
-        return new self($agentActorId, $inboxId, $messageId, $messageText);
+    public static function of(
+        string $agentActorId,
+        string $inboxId,
+        string $messageId,
+        string $messageText,
+        int $version,
+    ): self {
+        return new self($agentActorId, $inboxId, $messageId, $messageText, $version);
     }
 
     /**
@@ -67,5 +73,14 @@ final class InboxMessageNotice extends JournalDto implements AgentNotice
     public function messageInboxId(): Option
     {
         return Option::fromValue($this->inboxId);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function messageVersion(): Option
+    {
+        return Option::fromValue($this->version);
     }
 }

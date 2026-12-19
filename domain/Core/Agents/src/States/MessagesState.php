@@ -24,6 +24,7 @@ use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\MessageReactionAdded;
+use Domain\Core\Inboxes\Events\MessageUpdated;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Generator;
@@ -71,8 +72,21 @@ final class MessagesState extends ActorState
             yield $this->assignmentWith($event, $assignment);
         }
 
-        if ($this->owesReplyTo($event)) {
+        if ($this->owesReplyTo($event->inboxId, $event->writerId)) {
             yield $this->replyOwedFor($event);
+            yield new ReplyToMessage($this->actorId, $event->inboxId, $event->messageId);
+        }
+    }
+
+    /**
+     * Queues the reply to a message whose text changed, which does nothing once the agent read the new text.
+     *
+     * @param  MessageUpdated  $event
+     * @return Generator<mixed, ReplyToMessage>
+     */
+    public function onMessageUpdated(MessageUpdated $event): Generator
+    {
+        if ($event->writerId !== $this->actorId && $this->owesReplyTo($event->inboxId, $event->writerId)) {
             yield new ReplyToMessage($this->actorId, $event->inboxId, $event->messageId);
         }
     }
@@ -197,13 +211,13 @@ final class MessagesState extends ActorState
      * Whether the agent answers the message: a user wrote it in an inbox the agent is a member of, or the agent's parent
      * wrote it in the inbox of the agent's assignment.
      */
-    private function owesReplyTo(MessageCreated $event): bool
+    private function owesReplyTo(string $inboxId, string $writerId): bool
     {
-        $isMember = $this->inboxes->find($event->inboxId, InboxFilters::all()->withMembers())
+        $isMember = $this->inboxes->find($inboxId, InboxFilters::all()->withMembers())
             ->filter(fn (InboxContract $inbox): bool => in_array($this->actorId, $inbox->memberActorIds(), true))
             ->isDefined();
 
-        return $isMember && $this->triggers->isTriggeredBy($event->writerId, $event->inboxId, $this->actorId);
+        return $isMember && $this->triggers->isTriggeredBy($writerId, $inboxId, $this->actorId);
     }
 
     /**

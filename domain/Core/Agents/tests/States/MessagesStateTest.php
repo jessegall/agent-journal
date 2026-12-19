@@ -28,9 +28,11 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
+use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
+use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
@@ -207,6 +209,17 @@ final class MessagesStateTest extends EngineTestCase
         $this->app->call([new ReplyToMessage($agent->getKey(), $inbox->id, $message->id), 'handle']);
 
         $this->assertSame([], $launcher->starts);
+    }
+
+    public function test_a_changed_message_is_handed_over_again_to_the_agent_it_waits_for(): void
+    {
+        [, $inboxId, $messageIds] = $this->agentWithTwoMessages();
+
+        Queue::fake();
+
+        $this->dispatch(new UpdateMessageCommand($inboxId, $messageIds[0], UpdateMessageData::new('Goodbye')));
+
+        Queue::assertPushed(ReplyToMessage::class, 1);
     }
 
     public function test_a_reply_queued_before_the_inbox_was_deleted_starts_no_turn(): void

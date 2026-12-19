@@ -242,6 +242,21 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     }
 
     /**
+     * Records the actor as a reader of those of the messages it has not read, each only in the version it was shown.
+     *
+     * @param  Actor  $actor
+     * @param  array<string, int>  $versions  the version of each message that was shown, by the message's id
+     */
+    public function readMessages(Actor $actor, array $versions): void
+    {
+        $unread = $this->getMessagesUnreadBy($actor, array_keys($versions));
+
+        $shown = $unread->filter(static fn (Message $message): bool => $message->version === $versions[$message->id]);
+
+        Message::readAll($shown, $actor);
+    }
+
+    /**
      * Adds the answer final words gave to the message with the reply command, as a reply to it; a message the actor
      * already replied to keeps that one reply, and the dropped answer is announced.
      */

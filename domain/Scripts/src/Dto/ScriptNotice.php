@@ -46,4 +46,10 @@ final class ScriptNotice extends JournalDto implements AgentNotice
     {
         return None::create();
     }
+
+    #[Override]
+    public function messageVersion(): Option
+    {
+        return None::create();
+    }
 }

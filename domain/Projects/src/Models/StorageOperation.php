@@ -58,6 +58,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> prepareVolume()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> running()
+ * @method static \App\Engine\Domains\ModelQuery<static> unlinking()
  *
  * @mixin \Eloquent
  */

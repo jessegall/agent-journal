@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
+use Illuminate\Support\Str;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
@@ -128,7 +129,10 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
      */
     private static function usesActorTrait(Class_ $class): bool
     {
-        $traits = array_merge([], ...array_map(static fn (TraitUse $use): array => $use->traits, $class->getTraitUses()));
+        $traits = array_merge(
+            [],
+            ...array_map(static fn (TraitUse $use): array => $use->traits, $class->getTraitUses()),
+        );
 
         return array_any($traits, static fn (Name $trait): bool => $trait->getLast() === self::ACTOR_TRAIT);
     }
@@ -209,9 +213,11 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
      */
     private static function parameterNameOf(string $property): string
     {
-        $name = (string) preg_replace('/Ids$/', 's', $property);
+        if (str_ends_with($property, 'Ids')) {
+            return Str::plural(Str::chopEnd($property, 'Ids'));
+        }
 
-        return (string) preg_replace('/Id$/', '', $name);
+        return Str::chopEnd($property, 'Id');
     }
 
     /**
@@ -232,7 +238,11 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
             return [];
         }
 
-        $implements = array_any($class->implements, static fn (Name $name): bool => $name->getLast() === self::ACTOR_INTERFACE);
+        $implements = array_any(
+            $class->implements,
+            static fn (Name $name): bool => $name->getLast() === self::ACTOR_INTERFACE,
+        );
+
         $flag = $implements ? '1' : '0';
         $facts = [];
 
@@ -243,7 +253,10 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
         }
 
         foreach ($class->getMethod('__construct')->params ?? [] as $parameter) {
-            $name = $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
+            $name = $parameter->var instanceof Variable && is_string(
+                $parameter->var->name,
+            ) ? $parameter->var->name : '';
+
             $type = $parameter->type instanceof Name ? $parameter->type->getLast() : '';
             $role = self::typeOf($parameter);
 
@@ -295,7 +308,10 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
         $facts = [];
 
         foreach ($handle->params as $parameter) {
-            $name = $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
+            $name = $parameter->var instanceof Variable && is_string(
+                $parameter->var->name,
+            ) ? $parameter->var->name : '';
+
             $type = $parameter->type instanceof Name ? $parameter->type->getLast() : '';
 
             $facts[] = "uses\t{$command}\tname:{$name}";
@@ -308,7 +324,12 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
             foreach (self::commandNamesIn($method, $command) as $variable) {
                 $reads = NodeIndex::find($method->stmts ?? [], self::isReadOf(?, $variable));
                 $passes = NodeIndex::find($method->stmts ?? [], self::isSelfCallWith(?, $variable));
-                $uses = NodeIndex::find($method->stmts ?? [], static fn (Node $node): bool => $node instanceof Variable && $node->name === $variable);
+
+                $uses = NodeIndex::find(
+                    $method->stmts ?? [],
+                    static fn (Node $node): bool => $node instanceof Variable && $node->name === $variable,
+                );
+
                 $handsOut = $handsOut || count($uses) > count($reads) + count($passes);
 
                 foreach ($reads as $read) {
@@ -377,7 +398,9 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
 
         return $isSelfCall && ! $node->isPartialFunctionApplication() && array_any(
             $node->getArgs(),
-            static fn (Arg $argument): bool => $argument->value instanceof Variable && $argument->value->name === $variable,
+            static fn (
+                Arg $argument,
+            ): bool => $argument->value instanceof Variable && $argument->value->name === $variable,
         );
     }
 

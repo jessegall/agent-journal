@@ -53,6 +53,7 @@ use Override;
  * @property ClearableOption<string> $replies_to_message_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property int $version
  * @property-read Collection<int, InboxMember> $inboxMembers
  * @property-read int|null $inbox_members_count
  * @property-read Collection<int, MessageReaction> $reactions
@@ -108,6 +109,11 @@ final class Message extends ChildModel implements ApiRecordProvider, SequentialR
     use MessageRelationApi;
 
     /**
+     * @var array<string, int>
+     */
+    protected $attributes = ['version' => 1];
+
+    /**
      * @return array<string, string>
      */
     #[Override]
@@ -117,6 +123,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SequentialR
             'replies_to_message_id' => ClearableOption::class,
             'replies_by_others_count' => 'integer',
             'awaited_readers_count' => 'integer',
+            'version' => 'integer',
         ];
     }
 
@@ -166,13 +173,19 @@ final class Message extends ChildModel implements ApiRecordProvider, SequentialR
     // ----------[ Mutations ]----------
 
     /**
-     * Changes the message body.
+     * Changes the message body; another text is a new version, which nobody who was shown the one before has read.
      */
     public function updateWith(UpdateMessageData $data): void
     {
         $this->fillFromData($data);
+
+        if ($this->isDirty('body')) {
+            $this->version++;
+        }
+
         $this->save();
-        $this->raise(new MessageUpdated($this->inbox_id, $this->id));
+
+        $this->raise(new MessageUpdated($this->inbox_id, $this->id, $this->actor_id));
     }
 
     /**

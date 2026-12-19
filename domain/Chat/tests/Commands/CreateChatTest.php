@@ -204,7 +204,7 @@ final class CreateChatTest extends EngineTestCase
 
         $inboxes = $this->domain(Inboxes::class);
         $message = $inboxes->findMessages(MessageFilters::inInbox($created->id)->last(1))->values()->sole();
-        $read = $this->app->make(MessageTextWriter::class)->textsOf($created->id, [$message->id], $this->actor());
+        $read = $this->app->make(MessageTextWriter::class)->textsOf($created->id, [$message->id], $this->actor())->text;
 
         $agentActorIds = $this->domain(Agents::class)->paginate(10, AgentFilters::all())->pluck('actorId')->all();
 

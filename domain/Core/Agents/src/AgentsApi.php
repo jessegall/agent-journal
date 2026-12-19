@@ -140,7 +140,12 @@ final readonly class AgentsApi implements Agents
     #[Override]
     public function holdNotice(AgentNotice $notice): void
     {
-        $data = HoldAgentNoticeData::new($notice->source(), $notice->text(), $notice->messageInboxId());
+        $data = HoldAgentNoticeData::new(
+            $notice->source(),
+            $notice->text(),
+            $notice->messageInboxId(),
+            $notice->messageVersion(),
+        );
 
         $this->commands->dispatch(new HoldAgentNoticeCommand($notice->actorId(), $data));
     }

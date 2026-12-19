@@ -17,11 +17,13 @@ final readonly class AgentNoticeHeld implements AgentNoticeEvent
      * @param  string  $source
      * @param  string  $text
      * @param  Option<string>  $inboxId  the inbox of the message the notice is about; none for other work
+     * @param  Option<int>  $version  the version of that message the text holds; none for other work
      */
     public function __construct(
         public string $actorId,
         public string $source,
         public string $text,
         public Option $inboxId = new None(),
+        public Option $version = new None(),
     ) {}
 }

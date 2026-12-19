@@ -24,7 +24,10 @@ use Domain\Core\Agents\States\HeldNoticesState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
+use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\Data\UpdateMessageData;
+use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Support\Facades\Queue;
 use Tests\Engine\Fixtures\BoxValidationState;
 
@@ -83,13 +86,14 @@ final class HeldNoticesStateTest extends EngineTestCase
         $inbox = $inboxes->create(label: 'Talk', members: [$this->actor(), $agent]);
         $message = $inboxes->send($inbox->id, 'Hello');
 
-        $data = HoldAgentNoticeData::new("message:{$message->id}", 'A message waits for you.', $inbox->id);
+        $data = HoldAgentNoticeData::new("message:{$message->id}", 'A message waits for you.', $inbox->id, 1);
 
         $this->dispatch(new HoldAgentNoticeCommand($agent->getKey(), $data));
 
         $state = $this->app->make(StateBuilder::class)->build(HeldNoticesState::class, [
             'heldNotices' => [$data->source => $data->text],
             'heldInboxIds' => [$data->source => $inbox->id],
+            'heldVersions' => [$data->source => 1],
         ], $agent->getKey());
 
         $refusingState = new BoxValidationState();
@@ -103,6 +107,38 @@ final class HeldNoticesStateTest extends EngineTestCase
         $this->assertSame([], $walk->messages);
     }
 
+    public function test_a_message_changed_while_it_was_held_stays_unread(): void
+    {
+        Queue::fake([ReplyToMessage::class]);
+
+        $agent = $this->agentActor();
+        $inboxes = $this->domain(Inboxes::class);
+        $inbox = $inboxes->create('Talk', $this->actor(), $agent);
+        $message = $inboxes->send($inbox->id, 'Hello');
+        $unread = MessageFilters::inInbox($inbox->id)->unreadBy($agent);
+        $source = "message:{$message->id}";
+
+        $this->dispatch(
+            new HoldAgentNoticeCommand($agent->getKey(), HoldAgentNoticeData::new($source, 'Hello', $inbox->id, 1)),
+        );
+
+        $this->dispatch(new UpdateMessageCommand($inbox->id, $message->id, UpdateMessageData::new('Goodbye')));
+
+        $this->asActor($agent, fn (): HookResponse => $this->toolRequestOf($agent->getKey()));
+
+        $this->assertSame([$message->id], $inboxes->messageHeaders($unread)->keys()->all());
+
+        $this->dispatch(
+            new HoldAgentNoticeCommand($agent->getKey(), HoldAgentNoticeData::new($source, 'Goodbye', $inbox->id, 2)),
+        );
+
+        $response = $this->asActor($agent, fn (): HookResponse => $this->toolRequestOf($agent->getKey()));
+
+        $this->assertStringContainsString('Goodbye', $response->context->getOrElse(''));
+
+        $this->assertSame([], $inboxes->messageHeaders($unread)->keys()->all());
+    }
+
     public function test_held_work_of_a_deleted_message_is_let_go(): void
     {
         Queue::fake([ReplyToMessage::class]);
@@ -112,7 +148,7 @@ final class HeldNoticesStateTest extends EngineTestCase
         $inbox = $inboxes->create(label: 'Talk', members: [$this->actor(), $agent]);
         $message = $inboxes->send($inbox->id, 'Hello');
 
-        $data = HoldAgentNoticeData::new("message:{$message->id}", 'A message waits for you.', $inbox->id);
+        $data = HoldAgentNoticeData::new("message:{$message->id}", 'A message waits for you.', $inbox->id, 1);
 
         $this->dispatch(new HoldAgentNoticeCommand($agent->getKey(), $data));
         $this->dispatch(new DeleteMessageCommand($inbox->id, $message->id));
@@ -132,7 +168,7 @@ final class HeldNoticesStateTest extends EngineTestCase
         $inbox = $inboxes->create(label: 'Talk', members: [$this->actor(), $agent]);
         $message = $inboxes->send($inbox->id, 'Hello');
 
-        $data = HoldAgentNoticeData::new("message:{$message->id}", 'A message waits for you.', $inbox->id);
+        $data = HoldAgentNoticeData::new("message:{$message->id}", 'A message waits for you.', $inbox->id, 1);
 
         $this->dispatch(new HoldAgentNoticeCommand($agent->getKey(), $data));
 
