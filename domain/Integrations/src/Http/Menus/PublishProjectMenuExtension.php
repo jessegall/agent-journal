@@ -24,6 +24,7 @@ use Domain\Integrations\Models\RepositoryPublication;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\Projects;
 use Domain\Projects\Models\Project;
+use Domain\Projects\ProjectFilters;
 use Illuminate\Support\Str;
 use Override;
 
@@ -137,7 +138,7 @@ final readonly class PublishProjectMenuExtension implements MenuExtension
      */
     private function projectOf(RecordReference $record): Option
     {
-        return $this->projects->find($record->id);
+        return $this->projects->find($record->id, ProjectFilters::all()->withRepository());
     }
 
     /**
@@ -175,6 +176,6 @@ final readonly class PublishProjectMenuExtension implements MenuExtension
      */
     private static function isPublishable(ProjectContract $project): bool
     {
-        return $project->isPublishable && RepositoryPublication::query()->runningFor($project->id)->doesntExist();
+        return $project->isPublishable() && RepositoryPublication::query()->runningFor($project->id)->doesntExist();
     }
 }

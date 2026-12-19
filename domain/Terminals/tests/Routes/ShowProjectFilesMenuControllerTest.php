@@ -9,6 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Models\Project;
 use Domain\Terminals\Http\Controllers\ShowProjectFilesMenuController;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
+use Illuminate\Support\Facades\DB;
 
 #[Tests(ShowProjectFilesMenuController::class)]
 final class ShowProjectFilesMenuControllerTest extends EngineTestCase
@@ -28,7 +29,7 @@ final class ShowProjectFilesMenuControllerTest extends EngineTestCase
 
         $this->assertSame('project-files', $screen->json('sections.1.openKey'));
         $this->assertSame('/Users/someone/journal', $connection['folder']);
-        $this->assertSame(__('projects.project_connection.no_copy'), $connection['copy']);
+        $this->assertSame(__('projects.resource.no_copy'), $connection['copy']);
         $this->assertSame(['send', 'get', 'page'], array_keys($actions));
         $this->assertSame(route('projects.show', $project->id), $actions['page']['values']['address']);
     }
@@ -41,6 +42,22 @@ final class ShowProjectFilesMenuControllerTest extends EngineTestCase
 
         $this->assertNotContains('tabs', array_column($sections, 'type'));
         $this->assertSame(['send', 'get', 'page'], array_column($sections[2]['items'], 'key'));
+    }
+
+    public function test_a_request_looks_its_project_up_once(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+
+        DB::enableQueryLog();
+
+        $this->withToken($key)->getJson(self::FILES)->assertOk();
+
+        $projectReads = array_filter(
+            DB::getQueryLog(),
+            static fn (array $query): bool => str_contains($query['query'], 'from "projects"'),
+        );
+
+        $this->assertCount(1, $projectReads);
     }
 
     public function test_a_key_no_folder_holds_is_refused(): void

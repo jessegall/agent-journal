@@ -7,10 +7,12 @@ namespace Domain\Projects\Resources;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
+use App\Engine\Domains\Exceptions\RelationNotSelected;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\CreatedNotice;
 use Domain\Projects\Contracts\ProjectContract;
+use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Models\FolderDocker;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectBackup;
@@ -25,6 +27,7 @@ use Illuminate\Support\Collection;
 use Override;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+use Spatie\LaravelData\Optional;
 
 /**
  * A project as it is sent out.
@@ -52,8 +55,8 @@ final class ProjectResource extends JournalResource implements CreatedNotice, Pr
      * @param  Option<ProjectResource>  $joinedProject
      * @param  Option<ProjectBackupResource>  $lastBackup
      * @param  Option<StorageOperationResource>  $lastOperation
-     * @param  Option<ProjectLinkResource>  $link
-     * @param  Option<ProjectStorageResource>  $newestVolumeStorage
+     * @param  Option<ProjectLinkResource>|Optional  $link
+     * @param  Option<ProjectStorageResource>|Optional  $newestVolumeStorage
      * @param  Option<Collection<int, StorageOperationResource>>  $operations
      * @param  Option<StorageOperationResource>  $preparingOperation
      * @param  Option<Collection<int, ProjectStorageResource>>  $readySources
@@ -65,8 +68,6 @@ final class ProjectResource extends JournalResource implements CreatedNotice, Pr
      * @param  Option<Collection<int, ProjectStorageResource>>  $volumeStorages
      * @param  Option<Collection<int, ProjectCheckoutResource>>  $workingCheckouts
      * @param  Option<Collection<int, ProjectBackupResource>>  $writtenBackups
-     * @param  bool  $isPublishable
-     * @param  Option<string>  $repositoryVolume
      * @param  Option<string>  $folderLocation
      */
     public function __construct(
@@ -98,9 +99,9 @@ final class ProjectResource extends JournalResource implements CreatedNotice, Pr
         #[RelatedResourceOf(StorageOperation::class)]
         public readonly Option $lastOperation,
         #[RelatedResourceOf(ProjectLink::class)]
-        public readonly Option $link,
+        public readonly Option|Optional $link,
         #[RelatedResourceOf(ProjectStorage::class)]
-        public readonly Option $newestVolumeStorage,
+        public readonly Option|Optional $newestVolumeStorage,
         #[RelatedResourceOf(StorageOperation::class)]
         public readonly Option $operations,
         #[RelatedResourceOf(StorageOperation::class)]
@@ -123,10 +124,57 @@ final class ProjectResource extends JournalResource implements CreatedNotice, Pr
         public readonly Option $workingCheckouts,
         #[RelatedResourceOf(ProjectBackup::class)]
         public readonly Option $writtenBackups,
-        public readonly bool $isPublishable = false,
-        public readonly Option $repositoryVolume = new None(),
         public readonly Option $folderLocation = new None(),
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function linkedFolder(): Option
+    {
+        return $this->selectedLink()->flatMap(static fn (ProjectLinkResource $link): Option => $link->folder);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function copyState(): string
+    {
+        if ($this->newestVolumeStorage instanceof Optional) {
+            throw RelationNotSelected::named('newestVolumeStorage');
+        }
+
+        return $this->newestVolumeStorage
+            ->map(static fn (ProjectStorageResource $storage): string => $storage->status->label())
+            ->getOrElse(__('projects.resource.no_copy'));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function isPublishable(): bool
+    {
+        $linkRemote = $this->selectedLink()->flatMap(static fn (ProjectLinkResource $link): Option => $link->remote);
+        $hasRemote = $linkRemote->orElse($this->remote)->isDefined();
+
+        return $this->repositoryVolume()->isDefined() && ! $hasRemote && $this->linkedFolder()->isEmpty();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function repositoryVolume(): Option
+    {
+        $sources = $this->readySources->getOrThrow(RelationNotSelected::named('readySources'));
+
+        return Option::fromValue($sources->first())
+            ->filter(static fn (ProjectStorageResource $source): bool => $source->type->is(StorageType::Volume))
+            ->map(static fn (ProjectStorageResource $source): string => $source->location);
+    }
 
     /**
      * What the user reads once the project is created.
@@ -143,5 +191,19 @@ final class ProjectResource extends JournalResource implements CreatedNotice, Pr
     public function linkLineNotice(): string
     {
         return __('projects.resource.link_line_notice', ['number' => $this->number]);
+    }
+
+    /**
+     * The link with a folder on a user's machine, none while it has none; refused when it was not selected.
+     *
+     * @return Option<ProjectLinkResource>
+     */
+    private function selectedLink(): Option
+    {
+        if ($this->link instanceof Optional) {
+            throw RelationNotSelected::named('link');
+        }
+
+        return $this->link;
     }
 }

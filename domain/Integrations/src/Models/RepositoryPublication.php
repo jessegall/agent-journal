@@ -229,7 +229,7 @@ final class RepositoryPublication extends RootModel
      */
     private static function assertPublishable(ProjectContract $project): void
     {
-        if (! $project->isPublishable) {
+        if (! $project->isPublishable()) {
             throw RepositoryPublicationRefused::notPublishable();
         }
 

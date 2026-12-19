@@ -29,12 +29,12 @@ use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Data\PreparedCheckoutData;
+use Domain\Projects\Data\ProjectReaderData;
 use Domain\Projects\Data\RequestFolderAccessData;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Data\StorageOperationStateData;
 use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Data\UpdateStorageOperationData;
-use Domain\Projects\Dto\ProjectConnection;
 use Domain\Projects\Enums\BackupDisk;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\StorageOperationStatus;
@@ -349,7 +349,7 @@ final class ProjectShowPageTest extends EngineTestCase
 
         $openField = [
             'label' => __('projects.reader_open_line'),
-            'value' => ProjectConnection::OPEN_LINE,
+            'value' => ProjectReaderData::OPEN_LINE,
             'isCopyable' => true,
             'isTime' => false,
         ];

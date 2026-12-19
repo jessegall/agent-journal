@@ -18,6 +18,7 @@ use Domain\Integrations\Models\RepositoryPublication;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Projects\Contracts\Projects;
 use Domain\Projects\Models\Project;
+use Domain\Projects\ProjectFilters;
 use Domain\Projects\Resources\ProjectResource;
 use Illuminate\Http\Client\Request;
 use Illuminate\Process\ProcessResult;
@@ -50,7 +51,8 @@ final class PublishRepositoryTest extends EngineTestCase
         $this->runJob($publication);
 
         $pushes = $this->pushes();
-        $volume = $this->domain(Projects::class)->findOrFail($project->id)->repositoryVolume->get();
+        $filters = ProjectFilters::all()->withRepository();
+        $volume = $this->domain(Projects::class)->findOrFail($project->id, $filters)->repositoryVolume()->get();
         $remote = Project::query()->findOrFail($project->id)->remoteAddress();
 
         $this->assertSame(RepositoryPublicationStatus::Published, $publication->fresh()->status);

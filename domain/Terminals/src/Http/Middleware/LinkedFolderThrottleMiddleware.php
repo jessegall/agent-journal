@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Middleware;
 
+use App\Engine\Options\Option;
 use Closure;
+use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\Projects;
 use Domain\Terminals\Exceptions\FolderKeyUnknown;
 use Illuminate\Cache\RateLimiter;
@@ -19,6 +21,11 @@ use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 final readonly class LinkedFolderThrottleMiddleware
 {
     /**
+     * The name the request keeps the project of its folder under.
+     */
+    private const string PROJECT = 'terminal-project';
+
+    /**
      * How many requests with a key no folder holds one address may send in a minute.
      */
     private const int UNKNOWN_KEYS_PER_MINUTE = 10;
@@ -31,6 +38,17 @@ final readonly class LinkedFolderThrottleMiddleware
     public function __construct(private RateLimiter $limiter, private Projects $projects) {}
 
     /**
+     * The project of the folder the request comes from, as found while it was counted.
+     *
+     * @param  Request  $request
+     * @return Option<ProjectContract>
+     */
+    public static function projectOf(Request $request): Option
+    {
+        return Option::fromValue($request->attributes->get(self::PROJECT));
+    }
+
+    /**
      * Refuses a request over its folder's limit for the group, or one whose key no folder holds.
      *
      * @param  Request  $request
@@ -41,20 +59,27 @@ final readonly class LinkedFolderThrottleMiddleware
      */
     public function handle(Request $request, Closure $next, string $group, string $perMinute): Response
     {
-        $key = (string) $request->bearerToken();
-        $isLinked = $this->projects->findByLinkKey($key)->isDefined();
+        $request->attributes->set(self::PROJECT, $this->findProject($request));
 
-        if (! $isLinked) {
-            $this->count('terminal-unknown-key:'.$request->ip(), self::UNKNOWN_KEYS_PER_MINUTE);
-
-            throw FolderKeyUnknown::refused();
-        }
-
-        $folder = hash('sha256', $key);
+        $folder = hash('sha256', (string) $request->bearerToken());
 
         $this->count("terminal-{$group}:{$folder}", (int) $perMinute);
 
         return $next($request);
+    }
+
+    /**
+     * The project of the folder that holds the request's key; one no folder holds is counted and refused.
+     */
+    private function findProject(Request $request): ProjectContract
+    {
+        foreach ($this->projects->findByLinkKey((string) $request->bearerToken()) as $project) {
+            return $project;
+        }
+
+        $this->count('terminal-unknown-key:'.$request->ip(), self::UNKNOWN_KEYS_PER_MINUTE);
+
+        throw FolderKeyUnknown::refused();
     }
 
     /**

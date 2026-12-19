@@ -26,7 +26,6 @@ use Domain\Projects\Data\StartSubagentCheckoutData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Dto\ImportDestination;
-use Domain\Projects\Dto\ProjectConnection;
 use Domain\Projects\Dto\TransferState;
 use Domain\Projects\Enums\DispatchMode;
 use Domain\Projects\Models\Project;
@@ -58,18 +57,8 @@ final readonly class ProjectsApi implements Projects
         return Project::query()
             ->linkedByKeyDigest($digest)
             ->option()
-            ->map(static fn (Project $linked): ProjectContract => $linked->holdingProject()->asResource());
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function connectionOf(string $projectId): ProjectConnection
-    {
-        $project = Project::query()->findOrFail($projectId);
-
-        return ProjectConnection::from($project);
+            ->map(static fn (Project $linked): Project => $linked->holdingProject()->loadMissing(Project::CONNECTION))
+            ->map(static fn (Project $holding): ProjectContract => $holding->asResource());
     }
 
     /**

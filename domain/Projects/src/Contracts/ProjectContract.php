@@ -23,21 +23,34 @@ interface ProjectContract extends ApiRecord
     public string $name { get; }
 
     /**
-     * Whether its files are only with the journal, so it can be published to a new repository.
-     */
-    public bool $isPublishable { get; }
-
-    /**
-     * The volume that holds its files; none for files elsewhere.
-     *
-     * @var Option<string>
-     */
-    public Option $repositoryVolume { get; }
-
-    /**
      * The folder it works in; none while it has none.
      *
      * @var Option<string>
      */
     public Option $folderLocation { get; }
+
+    /**
+     * The folder on a user's machine it is linked to, none while it is linked to none; given with its connection.
+     *
+     * @return Option<string>
+     */
+    public function linkedFolder(): Option;
+
+    /**
+     * The state of its newest copy in the journal, in words; given with its connection.
+     */
+    public function copyState(): string;
+
+    /**
+     * Whether its files are only with the journal, so it can be published to a new repository; given with its
+     * repository.
+     */
+    public function isPublishable(): bool;
+
+    /**
+     * The volume that holds its files, none for files elsewhere; given with its repository.
+     *
+     * @return Option<string>
+     */
+    public function repositoryVolume(): Option;
 }

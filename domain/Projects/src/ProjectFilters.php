@@ -22,4 +22,20 @@ final readonly class ProjectFilters extends ResourceFilters
     {
         return new self()->inOrder(static fn (ModelQuery $query): ModelQuery => $query->newestNumberFirst());
     }
+
+    /**
+     * Gives each project with the folder it is linked to and the state of its newest copy.
+     */
+    public function withConnection(): self
+    {
+        return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->with(Project::CONNECTION));
+    }
+
+    /**
+     * Gives each project with the volume that holds its files and whether it can be published.
+     */
+    public function withRepository(): self
+    {
+        return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->with(['readySources', 'link']));
+    }
 }

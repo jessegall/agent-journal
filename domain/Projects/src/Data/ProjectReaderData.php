@@ -12,7 +12,6 @@ use App\Http\Data\ReaderLineData;
 use App\Http\Data\ReaderNoticeData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Data\UsageData;
-use Domain\Projects\Dto\ProjectConnection;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Http\StorageDeleteDialog;
 use Domain\Projects\Jobs\BackUpProjectStorage;
@@ -29,6 +28,11 @@ use Spatie\LaravelData\Optional;
  */
 final class ProjectReaderData extends RecordReaderData
 {
+    /**
+     * The line a user runs in the folder to open the journal there.
+     */
+    public const string OPEN_LINE = 'journal';
+
     /**
      * The access line.
      */
@@ -121,7 +125,7 @@ final class ProjectReaderData extends RecordReaderData
             return $reader;
         }
 
-        return $reader->withCopyableField(__('projects.reader_open_line'), ProjectConnection::OPEN_LINE);
+        return $reader->withCopyableField(__('projects.reader_open_line'), self::OPEN_LINE);
     }
 
     /**

@@ -7,7 +7,6 @@ namespace Domain\Projects\Contracts;
 use App\Engine\Domains\Contracts\ResourceApi;
 use App\Engine\Options\Option;
 use Domain\Projects\Dto\ImportDestination;
-use Domain\Projects\Dto\ProjectConnection;
 use Domain\Projects\Dto\TransferState;
 use Domain\Projects\Enums\DispatchMode;
 use Domain\Projects\ProjectFilters;
@@ -23,17 +22,12 @@ use Illuminate\Container\Attributes\Bind;
 interface Projects extends ResourceApi
 {
     /**
-     * The project a linked folder's key belongs to.
+     * The project a linked folder's key belongs to, with its connection.
      *
      * @param  string  $key
      * @return Option<ProjectContract>
      */
     public function findByLinkKey(string $key): Option;
-
-    /**
-     * The project's connection with the folder it is linked to on a user's machine, and the state of its newest copy.
-     */
-    public function connectionOf(string $projectId): ProjectConnection;
 
     /**
      * Where a transfer of the project stands; none when the project has no transfer of that id.

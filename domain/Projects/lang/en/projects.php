@@ -379,10 +379,6 @@ return [
     'project_backup_report.restore_damaged' => 'This backup is damaged and could not be opened. It was kept. Create a new backup.',
     'project_backup_report.restore_differs' => 'The backup test failed at :path. The backup was kept. Create a new one.',
 
-    // ----------[ Project Connection ]----------
-
-    'project_connection.no_copy' => 'No copy yet',
-
     // ----------[ Project Delete Dialog ]----------
 
     'project_delete_dialog.agents' => 'Agents in this project',
@@ -477,6 +473,7 @@ return [
 
     // ----------[ Resource ]----------
 
+    'resource.no_copy' => 'No copy yet',
     'resource.created_notice' => 'Project :number created.',
     'resource.link_line_notice' => 'Link for project :number is ready. Run it in your folder.',
 

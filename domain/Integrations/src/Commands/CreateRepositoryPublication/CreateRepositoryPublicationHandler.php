@@ -11,21 +11,25 @@ use Domain\Integrations\Data\CreateRepositoryPublicationData;
 use Domain\Integrations\Jobs\PublishRepository;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\RepositoryPublication;
-use Domain\Projects\Contracts\ProjectContract;
+use Domain\Projects\Contracts\Projects;
+use Domain\Projects\ProjectFilters;
 use Generator;
 
 #[Handles(CreateRepositoryPublicationCommand::class)]
 final readonly class CreateRepositoryPublicationHandler extends CommandHandler
 {
+    public function __construct(private Projects $projects) {}
+
     /**
      * The publication, whose repository is made and filled after the commit.
      */
     public function handle(
+        CreateRepositoryPublicationCommand $command,
         IntegrationAccount $account,
-        ProjectContract $project,
         Actor $actor,
         CreateRepositoryPublicationData $data,
     ): Generator {
+        $project = $this->projects->findOrFail($command->projectId, ProjectFilters::all()->withRepository());
         $publication = RepositoryPublication::create($account, $actor, $project, $data);
 
         yield new PublishRepository($publication->id);

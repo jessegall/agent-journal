@@ -177,6 +177,11 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     use ProjectRelationApi;
 
     /**
+     * The relations that say how the project is connected: the folder it is linked to and its newest copy.
+     */
+    public const array CONNECTION = ['link', 'newestVolumeStorage'];
+
+    /**
      * The lock every project takes, one at a time, to reserve capacity on the installation's disk.
      */
     public const string DISK_CAPACITY_LOCK = 'projects-disk-capacity';
@@ -1125,17 +1130,6 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     // ----------[ Predicates ]----------
 
     /**
-     * Whether the project's files are a volume the journal keeps, with no repository elsewhere and no folder on a
-     * user's machine, so it can be published to a new repository.
-     */
-    public function isPublishable(): bool
-    {
-        $hasVolume = $this->repositoryVolume()->isDefined();
-
-        return $hasVolume && $this->remoteAddress()->isEmpty() && $this->linkedFolder()->isEmpty();
-    }
-
-    /**
      * Whether the project's current files are in a volume; refused when none are ready.
      */
     public function hasFilesInVolume(): bool
@@ -1557,16 +1551,6 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         $linkRemote = $this->findLink()->flatMap(static fn (ProjectLink $link): Option => $link->remote);
 
         return $linkRemote->orElse($this->remote);
-    }
-
-    /**
-     * The name of the ready volume that holds the project's files; none while they are elsewhere.
-     *
-     * @return Option<string>
-     */
-    public function repositoryVolume(): Option
-    {
-        return $this->firstReadySource()->filter(self::isVolume(...))->map(self::locationOf(...));
     }
 
     /**
@@ -2078,22 +2062,6 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     private static function shellCommandOf(string $address): string
     {
         return 'curl -fsSL "'.$address.'" | sh';
-    }
-
-    /**
-     * Whether the storage is a volume of the journal.
-     */
-    private static function isVolume(ProjectStorage $storage): bool
-    {
-        return $storage->type->is(StorageType::Volume);
-    }
-
-    /**
-     * Where the storage keeps the files: a volume's name or a folder's path.
-     */
-    private static function locationOf(ProjectStorage $storage): string
-    {
-        return $storage->location;
     }
 
     // ----------[ Scopes ]----------

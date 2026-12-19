@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests;
 
+use App\Engine\Domains\Exceptions\RelationNotSelected;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
@@ -11,6 +12,7 @@ use Domain\Projects\Contracts\Projects;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Models\Project;
+use Domain\Projects\ProjectFilters;
 use Domain\Projects\ProjectsApi;
 use Domain\Projects\Tests\Support\SeedsStorage;
 
@@ -34,9 +36,9 @@ final class ProjectsApiTest extends EngineTestCase
 
         $this->recordReady($older);
 
-        $connection = $projects->connectionOf($project->id);
+        $found = $projects->findOrFail($project->id, ProjectFilters::all()->withConnection());
 
-        $this->assertSame(ProjectStorageStatus::NotChecked->label(), $connection->copyState);
+        $this->assertSame(ProjectStorageStatus::NotChecked->label(), $found->copyState());
     }
 
     public function test_the_connection_of_a_project_without_a_copy_says_so(): void
@@ -46,8 +48,20 @@ final class ProjectsApiTest extends EngineTestCase
         $projects = $this->domain(Projects::class);
         $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Atlas')));
 
-        $connection = $projects->connectionOf($created->id);
+        $found = $projects->findOrFail($created->id, ProjectFilters::all()->withConnection());
 
-        $this->assertSame(__('projects.project_connection.no_copy'), $connection->copyState);
+        $this->assertSame(__('projects.resource.no_copy'), $found->copyState());
+    }
+
+    public function test_a_fact_of_a_project_that_was_not_asked_for_is_refused(): void
+    {
+        $this->actor();
+
+        $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Atlas')));
+        $found = $this->domain(Projects::class)->findOrFail($created->id);
+
+        $this->expectException(RelationNotSelected::class);
+
+        $found->linkedFolder();
     }
 }

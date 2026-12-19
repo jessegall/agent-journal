@@ -10,11 +10,8 @@ use App\Enums\Icon;
 use App\Http\TerminalMenus\Actions\OpenPage;
 use App\Http\TerminalMenus\Menu;
 use Domain\Projects\Contracts\ProjectContract;
-use Domain\Projects\Contracts\Projects;
-use Domain\Projects\Dto\ProjectConnection;
 use Domain\Terminals\Dto\StartMenuTabFrame;
 use Domain\Terminals\Menus\Actions\StartTransfer;
-use Illuminate\Container\Container;
 use Override;
 
 /**
@@ -28,7 +25,7 @@ final class ProjectFilesMenu extends StartMenuTab
      */
     public const string ROUTE = 'terminals.menus.project-files';
 
-    public function __construct(StartMenuTabFrame $frame, public readonly ProjectConnection $connection)
+    public function __construct(StartMenuTabFrame $frame, public readonly ProjectContract $project)
     {
         parent::__construct($frame);
     }
@@ -84,7 +81,7 @@ final class ProjectFilesMenu extends StartMenuTab
     #[Override]
     public static function startLine(ProjectContract $project, Option $choice = new None()): string
     {
-        return Container::getInstance()->make(Projects::class)->connectionOf($project->id)->copyState;
+        return $project->copyState();
     }
 
     /**
@@ -117,16 +114,16 @@ final class ProjectFilesMenu extends StartMenuTab
         $send = $this->item('send');
         $get = $this->item('get');
 
-        foreach ($this->connection->folder as $location) {
+        foreach ($this->project->linkedFolder() as $location) {
             $folder = $folder->withLine($location);
         }
 
         return [
-            Menu::report('connection', [$folder, $copy->withLine($this->connection->copyState)]),
+            Menu::report('connection', [$folder, $copy->withLine($this->project->copyState())]),
             Menu::list('files', [
                 $send->onSelect(new StartTransfer('send')),
                 $get->onSelect(new StartTransfer('get')),
-                $pageItem->onSelect(new OpenPage($this->connection->page)),
+                $pageItem->onSelect(new OpenPage(route('projects.show', $this->project->id))),
             ]),
         ];
     }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Http\Requests;
 
 use Domain\Projects\Contracts\ProjectContract;
-use Domain\Projects\Contracts\Projects;
+use Domain\Terminals\Http\Middleware\LinkedFolderThrottleMiddleware;
 use Illuminate\Foundation\Http\FormRequest;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
@@ -19,10 +19,7 @@ class TerminalRequest extends FormRequest
      */
     public function project(): ProjectContract
     {
-        $key = (string) $this->bearerToken();
-        $project = $this->container->make(Projects::class)->findByLinkKey($key);
-
-        return $project->getOrThrow(new UnauthorizedHttpException('Bearer'));
+        return LinkedFolderThrottleMiddleware::projectOf($this)->getOrThrow(new UnauthorizedHttpException('Bearer'));
     }
 
     /**
