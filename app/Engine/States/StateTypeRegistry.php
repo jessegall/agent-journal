@@ -40,6 +40,13 @@ final class StateTypeRegistry
      */
     private array $declarations = [];
 
+    /**
+     * The names of the states that handle each event read so far.
+     *
+     * @var array<class-string, list<string>>
+     */
+    private array $listeners = [];
+
     public function __construct(
         private readonly DomainRegistry $domains,
         private readonly ReflectorFactory $reflectors,
@@ -116,15 +123,7 @@ final class StateTypeRegistry
      */
     public function stateNamesListeningTo(string $event): array
     {
-        $listeners = [];
-
-        foreach ($this->all() as $class) {
-            if (self::handles($class, $event)) {
-                $listeners[] = self::nameOfClass($class);
-            }
-        }
-
-        return $listeners;
+        return $this->listeners[$event] ??= $this->listenersOf($event);
     }
 
     /**
@@ -256,6 +255,25 @@ final class StateTypeRegistry
         }
 
         return Reflector::of($type)->isInstance($actor);
+    }
+
+    /**
+     * The names of the states that handle the event, worked out anew.
+     *
+     * @param  class-string  $event
+     * @return list<string>
+     */
+    private function listenersOf(string $event): array
+    {
+        $listeners = [];
+
+        foreach ($this->all() as $class) {
+            if (self::handles($class, $event)) {
+                $listeners[] = self::nameOfClass($class);
+            }
+        }
+
+        return $listeners;
     }
 
     /**

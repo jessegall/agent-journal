@@ -61,6 +61,7 @@ use App\Engine\Shell\Listeners\RecordShellCall;
 use App\Engine\Shell\Listeners\StopProcessesOfContainer;
 use App\Engine\States;
 use App\Engine\States\StateEventListener;
+use App\Engine\States\StateTypeRegistry;
 use App\Engine\SystemBridge;
 use App\Engine\Updates;
 use App\Engine\Updates\Console\BuildCacheChoiceWriter;
@@ -339,12 +340,14 @@ final class EngineServiceProvider extends ServiceProvider
     }
 
     /**
-     * Binds the registry of enabled domains, the script registry read from them, the hook log their runs write to and
+     * Binds the registry of enabled domains, the registry of their states, the hook log their runs write to and
      * the session starts a request prepared.
      */
     private function registerDomains(): void
     {
         $this->app->singleton(DomainRegistry::class);
+        $this->app->singleton(StateTypeRegistry::class);
+
         $this->app->bind(Domains\Contracts\DomainRegistry::class, DomainRegistry::class);
 
         $this->app->when(DomainRegistry::class)->needs('$classes')->giveConfig('journal.domains', []);

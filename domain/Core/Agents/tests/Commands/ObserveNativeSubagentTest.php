@@ -15,6 +15,7 @@ use Domain\Core\Agents\Enums\SubagentType;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\TimeLimits\TimeLimit;
 
 #[CommandTest(ObserveNativeSubagentCommand::class)]
 final class ObserveNativeSubagentTest extends EngineTestCase
@@ -124,6 +125,7 @@ final class ObserveNativeSubagentTest extends EngineTestCase
         ]);
     }
 
+    #[TimeLimit(seconds: 10, reason: 'It starts 51 subagents, each through a real hook call.')]
     public function test_a_run_with_many_running_children_leaves_none_of_them_running(): void
     {
         $runId = $this->runOf($this->host()->actorId, 'codex');
