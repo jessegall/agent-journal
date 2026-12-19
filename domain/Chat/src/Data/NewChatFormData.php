@@ -44,6 +44,8 @@ final class NewChatFormData extends JournalData
      * @param  string  $addAccountHref
      * @param  string  $startLabel
      * @param  list<LocalProjectStartData>  $localStarts  the items that start a chat for a folder on the user's machine
+     * @param  bool  $isConnecting  whether the page waits on the chat a local start opens from a terminal
+     * @param  string  $connectingHref  the address of the page while it waits on that chat
      * @param  Option<string>  $startedChatHref  the chat an agent started in the folder a local start linked, which the
      *                                           page opens by itself
      * @param  string  $startCommandLine  what to do with the command that starts a chat in a project on the user's machine
@@ -79,6 +81,8 @@ final class NewChatFormData extends JournalData
         public readonly string $startLabel,
         #[DataCollectionOf(LocalProjectStartData::class)]
         public readonly array $localStarts,
+        public readonly bool $isConnecting,
+        public readonly string $connectingHref,
         public readonly Option $startedChatHref,
         public readonly string $startCommandLine,
         public readonly string $url,

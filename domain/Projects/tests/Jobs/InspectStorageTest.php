@@ -23,7 +23,7 @@ final class InspectStorageTest extends EngineTestCase
 
     public function test_a_folder_docker_reaches_is_ready_with_the_space_of_its_disk(): void
     {
-        config(['journal.projects.host_folder' => '/projects']);
+        config(['projects.host_folder' => '/projects']);
 
         $this->actor();
 
@@ -38,7 +38,7 @@ final class InspectStorageTest extends EngineTestCase
 
     public function test_a_folder_that_left_the_shared_projects_folder_is_gone(): void
     {
-        config(['journal.projects.host_folder' => '/projects']);
+        config(['projects.host_folder' => '/projects']);
 
         $this->actor();
 

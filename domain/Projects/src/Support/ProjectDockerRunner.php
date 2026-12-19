@@ -48,7 +48,7 @@ final readonly class ProjectDockerRunner implements ProjectDocker
         private ProcessReader $processes,
         private DiskSpaceReader $disks,
         private Filesystem $files,
-        #[Config('journal.projects.docker_root')]
+        #[Config('projects.docker_root')]
         private string $root,
     ) {}
 

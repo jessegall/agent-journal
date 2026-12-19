@@ -42,7 +42,7 @@ final class ReconnectProjectStorageTest extends EngineTestCase
 
     public function test_a_changed_folder_in_the_shared_projects_folder_is_inspected_again(): void
     {
-        config(['journal.projects.host_folder' => '/projects']);
+        config(['projects.host_folder' => '/projects']);
 
         Bus::fake([InspectFolder::class]);
 
@@ -60,7 +60,7 @@ final class ReconnectProjectStorageTest extends EngineTestCase
         $project = $this->projectWith(ProjectStorageStatus::Missing);
         $storage = $project->getFolderStorage();
 
-        config(['journal.projects.host_folders' => false]);
+        config(['projects.host_folders' => false]);
 
         $this->assertThrows(fn () => $this->reconnect($project, $storage, '/srv/work/atlas-moved'), ProjectRefused::class);
 

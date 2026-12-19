@@ -56,7 +56,7 @@ services:
             # The host updater's folder: the journal writes its Update now and Update automatically there and reads
             # what the updater found (scripts/updater.sh).
             - ./storage/installation/updates:/app/storage/installation/updates
-            # The folders of the machine the owner approved (config/project-exports.php).
+            # The folders of the machine the owner approved (domain/Projects/config/projects.php).
             - ./project-exports:/app/project-exports
             # Every run's committed output bytes, one private volume the web and the workers share.
             - process-output-data:/app/storage/app/process-output
@@ -176,7 +176,7 @@ services:
         command: ["php", "artisan", "queue:work", "--tries=3", "--backoff=5"]
         volumes:
             - ./storage/installation:/app/storage/installation:ro
-            # The folders of the machine the owner approved (config/project-exports.php).
+            # The folders of the machine the owner approved (domain/Projects/config/projects.php).
             - ./project-exports:/app/project-exports
             - ${JOURNAL_BACKUPS_FOLDER:-./backups/projects}:/srv/journal/backups/projects
             - process-output-data:/app/storage/app/process-output
@@ -186,7 +186,7 @@ services:
             # The kept drivers' stdio folders, where the real Docker suite starts its generations
             # (journal.accounts.driver_stdio_root).
             - driver-stdio-data:/srv/journal/driver-stdio
-            # Each project folder's own Docker keeps its socket and data here (journal.projects.docker_root).
+            # Each project folder's own Docker keeps its socket and data here (projects.docker_root).
             - project-docker-data:/srv/journal/project-docker
             - uploads-data:/srv/journal/uploads
             # The credential service's socket: GitHub reads run there, with a token this container never sees.

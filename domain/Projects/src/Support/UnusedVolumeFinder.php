@@ -17,6 +17,7 @@ use App\Engine\Settings\Contracts\InstallationId;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Projects\Data\UnusedVolumeData;
 use Domain\Projects\Enums\ProjectStorageStatus;
+use Domain\Projects\Enums\StoragePurpose;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Enums\VolumeFault;
 use Domain\Projects\Models\Project;
@@ -68,7 +69,7 @@ final readonly class UnusedVolumeFinder
 
         foreach ($volumes as $volume) {
             $isForProject = ! isset($scratchVolumes[$volume->name])
-                && $volume->purpose()->isNot(VolumePurpose::DiskProbe);
+                && ! $volume->hasPurpose(VolumePurpose::DiskProbe->value);
 
             if (! $isForProject) {
                 continue;
@@ -169,7 +170,8 @@ final readonly class UnusedVolumeFinder
     private static function faultOf(VolumeInspection $volume, Option $storage = new None()): Option
     {
         if ($storage->isEmpty()) {
-            $fault = $volume->purpose()->isRemakeable() ? VolumeFault::LeftAfterWork : VolumeFault::NotRecorded;
+            $isLeftAfterWork = $volume->hasPurpose(StoragePurpose::RestoreTest->value);
+            $fault = $isLeftAfterWork ? VolumeFault::LeftAfterWork : VolumeFault::NotRecorded;
 
             return new Some($fault);
         }

@@ -74,7 +74,7 @@ final class CreateProjectTest extends EngineTestCase
     {
         $this->actor();
 
-        config(['journal.projects.host_folders' => false]);
+        config(['projects.host_folders' => false]);
 
         $command = new CreateProjectCommand(CreateProjectData::from([
             'name' => self::SAMPLE_AGENT_JOURNAL,
@@ -90,7 +90,7 @@ final class CreateProjectTest extends EngineTestCase
     {
         $this->actor();
 
-        config(['journal.projects.host_folders' => false]);
+        config(['projects.host_folders' => false]);
 
         $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::from([
             'name' => self::SAMPLE_AGENT_JOURNAL,

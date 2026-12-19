@@ -123,7 +123,7 @@ final class ProjectShowPageTest extends EngineTestCase
         $project = $this->project();
         $folder = sys_get_temp_dir().'/exports-'.Str::random(8);
 
-        config(['project-exports.asked' => "{$folder}/asked.list"]);
+        config(['projects.folder_access.asked' => "{$folder}/asked.list"]);
 
         $this->post(
             ReaderActionAddress::of(RequestFolderAccessCommand::class, $project->id),
@@ -262,7 +262,7 @@ final class ProjectShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        config(['journal.projects.docker_root' => storage_path('framework/testing/project-docker')]);
+        config(['projects.docker_root' => storage_path('framework/testing/project-docker')]);
 
         $agent = $this->dockerWriter();
         $checkout = $this->checkoutOf($agent);
@@ -659,7 +659,7 @@ final class ProjectShowPageTest extends EngineTestCase
      */
     private function project(): ProjectResource
     {
-        config(['journal.projects.host_folder' => '/Users/someone/projects']);
+        config(['projects.host_folder' => '/Users/someone/projects']);
 
         Bus::fake([InspectFolder::class]);
 

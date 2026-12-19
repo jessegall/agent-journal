@@ -54,7 +54,7 @@ final readonly class ProjectInstructionSource implements InstructionSource
             foreach ($this->files->read($actor, $path) as $text) {
                 $pieces[] = new Instruction(
                     $path,
-                    InstructionSection::Project,
+                    InstructionSection::File,
                     $this->imports->expand($actor, $format, $path, $text),
                     new None(),
                 );

@@ -21,20 +21,17 @@ final class StartLocalProjectSetupControllerTest extends EngineTestCase
         $project = Project::query()->newestNumberFirst()->firstOrFail();
 
         $this->assertTrue($project->linkCommandLine()->isDefined());
-        $this->assertTrue($project->linkAndStartCommand()->isEmpty());
     }
 
-    public function test_a_project_made_to_start_a_chat_gives_the_command_that_links_and_starts(): void
+    public function test_the_line_that_links_the_folder_can_open_the_journal_there_at_once(): void
     {
         $this->actor();
 
-        $this->post('/setup/local', [
-            'next' => '/chats/new',
-            'startsChat' => true,
-        ])->assertRedirect('/chats/new');
+        $this->post('/setup/local', ['next' => '/chats/new'])->assertRedirect('/chats/new');
 
         $project = Project::query()->newestNumberFirst()->firstOrFail();
+        $openingCommand = str_replace('.sh"', '.sh?opens=1"', $project->linkCommand()->get());
 
-        $this->assertSame($project->linkCommandLine()->get(), $project->linkAndStartCommand()->get());
+        $this->assertSame($openingCommand, $project->linkAndOpenCommand()->get());
     }
 }

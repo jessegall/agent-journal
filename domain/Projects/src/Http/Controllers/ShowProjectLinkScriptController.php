@@ -10,6 +10,7 @@ use Domain\Projects\Support\ConnectionFolderResolver;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -19,6 +20,11 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final readonly class ShowProjectLinkScriptController
 {
+    /**
+     * The value of the address that makes the script open the journal once the folder is linked.
+     */
+    public const string OPENS = 'opens';
+
     /**
      * The script view path.
      */
@@ -45,12 +51,12 @@ final readonly class ShowProjectLinkScriptController
     ) {}
 
     /**
-     * Answers the script that reports its folder to the link route and keeps what the journal answers, and that starts a
-     * chat in the folder afterwards when the link was made for that.
+     * Answers the script that reports its folder to the link route and keeps what the journal answers, and that opens
+     * the journal in the folder afterwards when the address says so.
      */
-    public function __invoke(string $code): Response
+    public function __invoke(Request $request, string $code): Response
     {
-        $project = Project::query()->waitingOnLinkCode($code)->option()->getOrThrow(new NotFoundHttpException());
+        Project::query()->waitingOnLinkCode($code)->option()->getOrThrow(new NotFoundHttpException());
 
         $data = [
             'linkAddress' => route('projects.link-folder'),
@@ -61,8 +67,8 @@ final readonly class ShowProjectLinkScriptController
             'journalCommand' => $this->files->get(base_path(self::LAUNCHER_PATH)),
             'repository' => $this->repository,
             'branch' => $this->branch,
+            'opensJournal' => $request->boolean(self::OPENS),
             'commit' => $this->updates->status()->installed,
-            'startsChat' => $project->getLink()->starts_chat,
         ];
 
         $script = $this->views->file(dirname(__DIR__, 3).'/'.self::SCRIPT_VIEW_PATH, $data)->render();

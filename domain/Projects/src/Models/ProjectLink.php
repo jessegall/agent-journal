@@ -16,7 +16,6 @@ use Domain\Projects\Data\LinkProjectFolderData;
 use Domain\Projects\Data\UpdateProjectLinkData;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Events\ProjectLinkCancelled;
-use Domain\Projects\Events\ProjectLinkChatRequested;
 use Domain\Projects\Events\ProjectLinkCreated;
 use Domain\Projects\Events\ProjectLinkFilesKept;
 use Domain\Projects\Events\ProjectLinkFolderUnlinked;
@@ -52,7 +51,6 @@ use Override;
  * @property-read ClearableOption<string> $machine
  * @property-write string|Option<string> $machine
  * @property bool $keeps_files
- * @property bool $starts_chat
  * @property-read Project $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -88,7 +86,6 @@ final class ProjectLink extends ChildModel implements Resettable
         'keeps_files' => false,
         'machine' => Option::NONE,
         'remote' => Option::NONE,
-        'starts_chat' => false,
         'status' => ProjectLinkStatus::Waiting,
     ];
 
@@ -107,7 +104,6 @@ final class ProjectLink extends ChildModel implements Resettable
             'key_digest' => ClearableOption::class,
             'machine' => ClearableOption::class,
             'keeps_files' => 'boolean',
-            'starts_chat' => 'boolean',
             'key_issued_at' => ClearableOption::class,
         ];
     }
@@ -141,25 +137,12 @@ final class ProjectLink extends ChildModel implements Resettable
     public function waitOnNewCode(Project $project): void
     {
         $this->status = ProjectLinkStatus::Waiting;
-        $this->starts_chat = false;
         $this->code_expires_at = $this->newExpiry();
         $this->code_digest = self::digestOf($this->codeValue());
 
         $this->save();
 
         $this->raise(new ProjectLinkCreated($project->id, $project->number));
-    }
-
-    /**
-     * Makes the script of the link's code start a chat in the folder once it linked it.
-     */
-    public function startChatOnceLinked(Project $project): void
-    {
-        $this->starts_chat = true;
-
-        $this->save();
-
-        $this->raise(new ProjectLinkChatRequested($project->id, $project->number));
     }
 
     /**

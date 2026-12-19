@@ -52,14 +52,6 @@ interface Driver
     public static function processLauncher(): string;
 
     /**
-     * The notice that an agent of the driver is offline while no run of it is active; none for a driver the journal
-     * starts itself, whose agent is never offline.
-     *
-     * @return Option<string>
-     */
-    public static function offlineNotice(): Option;
-
-    /**
      * The note an agent of the driver shows in place of its model and effort choices; none for a driver whose next turn
      * takes the chosen ones.
      *

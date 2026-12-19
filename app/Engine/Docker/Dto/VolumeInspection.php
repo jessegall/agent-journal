@@ -7,7 +7,6 @@ namespace App\Engine\Docker\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Docker\Dto\Concerns\DropsUnreportedValues;
 use App\Engine\Docker\Enums\VolumeLabel;
-use App\Engine\Docker\Enums\VolumePurpose;
 use Spatie\LaravelData\Attributes\MapInputName;
 
 /**
@@ -43,12 +42,10 @@ final class VolumeInspection extends JournalDto
     }
 
     /**
-     * What the volume is for, by its label; a project's files when the label says nothing known.
+     * Whether the volume was made for the purpose, by its label.
      */
-    public function purpose(): VolumePurpose
+    public function hasPurpose(string $purpose): bool
     {
-        $label = $this->labels[VolumeLabel::Purpose->value] ?? VolumePurpose::Repository->value;
-
-        return VolumePurpose::tryFrom($label) ?? VolumePurpose::Repository;
+        return $this->hasLabels([VolumeLabel::Purpose->value => $purpose]);
     }
 }

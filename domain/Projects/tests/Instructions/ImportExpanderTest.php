@@ -7,13 +7,13 @@ namespace Domain\Projects\Tests\Instructions;
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Instructions\Exceptions\InstructionRefused;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\PreparedCheckoutData;
 use Domain\Projects\Enums\FolderMode;
+use Domain\Projects\Exceptions\ImportRefused;
 use Domain\Projects\Instructions\ImportExpander;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\EndsStorageWork;
@@ -70,18 +70,15 @@ final class ImportExpanderTest extends EngineTestCase
 
         $this->assertThrows(
             fn () => $expander->expand($actor, $format, 'CLAUDE.md', 'See @../secrets.md'),
-            InstructionRefused::class,
+            ImportRefused::class,
         );
 
         $this->assertThrows(
             fn () => $expander->expand($actor, $format, 'CLAUDE.md', 'See @CLAUDE.local.md'),
-            InstructionRefused::class,
+            ImportRefused::class,
         );
 
-        $this->expectExceptionObject(InstructionRefused::importRefused([
-            'CLAUDE.md',
-            '.claude/../CLAUDE.local.md',
-        ], __('core.instructions.import_reason.private')));
+        $this->expectExceptionObject(ImportRefused::private(['CLAUDE.md', '.claude/../CLAUDE.local.md']));
 
         $expander->expand($actor, $format, 'CLAUDE.md', 'See @.claude/../CLAUDE.local.md');
     }

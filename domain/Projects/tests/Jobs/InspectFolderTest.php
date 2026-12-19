@@ -161,7 +161,7 @@ final class InspectFolderTest extends EngineTestCase
      */
     private function project(): Project
     {
-        config(['journal.projects.host_folder' => '/projects']);
+        config(['projects.host_folder' => '/projects']);
 
         $this->actor();
 

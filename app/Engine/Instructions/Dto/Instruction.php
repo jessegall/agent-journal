@@ -31,7 +31,7 @@ final class Instruction extends JournalDto
      * @param  string  $key
      * @param  InstructionSection  $section
      * @param  string  $text
-     * @param  Option<string>  $authorId  who wrote the text last; none for a text the journal or the project brings
+     * @param  Option<string>  $authorId  who wrote the text last; none for a text the journal or a file brings
      */
     public function __construct(
         public readonly string $key,
@@ -54,12 +54,12 @@ final class Instruction extends JournalDto
     }
 
     /**
-     * What the piece is called on a screen: a file of the project by its path, and any other by the title its text begins
+     * What the piece is called on a screen: a file by its path, and any other by the title its text begins
      * with. A text without a title goes by its key.
      */
     public function label(): string
     {
-        if ($this->section->is(InstructionSection::Project)) {
+        if ($this->isFile()) {
             return $this->key;
         }
 
@@ -73,6 +73,14 @@ final class Instruction extends JournalDto
         $title = Str::after($firstLine, self::TITLE);
 
         return trim($title);
+    }
+
+    /**
+     * Whether the piece is a file the agent's program reads itself, which stays as it is and in the order it came.
+     */
+    public function isFile(): bool
+    {
+        return $this->section->is(InstructionSection::File);
     }
 
     /**

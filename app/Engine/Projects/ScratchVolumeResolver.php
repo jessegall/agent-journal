@@ -49,7 +49,7 @@ final readonly class ScratchVolumeResolver
             $this->installation->value(),
             $scratch->id,
             $scratch->generation,
-            VolumePurpose::Scratch,
+            VolumePurpose::Scratch->value,
         );
     }
 }

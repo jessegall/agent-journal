@@ -42,7 +42,7 @@ final readonly class InstructionComposer
     ) {}
 
     /**
-     * The actor's instructions as one text; the project's own text comes last, as it is, with nothing filled in.
+     * The actor's instructions as one text; the files its program reads itself come last, as they are.
      */
     public function textFor(Actor $actor): string
     {
@@ -65,8 +65,8 @@ final readonly class InstructionComposer
     }
 
     /**
-     * The pieces the actor reads, in the order it reads them, with the placeholders filled in all but the project's
-     * own files.
+     * The pieces the actor reads, in the order it reads them, with the placeholders filled in all but the
+     * files its program reads itself.
      *
      * @param  Actor  $actor
      * @return list<Instruction>
@@ -209,7 +209,7 @@ final readonly class InstructionComposer
     }
 
     /**
-     * The piece with the placeholders filled for the actor; a file of the project stays as it is.
+     * The piece with the placeholders filled for the actor; a file its program reads itself stays as it is.
      *
      * @param  Instruction  $piece
      * @param  Actor  $actor
@@ -218,7 +218,7 @@ final readonly class InstructionComposer
      */
     private function filledFor(Instruction $piece, Actor $actor, array $placeholders): Instruction
     {
-        if (self::isProjectFile($piece)) {
+        if ($piece->isFile()) {
             return $piece;
         }
 
@@ -284,19 +284,11 @@ final readonly class InstructionComposer
     }
 
     /**
-     * Whether a filter may leave the piece out: one of the journal, a domain or a user, never the brief or the project's.
+     * Whether a filter may leave the piece out: one of the journal, a domain or a user, never the brief or a file.
      */
     private static function isSwitchable(Instruction $piece): bool
     {
         return $piece->section->value <= InstructionSection::User->value;
-    }
-
-    /**
-     * Whether the piece is a file of the project itself.
-     */
-    private static function isProjectFile(Instruction $piece): bool
-    {
-        return $piece->section->is(InstructionSection::Project);
     }
 
     /**
@@ -308,14 +300,11 @@ final readonly class InstructionComposer
     }
 
     /**
-     * Orders two pieces by their section, then by their key; the project's own files keep the order the program reads
-     * them in.
+     * Orders two pieces by their section, then by their key; files keep the order they came in.
      */
     private static function inOrder(Instruction $first, Instruction $second): int
     {
-        $areProjectFiles = self::isProjectFile($first) && self::isProjectFile($second);
-
-        if ($areProjectFiles) {
+        if ($first->isFile() && $second->isFile()) {
             return 0;
         }
 

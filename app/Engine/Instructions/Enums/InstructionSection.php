@@ -16,7 +16,7 @@ enum InstructionSection: int
     case Domain = 2;
     case User = 3;
     case Brief = 4;
-    case Project = 5;
+    case File = 5;
 
     /**
      * Where a piece of this part comes from, as a preview names it.
@@ -28,7 +28,7 @@ enum InstructionSection: int
             self::Domain => __('core.instructions.section.domain'),
             self::User => __('core.instructions.section.user'),
             self::Brief => __('core.instructions.section.brief'),
-            self::Project => __('core.instructions.section.project'),
+            self::File => __('core.instructions.section.file'),
         };
     }
 }

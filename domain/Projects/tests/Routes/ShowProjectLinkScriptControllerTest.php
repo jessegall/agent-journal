@@ -39,21 +39,12 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $this->get("/projects/link/{$code}.sh")->assertOk()->assertSee($code, false);
     }
 
-    public function test_only_a_link_made_to_start_a_chat_gets_a_script_that_starts_it(): void
+    public function test_only_an_address_that_says_so_gives_a_script_that_opens_the_journal(): void
     {
         $code = $this->waitingCode();
 
-        $this->get("/projects/link/{$code}.sh")->assertSee("STARTS_CHAT=''", false);
-
-        $this->post('/setup/local', [
-            'next' => '/chats/new',
-            'startsChat' => true,
-        ]);
-
-        $project = Project::query()->newestNumberFirst()->firstOrFail();
-        $startingCode = $project->findLink()->get()->oneTimeCode()->get();
-
-        $this->get("/projects/link/{$startingCode}.sh")->assertSee("STARTS_CHAT='yes'", false);
+        $this->get("/projects/link/{$code}.sh")->assertSee("OPENS=''", false);
+        $this->get("/projects/link/{$code}.sh?opens=1")->assertSee("OPENS='yes'", false);
     }
 
     public function test_an_unknown_code_is_not_found(): void
@@ -362,7 +353,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
 
         File::put("{$home}/functions.sh", $functions);
 
-        $steps = '. "$1/functions.sh"; STARTS_CHAT=$2; menu_hold() { : > "$TMPDIR/journal-held.$$"; }; hold_for_chat; '
+        $steps = '. "$1/functions.sh"; OPENS=$2; menu_hold() { : > "$TMPDIR/journal-held.$$"; }; hold_for_journal; '
             .'is_screen_held && echo held; release_held_screen 2> /dev/null; is_screen_held || echo released';
 
         $starting = Process::env(['TMPDIR' => $home])->run(['sh', '-c', $steps, 'link', $home, 'yes']);
@@ -372,7 +363,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $this->assertSame("released\n", $plain->output(), $plain->errorOutput());
     }
 
-    public function test_a_link_that_starts_a_chat_prints_no_line_over_its_held_screen(): void
+    public function test_a_link_that_opens_the_journal_prints_no_line_over_its_held_screen(): void
     {
         $home = sys_get_temp_dir().'/link-'.Str::random(8);
 
@@ -383,7 +374,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
 
         File::put("{$home}/functions.sh", $functions);
 
-        $steps = '. "$1/functions.sh"; STARTS_CHAT=$2; menu_hold() { : > "$TMPDIR/journal-held.$$"; }; hold_for_chat; '
+        $steps = '. "$1/functions.sh"; OPENS=$2; menu_hold() { : > "$TMPDIR/journal-held.$$"; }; hold_for_journal; '
             .'say notice; release_held_screen 2> /dev/null';
 
         $starting = Process::env(['TMPDIR' => $home])->run(['sh', '-c', $steps, 'link', $home, 'yes']);
@@ -474,11 +465,11 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
             'code' => str_repeat('a', 64),
             'serverName' => 'journal.test',
             'projectCommand' => File::get(base_path('resources/host-scripts/journal-stub.sh')),
+            'opensJournal' => false,
             'journalCommand' => File::get(base_path('resources/host-scripts/journal-launcher.sh')),
             'repository' => $repository,
             'branch' => 'version-6',
             'commit' => $commit,
-            'startsChat' => false,
         ];
 
         return $this->app->make(Factory::class)->file($view, $data)->render();

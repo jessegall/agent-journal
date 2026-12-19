@@ -34,7 +34,7 @@ final readonly class StartSubagentCheckoutHandler extends CommandHandler
         private FolderSourceResolver $folderSources,
         private CheckoutGitRunner $git,
         private InstallationId $installation,
-        #[Config('journal.projects.volume_bytes')]
+        #[Config('projects.volume_bytes')]
         private int $neededBytes,
     ) {}
 

@@ -178,6 +178,7 @@ return [
     'layout_of.input_label' => 'Input',
     'layout_of.new_chat_label' => 'New chat',
     'layout_of.no_output_text' => 'No output yet.',
+    'layout_of.offline_notice' => 'This chat\'s terminal is offline. Run journal in the project\'s folder to reconnect.',
     'layout_of.output_label' => 'Output',
     'layout_of.tabs_label' => 'Open chats',
 

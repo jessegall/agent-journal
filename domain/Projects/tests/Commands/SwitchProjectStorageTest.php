@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Commands;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
@@ -20,6 +19,7 @@ use Domain\Projects\Data\StorageInspectionData;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Enums\ProjectStorageStatus;
+use Domain\Projects\Enums\StoragePurpose;
 use Domain\Projects\Events\ProjectStorageSwitched;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
@@ -54,8 +54,8 @@ final class SwitchProjectStorageTest extends EngineTestCase
 
         $this->dispatch(new SwitchProjectStorageCommand($project->id, $restored->id));
 
-        $this->assertSame(VolumePurpose::Repository, $restored->fresh()->purpose);
-        $this->assertSame(VolumePurpose::Previous, $folder->fresh()->purpose);
+        $this->assertSame(StoragePurpose::Repository, $restored->fresh()->purpose);
+        $this->assertSame(StoragePurpose::Previous, $folder->fresh()->purpose);
         $this->assertSame($restored->id, Project::query()->findOrFail($project->id)->checkoutSource()->id);
         $this->assertSame(ProjectCheckoutStatus::Ended, $project->getCheckout($checkout->id)->status);
         $this->assertRaised(ProjectStorageSwitched::class);

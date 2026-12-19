@@ -31,7 +31,7 @@ const KEEPS_FORM = { only: ["form"], preserveState: true, preserveScroll: true }
 
 // ----------[ State ]----------
 
-const isAwaitingChat = ref(isConnectingOnOpen());
+const isAwaitingChat = ref(findConnectingStart() !== undefined);
 const chosenProjectValue = ref<string | null>(props.form.defaultProject);
 const isPickingProject = ref(props.form.defaultProject === null);
 const isCustomName = ref(false);
@@ -88,7 +88,7 @@ const chosenName = computed(() => props.form.chatNames.find((name) => (name.proj
 const isProjectChosen = computed(() => chosenProjectValue.value !== null && !isPickingProject.value);
 const isWorkspaceShown = computed(() => isProjectChosen.value && values.project !== "" && !startCommand.value);
 const chosenProject = computed(() => props.form.projects.find((choice) => choice.option.value === values.project));
-const connecting = computed(() => props.form.localStarts.find(isConnecting));
+const connecting = computed(findConnectingStart);
 const shownStart = computed(() => connecting.value ?? (isAwaitingChat.value ? props.form.localStarts[0] : undefined));
 const startCommand = computed(() => chosenProject.value?.startCommand ?? null);
 const workspaceItems = computed(() => (chosenProject.value?.folders ?? []).map(workspaceItemOf));
@@ -151,10 +151,8 @@ function chooseProfile(value: string | null): void {
 }
 
 function connectLocalProject(localStart: LocalProjectStartData): void {
-    const next = window.location.pathname + window.location.search;
-
     localProject
-        .transform(() => ({ next, startsChat: true }))
+        .transform(() => ({ next: props.form.connectingHref }))
         .post(localStart.createHref, { ...KEEPS_FORM, onSuccess: () => (isAwaitingChat.value = true) });
 }
 
@@ -165,8 +163,8 @@ function cancelConnecting(): void {
     cancellation.delete(connecting.value.cancelHref, KEEPS_FORM);
 }
 
-function isConnectingOnOpen(): boolean {
-    return props.form.localStarts.some(isConnecting);
+function findConnectingStart(): LocalProjectStartData | undefined {
+    return props.form.isConnecting ? props.form.localStarts.find(isConnecting) : undefined;
 }
 
 function isConnecting(start: LocalProjectStartData): boolean {

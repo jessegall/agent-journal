@@ -33,7 +33,7 @@ final class ProjectDockerRunnerTest extends EngineTestCase
 
         $this->actor();
 
-        config(['journal.projects.docker_root' => storage_path('framework/testing/project-docker')]);
+        config(['projects.docker_root' => storage_path('framework/testing/project-docker')]);
     }
 
     public function test_an_agent_allowed_to_write_anywhere_gets_its_folders_docker_and_a_request_writes_nothing(): void

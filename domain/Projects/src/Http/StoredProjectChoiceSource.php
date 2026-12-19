@@ -68,7 +68,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
         ]);
 
         $project = SetupProjectData::fromSession($session)->flatMap(self::projectOf(...));
-        $command = $project->flatMap(static fn (Project $waiting): Option => $waiting->linkAndStartCommand());
+        $command = $project->flatMap(static fn (Project $waiting): Option => $waiting->linkAndOpenCommand());
         $expiresAt = $command->flatMap(static fn (): Option => $project->get()->linkCodeExpiry());
         $projectReference = $project->map(self::referenceOf(...));
         $startedAt = $project->map(static fn (Project $waiting): int => $waiting->created_at->getTimestamp());

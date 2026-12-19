@@ -898,7 +898,7 @@ readonly label: string,
 readonly source: string,
 readonly size: string,
 readonly text: string,
-readonly isProjectFile: boolean,
+readonly isFile: boolean,
 };
 export type InstructionSection = 1 | 2 | 3 | 4 | 5;
 export type Join = 'and' | 'or' | 'pipe' | 'pipe_with_errors' | 'sequence' | 'background' | 'end';
@@ -2265,7 +2265,7 @@ export type VolumeOptionData = {
 readonly Subpath: string,
 readonly NoCopy: boolean,
 };
-export type VolumePurpose = 'repository' | 'separate-copy' | 'worktree' | 'scratch' | 'private-view' | 'disk-probe' | 'restore-test' | 'restore' | 'move' | 'previous';
+export type VolumePurpose = 'scratch' | 'disk-probe';
 export type VolumeRemoval = {
 readonly volume: VolumeInspectionData,
 };
@@ -2273,7 +2273,7 @@ export type VolumeReservation = {
 readonly installationId: string,
 readonly volumeId: string,
 readonly generationId: string,
-readonly purpose: VolumePurpose,
+readonly purpose: string,
 };
 export type WaitingHereDocument = {
 readonly hereDocument: HereDocument,

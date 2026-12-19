@@ -187,7 +187,7 @@ final class DispatchAgentToolTest extends EngineTestCase
             'effort' => 'low',
         ])->id;
 
-        config(['journal.projects.volume_bytes' => PHP_INT_MAX]);
+        config(['projects.volume_bytes' => PHP_INT_MAX]);
 
         $this->dispatchAs($host, $runId, [
             'profile' => $writer,

@@ -11,9 +11,9 @@ use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Dto\VolumeRemoval;
 use App\Engine\Docker\Dto\VolumeReservation;
-use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Settings\Contracts\InstallationId;
 use Domain\Projects\Dto\ProjectBackupReport;
+use Domain\Projects\Enums\StoragePurpose;
 use Domain\Projects\Resources\ProjectBackupResource;
 use Illuminate\Container\Attributes\Config;
 
@@ -57,7 +57,7 @@ final readonly class ProjectBackupRunner
         private ShortLivedContainerRunner $containers,
         private DockerService $docker,
         private InstallationId $installation,
-        #[Config('journal.projects.backups_folder')]
+        #[Config('projects.backups_folder')]
         private string $backupsFolder,
     ) {}
 
@@ -88,7 +88,7 @@ final readonly class ProjectBackupRunner
             $this->installation->value(),
             $backup->storageId,
             $backup->id,
-            VolumePurpose::RestoreTest,
+            StoragePurpose::RestoreTest->value,
         );
 
         $volume = $this->docker->ensureVolume($reservation);

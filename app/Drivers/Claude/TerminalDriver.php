@@ -64,12 +64,6 @@ final readonly class TerminalDriver implements TerminalProgram
     }
 
     #[Override]
-    public static function offlineNotice(): Option
-    {
-        return Some::create(__('core.drivers.terminal_offline_notice'));
-    }
-
-    #[Override]
     public static function settingsNote(): Option
     {
         return Some::create(__('core.drivers.terminal_settings_note'));

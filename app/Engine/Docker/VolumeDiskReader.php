@@ -33,8 +33,12 @@ final readonly class VolumeDiskReader implements Contracts\VolumeDiskReader
     #[Override]
     public function space(): DiskSpace
     {
-        $installationId = $this->installation->value();
-        $reservation = VolumeReservation::of($installationId, self::PROBE, self::PROBE, VolumePurpose::DiskProbe);
+        $reservation = VolumeReservation::of(
+            $this->installation->value(),
+            self::PROBE,
+            self::PROBE,
+            VolumePurpose::DiskProbe->value,
+        );
 
         $probe = $this->docker->ensureVolume($reservation);
 

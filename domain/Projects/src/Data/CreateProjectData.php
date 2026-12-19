@@ -19,7 +19,6 @@ final class CreateProjectData extends JournalData
 {
     /**
      * @param  string  $name
-     * @param  bool  $startsChat
      * @param  bool  $startsRepository
      * @param  string|Optional  $remote  the address of the Git repository the project is cloned from; left out for any other
      * @param  Option<string>  $folder  the folder on the host the project lives in; left out for a project without one
@@ -28,8 +27,6 @@ final class CreateProjectData extends JournalData
         #[Trimmed]
         #[Max(120)]
         public readonly string $name,
-        #[ChildValue]
-        public readonly bool $startsChat = false,
         #[ChildValue]
         public readonly bool $startsRepository = false,
         #[Max(1000)]

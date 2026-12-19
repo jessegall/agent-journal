@@ -6,8 +6,8 @@ namespace Domain\Projects\Dto;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Docker\Dto\VolumeReservation;
-use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Settings\Contracts\InstallationId;
+use Domain\Projects\Enums\StoragePurpose;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
@@ -31,8 +31,8 @@ final class Installation extends JournalDto
     /**
      * The volume of this installation for a generation of a storage, used for the purpose.
      */
-    public function reservationOf(string $storageId, string $generation, VolumePurpose $purpose): VolumeReservation
+    public function reservationOf(string $storageId, string $generation, StoragePurpose $purpose): VolumeReservation
     {
-        return VolumeReservation::of($this->id, $storageId, $generation, $purpose);
+        return VolumeReservation::of($this->id, $storageId, $generation, $purpose->value);
     }
 }

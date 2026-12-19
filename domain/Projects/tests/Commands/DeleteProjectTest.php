@@ -33,7 +33,7 @@ final class DeleteProjectTest extends EngineTestCase
 
         $root = storage_path('framework/testing/project-docker');
 
-        config(['journal.projects.docker_root' => $root]);
+        config(['projects.docker_root' => $root]);
 
         $agent = $this->dockerWriter();
         $checkout = $this->checkoutOf($agent);

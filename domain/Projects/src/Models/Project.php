@@ -8,7 +8,6 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Docker\Dto\DiskSpace;
-use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
@@ -68,6 +67,7 @@ use Domain\Projects\Enums\ProjectLinkChoice;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Enums\StorageOperationType;
+use Domain\Projects\Enums\StoragePurpose;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Events\ProjectCreated;
@@ -78,6 +78,7 @@ use Domain\Projects\Events\ProjectFolderLinked;
 use Domain\Projects\Events\ProjectUpdated;
 use Domain\Projects\Events\StorageLockEvent;
 use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Http\Controllers\ShowProjectLinkScriptController;
 use Domain\Projects\Models\Concerns\Api\ProjectRelationApi;
 use Domain\Projects\Resources\ProjectResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -222,10 +223,6 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
 
         if ($data->folder->isEmpty()) {
             $project->issueLinkCode();
-        }
-
-        if ($data->startsChat) {
-            $project->getLink()->startChatOnceLinked($project);
         }
 
         return $project;
@@ -467,7 +464,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
             $space,
             $data->neededBytes,
             StorageOperationType::PrepareVolume,
-            VolumePurpose::Repository,
+            StoragePurpose::Repository,
         );
 
         $storage = $this->getStorage($preparing->storage_id);
@@ -637,13 +634,13 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
                 $installation,
                 $space,
                 $neededBytes,
-                VolumePurpose::SeparateCopy,
+                StoragePurpose::SeparateCopy,
             ),
             FolderMode::Worktree => $this->volumeCheckoutFor(
                 $installation,
                 $space,
                 $neededBytes,
-                VolumePurpose::Worktree,
+                StoragePurpose::Worktree,
             ),
         };
 
@@ -1163,7 +1160,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
             $space,
             $data->neededBytes,
             StorageOperationType::PrepareVolume,
-            VolumePurpose::Repository,
+            StoragePurpose::Repository,
         );
 
         $this->cancelUnusedLink();
@@ -1185,7 +1182,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
             $space,
             $data->neededBytes,
             StorageOperationType::PrepareRepository,
-            VolumePurpose::Repository,
+            StoragePurpose::Repository,
         );
 
         $this->cancelUnusedLink();
@@ -1214,7 +1211,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
             $space,
             $data->neededBytes,
             StorageOperationType::Restore,
-            VolumePurpose::Restore,
+            StoragePurpose::Restore,
         );
 
         return $operation;
@@ -1234,7 +1231,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
             $space,
             $data->neededBytes,
             StorageOperationType::Restore,
-            VolumePurpose::Repository,
+            StoragePurpose::Repository,
         );
     }
 
@@ -1552,17 +1549,16 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     /**
-     * The line the user runs in a folder to link it and start a chat there, while the project's link was made for that and
-     * waits on its code.
+     * The line the user runs in a folder to link it and open the journal there at once, while the project's link waits on
+     * its code.
      *
      * @return Option<string>
      */
-    public function linkAndStartCommand(): Option
+    public function linkAndOpenCommand(): Option
     {
         return $this->findLink()
-            ->filter(static fn (ProjectLink $link): bool => $link->starts_chat)
             ->flatMap(static fn (ProjectLink $link): Option => $link->oneTimeCode())
-            ->map(self::linkCommandFor(...));
+            ->map(self::linkAndOpenCommandFor(...));
     }
 
     // ----------[ Asserts ]----------
@@ -1922,7 +1918,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         Installation $installation,
         DiskSpace $space,
         int $neededBytes,
-        VolumePurpose $purpose,
+        StoragePurpose $purpose,
     ): StorageOperation {
         return $this->startVolumeWork(
             $installation,
@@ -1941,7 +1937,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         DiskSpace $space,
         int $neededBytes,
         StorageOperationType $type,
-        VolumePurpose $purpose,
+        StoragePurpose $purpose,
     ): StorageOperation {
         self::assertCapacityFor($space, $neededBytes);
 
@@ -1983,7 +1979,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         if ($this->firstReadySource()->isEmpty()) {
             $type = StorageOperationType::FirstTransfer;
 
-            return new Some($this->startVolumeWork($installation, $space, $neededBytes, $type, VolumePurpose::Move));
+            return new Some($this->startVolumeWork($installation, $space, $neededBytes, $type, StoragePurpose::Move));
         }
 
         return new Some($this->startCopyWork($installation, $space, $neededBytes, StorageOperationType::Transfer));
@@ -1999,7 +1995,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         StorageOperationType $type,
     ): StorageOperation {
         $source = $this->checkoutSource();
-        $operation = $this->startVolumeWork($installation, $space, $neededBytes, $type, VolumePurpose::Move);
+        $operation = $this->startVolumeWork($installation, $space, $neededBytes, $type, StoragePurpose::Move);
 
         $operation->copyFrom($this, $source);
 
@@ -2044,11 +2040,32 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     /**
-     * The line the user runs in a folder to link it to the project, with the link's code.
+     * The line that links a folder with the script of the code.
      */
     private static function linkCommandFor(string $code): string
     {
-        return 'curl -fsSL "'.route('projects.link-script', $code).'" | sh';
+        return self::shellCommandOf(route('projects.link-script', $code));
+    }
+
+    /**
+     * The line that links a folder with the script of the code, which then opens the journal there.
+     */
+    private static function linkAndOpenCommandFor(string $code): string
+    {
+        $address = route('projects.link-script', [
+            'code' => $code,
+            ShowProjectLinkScriptController::OPENS => 1,
+        ]);
+
+        return self::shellCommandOf($address);
+    }
+
+    /**
+     * The line that fetches the script at the address and runs it.
+     */
+    private static function shellCommandOf(string $address): string
+    {
+        return 'curl -fsSL "'.$address.'" | sh';
     }
 
     /**

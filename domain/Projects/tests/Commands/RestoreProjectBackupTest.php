@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
-use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
@@ -13,6 +12,7 @@ use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Data\TestedRestoreData;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageOperationType;
+use Domain\Projects\Enums\StoragePurpose;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\RestoreBackupIntoVolume;
@@ -40,7 +40,7 @@ final class RestoreProjectBackupTest extends EngineTestCase
 
         $this->assertSame(StorageOperationType::Restore, $operation->type);
         $this->assertSame(StorageType::Volume, $restored->type);
-        $this->assertSame(VolumePurpose::Restore, $restored->purpose);
+        $this->assertSame(StoragePurpose::Restore, $restored->purpose);
         $this->assertNotSame($folder->id, $restored->id);
         $this->assertSame(ProjectStorageStatus::Ready, $folder->fresh()->status);
         Bus::assertDispatched(RestoreBackupIntoVolume::class, static fn (RestoreBackupIntoVolume $job): bool => $job->operationId === $operation->id);
@@ -111,7 +111,7 @@ final class RestoreProjectBackupTest extends EngineTestCase
 
     public function test_a_restore_on_a_disk_without_the_capacity_is_refused(): void
     {
-        config(['journal.projects.volume_bytes' => 50 * 1024 ** 3]);
+        config(['projects.volume_bytes' => 50 * 1024 ** 3]);
 
         $this->actor();
 

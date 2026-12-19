@@ -81,7 +81,7 @@ final class CreateProjectStorageTest extends EngineTestCase
 
     public function test_a_disk_without_the_capacity_refuses_and_says_how_much_is_missing(): void
     {
-        config(['journal.projects.volume_bytes' => 50 * 1024 ** 3]);
+        config(['projects.volume_bytes' => 50 * 1024 ** 3]);
 
         $project = $this->projectWithoutFolder();
 
@@ -92,7 +92,7 @@ final class CreateProjectStorageTest extends EngineTestCase
 
     public function test_of_two_requests_where_only_one_fits_the_second_is_refused(): void
     {
-        config(['journal.projects.volume_bytes' => 30 * 1024 ** 3]);
+        config(['projects.volume_bytes' => 30 * 1024 ** 3]);
 
         Bus::fake([PrepareProjectVolume::class]);
 

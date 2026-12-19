@@ -6,12 +6,12 @@ namespace Domain\Projects\Instructions;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Dto\InstructionFileFormat;
-use App\Engine\Instructions\Exceptions\InstructionRefused;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Projects\Contracts\CheckoutFileReader;
 use App\Engine\Projects\Exceptions\CheckoutFileRefused;
+use Domain\Projects\Exceptions\ImportRefused;
 
 /**
  * Replaces each import of a project's instruction file with the text of the file it names, relative to the file that
@@ -155,11 +155,9 @@ final readonly class ImportExpander
         try {
             $read = $this->files->readImported($walk->actor, $path, $walk->format->privateFiles);
         } catch (CheckoutFileRefused $refusal) {
-            throw InstructionRefused::importRefused($chain, $refusal->getMessage(), new Some($refusal));
+            throw ImportRefused::unreadable($chain, $refusal);
         }
 
-        return $read->getOrThrow(
-            InstructionRefused::importRefused($chain, __('core.instructions.import_reason.missing')),
-        );
+        return $read->getOrThrow(ImportRefused::missing($chain));
     }
 }

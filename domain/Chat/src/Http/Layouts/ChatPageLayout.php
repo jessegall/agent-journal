@@ -324,7 +324,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
     }
 
     /**
-     * What the chat says while its agent's driver needs a run and none is active in the chat; none otherwise.
+     * What the chat says while its agent works in a terminal that is not open; none otherwise.
      *
      * @param  string  $inboxId
      * @return Option<string>
@@ -332,16 +332,12 @@ abstract class ChatPageLayout extends PageObject implements Screen
     private function offlineNoticeOf(string $inboxId): Option
     {
         $memberIds = $this->inboxes->memberIdsOf($inboxId);
-        $agent = $this->agents->forActorIds($memberIds)->first();
         $subject = InboxSubject::of($inboxId);
 
-        foreach (Option::fromValue($agent) as $chatAgent) {
-            if (! $this->runs->hasActiveRunIn($chatAgent->actorId, $subject)) {
-                return $this->drivers->offlineNoticeOf($chatAgent->driver);
-            }
-        }
-
-        return None::create();
+        return $this->agents->newestOfActorIds($memberIds)
+            ->filter(self::isLocalAgent(...))
+            ->filterNot(fn (AgentResource $agent): bool => $this->runs->hasActiveRunIn($agent->actorId, $subject))
+            ->map(static fn (): string => __('chat.layout_of.offline_notice'));
     }
 
     /**

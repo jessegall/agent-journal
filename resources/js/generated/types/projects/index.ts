@@ -1,4 +1,4 @@
-import { FolderListingData, SetupStepLayoutData, DialogPageData, PageComponentData, SetupOptionData, SetupHeaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderMatchesData, DialogDraftData, PageActionData, Mount, VolumeInspectionData, VolumePurpose, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconMark, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, DeletionData, ScratchVolumeResource } from '../core';
+import { FolderListingData, SetupStepLayoutData, DialogPageData, PageComponentData, SetupOptionData, SetupHeaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderMatchesData, DialogDraftData, PageActionData, Mount, VolumeInspectionData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconMark, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, DeletionData, ScratchVolumeResource } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
 import { InboxResource } from '../inboxes';
 export type AddFolderProjectPage = {
@@ -73,7 +73,7 @@ readonly assignmentInboxId: string | null,
 };
 export type CheckoutRole = 'ordinary' | 'reader' | 'native';
 export type CheckoutStart = {
-readonly commit: string,
+readonly commit: string | null,
 readonly branch: string | null,
 };
 export type ChooseProjectTransferData = {
@@ -93,7 +93,6 @@ readonly mode: FolderMode,
 };
 export type CreateProjectData = {
 readonly name: string,
-readonly startsChat: boolean,
 readonly startsRepository: boolean,
 readonly remote?: string,
 readonly folder: string | null,
@@ -292,7 +291,7 @@ export type MoveProjectStorageData = {
 readonly location: string,
 };
 export type NameProjectVolumeData = {
-readonly purpose: VolumePurpose,
+readonly purpose: StoragePurpose,
 };
 export type NewProjectFormData = {
 nameLabel: string,
@@ -308,7 +307,7 @@ layout?: SetupStepLayoutData,
 hasTopBar: boolean,
 };
 export type PreparedCheckoutData = {
-readonly commit: string,
+readonly commit: string | null,
 readonly branch: string | null,
 };
 export type ProjectActionsData = {
@@ -446,7 +445,6 @@ readonly keyDigest: string | null,
 readonly keyIssuedAt: string | null,
 readonly machine: string | null,
 readonly keepsFiles: boolean,
-readonly startsChat: boolean,
 readonly root: ProjectResource | null,
 };
 export type ProjectLinkStatus = 'waiting' | 'linked';
@@ -549,7 +547,7 @@ readonly updatedAt: string,
 readonly volume: VolumeInspectionData | null,
 readonly note: string | null,
 readonly identity: string | null,
-readonly purpose: VolumePurpose,
+readonly purpose: StoragePurpose,
 readonly format: number,
 readonly root: ProjectResource | null,
 };
@@ -695,6 +693,7 @@ readonly outcome: string | null,
 };
 export type StorageOperationStatus = 'running' | 'done' | 'failed';
 export type StorageOperationType = 'prepare-volume' | 'prepare-checkout' | 'prepare-repository' | 'unlink' | 'fill' | 'backup' | 'restore' | 'delete' | 'copy' | 'transfer' | 'first-transfer';
+export type StoragePurpose = 'repository' | 'separate-copy' | 'worktree' | 'restore-test' | 'restore' | 'move' | 'previous';
 export type StorageStepResultData = {
 readonly volume: VolumeInspectionData | null,
 readonly writtenBackup: WrittenBackupData | null,

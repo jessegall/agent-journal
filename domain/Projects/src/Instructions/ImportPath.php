@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Instructions;
 
-use App\Engine\Instructions\Exceptions\InstructionRefused;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Projects\Exceptions\ImportRefused;
 
 /**
  * The path an import names, resolved from the folder of the file that holds it to a path from the project's root.
@@ -83,15 +83,15 @@ final readonly class ImportPath
     public function assertReadable(array $chain, array $imported, array $privateFiles): void
     {
         if ($this->isOutside) {
-            throw InstructionRefused::importRefused($chain, __('core.instructions.import_reason.outside'));
+            throw ImportRefused::outside($chain);
         }
 
         if ($this->isPrivate($privateFiles)) {
-            throw InstructionRefused::importRefused($chain, __('core.instructions.import_reason.private'));
+            throw ImportRefused::private($chain);
         }
 
         if (in_array($this->value, $imported, true)) {
-            throw InstructionRefused::importRefused($chain, __('core.instructions.import_reason.cycle'));
+            throw ImportRefused::cycle($chain);
         }
     }
 

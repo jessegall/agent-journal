@@ -62,7 +62,6 @@ trait SeedsLinks
             $actor,
             fn () => $projects->create(
                 name: $data->name,
-                startsChat: $data->startsChat,
                 startsRepository: $data->startsRepository,
                 remote: $data->remote,
                 folder: $data->folder,

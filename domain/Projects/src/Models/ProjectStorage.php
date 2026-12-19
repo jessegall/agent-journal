@@ -8,7 +8,6 @@ use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Docker\Dto\VolumeReservation;
 use App\Engine\Docker\Enums\VolumeLabel;
-use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
@@ -21,6 +20,7 @@ use Domain\Projects\Data\StorageInspectionData;
 use Domain\Projects\Dto\CreateProjectStorageData;
 use Domain\Projects\Dto\Installation;
 use Domain\Projects\Enums\ProjectStorageStatus;
+use Domain\Projects\Enums\StoragePurpose;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Events\ProjectStorageAccessAwaited;
 use Domain\Projects\Events\ProjectStorageDeleted;
@@ -73,7 +73,7 @@ use Override;
  * @property-write string|Option<string> $note
  * @property-read ClearableOption<string> $identity
  * @property-write string|Option<string> $identity
- * @property VolumePurpose $purpose
+ * @property StoragePurpose $purpose
  * @property int $format
  * @property-read Project $root
  *
@@ -99,7 +99,7 @@ final class ProjectStorage extends ChildModel
      * {@inheritDoc}
      */
     protected $attributes = [
-        'purpose' => VolumePurpose::Repository,
+        'purpose' => StoragePurpose::Repository,
         'format' => StorageFormat::CURRENT,
         'status' => ProjectStorageStatus::NotChecked,
         'free_bytes' => None::class,
@@ -120,7 +120,7 @@ final class ProjectStorage extends ChildModel
     {
         return [
             'type' => StorageType::class,
-            'purpose' => VolumePurpose::class,
+            'purpose' => StoragePurpose::class,
             'status' => ProjectStorageStatus::class,
             'free_bytes' => ClearableOption::class,
             'total_bytes' => ClearableOption::class,
@@ -257,7 +257,7 @@ final class ProjectStorage extends ChildModel
      */
     public function makeCurrent(Project $project): void
     {
-        $this->purpose = VolumePurpose::Repository;
+        $this->purpose = StoragePurpose::Repository;
 
         $this->save();
 
@@ -269,7 +269,7 @@ final class ProjectStorage extends ChildModel
      */
     public function makePrevious(Project $project): void
     {
-        $this->purpose = VolumePurpose::Previous;
+        $this->purpose = StoragePurpose::Previous;
 
         $this->save();
 
@@ -405,7 +405,7 @@ final class ProjectStorage extends ChildModel
     {
         return $this->type->is(StorageType::Volume)
             && $this->status->is(ProjectStorageStatus::Ready)
-            && $this->purpose->isNot(VolumePurpose::Repository)
+            && $this->purpose->isNot(StoragePurpose::Repository)
             && ! $this->root->hasActiveWorktreesOf($this->id);
     }
 
@@ -422,7 +422,7 @@ final class ProjectStorage extends ChildModel
      */
     public function isSwitchable(): bool
     {
-        return $this->purpose->isOneOf(VolumePurpose::Move, VolumePurpose::Restore, VolumePurpose::Previous)
+        return $this->purpose->isOneOf(StoragePurpose::Move, StoragePurpose::Restore, StoragePurpose::Previous)
             && $this->status->is(ProjectStorageStatus::Ready);
     }
 
@@ -465,11 +465,11 @@ final class ProjectStorage extends ChildModel
         }
 
         return match ($this->purpose) {
-            VolumePurpose::SeparateCopy => $this->copyLabel(),
-            VolumePurpose::Worktree => __('projects.storage.label.worktree'),
-            VolumePurpose::Restore => __('projects.storage.label.restored', ['time' => $this->age()]),
-            VolumePurpose::Move => __('projects.storage.label.moved', ['time' => $this->age()]),
-            VolumePurpose::Previous => __('projects.storage.label.earlier', ['time' => $this->age()]),
+            StoragePurpose::SeparateCopy => $this->copyLabel(),
+            StoragePurpose::Worktree => __('projects.storage.label.worktree'),
+            StoragePurpose::Restore => __('projects.storage.label.restored', ['time' => $this->age()]),
+            StoragePurpose::Move => __('projects.storage.label.moved', ['time' => $this->age()]),
+            StoragePurpose::Previous => __('projects.storage.label.earlier', ['time' => $this->age()]),
             default => __('projects.storage.label.current'),
         };
     }
@@ -656,7 +656,7 @@ final class ProjectStorage extends ChildModel
     #[Scope]
     protected function repository(Builder $query): void
     {
-        $query->where('purpose', VolumePurpose::Repository);
+        $query->where('purpose', StoragePurpose::Repository);
     }
 
     /**

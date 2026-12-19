@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Support;
 
-use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Options\Option;
 use App\Engine\Projects\StorageFormat;
 use Domain\Projects\Dto\GitFolder;
+use Domain\Projects\Enums\StoragePurpose;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\ProjectCheckout;
@@ -22,7 +22,7 @@ final readonly class FolderSourceResolver
 {
     public function __construct(
         private SharedProjectsFolder $sharedFolder,
-        #[Config('project-exports.daemon_root')]
+        #[Config('projects.folder_access.daemon_root')]
         private string $exportsFolder,
     ) {}
 
@@ -34,7 +34,7 @@ final readonly class FolderSourceResolver
     {
         $source = $this->sourceOf($storage);
 
-        if ($storage->purpose->isNot(VolumePurpose::Worktree)) {
+        if ($storage->purpose->isNot(StoragePurpose::Worktree)) {
             return GitFolder::plain($source);
         }
 

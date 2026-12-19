@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Docker\Enums\VolumePurpose;
+use Domain\Projects\Enums\StoragePurpose;
 
 /**
  * What the volume of a storage is for.
@@ -13,6 +13,6 @@ use App\Engine\Docker\Enums\VolumePurpose;
 final class NameProjectVolumeData extends JournalData
 {
     public function __construct(
-        public readonly VolumePurpose $purpose,
+        public readonly StoragePurpose $purpose,
     ) {}
 }

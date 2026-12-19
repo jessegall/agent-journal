@@ -8,9 +8,9 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Docker\Data\VolumeInspectionData;
-use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Options\Option;
 use Domain\Projects\Enums\ProjectStorageStatus;
+use Domain\Projects\Enums\StoragePurpose;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Models\Project;
 use Illuminate\Support\Carbon;
@@ -36,7 +36,7 @@ final class ProjectStorageResource extends JournalResource
      * @param  Option<VolumeInspectionData>  $volume
      * @param  Option<string>  $note
      * @param  Option<string>  $identity
-     * @param  VolumePurpose  $purpose
+     * @param  StoragePurpose  $purpose
      * @param  int  $format
      * @param  Option<ProjectResource>  $root
      */
@@ -55,7 +55,7 @@ final class ProjectStorageResource extends JournalResource
         public readonly Option $volume,
         public readonly Option $note,
         public readonly Option $identity,
-        public readonly VolumePurpose $purpose,
+        public readonly StoragePurpose $purpose,
         public readonly int $format,
         #[RelatedResourceOf(Project::class)]
         public readonly Option $root,

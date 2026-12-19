@@ -123,15 +123,6 @@ final readonly class StreamJsonDriver implements Driver
      * {@inheritDoc}
      */
     #[Override]
-    public static function offlineNotice(): Option
-    {
-        return None::create();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public static function settingsNote(): Option
     {
         return None::create();

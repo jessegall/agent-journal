@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
-use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
@@ -13,6 +12,7 @@ use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
+use Domain\Projects\Enums\StoragePurpose;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
@@ -51,7 +51,7 @@ final class CreateProjectCheckoutTest extends EngineTestCase
         $storage = $project->getStorage($copy->storage_id);
 
         $this->assertSame(StorageType::Volume, $storage->type);
-        $this->assertSame(VolumePurpose::SeparateCopy, $storage->purpose);
+        $this->assertSame(StoragePurpose::SeparateCopy, $storage->purpose);
         $this->assertSame($project->getFolderStorage()->id, $copy->source_id);
         $this->assertSame(ProjectCheckoutStatus::Ended, $folder->fresh()->status);
     }
@@ -116,7 +116,7 @@ final class CreateProjectCheckoutTest extends EngineTestCase
 
     public function test_a_separate_copy_on_a_disk_without_the_capacity_is_refused(): void
     {
-        config(['journal.projects.volume_bytes' => 50 * 1024 ** 3]);
+        config(['projects.volume_bytes' => 50 * 1024 ** 3]);
 
         $this->actor();
 

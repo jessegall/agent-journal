@@ -1,7 +1,7 @@
 #!/bin/sh
 # Links the folder it runs in to a journal project once the user says yes in the terminal: reports the machine and folder,
 # keeps the key the journal answers with, installs the journal's client from its release when this machine has none, and
-# adds the journal command that starts a chat here; fetched from the start address, it then starts that chat.
+# adds the journal command here; fetched from an address with opens=1, it then opens the journal here.
 set -eu
 
 LINK_ADDRESS='{{ $linkAddress }}'
@@ -11,7 +11,7 @@ SERVER='{{ $serverName }}'
 REPOSITORY='{{ $repository }}'
 BRANCH='{{ $branch }}'
 COMMIT='@foreach ($commit as $installed){{ $installed }}@endforeach'
-STARTS_CHAT='{{ $startsChat ? 'yes' : '' }}'
+OPENS='{{ $opensJournal ? 'yes' : '' }}'
 
 main() {
     local folder remote answer key private bundle jq_tools=
@@ -37,7 +37,7 @@ main() {
     install_journal_command
     has_current_client || install_client_from_release "$private" "$jq_tools"
     say "This folder is linked to the journal at $JOURNAL_ADDRESS."
-    [ -z "$STARTS_CHAT" ] || start_chat
+    [ -z "$OPENS" ] || open_journal
 }
 
 # Whether a user sits at a terminal this script can ask, also when the script came through a pipe.
@@ -45,14 +45,13 @@ has_terminal() {
     (: < /dev/tty) 2> /dev/null
 }
 
-# Starts a chat in the folder at once, as the journal command would; a run without a terminal only links.
-# A link that starts a chat keeps the confirm screen, its chosen row turning, until the journal's first screen draws
+# A link that opens the journal keeps the confirm screen, its chosen row turning, until the journal's first screen draws
 # over it; the journal runs in this same process, so it finds the screen held.
-hold_for_chat() {
-    [ -z "$STARTS_CHAT" ] || menu_hold
+hold_for_journal() {
+    [ -z "$OPENS" ] || menu_hold
 }
 
-# Prints a line for the user only while no menu holds the screen: a link that starts a chat keeps its screen until
+# Prints a line for the user only while no menu holds the screen: a link that opens the journal keeps its screen until
 # the journal's first screen draws over it.
 say() {
     is_screen_held || printf '%s\n' "$1"
@@ -69,7 +68,8 @@ release_held_screen() {
     rm -f -- "${TMPDIR:-/tmp}/journal-held.$$"
 }
 
-start_chat() {
+# Opens the journal in the folder at once, as the journal command would; a run without a terminal only links.
+open_journal() {
     has_terminal || return 0
     export JOURNAL_PAGE_OPENS_CHAT=yes
     exec sh .journal/journal < /dev/tty
@@ -131,7 +131,7 @@ confirm_folder() {
         return 0
     fi
     jq -n --arg journal "$JOURNAL_ADDRESS" --arg folder "$3" '{journal: $journal, folder: $folder}' > "$2/screen.json"
-    (JOURNAL_BUNDLE=$1 && . "$1/lib/menu.sh" && hold_for_chat && screen_run "$1/offline/link-confirm.json" "$2/screen.json" < /dev/tty > /dev/null 2> /dev/tty) ||
+    (JOURNAL_BUNDLE=$1 && . "$1/lib/menu.sh" && hold_for_journal && screen_run "$1/offline/link-confirm.json" "$2/screen.json" < /dev/tty > /dev/null 2> /dev/tty) ||
         status=$?
     [ "$status" -eq 0 ] || fail "the folder was not linked: run the line again to link it"
 }

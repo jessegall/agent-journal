@@ -8,7 +8,6 @@ use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\FileWatcher;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\Exceptions\DriverUnknown;
-use App\Engine\Options\Option;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use Illuminate\Contracts\Container\Container;
 
@@ -103,17 +102,6 @@ final readonly class DriverRegistry
     public function processLauncherFor(string $class): ProcessLauncher
     {
         return $this->container->make($class::processLauncher());
-    }
-
-    /**
-     * The notice that an agent of the driver is offline while no run of it is active; none for one never offline.
-     *
-     * @param  class-string<Driver>  $class
-     * @return Option<string>
-     */
-    public function offlineNoticeOf(string $class): Option
-    {
-        return $this->driverFor($class)::offlineNotice();
     }
 
     /**

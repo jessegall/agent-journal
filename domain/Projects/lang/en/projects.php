@@ -538,4 +538,12 @@ return [
     'folder_mode.project_folder' => 'Project folder',
     'folder_mode.separate_copy' => 'Separate copy',
     'folder_mode.worktree' => 'Worktree',
+
+    // ----------[ Import Refused ]----------
+
+    'import_refused.because' => 'The instructions import :chain, which cannot be read: :reason Fix that line to start the agent.',
+    'import_refused.cycle' => 'it imports itself.',
+    'import_refused.missing' => 'that file does not exist.',
+    'import_refused.outside' => 'it lies outside the project folder.',
+    'import_refused.private' => 'it is a private file.',
 ];

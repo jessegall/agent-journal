@@ -29,13 +29,13 @@ final readonly class FolderAccessGateway
 
     public function __construct(
         private Filesystem $files,
-        #[Config('project-exports.asked')]
+        #[Config('projects.folder_access.asked')]
         private string $requested,
-        #[Config('project-exports.list')]
+        #[Config('projects.folder_access.list')]
         private string $bound,
-        #[Config('project-exports.refusal')]
+        #[Config('projects.folder_access.refusal')]
         private string $refusal,
-        #[Config('project-exports.status')]
+        #[Config('projects.folder_access.status')]
         private string $status,
     ) {}
 

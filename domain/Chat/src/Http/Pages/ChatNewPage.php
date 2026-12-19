@@ -210,6 +210,8 @@ final class ChatNewPage extends PageObject implements Screen
             ->addAccountHref($addAccountHref)
             ->startLabel(__('chat.pages.new.form_of.start_label'))
             ->localStarts($localStarts)
+            ->isConnecting($this->request->isConnecting())
+            ->connectingHref($this->request->connectingAddress())
             ->startedChatHref($this->startedChatHrefOf($localStarts))
             ->startCommandLine(__('chat.pages.new.form_of.start_command_line'))
             ->url($url)

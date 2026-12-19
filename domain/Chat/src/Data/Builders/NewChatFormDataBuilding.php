@@ -37,6 +37,7 @@ final class NewChatFormDataBuilding extends ValueBuilding
         'addAccountLine',
         'addAccountHref',
         'startLabel',
+        'connectingHref',
         'startCommandLine',
         'url',
         'moreWaysLabel',
@@ -293,6 +294,28 @@ final class NewChatFormDataBuilding extends ValueBuilding
     public function localStarts(array $localStarts): self
     {
         return $this->with('localStarts', $localStarts);
+    }
+
+    /**
+     * The builder with the is connecting set.
+     *
+     * @param  bool  $isConnecting
+     * @return self
+     */
+    public function isConnecting(bool $isConnecting): self
+    {
+        return $this->with('isConnecting', $isConnecting);
+    }
+
+    /**
+     * The builder with the connecting href set.
+     *
+     * @param  string  $connectingHref
+     * @return self
+     */
+    public function connectingHref(string $connectingHref): self
+    {
+        return $this->with('connectingHref', $connectingHref);
     }
 
     /**

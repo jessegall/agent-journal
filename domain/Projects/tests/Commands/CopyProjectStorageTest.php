@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
-use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CopyProjectStorage\CopyProjectStorageCommand;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Enums\StorageOperationType;
+use Domain\Projects\Enums\StoragePurpose;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\CopyFilesIntoVolume;
 use Domain\Projects\Models\Project;
@@ -37,7 +37,7 @@ final class CopyProjectStorageTest extends EngineTestCase
 
         $this->assertSame(StorageOperationType::Copy, $operation->type);
         $this->assertSame($folder->id, $operation->source_id->get());
-        $this->assertSame(VolumePurpose::Move, $target->purpose);
+        $this->assertSame(StoragePurpose::Move, $target->purpose);
         $this->assertSame($folder->id, Project::query()->findOrFail($project->id)->checkoutSource()->id);
         Bus::assertDispatched(CopyFilesIntoVolume::class);
     }

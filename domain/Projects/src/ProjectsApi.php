@@ -210,7 +210,6 @@ final readonly class ProjectsApi implements DomainApi
      * Creates a project for the actor and gives back its resource.
      *
      * @param  string  $name
-     * @param  bool  $startsChat
      * @param  bool  $startsRepository
      * @param  string|Optional  $remote
      * @param  Option<string>  $folder
@@ -218,7 +217,6 @@ final readonly class ProjectsApi implements DomainApi
      */
     public function create(
         string $name,
-        bool $startsChat = false,
         bool $startsRepository = false,
         string|Optional $remote = new Optional(),
         Option $folder = new None(),
@@ -226,7 +224,6 @@ final readonly class ProjectsApi implements DomainApi
         $data = CreateProjectData::from(
             [
                 'name' => $name,
-                'startsChat' => $startsChat,
                 'startsRepository' => $startsRepository,
                 'remote' => $remote,
                 'folder' => $folder,

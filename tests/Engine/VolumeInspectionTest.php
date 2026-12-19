@@ -37,7 +37,7 @@ final class VolumeInspectionTest extends EngineTestCase
 
     public function test_a_volume_that_was_there_already_is_given_with_its_labels(): void
     {
-        $reservation = VolumeReservation::of('01ja', '01jb', '01jc', VolumePurpose::DiskProbe);
+        $reservation = VolumeReservation::of('01ja', '01jb', '01jc', VolumePurpose::DiskProbe->value);
         $labels = json_encode($reservation->labels(), JSON_THROW_ON_ERROR);
 
         $held = '{"CreatedAt":"2026-12-09T09:24:16Z","Driver":"local","Labels":'.$labels.',"Name":"'.$reservation->name().'"}';

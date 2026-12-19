@@ -22,9 +22,9 @@ final readonly class SharedProjectsFolder
      * @param  Option<string>  $folder
      */
     public function __construct(
-        #[Config('journal.projects.host_folders')]
+        #[Config('projects.host_folders')]
         private bool $hasHostFolders,
-        #[ConfigOption('journal.projects.host_folder')]
+        #[ConfigOption('projects.host_folder')]
         private Option $folder = new None(),
     ) {}
 

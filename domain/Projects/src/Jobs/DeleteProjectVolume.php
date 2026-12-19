@@ -6,8 +6,8 @@ namespace Domain\Projects\Jobs;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\VolumeRemoval;
-use App\Engine\Docker\Enums\VolumePurpose;
 use Domain\Projects\Data\StorageStepResultData;
+use Domain\Projects\Enums\StoragePurpose;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\StorageOperation;
@@ -43,7 +43,7 @@ final class DeleteProjectVolume extends StorageJob
 
         $contents->assertAgreed($agreed->fingerprint);
 
-        if ($storage->purpose->is(VolumePurpose::Worktree)) {
+        if ($storage->purpose->is(StoragePurpose::Worktree)) {
             self::container(CheckoutGitRunner::class)->removeWorktree($folder);
         }
 

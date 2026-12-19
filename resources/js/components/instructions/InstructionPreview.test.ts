@@ -4,7 +4,9 @@ import { describe, expect, it } from "vitest";
 import InstructionPreview from "@components/instructions/InstructionPreview.vue";
 
 const preview = {
-    agents: [{ value: "01JA", label: "Ada", parentValue: null, note: null, isUnavailable: false, href: null , icon: null}],
+    agents: [
+        { value: "01JA", label: "Ada", parentValue: null, note: null, isUnavailable: false, href: null, icon: null },
+    ],
     agentId: "01JA",
     access: "Shown with the access of Ada.",
     pieces: [
@@ -14,7 +16,7 @@ const preview = {
             source: "The journal",
             size: "1 KB",
             text: "Ask first.",
-            isProjectFile: false,
+            isFile: false,
         },
         {
             key: "CLAUDE.md",
@@ -22,7 +24,7 @@ const preview = {
             source: "The project",
             size: "2 KB",
             text: "# Rules",
-            isProjectFile: true,
+            isFile: true,
         },
     ],
     size: "3 KB",

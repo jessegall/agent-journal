@@ -61,6 +61,7 @@ use Illuminate\Contracts\Bus\QueueingDispatcher;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Queue\Events\Looping;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -145,26 +146,35 @@ final class EngineServiceProvider extends ServiceProvider
     }
 
     /**
-     * Loads the texts of every listed domain, the migrations, routes and pages of those that run, wires the listeners and
+     * Loads the texts and the config of every listed domain, the migrations, routes and pages of those that run, wires the listeners and
      * maps the record types.
      */
     public function boot(DomainRegistry $domains, Dispatcher $events): void
     {
         $this->bootEngine($events);
 
-        foreach ($domains->listed() as $listed) {
-            $this->loadTextsOf($listed);
-        }
-
-        foreach ($domains->installable() as $installable) {
-            $this->loadMigrationsFrom($installable->migrations());
-        }
+        $this->loadFilesOf($domains);
 
         foreach ($domains->domains() as $domain) {
             $this->bootDomain($domain, $events);
         }
 
         Relation::enforceMorphMap(self::recordTypesOf($domains));
+    }
+
+    /**
+     * Loads the texts and the config of every listed domain, and the migrations of those that are installed.
+     */
+    private function loadFilesOf(DomainRegistry $domains): void
+    {
+        foreach ($domains->listed() as $listed) {
+            $this->loadTextsOf($listed);
+            $this->loadSettingsOf($listed);
+        }
+
+        foreach ($domains->installable() as $installable) {
+            $this->loadMigrationsFrom($installable->migrations());
+        }
     }
 
     /**
@@ -257,6 +267,18 @@ final class EngineServiceProvider extends ServiceProvider
         $this->callAfterResolving('translation.loader', static function (FileLoader $loader) use ($domain): void {
             $loader->addPath(DomainFolder::pathOf($domain).'/lang');
         });
+    }
+
+    /**
+     * Loads the config files of a listed domain, each under its own name.
+     */
+    private function loadSettingsOf(Domain $domain): void
+    {
+        $files = $this->app->make(Filesystem::class)->glob(DomainFolder::pathOf($domain).'/config/*.php');
+
+        foreach ($files as $file) {
+            $this->mergeConfigFrom($file, basename($file, '.php'));
+        }
     }
 
     /**

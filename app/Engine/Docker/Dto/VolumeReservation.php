@@ -6,7 +6,6 @@ namespace App\Engine\Docker\Dto;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Docker\Enums\VolumeLabel;
-use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Docker\Exceptions\VolumeRefused;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
@@ -22,17 +21,17 @@ final class VolumeReservation extends JournalDto
         public readonly string $volumeId,
         #[Ulid]
         public readonly string $generationId,
-        public readonly VolumePurpose $purpose,
+        public readonly string $purpose,
     ) {}
 
     /**
-     * The reservation of one generation of a volume, for its purpose, under the id its owner gives the volume.
+     * The reservation of one generation of a volume, for the purpose its owner names, under the id that owner gives it.
      */
     public static function of(
         string $installationId,
         string $volumeId,
         string $generationId,
-        VolumePurpose $purpose,
+        string $purpose,
     ): self {
         return new self($installationId, $volumeId, $generationId, $purpose);
     }
@@ -56,7 +55,7 @@ final class VolumeReservation extends JournalDto
             VolumeLabel::Installation->value => $this->installationId,
             VolumeLabel::Storage->value => $this->volumeId,
             VolumeLabel::Generation->value => $this->generationId,
-            VolumeLabel::Purpose->value => $this->purpose->value,
+            VolumeLabel::Purpose->value => $this->purpose,
         ];
     }
 

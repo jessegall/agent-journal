@@ -37,7 +37,7 @@ final readonly class RestoreProjectLeftoverHandler extends CommandHandler
         private VolumeDiskReader $disk,
         private InstallationId $installation,
         private SharedProjectsFolder $sharedFolder,
-        #[Config('journal.projects.volume_bytes')]
+        #[Config('projects.volume_bytes')]
         private int $neededBytes,
     ) {}
 

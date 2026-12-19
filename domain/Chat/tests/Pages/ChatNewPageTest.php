@@ -95,7 +95,8 @@ final class ChatNewPageTest extends EngineTestCase
             ->where('form.projects.0.folders.0.note', __('projects.choices.folder.line'))
             ->where('form.projects.0.folders.1.value', FolderMode::SeparateCopy->value)
             ->where('form.projects.0.folders.1.note', __('projects.choices.copy.line'))
-            ->where('form.noProjectLine', __('chat.pages.new.form_of.no_project_line')));
+            ->where('form.noProjectLine', __('chat.pages.new.form_of.no_project_line'))
+            ->where('form.connectingHref', '/chats/new?connecting=1'));
     }
 
     public function test_a_project_whose_folder_another_agent_writes_in_offers_no_project_folder(): void
@@ -185,13 +186,11 @@ final class ChatNewPageTest extends EngineTestCase
             ->where('form.localStarts.0.createHref', route('setup.connect.local.store'))
             ->where('form.localStarts.0.command', null));
 
-        $this->post('/setup/local', [
-            'next' => '/chats/new',
-            'startsChat' => true,
-        ]);
+        $this->post('/setup/local', ['next' => '/chats/new?connecting=1']);
 
-        $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('form.localStarts.0.command', str_contains(?, '/projects/link/'))
+        $this->get('/chats/new?connecting=1')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('form.isConnecting', true)
+            ->where('form.localStarts.0.command', str_ends_with(?, '.sh?opens=1" | sh'))
             ->where('form.localStarts.0.expiresAt', fn (string $time): bool => $time !== '')
             ->where('form.localStarts.0.cancelHref', route('setup.connect.local.destroy'))
             ->where('form.startedChatHref', null));
@@ -239,10 +238,7 @@ final class ChatNewPageTest extends EngineTestCase
 
         $this->travel(1)->minute();
 
-        $this->post('/setup/local', [
-            'next' => '/chats/new',
-            'startsChat' => true,
-        ]);
+        $this->post('/setup/local', ['next' => '/chats/new?connecting=1']);
 
         $target = $this->get('/chats/new')->inertiaProps('form.localStarts.0.project');
 

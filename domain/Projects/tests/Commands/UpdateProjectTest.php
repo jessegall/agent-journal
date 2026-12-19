@@ -71,7 +71,7 @@ final class UpdateProjectTest extends EngineTestCase
             'folder' => self::NEW_FOLDER,
         ]);
 
-        config(['journal.projects.host_folders' => false]);
+        config(['projects.host_folders' => false]);
 
         $this->assertThrows(
             fn () => $this->dispatch(new UpdateProjectCommand($project->id, $data)),
@@ -88,7 +88,7 @@ final class UpdateProjectTest extends EngineTestCase
     {
         $project = $this->project();
 
-        config(['journal.projects.host_folders' => false]);
+        config(['projects.host_folders' => false]);
 
         $updated = $this->dispatch(
             new UpdateProjectCommand($project->id, UpdateProjectData::from(['name' => self::SAMPLE_AGENT_JOURNAL_6])),

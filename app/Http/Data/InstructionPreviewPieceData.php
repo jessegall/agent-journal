@@ -6,7 +6,6 @@ namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Instructions\Dto\Instruction;
-use App\Engine\Instructions\Enums\InstructionSection;
 use Illuminate\Support\Number;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -22,7 +21,7 @@ final class InstructionPreviewPieceData extends JournalData
         public readonly string $source,
         public readonly string $size,
         public readonly string $text,
-        public readonly bool $isProjectFile,
+        public readonly bool $isFile,
     ) {}
 
     /**
@@ -38,7 +37,7 @@ final class InstructionPreviewPieceData extends JournalData
             $piece->section->label(),
             $size,
             $piece->text,
-            $piece->section->is(InstructionSection::Project),
+            $piece->isFile(),
         );
     }
 }

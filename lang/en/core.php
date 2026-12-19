@@ -229,7 +229,6 @@ return [
     'drivers.codex.account.tool_labels.spawn_agent' => 'Started a subagent',
     'drivers.codex.app_server_message.agent_message' => 'agentMessage',
     'drivers.docker_program_launcher.start_turn.command' => 'EXEC:/usr/local/bin/journal-provider :inside,setsid',
-    'drivers.terminal_offline_notice' => 'This chat\'s terminal is offline. Run journal in the project\'s folder to reconnect.',
     'drivers.terminal_settings_note' => 'Change the model or effort in your terminal with /model or /effort.',
     'drivers.busy_terminal_open' => 'Its terminal is still open: close it first.',
     'drivers.busy_working' => 'It is working right now: wait until it finishes.',
@@ -404,11 +403,6 @@ return [
 
     // ----------[ Instructions ]----------
 
-    'instructions.import_reason.cycle' => 'it imports itself.',
-    'instructions.import_reason.missing' => 'that file does not exist.',
-    'instructions.import_reason.outside' => 'it lies outside the project folder.',
-    'instructions.import_reason.private' => 'it is a private file.',
-    'instructions.import_refused' => 'The instructions import :chain, which cannot be read: :reason Fix that line to start the agent.',
     'instructions.placeholders.journal_tools' => 'The journal tools the agent may use',
     'instructions.preview.access' => 'Shown as :name sees it. Anything its profile does not allow is left out.',
     'instructions.preview.no_agent' => 'There is no agent yet. Create one to see what it reads.',
@@ -417,7 +411,7 @@ return [
     'instructions.section.brief' => 'Agent brief',
     'instructions.section.domain' => 'Journal feature',
     'instructions.section.journal' => 'Journal',
-    'instructions.section.project' => 'Project',
+    'instructions.section.file' => 'File',
     'instructions.section.user' => 'Your instructions',
     'instructions.too_large' => 'This file is larger than 100 KB. Choose a smaller one.',
     'instructions.unknown_placeholder' => 'No placeholder :key exists. Use one of these: :known.',

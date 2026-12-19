@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
-use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\FakeSecretStorage;
@@ -12,6 +11,7 @@ use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\RestoreProjectLeftover\RestoreProjectLeftoverCommand;
 use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Enums\StorageOperationType;
+use Domain\Projects\Enums\StoragePurpose;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\RemoveProjectLeftover;
 use Domain\Projects\Jobs\RestoreBackupIntoVolume;
@@ -45,7 +45,7 @@ final class RestoreProjectLeftoverTest extends EngineTestCase
         $this->assertSame($backup->location->get(), $copy->location->get());
         $this->assertTrue($secrets->holds($copy->key_reference->get()));
         $this->assertSame(StorageOperationType::Restore, $operation->type);
-        $this->assertSame(VolumePurpose::Repository, $project->getStorage($operation->storage_id)->purpose);
+        $this->assertSame(StoragePurpose::Repository, $project->getStorage($operation->storage_id)->purpose);
         Bus::assertDispatched(RestoreBackupIntoVolume::class, static fn (RestoreBackupIntoVolume $job): bool => $job->operationId === $operation->id);
     }
 

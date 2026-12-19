@@ -25,7 +25,7 @@ final class FolderSourceResolverTest extends EngineTestCase
 
         $volume = $this->volumeStorage($this->projectIn(''));
 
-        config(['journal.projects.host_folders' => false]);
+        config(['projects.host_folders' => false]);
 
         $this->assertSame($volume->location, $this->app->make(FolderSourceResolver::class)->sourceOf($volume));
     }
@@ -38,7 +38,7 @@ final class FolderSourceResolverTest extends EngineTestCase
 
         $folder = $this->projectIn('/srv/work/atlas')->getFolderStorage();
 
-        config(['journal.projects.host_folders' => false]);
+        config(['projects.host_folders' => false]);
 
         $this->expectExceptionObject(ProjectRefused::hostFoldersUnavailable());
 
@@ -49,7 +49,7 @@ final class FolderSourceResolverTest extends EngineTestCase
     {
         $this->actor();
 
-        config(['journal.projects.host_folder' => '/projects']);
+        config(['projects.host_folder' => '/projects']);
 
         Bus::fake([InspectFolder::class]);
 

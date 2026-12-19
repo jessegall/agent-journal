@@ -18,7 +18,7 @@ defineProps<{
         :label="piece.label"
         :notes="[piece.source, piece.size]"
         :text="piece.text"
-        :is-mono="piece.isProjectFile"
+        :is-mono="piece.isFile"
         data-instruction-piece
     />
 </template>

@@ -18,7 +18,7 @@ final class ProjectAddedPageTest extends EngineTestCase
 {
     public function test_the_last_step_shows_the_project_just_added_with_add_another_and_done_and_closes_with_it_chosen(): void
     {
-        config(['journal.projects.host_folder' => '/Users/someone/projects']);
+        config(['projects.host_folder' => '/Users/someone/projects']);
 
         Bus::fake([InspectFolder::class]);
 

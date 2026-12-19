@@ -10,6 +10,10 @@ parameters:
     # The refactoring tools' functions the architecture tests call through ToolFileScan.
     scanDirectories:
         - tools/refactoring
+    # Where env() may be read: the app's config and that of each domain that has settings.
+    configDirectories:
+        - config
+        - domain/Projects/config
     # Each checkout keeps its own result cache: the main checkout and the workers' worktrees run in one container, and
     # one shared cache under /tmp was corrupted by their runs at once.
     tmpDir: %currentWorkingDirectory%/storage/framework/cache/phpstan

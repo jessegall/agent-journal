@@ -69,6 +69,8 @@ const form = {
     startLabel: "Start chat",
     startCommandLine: "Run this in a terminal to start the chat there:",
     localStarts: [],
+    isConnecting: false,
+    connectingHref: "/chats/new?connecting=1",
     folderLabel: "Workspace",
     url: "/chats",
     chatNames: [
@@ -313,32 +315,42 @@ it("makes the local project from its button beside the project list", async () =
 
     (view.getComponent("[data-new-chat-local]") as VueWrapper).vm.$emit("click");
 
-    expect(visits[0]).toMatchObject({ url: "/setup/local", data: { startsChat: true } });
+    expect(visits[0]).toMatchObject({ url: "/setup/local", data: { next: expect.stringContaining("connecting=1") } });
 });
 
 it("shows only the command while it connects, keeps waiting once the command was used, and opens the started chat", async () => {
-    const view = page({ localStarts: [localStart("curl x | sh")] } as unknown as Partial<NewChatFormData>);
+    const view = page({
+        isConnecting: true,
+        localStarts: [localStart("curl x | sh")],
+    } as unknown as Partial<NewChatFormData>);
 
     expect(view.get("form").attributes("style")).toContain("display: none");
     expect(view.find("local-project-connecting-stub").exists()).toBe(true);
 
-    await view.setProps({ form: { ...form, localStarts: [localStart(null)] } });
+    await view.setProps({ form: { ...form, isConnecting: true, localStarts: [localStart(null)] } });
 
     expect(view.find("local-project-connecting-stub").exists()).toBe(true);
 
-    await view.setProps({ form: { ...form, localStarts: [localStart(null)], startedChatHref: "/chats/1" } });
+    await view.setProps({
+        form: { ...form, isConnecting: true, localStarts: [localStart(null)], startedChatHref: "/chats/1" },
+    });
 
     expect(opened).toEqual(["/chats/1"]);
 });
 
 it("withdraws the project on Cancel and opens no chat after it", async () => {
-    const view = page({ localStarts: [localStart("curl x | sh")] } as unknown as Partial<NewChatFormData>);
+    const view = page({
+        isConnecting: true,
+        localStarts: [localStart("curl x | sh")],
+    } as unknown as Partial<NewChatFormData>);
 
     (view.getComponent({ name: "LocalProjectConnecting" }) as VueWrapper).vm.$emit("cancel");
 
     expect(deletes).toEqual(["/setup/local"]);
 
-    await view.setProps({ form: { ...form, localStarts: [localStart(null)], startedChatHref: "/chats/1" } });
+    await view.setProps({
+        form: { ...form, isConnecting: true, localStarts: [localStart(null)], startedChatHref: "/chats/1" },
+    });
 
     expect(opened).toEqual([]);
 });

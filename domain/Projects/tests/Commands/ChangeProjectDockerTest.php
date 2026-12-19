@@ -29,7 +29,7 @@ final class ChangeProjectDockerTest extends EngineTestCase
 
         $this->actor();
 
-        config(['journal.projects.docker_root' => storage_path('framework/testing/project-docker')]);
+        config(['projects.docker_root' => storage_path('framework/testing/project-docker')]);
     }
 
     public function test_off_stops_the_folders_daemon_keeps_its_data_and_gives_the_next_turn_no_docker(): void

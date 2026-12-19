@@ -22,7 +22,7 @@ final readonly class ReserveImportDestinationHandler extends CommandHandler
     public function __construct(
         private VolumeDiskReader $disk,
         private InstallationId $installation,
-        #[Config('journal.projects.volume_bytes')]
+        #[Config('projects.volume_bytes')]
         private int $neededBytes,
     ) {}
 

@@ -94,7 +94,7 @@ trait SeedsStorage
      */
     private function readyProject(string $folder = '/projects/atlas'): Project
     {
-        config(['journal.projects.host_folder' => '/projects']);
+        config(['projects.host_folder' => '/projects']);
 
         Bus::fake([InspectFolder::class, PrepareProjectCheckout::class]);
 
@@ -234,10 +234,10 @@ trait SeedsStorage
         mkdir($folder);
 
         config([
-            'project-exports.asked' => "{$folder}/asked.list",
-            'project-exports.list' => "{$folder}/bound.list",
-            'project-exports.refusal' => "{$folder}/refusal.txt",
-            'project-exports.status' => "{$folder}/status",
+            'projects.folder_access.asked' => "{$folder}/asked.list",
+            'projects.folder_access.list' => "{$folder}/bound.list",
+            'projects.folder_access.refusal' => "{$folder}/refusal.txt",
+            'projects.folder_access.status' => "{$folder}/status",
         ]);
 
         return $folder;

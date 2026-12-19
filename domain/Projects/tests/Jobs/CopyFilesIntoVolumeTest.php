@@ -6,12 +6,12 @@ namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Dto\ContainerStart;
-use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CopyProjectStorage\CopyProjectStorageCommand;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageOperationStatus;
+use Domain\Projects\Enums\StoragePurpose;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\CopyFilesIntoVolume;
@@ -51,10 +51,10 @@ final class CopyFilesIntoVolumeTest extends EngineTestCase
         $this->assertSame('compare', $compare->environment->valueOf('MODE')->get());
         $this->assertSame('/projects/atlas', $copy->mounts[0]->source->get());
         $this->assertSame($target->location, $copy->mounts[1]->source->get());
-        $this->assertSame(VolumePurpose::Move, $target->purpose);
+        $this->assertSame(StoragePurpose::Move, $target->purpose);
         $this->assertSame(ProjectStorageStatus::Ready, $target->status);
         $this->assertSame(StorageType::Folder, $folder->fresh()->type);
-        $this->assertSame(VolumePurpose::Repository, $folder->fresh()->purpose);
+        $this->assertSame(StoragePurpose::Repository, $folder->fresh()->purpose);
     }
 
     public function test_a_copy_that_fails_keeps_the_folder(): void
