@@ -14,7 +14,8 @@ use App\Engine\Options\Some;
 use App\Engine\Projects\Models\ScratchVolume;
 use App\Engine\Projects\ScratchVolumeResolver;
 use App\Engine\Settings\Contracts\InstallationId;
-use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\Agents;
 use Domain\Projects\Data\UnusedVolumeData;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StoragePurpose;
@@ -34,7 +35,7 @@ final readonly class UnusedVolumeFinder
         private DockerService $docker,
         private InstallationId $installation,
         private ScratchVolumeResolver $scratchVolumes,
-        private AgentsApi $agents,
+        private Agents $agents,
         private ActorNameReader $actorNames,
     ) {}
 
@@ -108,7 +109,8 @@ final readonly class UnusedVolumeFinder
      */
     private function filesOfDeletedAgents(array $volumes, array $scratchVolumes): array
     {
-        $agentIds = $this->agents->actorIds();
+        $actorIds = array_column($scratchVolumes, 'actor_id');
+        $agentIds = $this->agents->findMany(AgentFilters::forActors($actorIds))->pluck('actorId')->all();
         $files = [];
 
         foreach ($volumes as $volume) {

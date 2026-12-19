@@ -93,6 +93,7 @@ final class PublishRepositoryTest extends EngineTestCase
 
         $this->assertSame(RepositoryPublicationStatus::Failed, $publication->fresh()->status);
         $this->assertTrue($publication->fresh()->repository->isEmpty());
+
         Http::assertNotSent(
             static fn (Request $request): bool => $request->method() === 'POST' && $request['name'] === self::NAME,
         );

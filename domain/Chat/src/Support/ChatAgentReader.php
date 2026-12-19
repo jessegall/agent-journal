@@ -6,9 +6,9 @@ namespace Domain\Chat\Support;
 
 use App\Engine\Options\Option;
 use App\Engine\Presence\PresenceReader;
-use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Agents\AgentStatusReader;
-use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Core\Agents\Contracts\Agents;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 
 /**
@@ -17,8 +17,7 @@ use Domain\Core\Inboxes\Contracts\InboxContract;
 final readonly class ChatAgentReader
 {
     public function __construct(
-        private AgentsApi $agents,
-        private AgentStatusReader $statuses,
+        private Agents $agents,
         private PresenceReader $presence,
     ) {}
 
@@ -26,29 +25,33 @@ final readonly class ChatAgentReader
      * The chat's agent, the newest when it has several; none for a chat without one.
      *
      * @param  InboxContract  $inbox
-     * @return Option<AgentResource>
+     * @return Option<AgentContract>
      */
     public function agentOf(InboxContract $inbox): Option
     {
-        return $this->agents->newestOfActorIds($inbox->memberActorIds());
+        $newest = AgentFilters::forActors($inbox->memberActorIds())->limit(1);
+
+        return Option::fromValue($this->agents->findMany($newest)->first());
     }
 
     /**
      * The chat's agent while it is away; none when it is here or the chat has none.
      *
      * @param  InboxContract  $inbox
-     * @return Option<AgentResource>
+     * @return Option<AgentContract>
      */
     public function awayAgentOf(InboxContract $inbox): Option
     {
-        return $this->agentOf($inbox)->filter($this->isAway(...));
+        return $this->agentOf($inbox)->filter($this->isAwayFrom(?, $inbox));
     }
 
     /**
      * Whether the agent runs in a place of its own and is offline.
      */
-    public function isAway(AgentResource $agent): bool
+    public function isAwayFrom(AgentContract $agent, InboxContract $inbox): bool
     {
-        return $this->statuses->runsElsewhere($agent->actorId) && ! $this->presence->isOnline($agent->actorId);
+        $status = $this->agents->statusIn($agent->actorId, $inbox->id);
+
+        return $status->runsElsewhere && ! $this->presence->isOnline($agent->actorId);
     }
 }

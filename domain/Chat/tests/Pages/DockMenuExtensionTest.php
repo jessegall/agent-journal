@@ -56,6 +56,7 @@ final class DockMenuExtensionTest extends EngineTestCase
 
         $menu = $this->menuOf($this->taskRecord());
         $items = array_merge(...array_column($menu->toArray()['groups'], 'items'));
+
         $dock = array_values(
             array_filter(
                 $items,

@@ -54,6 +54,7 @@ final class CreateDocumentTest extends EngineTestCase
         $this->assertThrows(fn () => $this->dispatch(new CreateDocumentCommand(
             CreateDocumentData::new('  ', 'How every domain is built.', '# Domain blueprint'),
         )), ValidationException::class);
+
         $this->assertDatabaseCount('documents', 0);
     }
 }

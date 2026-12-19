@@ -43,6 +43,7 @@ final class CommentMenuExtensionTest extends EngineTestCase
 
         foreach ([$menuGroups, $readerGroups] as $groups) {
             $leading = array_find($groups, static fn (array $group): bool => $group['key'] === MenuGroupData::LEADING);
+
             $dialogs = array_column(
                 array_column(array_column(array_column($leading['items'], 'action'), 'page'), 'dialog'),
                 'key',
@@ -70,6 +71,7 @@ final class CommentMenuExtensionTest extends EngineTestCase
         $subject = "document:{$document->id}";
         $request = new MenuRequest(RecordMenu::KEY, $subject, $this->actor());
         $menu = $this->app->make(ContextMenuRegistry::class)->open($request)->get();
+
         $form = array_find(
             $menu->forms,
             static fn ($found): bool => $found->dialog->key === DialogReferenceData::to(CommentForm::class)->key,

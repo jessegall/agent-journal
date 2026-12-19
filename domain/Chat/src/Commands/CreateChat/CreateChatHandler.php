@@ -10,7 +10,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Models\Account;
 use Domain\Chat\Commands\Concerns\StartsChats;
 use Domain\Chat\Events\ChatStartedInProject;
-use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\Contracts\Agents;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Profiles\ProfilesApi;
@@ -22,7 +22,7 @@ final readonly class CreateChatHandler extends CommandHandler
     use StartsChats;
 
     public function __construct(
-        private AgentsApi $agents,
+        private Agents $agents,
         private ProfilesApi $profiles,
         private Inboxes $inboxes,
         private CommandBus $commands,

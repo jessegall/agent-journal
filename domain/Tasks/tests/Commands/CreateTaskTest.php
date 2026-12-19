@@ -41,6 +41,7 @@ final class CreateTaskTest extends EngineTestCase
             fn () => $this->dispatch(new CreateTaskCommand(CreateTaskData::new('  ', 'No title'))),
             ValidationException::class,
         );
+
         $this->assertDatabaseCount('tasks', 0);
     }
 }

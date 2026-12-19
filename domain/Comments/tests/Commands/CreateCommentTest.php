@@ -79,6 +79,7 @@ final class CreateCommentTest extends EngineTestCase
             ),
             ValidationException::class,
         );
+
         $this->assertDatabaseCount('comments', 0);
     }
 }

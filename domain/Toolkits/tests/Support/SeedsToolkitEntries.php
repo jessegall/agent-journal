@@ -77,6 +77,7 @@ trait SeedsToolkitEntries
         $creation = $this->app->make(ToolkitDrafter::class)->creationOf(
             CreateToolkitEntryData::validateAndCreate($fields),
         );
+
         $review = $this->app->make(EntryReviewer::class)->creation($creation);
 
         return CreateToolkitEntryData::validateAndCreate([

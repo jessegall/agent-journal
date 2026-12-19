@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Delegation\Data;
 
 use App\Engine\Data\JournalData;
-use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Projects\Enums\DispatchMode;
 use Domain\Projects\Resources\ProjectCheckoutResource;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -30,8 +30,8 @@ final class DispatchedAgentData extends JournalData
      * The receipt of the subagent working in the checkout for the parent, in the mode it was given.
      */
     public static function of(
-        AgentResource $child,
-        AgentResource $parent,
+        AgentContract $child,
+        AgentContract $parent,
         ProjectCheckoutResource $checkout,
         DispatchMode $mode,
         string $inboxId,
@@ -50,8 +50,8 @@ final class DispatchedAgentData extends JournalData
      * The receipt of an earlier dispatch, with the mode of its checkout: a share to read or a copy of its own.
      */
     public static function ofAssignment(
-        AgentResource $child,
-        AgentResource $parent,
+        AgentContract $child,
+        AgentContract $parent,
         ProjectCheckoutResource $checkout,
         string $inboxId,
     ): self {

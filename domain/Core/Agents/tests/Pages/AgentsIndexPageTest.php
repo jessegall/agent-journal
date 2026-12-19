@@ -8,8 +8,8 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\Contracts\Actors;
-use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Core\Agents\Contracts\Agents;
 use Domain\Core\Agents\Data\AddAccountDialogData;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Http\Pages\AgentsIndexPage;
@@ -22,7 +22,7 @@ final class AgentsIndexPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $actors = $this->domain(Actors::class);
-        $agents = $this->domain(AgentsApi::class);
+        $agents = $this->domain(Agents::class);
         $first = $actors->findOrFail($actors->create()->id);
         $second = $actors->findOrFail($actors->create()->id);
 

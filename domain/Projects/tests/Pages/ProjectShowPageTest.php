@@ -572,8 +572,8 @@ final class ProjectShowPageTest extends EngineTestCase
         $writer = $actors->findOrFail($actors->create()->id);
         $reader = $actors->findOrFail($actors->create()->id);
 
-        $actors->update($writer->getKey(), name: 'Ada');
-        $actors->update($reader->getKey(), name: 'Grace');
+        $actors->rename($writer->getKey(), 'Ada');
+        $actors->rename($reader->getKey(), 'Grace');
 
         $checkoutData = CreateProjectCheckoutData::fromFolderMode(FolderMode::ProjectFolder);
 

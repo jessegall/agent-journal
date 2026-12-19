@@ -43,12 +43,14 @@ final class SkillShowPageTest extends EngineTestCase
     {
         $skill = $this->skill();
         $forms = $this->get("/skills/{$skill->id}")->inertiaProps('reader.menu.forms');
+
         $edit = array_find(
             $forms,
             static fn (array $form): bool => $form['dialog']['key'] === DialogReferenceData::to(
                 UpdateSkillCommand::class,
             )->key,
         );
+
         $values = array_column($edit['fields'], 'value', 'name');
 
         $this->assertSame('Messages', $values['name']);

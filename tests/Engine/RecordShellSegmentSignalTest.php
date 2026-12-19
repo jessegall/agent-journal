@@ -52,6 +52,7 @@ final class RecordShellSegmentSignalTest extends EngineTestCase
 
         $this->assertTrue($cache->awaitableSegmentOf($actorId, 'make')->isEmpty());
         $this->assertRaised(ShellSegmentStarted::class);
+
         $this->assertRaised(
             ShellSegmentStopped::class,
             static fn (ShellSegmentStopped $event): bool => $event->exitCode === 1,

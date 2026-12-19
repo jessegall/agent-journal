@@ -49,6 +49,7 @@ trait SeedsDockerWriters
         $agent = $this->dockerAgent($profile);
         $project = $this->readyProject($folder);
         $data = CreateProjectCheckoutData::fromFolderMode(FolderMode::ProjectFolder);
+
         $created = $this->asActor(
             $agent,
             fn () => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data)),

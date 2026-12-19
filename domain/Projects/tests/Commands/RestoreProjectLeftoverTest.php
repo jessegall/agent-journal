@@ -46,6 +46,7 @@ final class RestoreProjectLeftoverTest extends EngineTestCase
         $this->assertTrue($secrets->holds($copy->key_reference->get()));
         $this->assertSame(StorageOperationType::Restore, $operation->type);
         $this->assertSame(StoragePurpose::Repository, $project->getStorage($operation->storage_id)->purpose);
+
         Bus::assertDispatched(
             RestoreBackupIntoVolume::class,
             static fn (RestoreBackupIntoVolume $job): bool => $job->operationId === $operation->id,

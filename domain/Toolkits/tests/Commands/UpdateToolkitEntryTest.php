@@ -120,10 +120,12 @@ final class UpdateToolkitEntryTest extends EngineTestCase
         ];
 
         $resource = $kit->asResource();
+
         $change = $this->app->make(ToolkitDrafter::class)->changeOf(
             $resource,
             UpdateToolkitEntryData::validateAndCreate($fields),
         );
+
         $review = $this->app->make(EntryReviewer::class)->change($resource, $change);
 
         return UpdateToolkitEntryData::validateAndCreate([

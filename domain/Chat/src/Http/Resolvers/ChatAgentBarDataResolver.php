@@ -20,11 +20,10 @@ use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Enums\RestingStatus;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Support\ChatAgentReader;
-use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Agents\AgentStatusReader;
+use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Core\Agents\Contracts\Agents;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Override;
 
@@ -41,8 +40,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         private DriverRegistry $drivers,
         private PresenceReader $presence,
         private ChatAgentReader $chatAgents,
-        private AgentsApi $agents,
-        private AgentStatusReader $statuses,
+        private Agents $agents,
     ) {}
 
     /**
@@ -73,7 +71,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
      * The bar of the chat for its agent, when it has one.
      *
      * @param  InboxContract  $inbox
-     * @param  Option<AgentResource>  $foundAgent
+     * @param  Option<AgentContract>  $foundAgent
      * @return ChatAgentBarData
      */
     private function barOf(InboxContract $inbox, Option $foundAgent = new None()): ChatAgentBarData
@@ -99,13 +97,13 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
      * How the agent is while it runs no turn: starting while it owes the chat a reply it does not work on yet, which an
      * agent away in a place of its own never does.
      */
-    private function restingStatusOf(AgentResource $agent, InboxContract $inbox): RestingStatus
+    private function restingStatusOf(AgentContract $agent, InboxContract $inbox): RestingStatus
     {
-        if ($this->chatAgents->isAway($agent)) {
+        if ($this->chatAgents->isAwayFrom($agent, $inbox)) {
             return RestingStatus::Offline;
         }
 
-        if ($this->statuses->owesReplyIn($agent->actorId, $inbox->id)) {
+        if ($this->agents->statusIn($agent->actorId, $inbox->id)->owesReply) {
             return RestingStatus::Starting;
         }
 
@@ -120,15 +118,16 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
      * What the agent waits for: what it says it waits for, or its return while it is away and owes the chat a reply; none
      * while it waits for nothing.
      *
-     * @param  AgentResource  $agent
+     * @param  AgentContract  $agent
      * @param  InboxContract  $inbox
      * @return Option<string>
      */
-    private function waitingForOf(AgentResource $agent, InboxContract $inbox): Option
+    private function waitingForOf(AgentContract $agent, InboxContract $inbox): Option
     {
-        $awaitsReturn = $this->chatAgents->isAway($agent) && $this->statuses->owesReplyIn($agent->actorId, $inbox->id);
+        $status = $this->agents->statusIn($agent->actorId, $inbox->id);
+        $awaitsReturn = $status->owesReply && $this->chatAgents->isAwayFrom($agent, $inbox);
 
-        return $this->statuses->awaited($agent->actorId)
+        return $status->awaited
             ->orElse(Option::when($awaitsReturn, static fn (): string => __('chat.agent_bar.until_back')));
     }
 
@@ -150,7 +149,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     /**
      * The agent as the chat's menu shows it.
      */
-    private function chatAgentOf(AgentResource $agent): ChatAgentData
+    private function chatAgentOf(AgentContract $agent): ChatAgentData
     {
         $mark = $this->drivers->markOf($agent->driver);
         $href = route('agents.show', $agent->id);

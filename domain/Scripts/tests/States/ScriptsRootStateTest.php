@@ -668,6 +668,7 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->dispatch(
             new CreateScriptCommand(None::create(), CreateScriptData::new(name: 'Counting', source: $counting)),
         );
+
         $this->dispatch(
             new CreateScriptCommand(None::create(), CreateScriptData::new(name: 'Reading', source: $reading)),
         );
@@ -823,6 +824,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $agent = $this->agentActor();
         $good = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND\n";
+
         $old = $this->dispatch(
             new CreateScriptCommand(None::create(), CreateScriptData::new(name: 'Old', source: $good)),
         );

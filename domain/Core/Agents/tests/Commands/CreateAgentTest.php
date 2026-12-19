@@ -98,6 +98,7 @@ final class CreateAgentTest extends EngineTestCase
             $this->accountId(),
             CreateAgentData::new(StreamJsonDriver::class, 'haiku', 'low', '   '),
         )), ValidationException::class);
+
         $this->assertDatabaseCount('agents', 0);
         $this->assertNotRaised(AgentCreated::class);
     }

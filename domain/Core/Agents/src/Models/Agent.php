@@ -10,6 +10,7 @@ use App\Engine\Docker\Dto\Mount;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Accounts\Models\Account;
@@ -69,6 +70,8 @@ use Override;
 /**
  * The named, numbered profile of one actor: the root of the Agents domain.
  *
+ * @implements ApiRecordProvider<AgentResource>
+ *
  * @property string $id
  * @property string $actor_id
  * @property int $number
@@ -113,7 +116,7 @@ use Override;
 #[Table('agents')]
 #[SequenceNumber('number')]
 #[ReloadSignal(AgentEvent::class, PublicationEvent::class)]
-final class Agent extends RootModel implements ActionableRecord, AddressedRecord, ListedRecord, ReadableRecord, SequentialRecord
+final class Agent extends RootModel implements ActionableRecord, AddressedRecord, ApiRecordProvider, ListedRecord, ReadableRecord, SequentialRecord
 {
     use AgentRelationApi {
         assignAccount as private __assignAccount;

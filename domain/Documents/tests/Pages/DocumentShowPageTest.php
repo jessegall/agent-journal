@@ -53,12 +53,14 @@ final class DocumentShowPageTest extends EngineTestCase
 
         $document = $this->document();
         $forms = $this->get("/documents/{$document->id}")->inertiaProps('reader.menu.forms');
+
         $edit = array_find(
             $forms,
             static fn (array $form): bool => $form['dialog']['key'] === DialogReferenceData::to(
                 UpdateDocumentCommand::class,
             )->key,
         );
+
         $values = array_column($edit['fields'], 'value', 'name');
 
         $this->from("/documents/{$document->id}")->post($edit['url'], [

@@ -9,8 +9,9 @@ use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Projects\ScratchVolumeResolver;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
+use Domain\Core\Agents\Contracts\Agents;
 use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Projects\Enums\VolumeFault;
@@ -65,6 +66,7 @@ final class InspectInstallationStorageTest extends EngineTestCase
     public function test_the_inspection_runs_by_itself_every_half_hour(): void
     {
         $events = new Collection($this->app->make(Schedule::class)->events());
+
         $inspection = $events->sole(
             static fn (Event $event): bool => $event->description === InspectInstallationStorage::class,
         );
@@ -119,7 +121,7 @@ final class InspectInstallationStorageTest extends EngineTestCase
         $docker = $this->agentsDocker();
         $actor = $this->agentActor();
         $name = $this->app->make(ScratchVolumeResolver::class)->volumeOf($actor->getKey());
-        $agent = $this->domain(AgentsApi::class)->forActor($actor)->get();
+        $agent = $this->domain(Agents::class)->findMany(AgentFilters::forActors($actor->getKey()))->sole();
 
         $this->inspection();
         $this->assertDatabaseCount('unused_volumes', 0);

@@ -8,13 +8,14 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Dto\RunOrigin;
-use Domain\Core\Actors\Contracts\Actors;
-use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentAssignmentContract;
+use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Core\Agents\Contracts\Agents;
 use Domain\Core\Agents\Data\StartedConversationData;
-use Domain\Core\Agents\Resources\AgentAssignmentResource;
-use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Delegation\Data\DispatchAgentData;
 use Domain\Delegation\Data\DispatchedAgentData;
@@ -29,8 +30,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
 {
     public function __construct(
         private CurrentRun $current,
-        private Actors $actors,
-        private AgentsApi $agents,
+        private Agents $agents,
         private Inboxes $inboxes,
         private ProfilesApi $profiles,
         private ProjectsApi $projects,
@@ -43,7 +43,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
     public function handle(DispatchAgentCommand $command, Actor $actor, DispatchAgentData $data): DispatchedAgentData
     {
         $origin = $this->current->origin()->getOrThrow(DelegationRefused::noLiveRun());
-        $parent = $this->agents->forActorOrFail($actor);
+        $parent = $this->agents->findMany(AgentFilters::forActors($actor->getKey()))->sole();
 
         $refusal = $this->profiles->journalDispatchRefusal($actor->getKey());
         $request = DispatchRequest::of($origin, $command->profileId, $data, $refusal);
@@ -67,7 +67,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
      */
     private function dispatchNew(
         DispatchAgentCommand $command,
-        AgentResource $parent,
+        AgentContract $parent,
         RunOrigin $origin,
         DispatchRequest $request,
     ): DispatchedAgentData {
@@ -84,8 +84,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
             $mode,
         );
 
-        $childActor = $this->actors->findOrFail($conversation->agentActorId);
-        $child = $this->agents->forActorOrFail($childActor);
+        $child = $this->agents->findMany(AgentFilters::forActors($conversation->agentActorId))->sole();
 
         return DispatchedAgentData::of($child, $parent, $checkout, $mode, $conversation->inboxId);
     }
@@ -121,7 +120,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
     private function assign(
         StartedConversationData $conversation,
         DispatchAgentData $data,
-        AgentResource $parent,
+        AgentContract $parent,
         DispatchRequest $request,
     ): void {
         $brief = $this->inboxes->send($conversation->inboxId, $data->work);
@@ -140,12 +139,12 @@ final readonly class DispatchAgentHandler extends CommandHandler
     /**
      * The receipt of an earlier dispatch of the same request, refused once its subagent or its folder is gone.
      */
-    private function receiptOf(AgentAssignmentResource $assignment, AgentResource $parent): DispatchedAgentData
+    private function receiptOf(AgentAssignmentContract $assignment, AgentContract $parent): DispatchedAgentData
     {
         $gone = DelegationRefused::assignmentGone();
         $checkout = $this->projects->subagentCheckout($assignment->inboxId)->getOrThrow($gone);
-        $childActor = $this->actors->find($assignment->childActorId)->getOrThrow($gone);
-        $child = $this->agents->forActor($childActor)->getOrThrow($gone);
+        $found = $this->agents->findMany(AgentFilters::forActors($assignment->childActorId))->first();
+        $child = Option::fromValue($found)->getOrThrow($gone);
 
         return DispatchedAgentData::ofAssignment($child, $parent, $checkout, $assignment->inboxId);
     }

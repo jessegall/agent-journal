@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Resolvers;
 
-use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Core\Agents\Contracts\Agents;
 use Domain\Core\Agents\Http\Requests\AgentRequest;
 use Override;
-use Domain\Core\Agents\Resources\AgentResource;
 
 /**
  * What scripts keep for one agent, for the Store panel of the agent, each with the script behind it.
  */
 final readonly class AgentStorePanelDataResolver extends ActorStorePanelDataResolver
 {
-    public function __construct(private AgentRequest $request, private AgentsApi $agents) {}
+    public function __construct(private AgentRequest $request, private Agents $agents) {}
 
     /**
      * {@inheritDoc}
@@ -64,7 +64,7 @@ final readonly class AgentStorePanelDataResolver extends ActorStorePanelDataReso
     /**
      * The agent the page is about, read once through its domain.
      */
-    private function agent(): AgentResource
+    private function agent(): AgentContract
     {
         return $this->agents->findOrFail($this->request->recordId());
     }

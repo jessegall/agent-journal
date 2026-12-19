@@ -26,6 +26,7 @@ final class SubmitAccountLoginCodeControllerTest extends EngineTestCase
         config(['journal.accounts.root' => $root]);
 
         $authenticatedActorId = $this->actor()->getKey();
+
         $login = $this->dispatch(
             new StartAccountLoginCommand(StartAccountLoginData::fromClaudeAccountProvider(new ClaudeAccountProvider())),
         );

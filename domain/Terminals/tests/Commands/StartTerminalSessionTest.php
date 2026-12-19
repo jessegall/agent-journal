@@ -14,8 +14,8 @@ use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\Actors;
-use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\Agents;
 use Domain\Core\Agents\CurrentInbox;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -75,9 +75,9 @@ final class StartTerminalSessionTest extends EngineTestCase
 
         $run = $this->dispatch($command);
 
-        $created = $this->domain(AgentsApi::class)
-            ->forActor($this->domain(Actors::class)->findOrFail($run->actorId))
-            ->get();
+        $created = $this->domain(Agents::class)
+            ->findMany(AgentFilters::forActors($run->actorId))
+            ->sole();
 
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
 
@@ -162,6 +162,7 @@ final class StartTerminalSessionTest extends EngineTestCase
         $again = $this->dispatch($command);
 
         $chat = TerminalChat::query()->withStartCode(self::START)->firstOrFail();
+
         $members = $this->domain(Inboxes::class)
             ->findOrFail($chat->inbox_id, InboxFilters::all()->withMembers())
             ->memberActorIds();
@@ -210,9 +211,9 @@ final class StartTerminalSessionTest extends EngineTestCase
 
         $run = $this->dispatch($command);
 
-        $agent = $this->domain(AgentsApi::class)
-            ->forActor($this->domain(Actors::class)->findOrFail($run->actorId))
-            ->get();
+        $agent = $this->domain(Agents::class)
+            ->findMany(AgentFilters::forActors($run->actorId))
+            ->sole();
 
         $this->assertSame($chosen, $agent->accountId);
         $this->assertDatabaseHas('accounts', ['id' => self::LOCAL_ACCOUNT]);

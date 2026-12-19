@@ -32,9 +32,10 @@ use Domain\Chat\Data\ProjectLocationData;
 use Domain\Chat\Events\ChatEvent;
 use Domain\Chat\Http\Layouts\Concerns\HasConversation;
 use Domain\Chat\Support\ProjectChoiceReader;
-use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Core\Agents\Contracts\Agents;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\Events\MessageEvent;
@@ -76,8 +77,8 @@ abstract class ChatPageLayout extends PageObject implements Screen
      */
     private const array LAYOUT_EVENTS = [MessageEvent::class, ChatEvent::class, DriverRunEvent::class];
 
-    #[Hidden, FromContainer(AgentsApi::class)]
-    public AgentsApi $agents;
+    #[Hidden, FromContainer(Agents::class)]
+    public Agents $agents;
 
     #[Hidden, FromContainer(DriverRegistry::class)]
     public DriverRegistry $drivers;
@@ -285,7 +286,11 @@ abstract class ChatPageLayout extends PageObject implements Screen
     private function tabsOf(Actor $actor, string $openInboxId): array
     {
         $open = $this->inboxes->find($openInboxId, self::withTabFacts(InboxFilters::forActor($actor), $actor));
-        $shown = self::withTabFacts(InboxFilters::shownTo($actor), $actor)->except($openInboxId)->limit(self::TAB_LIMIT - 1);
+
+        $shown = self::withTabFacts(InboxFilters::shownTo($actor), $actor)
+            ->except($openInboxId)
+            ->limit(self::TAB_LIMIT - 1);
+
         $inboxes = new Collection([...$open, ...$this->inboxes->findMany($shown)->values()]);
 
         /**
@@ -295,7 +300,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
         $subjects = array_map(InboxSubject::of(...), $inboxIds);
         $workingSubjects = $this->runs->workingSubjectsOf($subjects);
         $memberIds = $inboxes->flatMap->memberActorIds()->unique()->values()->all();
-        $agentsByActorId = $this->agents->forActorIds($memberIds)->keyBy('actorId')->all();
+        $agentsByActorId = $this->agents->findMany(AgentFilters::forActors($memberIds))->keyBy('actorId')->all();
         $onlineActorIds = $this->presence->onlineAmong($memberIds);
         $tabs = [];
 
@@ -303,7 +308,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
             $agent = self::agentOf($inbox->memberActorIds(), $agentsByActorId);
 
             $mark = $agent->map(
-                fn (AgentResource $chatAgent): DriverMarkData => $this->drivers->markOf($chatAgent->driver),
+                fn (AgentContract $chatAgent): DriverMarkData => $this->drivers->markOf($chatAgent->driver),
             );
 
             $isWorking = in_array(InboxSubject::of($inbox->id), $workingSubjects, true);
@@ -335,16 +340,18 @@ abstract class ChatPageLayout extends PageObject implements Screen
     {
         $subject = InboxSubject::of($inbox->id);
 
-        return $this->agents->newestOfActorIds($inbox->memberActorIds())
+        $newest = AgentFilters::forActors($inbox->memberActorIds())->limit(1);
+
+        return Option::fromValue($this->agents->findMany($newest)->first())
             ->filter(self::isLocalAgent(...))
-            ->filterNot(fn (AgentResource $agent): bool => $this->runs->hasActiveRunIn($agent->actorId, $subject))
+            ->filterNot(fn (AgentContract $agent): bool => $this->runs->hasActiveRunIn($agent->actorId, $subject))
             ->map(static fn (): string => __('chat.layout_of.offline_notice'));
     }
 
     /**
      * Whether the chat's agent is among the actors that are online; a chat without an agent is not.
      *
-     * @param  Option<AgentResource>  $agent
+     * @param  Option<AgentContract>  $agent
      * @param  list<string>  $actorIds
      * @return bool
      */
@@ -360,7 +367,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
     /**
      * Whether the agent works on the user's machine, as its driver says.
      */
-    private static function isLocalAgent(AgentResource $agent): bool
+    private static function isLocalAgent(AgentContract $agent): bool
     {
         return ! $agent->driver::worksInAgentContainer();
     }
@@ -377,8 +384,8 @@ abstract class ChatPageLayout extends PageObject implements Screen
      * The first agent among an inbox's members; none for an inbox without one.
      *
      * @param  list<string>  $inboxMemberIds
-     * @param  array<string, AgentResource>  $agentsByActorId
-     * @return Option<AgentResource>
+     * @param  array<string, AgentContract>  $agentsByActorId
+     * @return Option<AgentContract>
      */
     private static function agentOf(array $inboxMemberIds, array $agentsByActorId): Option
     {

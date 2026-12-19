@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Commands\DeleteTerminalChat;
 
-use App\Engine\Actors\ActorResolver;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Accounts\Models\Account;
-use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\Agents;
 use Domain\Terminals\Exceptions\TerminalChatRefused;
 use Domain\Terminals\Models\TerminalChat;
 
 #[Handles(DeleteTerminalChatCommand::class)]
 final readonly class DeleteTerminalChatHandler extends CommandHandler
 {
-    public function __construct(private AgentsApi $agents, private ActorResolver $actors) {}
+    public function __construct(private Agents $agents) {}
 
     /**
      * Deletes the chat's tie to the terminal and puts its agent on an account the journal holds, as the account of the
@@ -23,7 +23,7 @@ final readonly class DeleteTerminalChatHandler extends CommandHandler
      */
     public function handle(TerminalChat $terminalChat): void
     {
-        $agent = $this->agents->forActor($this->actors->actorOf($terminalChat->agent_actor_id))->get();
+        $agent = $this->agents->findMany(AgentFilters::forActors($terminalChat->agent_actor_id))->sole();
         $provider = Account::query()->findOrFail($agent->accountId)->provider;
 
         $account = Account::query()

@@ -89,6 +89,7 @@ final class TaskShowPageTest extends EngineTestCase
         $this->actor();
 
         $this->dispatch(new CreateTaskLogCommand($task->id, CreateTaskLogData::new(text: 'Started.')));
+
         $this->dispatch(
             new CreateTaskLogCommand($task->id, CreateTaskLogData::new(text: 'The socket is gone.', isImportant: true)),
         );
@@ -124,6 +125,7 @@ final class TaskShowPageTest extends EngineTestCase
         $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::new(status: TaskStatus::Started)));
 
         $forms = $this->get("/tasks/{$task->id}")->inertiaProps('reader.menu.forms');
+
         $finish = array_find(
             $forms,
             static fn (array $form): bool => $form['dialog']['key'] === DialogReferenceData::to(TaskStatusAction::class)

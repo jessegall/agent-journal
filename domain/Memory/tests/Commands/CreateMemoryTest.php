@@ -39,6 +39,7 @@ final class CreateMemoryTest extends EngineTestCase
             fn () => $this->dispatch(new CreateMemoryCommand(CreateMemoryData::new('  ', 9))),
             ValidationException::class,
         );
+
         $this->assertDatabaseCount('memories', 0);
     }
 }

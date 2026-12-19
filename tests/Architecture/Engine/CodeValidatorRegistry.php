@@ -291,6 +291,7 @@ use Tests\Architecture\Validators\Models\SiblingChangeValidator;
 use Tests\Architecture\Validators\Models\SingleEventValidator;
 use Tests\Architecture\Validators\Models\TableModelValidator;
 use Tests\Architecture\Validators\Models\TimeTextValidator;
+use Tests\Architecture\Validators\Models\UnusedScopeValidator;
 use Tests\Architecture\Validators\Models\WrappedOptionValueValidator;
 use Tests\Architecture\Validators\Pages\BroadPageChangeValidator;
 use Tests\Architecture\Validators\Pages\ChildPageRouteValidator;
@@ -696,6 +697,7 @@ final class CodeValidatorRegistry
         TestedFallbackValidator::class,
         RedundantScopeValidator::class,
         RepeatedConditionValidator::class,
+        UnusedScopeValidator::class,
         ResourceShapeValidator::class,
         ChildCreationValidator::class,
         ModelReadValidator::class,

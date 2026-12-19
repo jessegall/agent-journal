@@ -266,6 +266,7 @@ final class MessagesStateTest extends EngineTestCase
         }
 
         $this->assertCount(1, $launcher->starts);
+
         $this->assertSame(
             [],
             $this->domain(Inboxes::class)
@@ -309,6 +310,7 @@ final class MessagesStateTest extends EngineTestCase
                 ->keys()
                 ->all(),
         );
+
         $this->assertSame(0, TurnDelivery::query()->count());
     }
 
@@ -333,6 +335,7 @@ final class MessagesStateTest extends EngineTestCase
         $this->app->call([new ReplyToMessage($agent->getKey(), $inboxId, $messageIds[1]), 'handle']);
 
         $this->assertCount(0, $launcher->starts);
+
         $this->assertSame(
             $messageIds,
             $this->domain(Inboxes::class)

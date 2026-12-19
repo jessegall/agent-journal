@@ -49,6 +49,7 @@ final class UpdateQuestionTest extends EngineTestCase
     public function test_a_question_is_called_answered_only_with_its_answer(): void
     {
         $question = $this->question();
+
         $answered = new UpdateQuestionCommand(
             $question->id,
             UpdateQuestionData::fromQuestionStatus(QuestionStatus::Answered),

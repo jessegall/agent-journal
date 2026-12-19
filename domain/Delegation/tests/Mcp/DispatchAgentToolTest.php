@@ -11,8 +11,8 @@ use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Core\Actors\Contracts\Actors;
-use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
+use Domain\Core\Agents\Contracts\Agents;
 use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Enums\SubagentType;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
@@ -72,6 +72,7 @@ final class DispatchAgentToolTest extends EngineTestCase
         ]);
 
         $this->assertDatabaseCount('agent_assignments', 1);
+
         Queue::assertPushed(
             ReplyToMessage::class,
             static fn (ReplyToMessage $reply): bool => $reply->actorId !== $host->actorId,
@@ -165,7 +166,7 @@ final class DispatchAgentToolTest extends EngineTestCase
             'requestKey' => 'review',
         ];
 
-        $agents = $this->domain(AgentsApi::class);
+        $agents = $this->domain(Agents::class);
 
         $this->dispatchAs($host, $runId, $arguments)->assertHasNoErrors();
 

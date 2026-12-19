@@ -41,6 +41,7 @@ final class PublishAgentFilesTest extends EngineTestCase
             InstallAgentPublication::class,
             static fn (InstallAgentPublication $job): bool => $job->actorId === $actorId && $job->requestNumber === 1,
         );
+
         Bus::assertDispatchedTimes(InstallAgentPublication::class, 2);
     }
 }

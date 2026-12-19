@@ -322,6 +322,7 @@ return [
     'pages.subagents.empty_notice.text' => 'Agents started in this chat appear here.',
     'pages.subagents.empty_notice.title' => 'No subagents yet',
     'pages.subagents.label' => 'Subagents',
+    'pages.subagents.native_line' => 'Native subagent',
     'pages.terminal.empty_notice.text' => 'Commands the agent runs appear here with their output.',
     'pages.terminal.empty_notice.title' => 'No commands yet',
     'pages.terminal.label' => 'Terminal',

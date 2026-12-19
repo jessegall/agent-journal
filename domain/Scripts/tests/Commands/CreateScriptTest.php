@@ -118,6 +118,7 @@ final class CreateScriptTest extends EngineTestCase
             fn () => $this->dispatch(new CreateScriptCommand(None::create(), $unknownData)),
             ValidationException::class,
         );
+
         $this->assertThrows(
             fn () => $this->dispatch(new CreateScriptCommand(None::create(), $runData)),
             ValidationException::class,

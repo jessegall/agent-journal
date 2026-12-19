@@ -71,6 +71,7 @@ final class RecordMenuTest extends EngineTestCase
 
         $profiles = $this->domain(ProfilesApi::class);
         $hidden = $profiles->createHidden('editor', ...$this->profileData('Editor'));
+
         $offered = $this->dispatch(
             new CreateProfileCommand(CreateProfileData::new(...$this->profileData('Worker'))),
         );

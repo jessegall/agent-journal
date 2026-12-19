@@ -34,7 +34,6 @@ use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Exceptions\DriverRunRefused;
 use App\Engine\Sessions\Models\Concerns\Api\DriverRunRelationApi;
-use App\Engine\Sessions\Models\Concerns\UsesProgramImage;
 use App\Engine\Sessions\Models\Support\OpenTurnCondition;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use App\Engine\Sessions\ToolCallMatcher;
@@ -100,8 +99,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> openTurnsStartedBefore(\Carbon\CarbonInterface $started)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> reportingContext()
- * @method static \App\Engine\Domains\ModelQuery<static> usingImages(list<string> $digests)
- * @method static \App\Engine\Domains\ModelQuery<static> usingProof(string $proof)
  * @method static \App\Engine\Domains\ModelQuery<static> withHookCall(string $hookCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> withOrigin(string $actorId, string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> withSubject(string $subject)
@@ -116,7 +113,6 @@ final class DriverRun extends RootModel
 {
     use BelongsToOneActor;
     use DriverRunRelationApi;
-    use UsesProgramImage;
 
     /**
      * The most requests, and the most finishes, read of one tool call id: two show a reused id against a single one.

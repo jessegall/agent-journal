@@ -39,6 +39,14 @@ final readonly class BooksStore
     }
 
     /**
+     * @return list<ActorState>
+     */
+    public function statesOfReader(Actor $actor): array
+    {
+        return $this->frames->statesOf($actor);
+    }
+
+    /**
      * A copy made by the store's own create.
      */
     public function copyOf(Book $book): Book

@@ -39,10 +39,12 @@ final class DeleteProjectTest extends EngineTestCase
         $checkout = $this->checkoutOf($agent);
         $docker = $this->startAgent($agent);
         $folder = "{$root}/{$checkout->storage_id}/{$checkout->generation}";
+
         $daemons = array_filter(
             $docker->startedContainers,
             static fn (ContainerStart $start): bool => $start->runsDocker,
         );
+
         $daemonName = $daemons[array_key_last($daemons)]->name;
 
         Bus::fake([RemoveProjectLeftover::class]);
@@ -71,6 +73,7 @@ final class DeleteProjectTest extends EngineTestCase
         $this->assertSame($project->id, $left->project_id);
         $this->assertSame([$folder->id], $left->folder_grants);
         $this->assertRaised(ProjectDeleted::class);
+
         Bus::assertDispatched(
             RemoveProjectLeftover::class,
             static fn (RemoveProjectLeftover $job): bool => $job->deletedId === $deleted->id,

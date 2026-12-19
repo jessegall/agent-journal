@@ -47,6 +47,7 @@ final class HeldNoticesStateTest extends EngineTestCase
             JournalPrompt::of(__('agents.states.held_notices.wake')),
             $this->wakeOf($actorId)->context->getOrElse(''),
         );
+
         $this->assertTrue($this->wakeOf($actorId)->context->isEmpty());
         $this->assertStringContainsString($data->text, $this->toolRequestOf($actorId)->context->getOrElse(''));
         $this->assertTrue($this->wakeOf($actorId)->context->isEmpty());

@@ -25,6 +25,7 @@ final class RecordFileChangesTest extends EngineTestCase
     public function test_each_reported_change_is_kept_under_the_run(): void
     {
         $actorId = $this->actor()->getKey();
+
         $run = $this->dispatch(
             new CreateDriverRunCommand(
                 $actorId,
@@ -69,6 +70,7 @@ final class RecordFileChangesTest extends EngineTestCase
         Queue::fake([CompareEachPublication::class]);
 
         $actorId = $this->actor()->getKey();
+
         $run = $this->dispatch(
             new CreateDriverRunCommand(
                 $actorId,
@@ -78,6 +80,7 @@ final class RecordFileChangesTest extends EngineTestCase
                 workingFolder: None::create(),
             ),
         );
+
         $changes = [new FileChangeData('CLAUDE.md', FileChangeType::Update, 1, 1, [])];
 
         $this->dispatch(new RecordFileChangesCommand($run->id, RecordFileChangesData::new($changes)));

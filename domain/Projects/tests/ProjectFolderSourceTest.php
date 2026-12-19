@@ -35,6 +35,7 @@ final class ProjectFolderSourceTest extends EngineTestCase
 
         $locks = $this->countOfLocks();
         $folder = $folders->folderFor($reader)->get();
+
         $projectMount = collect($folder->mounts)->first(
             static fn (Mount $mount): bool => $mount->target === ProjectFolderSource::FOLDER,
         );

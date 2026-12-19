@@ -36,6 +36,7 @@ final class UpdatePlanTest extends EngineTestCase
         $done = $this->dispatch(
             new UpdatePlanCommand($plan->id, UpdatePlanData::fromPlanStatus(PlanStatus::Completed)),
         );
+
         $restart = new UpdatePlanCommand($plan->id, UpdatePlanData::fromPlanStatus(PlanStatus::Started));
 
         $this->assertSame([self::SAMPLE_SHIP_IT, PlanStatus::Completed], [$done->title, $done->status]);

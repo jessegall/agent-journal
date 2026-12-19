@@ -47,6 +47,7 @@ final class ResumeTurnDeliveryTest extends EngineTestCase
         $this->assertRaisedTimes(TurnDeliveryResumed::class, 1);
 
         Queue::assertPushed(ReplyToMessage::class, 1);
+
         Queue::assertPushed(
             ReplyToMessage::class,
             static fn (ReplyToMessage $reply): bool => $reply->messageId === 'message-2',

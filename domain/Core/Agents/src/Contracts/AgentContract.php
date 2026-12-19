@@ -1,0 +1,63 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Contracts;
+
+use App\Engine\Domains\Contracts\ApiRecord;
+use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Contracts\DriverEffort;
+use App\Engine\Drivers\Contracts\DriverModel;
+
+/**
+ * An agent as other domains get it: the actor it is, its names and what it runs on.
+ */
+interface AgentContract extends ApiRecord
+{
+    /**
+     * The actor the agent is.
+     */
+    public string $actorId { get; }
+
+    /**
+     * The account it signs in with.
+     */
+    public string $accountId { get; }
+
+    /**
+     * The number that names it.
+     */
+    public int $number { get; }
+
+    /**
+     * The name it goes by.
+     */
+    public string $name { get; }
+
+    /**
+     * The name in a list, where the number keeps subagents of one name apart.
+     */
+    public string $familyLabel { get; }
+
+    /**
+     * The class of the driver it runs on.
+     *
+     * @var class-string<Driver>
+     */
+    public string $driver { get; }
+
+    /**
+     * The model its driver runs.
+     */
+    public DriverModel $model { get; }
+
+    /**
+     * How hard the model thinks.
+     */
+    public DriverEffort $effort { get; }
+
+    /**
+     * Whether its driver started it as a subagent of its own, outside the journal.
+     */
+    public bool $isNative { get; }
+}

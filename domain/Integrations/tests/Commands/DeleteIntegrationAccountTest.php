@@ -52,6 +52,7 @@ final class DeleteIntegrationAccountTest extends EngineTestCase
         $this->dispatch(new DeleteIntegrationAccountCommand($account->id));
 
         $project = $this->domain(ProjectsApi::class)->findOrFail($import->projectId->get());
+
         $fill = Project::query()
             ->findOrFail($project->id)
             ->allOperations()

@@ -8,11 +8,13 @@ use App\Engine\Options\Option;
 use InvalidArgumentException;
 use Override;
 use PhpParser\Node;
+use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\UseItem;
+use Spatie\LaravelData\Attributes\FromContainer;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
@@ -41,6 +43,11 @@ final class ContractTypeWriter extends RefactorTool implements ArgumentReceiver
         Node\UnionType::class,
         Node\IntersectionType::class,
     ];
+
+    /**
+     * The methods that make what a class name names, from the container.
+     */
+    private const array MAKING_METHODS = ['domain', 'make'];
 
     public function __construct(private readonly string $class, private readonly string $contract) {}
 
@@ -146,17 +153,25 @@ final class ContractTypeWriter extends RefactorTool implements ArgumentReceiver
     }
 
     /**
-     * Whether the name stands in a parameter, a property or a return as its type, or names what a test gets with
-     * domain(...).
+     * Whether the name stands in a parameter, a property or a return as its type, or names what the container makes, for
+     * a test, a call of make(...) or a property filled from it.
      */
     private static function namesType(Name $name): bool
     {
         $holder = $name->getAttribute('parent');
 
         if ($holder instanceof ClassConstFetch) {
-            $call = $holder->getAttribute('parent')?->getAttribute('parent');
+            $asker = $holder->getAttribute('parent')?->getAttribute('parent');
 
-            return $call instanceof MethodCall && $call->name instanceof Identifier && $call->name->toString() === 'domain';
+            return match (true) {
+                $asker instanceof MethodCall && $asker->name instanceof Identifier => in_array(
+                    $asker->name->toString(),
+                    self::MAKING_METHODS,
+                    true,
+                ),
+                $asker instanceof Attribute => $asker->name->getLast() === class_basename(FromContainer::class),
+                default => false,
+            };
         }
 
         return array_any(self::TYPE_HOLDERS, static fn (string $type): bool => $holder instanceof $type);

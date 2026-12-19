@@ -21,8 +21,8 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use Domain\Chat\ChatApi;
 use Domain\Core\Actors\Contracts\Actors;
-use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\Agents;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Projects\Models\Project;
@@ -37,7 +37,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
 {
     public function __construct(
         private Actors $actors,
-        private AgentsApi $agents,
+        private Agents $agents,
         private ChatApi $chats,
         private Inboxes $inboxes,
         private CommandBus $commands,
@@ -133,10 +133,11 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
      */
     private function agentOf(string $inboxId): string
     {
-        return $this->inboxes->find($inboxId, InboxFilters::all()->withMembers())
-            ->flatMap(fn (InboxContract $inbox): Option => $this->agents->newestOfActorIds($inbox->memberActorIds()))
-            ->get()
-            ->actorId;
+        $inbox = $this->inboxes->findOrFail($inboxId, InboxFilters::all()->withMembers());
+
+        $agent = $this->agents->findMany(AgentFilters::forActors($inbox->memberActorIds()))->firstOrFail();
+
+        return $agent->actorId;
     }
 
     /**

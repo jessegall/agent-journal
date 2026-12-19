@@ -13,7 +13,8 @@ use App\Engine\Drivers\Accounts\Data\CreateAccountData;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Controllers\CreateChatController;
-use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\Agents;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
@@ -58,7 +59,7 @@ final class CreateChatControllerTest extends EngineTestCase
         ]);
 
         $chat = $this->domain(Inboxes::class)->findMany(InboxFilters::forActor($viewer))->first();
-        $agent = $this->domain(AgentsApi::class)->newestOfActorIds($this->domain(AgentsApi::class)->actorIds())->get();
+        $agent = $this->domain(Agents::class)->paginate(1, AgentFilters::all())->firstOrFail();
 
         $response->assertRedirect(route('chats.show', $chat->id));
         $this->assertSame(self::LABEL, $chat->label);
@@ -94,7 +95,7 @@ final class CreateChatControllerTest extends EngineTestCase
             'project' => '01JZZZZZZZZZZZZZZZZZZZZZZZ',
         ])->assertSessionHasErrors('project');
 
-        $this->assertSame([], $this->domain(AgentsApi::class)->actorIds());
+        $this->assertCount(0, $this->domain(Agents::class)->paginate(1, AgentFilters::all()));
     }
 
     public function test_without_projects_a_chat_still_starts(): void

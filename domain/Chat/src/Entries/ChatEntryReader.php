@@ -18,7 +18,8 @@ use Domain\Chat\Support\ChatAgentReader;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Support\MarkSummary;
 use Domain\Chat\Support\RecordCardRegistry;
-use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\Agents;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\Contracts\MessageContract;
@@ -34,7 +35,7 @@ final readonly class ChatEntryReader
 {
     public function __construct(
         private CurrentActor $current,
-        private AgentsApi $agents,
+        private Agents $agents,
         private RecordCardRegistry $cards,
         private MarkSummary $summaries,
         private DriverRegistry $drivers,
@@ -151,7 +152,7 @@ final readonly class ChatEntryReader
             $authors[$user->getKey()] = ChatAuthorData::ofUser($user->name);
         }
 
-        foreach ($this->agents->forActorIds($actorIds) as $agent) {
+        foreach ($this->agents->findMany(AgentFilters::forActors($actorIds)) as $agent) {
             $authors[$agent->actorId] = ChatAuthorData::ofAgent($agent->name, $this->drivers->markOf($agent->driver));
         }
 

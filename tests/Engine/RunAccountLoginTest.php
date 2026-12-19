@@ -41,10 +41,12 @@ final class RunAccountLoginTest extends EngineTestCase
         $this->assertSame('signins', new RunAccountLogin('login-1')->connection);
         $this->assertSame('images', new PrepareProviderImage('claude')->connection);
         $this->assertSame('images', new BuildEveryAgentImage()->connection);
+
         $this->assertGreaterThan(
             new PrepareProviderImage('claude')->timeout,
             config('queue.connections.images.retry_after'),
         );
+
         $this->assertGreaterThan(
             new RunAccountLogin('login-1')->timeout,
             config('queue.connections.signins.retry_after'),

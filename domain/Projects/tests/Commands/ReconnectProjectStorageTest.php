@@ -52,6 +52,7 @@ final class ReconnectProjectStorageTest extends EngineTestCase
         $this->reconnect($project, $storage, '/projects/atlas');
 
         $this->assertSame(ProjectStorageStatus::NotChecked, $storage->fresh()->status);
+
         Bus::assertDispatched(
             InspectFolder::class,
             static fn (InspectFolder $job): bool => $job->storageId === $storage->id,

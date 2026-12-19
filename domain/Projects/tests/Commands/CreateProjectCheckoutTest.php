@@ -36,6 +36,7 @@ final class CreateProjectCheckoutTest extends EngineTestCase
         $this->assertSame(ProjectCheckoutStatus::Preparing, $checkout->status);
         $this->assertSame($actorId, $checkout->actor_id);
         $this->assertSame($project->getFolderStorage()->id, $checkout->storage_id);
+
         Bus::assertDispatched(
             PrepareProjectCheckout::class,
             static fn (PrepareProjectCheckout $job): bool => $job->operationId === $checkout->operation_id,
@@ -81,6 +82,7 @@ final class CreateProjectCheckoutTest extends EngineTestCase
         $project = $this->readyProject();
 
         $first = $this->createCheckoutFor($project, FolderMode::ProjectFolder);
+
         $second = $this->asActor(
             $this->newActor(),
             fn (): ProjectCheckout => $this->createCheckoutFor($project, FolderMode::ProjectFolder),

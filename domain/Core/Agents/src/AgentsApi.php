@@ -4,19 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents;
 
-use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\ActorResolver;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\Contracts\DomainApi;
-use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Domains\Concerns\AccessesResources;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\Option;
-use App\Http\Data\ListPageItemData;
-use App\Http\Data\ReaderSettingData;
+use App\Engine\States\ActorState;
+use App\Engine\States\KnownFrameReader;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Commands\StartConversation\StartConversationCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
+use Domain\Core\Agents\Contracts\AgentAssignmentContract;
 use Domain\Core\Agents\Contracts\AgentNotice;
+use Domain\Core\Agents\Contracts\Agents;
 use Domain\Core\Agents\Data\AgentReaderData;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Data\CreateAgentData;
@@ -25,150 +27,60 @@ use Domain\Core\Agents\Data\StartConversationData;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Data\UpdateAgentData;
+use Domain\Core\Agents\Dto\AgentStatus;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
-use Domain\Core\Agents\Resources\AgentAssignmentResource;
 use Domain\Core\Agents\Resources\AgentResource;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
+use Domain\Core\Agents\States\Contracts\ReplyOwingState;
+use Domain\Core\Agents\States\WaitingState;
+use Domain\Core\Agents\Support\AgentRunnerResolver;
+use Override;
 use Spatie\LaravelData\Optional;
 
 /**
- * The reads and writes of the Agents domain.
+ * The reads and writes of the agents for other domains.
  */
-final readonly class AgentsApi implements DomainApi
+final readonly class AgentsApi implements Agents
 {
     /**
-     * The name of the query value that holds the page of a list of subagents.
+     * @use AccessesResources<Agent, AgentResource, AgentFilters>
      */
-    public const string CHILDREN_PAGE = 'children';
+    use AccessesResources;
 
     public function __construct(
         private CommandBus $commands,
+        private ActorResolver $actors,
+        private KnownFrameReader $frames,
+        private AgentRunnerResolver $runners,
     ) {}
 
+    // ----------[ Agents ]----------
+
     /**
-     * Finds the agent with the id, if there is one.
-     *
-     * @param  string  $id
-     * @return Option<AgentResource>
+     * {@inheritDoc}
      */
-    public function find(string $id): Option
+    #[Override]
+    public function statusIn(string $actorId, string $inboxId): AgentStatus
     {
-        return Agent::findById($id)->map(static fn (Agent $agent): AgentResource => $agent->asResource());
+        $actor = $this->actors->actorOf($actorId);
+        $states = $this->frames->statesOf($actor);
+        $wait = array_find($states, static fn (ActorState $state): bool => $state instanceof WaitingState);
+
+        $owesReply = array_any(
+            $states,
+            static fn (ActorState $state): bool => $state instanceof ReplyOwingState && $state->awaitsTurnIn($inboxId),
+        );
+
+        $awaited = Option::fromValue($wait)->map(static fn (WaitingState $state): string => $state->title);
+        $runsElsewhere = $this->runners->claimingRunnerOf($actorId)->isDefined();
+
+        return new AgentStatus($owesReply, $runsElsewhere, $awaited);
     }
 
     /**
-     * Returns the agent with the id, and fails when there is none.
+     * {@inheritDoc}
      */
-    public function findOrFail(string $id): AgentResource
-    {
-        return Agent::query()->findOrFail($id)->asResource();
-    }
-
-    /**
-     * Finds the agent of the actor, if there is one.
-     *
-     * @param  Actor  $actor
-     * @return Option<AgentResource>
-     */
-    public function forActor(Actor $actor): Option
-    {
-        return Agent::query()
-            ->forActor($actor)
-            ->option()
-            ->map(static fn (Agent $agent): AgentResource => $agent->asResource());
-    }
-
-    /**
-     * The record forActor() finds; refused as not found when there is none.
-     */
-    public function forActorOrFail(Actor $actor): AgentResource
-    {
-        return Agent::query()->forActor($actor)->firstOrFail()->asResource();
-    }
-
-    /**
-     * The newest agent among these actors, the one to show for several agents; none when no actor is an agent.
-     *
-     * @param  list<string>  $actorIds
-     * @return Option<AgentResource>
-     */
-    public function newestOfActorIds(array $actorIds): Option
-    {
-        return Agent::query()
-            ->forActorIds($actorIds)
-            ->newestNumberFirst()
-            ->option()
-            ->map(static fn (Agent $agent): AgentResource => $agent->asResource());
-    }
-
-    /**
-     * The agents that are the profiles of these actors.
-     *
-     * @param  list<string>  $actorIds
-     * @return Collection<int, AgentResource>
-     */
-    public function forActorIds(array $actorIds): Collection
-    {
-        return Agent::query()
-            ->forActorIds($actorIds)
-            ->get()
-            ->load('account')
-            ->map(static fn (Agent $agent): AgentResource => $agent->asResource());
-    }
-
-    /**
-     * The actor id of every agent.
-     *
-     * @return list<string>
-     */
-    public function actorIds(): array
-    {
-        return Agent::query()->pluck('actor_id')->values()->all();
-    }
-
-    /**
-     * Whether the actor is an agent.
-     */
-    public function isAgent(string $actorId): bool
-    {
-        return Agent::query()->forActorIds([$actorId])->exists();
-    }
-
-    /**
-     * Starts a conversation of the acting actor with a new agent on the account, on the driver, model and effort given,
-     * and gives back the agent's actor and their inbox.
-     *
-     * @param  string  $accountId
-     * @param  string  $label
-     * @param  class-string<Driver>  $driver
-     * @param  string  $model
-     * @param  string  $effort
-     * @param  string|Optional  $name
-     * @return StartedConversationData
-     */
-    public function startConversation(
-        string $accountId,
-        string $label,
-        string $driver,
-        string $model,
-        string $effort,
-        string|Optional $name = new Optional(),
-    ): StartedConversationData {
-        $agent = CreateAgentData::new($driver, $model, $effort, $name);
-
-        $data = StartConversationData::new($label, $agent);
-
-        return $this->commands->dispatch(new StartConversationCommand($accountId, $data));
-    }
-
-    /**
-     * The agent's model and effort as dropdowns, each value with the address that sets it.
-     *
-     * @param  string  $agentId
-     * @return list<ReaderSettingData>
-     */
+    #[Override]
     public function settings(string $agentId): array
     {
         $agent = Agent::query()->findOrFail($agentId);
@@ -177,37 +89,55 @@ final readonly class AgentsApi implements DomainApi
     }
 
     /**
-     * Updates the agent.
+     * {@inheritDoc}
      */
-    public function update(
-        string $agentId,
-        string|Optional $name = new Optional(),
-        string|Optional $model = new Optional(),
-        string|Optional $effort = new Optional(),
-    ): AgentResource {
-        $data = UpdateAgentData::new($name, $model, $effort);
+    #[Override]
+    public function startConversation(
+        string $accountId,
+        string $label,
+        string $driver,
+        string $model,
+        string $effort,
+        string|Option|null $name = null,
+    ): StartedConversationData {
+        $agentName = Option::ensure($name)->getOrElse(Optional::create());
+        $agent = CreateAgentData::new($driver, $model, $effort, $agentName);
+        $data = StartConversationData::new($label, $agent);
 
-        return $this->commands->dispatch(new UpdateAgentCommand($agentId, $data));
+        return $this->commands->dispatch(new StartConversationCommand($accountId, $data));
     }
 
     /**
-     * Lets the agent go on with another account, from its next turn on.
+     * {@inheritDoc}
      */
+    #[Override]
+    public function update(string $agentId, string $model, string $effort): void
+    {
+        $data = UpdateAgentData::new(model: $model, effort: $effort);
+
+        $this->commands->dispatch(new UpdateAgentCommand($agentId, $data));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function switchAccount(
         string $agentId,
         string $accountId,
         string $model,
         string $effort,
         bool $isHandover = false,
-    ): AgentResource {
+    ): void {
         $data = SwitchAgentAccountData::new($model, $effort, $isHandover);
 
-        return $this->commands->dispatch(new SwitchAgentAccountCommand($agentId, $accountId, $data));
+        $this->commands->dispatch(new SwitchAgentAccountCommand($agentId, $accountId, $data));
     }
 
     /**
-     * Holds work that waits for an agent running in a place of its own, which its program is sent at its next hook.
+     * {@inheritDoc}
      */
+    #[Override]
     public function holdNotice(AgentNotice $notice): void
     {
         $data = HoldAgentNoticeData::new($notice->source(), $notice->text(), $notice->messageInboxId());
@@ -215,36 +145,12 @@ final readonly class AgentsApi implements DomainApi
         $this->commands->dispatch(new HoldAgentNoticeCommand($notice->actorId(), $data));
     }
 
-    /**
-     * One page of the subagents started in the subject, the newest first; a page past the last gives the last page.
-     *
-     * @param  string  $subject
-     * @param  int  $size
-     * @return LengthAwarePaginator<int, ListPageItemData>
-     */
-    public function subagents(string $subject, int $size): LengthAwarePaginator
-    {
-        $subagents = Agent::query()->inSubject($subject)->newestNumberFirst();
-        $page = $subagents->clone()->paginate($size, pageName: self::CHILDREN_PAGE);
-        $lastPage = $page->lastPage();
-
-        if ($page->currentPage() > $lastPage) {
-            $page = $subagents->paginate($size, pageName: self::CHILDREN_PAGE, page: $lastPage);
-        }
-
-        return $page->through(static fn (Agent $agent): ListPageItemData => $agent->toListItem());
-    }
+    // ----------[ Assignments ]----------
 
     /**
-     * The receipt of an earlier request of the same parent, refused when its key names other work now; none for a new
-     * request.
-     *
-     * @param  string  $parentActorId
-     * @param  string  $subject  what the parent was working on when it asked
-     * @param  string  $requestDigest  the digest that recognises the request
-     * @param  string  $inputDigest  the digest of what the request asks for
-     * @return Option<AgentAssignmentResource>
+     * {@inheritDoc}
      */
+    #[Override]
     public function previousAssignment(
         string $parentActorId,
         string $subject,
@@ -258,22 +164,13 @@ final readonly class AgentsApi implements DomainApi
             ->option()
             ->flatMap(static fn (Agent $parent): Option => $parent->firstAssignmentsForRequest($requestDigest))
             ->map(static fn (AgentAssignment $assignment): AgentAssignment => $assignment->recall($receipt))
-            ->map(static fn (AgentAssignment $recalled): AgentAssignmentResource => $recalled->asResource());
+            ->map(static fn (AgentAssignment $recalled): AgentAssignmentContract => $recalled->asResource());
     }
 
     /**
-     * Makes the child agent the journal subagent of the parent for the work, and gives back the receipt; a repeated
-     * request gives back the first receipt.
-     *
-     * @param  string  $parentActorId
-     * @param  string  $childActorId
-     * @param  string  $inboxId
-     * @param  string  $messageId
-     * @param  string  $subject  what the parent was working on when it asked
-     * @param  string  $requestDigest  the digest that recognises the request
-     * @param  string  $inputDigest  the digest of what the request asks for
-     * @return AgentAssignmentResource
+     * {@inheritDoc}
      */
+    #[Override]
     public function assignSubagent(
         string $parentActorId,
         string $childActorId,
@@ -282,10 +179,29 @@ final readonly class AgentsApi implements DomainApi
         string $subject,
         string $requestDigest,
         string $inputDigest,
-    ): AgentAssignmentResource {
+    ): void {
         $data = AssignmentReceiptData::of($subject, $requestDigest, $inputDigest);
+
         $command = new AssignSubagentCommand($parentActorId, $childActorId, $inboxId, $messageId, $data);
 
-        return $this->commands->dispatch($command);
+        $this->commands->dispatch($command);
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * @return ModelQuery<Agent>
+     */
+    private function records(): ModelQuery
+    {
+        return Agent::query();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    private function unfiltered(): AgentFilters
+    {
+        return AgentFilters::all();
     }
 }

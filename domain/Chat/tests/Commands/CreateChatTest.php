@@ -21,7 +21,8 @@ use Domain\Chat\Data\FirstMessageData;
 use Domain\Chat\Data\HiddenProfileData;
 use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Core\Actors\Contracts\Actors;
-use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\Agents;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Contracts\Inboxes;
@@ -115,7 +116,7 @@ final class CreateChatTest extends EngineTestCase
             ModelNotFoundException::class,
         );
 
-        $this->assertSame([], $this->domain(AgentsApi::class)->actorIds());
+        $this->assertCount(0, $this->domain(Agents::class)->paginate(1, AgentFilters::all()));
         $this->assertCount(0, $this->domain(Inboxes::class)->findMany(InboxFilters::forActor($actor)));
     }
 
@@ -164,7 +165,7 @@ final class CreateChatTest extends EngineTestCase
         $command = new CreateChatCommand(self::ACCOUNT, $data, None::create(), new Some($hidden->id));
 
         $this->assertThrows(fn () => $this->dispatch($command), ProfileRefused::class);
-        $this->assertSame([], $this->domain(AgentsApi::class)->actorIds());
+        $this->assertCount(0, $this->domain(Agents::class)->paginate(1, AgentFilters::all()));
     }
 
     public function test_a_chat_with_a_subject_is_linked_to_that_record(): void
@@ -208,7 +209,7 @@ final class CreateChatTest extends EngineTestCase
         $message = $inboxes->findMessages(MessageFilters::inInbox($created->id)->last(1))->values()->sole();
         $read = $this->app->make(MessageTextWriter::class)->textsOf($created->id, [$message->id], $this->actor());
 
-        $agentActorIds = $this->domain(AgentsApi::class)->actorIds();
+        $agentActorIds = $this->domain(Agents::class)->paginate(10, AgentFilters::all())->pluck('actorId')->all();
 
         $profileIds = array_unique(
             array_map(

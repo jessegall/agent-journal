@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Domain\Terminals\Menus;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
-use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Core\Agents\Contracts\Agents;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Models\TerminalChat;
 
@@ -15,21 +16,21 @@ use Domain\Terminals\Models\TerminalChat;
  */
 final readonly class ChatAgentReader
 {
-    public function __construct(private AgentsApi $agents, private AccountProviderRegistry $providers) {}
+    public function __construct(private Agents $agents, private AccountProviderRegistry $providers) {}
 
     /**
      * The agent of the conversation.
      */
-    public function agentOf(TerminalChat $chat): AgentResource
+    public function agentOf(TerminalChat $chat): AgentContract
     {
-        return $this->agents->forActorIds([$chat->agent_actor_id])->sole();
+        return $this->agents->findMany(AgentFilters::forActors($chat->agent_actor_id))->sole();
     }
 
     /**
      * The agents of the conversations, read at once, by the id of their actor.
      *
      * @param  array<int, TerminalChat>  $chats
-     * @return array<string, AgentResource>
+     * @return array<string, AgentContract>
      */
     public function agentsOf(array $chats): array
     {
@@ -37,13 +38,13 @@ final readonly class ChatAgentReader
         $unique = array_unique($chatActorIds);
         $actorIds = array_values($unique);
 
-        return $this->agents->forActorIds($actorIds)->keyBy('actorId')->all();
+        return $this->agents->findMany(AgentFilters::forActors($actorIds))->keyBy('actorId')->all();
     }
 
     /**
      * The agent's account, model and effort, with the program its driver runs.
      */
-    public function selectionOf(AgentResource $agent): StartSelection
+    public function selectionOf(AgentContract $agent): StartSelection
     {
         return StartSelection::ofAgent($agent, $this->providers->ofDriver($agent->driver));
     }
@@ -51,7 +52,7 @@ final readonly class ChatAgentReader
     /**
      * What each agent runs on, by the same keys as the agents.
      *
-     * @param  array<string, AgentResource>  $agents
+     * @param  array<string, AgentContract>  $agents
      * @return array<string, StartSelection>
      */
     public function selectionsOf(array $agents): array

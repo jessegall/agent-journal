@@ -8,6 +8,7 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
+use Domain\Core\Agents\Contracts\AgentAssignmentContract;
 use Domain\Core\Agents\Models\Agent;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -18,7 +19,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  */
 #[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
-final class AgentAssignmentResource extends JournalResource
+final class AgentAssignmentResource extends JournalResource implements AgentAssignmentContract
 {
     /**
      * @param  string  $id

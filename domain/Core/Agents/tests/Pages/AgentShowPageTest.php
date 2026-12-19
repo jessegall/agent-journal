@@ -28,10 +28,10 @@ use App\Http\Data\DialogReferenceData;
 use App\Http\Support\AgentFilesDialog;
 use Domain\Comments\Http\CommentForm;
 use Domain\Core\Actors\Contracts\Actors;
-use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
+use Domain\Core\Agents\Contracts\Agents;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
@@ -333,6 +333,7 @@ final class AgentShowPageTest extends EngineTestCase
         $target = $this->codexAccount('Home');
         $provider = new CodexAccountProvider();
         $groups = $this->get("/agents/{$agent->id}")->inertiaProps('reader.menu.forms');
+
         $form = array_find(
             $groups,
             static fn (array $found): bool => $found['dialog']['key'] === DialogReferenceData::to(
@@ -397,7 +398,7 @@ final class AgentShowPageTest extends EngineTestCase
 
         $this->play($runId, 'claude', 'subagent start');
 
-        $agents = $this->domain(AgentsApi::class);
+        $agents = $this->domain(Agents::class);
         $parent = $agents->findOrFail($host->id);
         $child = Agent::query()->findOrFail($this->newestSubagentIn('7')->id);
 

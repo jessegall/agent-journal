@@ -64,6 +64,7 @@ final class CreateHiddenProfileTest extends EngineTestCase
             fn () => $this->dispatch(new UpdateProfileCommand($hidden->id, UpdateProfileData::new('Mine'))),
             ProfileRefused::class,
         );
+
         $this->assertThrows(fn () => $this->dispatch(new DeleteProfileCommand($hidden->id)), ProfileRefused::class);
     }
 

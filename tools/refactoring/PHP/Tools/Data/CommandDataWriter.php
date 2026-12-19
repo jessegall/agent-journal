@@ -165,6 +165,7 @@ final class CommandDataWriter extends RefactorTool
                     new ConstFetch(new Name('null')),
                     self::optionalTypeOf($held),
                 );
+
                 $types[$name] = "{$held}|Option<{$held}>|null";
             }
 
@@ -174,6 +175,7 @@ final class CommandDataWriter extends RefactorTool
                 $taken = new Param(new Variable($name), $default, $type);
 
                 $default === null ? $required[$name] = $taken : $optional[$name] = $taken;
+
                 $types[$name] = $documented[$name] ?? new Standard()->prettyPrint([$type]);
             }
         }
@@ -270,6 +272,7 @@ final class CommandDataWriter extends RefactorTool
     private static function commentOf(array $types): string
     {
         $comment = "/**\n * The values, checked by their rules.\n */";
+
         $saysMore = array_any(
             $types,
             static fn (string $type): bool => str_contains($type, '<') || str_contains($type, '{'),
@@ -414,6 +417,7 @@ final class CommandDataWriter extends RefactorTool
             $statement = $call->getAttribute('parent');
             $closure = $call->args[0]->value ?? null;
             $refusal = $call->args[1]->value ?? null;
+
             $isAssert = $refusal instanceof ClassConstFetch
                 && $refusal->class instanceof Name
                 && $refusal->class->getLast() === class_basename(ValidationException::class);
@@ -440,6 +444,7 @@ final class CommandDataWriter extends RefactorTool
                 $file->replace($reads[0], $made->expr);
 
                 $block = $statement->getAttribute('parent');
+
                 $block->stmts = array_values(
                     array_filter($statements, static fn (Node $kept): bool => $kept !== $before),
                 );

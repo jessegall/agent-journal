@@ -16,7 +16,6 @@ use App\Engine\Sessions\Data\SessionVersionData;
 use App\Engine\Sessions\Dto\AgentActivity;
 use App\Engine\Sessions\Dto\RecordAgentSessionData;
 use App\Engine\Sessions\Events\AgentSessionForgotten;
-use App\Engine\Sessions\Models\Concerns\UsesProgramImage;
 use App\Engine\Sessions\Resources\AgentSessionResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -46,8 +45,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> onDriver(class-string<\App\Engine\Drivers\Contracts\Driver> $driver)
  * @method static \App\Engine\Domains\ModelQuery<static> onImage(string $digest)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- * @method static \App\Engine\Domains\ModelQuery<static> usingImages(list<string> $digests)
- * @method static \App\Engine\Domains\ModelQuery<static> usingProof(string $proof)
  *
  * @mixin \Eloquent
  */
@@ -55,7 +52,6 @@ use Override;
 final class AgentSession extends RootModel
 {
     use BelongsToOneActor;
-    use UsesProgramImage;
 
     /**
      * @column program_image \App\Engine\Options\ClearableOption<\App\Engine\Drivers\Data\ProgramImageData>

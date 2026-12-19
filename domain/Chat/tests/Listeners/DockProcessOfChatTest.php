@@ -92,6 +92,7 @@ final class DockProcessOfChatTest extends EngineTestCase
         $this->dispatch(new StopDriverRunCommand($run->id));
 
         $shell = ShellCall::requested('call-1', 'make');
+
         $call = new HookCall(
             'PreToolUse',
             [],

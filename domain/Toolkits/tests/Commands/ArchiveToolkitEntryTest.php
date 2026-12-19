@@ -34,11 +34,13 @@ final class ArchiveToolkitEntryTest extends EngineTestCase
 
         $this->assertSame(2, $archived->version);
         $this->assertTrue($this->domain(ToolkitsApi::class)->find($search->id)->isEmpty());
+
         $this->assertTrue(
             $this->app->make(RecordTypeRegistry::class)
                 ->findRecord(RecordReference::to(ToolkitEntry::class, $search->id))
                 ->isEmpty(),
         );
+
         $this->assertSame(1, $archived->countRevisions());
         $this->assertRaised(ToolkitEntryArchived::class);
         $this->assertSame('search-2', $this->createEntry('search', $this->kitValue(['rg@1']))->key);

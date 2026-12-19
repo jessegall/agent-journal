@@ -10,7 +10,7 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Terminals\Dto\Builders\StartSelectionBuilder;
 
 /**
@@ -82,7 +82,7 @@ final class StartSelection extends JournalDto
     /**
      * What the agent runs on: the program of its account, its account, its model and its effort.
      */
-    public static function ofAgent(AgentResource $agent, AccountProvider $provider): self
+    public static function ofAgent(AgentContract $agent, AccountProvider $provider): self
     {
         return new self(
             program: new Some($provider->key()),

@@ -92,6 +92,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
             [$message->id],
             $inboxes->messageHeaders(MessageFilters::inInbox($chat->inbox_id)->unreadBy($agent))->keys()->all(),
         );
+
         $this->assertSame(1, DriverRun::query()->count());
         $this->assertSame(1, substr_count($firstContext, $message->body));
         $this->assertStringNotContainsString($message->body, $nextContext);
@@ -190,10 +191,12 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         );
 
         $this->assertStringContainsString($message->body, $context);
+
         $this->assertSame(
             [],
             $inboxes->messageHeaders(MessageFilters::inInbox($chat->inbox_id)->unreadBy($agent))->keys()->all(),
         );
+
         $this->assertStringNotContainsString($message->body, $again);
     }
 

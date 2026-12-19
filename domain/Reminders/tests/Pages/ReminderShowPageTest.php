@@ -49,6 +49,7 @@ final class ReminderShowPageTest extends EngineTestCase
     {
         $reminder = $this->reminder();
         $forms = $this->get("/reminders/{$reminder->id}")->inertiaProps('reader.menu.forms');
+
         $due = array_find(
             $forms,
             static fn (array $form): bool => $form['dialog']['key'] === DialogReferenceData::to(

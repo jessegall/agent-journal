@@ -19,8 +19,8 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
+use Domain\Skills\Commands\ReadSkill\ReadSkillCommand;
 use Domain\Skills\Data\CreateSkillData;
-use Domain\Skills\SkillsApi;
 use Domain\Skills\States\ReadSkillsState;
 
 #[StateTest(ReadSkillsState::class)]
@@ -32,7 +32,6 @@ final class ReadSkillsStateTest extends EngineTestCase
     {
         $user = $this->actor();
         $agent = $this->agent();
-        $skills = $this->domain(SkillsApi::class);
 
         $skill = $this->dispatch(
             new CreateSkillCommand(
@@ -56,7 +55,7 @@ final class ReadSkillsStateTest extends EngineTestCase
         $held = $this->tool($agent, ToolType::Write);
         $reading = $this->tool($agent, ToolType::Read);
 
-        $this->asActor($agent, fn () => $skills->read($skill->id));
+        $this->asActor($agent, fn () => $this->dispatch(new ReadSkillCommand($skill->id)));
 
         $afterReading = $this->tool($agent, ToolType::Write);
 
@@ -95,7 +94,6 @@ final class ReadSkillsStateTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->agent();
-        $skills = $this->domain(SkillsApi::class);
 
         $first = $this->dispatch(
             new CreateSkillCommand(
@@ -109,7 +107,7 @@ final class ReadSkillsStateTest extends EngineTestCase
         );
 
         $this->beginSession($agent);
-        $this->asActor($agent, fn () => $skills->read($first->id));
+        $this->asActor($agent, fn () => $this->dispatch(new ReadSkillCommand($first->id)));
         $this->beginSession($agent);
 
         $readings = ActorFrame::query()->forActor($agent->getKey())->forTypes(['skills.read'])->get();
@@ -123,7 +121,6 @@ final class ReadSkillsStateTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->agent();
-        $skills = $this->domain(SkillsApi::class);
 
         $first = $this->dispatch(
             new CreateSkillCommand(

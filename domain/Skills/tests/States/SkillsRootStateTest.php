@@ -18,8 +18,8 @@ use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
+use Domain\Skills\Commands\ReadSkill\ReadSkillCommand;
 use Domain\Skills\Data\CreateSkillData;
-use Domain\Skills\SkillsApi;
 use Domain\Skills\States\SkillsRootState;
 
 #[StateTest(SkillsRootState::class)]
@@ -31,7 +31,6 @@ final class SkillsRootStateTest extends EngineTestCase
     {
         $user = $this->actor();
         $agent = $this->agent();
-        $skills = $this->domain(SkillsApi::class);
 
         $skill = $this->dispatch(
             new CreateSkillCommand(
@@ -50,7 +49,7 @@ final class SkillsRootStateTest extends EngineTestCase
             ),
         );
 
-        $this->asActor($agent, fn () => $skills->read($skill->id));
+        $this->asActor($agent, fn () => $this->dispatch(new ReadSkillCommand($skill->id)));
 
         $response = $this->beginSession($agent);
 
@@ -70,7 +69,6 @@ final class SkillsRootStateTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->agent();
-        $skills = $this->domain(SkillsApi::class);
 
         $skill = $this->dispatch(
             new CreateSkillCommand(
@@ -85,7 +83,7 @@ final class SkillsRootStateTest extends EngineTestCase
 
         $this->beginSession($agent);
 
-        $this->asActor($agent, fn () => $skills->read($skill->id));
+        $this->asActor($agent, fn () => $this->dispatch(new ReadSkillCommand($skill->id)));
 
         $readInFirst = $this->usesUntilHeld($agent);
 
@@ -93,7 +91,7 @@ final class SkillsRootStateTest extends EngineTestCase
 
         $heldInSecond = $this->usesUntilHeld($agent);
 
-        $this->asActor($agent, fn () => $skills->read($skill->id));
+        $this->asActor($agent, fn () => $this->dispatch(new ReadSkillCommand($skill->id)));
 
         $readInSecond = $this->usesUntilHeld($agent);
 

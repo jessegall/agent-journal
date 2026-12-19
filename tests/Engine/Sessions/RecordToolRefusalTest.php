@@ -74,6 +74,7 @@ final class RecordToolRefusalTest extends EngineTestCase
     private function startRun(): string
     {
         $actorId = $this->actor()->getKey();
+
         $command = new CreateDriverRunCommand(
             $actorId,
             'chat',

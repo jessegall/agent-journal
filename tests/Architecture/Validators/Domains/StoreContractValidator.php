@@ -41,7 +41,7 @@ final readonly class StoreContractValidator extends CodeValidator
     ];
 
     /**
-     * The calls that end a query in a read or an aggregate.
+     * The calls that end a query in a read or an aggregate, and the read of the states on an actor's stack.
      */
     private const array QUERY_ENDS = [
         'get',
@@ -59,6 +59,7 @@ final readonly class StoreContractValidator extends CodeValidator
         'value',
         'paginate',
         'all',
+        'statesOf',
     ];
 
     /**
@@ -74,7 +75,7 @@ final readonly class StoreContractValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'store-contract:4';
+        return 'store-contract:5';
     }
 
     /**
@@ -99,7 +100,7 @@ final readonly class StoreContractValidator extends CodeValidator
     public function message(): string
     {
         return 'A store of the engine is named Store and implements ResourceStore, the API of a domain is named Api and '
-            .'implements DomainApi, and each method of either reads records through a query or dispatches a command. Add the '
+            .'implements DomainApi, and each method of either reads records through a query, reads the states of an actor or dispatches a command. Add the '
             .'interface with php tools/refactor store-interfaces --apply; move any other method out of the class.';
     }
 
@@ -198,7 +199,10 @@ final readonly class StoreContractValidator extends CodeValidator
      */
     private static function implementsContract(Class_ $class, string $contract): bool
     {
-        $isNamed = array_any($class->implements, static fn (Name $named): bool => $named->getLast() === class_basename($contract));
+        $isNamed = array_any(
+            $class->implements,
+            static fn (Name $named): bool => $named->getLast() === class_basename($contract),
+        );
 
         return $isNamed || ($contract === DomainApi::class
             && ParsedFile::extendsType((string) $class->namespacedName, DomainApi::class));
@@ -269,7 +273,7 @@ final readonly class StoreContractValidator extends CodeValidator
                             "13\tShelfLookups implements ResourceStore and is not named Store",
                             "14\tBooksStore is named Store and does not implement ResourceStore",
                             "36\tBooksStore::titleOf neither queries nor dispatches",
-                            "58\tLampsApi is named Api and does not implement DomainApi",
+                            "66\tLampsApi is named Api and does not implement DomainApi",
                         ],
                         leftAfterTool: [
                             "13\tShelfLookups implements ResourceStore and is not named Store",

@@ -82,16 +82,19 @@ final class CommandCardTest extends EngineTestCase
     public function test_a_background_command_that_runs_offers_stop_and_one_waited_for_says_when_its_output_shows(): void
     {
         $now = CarbonImmutable::now();
+
         $background = CommandCardData::ofObservation(
             $this->process(ProcessStatus::Running, new Some('server')),
             '/chats',
             $now,
         );
+
         $waited = CommandCardData::ofObservation(
             $this->process(ProcessStatus::Running, None::create()),
             '/chats',
             $now,
         );
+
         $stopped = CommandCardData::ofObservation(
             $this->process(ProcessStatus::Stopped, new Some('server')),
             '/chats',

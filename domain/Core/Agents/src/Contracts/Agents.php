@@ -1,0 +1,116 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Contracts;
+
+use App\Engine\Domains\Contracts\ResourceApi;
+use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Options\Option;
+use App\Http\Data\ReaderSettingData;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\Data\StartedConversationData;
+use Domain\Core\Agents\Dto\AgentStatus;
+use Illuminate\Container\Attributes\Bind;
+
+/**
+ * The agents as other domains reach them.
+ *
+ * @extends ResourceApi<AgentContract, AgentFilters>
+ */
+#[Bind(AgentsApi::class)]
+interface Agents extends ResourceApi
+{
+    /**
+     * How the agent stands in the inbox while it runs no turn.
+     */
+    public function statusIn(string $actorId, string $inboxId): AgentStatus;
+
+    /**
+     * The agent's model and effort as dropdowns, each value with the address that saves it; none when it offers no choice.
+     *
+     * @param  string  $agentId
+     * @return list<ReaderSettingData>
+     */
+    public function settings(string $agentId): array;
+
+    /**
+     * Starts a conversation of the acting actor with a new agent on the account.
+     *
+     * @param  string  $accountId
+     * @param  string  $label
+     * @param  class-string<Driver>  $driver
+     * @param  string  $model
+     * @param  string  $effort
+     * @param  string|Option<string>|null  $name  the agent's name, which follows from its number when left out
+     * @return StartedConversationData
+     */
+    public function startConversation(
+        string $accountId,
+        string $label,
+        string $driver,
+        string $model,
+        string $effort,
+        string|Option|null $name = null,
+    ): StartedConversationData;
+
+    /**
+     * Puts the agent on the model and the effort, from its next turn on.
+     */
+    public function update(string $agentId, string $model, string $effort): void;
+
+    /**
+     * Lets the agent go on with another account, from its next turn on.
+     */
+    public function switchAccount(
+        string $agentId,
+        string $accountId,
+        string $model,
+        string $effort,
+        bool $isHandover = false,
+    ): void;
+
+    /**
+     * Holds work that waits for an agent running in a place of its own, which its program is sent at its next hook.
+     */
+    public function holdNotice(AgentNotice $notice): void;
+
+    /**
+     * The work an earlier request of the parent gave, refused when the request names other work now; none for a new
+     * request.
+     *
+     * @param  string  $parentActorId
+     * @param  string  $subject  what the parent was working on then
+     * @param  string  $requestDigest  the digest that recognises the request
+     * @param  string  $inputDigest  the digest of the work the request names
+     * @return Option<AgentAssignmentContract>
+     */
+    public function previousAssignment(
+        string $parentActorId,
+        string $subject,
+        string $requestDigest,
+        string $inputDigest,
+    ): Option;
+
+    /**
+     * Makes the child the subagent of the parent for the work the message holds; a repeated request changes nothing.
+     *
+     * @param  string  $parentActorId
+     * @param  string  $childActorId
+     * @param  string  $inboxId
+     * @param  string  $messageId
+     * @param  string  $subject  what the parent was working on then
+     * @param  string  $requestDigest  the digest that recognises the request
+     * @param  string  $inputDigest  the digest of the work the request names
+     */
+    public function assignSubagent(
+        string $parentActorId,
+        string $childActorId,
+        string $inboxId,
+        string $messageId,
+        string $subject,
+        string $requestDigest,
+        string $inputDigest,
+    ): void;
+}

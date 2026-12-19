@@ -47,6 +47,7 @@ final class CreatePublicationVersionTest extends EngineTestCase
         $late = $this->dispatch(
             new CreatePublicationVersionCommand($actorId, 0, self::filesOf('bbbb')),
         )->selectedDigest->get();
+
         $newest = $this->dispatch(
             new CreatePublicationVersionCommand($actorId, 1, self::filesOf('cccc')),
         )->selectedDigest->get();
@@ -85,6 +86,7 @@ final class CreatePublicationVersionTest extends EngineTestCase
         $newest = $this->dispatch(
             new CreatePublicationVersionCommand($actorId, 2, self::filesOf('cccc')),
         )->selectedDigest->get();
+
         $late = $this->dispatch(
             new CreatePublicationVersionCommand($actorId, 1, self::filesOf('bbbb')),
         )->selectedDigest->get();

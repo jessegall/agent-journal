@@ -127,6 +127,7 @@ final class CreateProjectTest extends EngineTestCase
         $this->assertThrows(fn () => $this->dispatch(new CreateProjectCommand(
             CreateProjectData::new('  ', folder: '/Users/someone/projects/agent-journal'),
         )), ValidationException::class);
+
         $this->assertDatabaseCount('projects', 0);
     }
 }

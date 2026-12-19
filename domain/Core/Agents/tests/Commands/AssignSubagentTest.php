@@ -6,9 +6,9 @@ namespace Domain\Core\Agents\Tests\Commands;
 
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
+use Domain\Core\Agents\Contracts\Agents;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Enums\SubagentType;
@@ -34,7 +34,7 @@ final class AssignSubagentTest extends EngineTestCase
         $this->recordEvents();
 
         $assignment = $this->assign($parent, $child, 'Read the routes.');
-        $linked = $this->domain(AgentsApi::class)->findOrFail($child->id);
+        $linked = $this->domain(Agents::class)->findOrFail($child->id);
 
         $this->assertSame([$parent->id, SubagentType::Journal, self::SUBJECT], [
             $linked->parentId->get(),
@@ -84,7 +84,7 @@ final class AssignSubagentTest extends EngineTestCase
         [$parent, $child] = $this->family();
 
         $assignment = $this->assign($parent, $child, 'Read the routes.');
-        $agents = $this->domain(AgentsApi::class);
+        $agents = $this->domain(Agents::class);
 
         $this->dispatch(new DeleteAgentCommand($child->id, DeleteAgentData::new()));
         $this->dispatch(new DeleteAgentCommand($parent->id, DeleteAgentData::new()));

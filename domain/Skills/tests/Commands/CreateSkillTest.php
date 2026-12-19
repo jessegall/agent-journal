@@ -61,6 +61,7 @@ final class CreateSkillTest extends EngineTestCase
             ),
             ValidationException::class,
         );
+
         $this->assertDatabaseCount('skills', 0);
     }
 }

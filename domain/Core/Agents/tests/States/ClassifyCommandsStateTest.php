@@ -102,6 +102,7 @@ final class ClassifyCommandsStateTest extends EngineTestCase
     private function shellFinishOf(string $actorId, string $toolCallId, string $command): HookResponse
     {
         $shell = ShellCall::requested($toolCallId, $command);
+
         $call = new HookCall(
             'PostToolUse',
             [],
@@ -120,6 +121,7 @@ final class ClassifyCommandsStateTest extends EngineTestCase
     private function shellRequestOf(string $actorId, string $toolCallId, string $command): HookResponse
     {
         $shell = ShellCall::requested($toolCallId, $command);
+
         $call = new HookCall(
             'PreToolUse',
             [],

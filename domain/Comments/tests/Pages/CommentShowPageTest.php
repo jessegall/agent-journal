@@ -39,6 +39,7 @@ final class CommentShowPageTest extends EngineTestCase
     {
         $comment = $this->comment();
         $forms = $this->get("/comments/{$comment->id}")->inertiaProps('reader.menu.forms');
+
         $reply = array_find(
             $forms,
             static fn (array $form): bool => $form['dialog']['key'] === DialogReferenceData::to(

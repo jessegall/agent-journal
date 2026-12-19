@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
+use App\Enums\Icon;
+use App\Http\Data\ListPageItemData;
 use App\Http\Data\ListPagePagerData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\ChatSubagentsData;
 use Domain\Chat\Http\Requests\ChatRequest;
-use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Core\Agents\Contracts\Agents;
 use Override;
 
 /**
@@ -23,7 +27,7 @@ final readonly class ChatSubagentsDataResolver implements PageResolver
      */
     private const int PAGE_SIZE_LIMIT = 25;
 
-    public function __construct(private ChatRequest $request, private AgentsApi $agents) {}
+    public function __construct(private ChatRequest $request, private Agents $agents) {}
 
     /**
      * {@inheritDoc}
@@ -31,11 +35,37 @@ final readonly class ChatSubagentsDataResolver implements PageResolver
     #[Override]
     public function resolve(): ChatSubagentsData
     {
-        $page = $this->agents->subagents($this->request->runSubject(), self::PAGE_SIZE_LIMIT);
+        $startedHere = AgentFilters::startedIn($this->request->runSubject());
+        $page = $this->agents->paginate(self::PAGE_SIZE_LIMIT, $startedHere)->through(self::itemOf(...));
 
         return ChatSubagentsData::from([
             'items' => $page->items(),
             'pager' => ListPagePagerData::fromPaginator($page),
         ]);
+    }
+
+    /**
+     * The subagent as an item of the list, with what it runs on.
+     */
+    private static function itemOf(AgentContract $agent): ListPageItemData
+    {
+        return ListPageItemData::of(
+            $agent->id,
+            $agent->familyLabel,
+            Icon::Agents,
+            route('agents.show', $agent->id),
+        )->withLine(self::lineOf($agent));
+    }
+
+    /**
+     * What the subagent runs on.
+     */
+    private static function lineOf(AgentContract $agent): string
+    {
+        if ($agent->isNative) {
+            return __('chat.pages.subagents.native_line');
+        }
+
+        return "{$agent->model->key()} · {$agent->effort->key()}";
     }
 }

@@ -10,8 +10,8 @@ use App\Engine\Drivers\Enums\DeliveryMethod;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\Actors;
-use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\Agents;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Terminals\Http\Controllers\StartTerminalSessionController;
 use Domain\Terminals\Models\TerminalChat;
@@ -47,9 +47,10 @@ final class StartTerminalSessionControllerTest extends EngineTestCase
         $response = $this->withToken($key)->postJson('/terminal/sessions', $chat)->assertOk();
 
         $run = DriverRun::query()->withToken(self::TOKEN)->firstOrFail();
-        $agent = $this->domain(AgentsApi::class)
-            ->forActor($this->domain(Actors::class)->findOrFail($run->actor_id))
-            ->get();
+
+        $agent = $this->domain(Agents::class)
+            ->findMany(AgentFilters::forActors($run->actor_id))
+            ->sole();
 
         $inboxId = TerminalChat::query()->forRun($run->id)->firstOrFail()->inbox_id;
         $chatAddress = route('chats.show', $inboxId);

@@ -14,9 +14,9 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
-use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Core\Agents\Contracts\Agents;
 use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Terminals\Commands\DeleteTerminalChat\DeleteTerminalChatCommand;
 use Domain\Terminals\Models\TerminalChat;
 use Override;
@@ -31,7 +31,7 @@ final readonly class TerminalAgentMenuExtension implements MenuExtension
      */
     private const string GROUP = 'terminals.run';
 
-    public function __construct(private RecordTypeRegistry $types, private AgentsApi $agents) {}
+    public function __construct(private RecordTypeRegistry $types, private Agents $agents) {}
 
     /**
      * {@inheritDoc}
@@ -74,7 +74,7 @@ final readonly class TerminalAgentMenuExtension implements MenuExtension
      * The agent of the record.
      *
      * @param  RecordReference  $record
-     * @return Option<AgentResource>
+     * @return Option<AgentContract>
      */
     private function agentOf(RecordReference $record): Option
     {
@@ -84,10 +84,10 @@ final readonly class TerminalAgentMenuExtension implements MenuExtension
     /**
      * The terminal chat of the agent; none for an agent in the journal's containers.
      *
-     * @param  AgentResource  $agent
+     * @param  AgentContract  $agent
      * @return Option<TerminalChat>
      */
-    private static function chatOf(AgentResource $agent): Option
+    private static function chatOf(AgentContract $agent): Option
     {
         return TerminalChat::query()->forAgent($agent->actorId)->option();
     }
@@ -97,7 +97,11 @@ final readonly class TerminalAgentMenuExtension implements MenuExtension
      */
     private static function itemOf(TerminalChat $chat): MenuItemData
     {
-        $action = PageActionData::ofCommand(__('terminals.run_without.label'), DeleteTerminalChatCommand::class, $chat->id)
+        $action = PageActionData::ofCommand(
+            __('terminals.run_without.label'),
+            DeleteTerminalChatCommand::class,
+            $chat->id,
+        )
             ->withConfirm(__('terminals.run_without.question'));
 
         $item = MenuItemData::fromPageActionData($action);

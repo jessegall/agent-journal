@@ -329,7 +329,7 @@ public function assignMessage(Message $message): void
   page or listener of another domain) never calls a static read, a scope or a query on them, and reads and writes the
   domain only through its API.
 - Every API implements `DomainApi`, which is a `ResourceStore` like the engine's own stores. Every method of one either
-  reads the domain's own models through a query or dispatches one of its own commands; a method that does neither (a helper, a text, a constant, a pass-through)
+  reads the domain's own models through a query, reads the states on an actor's stack or dispatches one of its own commands; a method that does none of these (a helper, a text, a constant, a pass-through)
   is a fault, and every mutation goes through a command.
 - Nothing inside a domain uses its own API: the domain's pages, resolvers, listeners, states, tools and handlers read
   its models through their scopes and dispatch its commands themselves.

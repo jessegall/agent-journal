@@ -70,8 +70,6 @@ use Override;
  * @property-read float $tab_position
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
- * @method static \App\Engine\Domains\ModelQuery<static> holdingMessage(string $messageId)
- * @method static \App\Engine\Domains\ModelQuery<static> holdingUpload(string $uploadId)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingUploads()
  * @method static \App\Engine\Domains\ModelQuery<static> lastOpenedFirst(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -563,30 +561,6 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
         $query->whereHas('members', static fn (Builder $members) => $members
             ->where('actor_id', $actor->getKey())
             ->where('is_hidden', false));
-    }
-
-    /**
-     * Limits the query to the inbox that holds the upload.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $uploadId
-     */
-    #[Scope]
-    protected function holdingUpload(Builder $query, string $uploadId): void
-    {
-        $query->whereHas('uploads', static fn (Builder $uploads) => $uploads->whereKey($uploadId));
-    }
-
-    /**
-     * Limits the query to the inbox that holds the message.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $messageId
-     */
-    #[Scope]
-    protected function holdingMessage(Builder $query, string $messageId): void
-    {
-        $query->whereHas('messages', static fn (Builder $messages) => $messages->whereKey($messageId));
     }
 
     /**

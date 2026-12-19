@@ -27,9 +27,11 @@ final class PlanTasksPageTest extends EngineTestCase
 
         $plans = $this->domain(PlansApi::class);
         $plan = $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'Ship it', brief: 'Release 6.')));
+
         $phase = $this->dispatch(
             new CreatePhaseCommand($plan->id, CreatePhaseData::new(title: 'Build', goal: 'It runs.')),
         );
+
         $planned = $this->task('Fix the socket');
 
         $this->task('Write the notes');

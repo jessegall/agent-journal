@@ -26,6 +26,7 @@ final class SwitchProjectCheckoutControllerTest extends EngineTestCase
         $project = $this->readyProject();
         $agent = $this->newActor();
         $data = CreateProjectCheckoutData::fromFolderMode(FolderMode::ProjectFolder);
+
         $folder = $this->asActor(
             $agent,
             fn (): mixed => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data)),
@@ -39,6 +40,7 @@ final class SwitchProjectCheckoutControllerTest extends EngineTestCase
             'notice',
             __('projects.checkout_menu.switched'),
         );
+
         $this->assertSame(FolderMode::SeparateCopy, $copy->mode);
         $this->assertSame(ProjectCheckoutStatus::Preparing, $copy->status);
     }

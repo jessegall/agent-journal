@@ -53,6 +53,7 @@ final class ReplyToMessageTest extends EngineTestCase
             [$message->id],
             $inboxes->messageHeaders(MessageFilters::inInbox($inbox->id)->unreadBy($agentActor))->keys()->all(),
         );
+
         $this->assertDatabaseMissing('agent_sessions', ['actor_id' => $agentActor->getKey()]);
     }
 
@@ -74,6 +75,7 @@ final class ReplyToMessageTest extends EngineTestCase
         Queue::assertPushed(ReplyToMessage::class, static fn (ReplyToMessage $job): bool => $job->attempt === 2);
 
         $this->assertCount(1, $this->messagesIn($inbox->id));
+
         $this->assertSame(
             [$message->id],
             $inboxes->messageHeaders(MessageFilters::inInbox($inbox->id)->unreadBy($agentActor))->keys()->all(),

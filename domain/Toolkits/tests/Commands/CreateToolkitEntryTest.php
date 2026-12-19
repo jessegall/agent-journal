@@ -33,6 +33,7 @@ final class CreateToolkitEntryTest extends EngineTestCase
         $this->assertTrue($search->type->is(EntryType::Toolkit));
         $this->assertSame(['rg-files', 'rg', 'search'], $search->firstRevision()->get()->reachable_keys);
         $this->assertTrue($this->domain(ToolkitsApi::class)->find($search->id)->isDefined());
+
         $this->assertRaised(
             ToolkitEntryCreated::class,
             fn (ToolkitEntryCreated $event): bool => $event->entryId === $search->id,

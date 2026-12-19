@@ -92,6 +92,7 @@ final class ProcessReaderTest extends TestDomainTestCase
     private function listen(string $runId, string $event, ShellCall $call): string
     {
         $payload = ['tool_use_id' => $call->toolCallId->get()];
+
         $hookCall = new HookCall(
             $event,
             $payload,

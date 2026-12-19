@@ -60,6 +60,7 @@ final class CreateProfileTest extends EngineTestCase
         $this->assertThrows(fn () => $this->dispatch(new CreateProfileCommand(
             CreateProfileData::new('  ', new ClaudeAccountProvider(), 'sonnet', 'Write the code the task asks for.'),
         )), ValidationException::class);
+
         $this->assertDatabaseCount('profiles', 0);
     }
 

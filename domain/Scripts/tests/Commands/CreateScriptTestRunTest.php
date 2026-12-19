@@ -105,6 +105,7 @@ final class CreateScriptTestRunTest extends EngineTestCase
             fn () => $this->dispatch(new CreateScriptTestRunCommand($script->id, $data)),
             ScriptRefused::class,
         );
+
         $this->assertDatabaseCount('script_test_runs', 0);
     }
 }

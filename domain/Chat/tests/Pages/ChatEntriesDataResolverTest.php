@@ -69,10 +69,12 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $entries = $this->app->make(ChatEntryReader::class)->listOf($inbox, $page);
 
         $this->assertSame([], $entries->items);
+
         $this->assertSame(
             ChatEntryCursor::olderThan($page->firstPosition()->get()->toText()),
             $entries->scroll()->getPreviousPage(),
         );
+
         $this->assertSame(
             ChatEntryCursor::newerThan($page->lastPosition()->get()->toText()),
             $entries->scroll()->getNextPage(),

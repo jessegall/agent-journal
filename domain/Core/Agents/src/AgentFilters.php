@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents;
+
+use App\Engine\Domains\ArgumentReader;
+use App\Engine\Domains\ModelQuery;
+use App\Engine\Domains\ResourceFilters;
+use Domain\Core\Agents\Models\Agent;
+
+/**
+ * Which agents to read.
+ *
+ * @extends ResourceFilters<Agent>
+ */
+final readonly class AgentFilters extends ResourceFilters
+{
+    /**
+     * Every agent, the newest first.
+     */
+    public static function all(): self
+    {
+        return new self()->inOrder(static fn (ModelQuery $query): ModelQuery => $query->newestNumberFirst());
+    }
+
+    /**
+     * The agents these actors are, the newest first; an actor that is no agent gives none.
+     *
+     * @param  string|list<string>  ...$actorIds
+     * @return self
+     */
+    public static function forActors(string|array ...$actorIds): self
+    {
+        $ids = ArgumentReader::itemsOf($actorIds);
+
+        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->forActorIds($ids));
+    }
+
+    /**
+     * The subagents started in the subject, such as a chat, the newest first.
+     */
+    public static function startedIn(string $subject): self
+    {
+        return self::all()->where(static fn (ModelQuery $query): ModelQuery => $query->inSubject($subject));
+    }
+}

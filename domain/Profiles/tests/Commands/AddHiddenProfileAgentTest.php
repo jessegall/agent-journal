@@ -36,6 +36,7 @@ final class AddHiddenProfileAgentTest extends EngineTestCase
         $this->dispatch(new AddHiddenProfileAgentCommand(self::KEY, $agent->getKey()));
 
         $this->assertSame($hidden->id, $this->domain(ProfilesApi::class)->forAgent($agent->getKey())->get()->id);
+
         $this->assertRaised(
             ProfileAgentAdded::class,
             static fn (ProfileAgentAdded $event): bool => $event->actorId === $agent->getKey(),
@@ -52,6 +53,7 @@ final class AddHiddenProfileAgentTest extends EngineTestCase
             fn () => $this->dispatch(new AddHiddenProfileAgentCommand(self::KEY, $agent->getKey())),
             ModelNotFoundException::class,
         );
+
         $this->assertDatabaseCount('agent_profiles', 0);
     }
 }

@@ -38,6 +38,7 @@ final class StartRepositoryReimportTest extends EngineTestCase
 
         $this->assertCount(2, $fills);
         $this->assertCount(1, Project::query()->newestNumberFirst()->listable()->get());
+
         Bus::assertDispatched(
             CloneRepository::class,
             static fn (CloneRepository $job): bool => $job->importId === $again->id,

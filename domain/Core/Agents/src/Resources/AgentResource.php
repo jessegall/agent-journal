@@ -13,13 +13,13 @@ use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
+use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Enums\SubagentType;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\NativeOccurrence;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Override;
-use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\WithTransformer;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -29,7 +29,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  */
 #[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
-final class AgentResource extends JournalResource implements ActionNotice
+final class AgentResource extends JournalResource implements ActionNotice, AgentContract
 {
     /**
      * @param  string  $id
@@ -46,9 +46,10 @@ final class AgentResource extends JournalResource implements ActionNotice
      * @param  Option<SubagentType>  $subagentType
      * @param  Option<string>  $originSubject
      * @param  Option<string>  $nativeKey
-     * @param  Collection<int, AgentResource>  $children
+     * @param  Option<Collection<int, AgentResource>>  $children
      * @param  Option<NativeOccurrenceResource>  $nativeOccurrence
      * @param  Option<AgentResource>  $parent
+     * @param  string  $familyLabel
      * @param  bool  $isNative
      */
     public function __construct(
@@ -68,12 +69,12 @@ final class AgentResource extends JournalResource implements ActionNotice
         public readonly Option $originSubject,
         public readonly Option $nativeKey,
         #[RelatedResourceOf(Agent::class)]
-        #[DataCollectionOf(AgentResource::class)]
-        public readonly Collection $children,
+        public readonly Option $children,
         #[RelatedResourceOf(NativeOccurrence::class)]
         public readonly Option $nativeOccurrence,
         #[RelatedResourceOf(Agent::class)]
         public readonly Option $parent,
+        public readonly string $familyLabel,
         public readonly bool $isNative = false,
     ) {}
 

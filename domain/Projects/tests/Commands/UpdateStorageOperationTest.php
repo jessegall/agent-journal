@@ -48,6 +48,7 @@ final class UpdateStorageOperationTest extends EngineTestCase
             StorageOperationStatus::Running,
             StorageStepResultData::nothing(),
         );
+
         $this->recordWork(
             $project->id,
             $operationId,
@@ -55,7 +56,9 @@ final class UpdateStorageOperationTest extends EngineTestCase
             StorageStepResultData::nothing(),
             2,
         );
+
         $this->recordEvents();
+
         $this->recordWork(
             $project->id,
             $operationId,

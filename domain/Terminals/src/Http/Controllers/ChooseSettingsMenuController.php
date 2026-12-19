@@ -9,8 +9,8 @@ use App\Engine\Drivers\Accounts\Commands\UpdateAccount\UpdateAccountCommand;
 use App\Engine\Drivers\Accounts\Data\UpdateAccountData;
 use App\Http\Middleware\ActAsDriverRun;
 use App\Http\TerminalMenus\Data\MenuResponseData;
-use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Core\Agents\Contracts\Agents;
 use Domain\Projects\Resources\ProjectResource;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Exceptions\StartChoiceRefused;
@@ -29,7 +29,7 @@ final readonly class ChooseSettingsMenuController
     public function __construct(
         private SettingsMenuReader $settings,
         private StartMenuReader $start,
-        private AgentsApi $agents,
+        private Agents $agents,
         private CommandBus $commands,
     ) {}
 
@@ -112,7 +112,7 @@ final readonly class ChooseSettingsMenuController
     /**
      * Gives the agent the chosen account, model and effort: another account switches it, the same one only updates.
      */
-    private function keep(AgentResource $agent, StartSelection $chosen): void
+    private function keep(AgentContract $agent, StartSelection $chosen): void
     {
         $values = Arr::only($chosen->values(), ['model', 'effort']);
 
@@ -130,7 +130,7 @@ final readonly class ChooseSettingsMenuController
     /**
      * Whether the chosen account moves the agent to another account than its own, which the local account never does.
      */
-    private static function isAccountSwitch(AgentResource $agent, string $accountId): bool
+    private static function isAccountSwitch(AgentContract $agent, string $accountId): bool
     {
         return $accountId !== $agent->accountId && $accountId !== 'local';
     }

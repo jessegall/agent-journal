@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Runners;
 
-use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Contracts\AgentNotice;
 use Domain\Core\Agents\Contracts\AgentRunner;
+use Domain\Core\Agents\Contracts\Agents;
 use Domain\Terminals\Models\TerminalChat;
 use Override;
 
@@ -16,7 +16,7 @@ use Override;
  */
 final readonly class TerminalAgentRunner implements AgentRunner
 {
-    public function __construct(private AgentsApi $agents) {}
+    public function __construct(private Agents $agents) {}
 
     /**
      * {@inheritDoc}

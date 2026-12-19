@@ -55,6 +55,7 @@ final class CreateDraftTest extends EngineTestCase
             fn () => $this->dispatch(new CreateDraftCommand(self::data('  '), new Some($chatId))),
             ValidationException::class,
         );
+
         $this->assertDatabaseCount('drafts', 0);
     }
 

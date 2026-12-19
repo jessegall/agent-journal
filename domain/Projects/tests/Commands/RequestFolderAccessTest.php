@@ -59,6 +59,7 @@ final class RequestFolderAccessTest extends EngineTestCase
             fn () => $this->dispatch(new RequestFolderAccessCommand($project->id, $data)),
             ProjectRefused::class,
         );
+
         $this->assertCount(0, $project->allStorages());
         $this->assertFileDoesNotExist("{$exports}/asked.list");
     }
@@ -110,6 +111,7 @@ final class RequestFolderAccessTest extends EngineTestCase
 
         $this->assertSame(ProjectStorageStatus::NotChecked, $storage->status);
         $this->assertFileDoesNotExist("{$exports}/asked.list");
+
         Bus::assertDispatched(
             InspectFolder::class,
             static fn (InspectFolder $job): bool => $job->storageId === $storage->id,

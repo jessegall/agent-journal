@@ -56,6 +56,7 @@ abstract class AgentContainerTestCase extends EngineTestCase
     protected function workingAgent(): string
     {
         $actorId = $this->actor()->getKey();
+
         $runId = $this->dispatch(
             new CreateDriverRunCommand(
                 $actorId,

@@ -53,6 +53,7 @@ final class CreateReminderTest extends EngineTestCase
         $this->assertThrows(fn () => $this->dispatch(new CreateReminderCommand(
             CreateReminderData::new('  ', CarbonImmutable::parse('2026-12-11T09:00:00+00:00')),
         )), ValidationException::class);
+
         $this->assertDatabaseCount('reminders', 0);
     }
 }

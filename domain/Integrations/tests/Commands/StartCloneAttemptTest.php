@@ -43,6 +43,7 @@ final class StartCloneAttemptTest extends EngineTestCase
         $import = $this->waitingImport();
 
         $this->dispatch(new StartCloneAttemptCommand($import->id, $this->digestData('first')));
+
         $this->dispatch(
             new UpdateRepositoryImportCommand(
                 $import->id,

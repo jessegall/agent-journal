@@ -39,6 +39,7 @@ final class CreateRuleTest extends EngineTestCase
             fn () => $this->dispatch(new CreateRuleCommand(CreateRuleData::new('  '))),
             ValidationException::class,
         );
+
         $this->assertDatabaseCount('rules', 0);
     }
 }

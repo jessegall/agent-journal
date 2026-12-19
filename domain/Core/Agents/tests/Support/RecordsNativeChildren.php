@@ -14,7 +14,6 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
-use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Resources\AgentResource;
@@ -44,11 +43,24 @@ trait RecordsNativeChildren
      * @param  Option<string>  $folderKey
      * @return string
      */
-    private function runOf(string $hostActorId, string $program, Option $folder = new None(), Option $folderKey = new None()): string
-    {
+    private function runOf(
+        string $hostActorId,
+        string $program,
+        Option $folder = new None(),
+        Option $folderKey = new None(),
+    ): string {
         $driver = $program === 'claude' ? Claude\StreamJsonDriver::class : Codex\AppServerDriver::class;
         $tokenHash = DriverRun::hashOf('token-'.$program);
-        $command = new CreateDriverRunCommand($hostActorId, '7', $tokenHash, $driver, DriverRunType::Terminal, workingFolder: $folder, folderKey: $folderKey);
+
+        $command = new CreateDriverRunCommand(
+            $hostActorId,
+            '7',
+            $tokenHash,
+            $driver,
+            DriverRunType::Terminal,
+            workingFolder: $folder,
+            folderKey: $folderKey,
+        );
 
         return $this->dispatch($command)->id;
     }
@@ -68,10 +80,7 @@ trait RecordsNativeChildren
      */
     private function newestSubagentIn(string $inboxId): AgentResource
     {
-        $agents = $this->domain(AgentsApi::class);
-        $newest = $agents->subagents(InboxSubject::of($inboxId), 1)->items()[0];
-
-        return $agents->findOrFail($newest->key);
+        return Agent::query()->inSubject(InboxSubject::of($inboxId))->newestNumberFirst()->firstOrFail()->asResource();
     }
 
     /**
@@ -79,7 +88,11 @@ trait RecordsNativeChildren
      */
     private function play(string $runId, string $program, string $name, string $childId = 'agent-redacted'): void
     {
-        $recording = json_decode((string) file_get_contents(base_path("tests/Recordings/Hooks/{$program}-hooks.json")), true);
+        $recording = json_decode(
+            (string) file_get_contents(base_path("tests/Recordings/Hooks/{$program}-hooks.json")),
+            true,
+        );
+
         $payload = $recording['payloads'][$name];
 
         if (array_key_exists('agent_id', $payload)) {

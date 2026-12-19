@@ -11,8 +11,8 @@ use App\Engine\Actors\ActorProgramReader;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\Contracts\Actors;
-use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Core\Agents\Contracts\Agents;
 use Domain\Core\Agents\Data\CreateAgentData;
 
 #[EngineTest(ActorProgramReader::class)]
@@ -45,7 +45,7 @@ final class ActorProgramReaderTest extends EngineTestCase
         $actors = $this->domain(Actors::class);
         $inContainer = $actors->findOrFail($actors->create()->id);
         $onMachine = $actors->findOrFail($actors->create()->id);
-        $agents = $this->domain(AgentsApi::class);
+        $agents = $this->domain(Agents::class);
 
         $this->dispatch(
             new CreateAgentCommand(

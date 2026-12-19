@@ -81,12 +81,15 @@ final class RemovePlanTaskTest extends EngineTestCase
         $plans = $this->domain(PlansApi::class);
         $tasks = $this->domain(TasksApi::class);
         $plan = $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'First', brief: 'One.')));
+
         $phase = $this->dispatch(
             new CreatePhaseCommand($plan->id, CreatePhaseData::new(title: 'Build', goal: 'It runs.')),
         );
+
         $deleted = $this->dispatch(
             new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: 'It drops.')),
         );
+
         $kept = $this->dispatch(
             new CreateTaskCommand(CreateTaskData::new(title: 'Write the parser', brief: 'Parse it.')),
         );

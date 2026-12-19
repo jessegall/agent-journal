@@ -70,7 +70,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
- * @method static \App\Engine\Domains\ModelQuery<static> holdingTask(string $taskId)
  * @method static \App\Engine\Domains\ModelQuery<static> lastChangedFirst(int $count)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -396,18 +395,6 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     // ----------[ Scopes ]----------
-
-    /**
-     * Limits the query to the plans that hold the task.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $taskId
-     */
-    #[Scope]
-    protected function holdingTask(Builder $query, string $taskId): void
-    {
-        $query->whereHas('phaseTasks', static fn (Builder $locations) => $locations->where('task_id', $taskId));
-    }
 
     /**
      * Keeps the plans in one of the statuses.

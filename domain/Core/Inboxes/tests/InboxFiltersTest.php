@@ -25,8 +25,16 @@ final class InboxFiltersTest extends EngineTestCase
         $inboxes = $this->domain(Inboxes::class);
 
         $this->assertSame([$second->id, $first->id], $inboxes->findMany([$second->id, $first->id])->keys()->all());
-        $this->assertSame([$second->id, $first->id], $inboxes->findMany($second->id, 'gone', $first->id)->keys()->all());
-        $this->assertSame([$first->id], $inboxes->findMany(InboxFilters::all()->only($first->id, $second->id)->only($first->id))->keys()->all());
+
+        $this->assertSame(
+            [$second->id, $first->id],
+            $inboxes->findMany($second->id, 'gone', $first->id)->keys()->all(),
+        );
+
+        $this->assertSame(
+            [$first->id],
+            $inboxes->findMany(InboxFilters::all()->only($first->id, $second->id)->only($first->id))->keys()->all(),
+        );
     }
 
     public function test_no_ids_give_no_inboxes_without_a_query(): void
@@ -96,7 +104,7 @@ final class InboxFiltersTest extends EngineTestCase
         $page = $inboxes->paginate(5, InboxFilters::forActor($actor)->labelContains('% DONE')->withUnreadCount($actor));
 
         $this->assertSame([$found->id], array_column($page->items(), 'id'));
-        $this->assertSame(0, $page->items()[0]->unreadCount->get());
+        $this->assertSame(0, $page->items()[0]->unreadCount());
     }
 
     public function test_the_members_are_given_only_when_they_are_selected(): void

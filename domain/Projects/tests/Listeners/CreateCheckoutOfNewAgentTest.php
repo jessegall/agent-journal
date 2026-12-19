@@ -36,6 +36,7 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
         $agent = $this->newActor();
         $agentActorId = $agent->getKey();
         $inboxId = $this->domain(Inboxes::class)->create(label: 'Atlas', members: [$agent])->id;
+
         $event = new ChatStartedInProject(
             $inboxId,
             $agentActorId,
@@ -65,6 +66,7 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
         $agent = $this->newActor();
         $inboxes = $this->domain(Inboxes::class);
         $inboxId = $inboxes->create(label: 'Atlas', members: [$agent])->id;
+
         $event = new ChatStartedInProject(
             $inboxId,
             $agent->getKey(),
@@ -90,6 +92,7 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
         $inboxes = $this->domain(Inboxes::class);
         $inboxId = $inboxes->create(label: 'Atlas', members: [$agent])->id;
         $secondChatId = $inboxes->create(label: 'Other', members: [$agent])->id;
+
         $event = new ChatStartedInProject(
             $inboxId,
             $agent->getKey(),
@@ -114,9 +117,11 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
         $data = CreateChatData::new('Atlas', 'haiku', 'low', FolderMode::SeparateCopy->value);
 
         $inbox = $this->dispatch(new CreateChatCommand($this->accountId(), $data, new Some($project->id)));
+
         $agentActorId = $this->domain(Inboxes::class)
             ->findOrFail($inbox->id, InboxFilters::all()->withMembers())
             ->memberActorIds();
+
         $checkout = $project->allCheckouts()->sole();
 
         $this->assertContains($checkout->actor_id, $agentActorId);

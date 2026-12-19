@@ -9,7 +9,8 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Pages\ChatSubagentsPage;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Actors\Contracts\Actors;
-use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\Agents;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\Inboxes;
@@ -41,12 +42,14 @@ final class ChatSubagentsPageTest extends EngineTestCase
         $this->play($runId, 'claude', 'subagent start', 'first');
         $this->play($runId, 'claude', 'subagent start', 'second');
 
-        $newest = $this->domain(AgentsApi::class)->subagents(InboxSubject::of($chatId), 1)->items()[0];
+        $newest = $this->domain(Agents::class)
+            ->findMany(AgentFilters::startedIn(InboxSubject::of($chatId))->limit(1))
+            ->firstOrFail();
 
         $this->get(route('chats.subagents', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('items.items', 2)
-            ->where('items.items.0.label', $newest->label)
-            ->where('items.items.0.line', __('agents.list.native_line')));
+            ->where('items.items.0.label', $newest->familyLabel)
+            ->where('items.items.0.line', __('chat.pages.subagents.native_line')));
     }
 
     public function test_twenty_six_children_take_two_pages(): void
@@ -63,7 +66,7 @@ final class ChatSubagentsPageTest extends EngineTestCase
 
         $this->get(route('chats.subagents', [
             'inbox' => $chatId,
-            AgentsApi::CHILDREN_PAGE => 2,
+            'page' => 2,
         ]))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('items.items', 1));
     }

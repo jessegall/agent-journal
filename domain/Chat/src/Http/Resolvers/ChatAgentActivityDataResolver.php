@@ -11,8 +11,8 @@ use Domain\Chat\Data\ChatAgentActivityData;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Support\AgentActivityFeed;
 use Domain\Chat\Support\ChatAgentReader;
+use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Agents\Resources\AgentResource;
 use Override;
 
 /**
@@ -41,7 +41,7 @@ final readonly class ChatAgentActivityDataResolver implements PageResolver
         $agent = $this->chatAgents->agentOf($inbox);
 
         $origin = $agent->flatMap(
-            fn (AgentResource $found): Option => $this->runs->newestOriginOf($found->actorId, $subject),
+            fn (AgentContract $found): Option => $this->runs->newestOriginOf($found->actorId, $subject),
         );
 
         return $origin->map($this->feed->recentOf(...))->getOrElse([]);

@@ -61,7 +61,10 @@ final class RecordProgramImageTest extends EngineTestCase
     {
         $this->record(ImageOperation::Reserve, 'journal-image-1', 'owner-1');
 
-        $this->assertThrows(fn () => $this->record(ImageOperation::Publish, 'journal-image-1', 'owner-2'), ProgramImageRefused::class);
+        $this->assertThrows(
+            fn () => $this->record(ImageOperation::Publish, 'journal-image-1', 'owner-2'),
+            ProgramImageRefused::class,
+        );
     }
 
     public function test_an_owner_whose_reservation_ran_out_is_refused(): void
@@ -70,14 +73,20 @@ final class RecordProgramImageTest extends EngineTestCase
 
         $this->travel(2)->hours();
 
-        $this->assertThrows(fn () => $this->record(ImageOperation::Publish, 'journal-image-1', 'owner-1'), ProgramImageRefused::class);
+        $this->assertThrows(
+            fn () => $this->record(ImageOperation::Publish, 'journal-image-1', 'owner-1'),
+            ProgramImageRefused::class,
+        );
     }
 
     public function test_a_change_under_an_older_generation_is_refused(): void
     {
         $this->record(ImageOperation::Reserve, 'journal-image-1', 'owner-1', 2);
 
-        $this->assertThrows(fn () => $this->record(ImageOperation::Publish, 'journal-image-1', 'owner-1', 1), ProgramImageRefused::class);
+        $this->assertThrows(
+            fn () => $this->record(ImageOperation::Publish, 'journal-image-1', 'owner-1', 1),
+            ProgramImageRefused::class,
+        );
     }
 
     public function test_a_use_holds_a_published_image_once_and_is_let_go(): void
@@ -127,10 +136,9 @@ final class RecordProgramImageTest extends EngineTestCase
 
         $this->recordSession($this->actor(), StreamJsonDriver::class, 'session-one', new Some($receipt));
 
-        $read = AgentSession::query()->usingImages(['sha256:d9e8'])->firstOrFail();
+        $read = AgentSession::query()->firstOrFail();
 
         $this->assertSame($receipt->toArray(), $read->program_image->get()->toArray());
-        $this->assertSame(1, AgentSession::query()->usingProof('proof')->count());
     }
 
     public function test_a_session_from_before_has_no_receipt(): void
@@ -143,9 +151,26 @@ final class RecordProgramImageTest extends EngineTestCase
     /**
      * Records one change by the owner, under the generation, for the use.
      */
-    private function record(ImageOperation $operation, string $tag, string $owner, int $generation = 1, string|null $useKey = null): ProgramImage
-    {
-        $change = ImageChange::builder()->operation($operation)->installation('installation-1')->machine('machine-1')->platform('linux/arm64')->key(self::KEY)->tag($tag)->generation($generation)->ownerHash(hash('sha256', $owner))->expiresAt(CarbonImmutable::now()->addHour())->imageDigest('sha256:'.$tag)->useKey(Option::fromValue($useKey))->build();
+    private function record(
+        ImageOperation $operation,
+        string $tag,
+        string $owner,
+        int $generation = 1,
+        string|null $useKey = null,
+    ): ProgramImage {
+        $change = ImageChange::builder()
+            ->operation($operation)
+            ->installation('installation-1')
+            ->machine('machine-1')
+            ->platform('linux/arm64')
+            ->key(self::KEY)
+            ->tag($tag)
+            ->generation($generation)
+            ->ownerHash(hash('sha256', $owner))
+            ->expiresAt(CarbonImmutable::now()->addHour())
+            ->imageDigest('sha256:'.$tag)
+            ->useKey(Option::fromValue($useKey))
+            ->build();
 
         $this->change = $change;
 

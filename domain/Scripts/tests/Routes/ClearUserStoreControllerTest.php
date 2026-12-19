@@ -29,6 +29,7 @@ final class ClearUserStoreControllerTest extends EngineTestCase
         $this->dispatch(
             new SetScriptStoreValueCommand(None::create(), new Some($you->getKey()), None::create(), $data),
         );
+
         $this->dispatch(
             new SetScriptStoreValueCommand(None::create(), new Some($agent->actorId), None::create(), $data),
         );

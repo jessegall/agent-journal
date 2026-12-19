@@ -13,9 +13,9 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
 use Domain\Core\Actors\Contracts\Actors;
-use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Core\Agents\Contracts\Agents;
 use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\InboxFilters;
@@ -28,7 +28,7 @@ use Override;
 final readonly class AgentChatMenuExtension implements MenuExtension
 {
     public function __construct(
-        private AgentsApi $agents,
+        private Agents $agents,
         private Actors $actors,
         private Inboxes $inboxes,
     ) {}
@@ -86,7 +86,7 @@ final readonly class AgentChatMenuExtension implements MenuExtension
     /**
      * Whether the agent's parent's own program started it, so it has no chat of its own.
      */
-    private static function isNative(AgentResource $agent): bool
+    private static function isNative(AgentContract $agent): bool
     {
         return $agent->isNative;
     }
@@ -103,7 +103,7 @@ final readonly class AgentChatMenuExtension implements MenuExtension
      * The agent the record names.
      *
      * @param  RecordReference  $record
-     * @return Option<AgentResource>
+     * @return Option<AgentContract>
      */
     private function agentOf(RecordReference $record): Option
     {
@@ -113,10 +113,10 @@ final readonly class AgentChatMenuExtension implements MenuExtension
     /**
      * The agent's newest chat; none while it has no chat.
      *
-     * @param  AgentResource  $agent
+     * @param  AgentContract  $agent
      * @return Option<InboxContract>
      */
-    private function chatOf(AgentResource $agent): Option
+    private function chatOf(AgentContract $agent): Option
     {
         $actor = $this->actors->findOrFail($agent->actorId);
 

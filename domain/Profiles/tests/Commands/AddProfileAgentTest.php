@@ -36,6 +36,7 @@ final class AddProfileAgentTest extends EngineTestCase
         $this->dispatch(new AddProfileAgentCommand($profile->id, $agent->getKey()));
 
         $this->assertSame($profile->id, $this->domain(ProfilesApi::class)->forAgent($agent->getKey())->get()->id);
+
         $this->assertRaised(
             ProfileAgentAdded::class,
             static fn (ProfileAgentAdded $event): bool => $event->actorId === $agent->getKey(),

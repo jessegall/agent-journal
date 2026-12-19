@@ -29,6 +29,7 @@ final class DeleteStorageLocksTest extends EngineTestCase
         $this->dispatch(
             new CreateStorageLockCommand($atlas->id, $atlas->getFolderStorage()->id, $writerActorId, $data),
         );
+
         $this->dispatch(
             new CreateStorageLockCommand($beacon->id, $beacon->getFolderStorage()->id, $secondActorId, $data),
         );

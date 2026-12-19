@@ -43,6 +43,7 @@ final class CreateQuestionTest extends EngineTestCase
             fn () => $this->dispatch(new CreateQuestionCommand(CreateQuestionData::new('  ', 'Postgres or SQLite.'))),
             ValidationException::class,
         );
+
         $this->assertDatabaseCount('questions', 0);
     }
 }

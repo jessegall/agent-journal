@@ -55,7 +55,6 @@ use Spatie\LaravelData\Optional;
  * @method static \App\Engine\Domains\ModelQuery<static> openIn(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> openOfRecord(\App\Engine\Records\RecordReference $record)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- * @method static \App\Engine\Domains\ModelQuery<static> unpinned()
  *
  * @mixin \Eloquent
  */
@@ -422,17 +421,6 @@ final class DockItem extends RootModel
     protected function inShownOrder(Builder $query): void
     {
         $query->orderBy('shown_at')->orderBy('id');
-    }
-
-    /**
-     * The cards that are not pinned.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function unpinned(Builder $query): void
-    {
-        $query->where('is_pinned', false);
     }
 
     /**

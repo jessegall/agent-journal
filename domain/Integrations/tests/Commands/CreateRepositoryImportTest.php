@@ -62,6 +62,7 @@ final class CreateRepositoryImportTest extends EngineTestCase
             RepositoryImportCreated::class,
             fn (RepositoryImportCreated $event) => $event->importId === $import->id,
         );
+
         Bus::assertDispatched(CloneRepository::class, fn (CloneRepository $job) => $job->importId === $import->id);
     }
 

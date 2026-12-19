@@ -6,7 +6,7 @@ namespace Domain\Scripts\Recipients;
 
 use App\Engine\Actors\Contracts\Actor;
 use Domain\Core\Agents\AgentActorType;
-use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\Contracts\Agents;
 use Domain\Scripts\Contracts\ScriptRecipient;
 use Domain\Scripts\Data\ScriptDeliveryData;
 use Domain\Scripts\Dto\ScriptNotice;
@@ -17,7 +17,7 @@ use Override;
  */
 final readonly class AgentRecipient implements ScriptRecipient
 {
-    public function __construct(private AgentsApi $agents) {}
+    public function __construct(private Agents $agents, private AgentActorType $type) {}
 
     #[Override]
     public static function key(): string
@@ -28,7 +28,7 @@ final readonly class AgentRecipient implements ScriptRecipient
     #[Override]
     public function includes(Actor $actor): bool
     {
-        return $this->agents->isAgent($actor->getKey());
+        return $this->type->includes($actor);
     }
 
     #[Override]

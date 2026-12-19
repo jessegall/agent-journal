@@ -8,9 +8,10 @@ use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
+use Domain\Core\Agents\Contracts\Agents;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
@@ -85,6 +86,7 @@ final class SubagentStateTest extends EngineTestCase
         $this->asActor($child, fn (): MessageContract => $this->reply($inboxId, $followUpId));
 
         $this->assertStringNotContainsString($followUp, $this->sessionStartOf($child)->context->getOrElse(''));
+
         Queue::assertNotPushed(
             ReplyToMessage::class,
             static fn (ReplyToMessage $reply): bool => $reply->actorId === $parent->getKey(),
@@ -123,9 +125,14 @@ final class SubagentStateTest extends EngineTestCase
     public function test_deleting_the_parent_ends_the_work(): void
     {
         [$parent, $child, $inboxId] = $this->assignedFamily();
-        $agents = $this->domain(AgentsApi::class);
+        $agents = $this->domain(Agents::class);
 
-        $this->dispatch(new DeleteAgentCommand($agents->forActor($parent)->get()->id, DeleteAgentData::new()));
+        $this->dispatch(
+            new DeleteAgentCommand(
+                $agents->findMany(AgentFilters::forActors($parent->getKey()))->sole()->id,
+                DeleteAgentData::new(),
+            ),
+        );
 
         $this->openRun($child, $inboxId);
 
@@ -138,13 +145,18 @@ final class SubagentStateTest extends EngineTestCase
     public function test_a_new_agent_on_the_deleted_parents_actor_inherits_neither_the_work_nor_its_answers(): void
     {
         [$parent, $child, $inboxId, $briefId] = $this->assignedFamily();
-        $agents = $this->domain(AgentsApi::class);
+        $agents = $this->domain(Agents::class);
         $triggers = $this->app->make(ReplyTriggerResolver::class);
 
         $this->assertTrue($triggers->isTriggeredBy($parent->getKey(), $inboxId, $child->getKey()));
         $this->assertSame([$briefId], array_column($triggers->triggersFor($child), 'id'));
 
-        $this->dispatch(new DeleteAgentCommand($agents->forActor($parent)->get()->id, DeleteAgentData::new()));
+        $this->dispatch(
+            new DeleteAgentCommand(
+                $agents->findMany(AgentFilters::forActors($parent->getKey()))->sole()->id,
+                DeleteAgentData::new(),
+            ),
+        );
 
         $this->assertFalse($triggers->isTriggeredBy($parent->getKey(), $inboxId, $child->getKey()));
         $this->assertSame([], $triggers->triggersFor($child));

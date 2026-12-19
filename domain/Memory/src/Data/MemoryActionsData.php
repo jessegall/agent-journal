@@ -9,9 +9,10 @@ use App\Engine\Records\RecordReference;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Support\RecordAddressReader;
-use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Core\Agents\Contracts\Agents;
 use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
 use Domain\Memory\Models\Memory;
 use Illuminate\Container\Container;
@@ -46,10 +47,12 @@ final class MemoryActionsData extends RecordActionsData
      */
     private static function openAgentOf(Memory $memory): Option
     {
-        $agents = Container::getInstance()->make(AgentsApi::class);
+        $agents = Container::getInstance()->make(Agents::class);
         $addresses = Container::getInstance()->make(RecordAddressReader::class);
 
-        return $agents->newestOfActorIds([$memory->actor_id])
+        $writer = $agents->findMany(AgentFilters::forActors($memory->actor_id))->first();
+
+        return Option::fromValue($writer)
             ->map(self::referenceOf(...))
             ->flatMap($addresses->openActionOf(...));
     }
@@ -57,7 +60,7 @@ final class MemoryActionsData extends RecordActionsData
     /**
      * The reference to the agent.
      */
-    private static function referenceOf(AgentResource $agent): RecordReference
+    private static function referenceOf(AgentContract $agent): RecordReference
     {
         return RecordReference::to(Agent::class, $agent->id);
     }

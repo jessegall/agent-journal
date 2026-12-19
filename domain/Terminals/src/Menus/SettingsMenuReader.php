@@ -8,7 +8,7 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
-use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Projects\ProjectsApi;
 use Domain\Projects\Resources\ProjectResource;
 use Domain\Terminals\Dto\StartSelection;
@@ -50,7 +50,7 @@ final readonly class SettingsMenuReader
      */
     private function menuOf(
         ProjectResource $project,
-        AgentResource $agent,
+        AgentContract $agent,
         StartSelection $selection,
         string $switchKey,
         bool $isWorking,
@@ -81,7 +81,7 @@ final readonly class SettingsMenuReader
     /**
      * The agent of the run's conversation.
      */
-    public function agentOfRun(DriverRun $run): AgentResource
+    public function agentOfRun(DriverRun $run): AgentContract
     {
         return $this->chatAgents->agentOf(self::chatOfRun($run));
     }

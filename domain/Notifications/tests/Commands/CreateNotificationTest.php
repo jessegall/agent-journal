@@ -44,6 +44,7 @@ final class CreateNotificationTest extends EngineTestCase
 
         $this->assertSame(self::SAMPLE_TASK_12_IS, $first->title);
         $this->assertSame($first->number + 1, $second->number);
+
         $this->assertRaised(
             NotificationCreated::class,
             fn (NotificationCreated $event) => $event->number === $second->number,
@@ -57,6 +58,7 @@ final class CreateNotificationTest extends EngineTestCase
         $this->assertThrows(fn () => $this->dispatch(new CreateNotificationCommand(
             CreateNotificationData::new('  ', 'The worker finished it.', '01JAAAAAAAAAAAAAAAAAAAAAAA'),
         )), ValidationException::class);
+
         $this->assertDatabaseCount('notifications', 0);
     }
 }
