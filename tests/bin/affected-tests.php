@@ -137,6 +137,7 @@ foreach ($selection->filters() as $filter) {
             'test',
             '--parallel',
             "--processes={$processes}",
+            '--functional',
             ...PARALLEL_RUNNER_OPTIONS,
             "--configuration={$configuration}",
             "--filter={$filter}",

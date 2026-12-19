@@ -170,11 +170,12 @@ final class RecordedDocker
      *
      * @param  string  $script
      * @param  array<string, string>  $environment
+     * @param  string  $shell  the program that runs the script
      * @return ShellRun
      */
-    public function run(string $script, array $environment = []): ShellRun
+    public function run(string $script, array $environment = [], string $shell = 'sh'): ShellRun
     {
-        $process = new Process(['sh', $script], $this->home, $this->environmentWith($environment));
+        $process = new Process([$shell, $script], $this->home, $this->environmentWith($environment));
 
         $process->setTimeout(60);
 

@@ -95,4 +95,22 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         $this->assertFileExists("{$folder}/chat/disconnected");
         $this->assertFileExists("{$folder}/display/disconnected");
     }
+
+    public function test_it_ends_when_the_folder_of_its_chat_is_gone_while_the_program_runs(): void
+    {
+        $folder = sys_get_temp_dir().'/waiter-'.Str::random(8);
+
+        File::ensureDirectoryExists("{$folder}/chat");
+        File::put("{$folder}/origin", "http://127.0.0.1:9\n");
+
+        $waiter = $this->waiterIn($folder, 'codex');
+        $program = 'sh "$0" codex "$1" & while [ ! -d "$1/wake.lock" ]; do sleep 0.1; done; rm -rf "$1"; wait';
+
+        $result = Process::env(['JOURNAL_ORIGIN_FILE' => "{$folder}/origin"])
+            ->timeout(10)
+            ->run(['sh', '-c', $program, $waiter, "{$folder}/chat"]);
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+        $this->assertDirectoryDoesNotExist("{$folder}/chat");
+    }
 }

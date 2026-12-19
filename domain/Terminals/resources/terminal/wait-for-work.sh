@@ -1,6 +1,6 @@
 #!/bin/sh
 # Waits beside a program in a terminal until work waits for its agent, then reaches the program the way its owner chose,
-# or the program's own way from its wake file. One waiter lives for each chat.
+# or the program's own way from its wake file. One waiter lives for each chat, until its program ends or its folder goes.
 # Usage: wait-for-work.sh <program> <chat folder>
 set -u
 
@@ -17,7 +17,7 @@ main() {
     response="$folder/wake.response"
     delay=2
     request_count=0
-    while is_program_running "$program_pid"; do
+    while is_program_running "$program_pid" && [ -d "$folder" ]; do
         request_count=$(sign_now_and_then "$origin" "$request_count")
         record_processes "$origin" "$folder"
         status=$(request_wake "$origin" "$response")

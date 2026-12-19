@@ -557,16 +557,18 @@ fail() {
 # Puts back the journal an install that did not finish was replacing, and deletes what the installer downloaded.
 clean_up_install() {
     local INSTALL_WORK=$1/work
-    ignore_stops
+    finish_whatever_happens
     stop_running_step
     cd /
     end_started_replacement
     rm -rf -- "$1"
 }
 
-# A second Ctrl+C leaves the clean-up alone, so it always puts the old journal back.
-ignore_stops() {
+# The clean-up always goes to its end, so it puts the old journal back: a second Ctrl+C leaves it alone, and so does a
+# part of it that fails. Bash gives a bare return in here the status of the stop, which would end it too.
+finish_whatever_happens() {
     trap '' INT TERM HUP
+    set +e
 }
 
 # The step that still ran when the installer was stopped ends with every program it started, before what it made goes.
@@ -583,7 +585,7 @@ stop_running_step() {
 clean_up_shown_install() {
     local INSTALL_WORK=$1/work JOURNAL_TEXTS=$1/release/resources/terminal/texts.tsv
     local JOURNAL_BUNDLE=$1/release/resources/terminal
-    ignore_stops
+    finish_whatever_happens
     stop_install_worker
     release_menu
     remove_made_folder

@@ -418,8 +418,23 @@ final class InstallScriptTest extends EngineTestCase
         $this->assertOldJournalRuns($docker);
     }
 
-    public function test_the_old_journal_comes_back_when_control_c_is_pressed_again_while_it_is_put_back(): void
+    /**
+     * The programs that are sh on the systems a journal runs on: dash on Ubuntu, bash on a Mac.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function shells(): array
     {
+        return [
+            'the sh of Ubuntu' => ['sh'],
+            'the sh of a Mac' => ['bash'],
+        ];
+    }
+
+    #[DataProvider('shells')]
+    public function test_the_old_journal_comes_back_when_control_c_is_pressed_again_while_it_is_put_back(
+        string $shell,
+    ): void {
         $docker = $this->installedDocker();
 
         $this->writeOldInstallation($docker);
@@ -433,7 +448,7 @@ final class InstallScriptTest extends EngineTestCase
         $run = $this->install($docker, [
             'APP_PORT' => (string) $this->freePort(),
             'JOURNAL_REPLACE' => 'yes',
-        ]);
+        ], shell: $shell);
 
         $this->assertFalse($run->hasSucceeded());
         $this->assertOldJournalRuns($docker);
@@ -1110,10 +1125,15 @@ final class InstallScriptTest extends EngineTestCase
      * @param  RecordedDocker  $docker
      * @param  array<string, string>  $environment
      * @param  bool  $hasFolder
+     * @param  string  $shell
      * @return ShellRun
      */
-    private function install(RecordedDocker $docker, array $environment, bool $hasFolder = true): ShellRun
-    {
+    private function install(
+        RecordedDocker $docker,
+        array $environment,
+        bool $hasFolder = true,
+        string $shell = 'sh',
+    ): ShellRun {
         $given = [
             'JOURNAL_REPOSITORY' => $this->repositoryOf($docker)->address(),
             'JOURNAL_BRANCH' => 'version-6',
@@ -1123,7 +1143,7 @@ final class InstallScriptTest extends EngineTestCase
             $given['JOURNAL_FOLDER'] = $this->folder($docker);
         }
 
-        return $docker->run(dirname(__DIR__, 2).'/install.sh', $environment + $given);
+        return $docker->run(dirname(__DIR__, 2).'/install.sh', $environment + $given, $shell);
     }
 
     /**
