@@ -1,0 +1,94 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Terminals\Tests\Scripts;
+
+use App\Engine\Testing\Attributes\ScriptTest;
+use App\Engine\Testing\EngineTestCase;
+use App\Engine\Testing\RecordedDocker;
+use Override;
+
+/**
+ * The journal command renews its own files when the journal runs a newer commit, and keeps the running ones when it
+ * does not or when the newer ones cannot be downloaded.
+ */
+#[ScriptTest('domain/Terminals/resources/terminal/lib/client-update.sh')]
+final class ClientRenewalScriptTest extends EngineTestCase
+{
+    /**
+     * The old commit.
+     */
+    private const string OLD_COMMIT = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+
+    /**
+     * The new commit.
+     */
+    private const string NEW_COMMIT = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+
+    private RecordedDocker|null $docker = null;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function tearDown(): void
+    {
+        $this->docker?->stop();
+
+        parent::tearDown();
+    }
+
+    public function test_a_newer_commit_is_installed_and_its_launcher_runs_with_the_same_arguments(): void
+    {
+        $home = $this->runFixture('newer');
+
+        $this->assertSame(self::NEW_COMMIT, $this->written($home, 'data/journal/current'));
+        $this->assertSame("{$home}/data/journal/".self::NEW_COMMIT.' one two', $this->written($home, 'ran'));
+        $this->assertFileDoesNotExist("{$home}/continued");
+    }
+
+    public function test_the_same_commit_downloads_nothing(): void
+    {
+        $home = $this->runFixture('same');
+
+        $this->assertSame(self::OLD_COMMIT, $this->written($home, 'data/journal/current'));
+        $this->assertSame('http://127.0.0.1:1/terminal/client', $this->written($home, 'curl-calls'));
+        $this->assertFileExists("{$home}/continued");
+    }
+
+    public function test_a_failed_download_keeps_the_running_client(): void
+    {
+        $home = $this->runFixture('failed');
+
+        $this->assertSame(self::OLD_COMMIT, $this->written($home, 'data/journal/current'));
+        $this->assertFileDoesNotExist("{$home}/ran");
+        $this->assertFileExists("{$home}/continued");
+        $this->assertNotSame('', $this->written($home, 'stderr'));
+    }
+
+    /**
+     * Runs the fixture's step and gives the home folder it wrote its files in.
+     */
+    private function runFixture(string $step): string
+    {
+        $this->docker = RecordedDocker::missing();
+
+        $run = $this->docker->run(dirname(__DIR__, 4).'/tests/Fixtures/TerminalMenu/client-renewal.sh', [
+            'RELEASE' => dirname(__DIR__, 4),
+            'STEP' => $step,
+        ]);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+
+        return $this->docker->home;
+    }
+
+    /**
+     * What the file holds, without its last line break.
+     */
+    private function written(string $home, string $name): string
+    {
+        return trim((string) file_get_contents("{$home}/{$name}"));
+    }
+}

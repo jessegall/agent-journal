@@ -19,7 +19,8 @@ use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
  * Moves texts to another key, also in the language file of another domain, with every place that looks them up, in PHP and
- * in Vue and TypeScript. Each move is one argument, or one line of a list:
+ * in Vue and TypeScript. Each move is one argument, or one line of a list; one that ends in .* moves every text under that
+ * start of a key, and the start itself where the code names it:
  *
  *   php tools/refactor move-text-keys toolkits.image.save:profiles.image.save [--list=<file>] [--apply]
  */
@@ -30,12 +31,24 @@ final class TextKeyMover extends RefactorTool implements ArgumentReceiver
      */
     private const array FRONTEND_FOLDERS = ['resources/js', 'domain'];
 
+    /**
+     * The end of a move that takes every text under the start of a key.
+     */
+    private const string EVERY_KEY = '.*';
+
+    /**
+     * Each new start of a key by the old one, for code that names the start alone.
+     *
+     * @var array<string, string>
+     */
+    private array $starts = [];
+
     // ----------[ Steps ]----------
 
     /**
-     * @param  array<string, string>  $moves  each new key by the old one
+     * @param  array<string, string>  $moves  each new key, or start of a key, by the old one
      */
-    public function __construct(private readonly array $moves) {}
+    public function __construct(private array $moves) {}
 
     /**
      * {@inheritDoc}
@@ -60,7 +73,52 @@ final class TextKeyMover extends RefactorTool implements ArgumentReceiver
     #[Override]
     protected function steps(): array
     {
-        return [$this->moveTexts(...), $this->moveKeys(...), $this->moveFrontendKeys(...)];
+        return [$this->findKeys(...), $this->moveTexts(...), $this->moveKeys(...), $this->moveFrontendKeys(...)];
+    }
+
+    /**
+     * Writes each move of the start of a key out as the moves of every key under it.
+     */
+    private function findKeys(CodebaseTree $tree): void
+    {
+        $languages = self::languageFilesOf($tree);
+
+        foreach ($this->moves as $old => $new) {
+            if (! str_ends_with($old, self::EVERY_KEY)) {
+                continue;
+            }
+
+            unset($this->moves[$old]);
+
+            $start = substr($old, 0, -1);
+            $newStart = substr($new, 0, -1);
+
+            $this->starts[rtrim($start, '.')] = rtrim($newStart, '.');
+
+            foreach (self::keysUnder($languages, $start) as $key) {
+                $this->moves[$key] = $newStart.substr($key, strlen($start));
+            }
+        }
+    }
+
+    /**
+     * Every key that begins with the start, with its owner; refused when no text has such a key.
+     *
+     * @param  array<string, TreeFile>  $languages
+     * @param  string  $start
+     * @return list<string>
+     */
+    private static function keysUnder(array $languages, string $start): array
+    {
+        $owner = explode('.', $start, 2)[0];
+        $keys = array_map(static fn (string $key): string => "{$owner}.{$key}", array_keys(self::textsOf($languages, $owner)));
+        $found = array_values(array_filter($keys, static fn (string $key): bool => str_starts_with($key, $start)));
+
+        if ($found === []) {
+            throw new InvalidArgumentException("No text has a key under {$start}");
+        }
+
+        return $found;
     }
 
     /**
@@ -142,8 +200,10 @@ final class TextKeyMover extends RefactorTool implements ArgumentReceiver
     {
         foreach ($tree->files() as $file) {
             foreach ($file->nodesOf(String_::class) as $string) {
-                if (array_key_exists($string->value, $this->moves)) {
-                    $file->replace($string, new String_($this->moves[$string->value]));
+                $key = $this->moves[$string->value] ?? $this->starts[$string->value] ?? null;
+
+                if ($key !== null) {
+                    $file->replace($string, new String_($key));
                 }
             }
         }
@@ -197,6 +257,15 @@ final class TextKeyMover extends RefactorTool implements ArgumentReceiver
                             'tests/Fixtures/RefactorTools/TextKeyMover/lang/en/shelves.php',
                             'tests/Fixtures/RefactorTools/TextKeyMover/lang/en/readers.php',
                             'tests/Fixtures/RefactorTools/TextKeyMover/ImageTexts.php',
+                        ],
+                    ),
+                    new ToolFixtureCase(
+                        'every text under the start of a key moves, with the start the code names',
+                        TextKeyMover::fromArguments(['lamps.menu.*:rooms.lamps.*']),
+                        [
+                            'tests/Fixtures/RefactorTools/TextKeyStarts/lang/en/lamps.php',
+                            'tests/Fixtures/RefactorTools/TextKeyStarts/lang/en/rooms.php',
+                            'tests/Fixtures/RefactorTools/TextKeyStarts/LampMenu.php',
                         ],
                     ),
                 ];

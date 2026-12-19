@@ -34,7 +34,7 @@ PATTERN;
         'resources/terminal/lib/menu.sh',
         'resources/terminal/menu-state.jq',
         'resources/terminal/screen-fill.jq',
-        'resources/terminal/screen-offline.jq',
+        'domain/Terminals/resources/terminal/screen-offline.jq',
         'resources/terminal/screen-draw.jq',
     ];
 
@@ -67,6 +67,8 @@ PATTERN;
         return [
             base_path('installer'),
             base_path('resources/terminal'),
+            base_path('domain/Projects/resources/terminal'),
+            base_path('domain/Terminals/resources/terminal'),
             base_path('scripts'),
             base_path('install.sh'),
             base_path('update.sh'),

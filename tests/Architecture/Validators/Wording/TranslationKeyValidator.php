@@ -71,9 +71,9 @@ final readonly class TranslationKeyValidator extends CodeValidator
     private const string WORD = 'word';
 
     /**
-     * The folder of terminal screens.
+     * The folder of terminal screens, the app's own and a domain's.
      */
-    private const string SCREEN_FOLDER = '/TerminalMenus/';
+    private const string SCREEN_FOLDER = '#/(TerminalMenus|src/Menus)/#';
 
     /**
      * The shape of a key's start, with its last dot.
@@ -89,7 +89,7 @@ final readonly class TranslationKeyValidator extends CodeValidator
      * A lookup in a Vue or TypeScript file, with its key.
      */
     /**
-     * A script's look-up of a text by its key, which stands under terminal_texts in the core language file.
+     * A script's look-up of a text by its key, which stands under terminal_texts in the language file of its owner.
      */
     private const string SCRIPT_TRANSLATION = '/\btext_of ([a-z][a-z0-9_.]*)/';
 
@@ -116,7 +116,7 @@ final readonly class TranslationKeyValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'translation-keys:4';
+        return 'translation-keys:5';
     }
 
     /**
@@ -143,6 +143,8 @@ final readonly class TranslationKeyValidator extends CodeValidator
             base_path('update.sh'),
             base_path('installer'),
             base_path('resources/terminal'),
+            base_path('domain/Projects/resources/terminal'),
+            base_path('domain/Terminals/resources/terminal'),
             base_path('resources/host-scripts'),
             base_path('domain/Projects/resources/host-scripts'),
             base_path('scripts'),
@@ -167,8 +169,8 @@ final readonly class TranslationKeyValidator extends CodeValidator
             preg_match_all(self::SCRIPT_KEY_START, $file->code, $starts);
 
             return [
-                ...array_map(static fn (string $key): array => self::factOf(self::TRANSLATED, "core.terminal_texts.{$key}", $path), $translations[1]),
-                ...array_map(static fn (string $start): array => self::factOf(self::PREFIX, "core.terminal_texts.{$start}", $path), $starts[1]),
+                ...array_map(static fn (string $key): array => self::factOf(self::TRANSLATED, "terminal_texts.{$key}", $path), $translations[1]),
+                ...array_map(static fn (string $start): array => self::factOf(self::PREFIX, "terminal_texts.{$start}", $path), $starts[1]),
             ];
         }
 
@@ -312,7 +314,7 @@ final readonly class TranslationKeyValidator extends CodeValidator
     {
         $class = NodeIndex::findInstanceOf($file->statements, Class_::class)[0] ?? null;
 
-        if (! str_contains($file->path, self::SCREEN_FOLDER) || $class?->name === null) {
+        if (preg_match(self::SCREEN_FOLDER, $file->path) !== 1 || $class?->name === null) {
             return [];
         }
 
@@ -414,7 +416,7 @@ final readonly class TranslationKeyValidator extends CodeValidator
     }
 
     /**
-     * One key with what the file does with it.
+     * One key with what the file does with it; a text of a script is known by its name alone, as a script looks it up.
      *
      * @param  'known'|'translated'|'named'|'prefix'|'screen'|'parent'|'word'  $type
      * @param  string  $key
@@ -425,7 +427,7 @@ final readonly class TranslationKeyValidator extends CodeValidator
     {
         return [
             'type' => $type,
-            'key' => $key,
+            'key' => (string) preg_replace('/^\w+\.(?=terminal_texts\.)/', '', $key),
             'position' => $position,
         ];
     }

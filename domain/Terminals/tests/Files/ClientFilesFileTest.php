@@ -8,17 +8,19 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\MockServer;
 use Domain\Terminals\Files\ClientFilesFile;
+use Domain\Terminals\Tests\Support\BundlesWaiter;
 use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
-use Tests\Support\Terminal\BundlesWaiter;
+use Tests\Support\Terminal\CopiesClient;
 
 #[Tests(ClientFilesFile::class)]
 final class ClientFilesFileTest extends EngineTestCase
 {
     use BundlesWaiter;
+    use CopiesClient;
 
     /**
      * The sample unanswered origin.
@@ -395,10 +397,10 @@ final class ClientFilesFileTest extends EngineTestCase
      */
     private function runBehindDisplay(string $keys): ProcessResult
     {
-        $client = sys_get_temp_dir().'/display-'.Str::random(8);
+        $folder = sys_get_temp_dir().'/display-'.Str::random(8);
+        $client = $this->clientIn($folder);
         $fixtures = base_path('tests/Fixtures/Terminals/display');
 
-        File::copyDirectory(base_path('resources/terminal'), $client);
         File::copy("{$fixtures}/settings.sh", "{$client}/settings-screen.sh");
 
         chmod("{$client}/run-provider.sh", 0755);
@@ -410,7 +412,7 @@ final class ClientFilesFileTest extends EngineTestCase
             ])
             ->run(['sh', "{$fixtures}/run.sh", $client, "{$fixtures}/program.sh"]);
 
-        File::deleteDirectory($client);
+        File::deleteDirectory($folder);
 
         return $result;
     }

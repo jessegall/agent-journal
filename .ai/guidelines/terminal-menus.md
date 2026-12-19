@@ -23,7 +23,11 @@ made by the backend. The shell only draws it.
   only one script can carry out, such as showing its log, is a class of its own that the script answers with a shell
   function `action_<name>`.
 - `php artisan terminal:files` refuses a screen that names a step or screen the release does not hold where the screen
-  runs; a step of a screen the client installs lies in `resources/terminal`.
+  runs; a step of a screen the client installs lies in a `resources/terminal` folder.
+- The client holds the files of three such folders: the menu library in the app's own, the journal command in Terminals and
+  the sending of a project's files in Projects. A domain lists its screens written ahead of time in `pregeneratedMenus()`
+  and its other files in `pregeneratedFiles()`, and the texts its scripts print stand under `terminal_texts` in its own
+  language file.
 - A key hint is an action on a key, never two texts: the action is an object that knows what it does and holds its
   label, such as `new GoBack()`, `new Quit()`, `new Choose()`, `new GoOn()` or `new ToggleLog()`, reused on every
   screen (`Menu::keys([new Choose(), new GoBack()])`); the key is a small class, such as `EscapeKey`, `EnterKey` or

@@ -15,7 +15,9 @@ install_old_client() {
     JOURNAL_PROJECT_ROOT=$HOME/project
     export JOURNAL_BUNDLE JOURNAL_SERVER_FOLDER JOURNAL_PROJECT_ROOT
     mkdir -p "$JOURNAL_BUNDLE" "$HOME/project" "$HOME/server"
-    cp -R "$RELEASE/resources/terminal/." "$JOURNAL_BUNDLE/"
+    # shellcheck disable=SC1091
+    . "$RELEASE/installer/lib/client.sh"
+    copy_client_files "$RELEASE" "$JOURNAL_BUNDLE"
     printf '%s\n' https://example.test/repository > "$JOURNAL_BUNDLE/repository"
     printf '%s\n' main > "$JOURNAL_BUNDLE/branch"
     printf '%s\n' "$OLD_COMMIT" > "$XDG_DATA_HOME/journal/current"

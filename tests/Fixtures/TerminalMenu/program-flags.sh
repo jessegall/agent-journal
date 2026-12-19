@@ -7,9 +7,10 @@ set -u
 start_with_flags() {
     local bundle=$HOME/bundle
     mkdir -p "$bundle" "$HOME/project" "$HOME/server" "$HOME/config" "$HOME/tools"
-    cp -R "$RELEASE/resources/terminal/." "$bundle/"
+    # shellcheck disable=SC1091
+    . "$RELEASE/installer/lib/client.sh"
+    copy_client_files "$RELEASE" "$bundle"
     local program=${PROGRAM:-claude}
-    cp -R "$RELEASE/resources/terminal-programs/$program/." "$bundle/"
     printf '#!/bin/sh\nfor argument in "$@"; do printf "%%s\\n" "$argument"; done > "$HOME/args"\nprintf "%%s\\n" "$JOURNAL_CONTEXT_USAGE_READER" > "$HOME/reader"\n' > "$HOME/tools/$program"
     chmod +x "$HOME/tools/$program"
     printf 'http://127.0.0.1:1\n' > "$HOME/server/origin"

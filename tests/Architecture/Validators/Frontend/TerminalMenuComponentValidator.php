@@ -44,6 +44,11 @@ final readonly class TerminalMenuComponentValidator extends CodeValidator
     private const array DRAWING_MARKS = ['\033[', '\e[', ' tput ', '(tput '];
 
     /**
+     * What the terminal sends for a key or around a paste, which draws nothing.
+     */
+    private const string KEY_SEQUENCE = '/\\\\033\[\d+~/';
+
+    /**
      * The folder of the menu library, the one place that draws on the terminal.
      */
     private const string LIBRARY = 'resources/terminal/lib/';
@@ -74,7 +79,13 @@ final readonly class TerminalMenuComponentValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [base_path('installer'), base_path('resources/terminal'), base_path('install.sh')];
+        return [
+            base_path('installer'),
+            base_path('resources/terminal'),
+            base_path('domain/Projects/resources/terminal'),
+            base_path('domain/Terminals/resources/terminal'),
+            base_path('install.sh'),
+        ];
     }
 
     /**
@@ -164,8 +175,10 @@ final readonly class TerminalMenuComponentValidator extends CodeValidator
             return [];
         }
 
+        $written = (string) preg_replace(self::KEY_SEQUENCE, '', $code);
+
         foreach (self::DRAWING_MARKS as $mark) {
-            if (str_contains($code, $mark)) {
+            if (str_contains($written, $mark)) {
                 return ["{$path}:draws on the terminal itself; show a screen through the menu library"];
             }
         }

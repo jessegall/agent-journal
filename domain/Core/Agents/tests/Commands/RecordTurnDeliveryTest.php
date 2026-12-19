@@ -44,12 +44,34 @@ final class RecordTurnDeliveryTest extends EngineTestCase
     {
         $actorId = $this->actor()->getKey();
 
-        $this->dispatch(new RecordTurnDeliveryCommand($actorId, $this->inboxId(), $this->observed(TurnDeliveryStatus::Accepted)));
+        $this->dispatch(new RecordTurnDeliveryCommand($actorId, $this->inboxId(), $this->observed(TurnDeliveryStatus::Sending)));
 
         $this->assertThrows(
-            fn () => $this->dispatch(new RecordTurnDeliveryCommand($actorId, $this->inboxId(), $this->observed(TurnDeliveryStatus::Sending))),
+            fn () => $this->dispatch(new RecordTurnDeliveryCommand($actorId, $this->inboxId(), $this->observed(TurnDeliveryStatus::Waiting))),
             AgentRefused::class,
         );
+    }
+
+    public function test_an_accepted_delivery_starts_anew_for_a_message_marked_unread_again(): void
+    {
+        $actorId = $this->actor()->getKey();
+
+        $this->dispatch(new RecordTurnDeliveryCommand($actorId, $this->inboxId(), $this->observed(TurnDeliveryStatus::Accepted)));
+        $this->dispatch(new RecordTurnDeliveryCommand($actorId, $this->inboxId(), $this->observed(TurnDeliveryStatus::Sending)));
+
+        $this->assertSame(TurnDeliveryStatus::Sending, TurnDelivery::query()->sole()->status);
+    }
+
+    public function test_a_retry_holds_only_the_messages_still_waiting(): void
+    {
+        $actorId = $this->actor()->getKey();
+        $waitingObservation = $this->observedOf(['message-1', 'message-2'], TurnDeliveryStatus::Waiting);
+        $sendingObservation = $this->observedOf(['message-2'], TurnDeliveryStatus::Sending);
+
+        $this->dispatch(new RecordTurnDeliveryCommand($actorId, $this->inboxId(), $waitingObservation));
+        $this->dispatch(new RecordTurnDeliveryCommand($actorId, $this->inboxId(), $sendingObservation));
+
+        $this->assertSame(['message-2'], TurnDelivery::query()->sole()->message_ids);
     }
 
     public function test_two_agents_given_the_same_messages_each_keep_their_own_delivery(): void

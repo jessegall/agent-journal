@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Files;
 
+use App\Engine\Domains\DomainRegistry;
 use App\Http\TerminalMenus\Contracts\PregeneratedFile;
 use Illuminate\Contracts\Translation\Translator;
 use Override;
@@ -19,7 +20,7 @@ final readonly class TerminalTextsFile implements PregeneratedFile
      */
     private const string KEY_PREFIX = 'terminal_texts.';
 
-    public function __construct(private Translator $translator) {}
+    public function __construct(private Translator $translator, private DomainRegistry $domains) {}
 
     /**
      * {@inheritDoc}
@@ -52,15 +53,27 @@ final readonly class TerminalTextsFile implements PregeneratedFile
     {
         $lines = [];
 
-        foreach ((array) $this->translator->get('core') as $key => $text) {
-            $isScriptText = str_starts_with((string) $key, self::KEY_PREFIX);
+        foreach ($this->languageFileNames() as $name) {
+            foreach ((array) $this->translator->get($name) as $key => $text) {
+                $isScriptText = str_starts_with((string) $key, self::KEY_PREFIX);
 
-            if ($isScriptText) {
-                $lines[] = self::nameOf((string) $key)."\t{$text}";
+                if ($isScriptText) {
+                    $lines[] = self::nameOf((string) $key)."\t{$text}";
+                }
             }
         }
 
         return $lines;
+    }
+
+    /**
+     * The names of the language files a script's text may stand in: the app's and that of each domain.
+     *
+     * @return list<string>
+     */
+    private function languageFileNames(): array
+    {
+        return ['core', ...array_map(DomainRegistry::keyOf(...), $this->domains->domains())];
     }
 
     /**

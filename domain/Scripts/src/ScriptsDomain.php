@@ -79,6 +79,7 @@ use Domain\Scripts\Keywords\VarKeyword;
 use Domain\Scripts\Mcp\Tools\CreateScriptTestRunTool;
 use Domain\Scripts\Mcp\Tools\CreateScriptTool;
 use Domain\Scripts\Mcp\Tools\DeleteScriptTool;
+use Domain\Scripts\Mcp\Tools\ReadScriptLanguageTool;
 use Domain\Scripts\Mcp\Tools\ReadScriptTool;
 use Domain\Scripts\Mcp\Tools\UpdateScriptTool;
 use Domain\Scripts\Models\Script;
@@ -230,6 +231,7 @@ final readonly class ScriptsDomain implements Domain, ExtensionProvider, Schedul
             CreateScriptTool::class,
             UpdateScriptTool::class,
             ReadScriptTool::class,
+            ReadScriptLanguageTool::class,
             DeleteScriptTool::class,
             CreateScriptTestRunTool::class,
         ];

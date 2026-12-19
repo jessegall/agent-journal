@@ -35,6 +35,20 @@ final readonly class AgentFileInstaller
     ) {}
 
     /**
+     * The folder with the version of the agent's files in use; an agent that has none yet gets the files of now.
+     */
+    public function folderInUseOf(Actor $agent): string
+    {
+        $publication = AgentPublication::query()->forActor($agent->getKey())->option();
+
+        if ($publication->filter(self::hasVersionInUse(...))->isDefined()) {
+            return $this->publisher->folderOf($agent->getKey());
+        }
+
+        return $this->install($agent, $publication->map(self::requestNumberOf(...))->getOrElse(0));
+    }
+
+    /**
      * Installs the agent's files for the delivery of that number and gives the folder its container mounts.
      */
     public function install(Actor $agent, int $requestNumber, PublicationMode $mode = PublicationMode::ByHand): string
@@ -72,5 +86,21 @@ final readonly class AgentFileInstaller
         }
 
         return $chosen;
+    }
+
+    /**
+     * Whether the publication has a version the agent's turns run on.
+     */
+    private static function hasVersionInUse(AgentPublication $publication): bool
+    {
+        return $publication->hasVersionInUse();
+    }
+
+    /**
+     * The number of the delivery requested last.
+     */
+    private static function requestNumberOf(AgentPublication $publication): int
+    {
+        return $publication->requested_number;
     }
 }

@@ -6,11 +6,11 @@ set -eu
 # shellcheck disable=SC1091
 . "$RELEASE/resources/terminal/lib/texts.sh"
 # shellcheck disable=SC1091
-. "$RELEASE/resources/terminal/lib/connection-check.sh"
+. "$RELEASE/domain/Terminals/resources/terminal/lib/connection-check.sh"
 
 main() {
     JOURNAL_TEXTS="$RELEASE/resources/terminal/texts.tsv"
-    JOURNAL_BUNDLE="$RELEASE/resources/terminal"
+    JOURNAL_BUNDLE="$RELEASE/domain/Terminals/resources/terminal"
     JOURNAL_PROJECT_ROOT="$HOME/project"
     JOURNAL_SERVER_FOLDER="$HOME/project/.journal/server"
     local status=0

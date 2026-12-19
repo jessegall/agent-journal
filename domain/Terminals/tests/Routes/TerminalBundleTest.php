@@ -18,7 +18,13 @@ final class TerminalBundleTest extends EngineTestCase
     /**
      * The script folders.
      */
-    private const array SCRIPT_FOLDERS = ['resources/terminal', 'resources/terminal-programs', 'app/Drivers'];
+    private const array SCRIPT_FOLDERS = [
+        'resources/terminal',
+        'domain/Projects/resources/terminal',
+        'domain/Terminals/resources/terminal',
+        'resources/terminal-programs',
+        'app/Drivers',
+    ];
 
     /**
      * The curl reach.
@@ -52,7 +58,7 @@ final class TerminalBundleTest extends EngineTestCase
         Facades\File::put("{$root}/project/README", "a\n");
 
         Facades\File::copy(base_path('domain/Projects/resources/file-list/list.sh'), "{$root}/bundle/host/file-list.sh");
-        Facades\File::copy(base_path('resources/terminal/private-files'), "{$root}/bundle/private-files");
+        Facades\File::copy(base_path('domain/Projects/resources/terminal/private-files'), "{$root}/bundle/private-files");
         $this->copyTexts("{$root}/bundle");
 
         $environment = [
@@ -64,7 +70,7 @@ final class TerminalBundleTest extends EngineTestCase
             'JOURNAL_BUNDLE' => "{$root}/bundle",
         ];
 
-        $script = base_path('resources/terminal/project-tools.sh');
+        $script = base_path('domain/Projects/resources/terminal/project-tools.sh');
         $result = Facades\Process::env($environment)->run(['sh', $script, 'preview', 'send'])->throw();
         $calls = Facades\File::get("{$root}/calls");
         $list = Facades\File::get("{$root}/list");
@@ -99,7 +105,7 @@ final class TerminalBundleTest extends EngineTestCase
         Facades\File::put("{$root}/project/README", "mine\n");
 
         Facades\File::copy(base_path('domain/Projects/resources/file-list/list.sh'), "{$root}/bundle/host/file-list.sh");
-        Facades\File::copy(base_path('resources/terminal/private-files'), "{$root}/bundle/private-files");
+        Facades\File::copy(base_path('domain/Projects/resources/terminal/private-files'), "{$root}/bundle/private-files");
         $this->copyTexts("{$root}/bundle");
 
         $environment = [
@@ -111,7 +117,7 @@ final class TerminalBundleTest extends EngineTestCase
             'JOURNAL_BUNDLE' => "{$root}/bundle",
         ];
 
-        $script = base_path('resources/terminal/project-tools.sh');
+        $script = base_path('domain/Projects/resources/terminal/project-tools.sh');
         $result = Facades\Process::env($environment)->run(['sh', $script, 'start', 'get'])->throw();
         $list = Facades\File::get("{$root}/list");
 
@@ -134,7 +140,7 @@ final class TerminalBundleTest extends EngineTestCase
         Facades\File::put("{$root}/project/README", "b\n");
 
         Facades\File::copy(base_path('domain/Projects/resources/file-list/list.sh'), "{$root}/bundle/host/file-list.sh");
-        Facades\File::copy(base_path('resources/terminal/private-files'), "{$root}/bundle/private-files");
+        Facades\File::copy(base_path('domain/Projects/resources/terminal/private-files'), "{$root}/bundle/private-files");
         $this->copyTexts("{$root}/bundle");
 
         $environment = [
@@ -146,7 +152,7 @@ final class TerminalBundleTest extends EngineTestCase
             'JOURNAL_BUNDLE' => "{$root}/bundle",
         ];
 
-        $script = base_path('resources/terminal/project-tools.sh');
+        $script = base_path('domain/Projects/resources/terminal/project-tools.sh');
 
         $listed = Facades\Process::env(['FOLDER' => "{$root}/project"])->run([
             'sh',
@@ -175,7 +181,7 @@ final class TerminalBundleTest extends EngineTestCase
     {
         $root = $this->preparedToolFolder();
         $environment = $this->toolEnvironment($root, $this->identityOfReadme($root));
-        $script = base_path('resources/terminal/project-tools.sh');
+        $script = base_path('domain/Projects/resources/terminal/project-tools.sh');
 
         Facades\Process::env($environment)->run(['sh', $script, 'get', '01JTRANSFERAAAAAAAAAAAAAAA'])->throw();
 
@@ -194,7 +200,7 @@ final class TerminalBundleTest extends EngineTestCase
     {
         $root = $this->preparedToolFolder();
         $environment = $this->toolEnvironment($root, '100644 0000000000000000000000000000000000000000');
-        $script = base_path('resources/terminal/project-tools.sh');
+        $script = base_path('domain/Projects/resources/terminal/project-tools.sh');
 
         $result = Facades\Process::env($environment)->run(['sh', $script, 'get', '01JTRANSFERAAAAAAAAAAAAAAA']);
 
@@ -230,7 +236,7 @@ final class TerminalBundleTest extends EngineTestCase
         Facades\File::link("{$root}/outside", "{$root}/project/linked");
 
         Facades\File::copy(base_path('domain/Projects/resources/file-list/list.sh'), "{$root}/bundle/host/file-list.sh");
-        Facades\File::copy(base_path('resources/terminal/private-files'), "{$root}/bundle/private-files");
+        Facades\File::copy(base_path('domain/Projects/resources/terminal/private-files'), "{$root}/bundle/private-files");
         $this->copyTexts("{$root}/bundle");
 
         Facades\Process::path("{$root}/outside")->run(['tar', '-cf', "{$root}/files.tar", 'secret'])->throw();
@@ -248,7 +254,7 @@ final class TerminalBundleTest extends EngineTestCase
             'JOURNAL_BUNDLE' => "{$root}/bundle",
         ];
 
-        $script = base_path('resources/terminal/project-tools.sh');
+        $script = base_path('domain/Projects/resources/terminal/project-tools.sh');
         $result = Facades\Process::env($environment)->run(['sh', $script, $direction, '01JTRANSFERAAAAAAAAAAAAAAA']);
 
         $calls = Facades\File::get("{$root}/calls");
@@ -382,7 +388,7 @@ final class TerminalBundleTest extends EngineTestCase
         Facades\File::put("{$root}/journal/README", "journal\n");
 
         Facades\File::copy(base_path('domain/Projects/resources/file-list/list.sh'), "{$root}/bundle/host/file-list.sh");
-        Facades\File::copy(base_path('resources/terminal/private-files'), "{$root}/bundle/private-files");
+        Facades\File::copy(base_path('domain/Projects/resources/terminal/private-files'), "{$root}/bundle/private-files");
         $this->copyTexts("{$root}/bundle");
 
         Facades\Process::path("{$root}/journal")->run(['tar', '-cf', "{$root}/files.tar", 'README'])->throw();

@@ -12,7 +12,9 @@ REFUSED_JSON='{"key":"start","title":"Start","refreshAddress":"/terminal/menus/v
 load_launcher() {
     local bundle=$HOME/bundle
     mkdir -p "$bundle" "$HOME/project" "$HOME/server"
-    cp -R "$RELEASE/resources/terminal/." "$bundle/"
+    # shellcheck disable=SC1091
+    . "$RELEASE/installer/lib/client.sh"
+    copy_client_files "$RELEASE" "$bundle"
     JOURNAL_BUNDLE=$bundle
     JOURNAL_SERVER_FOLDER=$HOME/server
     JOURNAL_PROJECT_ROOT=$HOME/project

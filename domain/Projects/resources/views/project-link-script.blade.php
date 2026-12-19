@@ -95,7 +95,9 @@ screen_bundle() {
         return 0
     fi
     download_release "$1" > /dev/null 2>&1 || return 0
-    printf '%s/release/resources/terminal\n' "$1"
+    . "$1/release/installer/lib/client.sh"
+    copy_client_files "$1/release" "$1/client" > /dev/null 2>&1 || return 0
+    printf '%s/client\n' "$1"
 }
 
 # curl reaches the journal.

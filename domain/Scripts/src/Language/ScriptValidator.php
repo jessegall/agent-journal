@@ -420,7 +420,7 @@ final class ScriptValidator implements ScriptValidation
         }
 
         foreach ($parameters as $parameter) {
-            $this->validateGivenValue($name, $parameter, $given, $line);
+            $this->validateGivenValue($name, $parameters, $parameter, $given, $line);
         }
     }
 
@@ -460,6 +460,7 @@ final class ScriptValidator implements ScriptValidation
             $this->refuse($line, __('scripts.language.validator.command.unknown_value', [
                 'command' => $command,
                 'name' => $valueName,
+                'form' => self::writtenFormOf($command, $parameters),
             ]));
 
             return;
@@ -483,20 +484,49 @@ final class ScriptValidator implements ScriptValidation
      * Adds a problem for a value the command needs and the script does not give.
      *
      * @param  string  $command
+     * @param  array<string, ReflectedParameter>  $parameters
      * @param  ReflectedParameter  $parameter
      * @param  array<string, Option<ScriptType>>  $given
      * @param  int  $line
      */
-    private function validateGivenValue(string $command, ReflectedParameter $parameter, array $given, int $line): void
-    {
+    private function validateGivenValue(
+        string $command,
+        array $parameters,
+        ReflectedParameter $parameter,
+        array $given,
+        int $line,
+    ): void {
         $isMissing = ! $parameter->isOptional() && ! array_key_exists($parameter->name(), $given);
 
         if ($isMissing) {
             $this->refuse($line, __('scripts.language.validator.command.missing_value', [
                 'command' => $command,
                 'name' => $parameter->name(),
+                'form' => self::writtenFormOf($command, $parameters),
             ]));
         }
+    }
+
+    /**
+     * The command as a script writes it, with each value it takes by its name and its type.
+     *
+     * @param  string  $command
+     * @param  array<string, ReflectedParameter>  $parameters
+     * @return string
+     */
+    private static function writtenFormOf(string $command, array $parameters): string
+    {
+        return $command.'('.implode(', ', array_map(self::writtenValueOf(...), array_values($parameters))).')';
+    }
+
+    /**
+     * One value as a script writes it: its name, and its type where a script has a word for it.
+     */
+    private static function writtenValueOf(ReflectedParameter $parameter): string
+    {
+        $type = self::declaredTypeOf($parameter)->map(static fn (ScriptType $type): string => $type->label());
+
+        return $type->map(static fn (string $label): string => "{$parameter->name()}: {$label}")->getOrElse($parameter->name());
     }
 
     /**

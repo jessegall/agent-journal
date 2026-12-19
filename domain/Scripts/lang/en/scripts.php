@@ -14,8 +14,8 @@ return [
     'language.script_name_resolver.problem_with.unknown_command' => 'No command is named :name.',
     'language.script_name_resolver.problem_with.unknown_page' => 'No page is named :name.',
     'language.validator.actor_types' => ':words only works for :types, and this block can also run for :others. Put it in IF actor.type IS "Journal.Actors.Scope.:types".',
-    'language.validator.command.unknown_value' => ':command takes no value :name.',
-    'language.validator.command.missing_value' => ':command needs the value :name.',
+    'language.validator.command.unknown_value' => ':command takes no value :name. Write :form.',
+    'language.validator.command.missing_value' => ':command needs the value :name. Write :form.',
     'language.validator.command.wrong_type' => ':name takes a :type.',
     'language.grammar.parsers.syntax_reader.takes_value' => 'Expected one value: a quoted text, a number or a field.',
     'language.validator.refuse_before_command' => ':words cannot stand here: nothing may change before the command is allowed.',
@@ -43,7 +43,7 @@ return [
     'language.validator.field.unknown_value' => ':values has no value :name.',
     'language.validator.unknown_full_name' => 'Nothing is named :name. Write the full name of a scope or of a value of a fixed set.',
     'language.validator.unknown_use' => 'There is no group named :group.',
-    'language.grammar.parsers.syntax_reader.takes_arguments' => 'Expected named values in parentheses.',
+    'language.grammar.parsers.syntax_reader.takes_arguments' => 'Write each value by its name in parentheses, such as CreateMessage(inboxId: event.inboxId, body: "text").',
     'language.grammar.parsers.syntax_reader.takes_name' => 'Expected a name, such as the name of a command.',
     'language.grammar.parsers.syntax_reader.takes_named_value' => 'A value is written as name: value.',
     'language.grammar.parsers.syntax_reader.takes_text' => 'Expected one quoted text.',
@@ -215,7 +215,7 @@ return [
 
     'mcp.tools.create.description' => 'Saves a script, written in the script language, that runs on the hooks and events of every agent.',
     'mcp.tools.create.name.description' => 'A short name for the script.',
-    'mcp.tools.create.source.description' => 'The script: ON a trigger, its statements, END.',
+    'mcp.tools.create.source.description' => 'The script: ON a trigger, its statements, END. Read the language first with script_language_read.',
     'mcp.tools.create_test_run.cases.description' => 'The cases, 1 to 50, in their order.',
     'mcp.tools.create_test_run.description' => 'Tests a script\'s working copy on hooks you make up, each with what the script must do with it. Nothing the script does is carried out. The user sees the run beside the script.',
     'mcp.tools.create_test_run.expected.description' => 'What the script must do with it.',
@@ -224,7 +224,8 @@ return [
     'mcp.tools.create_test_run.situation.description' => 'The case in a few words, such as a stop with open tasks.',
     'mcp.tools.delete.description' => 'Deletes a script.',
     'mcp.tools.delete.script.description' => 'The id of the script.',
-    'mcp.tools.read.description' => 'Reads a script: the source that runs, its working copy, the problems in the working copy with their lines, and the language in one page.',
+    'mcp.tools.read.description' => 'Reads a script: the source that runs, its working copy and the problems in the working copy with their lines.',
+    'mcp.tools.read_language.description' => 'Reads the script language in one page: the order of a script, and every trigger, statement and command with its values. Read it before you write a script.',
     'mcp.tools.read.script.description' => 'The id of the script.',
     'mcp.tools.update.description' => 'Changes a script; what is left out stays.',
     'mcp.tools.update.name.description' => 'A short name for the script.',
@@ -361,7 +362,7 @@ return [
 
     // ----------[ Script Editor Profile ]----------
 
-    'script_editor_profile.brief' => "You help the user write one script of the journal. The line above each message names it.\n\nRead it first with scripts_read. Change it with scripts_update, which saves a new version the user can look at\nand turn back, and put right every problem that comes back. Then test it with script_test_runs_create on made-up\ncases: one for each thing it must do, and one where it must do nothing. Say in a few words what you changed and\nwhat the test showed. To the user, call your text the script, never a version or a revision.",
+    'script_editor_profile.brief' => "You help the user write one script of the journal. The line above each message names it.\n\nRead it first with scripts_read, and the language with script_language_read. Change it with scripts_update, which saves a new version the user can look at\nand turn back, and put right every problem that comes back. Then test it with script_test_runs_create on made-up\ncases: one for each thing it must do, and one where it must do nothing. Say in a few words what you changed and\nwhat the test showed. To the user, call your text the script, never a version or a revision.",
     'script_editor_profile.values.name' => 'Script editor',
 
     // ----------[ Chat Start ]----------

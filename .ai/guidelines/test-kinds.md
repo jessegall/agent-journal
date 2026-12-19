@@ -12,7 +12,7 @@
   listener sits in a `Listeners` folder, and a state carries `#[State]`. `TestedSubjectsValidator` lists each one without
   its test, named with another attribute, or tested outside its domain; `php tools/refactor typed-test-attributes --apply`
   turns a `#[Tests]` or `#[EngineTest]` into the attribute of its subject's type.
-- Every test class names exactly one subject with one of these attributes, and no two test classes name the same subject. A shell script is named by its path, `#[ScriptTest('resources/terminal/project-tools.sh')]`, and only the automatic walker of the terminal menus, which proves many screens at once, is marked `#[WalkerTest]` instead (`TestSubjectValidator`).
+- Every test class names exactly one subject with one of these attributes, and no two test classes name the same subject. A shell script is named by its path, `#[ScriptTest('domain/Projects/resources/terminal/project-tools.sh')]`, and only the automatic walker of the terminal menus, which proves many screens at once, is marked `#[WalkerTest]` instead (`TestSubjectValidator`).
 - A state and a listener are tested in `tests/States` and `tests/Listeners`: what an agent is told at its next hook, or
   what follows from the event. A job, a route or a reader of a language has a test of its own only for what a command,
   page or tool test cannot show, in a folder of its kind (`tests/Jobs`, `tests/Routes`).

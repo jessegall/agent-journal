@@ -132,7 +132,8 @@ final class TurnDelivery extends RootModel
     // ----------[ Mutations ]----------
 
     /**
-     * Moves the delivery on to the observed status, one version up; refused when it would go back.
+     * Moves the delivery on to the observed status with the messages the turn holds now, one version up; refused when it
+     * would go back.
      *
      * @param  DeliveryObservation  $observation
      *
@@ -143,6 +144,7 @@ final class TurnDelivery extends RootModel
         $this->assertForward($observation);
 
         $this->status = $observation->status;
+        $this->message_ids = $observation->messageIds;
 
         $this->version++;
 
@@ -229,7 +231,7 @@ final class TurnDelivery extends RootModel
     // ----------[ Asserts ]----------
 
     /**
-     * Refuses a status before the one the delivery has.
+     * Refuses a status that cannot follow the one the delivery has.
      *
      * @param  DeliveryObservation  $observation
      *
@@ -237,7 +239,7 @@ final class TurnDelivery extends RootModel
      */
     private function assertForward(DeliveryObservation $observation): void
     {
-        if ($observation->status->step() < $this->status->step()) {
+        if (! $observation->status->canFollow($this->status)) {
             throw AgentRefused::deliveryBackward();
         }
     }

@@ -834,7 +834,7 @@ final class MenuScreenScriptTest extends EngineTestCase
         $docker->run($this->script(), [
             'RELEASE' => dirname(__DIR__, 2),
             'STEP' => 'repeat',
-            'SCREEN' => 'running-conversations',
+            'SCREEN' => 'domain/Terminals/resources/terminal/offline/running-conversations.json',
             'VALUES' => $values,
         ]);
 
@@ -857,7 +857,7 @@ final class MenuScreenScriptTest extends EngineTestCase
         $docker->run($this->script(), [
             'RELEASE' => dirname(__DIR__, 2),
             'STEP' => 'repeat',
-            'SCREEN' => 'choose-server',
+            'SCREEN' => 'domain/Projects/resources/terminal/offline/choose-server.json',
             'VALUES' => $values,
         ]);
 

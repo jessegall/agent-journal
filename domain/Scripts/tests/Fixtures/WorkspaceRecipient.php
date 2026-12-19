@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Fixtures;
 
-use Domain\Scripts\Language\ScriptDelivery;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use Domain\Scripts\Contracts\ScriptRecipient;
 use Domain\Scripts\Contracts\ScriptRun;
+use Domain\Scripts\Data\ScriptDeliveryData;
 use App\Engine\States\ContextLine;
 use Override;
 
@@ -42,5 +42,5 @@ final readonly class WorkspaceRecipient implements ScriptRecipient
     }
 
     #[Override]
-    public function send(string $actorId, ScriptDelivery $delivery, string $text): void {}
+    public function send(string $actorId, ScriptDeliveryData $delivery, string $text): void {}
 }

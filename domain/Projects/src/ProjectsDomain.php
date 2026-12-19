@@ -26,6 +26,8 @@ use App\Enums\Icon;
 use App\Http\Menus\Contracts\MenuExtensionProvider;
 use App\Http\Pages\Contracts\ReaderExtensionProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
+use App\Http\TerminalMenus\Contracts\PregeneratedFileProvider;
+use App\Http\TerminalMenus\Contracts\PregeneratedMenuProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Comments\CommentsDomain;
@@ -73,6 +75,7 @@ use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
 use Domain\Projects\Commands\UpdateProjectTransfer\UpdateProjectTransferCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
+use Domain\Projects\Files\PrivateFilesFile;
 use Domain\Projects\Http\Menus\ProjectChatMenuExtension;
 use Domain\Projects\Http\Menus\ProjectCheckoutMenuExtension;
 use Domain\Projects\Http\Pages\AddProject\AddFolderProjectPage;
@@ -117,6 +120,13 @@ use Domain\Projects\Mcp\Tools\DeleteProjectTool;
 use Domain\Projects\Mcp\Tools\IndexProjectsTool;
 use Domain\Projects\Mcp\Tools\RestoreProjectBackupTool;
 use Domain\Projects\Mcp\Tools\UpdateProjectTool;
+use Domain\Projects\Menus\ChooseServerMenu;
+use Domain\Projects\Menus\ConfirmGetMenu;
+use Domain\Projects\Menus\ConfirmSendMenu;
+use Domain\Projects\Menus\FolderNotConnectedMenu;
+use Domain\Projects\Menus\LinkConfirmMenu;
+use Domain\Projects\Menus\TransferComparingMenu;
+use Domain\Projects\Menus\TransferMovingMenu;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Support\ProfileDockerAccess;
@@ -128,7 +138,7 @@ use Override;
 /**
  * The Projects domain: a codebase the journal works in: its name and the folder it lives in on the host.
  */
-final readonly class ProjectsDomain implements Domain, ExtensionProvider, InstructionPlaceholderProvider, InstructionSourceProvider, MenuExtensionProvider, ReaderExtensionProvider, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider, WorkingFolderSourceProvider
+final readonly class ProjectsDomain implements Domain, ExtensionProvider, InstructionPlaceholderProvider, InstructionSourceProvider, MenuExtensionProvider, PregeneratedFileProvider, PregeneratedMenuProvider, ReaderExtensionProvider, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider, WorkingFolderSourceProvider
 {
     #[Override]
     public function title(): string
@@ -347,6 +357,26 @@ final readonly class ProjectsDomain implements Domain, ExtensionProvider, Instru
             new ScheduledJob(InspectInstallationStorage::class, 30),
             new ScheduledJob(StopIdleProjectDocker::class, 1),
         ];
+    }
+
+    #[Override]
+    public function pregeneratedMenus(): array
+    {
+        return [
+            ChooseServerMenu::class,
+            ConfirmGetMenu::class,
+            ConfirmSendMenu::class,
+            FolderNotConnectedMenu::class,
+            LinkConfirmMenu::class,
+            TransferComparingMenu::class,
+            TransferMovingMenu::class,
+        ];
+    }
+
+    #[Override]
+    public function pregeneratedFiles(): array
+    {
+        return [PrivateFilesFile::class];
     }
 
     #[Override]

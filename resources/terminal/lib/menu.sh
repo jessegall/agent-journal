@@ -637,6 +637,11 @@ menu_keep_typed() {
         "$1" > "$1.typed" && mv "$1.typed" "$1"
 }
 
+# Shows one line alone on the terminal, such as what a stopped screen still waits for.
+show_line() {
+    printf '\033[2J\033[H%s' "$1" > /dev/tty 2> /dev/null || :
+}
+
 # Shows why work did not happen, on the failure screen with its title, until Esc.
 tell_failure() {
     local values

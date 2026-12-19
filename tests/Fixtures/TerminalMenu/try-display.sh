@@ -5,7 +5,7 @@ set -u
 main() {
     local root
     root=$(cd "$(dirname "$0")/../../.." && pwd)
-    sh "$root/resources/terminal/lib/terminal-display.sh" sh "$root/tests/Fixtures/TerminalMenu/mock-program.sh"
+    sh "$root/domain/Terminals/resources/terminal/lib/terminal-display.sh" sh "$root/tests/Fixtures/TerminalMenu/mock-program.sh"
 }
 
 main "$@"

@@ -110,7 +110,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $client = "{$home}/.local/share/journal";
 
         $this->assertSame("{$commit}\n", File::get("{$client}/current"));
-        $this->assertFileEquals(base_path('resources/terminal/launcher.sh'), "{$client}/{$commit}/launcher.sh");
+        $this->assertFileEquals(base_path('domain/Terminals/resources/terminal/launcher.sh'), "{$client}/{$commit}/launcher.sh");
         $this->assertSame("file://{$home}/repository\n", File::get("{$client}/{$commit}/repository"));
 
         $report = File::json("{$home}/report.json");
@@ -485,13 +485,13 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
 
         File::ensureDirectoryExists("{$source}/installer/lib");
         File::ensureDirectoryExists("{$source}/scripts/lib");
-        File::ensureDirectoryExists("{$source}/resources/terminal");
+        File::ensureDirectoryExists("{$source}/domain/Terminals/resources/terminal");
 
         File::copy(base_path('installer/lib/client.sh'), "{$source}/installer/lib/client.sh");
         File::copy(base_path('scripts/lib/release.sh'), "{$source}/scripts/lib/release.sh");
-        File::copy(base_path('resources/terminal/launcher.sh'), "{$source}/resources/terminal/launcher.sh");
+        File::copy(base_path('domain/Terminals/resources/terminal/launcher.sh'), "{$source}/domain/Terminals/resources/terminal/launcher.sh");
 
-        File::put("{$source}/installer/client-files.txt", "launcher.sh\tresources/terminal/launcher.sh\n");
+        File::put("{$source}/installer/client-files.txt", "launcher.sh\tdomain/Terminals/resources/terminal/launcher.sh\n");
 
         Process::path($source)->run(['git', 'init', '--quiet'])->throw();
         Process::path($source)->run(['git', 'add', '.'])->throw();

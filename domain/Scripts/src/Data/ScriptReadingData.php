@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Scripts\Data;
 
 use App\Engine\Data\JournalData;
-use Domain\Scripts\Language\ScriptLanguageGuide;
 use Domain\Scripts\Models\Script;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -22,7 +21,6 @@ final class ScriptReadingData extends JournalData
      * @param  string  $source
      * @param  string  $workingCopy
      * @param  list<ScriptProblemData>  $problems
-     * @param  string  $language
      */
     public function __construct(
         #[Ulid]
@@ -32,7 +30,6 @@ final class ScriptReadingData extends JournalData
         public readonly string $workingCopy,
         #[DataCollectionOf(ScriptProblemData::class)]
         public readonly array $problems,
-        public readonly string $language,
     ) {}
 
     /**
@@ -43,13 +40,6 @@ final class ScriptReadingData extends JournalData
         $workingCopy = $script->source;
         $compilation = ScriptCompilationData::ofSource($workingCopy);
 
-        return new self(
-            $script->id,
-            $script->name,
-            $script->source,
-            $workingCopy,
-            $compilation->problems,
-            ScriptLanguageGuide::text(),
-        );
+        return new self($script->id, $script->name, $script->source, $workingCopy, $compilation->problems);
     }
 }

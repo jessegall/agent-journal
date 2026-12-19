@@ -9,20 +9,13 @@ use App\Engine\Reflection\Reflector;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Contracts\PregeneratedFile;
 use App\Http\TerminalMenus\Contracts\PregeneratedFileProvider;
+use App\Http\TerminalMenus\Contracts\PregeneratedMenuProvider;
 use App\Http\TerminalMenus\Exceptions\MenuNotPregenerated;
-use App\Http\TerminalMenus\Files\LoginFilesFile;
-use App\Http\TerminalMenus\Files\PrivateFilesFile;
-use App\Http\TerminalMenus\Files\SkipFlagsFile;
 use App\Http\TerminalMenus\Files\TerminalTextsFile;
-use App\Http\TerminalMenus\Offline\ChooseServerMenu;
-use App\Http\TerminalMenus\Offline\ConfirmGetMenu;
-use App\Http\TerminalMenus\Offline\ConfirmSendMenu;
-use App\Http\TerminalMenus\Offline\DisconnectedMenu;
 use App\Http\TerminalMenus\Offline\DockerAccessMenu;
 use App\Http\TerminalMenus\Offline\ExistingInstallMenu;
 use App\Http\TerminalMenus\Offline\FailureMenu;
 use App\Http\TerminalMenus\Offline\FolderInUseMenu;
-use App\Http\TerminalMenus\Offline\FolderNotConnectedMenu;
 use App\Http\TerminalMenus\Offline\InstallDockerMenu;
 use App\Http\TerminalMenus\Offline\InstallDomainMenu;
 use App\Http\TerminalMenus\Offline\InstallFailureMenu;
@@ -37,20 +30,12 @@ use App\Http\TerminalMenus\Offline\InstallRequirementsMenu;
 use App\Http\TerminalMenus\Offline\InstallReviewMenu;
 use App\Http\TerminalMenus\Offline\InstallSharingMenu;
 use App\Http\TerminalMenus\Offline\InstallWhereMenu;
-use App\Http\TerminalMenus\Offline\JournalOfflineMenu;
-use App\Http\TerminalMenus\Offline\LeftoverLoginsMenu;
-use App\Http\TerminalMenus\Offline\LinkConfirmMenu;
 use App\Http\TerminalMenus\Offline\OpenPageMenu;
 use App\Http\TerminalMenus\Offline\ReplaceInstallMenu;
-use App\Http\TerminalMenus\Offline\RunningConversationsMenu;
 use App\Http\TerminalMenus\Offline\StartDockerMenu;
 use App\Http\TerminalMenus\Offline\StartOverMenu;
-use App\Http\TerminalMenus\Offline\SwitchKeyMenu;
-use App\Http\TerminalMenus\Offline\TransferComparingMenu;
-use App\Http\TerminalMenus\Offline\TransferMovingMenu;
 use App\Http\TerminalMenus\Offline\UnfinishedInstallMenu;
 use App\Http\TerminalMenus\Offline\WaitForDockerMenu;
-use App\Http\TerminalMenus\Offline\WaitingForOwnerMenu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Container\Container;
@@ -65,7 +50,7 @@ use Symfony\Component\Console\Input\InputOption;
 final class TerminalFileWriter extends Command
 {
     /**
-     * The screens written ahead of time.
+     * The screens of the installer and those every terminal shows, written ahead of time.
      *
      * @var list<class-string<TerminalMenu>>
      */
@@ -92,21 +77,8 @@ final class TerminalFileWriter extends Command
         WaitForDockerMenu::class,
         InstallFailureMenu::class,
         InstallReadyMenu::class,
-        JournalOfflineMenu::class,
-        DisconnectedMenu::class,
-        LinkConfirmMenu::class,
-        ChooseServerMenu::class,
-        ConfirmGetMenu::class,
-        ConfirmSendMenu::class,
-        FolderNotConnectedMenu::class,
         OpenPageMenu::class,
-        WaitingForOwnerMenu::class,
         FailureMenu::class,
-        LeftoverLoginsMenu::class,
-        SwitchKeyMenu::class,
-        RunningConversationsMenu::class,
-        TransferComparingMenu::class,
-        TransferMovingMenu::class,
     ];
 
     /**
@@ -114,15 +86,11 @@ final class TerminalFileWriter extends Command
      *
      * @var list<class-string<PregeneratedFile>>
      */
-    private const array FILES = [
-        TerminalTextsFile::class,
-        SkipFlagsFile::class,
-        LoginFilesFile::class,
-        PrivateFilesFile::class,
-    ];
+    private const array FILES = [TerminalTextsFile::class];
 
     /**
-     * The folder the client installs on a user's machine: a step its screens run must lie in it.
+     * The folder, of the app or of a domain, whose files the client installs on a user's machine: a step its screens run
+     * must lie in one.
      */
     private const string CLIENT_FOLDER = 'resources/terminal/';
 
@@ -154,7 +122,7 @@ final class TerminalFileWriter extends Command
             return $this->printPaths($contents);
         }
 
-        $missing = self::missingTargetsOf($files, $contents);
+        $missing = self::missingTargetsOf($files, self::menusOf($domains), $contents);
 
         if ($missing !== []) {
             return $this->reportMissing($missing);
@@ -197,7 +165,7 @@ final class TerminalFileWriter extends Command
     {
         $contents = [];
 
-        foreach (self::MENUS as $menu) {
+        foreach (self::menusOf($domains) as $menu) {
             $contents[self::pathOf($menu)] = self::jsonOf($menu);
         }
 
@@ -217,24 +185,47 @@ final class TerminalFileWriter extends Command
     }
 
     /**
+     * Every screen written ahead of time, those of the domains after the app's own.
+     *
+     * @param  DomainRegistry  $domains
+     * @return list<class-string<TerminalMenu>>
+     */
+    private static function menusOf(DomainRegistry $domains): array
+    {
+        return [...self::MENUS, ...$domains->classesOf(PregeneratedMenuProvider::class, self::menusGivenBy(...))];
+    }
+
+    /**
+     * The screens a domain gives.
+     *
+     * @param  PregeneratedMenuProvider  $domain
+     * @return list<class-string<TerminalMenu>>
+     */
+    private static function menusGivenBy(PregeneratedMenuProvider $domain): array
+    {
+        return $domain->pregeneratedMenus();
+    }
+
+    /**
      * Each step or screen a screen names that the release would not hold where it is run from: a step that is not
      * there, a screen that is not written, or, for a screen the client installs, a step outside the client's folder.
      *
      * @param  Filesystem  $files
+     * @param  list<class-string<TerminalMenu>>  $menus
      * @param  array<string, string>  $contents
      * @return list<string>
      */
-    private static function missingTargetsOf(Filesystem $files, array $contents): array
+    private static function missingTargetsOf(Filesystem $files, array $menus, array $contents): array
     {
         $missing = [];
 
-        foreach (self::MENUS as $menu) {
+        foreach ($menus as $menu) {
             $path = self::pathOf($menu);
-            $isClientScreen = str_starts_with($path, self::CLIENT_FOLDER);
+            $isClientScreen = str_contains($path, self::CLIENT_FOLDER);
             $screen = self::screenOf($menu);
 
             foreach (self::stepsOf($screen) as $step) {
-                $isShipped = $isClientScreen === false || str_starts_with($step, self::CLIENT_FOLDER);
+                $isShipped = $isClientScreen === false || str_contains($step, self::CLIENT_FOLDER);
 
                 if ($files->missing(base_path($step)) || $isShipped === false) {
                     $missing[] = "{$path}: {$step}";

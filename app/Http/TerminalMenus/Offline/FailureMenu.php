@@ -14,8 +14,7 @@ use App\Http\TerminalMenus\TerminalMenu;
 use Override;
 
 /**
- * Work a terminal requested did not happen, such as going on with a conversation or moving files: its title, the reason
- * in Danger, and the way back.
+ * Work a terminal requested did not happen: its title, the reason in Danger, and the way back.
  */
 #[Pregenerated('resources/terminal/offline/failure.json')]
 final class FailureMenu extends TerminalMenu

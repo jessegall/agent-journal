@@ -15,9 +15,14 @@ use Illuminate\Support\Str;
 final readonly class TerminalBundle
 {
     /**
-     * The launcher folder.
+     * The folders whose files the client holds under the same path: the menus every terminal draws, the sending of a
+     * project's files and the journal command.
      */
-    private const string LAUNCHER_FOLDER = 'resources/terminal';
+    private const array CLIENT_FOLDERS = [
+        'resources/terminal',
+        'domain/Projects/resources/terminal',
+        'domain/Terminals/resources/terminal',
+    ];
 
     /**
      * The files of the journal every program uses in a terminal, by their path in the bundle.
@@ -50,7 +55,11 @@ final readonly class TerminalBundle
      */
     private function sources(): array
     {
-        $sources = $this->pathsIn(base_path(self::LAUNCHER_FOLDER));
+        $sources = [];
+
+        foreach (self::CLIENT_FOLDERS as $folder) {
+            $sources = [...$sources, ...$this->pathsIn(base_path($folder))];
+        }
 
         foreach (self::SHARED_FILES as $name => $path) {
             $sources[$name] = base_path($path);

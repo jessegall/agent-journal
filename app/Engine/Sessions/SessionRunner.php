@@ -21,7 +21,7 @@ use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Publishing\AgentPublicationRunner;
+use App\Engine\Publishing\AgentFileInstaller;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionCommand;
@@ -53,7 +53,7 @@ final readonly class SessionRunner
         private CommandBus $commands,
         private ProgramLauncher $launcher,
         private AccountProviderRegistry $providers,
-        private AgentPublicationRunner $publications,
+        private AgentFileInstaller $installer,
         private TurnPromptWriter $prompts,
         private AgentImageResolver $resolver,
     ) {}
@@ -88,7 +88,7 @@ final readonly class SessionRunner
      */
     public function request(Actor $agent, SessionSettings $settings, string $prompt, PromptDelivery $delivery): Option
     {
-        $start = $this->publications->publishedStartOf($agent, $this->imagedStartOf($agent, $settings));
+        $start = $this->imagedStartOf($agent, $settings)->withInstructions($this->installer->folderInUseOf($agent));
         $collector = new TurnCollector();
 
         $this->runTurn($agent, $start, $settings, $prompt, $delivery, $collector);

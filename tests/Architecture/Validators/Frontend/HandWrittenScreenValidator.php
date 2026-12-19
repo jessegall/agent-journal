@@ -56,6 +56,8 @@ final readonly class HandWrittenScreenValidator extends CodeValidator
         return [
             base_path('installer'),
             base_path('resources/terminal'),
+            base_path('domain/Projects/resources/terminal'),
+            base_path('domain/Terminals/resources/terminal'),
             base_path('app/Http/TerminalMenus'),
             base_path('domain'),
         ];
