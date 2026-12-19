@@ -40,6 +40,7 @@ use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\Data\UpdateInboxData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Models\InboxMember;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Models\Upload;
 use Domain\Core\Inboxes\Resources\InboxResource;
@@ -61,6 +62,17 @@ final readonly class InboxesApi implements Inboxes
     public function __construct(private CommandBus $commands, private CurrentActor $current) {}
 
     // ----------[ Inboxes ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function sharedMemberIds(Actor $actor): array
+    {
+        $inboxes = Inbox::query()->withMember($actor);
+
+        return InboxMember::queryUnder($inboxes)->distinct()->pluck('actor_id')->map(strval(...))->values()->all();
+    }
 
     /**
      * {@inheritDoc}

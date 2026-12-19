@@ -7,6 +7,7 @@ namespace Domain\Core\Inboxes\Tests\Commands;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
+use App\Engine\Records\Exceptions\RecordMissing;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\MoveInboxMember\MoveInboxMemberCommand;
@@ -47,6 +48,22 @@ final class MoveInboxMemberTest extends EngineTestCase
         $this->dispatch(new MoveInboxMemberCommand($third->id, new Some($second->id)));
 
         $this->assertSame([$first->id, $second->id, $third->id], $this->tabOrder($actor));
+    }
+
+    public function test_a_tab_is_not_moved_beside_an_inbox_that_is_gone_or_left(): void
+    {
+        $actor = $this->actor();
+        $inboxes = $this->domain(Inboxes::class);
+        $first = $inboxes->create('First', $actor);
+        $deleted = $inboxes->create('Second', $actor);
+        $left = $inboxes->create('Third', $this->newActor());
+        $order = $this->tabOrder($actor);
+
+        $inboxes->delete($deleted->id);
+
+        $this->assertThrows(fn () => $inboxes->move($first->id, $deleted->id), RecordMissing::class);
+        $this->assertThrows(fn () => $inboxes->move($first->id, null, $left->id), InboxRefused::class);
+        $this->assertSame([$first->id], array_values(array_intersect($order, $this->tabOrder($actor))));
     }
 
     public function test_an_actor_outside_the_inbox_is_refused(): void

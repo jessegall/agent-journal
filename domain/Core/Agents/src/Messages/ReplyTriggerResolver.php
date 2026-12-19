@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Messages;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\ChronologicalPosition;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Closure;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
@@ -52,10 +55,12 @@ final readonly class ReplyTriggerResolver
      */
     public function triggersFor(Actor $actor): array
     {
+        $assignment = AgentAssignment::query()->forChildActor($actor->getKey())->option();
+        $isActive = $assignment->filter($this->isActive(...))->isDefined();
         $newestPerInbox = [];
 
         foreach ($this->waitingPagesFor($actor) as $page) {
-            foreach ($this->triggersOn($page, $actor->getKey()) as $message) {
+            foreach ($this->triggersOn($page, $isActive, $assignment) as $message) {
                 $newestPerInbox[$message->inboxId] = $message;
             }
         }
@@ -71,15 +76,18 @@ final readonly class ReplyTriggerResolver
      */
     private function waitingPagesFor(Actor $actor): Generator
     {
-        $waiting = MessageFilters::acrossInboxes()->waitingFor($actor)->limit(self::PAGE_SIZE);
-        $number = 0;
+        $waiting = MessageFilters::acrossInboxes()->waitingFor($actor)->first(self::PAGE_SIZE);
+        $page = $this->inboxes->messageHeaders($waiting);
 
-        do {
-            $page = $this->inboxes->messageHeaders($waiting->afterNumber($number));
-            $number = $page->last()->number ?? $number;
-
+        while ($page->isNotEmpty()) {
             yield $page;
-        } while ($page->count() === self::PAGE_SIZE);
+
+            $last = $page->last();
+
+            $page = $this->inboxes->messageHeaders(
+                $waiting->after(ChronologicalPosition::at($last->createdAt, $last->id)),
+            );
+        }
     }
 
     /**
@@ -87,14 +95,13 @@ final readonly class ReplyTriggerResolver
      * of its assignment while that work still stands.
      *
      * @param  Collection<string, covariant MessageHeader>  $page
-     * @param  string  $readerId
+     * @param  bool  $isActive  whether that work still stands
+     * @param  Option<AgentAssignment>  $assignment  the work the reader was given
      * @return list<MessageHeader>
      */
-    private function triggersOn(Collection $page, string $readerId): array
+    private function triggersOn(Collection $page, bool $isActive, Option $assignment = new None()): array
     {
         $agentIds = $this->agentWriterIdsOf($page);
-        $assignment = AgentAssignment::query()->forChildActor($readerId)->option();
-        $isActive = $assignment->filter($this->isActive(...))->isDefined();
         $triggers = [];
 
         foreach ($page as $message) {

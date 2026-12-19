@@ -77,14 +77,6 @@ final readonly class MessageFilters extends ResourceFilters
     }
 
     /**
-     * Keeps the messages numbered above the number.
-     */
-    public function afterNumber(int $number): self
-    {
-        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->numberedAbove($number));
-    }
-
-    /**
      * Keeps the messages before the position.
      */
     public function before(ChronologicalPosition $position): self

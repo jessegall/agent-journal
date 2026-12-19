@@ -12,6 +12,9 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
+use Domain\Core\Inboxes\Contracts\Inboxes;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Http\Controllers\ShowAgentGitCredentialsController;
@@ -66,6 +69,18 @@ final class ShowAgentGitCredentialsControllerTest extends EngineTestCase
         $this->startRun($stranger);
 
         $this->loginResponseFor($stranger, 'github.com')->assertNotFound();
+    }
+
+    public function test_an_agent_that_was_removed_from_the_chat_gets_nothing(): void
+    {
+        $this->withExceptionHandling();
+
+        $agent = $this->agentOfConnectedOwner();
+        $chat = $this->domain(Inboxes::class)->findMany(InboxFilters::forActor($agent))->sole();
+
+        $this->dispatch(new RemoveInboxMemberCommand($chat->id, $agent->getKey()));
+
+        $this->loginResponseFor($agent, 'github.com')->assertNotFound();
     }
 
     public function test_another_host_gets_nothing(): void

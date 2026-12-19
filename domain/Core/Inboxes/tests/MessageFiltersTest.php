@@ -31,8 +31,16 @@ final class MessageFiltersTest extends EngineTestCase
     {
         $inboxes = $this->domain(Inboxes::class);
 
-        $this->assertThrows(fn () => $inboxes->findMessages(MessageFilters::acrossInboxes()), InvalidArgumentException::class);
-        $this->assertThrows(fn () => $inboxes->findMessages(MessageFilters::inInbox('one')->last(-1)), InvalidArgumentException::class);
+        $this->assertThrows(
+            fn () => $inboxes->findMessages(MessageFilters::acrossInboxes()),
+            InvalidArgumentException::class,
+        );
+
+        $this->assertThrows(
+            fn () => $inboxes->findMessages(MessageFilters::inInbox('one')->last(-1)),
+            InvalidArgumentException::class,
+        );
+
         $this->assertCount(0, $inboxes->findMessages(MessageFilters::acrossInboxes()->only([])));
     }
 
@@ -45,7 +53,10 @@ final class MessageFiltersTest extends EngineTestCase
         $secondInbox = $this->inboxWith($asker, $reader);
         $message = $inboxes->send($inbox->id, 'Hello');
 
-        $found = $this->asActor($reader, fn () => $inboxes->findMessage($message->id, MessageFilters::inInbox($secondInbox->id)));
+        $found = $this->asActor(
+            $reader,
+            fn () => $inboxes->findMessage($message->id, MessageFilters::inInbox($secondInbox->id)),
+        );
 
         $this->assertTrue($found->isEmpty());
         $this->assertDatabaseCount('message_readers', 0);
@@ -58,7 +69,9 @@ final class MessageFiltersTest extends EngineTestCase
         $first = $inboxes->send($inbox->id, 'A');
         $second = $inboxes->send($inbox->id, 'B');
 
-        $found = $inboxes->findMessages(MessageFilters::acrossInboxes()->only($second->id, 'gone', $first->id, $second->id));
+        $found = $inboxes->findMessages(
+            MessageFilters::acrossInboxes()->only($second->id, 'gone', $first->id, $second->id),
+        );
 
         $this->assertSame([$second->id, $first->id], $found->keys()->all());
     }
@@ -167,7 +180,6 @@ final class MessageFiltersTest extends EngineTestCase
         $waiting = MessageFilters::inInbox($inbox->id)->waitingFor($agent);
 
         $this->assertSame([$first->id, $second->id], $inboxes->messageHeaders($waiting)->keys()->all());
-        $this->assertSame([$second->id], $inboxes->messageHeaders($waiting->afterNumber($first->number))->keys()->all());
 
         $this->asActor($agent, fn () => $inboxes->findMessage($first->id));
 
@@ -184,8 +196,16 @@ final class MessageFiltersTest extends EngineTestCase
         $foreignMessage = $inboxes->send($this->inboxWith($actor)->id, 'Elsewhere');
         $file = UploadedFile::fake()->create('plan.txt', 1);
 
-        $this->assertThrows(fn () => $inboxes->send($inbox->id, 'So', $foreignMessage->id, files: $file), ModelNotFoundException::class);
-        $this->assertThrows(fn () => $inboxes->send($inbox->id, 'So', new Some($foreignMessage->id)), ModelNotFoundException::class);
+        $this->assertThrows(
+            fn () => $inboxes->send($inbox->id, 'So', $foreignMessage->id, files: $file),
+            ModelNotFoundException::class,
+        );
+
+        $this->assertThrows(
+            fn () => $inboxes->send($inbox->id, 'So', new Some($foreignMessage->id)),
+            ModelNotFoundException::class,
+        );
+
         $this->assertDatabaseCount('uploads', 0);
 
         $this->assertSame(1, $inboxes->send($inbox->id, 'New', null)->number);
@@ -202,7 +222,11 @@ final class MessageFiltersTest extends EngineTestCase
         $selection = MessageFilters::inInbox($inbox->id)->withQuoteAndFiles();
         $uploads = $inboxes->findMessage($message->id, $selection)->get()->attachedUploads();
 
-        $this->assertSame(['one.txt', 'two.txt'], $uploads->map(static fn ($upload): string => $upload->name)->values()->all());
+        $this->assertSame(
+            ['one.txt', 'two.txt'],
+            $uploads->map(static fn ($upload): string => $upload->name)->values()->all(),
+        );
+
         $this->assertFalse($uploads->contains(static fn ($upload): bool => $upload->isShared()));
     }
 

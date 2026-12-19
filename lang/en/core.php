@@ -190,6 +190,7 @@ return [
     'engine.publishing.publication_refused.path' => ':path cannot be published because it is outside its folder or private.',
     'engine.records.link_refused.already_linked' => ':source and :target are linked already.',
     'engine.records.link_refused.to_itself' => ':record cannot be linked to itself.',
+    'engine.records.record_missing.of' => 'This :record does not exist, or it was deleted.',
     'engine.records.number_unknown.for' => 'There is no :type :number.',
     'engine.records.number_unknown.without_numbers' => 'A record of the type :type has no number. Give its id.',
     'engine.records.rules.whole_numbers_between.validate' => 'Each value of :attribute must be a whole number from :lowest to :highest.',
@@ -638,7 +639,6 @@ return [
 
     // ----------[ Responses ]----------
 
-    'responses.not_found_responder.for_missing_record' => 'This :record does not exist, or it was deleted.',
     'responses.not_found_responder.home_label' => 'Go to the home page',
     'responses.not_found_responder.page_text' => 'This page does not exist, or its domain is switched off.',
     'responses.not_found_responder.title' => 'Not found',

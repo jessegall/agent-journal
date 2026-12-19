@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Responses;
 
+use App\Engine\Records\Exceptions\RecordMissing;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Routing\UrlGenerator;
-use Illuminate\Support\Str;
 use Inertia\ResponseFactory;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -41,11 +41,7 @@ final readonly class NotFoundResponder
      */
     public function forMissingRecord(Request $request, ModelNotFoundException $missing): Response
     {
-        $record = Str::of(class_basename($missing->getModel()))->snake(' ')->toString();
-
-        return $this->render($request, __('core.responses.not_found_responder.for_missing_record', [
-            'record' => $record,
-        ]));
+        return $this->render($request, RecordMissing::of($missing->getModel())->getMessage());
     }
 
     /**

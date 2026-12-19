@@ -380,7 +380,7 @@ final class ChatShowPageTest extends EngineTestCase
         $modelCount = count(new ClaudeAccountProvider()->models());
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('agentBar.agent.settings', 2)
+            ->has('agentBar.agent.settings', 3)
             ->has('agentBar.agent.settings.0.choices', $modelCount)
             ->where('agentBar.agent.settings.0.choices.1.label', 'haiku')
             ->where('agentBar.agent.settings.0.choices.1.isCurrent', true)
@@ -860,7 +860,7 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('agentBar.agent.settingsNote', $note));
 
         $this->get("/chats/{$headlessChat['chat']}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('agentBar.agent.settings', 2)
+            ->has('agentBar.agent.settings', 3)
             ->where('agentBar.agent.settingsNote', null));
     }
 

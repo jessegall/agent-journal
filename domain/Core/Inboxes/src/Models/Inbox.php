@@ -205,13 +205,11 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
      */
     public function hideFrom(Actor $actor): void
     {
-        $this->assertMember($actor);
-
-        $this->firstMembershipsOf($actor)->get()->hide();
+        $this->membershipOf($actor)->hide();
     }
 
     /**
-     * Moves the actor's tab of the inbox between its tabs of the two inboxes.
+     * Moves the actor's tab of the inbox between its tabs of the two inboxes; refused when the actor left one of them.
      *
      * @param  Actor  $actor
      * @param  Option<self>  $after
@@ -219,14 +217,10 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
      */
     public function moveMember(Actor $actor, Option $after = new None(), Option $before = new None()): void
     {
-        $this->assertMember($actor);
+        $afterMember = $after->map(static fn (self $inbox): InboxMember => $inbox->membershipOf($actor));
+        $beforeMember = $before->map(static fn (self $inbox): InboxMember => $inbox->membershipOf($actor));
 
-        $member = $this->firstMembershipsOf($actor)->get();
-
-        $afterMember = $after->map(static fn (self $inbox): InboxMember => $inbox->firstMembershipsOf($actor)->get());
-        $beforeMember = $before->map(static fn (self $inbox): InboxMember => $inbox->firstMembershipsOf($actor)->get());
-
-        $member->moveBetween($afterMember, $beforeMember);
+        $this->membershipOf($actor)->moveBetween($afterMember, $beforeMember);
     }
 
     /**
@@ -522,6 +516,14 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The actor's membership of the inbox; refused for an actor who is no member.
+     */
+    private function membershipOf(Actor $actor): InboxMember
+    {
+        return $this->firstMembershipsOf($actor)->getOrThrow(InboxRefused::notMember($this->id, $actor->getKey()));
+    }
 
     /**
      * Whether it is shown.

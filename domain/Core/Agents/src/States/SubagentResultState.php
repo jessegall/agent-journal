@@ -7,6 +7,8 @@ namespace Domain\Core\Agents\States;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
@@ -17,6 +19,7 @@ use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\States\Concerns\ForgetsLeftInboxes;
 use Domain\Core\Agents\States\Concerns\ForgetsReadMessages;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
 use Domain\Core\Inboxes\Contracts\Inboxes;
@@ -33,6 +36,7 @@ use Override;
 #[State(Actor::class, 'agents.subagent_results', uniqueBy: new Some(['subject']))]
 final class SubagentResultState extends ActorState
 {
+    use ForgetsLeftInboxes;
     use ForgetsReadMessages;
 
     /**
@@ -134,9 +138,13 @@ final class SubagentResultState extends ActorState
 
         $page = array_slice($this->replies, 0, self::QUOTE_LIMIT, true);
         $messages = $this->messagesOf($page);
+        $writerIds = $messages->pluck('actorId')->values()->all();
+        $writers = Agent::query()->forActorIds($writerIds)->get()->keyBy('actor_id');
 
         foreach ($messages as $message) {
-            yield new ContextLine($this->quoteOf($message));
+            $writer = Option::fromValue($writers->get($message->actorId));
+
+            yield new ContextLine(self::quoteOf($message, $writer));
         }
 
         yield new OnDelivery(fn (): Generator => $this->release($page, $messages));
@@ -175,18 +183,20 @@ final class SubagentResultState extends ActorState
 
     /**
      * The answer as the parent reads it: which subagent wrote it, when it is still there, where, and what it says.
+     *
+     * @param  MessageContract  $message
+     * @param  Option<Agent>  $writer
+     * @return string
      */
-    private function quoteOf(MessageContract $message): string
+    private static function quoteOf(MessageContract $message, Option $writer = new None()): string
     {
-        $child = Agent::query()->forActorId($message->actorId)->option();
-
         $values = [
             'inbox' => $message->inboxId,
             'number' => $message->number,
             'body' => $message->body,
         ];
 
-        foreach ($child as $agent) {
+        foreach ($writer as $agent) {
             return __('agents.states.subagent_results.answer', [
                 'name' => $agent->familyLabel(),
                 ...$values,
@@ -210,5 +220,16 @@ final class SubagentResultState extends ActorState
     private function forgetMessage(string $messageId): void
     {
         unset($this->replies[$messageId]);
+    }
+
+    /**
+     * Lets go of the answers in an inbox the agent is no longer in.
+     */
+    private function forgetInbox(string $inboxId): void
+    {
+        $this->replies = array_filter(
+            $this->replies,
+            static fn (string $replyInboxId): bool => $replyInboxId !== $inboxId,
+        );
     }
 }

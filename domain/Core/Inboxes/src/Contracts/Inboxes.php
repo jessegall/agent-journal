@@ -32,6 +32,14 @@ interface Inboxes extends ResourceApi
     // ----------[ Inboxes ]----------
 
     /**
+     * The ids of every actor in an inbox the actor is in now, the actor among them.
+     *
+     * @param  Actor  $actor
+     * @return list<string>
+     */
+    public function sharedMemberIds(Actor $actor): array;
+
+    /**
      * Creates an inbox with these members.
      *
      * @param  string  $label
@@ -71,7 +79,8 @@ interface Inboxes extends ResourceApi
     public function hide(string $inboxId): void;
 
     /**
-     * Moves the acting member's tab of the inbox between its tabs of the two inboxes; none for an end.
+     * Moves the acting member's tab of the inbox between its tabs of the two inboxes; none for an end, and
+     * refused when one of them is gone or the member left it.
      *
      * @param  string  $inboxId
      * @param  string|Option<string>|null  $afterInboxId

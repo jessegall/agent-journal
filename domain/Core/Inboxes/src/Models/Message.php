@@ -81,7 +81,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
- * @method static \App\Engine\Domains\ModelQuery<static> numberedAbove(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> oldestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> readBy(\App\Engine\Actors\Contracts\Actor $actor)
@@ -614,18 +613,6 @@ final class Message extends ChildModel implements ApiRecordProvider, SequentialR
     protected function oldestFirst(Builder $query): void
     {
         $query->orderBy('number');
-    }
-
-    /**
-     * Keeps the messages numbered above the number.
-     *
-     * @param  Builder<self>  $query
-     * @param  int  $number
-     */
-    #[Scope]
-    protected function numberedAbove(Builder $query, int $number): void
-    {
-        $query->where('number', '>', $number);
     }
 
     /**

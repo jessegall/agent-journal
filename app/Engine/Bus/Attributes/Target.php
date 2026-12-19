@@ -14,6 +14,7 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\Exceptions\RecordMissing;
 use App\Engine\Reflection\Contracts\PropertyAttribute;
 use App\Engine\Reflection\ReflectedParameter;
 use App\Engine\Reflection\Reflector;
@@ -21,8 +22,8 @@ use Attribute;
 
 /**
  * Marks a command's property as a target: the id of a root, which the bus loads and locks, or the id of an actor, a list
- * of either, or an Option of one, which gives an Option of the record: none when no id is given or no record has it. The
- * handle() parameter named for the property without its Id ending receives it.
+ * of either, or an Option of one, which gives an Option of the record: none when no id is given or no record has it,
+ * unless a given id must be found. The handle() parameter named for the property without its Id ending receives it.
  */
 #[Attribute(Attribute::TARGET_PROPERTY | Attribute::TARGET_PARAMETER)]
 final class Target implements PropertyAttribute
@@ -31,8 +32,12 @@ final class Target implements PropertyAttribute
 
     /**
      * @param  class-string  $class  the root model's class, or the engine's Actor contract
+     * @param  bool  $mustBeFound  whether an id given as an Option is refused when no record has it
      */
-    public function __construct(public readonly string $class) {}
+    public function __construct(
+        public readonly string $class,
+        public readonly bool $mustBeFound = false,
+    ) {}
 
     /**
      * The class of the record a command's parameter stands for; none for one without a target, or with an actor as its
@@ -43,7 +48,9 @@ final class Target implements PropertyAttribute
      */
     public static function recordClassOf(ReflectedParameter $parameter): Option
     {
-        return $parameter->findAttribute(self::class)->flatMap(static fn (self $target): Option => $target->recordClass());
+        return $parameter->findAttribute(self::class)->flatMap(
+            static fn (self $target): Option => $target->recordClass(),
+        );
     }
 
     /**
@@ -86,7 +93,7 @@ final class Target implements PropertyAttribute
         $value = $this->valueIn($command);
 
         if ($value instanceof Option) {
-            return $value->flatMap($this->foundTargetOf($command, ?, $roots, $actors));
+            return $value->flatMap($this->givenTargetOf($command, ?, $roots, $actors));
         }
 
         if (is_array($value)) {
@@ -94,6 +101,33 @@ final class Target implements PropertyAttribute
         }
 
         return $this->targetOf($command, $value, $roots, $actors);
+    }
+
+    /**
+     * The locked root or the actor an id given as an Option stands for; none when no record has it, which is refused when
+     * it must be found.
+     *
+     * @param  Command  $command
+     * @param  mixed  $id
+     * @param  LockedRootRegistry  $roots
+     * @param  ActorResolver  $actors
+     * @return Option<object>
+     *
+     * @throws RecordMissing
+     */
+    private function givenTargetOf(
+        Command $command,
+        mixed $id,
+        LockedRootRegistry $roots,
+        ActorResolver $actors,
+    ): Option {
+        $target = $this->foundTargetOf($command, $id, $roots, $actors);
+
+        if ($this->mustBeFound && $target->isEmpty()) {
+            throw RecordMissing::of($this->class);
+        }
+
+        return $target;
     }
 
     /**

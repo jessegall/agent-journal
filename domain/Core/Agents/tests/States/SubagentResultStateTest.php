@@ -9,6 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\States\SubagentResultState;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
+use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
@@ -66,6 +67,19 @@ final class SubagentResultStateTest extends EngineTestCase
         $replyId = $this->asActor($child, fn (): string => $this->write($inboxId, self::REPLY));
 
         $this->asActor($parent, fn () => $this->domain(Inboxes::class)->findMessage($replyId));
+        $this->openRun($parent, self::INBOX_ID);
+
+        $this->assertStringNotContainsString(self::REPLY, $this->toolRequestOf($parent)->context->getOrElse(''));
+    }
+
+    public function test_a_reply_in_an_inbox_the_parent_left_is_not_quoted(): void
+    {
+        [$parent, $child, $inboxId] = $this->assignedFamily();
+
+        $this->asActor($child, fn (): string => $this->write($inboxId, self::REPLY));
+
+        $this->dispatch(new RemoveInboxMemberCommand($inboxId, $parent->getKey()));
+
         $this->openRun($parent, self::INBOX_ID);
 
         $this->assertStringNotContainsString(self::REPLY, $this->toolRequestOf($parent)->context->getOrElse(''));
