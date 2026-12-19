@@ -192,6 +192,26 @@ final class ChatNewPageTest extends EngineTestCase
             ->where('form.startedChatHref', null));
     }
 
+    public function test_a_local_start_whose_command_ran_out_gives_a_new_one(): void
+    {
+        $this->actor();
+        $this->post('/setup/local', ['next' => '/chats/new?connecting=1']);
+
+        $this->get('/chats/new?connecting=1')->assertInertia(
+            fn (AssertableInertia $page) => $page->where('form.localStarts.0.renewal', null),
+        );
+
+        $this->travel(1)->hours();
+
+        $renewal = $this->get('/chats/new?connecting=1')->inertiaProps('form.localStarts.0.renewal');
+
+        $this->post($renewal['href'])->assertRedirect();
+
+        $this->get('/chats/new?connecting=1')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('form.localStarts.0.command', str_ends_with(?, '.sh?opens=1" | sh'))
+            ->where('form.localStarts.0.renewal', null));
+    }
+
     public function test_each_project_names_its_new_chat_numbered_past_the_names_of_the_viewers_chats(): void
     {
         $actor = $this->actor();

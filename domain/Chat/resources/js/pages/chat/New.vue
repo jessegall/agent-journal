@@ -86,7 +86,11 @@ const localWays = computed(() =>
 
 const chosenName = computed(() => props.form.chatNames.find((name) => (name.project ?? "") === values.project));
 const isProjectChosen = computed(() => chosenProjectValue.value !== null && !isPickingProject.value);
-const isWorkspaceShown = computed(() => isProjectChosen.value && workspaceItems.value.length > 0 && !startCommand.value);
+
+const isWorkspaceShown = computed(
+    () => isProjectChosen.value && workspaceItems.value.length > 0 && !startCommand.value,
+);
+
 const chosenProject = computed(() => props.form.projects.find((choice) => choice.option.value === values.project));
 const connecting = computed(findConnectingStart);
 const shownStart = computed(() => connecting.value ?? (isAwaitingChat.value ? props.form.localStarts[0] : undefined));
@@ -169,7 +173,7 @@ function findConnectingStart(): LocalProjectStartData | undefined {
 }
 
 function isConnecting(start: LocalProjectStartData): boolean {
-    return Boolean(start.command && start.expiresAt);
+    return Boolean(start.command || start.renewal);
 }
 
 function openStartedChat(href: string | null): void {

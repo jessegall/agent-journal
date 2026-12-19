@@ -8,6 +8,7 @@ use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Http\Data\CreationOptionData;
+use App\Http\Data\PageActionData;
 use Domain\Chat\Data\Builders\LocalProjectStartDataBuilder;
 
 /**
@@ -26,6 +27,9 @@ final class LocalProjectStartData extends JournalData
      * @param  Option<string>  $command  the command that links the folder and starts the work; none before Start or
      *                                   once its code ended
      * @param  Option<string>  $expiresAt  when the command stops working, as an ISO 8601 time; none without a command
+     * @param  Option<PageActionData>  $renewal  gives a new command; only there once the command ran out unused
+     * @param  string  $endedTitle  what the page says once the command ran out
+     * @param  string  $endedText
      * @param  string  $connectingTitle  what the page says while it waits on the command
      * @param  string  $commandLine  what to do with the command
      * @param  string  $waitingLabel  the line while the page waits on the command
@@ -43,6 +47,9 @@ final class LocalProjectStartData extends JournalData
         public readonly string $createHref,
         public readonly Option $command,
         public readonly Option $expiresAt,
+        public readonly Option $renewal,
+        public readonly string $endedTitle,
+        public readonly string $endedText,
         public readonly string $connectingTitle,
         public readonly string $commandLine,
         public readonly string $waitingLabel,

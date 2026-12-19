@@ -13,6 +13,7 @@ use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
 use App\Http\Data\CreationOptionData;
+use App\Http\Data\PageActionData;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ProjectChoiceSource;
 use Domain\Chat\Data\LocalProjectStartData;
@@ -72,6 +73,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
         $project = SetupProjectData::fromSession($session)->flatMap(self::projectOf(...));
         $command = $project->flatMap(static fn (Project $waiting): Option => $waiting->linkAndOpenCommand());
         $expiresAt = $command->flatMap(static fn (): Option => $project->get()->linkCodeExpiry());
+        $renewal = $project->filter(self::hasEndedCommand(...))->map(self::renewalOf(...));
         $projectReference = $project->map(self::referenceOf(...));
         $startedAt = $project->map(static fn (Project $waiting): int => $waiting->created_at->getTimestamp());
 
@@ -81,6 +83,9 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
             ->createHref(route('setup.connect.local.store'))
             ->command($command)
             ->expiresAt($expiresAt)
+            ->renewal($renewal)
+            ->endedTitle(__('projects.pages.setups.local.ended_title'))
+            ->endedText(__('projects.pages.setups.local.ended_text'))
             ->connectingTitle(__('projects.choices.local_start.connecting_title'))
             ->commandLine(__('projects.choices.local_start_command_line'))
             ->waitingLabel(__('projects.pages.setups.local.waiting_label'))
@@ -490,5 +495,23 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
     private static function referenceOf(Project $project): string
     {
         return RecordReference::of($project->holdingProject())->toText();
+    }
+
+    /**
+     * Whether the project's command ran out before its folder was linked.
+     */
+    private static function hasEndedCommand(Project $project): bool
+    {
+        return $project->linkAndOpenCommand()->isEmpty() && ! $project->isLinked();
+    }
+
+    /**
+     * The action that gives the project a new command.
+     */
+    private static function renewalOf(Project $project): PageActionData
+    {
+        $address = route('projects.link', $project->id);
+
+        return PageActionData::post(__('projects.pages.setups.local.new_command_label'), $address);
     }
 }

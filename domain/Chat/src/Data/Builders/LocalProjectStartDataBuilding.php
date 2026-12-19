@@ -9,6 +9,7 @@ use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
 use App\Engine\Options\Option;
 use App\Http\Data\CreationOptionData;
+use App\Http\Data\PageActionData;
 use Domain\Chat\Data\LocalProjectStartData;
 
 /**
@@ -24,6 +25,8 @@ final class LocalProjectStartDataBuilding extends ValueBuilding
         'option',
         'startLabel',
         'createHref',
+        'endedTitle',
+        'endedText',
         'connectingTitle',
         'commandLine',
         'waitingLabel',
@@ -87,6 +90,39 @@ final class LocalProjectStartDataBuilding extends ValueBuilding
     public function expiresAt(mixed $expiresAt): self
     {
         return $this->with('expiresAt', $expiresAt);
+    }
+
+    /**
+     * The builder with the renewal set.
+     *
+     * @param  Option<PageActionData>|PageActionData  $renewal
+     * @return self
+     */
+    public function renewal(mixed $renewal): self
+    {
+        return $this->with('renewal', $renewal);
+    }
+
+    /**
+     * The builder with the ended title set.
+     *
+     * @param  string  $endedTitle
+     * @return self
+     */
+    public function endedTitle(string $endedTitle): self
+    {
+        return $this->with('endedTitle', $endedTitle);
+    }
+
+    /**
+     * The builder with the ended text set.
+     *
+     * @param  string  $endedText
+     * @return self
+     */
+    public function endedText(string $endedText): self
+    {
+        return $this->with('endedText', $endedText);
     }
 
     /**
