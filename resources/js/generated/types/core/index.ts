@@ -1600,24 +1600,6 @@ readonly driver: string,
 readonly providerSessionId: string,
 readonly programImage: ProgramImageData | null,
 };
-export type RecordCardData = {
-readonly label: string,
-readonly title: string,
-readonly icon: Icon,
-readonly badge: ReaderStateData,
-readonly status: RecordCardStatus,
-readonly href: string,
-readonly body?: PageComponentData,
-readonly contextMenu: MenuReferenceData | null,
-readonly value?: RecordCardValueData,
-readonly mark: IconMark | null,
-};
-export type RecordCardStatus = 'open' | 'waiting' | 'ended';
-export type RecordCardValueData = {
-readonly text: string | null,
-readonly elapsedMs: number | null,
-readonly isCounting: boolean,
-};
 export type RecordFileChangesData = {
 readonly changes: FileChangeData[],
 };

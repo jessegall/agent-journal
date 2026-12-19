@@ -47,9 +47,6 @@ return [
     // ----------[ Checkout Card ]----------
 
     'checkout_card.label' => 'Folder in :name',
-    'checkout_card.mode.project_folder' => 'Project folder',
-    'checkout_card.mode.separate_copy' => 'Separate copy',
-    'checkout_card.mode.worktree' => 'Worktree',
     'checkout_card.status.ended' => 'Ended',
     'checkout_card.status.failed' => 'Failed',
     'checkout_card.status.preparing' => 'Preparing',

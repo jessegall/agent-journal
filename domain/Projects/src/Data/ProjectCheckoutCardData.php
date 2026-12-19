@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Data;
 
-use App\Engine\Projects\Enums\FolderMode;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Enums\Icon;
 use App\Http\Data\ReaderStateData;
-use App\Http\Data\RecordCardData;
 use App\Http\Enums\IconMark;
-use App\Http\Enums\RecordCardStatus;
 use App\Http\Enums\StateTone;
+use Domain\Chat\ChatDomain;
+use Domain\Chat\Data\RecordCardData;
+use Domain\Chat\Enums\RecordCardStatus;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Models\ProjectCheckout;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -19,6 +20,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The card of an agent's folder in a project: the project folder or a separate copy, and whether it is ready.
  */
 #[TypeScript]
+#[RequiresOptionalDomain(ChatDomain::class)]
 final class ProjectCheckoutCardData extends RecordCardData
 {
     public function __construct(
@@ -52,23 +54,11 @@ final class ProjectCheckoutCardData extends RecordCardData
     }
 
     /**
-     * The name of the folder the agent chose.
-     */
-    public static function modeLabelOf(FolderMode $mode): string
-    {
-        return match ($mode) {
-            FolderMode::ProjectFolder => __('projects.checkout_card.mode.project_folder'),
-            FolderMode::SeparateCopy => __('projects.checkout_card.mode.separate_copy'),
-            FolderMode::Worktree => __('projects.checkout_card.mode.worktree'),
-        };
-    }
-
-    /**
      * The folder the agent chose, or why it could not be prepared.
      */
     private static function titleOf(ProjectCheckout $checkout): string
     {
-        $mode = self::modeLabelOf($checkout->mode);
+        $mode = $checkout->mode->label();
         $isFailed = $checkout->status->is(ProjectCheckoutStatus::Failed);
 
         if ($isFailed) {

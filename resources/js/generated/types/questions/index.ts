@@ -1,6 +1,6 @@
-import { PageActionData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, PageComponentData, MenuReferenceData, RecordCardValueData, IconMark, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ListPageItemData } from '../core';
+import { PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconMark, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ListPageItemData } from '../core';
+import { RecordCardStatus, RecordCardValueData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, MarkDialogData, ChatDockData, ChatAgentMenuData, ChatConversationData } from '../chat';
 import { InboxResource } from '../inboxes';
-import { ChatLayoutData, ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, MarkDialogData, ChatDockData, ChatAgentMenuData, ChatConversationData } from '../chat';
 export type AnswerQuestionData = {
 readonly answer: string,
 };
@@ -14,10 +14,14 @@ readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
 readonly delete: PageActionData | null,
 };
-export type QuestionCardData = {
+export type QuestionAnswerData = {
 readonly context: string,
-readonly answerUrl: string,
 readonly answer: string | null,
+readonly answerUrl: string,
+readonly isOpen: boolean,
+};
+export type QuestionCardData = {
+readonly question: QuestionAnswerData,
 readonly label: string,
 readonly title: string,
 readonly icon: Icon,
@@ -85,7 +89,7 @@ readonly inbox: InboxResource | null,
 };
 export type QuestionShowPage = {
 reader?: RecordReaderData,
-card?: QuestionCardData,
+question?: QuestionAnswerData,
 results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,

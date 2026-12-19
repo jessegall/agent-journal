@@ -10,7 +10,6 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Http\Menus\Contracts\MenuExtensionProvider;
-use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -38,7 +37,7 @@ use Override;
 /**
  * The Questions domain: a choice only the user can make, put with its context and answered once.
  */
-final readonly class QuestionsDomain implements Domain, ExtensionProvider, MenuExtensionProvider, RecordCardProvider, ScreenProvider
+final readonly class QuestionsDomain implements Domain, ExtensionProvider, MenuExtensionProvider, ScreenProvider
 {
     #[Override]
     public function title(): string
@@ -151,14 +150,8 @@ final readonly class QuestionsDomain implements Domain, ExtensionProvider, MenuE
     }
 
     #[Override]
-    public function recordCards(): array
-    {
-        return [QuestionCard::class];
-    }
-
-    #[Override]
     public function extensions(): array
     {
-        return [NewQuestionMark::class, QuestionCreatedTrigger::class];
+        return [NewQuestionMark::class, QuestionCreatedTrigger::class, QuestionCard::class];
     }
 }

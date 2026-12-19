@@ -8,7 +8,6 @@ use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Shell\Models\Process;
-use App\Http\RecordCards\Contracts\RecordCardReader;
 use Domain\Chat\Dto\CardSupport;
 use Domain\Chat\Dto\DockRestriction;
 use Domain\Chat\Models\ChatMark;
@@ -24,7 +23,7 @@ trait ResolvesDock
     /**
      * The record types that have a card, which the chat's open cards are counted among.
      */
-    private function cardedTypesOf(RecordCardReader $cards): CardSupport
+    private function cardedTypesOf(RecordCardRegistry $cards): CardSupport
     {
         return new CardSupport($cards->cardedTypes());
     }
@@ -46,7 +45,7 @@ trait ResolvesDock
      * another record's marks are read only when its card shows only where it is marked.
      */
     private function restrictionOf(
-        RecordCardReader $cards,
+        RecordCardRegistry $cards,
         DriverRunStore $runs,
         RecordReference $record,
     ): DockRestriction {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { runTime } from "@shared/format";
-import type { RecordCardValueData } from "@/generated/types/core";
+import type { RecordCardValueData } from "@generated/types/chat";
 
 /**
  * A card's one value as quiet text in even figures: its words, or how long its record ran, counted on each second

@@ -19,7 +19,6 @@ use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\AddressedRecord;
-use App\Http\Pages\Contracts\DockTarget;
 use App\Http\Pages\Contracts\LeadingCommentTarget;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
@@ -86,7 +85,7 @@ use Override;
 #[Table('tasks')]
 #[SequenceNumber('number')]
 #[ReloadSignal(TaskEvent::class)]
-final class Task extends RootModel implements ActionableRecord, AddressedRecord, DockTarget, LeadingCommentTarget, ListedRecord, ReadableRecord, SequentialRecord
+final class Task extends RootModel implements ActionableRecord, AddressedRecord, LeadingCommentTarget, ListedRecord, ReadableRecord, SequentialRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;

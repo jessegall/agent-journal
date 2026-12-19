@@ -9,9 +9,9 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\DriverRunStore;
-use App\Http\RecordCards\Contracts\RecordCardReader;
 use Domain\Chat\Data\CreateDockItemData;
 use Domain\Chat\Models\DockItem;
+use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Chat\Support\ResolvesDock;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\InboxResource;
@@ -22,7 +22,7 @@ final readonly class CreateDockItemHandler extends CommandHandler
     use ResolvesDock;
 
     public function __construct(
-        private RecordCardReader $cards,
+        private RecordCardRegistry $cards,
         private DriverRunStore $runs,
         private InboxesApi $inboxes,
     ) {}

@@ -8,8 +8,8 @@ use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\Enums\RecordCardStatus;
-use App\Http\RecordCards\RecordCardReader;
+use Domain\Chat\Enums\RecordCardStatus;
+use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Data\PlanCardData;
 use Domain\Plans\Enums\PlanStatus;
@@ -76,7 +76,7 @@ final class PlanCardTest extends EngineTestCase
 
         DB::enableQueryLog();
 
-        $cards = $this->domain(RecordCardReader::class)->cardsOf($references);
+        $cards = $this->domain(RecordCardRegistry::class)->cardsOf($references);
 
         $this->assertCount(2, DB::getQueryLog());
         $this->assertSame(RecordCardStatus::Ended, $cards[$references[0]->toText()]->status);
@@ -89,7 +89,7 @@ final class PlanCardTest extends EngineTestCase
     private function cardOf(string $planId): PlanCardData
     {
         $reference = RecordReference::to(Plan::class, $planId);
-        $card = $this->domain(RecordCardReader::class)->cardsOf([$reference])[$reference->toText()];
+        $card = $this->domain(RecordCardRegistry::class)->cardsOf([$reference])[$reference->toText()];
 
         $this->assertInstanceOf(PlanCardData::class, $card);
 

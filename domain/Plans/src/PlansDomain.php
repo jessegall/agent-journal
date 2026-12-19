@@ -12,7 +12,6 @@ use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
-use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -46,7 +45,7 @@ use Override;
 /**
  * The Plans domain: goals with phases holding tasks in order.
  */
-final readonly class PlansDomain implements Domain, ExtensionProvider, RecordCardProvider, ScreenProvider
+final readonly class PlansDomain implements Domain, ExtensionProvider, ScreenProvider
 {
     #[Override]
     public function title(): string
@@ -165,14 +164,8 @@ final readonly class PlansDomain implements Domain, ExtensionProvider, RecordCar
     }
 
     #[Override]
-    public function recordCards(): array
-    {
-        return [PlanCard::class];
-    }
-
-    #[Override]
     public function extensions(): array
     {
-        return [PlanCompletedTrigger::class];
+        return [PlanCompletedTrigger::class, PlanCard::class];
     }
 }

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Http;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\Attributes\ReloadSignal;
-use App\Http\RecordCards\ModelRecordCard;
+use Domain\Chat\ChatDomain;
+use Domain\Chat\Contracts\RecordCard;
 use Domain\Questions\Data\QuestionCardData;
 use Domain\Questions\Events\QuestionEvent;
 use Domain\Questions\Models\Question;
@@ -15,7 +17,8 @@ use Override;
  * The card of a question, which is answered on the card itself.
  */
 #[ReloadSignal(QuestionEvent::class)]
-final readonly class QuestionCard extends ModelRecordCard
+#[RequiresOptionalDomain(ChatDomain::class)]
+final readonly class QuestionCard extends RecordCard
 {
     #[Override]
     public static function recordClass(): string

@@ -9,7 +9,7 @@ use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\RecordCards\RecordCardReader;
+use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Exceptions\ProjectRefused;
@@ -39,7 +39,7 @@ final class ProjectCheckoutCardTest extends EngineTestCase
         $job->handle($this->app->make(CommandBus::class));
 
         $reference = RecordReference::to(ProjectCheckout::class, $checkout->id);
-        $card = $this->domain(RecordCardReader::class)->cardsOf([$reference])[$reference->toText()];
+        $card = $this->domain(RecordCardRegistry::class)->cardsOf([$reference])[$reference->toText()];
 
         $this->assertSame(ProjectRefused::emptyRepository()->getMessage(), $card->title);
     }

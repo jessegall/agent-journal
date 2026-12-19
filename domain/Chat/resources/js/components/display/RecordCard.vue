@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
-import RecordCardIcon from "@components/display/RecordCardIcon.vue";
-import RecordCardValue from "@components/display/RecordCardValue.vue";
+import RecordCardIcon from "./RecordCardIcon.vue";
+import RecordCardValue from "./RecordCardValue.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
-import RecordCardTitle from "@components/display/RecordCardTitle.vue";
+import RecordCardTitle from "./RecordCardTitle.vue";
 import { splitMark, useMenuTarget } from "@shared/useContextMenu";
 import { pageComponent } from "@layouts/pageComponents";
-import type { RecordCardData } from "@/generated/types/core";
+import type { RecordCardData } from "@generated/types/chat";
 
 /**
  * The card of a record: its icon with its state as a mark, what it is called, its one value and its title, with the

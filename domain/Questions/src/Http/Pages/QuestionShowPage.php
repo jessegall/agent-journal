@@ -11,11 +11,11 @@ use App\Http\Data\PageComponentData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
 use App\Http\Screens\Attributes\Route;
-use Domain\Questions\Data\QuestionCardData;
+use Domain\Questions\Data\QuestionAnswerData;
 use Domain\Questions\Events\QuestionEvent;
 use Domain\Questions\Http\Layouts\QuestionsPageLayout;
 use Domain\Questions\Http\Requests\QuestionRequest;
-use Domain\Questions\Http\Resolvers\QuestionCardResolver;
+use Domain\Questions\Http\Resolvers\QuestionAnswerResolver;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -23,7 +23,7 @@ use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One question beside the list, answered on the page as on its card in the chat. Opening it changes nothing.
+ * One question beside the list, answered on the page itself. Opening it changes nothing.
  */
 #[TypeScript]
 #[Route('/questions/{question}', 'questions.show')]
@@ -38,10 +38,10 @@ final class QuestionShowPage extends QuestionsPageLayout
     public LiveProp|RecordReaderData $reader;
 
     /**
-     * The question's card, which answers it, read again after each event of a question.
+     * Why it was put and its answer, read again after each event of a question.
      */
-    #[DataResolver(QuestionCardResolver::class, reloadSignals: [QuestionEvent::class])]
-    public LiveProp|QuestionCardData $card;
+    #[DataResolver(QuestionAnswerResolver::class, reloadSignals: [QuestionEvent::class])]
+    public LiveProp|QuestionAnswerData $question;
 
     /**
      * The question's own reader, with the field that answers it below its title.

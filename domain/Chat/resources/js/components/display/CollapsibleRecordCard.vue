@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { computed, ref, useId, watch } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
-import RecordCardIcon from "@components/display/RecordCardIcon.vue";
-import RecordCardValue from "@components/display/RecordCardValue.vue";
+import RecordCardIcon from "./RecordCardIcon.vue";
+import RecordCardValue from "./RecordCardValue.vue";
 import Icon from "@components/icon/Icon.vue";
 import FoldRegion from "@components/layout/FoldRegion.vue";
-import RecordCardTitle from "@components/display/RecordCardTitle.vue";
+import RecordCardTitle from "./RecordCardTitle.vue";
 import { pageComponent } from "@layouts/pageComponents";
-import type { RecordCardData, StateTone } from "@/generated/types/core";
+import type { RecordCardData } from "@generated/types/chat";
+import type { StateTone } from "@generated/types/core";
 
 /**
  * A record's card that folds to one line with its icon, state, name and one value. The buttons given to it stand beside

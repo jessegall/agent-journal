@@ -11,9 +11,6 @@ use App\Engine\Reflection\Reflector;
 use App\Http\Controllers\RenderPageController;
 use App\Http\Live\LiveGroupCollector;
 use App\Http\Live\RecordChangeBroadcaster;
-use App\Http\Pages\Contracts\RecordCard;
-use App\Http\Pages\Contracts\RecordCardProvider;
-use App\Http\RecordCards\RecordCardRegistry;
 use App\Http\Screens\ChildScreenRegistry;
 use App\Http\Screens\Contracts\ChildScreen;
 use App\Http\Screens\Contracts\ScreenProvider;
@@ -36,7 +33,7 @@ use Override;
 
 /**
  * The app's HTTP machinery: every listed page gets the route it declares, every domain
- * event is broadcast to the live props of the open pages, and the domains' child pages and cards are registered.
+ * event is broadcast to the live props of the open pages, and the domains' child pages are registered.
  */
 final class HttpServiceProvider extends ServiceProvider
 {
@@ -47,8 +44,6 @@ final class HttpServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(ChildScreenRegistry::class);
-        $this->app->singleton(RecordCardRegistry::class);
-
         $this->app->scoped(LiveGroupCollector::class);
 
         $this->app->singleton(ToolIndex::class, self::toolIndexOf(...));
@@ -56,7 +51,6 @@ final class HttpServiceProvider extends ServiceProvider
         $this->app->bind(Mcp\Contracts\ToolIndex::class, ToolIndex::class);
 
         $this->app->bind(Contracts\AgentFilesDeletionReader::class, AgentFilesDeletionReader::class);
-        $this->app->bind(RecordCards\Contracts\RecordCardReader::class, RecordCards\RecordCardReader::class);
 
         $this->registerConsoleCommands();
     }
@@ -79,7 +73,6 @@ final class HttpServiceProvider extends ServiceProvider
         Dispatcher $events,
         DomainRegistry $domains,
         ChildScreenRegistry $childScreens,
-        RecordCardRegistry $cards,
         PageRouteRegistrar $pages,
         Factory $views,
     ): void {
@@ -89,7 +82,6 @@ final class HttpServiceProvider extends ServiceProvider
         $events->listen(MessagesSent::class, [RecordChangeBroadcaster::class, 'broadcast']);
 
         $this->registerScreens($domains, $childScreens);
-        $this->registerCards($domains, $cards);
 
         $this->app->booted(fn () => $this->registerRoutes($router, $domains, $pages));
     }
@@ -161,26 +153,5 @@ final class HttpServiceProvider extends ServiceProvider
         }
 
         return $loaded;
-    }
-
-    /**
-     * Adds the card of every type of record the enabled domains have one for.
-     */
-    private function registerCards(DomainRegistry $domains, RecordCardRegistry $cards): void
-    {
-        foreach ($domains->classesOf(RecordCardProvider::class, self::cardsOf(...)) as $card) {
-            $cards->add($card);
-        }
-    }
-
-    /**
-     * The record cards the domain has.
-     *
-     * @param  RecordCardProvider  $domain
-     * @return list<class-string<RecordCard>>
-     */
-    private static function cardsOf(RecordCardProvider $domain): array
-    {
-        return $domain->recordCards();
     }
 }

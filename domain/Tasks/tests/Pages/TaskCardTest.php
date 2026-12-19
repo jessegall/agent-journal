@@ -8,8 +8,8 @@ use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\Enums\RecordCardStatus;
-use App\Http\RecordCards\RecordCardReader;
+use Domain\Chat\Enums\RecordCardStatus;
+use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Domain\Tasks\Data\TaskCardData;
 use Domain\Tasks\Http\TaskCard;
@@ -28,7 +28,7 @@ final class TaskCardTest extends EngineTestCase
 
         DB::enableQueryLog();
 
-        $cards = $this->domain(RecordCardReader::class)->cardsOf($references);
+        $cards = $this->domain(RecordCardRegistry::class)->cardsOf($references);
 
         $this->assertCount(1, DB::getQueryLog());
         $this->assertCount(3, $cards);
@@ -49,7 +49,7 @@ final class TaskCardTest extends EngineTestCase
 
         $this->dispatch(new DeleteTaskCommand($reference->id));
 
-        $this->assertSame([], $this->domain(RecordCardReader::class)->cardsOf([$reference]));
+        $this->assertSame([], $this->domain(RecordCardRegistry::class)->cardsOf([$reference]));
     }
 
     private function reference(string $title): RecordReference

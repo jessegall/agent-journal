@@ -28,8 +28,8 @@ final class QuestionShowPageTest extends EngineTestCase
             ->where('reader.meta', __('questions.from_question.with_meta', ['number' => $question->number]))
             ->where('reader.fields.0.label', __('questions.reader.asked'))
             ->where('reader.menu.groups.0.items.0.label', __('questions.actions.answer'))
-            ->where('card.context', 'Postgres or SQLite.')
-            ->where('card.answerUrl', ReaderActionAddress::of(AnswerQuestionCommand::class, $question->id)));
+            ->where('question.context', 'Postgres or SQLite.')
+            ->where('question.answerUrl', ReaderActionAddress::of(AnswerQuestionCommand::class, $question->id)));
     }
 
     public function test_a_question_answered_on_its_page_is_answered_everywhere(): void
@@ -42,7 +42,7 @@ final class QuestionShowPageTest extends EngineTestCase
         $this->assertSame('Postgres.', $this->domain(QuestionsApi::class)->findOrFail($question->id)->answer->get());
 
         $this->get("/questions/{$question->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('card.answer', 'Postgres.')
+            ->where('question.answer', 'Postgres.')
             ->missing('reader.state'));
     }
 

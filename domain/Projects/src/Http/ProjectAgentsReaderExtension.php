@@ -9,7 +9,6 @@ use App\Engine\Records\RecordReference;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ReaderExtension;
-use Domain\Projects\Data\ProjectCheckoutCardData;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Events\ProjectEvent;
 use Domain\Projects\Events\StorageLockEvent;
@@ -101,7 +100,7 @@ final readonly class ProjectAgentsReaderExtension implements ReaderExtension
      */
     private static function lineOf(ProjectCheckout $checkout, bool $isWriting): string
     {
-        $labels = [ProjectCheckoutCardData::modeLabelOf($checkout->mode)];
+        $labels = [$checkout->mode->label()];
         $state = self::stateOf($checkout, $isWriting);
 
         foreach ($checkout->branch as $branch) {

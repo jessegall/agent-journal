@@ -54,7 +54,7 @@ final readonly class ForeignUseValidator extends CodeValidator
     private const string REQUEST_ID_READ = 'recordId';
 
     /**
-     * A status, which only its own domain judges.
+     * A status, which only its own domain judges, unless it is the status of a contract others fill in.
      */
     private const string STATUS = '/\\\\Enums\\\\\w*Status$/';
 
@@ -93,7 +93,7 @@ final readonly class ForeignUseValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'foreign-use:3';
+        return 'foreign-use:4';
     }
 
     /**
@@ -114,6 +114,10 @@ final readonly class ForeignUseValidator extends CodeValidator
 
             if (DomainDependencyReader::isDomain($class)) {
                 $facts[] = self::fact('requires', $domain, self::requiredDomainsOf($class));
+            }
+
+            if (str_starts_with($path, 'Contracts\\')) {
+                $facts[] = self::fact('contract', $domain, [class_basename($path).'Status']);
             }
 
             if (str_starts_with($path, 'Models\\')) {
@@ -142,11 +146,16 @@ final readonly class ForeignUseValidator extends CodeValidator
     {
         $children = [];
         $required = [];
+        $contractStatuses = [];
         $faults = [];
 
         foreach (array_merge([], ...array_values($facts)) as $fact) {
             if ($fact['type'] === 'children') {
                 $children[$fact['domain']] = [...$children[$fact['domain']] ?? [], ...$fact['names']];
+            }
+
+            if ($fact['type'] === 'contract') {
+                $contractStatuses[$fact['domain']][] = $fact['names'][0];
             }
 
             if ($fact['type'] === 'requires') {
@@ -160,6 +169,13 @@ final readonly class ForeignUseValidator extends CodeValidator
 
                 if ($fact['type'] === 'fault') {
                     $faults[] = "{$fact['location']}\t{$fact['domain']} {$fact['names'][0]}";
+                }
+
+                $isForeignStatus = $fact['type'] === 'status'
+                    && ! in_array(class_basename($fact['names'][1]), $contractStatuses[$fact['names'][0]] ?? [], true);
+
+                if ($isForeignStatus) {
+                    $faults[] = "{$fact['location']}\t{$fact['domain']} uses {$fact['names'][0]}'s {$fact['names'][1]}";
                 }
 
                 $isForeignRelation = $fact['type'] === 'relation'
@@ -209,7 +225,9 @@ final readonly class ForeignUseValidator extends CodeValidator
                 continue;
             }
 
-            if (self::regexMatch(self::OFFERED, $path) !== 1 || self::regexMatch(self::STATUS, "\\{$path}") === 1) {
+            if (self::regexMatch(self::STATUS, "\\{$path}") === 1) {
+                $facts[] = self::fact('status', $domain, [$usedDomain, $path], (string) $name->getStartLine());
+            } elseif (self::regexMatch(self::OFFERED, $path) !== 1) {
                 $facts[] = self::fact('fault', $domain, ["uses {$usedDomain}'s {$path}"], (string) $name->getStartLine());
             }
         }
@@ -554,7 +572,7 @@ final readonly class ForeignUseValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a helper, a status, a command, a relation to a domain not required and a read below a record, also through a method of the record, a nullable record and a request\'s record, are found, and so is any read of a request but its id; the API, an event, a value, a record\'s own column, a relation to a required domain, a command a state yields and one a trigger of a script waits for are not',
+                        'a helper, a status, a command, a relation to a domain not required and a read below a record, also through a method of the record, a nullable record and a request\'s record, are found, and so is any read of a request but its id; the API, an event, a value, a record\'s own column, a relation to a required domain, the status of a contract it fills in, a command a state yields and one a trigger of a script waits for are not',
                         ['tests/Fixtures/ForeignUses'],
                         [
                             "16\tShades relates its records to Lamps's Lamp, a domain it does not require",

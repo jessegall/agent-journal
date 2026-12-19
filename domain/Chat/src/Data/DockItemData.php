@@ -6,7 +6,6 @@ namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
 use App\Http\Data\PageActionData;
-use App\Http\Data\RecordCardData;
 use Domain\Chat\Commands\UndockItem\UndockItemCommand;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Dto\DockItemActionPair;

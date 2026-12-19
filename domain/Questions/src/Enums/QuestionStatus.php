@@ -7,7 +7,6 @@ namespace Domain\Questions\Enums;
 use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Engine\Domains\Concerns\StaysEnded;
 use App\Http\Enums\IconMark;
-use App\Http\Enums\RecordCardStatus;
 use App\Http\Enums\StateTone;
 
 /**
@@ -44,18 +43,6 @@ enum QuestionStatus: string
             self::Answered => StateTone::Good,
             self::Revoked => StateTone::Quiet,
         };
-    }
-
-    /**
-     * Whether the question waits for somebody or has ended, as its card says it.
-     */
-    public function cardStatus(): RecordCardStatus
-    {
-        if ($this->isEnded()) {
-            return RecordCardStatus::Ended;
-        }
-
-        return RecordCardStatus::Waiting;
     }
 
     /**

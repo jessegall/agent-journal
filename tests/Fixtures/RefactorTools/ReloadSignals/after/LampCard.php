@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\RefactorTools\ReloadSignals;
 
-use App\Http\RecordCards\ModelRecordCard;
+use Domain\Chat\Contracts\RecordCard;
 use Override;
 use Tests\Fixtures\RefactorTools\ReloadSignals\Events\LampEvent;
 use App\Engine\Records\Attributes\ReloadSignal;
@@ -13,7 +13,7 @@ use App\Engine\Records\Attributes\ReloadSignal;
  * The card of a lamp.
  */
 #[ReloadSignal(LampEvent::class)]
-final readonly class LampCard extends ModelRecordCard
+final readonly class LampCard extends RecordCard
 {
     #[Override]
     public static function recordClass(): string

@@ -27,7 +27,6 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\AddressedRecord;
 use App\Http\Pages\Contracts\CommentTarget;
-use App\Http\Pages\Contracts\DockTarget;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Projects\Data\ApplyProjectTransferData;
@@ -167,7 +166,7 @@ use Override;
 #[Table('projects')]
 #[SequenceNumber('number')]
 #[ReloadSignal(ProjectEvent::class, StorageLockEvent::class)]
-final class Project extends RootModel implements ActionableRecord, AddressedRecord, CommentTarget, DockTarget, ListedRecord, ReadableRecord, SequentialRecord
+final class Project extends RootModel implements ActionableRecord, AddressedRecord, CommentTarget, ListedRecord, ReadableRecord, SequentialRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;

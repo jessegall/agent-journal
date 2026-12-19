@@ -7,8 +7,8 @@ namespace Domain\Questions\Tests\Jobs;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
-use App\Http\Enums\RecordCardStatus;
 use Domain\Chat\Enums\ChatEntryType;
+use Domain\Chat\Enums\RecordCardStatus;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsChatQuestions;
 use Domain\Core\Inboxes\InboxesApi;
@@ -32,11 +32,11 @@ final class DockCreatedQuestionTest extends EngineTestCase
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('entries.items.0.type', ChatEntryType::Card->value)
             ->where('entries.items.0.card.title', $question->title)
-            ->where('entries.items.0.card.context', $question->context)
+            ->where('entries.items.0.card.question.context', $question->context)
             ->where('entries.items.0.card.status', RecordCardStatus::Waiting->value)
             ->where('entries.items.0.card.body.owner', 'Questions')
             ->where(
-                'entries.items.0.card.answerUrl',
+                'entries.items.0.card.question.answerUrl',
                 ReaderActionAddress::of(AnswerQuestionCommand::class, $question->id),
             ));
     }

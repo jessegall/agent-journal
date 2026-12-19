@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\Contracts\RunningWorkSourceProvider;
 use App\Engine\Domains\Contracts\ScheduledJobProvider;
 use App\Engine\Domains\DependencyDeclaration;
@@ -26,7 +27,6 @@ use App\Enums\Icon;
 use App\Http\Menus\Contracts\MenuExtensionProvider;
 use App\Http\Pages\Contracts\ProjectChoiceSourceProvider;
 use App\Http\Pages\Contracts\ReaderExtensionProvider;
-use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\Pages\Setups\Contracts\SetupOptionProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
@@ -127,7 +127,7 @@ use Override;
 /**
  * The Projects domain: a codebase the journal works in: its name and the folder it lives in on the host.
  */
-final readonly class ProjectsDomain implements Domain, InstructionPlaceholderProvider, InstructionSourceProvider, MenuExtensionProvider, ProjectChoiceSourceProvider, ProjectDockerProvider, ReaderExtensionProvider, RecordCardProvider, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider, SetupOptionProvider, WorkingFolderSourceProvider
+final readonly class ProjectsDomain implements Domain, ExtensionProvider, InstructionPlaceholderProvider, InstructionSourceProvider, MenuExtensionProvider, ProjectChoiceSourceProvider, ProjectDockerProvider, ReaderExtensionProvider, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider, SetupOptionProvider, WorkingFolderSourceProvider
 {
     #[Override]
     public function title(): string
@@ -367,12 +367,6 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
     }
 
     #[Override]
-    public function recordCards(): array
-    {
-        return [ProjectCard::class, ProjectCheckoutCard::class];
-    }
-
-    #[Override]
     public function menuExtensions(): array
     {
         return [ProjectChatMenuExtension::class, ProjectCheckoutMenuExtension::class];
@@ -382,5 +376,11 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
     public function workingFolderSource(): string
     {
         return ProjectFolderSource::class;
+    }
+
+    #[Override]
+    public function extensions(): array
+    {
+        return [ProjectCard::class, ProjectCheckoutCard::class];
     }
 }

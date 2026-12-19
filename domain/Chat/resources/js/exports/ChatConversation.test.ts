@@ -46,7 +46,7 @@ const { default: ChatRefusedMessage } = await import("../components/form/ChatRef
 const { default: ChatPendingMessage } = await import("../components/list/ChatPendingMessage.vue");
 const { default: ChatTurn } = await import("../components/conversation/ChatTurn.vue");
 const { default: ChatDivider } = await import("../components/conversation/ChatDivider.vue");
-const { default: RecordCard } = await import("@components/display/RecordCard.vue");
+const { default: RecordCard } = await import("../components/display/RecordCard.vue");
 
 enableAutoUnmount(afterEach);
 

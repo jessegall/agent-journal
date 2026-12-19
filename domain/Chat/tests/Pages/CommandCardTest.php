@@ -18,13 +18,13 @@ use App\Engine\Shell\Resources\ProcessResource;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Enums\IconMark;
-use App\Http\Enums\RecordCardStatus;
-use App\Http\RecordCards\RecordCardReader;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\CommandCardData;
 use Domain\Chat\Enums\ProcessOutcome;
+use Domain\Chat\Enums\RecordCardStatus;
 use Domain\Chat\Http\CommandCard;
 use Domain\Chat\Http\Pages\ChatTerminalPage;
+use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Illuminate\Support\Str;
 
@@ -45,7 +45,7 @@ final class CommandCardTest extends EngineTestCase
         ])));
 
         $reference = RecordReference::to(Process::class, $process->id);
-        $card = $this->domain(RecordCardReader::class)->cardsOf([$reference])[$reference->toText()];
+        $card = $this->domain(RecordCardRegistry::class)->cardsOf([$reference])[$reference->toText()];
 
         $this->assertInstanceOf(CommandCardData::class, $card);
         $this->assertSame('make', $card->title);
@@ -134,7 +134,7 @@ final class CommandCardTest extends EngineTestCase
     private function cardOfProcess(string $processId): CommandCardData
     {
         $reference = RecordReference::to(Process::class, $processId);
-        $card = $this->domain(RecordCardReader::class)->cardsOf([$reference])[$reference->toText()];
+        $card = $this->domain(RecordCardRegistry::class)->cardsOf([$reference])[$reference->toText()];
 
         $this->assertInstanceOf(CommandCardData::class, $card);
 

@@ -13,7 +13,6 @@ use App\Engine\Domains\NavigationSection;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Menus\Contracts\MenuExtensionProvider;
-use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Actors\ActorsDomain;
@@ -44,7 +43,7 @@ use Override;
 /**
  * The Tasks domain: units of work and their logs.
  */
-final readonly class TasksDomain implements Domain, ExtensionProvider, MenuExtensionProvider, RecordCardProvider, ScreenProvider
+final readonly class TasksDomain implements Domain, ExtensionProvider, MenuExtensionProvider, ScreenProvider
 {
     #[Override]
     public function title(): string
@@ -163,14 +162,8 @@ final readonly class TasksDomain implements Domain, ExtensionProvider, MenuExten
     }
 
     #[Override]
-    public function recordCards(): array
-    {
-        return [TaskCard::class];
-    }
-
-    #[Override]
     public function extensions(): array
     {
-        return [TaskCreatedTrigger::class, StatusEnum::class];
+        return [TaskCreatedTrigger::class, StatusEnum::class, TaskCard::class];
     }
 }

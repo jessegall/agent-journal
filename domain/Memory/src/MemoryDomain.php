@@ -11,7 +11,6 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
-use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Actors\ActorsDomain;
@@ -42,7 +41,7 @@ use Override;
 /**
  * The Memory domain: text an agent needs after its context is compacted, kept while its weight lasts.
  */
-final readonly class MemoryDomain implements Domain, ExtensionProvider, RecordCardProvider, ScreenProvider
+final readonly class MemoryDomain implements Domain, ExtensionProvider, ScreenProvider
 {
     #[Override]
     public function title(): string
@@ -175,14 +174,8 @@ final readonly class MemoryDomain implements Domain, ExtensionProvider, RecordCa
     }
 
     #[Override]
-    public function recordCards(): array
-    {
-        return [MemoryCard::class];
-    }
-
-    #[Override]
     public function extensions(): array
     {
-        return [EditedMemoryMark::class, SavedMemoryMark::class, WeighedMemoriesMark::class];
+        return [EditedMemoryMark::class, SavedMemoryMark::class, WeighedMemoriesMark::class, MemoryCard::class];
     }
 }

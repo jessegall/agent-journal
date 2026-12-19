@@ -324,8 +324,8 @@ code. Read it before writing or changing a domain.
 ## What a domain adds to others
 
 - Everything a domain adds to a page, a menu or a chat follows one pattern: a class says one thing, and the
-  domain class only names it. The interface of the class is the thing (`ReaderExtension`,
-  `RecordCard`), the interface of the domain is that name with `Provider` (`ReaderExtensionProvider::readerExtensions()`),
+  domain class only names it. The interface of the class is the thing (`ReaderExtension`), the
+  interface of the domain is that name with `Provider` (`ReaderExtensionProvider::readerExtensions()`),
   and `DomainRegistry::providing()` finds the domains. Never a verb phrase (`PublishesFiles`), and never a domain class
   that reads records itself. These interfaces live with whoever reads them: in core when core itself does, in the domain
   that reads them otherwise, which the filling domain then names in `dependencies()` (see "Core or domain").
@@ -353,11 +353,12 @@ code. Read it before writing or changing a domain.
   runs while the domain is on; an unmarked class never uses an optional domain at all. A list of classes that domains give
   is read through `DomainRegistry::classesOf()`, which leaves those classes out.
 
-- A domain gives its records a card for the chat and its dock with three pieces, and Chat never names it: a `RecordCard`
-  (the record's class, its cards read in one query, and `#[ReloadSignal(...)]` with the event groups that change them),
-  named in the domain class's `recordCards()` (`RecordCardProvider`); and, to dock a new record in the chat its agent works in, a job marked
-  `#[RequiresOptionalDomain(ChatDomain::class)]` that the handler of the record's command yields and that calls
-  `ChatApi::dock()` with the domain's own `Dockable`, with Chat among its optional domains. `tests/Fixtures/DockCards` is the worked example.
+- A domain gives its records a card for the chat and its dock with three pieces, and Chat never names it: a `RecordCard` of
+  Chat (the record's class, the class of the card's data, whether a user can dock it from its menu, and
+  `#[ReloadSignal(...)]` with the event groups that change it), listed in `extensions()`; a job that the handler of the
+  record's command yields, which docks a new record in the chat its agent works in through `ChatApi::dock()`; and the
+  domain's own `Dockable`. Each is marked `#[RequiresOptionalDomain(ChatDomain::class)]`. `tests/Fixtures/DockCards` is the
+  worked example.
 
 ## Terminal screens
 

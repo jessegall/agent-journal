@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Resolvers;
 
 use App\Engine\Records\RecordReference;
-use App\Http\Data\RecordCardData;
-use App\Http\RecordCards\RecordCardReader;
 use Domain\Chat\Data\DockItemData;
+use Domain\Chat\Data\RecordCardData;
 use Domain\Chat\Models\DockItem;
+use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Chat\Support\RecordPanelRegistry;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\InboxResource;
@@ -20,7 +20,7 @@ use Domain\Core\Inboxes\Resources\InboxResource;
 final readonly class DockItemCardReader
 {
     public function __construct(
-        private RecordCardReader $cards,
+        private RecordCardRegistry $cards,
         private RecordPanelRegistry $panels,
         private InboxesApi $inboxes,
     ) {}

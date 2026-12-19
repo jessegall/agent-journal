@@ -12,9 +12,9 @@ use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Events\ProcessEvent;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessReader;
-use App\Http\Pages\Contracts\RecordCard;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Domain\Chat\Contracts\RecordCard;
 use Domain\Chat\Data\CommandCardData;
 use Domain\Chat\Http\Pages\ChatTerminalPage;
 use Domain\Core\Agents\InboxSubject;
@@ -24,7 +24,7 @@ use Override;
  * The card of a command an agent ran, read with the end of each output at once.
  */
 #[ReloadSignal(ProcessEvent::class)]
-final readonly class CommandCard implements RecordCard
+final readonly class CommandCard extends RecordCard
 {
     public function __construct(private ProcessReader $processes) {}
 
@@ -35,6 +35,15 @@ final readonly class CommandCard implements RecordCard
     public static function recordClass(): string
     {
         return Process::class;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function cardDataClass(): string
+    {
+        return CommandCardData::class;
     }
 
     /**
@@ -120,15 +129,6 @@ final readonly class CommandCard implements RecordCard
     private static function terminalOf(string $inboxId): string
     {
         return route(ChatTerminalPage::route(), ['inbox' => $inboxId]);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function isWaiting(string $recordId): bool
-    {
-        return false;
     }
 
     /**

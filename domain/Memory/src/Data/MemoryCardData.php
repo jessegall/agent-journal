@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Data;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Enums\Icon;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\ReaderStateData;
-use App\Http\Data\RecordCardData;
-use App\Http\Enums\RecordCardStatus;
 use App\Http\Enums\StateTone;
+use Domain\Chat\ChatDomain;
+use Domain\Chat\Data\RecordCardData;
+use Domain\Chat\Enums\RecordCardStatus;
 use Domain\Memory\Models\Memory;
 use Illuminate\Support\Str;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -18,6 +20,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The card of a memory: its number and the start of its text, with the whole text under it.
  */
 #[TypeScript]
+#[RequiresOptionalDomain(ChatDomain::class)]
 final class MemoryCardData extends RecordCardData
 {
     /**

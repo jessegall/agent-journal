@@ -8,7 +8,7 @@ use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\RecordCards\RecordCardReader;
+use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Documents\Data\DocumentCardData;
 use Domain\Documents\DocumentsApi;
 use Domain\Documents\Http\DocumentCard;
@@ -30,7 +30,7 @@ final class DocumentCardTest extends EngineTestCase
         $this->domain(DocumentsApi::class)->update($document->id, body: '# Blueprint, again');
 
         $reference = RecordReference::to(Document::class, $document->id);
-        $card = $this->domain(RecordCardReader::class)->cardsOf([$reference])[$reference->toText()];
+        $card = $this->domain(RecordCardRegistry::class)->cardsOf([$reference])[$reference->toText()];
 
         $this->assertInstanceOf(DocumentCardData::class, $card);
         $this->assertSame('Blueprint', $card->title);

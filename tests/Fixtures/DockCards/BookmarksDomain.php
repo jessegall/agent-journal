@@ -9,7 +9,7 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
-use App\Http\Pages\Contracts\RecordCardProvider;
+use App\Engine\Domains\Contracts\ExtensionProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Override;
@@ -17,7 +17,7 @@ use Override;
 /**
  * A small domain beside the journal's own that adds its own card to the dock: the example for writing one.
  */
-final readonly class BookmarksDomain implements Domain, RecordCardProvider
+final readonly class BookmarksDomain implements Domain, ExtensionProvider
 {
     #[Override]
     public function title(): string
@@ -108,10 +108,8 @@ final readonly class BookmarksDomain implements Domain, RecordCardProvider
     }
 
     #[Override]
-    public function recordCards(): array
+    public function extensions(): array
     {
-        return [
-            BookmarkCard::class,
-        ];
+        return [BookmarkCard::class];
     }
 }

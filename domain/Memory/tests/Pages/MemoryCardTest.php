@@ -7,7 +7,7 @@ namespace Domain\Memory\Tests\Pages;
 use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\RecordCards\RecordCardReader;
+use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
 use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
 use Domain\Memory\Data\MemoryCardData;
@@ -57,7 +57,7 @@ final class MemoryCardTest extends EngineTestCase
 
         $this->dispatch(new DeleteMemoryCommand($reference->id));
 
-        $this->assertSame([], $this->domain(RecordCardReader::class)->cardsOf([$reference]));
+        $this->assertSame([], $this->domain(RecordCardRegistry::class)->cardsOf([$reference]));
     }
 
     /**
@@ -77,7 +77,7 @@ final class MemoryCardTest extends EngineTestCase
      */
     private function cardOf(RecordReference $reference): MemoryCardData
     {
-        $card = $this->domain(RecordCardReader::class)->cardsOf([$reference])[$reference->toText()];
+        $card = $this->domain(RecordCardRegistry::class)->cardsOf([$reference])[$reference->toText()];
 
         $this->assertInstanceOf(MemoryCardData::class, $card);
 

@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Data;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Enums\Icon;
 use App\Http\Data\ReaderStateData;
-use App\Http\Data\RecordCardData;
-use App\Http\Data\RecordCardValueData;
 use App\Http\Enums\IconMark;
-use App\Http\Enums\RecordCardStatus;
+use Domain\Chat\ChatDomain;
+use Domain\Chat\Data\RecordCardData;
+use Domain\Chat\Data\RecordCardValueData;
+use Domain\Chat\Enums\RecordCardStatus;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\Plan;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -18,6 +20,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The card of a plan: its number, title and status, with how many of its tasks are done as its value.
  */
 #[TypeScript]
+#[RequiresOptionalDomain(ChatDomain::class)]
 final class PlanCardData extends RecordCardData
 {
     public function __construct(

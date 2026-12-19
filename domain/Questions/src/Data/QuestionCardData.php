@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Data;
 
-use App\Engine\Options\Option;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Enums\Icon;
-use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\ReaderStateData;
-use App\Http\Data\RecordCardData;
-use App\Http\Enums\RecordCardStatus;
-use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
+use Domain\Chat\ChatDomain;
+use Domain\Chat\Data\RecordCardData;
+use Domain\Chat\Enums\RecordCardStatus;
 use Domain\Questions\Models\Question;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The card of a question: what it says and why, its answer once given, and where an answer is sent.
+ * The card of a question: why it was put, and its answer.
  */
 #[TypeScript]
+#[RequiresOptionalDomain(ChatDomain::class)]
 final class QuestionCardData extends RecordCardData
 {
     /**
@@ -32,9 +32,7 @@ final class QuestionCardData extends RecordCardData
      * @param  ReaderStateData  $badge
      * @param  RecordCardStatus  $status
      * @param  string  $href
-     * @param  string  $context
-     * @param  Option<string>  $answer
-     * @param  string  $answerUrl
+     * @param  QuestionAnswerData  $question
      */
     public function __construct(
         string $label,
@@ -42,9 +40,7 @@ final class QuestionCardData extends RecordCardData
         ReaderStateData $badge,
         RecordCardStatus $status,
         string $href,
-        public readonly string $context,
-        public readonly string $answerUrl,
-        public readonly Option $answer,
+        public readonly QuestionAnswerData $question,
     ) {
         $body = PageComponentData::ofPage(self::class, self::BODY);
 
@@ -61,15 +57,15 @@ final class QuestionCardData extends RecordCardData
             'tone' => $question->status->tone(),
         ]);
 
+        $status = $question->status->isEnded() ? RecordCardStatus::Ended : RecordCardStatus::Waiting;
+
         $card = new self(
             __('questions.card.from_question.label', ['number' => $question->number]),
             $question->title,
             $badge,
-            $question->status->cardStatus(),
+            $status,
             route('questions.show', $question->id),
-            $question->context,
-            ReaderActionAddress::of(AnswerQuestionCommand::class, $question->id),
-            $question->answer,
+            QuestionAnswerData::from($question),
         );
 
         return $card->withMark($question->status->mark());

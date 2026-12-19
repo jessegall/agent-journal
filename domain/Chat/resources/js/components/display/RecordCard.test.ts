@@ -2,7 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, ref } from "vue";
-import type { RecordCardData } from "@/generated/types/core";
+import type { RecordCardData } from "@generated/types/chat";
 
 vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ props: {} }),

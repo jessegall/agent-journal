@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Resolvers;
 
 use App\Http\Pages\Contracts\PageResolver;
-use App\Http\RecordCards\RecordCardRegistry;
 use Domain\Chat\Data\ChatDockData;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Models\DockItem;
+use Domain\Chat\Support\RecordCardRegistry;
 use Override;
 
 /**

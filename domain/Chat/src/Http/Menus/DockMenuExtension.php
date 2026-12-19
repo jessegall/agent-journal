@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Menus;
 
 use App\Engine\Records\RecordReference;
-use App\Engine\Records\RecordTypeRegistry;
-use App\Engine\Reflection\Reflector;
 use App\Engine\Sessions\DriverRunStore;
 use App\Http\Data\CreationOptionData;
 use App\Http\Data\DialogReferenceData;
@@ -17,27 +15,23 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
-use App\Http\Pages\Contracts\DockTarget;
-use App\Http\RecordCards\Contracts\RecordCardReader;
-use App\Http\RecordCards\RecordCardRegistry;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Http\DockForm;
+use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Chat\Support\ResolvesDock;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Override;
 
 /**
- * Adds Dock in chat to the menu of a dock target that has a card, offering the viewer's chats.
+ * Adds Dock in chat to the menu of a record whose card offers it, offering the viewer's chats.
  */
 final readonly class DockMenuExtension implements MenuExtension
 {
     use ResolvesDock;
 
     public function __construct(
-        private RecordTypeRegistry $recordTypes,
-        private RecordCardRegistry $recordCards,
-        private RecordCardReader $cardReader,
+        private RecordCardRegistry $cards,
         private InboxesApi $inboxes,
         private DriverRunStore $runs,
     ) {}
@@ -57,7 +51,7 @@ final readonly class DockMenuExtension implements MenuExtension
     #[Override]
     public function addTo(MenuData $menu, MenuRequest $request): MenuData
     {
-        $record = RecordReference::findInText($request->subject)->filter($this->hasCard(...));
+        $record = RecordReference::findInText($request->subject)->filter($this->cards->isOfferedForDock(...));
 
         if ($record->isEmpty()) {
             return $menu;
@@ -73,25 +67,6 @@ final readonly class DockMenuExtension implements MenuExtension
     }
 
     /**
-     * Whether the record's type is a dock target and has a card to dock.
-     */
-    private function hasCard(RecordReference $record): bool
-    {
-        return $this->recordTypes->findClassOf($record->type)
-            ->filter(self::isTargetClass(...))
-            ->filter($this->recordCards->hasCard(...))
-            ->isDefined();
-    }
-
-    /**
-     * Whether the class is a dock target.
-     */
-    private static function isTargetClass(string $class): bool
-    {
-        return Reflector::matchesType($class, DockTarget::class);
-    }
-
-    /**
      * The viewer's chats the record can be docked in: those that hold its mark, for a record that belongs to its chat,
      * and only the chat of its run for a command.
      *
@@ -102,7 +77,7 @@ final readonly class DockMenuExtension implements MenuExtension
     private function chatsOf(MenuRequest $request, RecordReference $record): array
     {
         $inboxes = $this->inboxes->forActor($request->actor);
-        $dockRestriction = $this->restrictionOf($this->cardReader, $this->runs, $record);
+        $dockRestriction = $this->restrictionOf($this->cards, $this->runs, $record);
         $chats = [];
 
         foreach ($inboxes as $inbox) {

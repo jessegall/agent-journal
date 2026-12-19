@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useTemplateRef } from "vue";
 import IconButton from "@components/button/IconButton.vue";
-import CollapsibleRecordCard from "@components/display/CollapsibleRecordCard.vue";
+import CollapsibleRecordCard from "../display/CollapsibleRecordCard.vue";
 import Select from "@components/form/Select.vue";
 import FloatingWindow from "@components/layout/FloatingWindow.vue";
 import type { WindowPosition } from "@components/layout/FloatingWindow.vue";

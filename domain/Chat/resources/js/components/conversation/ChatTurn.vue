@@ -3,7 +3,7 @@ import IconText from "@components/text/IconText.vue";
 import { computed } from "vue";
 import Icon from "@components/icon/Icon.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
-import RecordCard from "@components/display/RecordCard.vue";
+import RecordCard from "../display/RecordCard.vue";
 import ChatDivider from "./ChatDivider.vue";
 import ChatMarkGroup from "../list/ChatMarkGroup.vue";
 import ChatMarkLine from "../list/ChatMarkLine.vue";

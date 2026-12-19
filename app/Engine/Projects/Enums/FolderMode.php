@@ -46,4 +46,16 @@ enum FolderMode: string
             self::SeparateCopy, self::Worktree => self::ProjectFolder,
         };
     }
+
+    /**
+     * What a user calls it.
+     */
+    public function label(): string
+    {
+        return match ($this) {
+            self::ProjectFolder => __('core.engine.projects.folder_mode.project_folder'),
+            self::SeparateCopy => __('core.engine.projects.folder_mode.separate_copy'),
+            self::Worktree => __('core.engine.projects.folder_mode.worktree'),
+        };
+    }
 }

@@ -15,11 +15,9 @@ use App\Enums\Icon;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\ReaderStateData;
-use App\Http\Data\RecordCardData;
-use App\Http\Data\RecordCardValueData;
-use App\Http\Enums\RecordCardStatus;
 use Carbon\CarbonInterface;
 use Domain\Chat\Enums\ProcessOutcome;
+use Domain\Chat\Enums\RecordCardStatus;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**

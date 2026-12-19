@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
@@ -25,7 +26,6 @@ use App\Http\AppContext\Contracts\SharedPropsProvider;
 use App\Http\Layouts\Contracts\LandingWayProvider;
 use App\Http\Menus\Contracts\ContextMenuProvider;
 use App\Http\Menus\Contracts\MenuExtensionProvider;
-use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
 use App\Mcp\Events\ToolRefused;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
@@ -89,7 +89,7 @@ use Override;
 /**
  * The Chat domain: an inbox drawn as a chat, with the marks of what its actors are doing.
  */
-final readonly class ChatDomain implements ContextMenuProvider, Domain, InstructionSourceProvider, LandingWayProvider, MenuExtensionProvider, RecordCardProvider, ScreenProvider, SharedPropsProvider
+final readonly class ChatDomain implements ContextMenuProvider, Domain, ExtensionProvider, InstructionSourceProvider, LandingWayProvider, MenuExtensionProvider, ScreenProvider, SharedPropsProvider
 {
     #[Override]
     public function title(): string
@@ -265,14 +265,14 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
     }
 
     #[Override]
-    public function recordCards(): array
-    {
-        return [CommandCard::class];
-    }
-
-    #[Override]
     public function sharedProps(): array
     {
         return [FloatingDockItemsPropsData::from([])];
+    }
+
+    #[Override]
+    public function extensions(): array
+    {
+        return [CommandCard::class];
     }
 }

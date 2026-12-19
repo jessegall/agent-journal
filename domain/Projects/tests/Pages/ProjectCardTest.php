@@ -8,7 +8,7 @@ use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\RecordCards\RecordCardReader;
+use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Projects\Data\ProjectCardData;
 use Domain\Projects\Http\ProjectCard;
 use Domain\Projects\Models\Project;
@@ -29,7 +29,7 @@ final class ProjectCardTest extends EngineTestCase
         $this->domain(ProjectsApi::class)->update($project->id, name: 'Notebook');
 
         $reference = RecordReference::to(Project::class, $project->id);
-        $card = $this->domain(RecordCardReader::class)->cardsOf([$reference])[$reference->toText()];
+        $card = $this->domain(RecordCardRegistry::class)->cardsOf([$reference])[$reference->toText()];
 
         $this->assertInstanceOf(ProjectCardData::class, $card);
         $this->assertSame('Notebook', $card->title);

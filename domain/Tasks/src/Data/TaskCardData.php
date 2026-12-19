@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Data;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Enums\Icon;
 use App\Http\Data\ReaderStateData;
-use App\Http\Data\RecordCardData;
-use App\Http\Enums\RecordCardStatus;
+use Domain\Chat\ChatDomain;
+use Domain\Chat\Data\RecordCardData;
+use Domain\Chat\Enums\RecordCardStatus;
+use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -15,6 +18,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The card of a task: its number, title and status, without a part under it.
  */
 #[TypeScript]
+#[RequiresOptionalDomain(ChatDomain::class)]
 final class TaskCardData extends RecordCardData
 {
     public function __construct(
@@ -41,8 +45,20 @@ final class TaskCardData extends RecordCardData
             __('tasks.card.from_task.label', ['number' => $task->number]),
             $task->title,
             $badge,
-            $task->status->cardStatus(),
+            self::cardStatusOf($task->status),
             route('tasks.show', $task->id),
         );
+    }
+
+    /**
+     * Whether a task of the status goes on, waits for something or has ended.
+     */
+    private static function cardStatusOf(TaskStatus $status): RecordCardStatus
+    {
+        return match (true) {
+            $status->isEnded() => RecordCardStatus::Ended,
+            $status->is(TaskStatus::Blocked) => RecordCardStatus::Waiting,
+            default => RecordCardStatus::Open,
+        };
     }
 }

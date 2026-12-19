@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\Attributes\ReloadSignal;
-use App\Http\Pages\Contracts\RecordCard;
+use Domain\Chat\ChatDomain;
+use Domain\Chat\Contracts\RecordCard;
 use Domain\Projects\Data\ProjectCheckoutCardData;
 use Domain\Projects\Events\ProjectEvent;
 use Domain\Projects\Models\ProjectCheckout;
@@ -15,7 +17,8 @@ use Override;
  * The card of an agent's folder in a project, in the chat and its dock.
  */
 #[ReloadSignal(ProjectEvent::class)]
-final readonly class ProjectCheckoutCard implements RecordCard
+#[RequiresOptionalDomain(ChatDomain::class)]
+final readonly class ProjectCheckoutCard extends RecordCard
 {
     #[Override]
     public static function recordClass(): string
@@ -24,28 +27,14 @@ final readonly class ProjectCheckoutCard implements RecordCard
     }
 
     #[Override]
-    public function cardsOf(array $recordIds): array
+    protected function cardDataClass(): string
     {
-        $cards = [];
-
-        $checkouts = ProjectCheckout::query()->findMany($recordIds);
-
-        foreach ($checkouts->load('project') as $checkout) {
-            $cards[$checkout->id] = ProjectCheckoutCardData::from($checkout);
-        }
-
-        return $cards;
+        return ProjectCheckoutCardData::class;
     }
 
     #[Override]
-    public function isWaiting(string $recordId): bool
+    protected function recordsOf(array $recordIds): iterable
     {
-        return false;
-    }
-
-    #[Override]
-    public static function showsOnlyWhereMarked(): bool
-    {
-        return false;
+        return ProjectCheckout::query()->findMany($recordIds)->load('project');
     }
 }

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
 import RecordReader from "@components/reader/RecordReader.vue";
-import QuestionCardBody from "../../exports/QuestionCardBody.vue";
+import QuestionAnswer from "../QuestionAnswer.vue";
 import type { QuestionShowPage } from "@generated/types/questions";
 
 /**
@@ -11,13 +11,13 @@ import type { QuestionShowPage } from "@generated/types/questions";
 
 // ----------[ Setup ]----------
 
-defineProps<Pick<Required<QuestionShowPage>, "reader" | "card">>();
+defineProps<Pick<Required<QuestionShowPage>, "reader" | "question">>();
 
 defineOptions({
     inheritAttrs: false,
 });
 
-const RELOADED = ["reader", "card", "results"];
+const RELOADED = ["reader", "question", "results"];
 
 // ----------[ Methods ]----------
 
@@ -30,7 +30,7 @@ function reload(): void {
     <RecordReader :reader="reader">
         <template #main>
             <div class="px-6 pt-5 pb-7" data-question-page-answer>
-                <QuestionCardBody :card="card" @changed="reload" />
+                <QuestionAnswer :question="question" @changed="reload" />
             </div>
         </template>
     </RecordReader>

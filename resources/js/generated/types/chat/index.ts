@@ -1,4 +1,4 @@
-import { Icon, DriverMarkData, ReaderSettingData, MenuReferenceData, UsageData, MenuItemData, RecordCardData, TextBlockData, DriverRunFileChangeResource, PagePanelData, IconMark, PageActionData, ProcessResource, DriverRunHookCallResource, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ChildScreenTabData, ProjectLocationData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, RecordCardStatus, PageComponentData, RecordCardValueData, FolderMode, CreationFormData, FilePreviewData, ProjectChoiceData, CreationOptionData, LocalProjectStartData } from '../core';
+import { Icon, DriverMarkData, ReaderSettingData, MenuReferenceData, UsageData, MenuItemData, TextBlockData, DriverRunFileChangeResource, PagePanelData, IconMark, PageActionData, ProcessResource, DriverRunHookCallResource, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ChildScreenTabData, ProjectLocationData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, PageComponentData, FolderMode, CreationFormData, FilePreviewData, ProjectChoiceData, CreationOptionData, LocalProjectStartData } from '../core';
 import { MessageResource, InboxResource } from '../inboxes';
 import { CreateProfileData } from '../profiles';
 export type CardSupport = {
@@ -605,6 +605,24 @@ type: string,
 export type ReactToMessageMenuActionData = {
 readonly reaction: string,
 type: string,
+};
+export type RecordCardData = {
+readonly label: string,
+readonly title: string,
+readonly icon: Icon,
+readonly badge: ReaderStateData,
+readonly status: RecordCardStatus,
+readonly href: string,
+readonly body?: PageComponentData,
+readonly contextMenu: MenuReferenceData | null,
+readonly value?: RecordCardValueData,
+readonly mark: IconMark | null,
+};
+export type RecordCardStatus = 'open' | 'waiting' | 'ended';
+export type RecordCardValueData = {
+readonly text: string | null,
+readonly elapsedMs: number | null,
+readonly isCounting: boolean,
 };
 export type ReplyToChatMarkData = {
 readonly body: string,

@@ -6,7 +6,6 @@ namespace Domain\Chat\Entries;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Drivers\DriverRegistry;
-use App\Http\RecordCards\RecordCardReader;
 use App\Models\User;
 use Domain\Chat\Data\ChatAuthorData;
 use Domain\Chat\Data\ChatEntryListData;
@@ -15,6 +14,7 @@ use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Support\MarkSummary;
+use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\InboxResource;
@@ -32,7 +32,7 @@ final readonly class ChatEntryReader
     public function __construct(
         private CurrentActor $current,
         private AgentsApi $agents,
-        private RecordCardReader $cards,
+        private RecordCardRegistry $cards,
         private MarkSummary $summaries,
         private DriverRegistry $drivers,
         private ChatAgentReader $chatAgents,

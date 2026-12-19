@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Data;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Enums\Icon;
 use App\Http\Data\ReaderStateData;
-use App\Http\Data\RecordCardData;
-use App\Http\Enums\RecordCardStatus;
+use Domain\Chat\ChatDomain;
+use Domain\Chat\Data\RecordCardData;
+use Domain\Chat\Enums\RecordCardStatus;
 use Domain\Documents\Models\Document;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -15,6 +17,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The card of a document: its number, title and the number of its newest revision.
  */
 #[TypeScript]
+#[RequiresOptionalDomain(ChatDomain::class)]
 final class DocumentCardData extends RecordCardData
 {
     public function __construct(

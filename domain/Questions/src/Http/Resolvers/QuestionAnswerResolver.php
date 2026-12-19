@@ -5,25 +5,25 @@ declare(strict_types=1);
 namespace Domain\Questions\Http\Resolvers;
 
 use App\Http\Pages\Contracts\PageResolver;
-use Domain\Questions\Data\QuestionCardData;
+use Domain\Questions\Data\QuestionAnswerData;
 use Domain\Questions\Http\Requests\QuestionRequest;
 use Override;
 
 /**
  * Builds the card of the question the address names, which its page answers it with as the chat does.
  *
- * @implements PageResolver<QuestionCardData>
+ * @implements PageResolver<QuestionAnswerData>
  */
-final readonly class QuestionCardResolver implements PageResolver
+final readonly class QuestionAnswerResolver implements PageResolver
 {
     public function __construct(private QuestionRequest $request) {}
 
     /**
-     * The question's card: why it is put, and its answer or the address that answers it.
+     * Why the question was put, and its answer or where one is sent.
      */
     #[Override]
-    public function resolve(): QuestionCardData
+    public function resolve(): QuestionAnswerData
     {
-        return QuestionCardData::fromQuestion($this->request->record());
+        return QuestionAnswerData::from($this->request->record());
     }
 }

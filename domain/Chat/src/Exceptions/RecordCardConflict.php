@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Exceptions;
+
+use LogicException;
+
+/**
+ * Refuses a journal in which two classes make the card of one type of record.
+ */
+final class RecordCardConflict extends LogicException
+{
+    /**
+     * Refuses the second card of a type.
+     */
+    public static function twoCards(string $type, string $first, string $second): self
+    {
+        return new self("{$type} has a card of both {$first} and {$second}: give it one card.");
+    }
+}

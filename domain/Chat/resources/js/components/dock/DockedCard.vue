@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import IconButton from "@components/button/IconButton.vue";
 import PageActionIconButton from "@components/button/PageActionIconButton.vue";
-import CollapsibleRecordCard from "@components/display/CollapsibleRecordCard.vue";
+import CollapsibleRecordCard from "../display/CollapsibleRecordCard.vue";
 import type { DockItemData } from "@generated/types/chat";
 import { useDockCardOpen } from "../../composables/useDockFolds";
 import { useFloatingDockItems } from "../../composables/useFloatingDockItems";

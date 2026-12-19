@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Documents;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
-use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -34,7 +34,7 @@ use Override;
 /**
  * The Documents domain: lasting knowledge about the project, revised and referred to later.
  */
-final readonly class DocumentsDomain implements Domain, RecordCardProvider, ScreenProvider
+final readonly class DocumentsDomain implements Domain, ExtensionProvider, ScreenProvider
 {
     #[Override]
     public function title(): string
@@ -141,7 +141,7 @@ final readonly class DocumentsDomain implements Domain, RecordCardProvider, Scre
     }
 
     #[Override]
-    public function recordCards(): array
+    public function extensions(): array
     {
         return [DocumentCard::class];
     }

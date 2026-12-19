@@ -4,24 +4,32 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\Attributes\ReloadSignal;
-use App\Http\RecordCards\ModelRecordCard;
+use Domain\Chat\ChatDomain;
+use Domain\Chat\Contracts\RecordCard;
 use Domain\Documents\Data\DocumentCardData;
 use Domain\Documents\Events\DocumentEvent;
 use Domain\Documents\Models\Document;
-use Illuminate\Database\Eloquent\Builder;
 use Override;
 
 /**
  * The card of a document, read for all given documents at once.
  */
 #[ReloadSignal(DocumentEvent::class)]
-final readonly class DocumentCard extends ModelRecordCard
+#[RequiresOptionalDomain(ChatDomain::class)]
+final readonly class DocumentCard extends RecordCard
 {
     #[Override]
     public static function recordClass(): string
     {
         return Document::class;
+    }
+
+    #[Override]
+    public static function isOfferedForDock(): bool
+    {
+        return true;
     }
 
     #[Override]
@@ -31,8 +39,8 @@ final readonly class DocumentCard extends ModelRecordCard
     }
 
     #[Override]
-    protected function query(): Builder
+    protected function recordsOf(array $recordIds): iterable
     {
-        return Document::query()->withRevisionCount();
+        return Document::query()->withRevisionCount()->findMany($recordIds);
     }
 }

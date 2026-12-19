@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Data;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Enums\Icon;
 use App\Http\Data\ReaderStateData;
-use App\Http\Data\RecordCardData;
-use App\Http\Enums\RecordCardStatus;
 use App\Http\Enums\StateTone;
+use Domain\Chat\ChatDomain;
+use Domain\Chat\Data\RecordCardData;
+use Domain\Chat\Enums\RecordCardStatus;
 use Domain\Projects\Models\Project;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -16,6 +18,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The card of a project: its number and name.
  */
 #[TypeScript]
+#[RequiresOptionalDomain(ChatDomain::class)]
 final class ProjectCardData extends RecordCardData
 {
     public function __construct(

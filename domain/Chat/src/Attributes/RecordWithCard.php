@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Attributes;
 
 use App\Engine\Records\RecordReference;
-use App\Http\RecordCards\RecordCardReader;
 use Attribute;
 use Closure;
+use Domain\Chat\Support\RecordCardRegistry;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Override;
@@ -47,6 +47,6 @@ final class RecordWithCard extends CustomValidationAttribute implements Validati
      */
     private static function hasCard(RecordReference $record): bool
     {
-        return Container::getInstance()->make(RecordCardReader::class)->cardsOf([$record]) !== [];
+        return Container::getInstance()->make(RecordCardRegistry::class)->cardsOf([$record]) !== [];
     }
 }

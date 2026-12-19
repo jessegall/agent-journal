@@ -2,17 +2,19 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Data;
+namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
+use App\Http\Data\PageComponentData;
+use App\Http\Data\ReaderStateData;
 use App\Http\Enums\IconMark;
-use App\Http\Enums\RecordCardStatus;
 use App\Http\Menus\Contracts\Contextual;
 use App\Http\Menus\Data\MenuReferenceData;
+use Domain\Chat\Enums\RecordCardStatus;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
