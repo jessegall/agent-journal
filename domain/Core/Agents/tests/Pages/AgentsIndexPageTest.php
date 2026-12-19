@@ -7,7 +7,6 @@ namespace Domain\Core\Agents\Tests\Pages;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\AddAccountDialogData;
@@ -21,14 +20,10 @@ final class AgentsIndexPageTest extends EngineTestCase
     public function test_the_agents_show_newest_number_first(): void
     {
         $actor = $this->actor();
-        $actors = $this->domain(ActorsApi::class);
         $agents = $this->domain(AgentsApi::class);
-        $first = $actors->findOrFail($actors->create()->id);
-        $second = $actors->findOrFail($actors->create()->id);
 
-        $this->dispatch(
+        $first = $this->dispatch(
             new CreateAgentCommand(
-                $first->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
@@ -36,7 +31,6 @@ final class AgentsIndexPageTest extends EngineTestCase
 
         $newest = $this->dispatch(
             new CreateAgentCommand(
-                $second->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Grace'),
             ),

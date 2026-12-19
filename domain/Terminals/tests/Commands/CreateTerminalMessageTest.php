@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Commands;
 
-use App\Engine\Actors\ActorResolver;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Contracts\InboxesApi;

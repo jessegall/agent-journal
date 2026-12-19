@@ -6,6 +6,7 @@ namespace Domain\Terminals\Tests\Runners;
 
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\Codex\TerminalDriver;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\JournalPrompt;
@@ -18,7 +19,6 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
@@ -79,7 +79,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $this->app->call([new ReplyToMessage($run->actorId, $chat->inbox_id, $message->id), 'handle']);
         $this->app->call([new ReplyToMessage($run->actorId, $chat->inbox_id, $message->id), 'handle']);
 
-        $agent = $this->domain(ActorsApi::class)->findOrFail($run->actorId);
+        $agent = $this->app->make(ActorResolver::class)->actorOf($run->actorId);
 
         $call = new HookCall(
             'PreToolUse',
@@ -175,7 +175,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $this->app->call([new ReplyToMessage($run->actorId, $chat->inbox_id, $message->id), 'handle']);
 
-        $agent = $this->domain(ActorsApi::class)->findOrFail($run->actorId);
+        $agent = $this->app->make(ActorResolver::class)->actorOf($run->actorId);
 
         $call = new HookCall(
             'UserPromptSubmit',
@@ -235,7 +235,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $this->app->call([new ReplyToMessage($run->actorId, $chat->inbox_id, $message->id), 'handle']);
 
-        $agent = $this->domain(ActorsApi::class)->findOrFail($run->actorId);
+        $agent = $this->app->make(ActorResolver::class)->actorOf($run->actorId);
 
         $this->asActor($agent, fn () => $inboxes->findMessages(MessageFilters::inInbox($chat->inbox_id)->only([
             $message->id,
@@ -317,7 +317,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         );
 
         $context = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse('');
-        $agent = $this->domain(ActorsApi::class)->findOrFail($run->actorId);
+        $agent = $this->app->make(ActorResolver::class)->actorOf($run->actorId);
         $journalText = $this->app->make(InstructionComposer::class)->textFor($agent);
 
         $this->assertStringContainsString($journalText, $context);
@@ -328,7 +328,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         Bus::fake([InstallAgentPublication::class]);
 
         $run = $this->startedChat();
-        $agent = $this->domain(ActorsApi::class)->findOrFail($run->actorId);
+        $agent = $this->app->make(ActorResolver::class)->actorOf($run->actorId);
 
         $this->app->call([new InstallAgentPublication($run->actorId, 1), 'handle']);
 

@@ -8,7 +8,6 @@ use App\Engine\Docker\Dto\Mount;
 use App\Engine\Projects\Dto\WorkingFolder;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Commands\DeleteStorageLocks\DeleteStorageLocksCommand;
@@ -34,10 +33,9 @@ final class ProjectFolderSourceTest extends EngineTestCase
 
         [$host] = $this->hostWithCheckout();
         $reader = $this->readerOf($host, $this->mountedRunOf($host, 'claude'));
-        $hostActor = $this->domain(ActorsApi::class)->findOrFail($host->actorId);
         $folders = $this->app->make(ProjectFolderSource::class);
 
-        $folders->folderFor($hostActor)->get();
+        $folders->folderFor($host)->get();
 
         $locks = $this->countOfLocks();
         $folder = $folders->folderFor($reader)->get();
@@ -56,10 +54,9 @@ final class ProjectFolderSourceTest extends EngineTestCase
 
         $project = $this->readyProject();
         [$host, $checkout] = $this->hostWithCopy($project, $this->agentsDocker(), FolderMode::Worktree);
-        $hostActor = $this->domain(ActorsApi::class)->findOrFail($host->actorId);
         $folders = $this->app->make(ProjectFolderSource::class);
 
-        $this->assertSame($checkout->mountKey(), $folders->folderFor($hostActor)->get()->key->get());
+        $this->assertSame($checkout->mountKey(), $folders->folderFor($host)->get()->key->get());
 
         $this->dispatch(new UpdateProjectCommand($project->id, UpdateProjectData::new(folder: '/projects/moved')));
 
@@ -67,7 +64,7 @@ final class ProjectFolderSourceTest extends EngineTestCase
 
         $this->expectExceptionObject(ProjectRefused::folderChanged());
 
-        $folders->folderFor($hostActor);
+        $folders->folderFor($host);
     }
 
     public function test_a_second_project_stands_beside_the_one_the_agent_works_in_and_is_only_read_while_another_agent_writes_there(): void
@@ -77,16 +74,15 @@ final class ProjectFolderSourceTest extends EngineTestCase
         $atlas = $this->readyProject('/projects/atlas');
         $hermes = $this->readyProject('/projects/hermes');
         $agent = $this->agentWithProjects($atlas, $hermes);
-        $actor = $this->domain(ActorsApi::class)->findOrFail($agent->actorId);
         $folders = $this->app->make(ProjectFolderSource::class);
         $besidePath = $atlas->folderBeside();
 
-        $folder = $folders->folderFor($actor)->get();
+        $folder = $folders->folderFor($agent)->get();
 
         $this->assertSame(ProjectFolderSource::FOLDER, $folder->path);
         $this->assertFalse($this->mountAt($folder, $besidePath)->isReadOnly);
 
-        $this->dispatch(new DeleteStorageLocksCommand($actor->actorId()));
+        $this->dispatch(new DeleteStorageLocksCommand($agent->actorId()));
 
         $this->dispatch(new CreateStorageLockCommand(
             $atlas->id,
@@ -95,7 +91,7 @@ final class ProjectFolderSourceTest extends EngineTestCase
             CreateStorageLockData::new('Ada'),
         ));
 
-        $this->assertTrue($this->mountAt($folders->folderFor($actor)->get(), $besidePath)->isReadOnly);
+        $this->assertTrue($this->mountAt($folders->folderFor($agent)->get(), $besidePath)->isReadOnly);
     }
 
     /**

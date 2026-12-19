@@ -9,7 +9,6 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
-use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
 use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
@@ -73,9 +72,7 @@ final readonly class InboxesDomain implements CoreDomain, ScreenProvider
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
-        return new DependencyDeclaration(
-            required: [ActorsDomain::class],
-        );
+        return new DependencyDeclaration();
     }
 
     #[Override]

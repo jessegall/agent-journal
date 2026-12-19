@@ -12,7 +12,6 @@ use App\Engine\States\Exceptions\StateRefused;
 use App\Engine\States\StateTypeRegistry;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\States\AgentsRootState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Scripts\States\ScriptsRootState;
@@ -71,13 +70,12 @@ final class StateTypeRegistryTest extends EngineTestCase
     {
         $this->actor();
 
-        $actors = $this->domain(ActorsApi::class);
-        $outside = $actors->create();
+        $outside = $this->newActor();
         $agent = $this->agentOn($this->codexAccount('Roots'));
 
         $registry = $this->domain(StateTypeRegistry::class);
-        $outsideRoots = $registry->rootsOf($actors->findOrFail($outside->id));
-        $agentRoots = $registry->rootsOf($actors->findOrFail($agent->actorId));
+        $outsideRoots = $registry->rootsOf($outside);
+        $agentRoots = $registry->rootsOf($agent);
 
         $this->assertSame([ScriptsRootState::class], $outsideRoots);
         $this->assertContains(AgentsRootState::class, $agentRoots);
@@ -98,12 +96,11 @@ final class StateTypeRegistryTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->agentOn($this->codexAccount('Roots'));
-        $actor = $this->domain(ActorsApi::class)->findOrFail($agent->actorId);
         $registry = $this->domain(StateTypeRegistry::class);
 
         DB::enableQueryLog();
 
-        $registry->rootsOf($actor);
+        $registry->rootsOf($agent);
 
         $agentReads = array_filter(
             DB::getQueryLog(),

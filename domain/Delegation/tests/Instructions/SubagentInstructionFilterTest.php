@@ -7,7 +7,6 @@ namespace Domain\Delegation\Tests\Instructions;
 use App\Engine\Instructions\InstructionComposer;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Delegation\Instructions\SubagentInstructionFilter;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
@@ -50,8 +49,6 @@ final class SubagentInstructionFilterTest extends EngineTestCase
 
         $this->dispatch(new AddProfileAgentCommand($profile->id, $host->actorId));
 
-        $actor = $this->domain(ActorsApi::class)->findOrFail($host->actorId);
-
-        return $this->app->make(InstructionComposer::class)->textFor($actor);
+        return $this->app->make(InstructionComposer::class)->textFor($host);
     }
 }

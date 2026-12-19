@@ -12,7 +12,6 @@ use App\Engine\Options\None;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
@@ -57,11 +56,10 @@ final class TasksRootStateTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->agentActor();
-        $actor = $this->domain(ActorsApi::class)->findOrFail($agent->actorId());
         $tasks = $this->domain(TasksApi::class);
 
         $task = $this->asActor(
-            $actor,
+            $agent,
             fn () => $this->dispatch(
                 new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: 'It drops.')),
             ),
@@ -69,7 +67,7 @@ final class TasksRootStateTest extends EngineTestCase
 
         $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::new(status: TaskStatus::Started)));
 
-        return $actor;
+        return $agent;
     }
 
     /**

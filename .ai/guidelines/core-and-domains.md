@@ -24,7 +24,7 @@
   tools of Inboxes show in a chat, and Inboxes holds no word about it.
 - The owner asks nothing of a domain that does not name it: without its input the owner uses a default, never an error.
   Switched off, the owner takes its contracts, and all that was supplied for them, away with it.
-- The domains everything else is built from are core domains and live in `domain/Core/<Name>`, namespace `Domain\Core\<Name>`: Actors, Agents and Inboxes. A core domain may require only core domains (`CoreDomainRequirementValidator`); every other domain lives in `domain/<Name>`, even one that requires nothing.
+- The domains everything else is built from are core domains and live in `domain/Core/<Name>`, namespace `Domain\Core\<Name>`: Agents and Inboxes. Actors are no domain: the actor record and its contracts are core, in `app/Engine/Actors`, as everything that acts implements them. A core domain may require only core domains (`CoreDomainRequirementValidator`); every other domain lives in `domain/<Name>`, even one that requires nothing.
 - A domain is a capability the journal can run without. Each of these holds, or it belongs in core:
   1. Removable: switched off or deleted, core and every domain that does not require it still boot and work; a domain that requires it goes off with it.
   2. One way in: it depends only on core and on the domains it declares as required in `dependencies()`.

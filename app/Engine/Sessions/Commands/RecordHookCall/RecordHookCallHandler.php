@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Commands\RecordHookCall;
 
-use App\Engine\Actors\ActorResolver;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Data\FileChangeData;

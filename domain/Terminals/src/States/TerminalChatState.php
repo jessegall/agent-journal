@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\States;
 
 use App\Engine\Actors\ActorProgramReader;
-use App\Engine\Actors\ActorResolver;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\HookCall;

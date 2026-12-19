@@ -4,69 +4,41 @@ declare(strict_types=1);
 
 namespace App\Engine\Actors;
 
-use App\Engine\Actors\Contracts\ActorNameSource;
-use App\Engine\Actors\Contracts\ActorNameSourceProvider;
-use App\Engine\Domains\DomainObjectResolver;
+use App\Engine\Actors\Models\Actor;
 use App\Engine\Options\Option;
 use Override;
 
 /**
- * The names of actors, from the users who sign in and from every enabled domain that has some.
+ * The names of actors, as the actors themselves carry them.
  */
 final readonly class ActorNameReader implements Contracts\ActorNameReader
 {
-    public function __construct(
-        private DomainObjectResolver $objects,
-        private UserNameReader $users,
-    ) {}
-
     /**
-     * The names of the actors any source has, by actor id.
-     *
-     * @param  list<string>  $actorIds
-     * @return array<string, string>
+     * {@inheritDoc}
      */
     #[Override]
     public function namesOf(array $actorIds): array
     {
-        $names = $this->users->namesOf($actorIds);
-
-        foreach ($this->sources() as $source) {
-            $names = [...$names, ...$source->namesOf($actorIds)];
-        }
-
-        return $names;
+        return Actor::query()->findMany($actorIds)->mapWithKeys(self::nameById(...))->all();
     }
 
     /**
-     * The name of the actor, or its id when no source has its name.
+     * {@inheritDoc}
      */
     #[Override]
     public function nameOf(string $actorId): string
     {
-        $names = $this->namesOf([$actorId]);
-
-        return Option::fromArraysValue($names, $actorId)->getOrElse($actorId);
+        return Option::fromArraysValue($this->namesOf([$actorId]), $actorId)->getOrElse($actorId);
     }
 
     /**
-     * Every source of names the enabled domains offer.
+     * The name of the actor by its id.
      *
-     * @return list<ActorNameSource>
+     * @param  Actor  $actor
+     * @return array<string, string>
      */
-    private function sources(): array
+    private static function nameById(Actor $actor): array
     {
-        return $this->objects->objectsOf(ActorNameSourceProvider::class, self::nameSourcesOf(...));
-    }
-
-    /**
-     * The sources of names the domain offers.
-     *
-     * @param  ActorNameSourceProvider  $domain
-     * @return list<class-string<ActorNameSource>>
-     */
-    private static function nameSourcesOf(ActorNameSourceProvider $domain): array
-    {
-        return $domain->actorNameSources();
+        return [$actor->id => $actor->name()];
     }
 }

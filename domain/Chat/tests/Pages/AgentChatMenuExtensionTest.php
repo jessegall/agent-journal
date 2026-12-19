@@ -13,7 +13,6 @@ use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
 use Domain\Chat\Http\Menus\AgentChatMenuExtension;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Resources\AgentResource;
@@ -39,13 +38,11 @@ final class AgentChatMenuExtensionTest extends EngineTestCase
         $actor = $this->actor();
 
         $agent = $this->agent();
-        $participant = $this->domain(ActorsApi::class)->findOrFail($agent->actorId);
-
-        $this->domain(InboxesApi::class)->create(label: 'Earlier talk', members: [$actor, $participant]);
+        $this->domain(InboxesApi::class)->create(label: 'Earlier talk', members: [$actor, $agent]);
 
         $this->travel(1)->minutes();
 
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor, $participant]);
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor, $agent]);
 
         $panels = array_column(array_column($this->panelsOf($agent->id)['items'] ?? [], 'action'), 'page');
 
@@ -99,12 +96,8 @@ final class AgentChatMenuExtensionTest extends EngineTestCase
      */
     private function agent(): AgentResource
     {
-        $actors = $this->domain(ActorsApi::class);
-        $participant = $actors->findOrFail($actors->create()->id);
-
         return $this->dispatch(
             new CreateAgentCommand(
-                $participant->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),

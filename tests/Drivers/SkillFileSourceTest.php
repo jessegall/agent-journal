@@ -16,7 +16,6 @@ use App\Engine\Publishing\Enums\PublicationRoot;
 use App\Engine\Publishing\PublishedFileReader;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
@@ -248,12 +247,8 @@ final class SkillFileSourceTest extends EngineTestCase
     private function agentOnClaude(): Actor
     {
         $accountId = $this->accountId();
-        $actors = $this->domain(ActorsApi::class);
-        $agent = $actors->findOrFail($actors->create()->id);
-
-        $this->dispatch(
+        $agent = $this->dispatch(
             new CreateAgentCommand(
-                $agent->actorId(),
                 $accountId,
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
@@ -297,12 +292,8 @@ final class SkillFileSourceTest extends EngineTestCase
     private function agentWithCheckout(): Actor
     {
         $accountId = $this->accountId();
-        $actors = $this->domain(ActorsApi::class);
-        $agent = $actors->findOrFail($actors->create()->id);
-
-        $this->dispatch(
+        $agent = $this->dispatch(
             new CreateAgentCommand(
-                $agent->actorId(),
                 $accountId,
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),

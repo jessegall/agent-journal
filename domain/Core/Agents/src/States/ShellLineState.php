@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\ActorProgramReader;
-use App\Engine\Actors\ActorResolver;
+use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Actors\Models\Actor;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ShellCall;
@@ -27,7 +28,6 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\States\ShellLineRewrite;
 use App\Engine\States\StartWithHook;
 use App\Engine\States\StateBuilder;
-use Domain\Core\Actors\Models\Actor;
 use Generator;
 
 /**

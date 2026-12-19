@@ -8,7 +8,6 @@ use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
 use Domain\Delegation\Data\DispatchAgentData;
@@ -46,9 +45,7 @@ final class DispatchAgentTest extends EngineTestCase
 
         $data = DispatchAgentData::new('Ada', 'Review the routes.');
 
-        $hostActor = $this->domain(ActorsApi::class)->findOrFail($host->actorId);
-
-        $receipt = $this->asActor($hostActor, function () use ($runId, $profile, $data): DispatchedAgentData {
+        $receipt = $this->asActor($host, function () use ($runId, $profile, $data): DispatchedAgentData {
             $this->app->make(CurrentRun::class)->enter(DriverRun::query()->findOrFail($runId)->asResource());
 
             return $this->dispatch(new DispatchAgentCommand($profile->id, $data));

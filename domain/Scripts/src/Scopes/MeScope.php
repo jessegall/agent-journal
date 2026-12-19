@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Scripts\Scopes;
 
 use App\Engine\Actors\Contracts\Actor;
-use Domain\Core\Actors\ActorsDomain;
 use Domain\Scripts\Contracts\ScriptScope;
 use Override;
 
@@ -21,15 +20,6 @@ final readonly class MeScope implements ScriptScope
     public static function key(): string
     {
         return 'Me';
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function domain(): string
-    {
-        return ActorsDomain::class;
     }
 
     /**

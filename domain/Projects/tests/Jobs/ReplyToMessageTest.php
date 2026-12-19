@@ -9,7 +9,6 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
@@ -132,12 +131,8 @@ final class ReplyToMessageTest extends EngineTestCase
      */
     private function agentWithCopyOf(Project $project): Actor
     {
-        $actors = $this->domain(ActorsApi::class);
-        $agentActor = $actors->findOrFail($actors->create()->id);
-
-        $this->dispatch(
+        $agentActor = $this->dispatch(
             new CreateAgentCommand(
-                $agentActor->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),

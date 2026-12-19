@@ -6,6 +6,7 @@ namespace Domain\Skills\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Models;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
@@ -22,7 +23,6 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
-use Domain\Core\Actors\Models;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Data\SkillActionsData;
 use Domain\Skills\Data\SkillListItemData;

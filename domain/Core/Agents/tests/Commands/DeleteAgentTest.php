@@ -6,13 +6,13 @@ namespace Domain\Core\Agents\Tests\Commands;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
@@ -30,12 +30,8 @@ final class DeleteAgentTest extends EngineTestCase
 
     public function test_the_agent_goes_and_its_actor_stays(): void
     {
-        $actors = $this->domain(ActorsApi::class);
-        $participant = $actors->findOrFail($actors->create()->id);
-
         $agent = $this->dispatch(
             new CreateAgentCommand(
-                $participant->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
@@ -46,14 +42,14 @@ final class DeleteAgentTest extends EngineTestCase
         $this->dispatch(new DeleteAgentCommand($agent->id, DeleteAgentData::new()));
 
         $this->assertDatabaseMissing('agents', ['id' => $agent->id]);
-        $this->assertTrue($this->domain(ActorsApi::class)->find($participant->actorId())->isDefined());
+        $this->assertTrue($this->app->make(ActorResolver::class)->findActor($agent->actorId())->isDefined());
 
         $this->assertRaised(
             AgentDeleted::class,
-            fn (AgentDeleted $event) => $event->actorId === $participant->actorId(),
+            fn (AgentDeleted $event) => $event->actorId === $agent->actorId(),
         );
 
-        $this->assertDatabaseHas('actor_frames', ['actor_id' => $participant->actorId()]);
+        $this->assertDatabaseHas('actor_frames', ['actor_id' => $agent->actorId()]);
     }
 
     public function test_an_unknown_agent_is_not_found(): void
@@ -110,19 +106,15 @@ final class DeleteAgentTest extends EngineTestCase
      */
     private function agentInOpenTerminal(): AgentResource
     {
-        $actors = $this->domain(ActorsApi::class);
-        $participant = $actors->findOrFail($actors->create()->id);
-
         $agent = $this->dispatch(
             new CreateAgentCommand(
-                $participant->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: TerminalDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
         );
 
         $run = new CreateDriverRunCommand(
-            $participant->actorId(),
+            $agent->actorId(),
             'chat',
             DriverRun::hashOf('terminal-token'),
             TerminalDriver::class,

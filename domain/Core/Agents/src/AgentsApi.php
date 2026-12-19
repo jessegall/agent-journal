@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents;
 
-use App\Engine\Actors\ActorResolver;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\ModelQuery;

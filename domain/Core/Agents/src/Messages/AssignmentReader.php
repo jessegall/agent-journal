@@ -57,8 +57,7 @@ final readonly class AssignmentReader
     }
 
     /**
-     * Whether the child is still there as the subagent of the same parent; an agent deleted since leaves its actor, which
-     * another agent may have taken.
+     * Whether the child is still there as the subagent of the same parent; an agent deleted since leaves its actor.
      */
     private static function hasOriginalAgents(AgentAssignmentResource $assignment): bool
     {

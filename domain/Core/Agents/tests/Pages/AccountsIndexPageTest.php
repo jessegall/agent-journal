@@ -21,7 +21,6 @@ use App\Engine\Testing\EngineTestCase;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\UsageData;
 use App\Http\Menus\Data\MenuReferenceData;
-use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\AddAccountDialogData;
 use Domain\Core\Agents\Data\CreateAgentData;
@@ -60,12 +59,9 @@ final class AccountsIndexPageTest extends EngineTestCase
         config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
 
         $accountId = $this->accountId();
-        $actors = $this->domain(ActorsApi::class);
-        $agentActor = $actors->findOrFail($actors->create()->id);
 
-        $this->dispatch(
+        $agentActor = $this->dispatch(
             new CreateAgentCommand(
-                $agentActor->actorId(),
                 $accountId,
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),

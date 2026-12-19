@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Profiles\Models;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Models;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
-use Domain\Core\Actors\Models;
 use Domain\Profiles\Data\ArrangeToolkitSelectionData;
 use Domain\Profiles\Dto\SelectionReview;
 use Domain\Profiles\Enums\SelectionMode;

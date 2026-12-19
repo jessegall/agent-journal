@@ -6,7 +6,6 @@ namespace Domain\Scripts\Tests\Fixtures;
 
 use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\DependencyDeclaration;
-use Domain\Core\Actors\ActorsDomain;
 use Override;
 use Tests\Engine\Fixtures\CircleTestDomain;
 
@@ -19,7 +18,7 @@ final readonly class WorkspaceWordsDomain extends CircleTestDomain implements Ex
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
-        return new DependencyDeclaration(required: [ActorsDomain::class]);
+        return new DependencyDeclaration();
     }
 
     #[Override]

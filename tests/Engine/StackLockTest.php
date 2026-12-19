@@ -9,7 +9,6 @@ use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use App\Engine\States\StackLock;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\ActorsApi;
 use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\QueryException;
@@ -74,9 +73,7 @@ final class StackLockTest extends EngineTestCase
      */
     private function newRecordActor(): Actor
     {
-        $actors = $this->domain(ActorsApi::class);
-
-        return $actors->findOrFail($actors->create()->id);
+        return $this->newActor();
     }
 
     /**

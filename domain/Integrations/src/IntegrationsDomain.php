@@ -19,7 +19,6 @@ use App\Enums\Icon;
 use App\Http\Menus\Contracts\MenuExtensionProvider;
 use App\Http\Pages\Contracts\ReaderExtensionProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
-use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
@@ -90,7 +89,7 @@ final readonly class IntegrationsDomain implements Domain, ExtensionProvider, Me
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [ActorsDomain::class, InboxesDomain::class, ProjectsDomain::class],
+            required: [InboxesDomain::class, ProjectsDomain::class],
         );
     }
 

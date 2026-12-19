@@ -10,7 +10,6 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Instructions\Contracts\InstructionFilterProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
-use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
@@ -41,13 +40,7 @@ final readonly class DelegationDomain implements Domain, InstructionFilterProvid
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [
-                ActorsDomain::class,
-                AgentsDomain::class,
-                InboxesDomain::class,
-                ProfilesDomain::class,
-                ProjectsDomain::class,
-            ],
+            required: [AgentsDomain::class, InboxesDomain::class, ProfilesDomain::class, ProjectsDomain::class],
         );
     }
 

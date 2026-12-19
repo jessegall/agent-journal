@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Pages;
 
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
 use Domain\Chat\Enums\MessageDelivery;
-use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
@@ -42,7 +42,7 @@ final class TerminalAgentMenuExtensionTest extends EngineTestCase
             ->where('agentBar.restingLabel', __('chat.agent_bar.offline'))
             ->where('agentBar.isOffline', true));
 
-        $agent = $this->domain(ActorsApi::class)->findOrFail($chat->agent_actor_id);
+        $agent = $this->app->make(ActorResolver::class)->actorOf($chat->agent_actor_id);
 
         $this->asActor($agent, fn () => $inboxes->send($chat->inbox_id, 'Hi', $message->id));
 

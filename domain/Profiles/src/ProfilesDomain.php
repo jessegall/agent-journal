@@ -18,7 +18,6 @@ use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Events\UserCreated;
 use App\Http\Screens\Contracts\ScreenProvider;
-use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Notifications\NotificationsDomain;
 use Domain\Profiles\Commands\AddHiddenProfileAgent\AddHiddenProfileAgentCommand;
@@ -83,7 +82,7 @@ final readonly class ProfilesDomain implements Domain, InstructionFilterProvider
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [ToolkitsDomain::class, AgentsDomain::class, ActorsDomain::class, NotificationsDomain::class],
+            required: [ToolkitsDomain::class, AgentsDomain::class, NotificationsDomain::class],
         );
     }
 

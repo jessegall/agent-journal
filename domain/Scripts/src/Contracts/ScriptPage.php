@@ -9,7 +9,7 @@ use App\Engine\Options\Option;
 /**
  * A page a script may open for a user with REDIRECT, such as the page of the record an event is about.
  */
-interface ScriptPage extends ScriptName
+interface ScriptPage extends DomainWord
 {
     /**
      * The class of the value a script gives it; its one property gives its name and type.

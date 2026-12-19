@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Domains;
 
 use App\Engine\Actors\ActorNameReader;
+use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus;
@@ -90,6 +91,7 @@ final class EngineServiceProvider extends ServiceProvider
      * The engine parts' migration folders.
      */
     private const array ENGINE_MIGRATIONS = [
+        'Actors/migrations',
         'Presence/migrations',
         'Projects/migrations',
         'Publishing/migrations',
@@ -336,7 +338,9 @@ final class EngineServiceProvider extends ServiceProvider
         $this->app->scoped(CurrentActor::class);
 
         $this->app->alias(CurrentActor::class, Contracts\CurrentActor::class);
+
         $this->app->bind(Contracts\ActorNameReader::class, ActorNameReader::class);
+        $this->app->bind(Contracts\ActorResolver::class, ActorResolver::class);
 
         $this->app->scoped(RefusableCommandRegistry::class);
         $this->app->scoped(CommandBus::class);

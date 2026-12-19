@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Resolvers;
 
-use App\Engine\Actors\ActorResolver;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Http\Data\CreationOptionData;
 use App\Http\Data\PageActionData;

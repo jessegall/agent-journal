@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Turns;
 
-use App\Engine\Actors\ActorResolver;
-use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Drivers\PromptDelivery;
@@ -48,10 +47,9 @@ final readonly class InboxTurnRunner
      */
     public function settingsOf(string $actorId, string $inboxId): SessionSettings
     {
-        $actor = $this->actors->actorOf($actorId);
-        $agent = Agent::query()->forActorIds([$actorId])->firstOrFail();
+        $agent = Agent::query()->forActorId($actorId)->firstOrFail();
 
-        return $this->startableSettingsOf($actor, $agent, $inboxId);
+        return $this->startableSettingsOf($agent, $inboxId);
     }
 
     /**
@@ -112,15 +110,15 @@ final readonly class InboxTurnRunner
      * How the agent runs its turn in the inbox, refused when its folder cannot be used now or its start would cut off a
      * command that still runs.
      */
-    private function startableSettingsOf(Actor $actor, Agent $agent, string $inboxId): SessionSettings
+    private function startableSettingsOf(Agent $agent, string $inboxId): SessionSettings
     {
-        $folder = $this->folders->folderOf($actor);
+        $folder = $this->folders->folderOf($agent);
 
-        $mounts = [...$this->uploads->mountsFor($actor), ...$folder->mounts];
+        $mounts = [...$this->uploads->mountsFor($agent), ...$folder->mounts];
 
         $settings = $agent->sessionSettingsFor($folder, $inboxId, $mounts);
 
-        $this->sessions->assertStartable($actor, $settings);
+        $this->sessions->assertStartable($agent, $settings);
 
         return $settings;
     }

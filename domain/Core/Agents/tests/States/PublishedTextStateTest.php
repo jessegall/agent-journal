@@ -14,7 +14,6 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\States\PublishedTextState;
@@ -53,12 +52,8 @@ final class PublishedTextStateTest extends EngineTestCase
     {
         $this->actor();
 
-        $actors = $this->domain(ActorsApi::class);
-        $agent = $actors->findOrFail($actors->create()->id);
-
-        $this->dispatch(
+        $agent = $this->dispatch(
             new CreateAgentCommand(
-                $agent->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: TerminalDriver::class, model: 'haiku', effort: 'low'),
             ),

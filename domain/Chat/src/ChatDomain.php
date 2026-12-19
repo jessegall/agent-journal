@@ -77,7 +77,6 @@ use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
 use Domain\Chat\Mcp\Tools\CreateDockItemTool;
 use Domain\Chat\Mcp\Tools\DeleteChatMarkTool;
 use Domain\Chat\Mcp\Tools\UndockItemTool;
-use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Events\AgentWaitEvent;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
@@ -106,7 +105,7 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Extensio
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [InboxesDomain::class, AgentsDomain::class, ActorsDomain::class, ProfilesDomain::class],
+            required: [InboxesDomain::class, AgentsDomain::class, ProfilesDomain::class],
         );
     }
 

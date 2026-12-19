@@ -83,6 +83,24 @@ final class AgentResource extends JournalResource implements ActionNotice, Agent
      * {@inheritDoc}
      */
     #[Override]
+    public function actorId(): string
+    {
+        return $this->actorId;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function name(): string
+    {
+        return $this->name;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function settings(): array
     {
         return AgentReaderData::settingsOf($this);

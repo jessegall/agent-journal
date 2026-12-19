@@ -50,14 +50,6 @@ final class AgentRefused extends DomainRefusal
     }
 
     /**
-     * Refuses an actor that is an agent already.
-     */
-    public static function actorAlreadyUsed(string $actorId): self
-    {
-        return new self('agent.actor_already_used', __('agents.refused.actor_already_used', ['actor_id' => $actorId]));
-    }
-
-    /**
      * Refuses a turn about an inbox that names none.
      */
     public static function subjectWithoutInbox(): self

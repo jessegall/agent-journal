@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Mcp;
 
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
@@ -12,7 +13,6 @@ use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\Mcp\Tools\StartAgentWaitTool;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -33,7 +33,7 @@ final class StartAgentWaitToolTest extends EngineTestCase
         $this->actor();
 
         $actorId = $this->agentOn($this->codexAccount('Waits'))->actorId;
-        $actor = $this->domain(ActorsApi::class)->findOrFail($actorId);
+        $actor = $this->app->make(ActorResolver::class)->actorOf($actorId);
 
         $this->workInRun($actor, self::INBOX_ID);
 

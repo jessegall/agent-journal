@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Controllers;
 
-use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Middleware\ActAsDriverRun;

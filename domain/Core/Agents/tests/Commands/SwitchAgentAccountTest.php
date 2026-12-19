@@ -16,7 +16,6 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
-use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -152,37 +151,36 @@ final class SwitchAgentAccountTest extends EngineTestCase
 
         $user = $this->actor();
         $agent = $this->claudeAgent();
-        $actor = $this->domain(ActorsApi::class)->findOrFail($agent->actorId);
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Talk', members: [$user, $actor]);
+        $inbox = $inboxes->create(label: 'Talk', members: [$user, $agent]);
 
         $inboxes->send($inbox->id, 'Hello.');
 
-        $this->asActor($actor, fn () => $inboxes->findMessages(MessageFilters::inInbox($inbox->id)->unreadBy($actor)));
-        $this->workInRun($actor, $inbox->id);
+        $this->asActor($agent, fn () => $inboxes->findMessages(MessageFilters::inInbox($inbox->id)->unreadBy($agent)));
+        $this->workInRun($agent, $inbox->id);
 
-        $this->assertStringNotContainsString('Hello.', $this->startOf($actor));
+        $this->assertStringNotContainsString('Hello.', $this->startOf($agent));
 
-        $this->recordSession($actor, StreamJsonDriver::class, 'claude-1', None::create());
+        $this->recordSession($agent, StreamJsonDriver::class, 'claude-1', None::create());
 
         $accountId = $this->domain(AgentsApi::class)->findOrFail($agent->id)->accountId;
 
         $this->dispatch(new SwitchAgentAccountCommand($agent->id, $this->codexAccount('Work'), self::luna()));
 
-        $this->assertStringContainsString('Hello.', $this->startOf($actor));
+        $this->assertStringContainsString('Hello.', $this->startOf($agent));
 
         $this->travel(1)->minutes();
 
-        $this->asActor($actor, fn () => $inboxes->send($inbox->id, self::COLOUR));
-        $this->recordSession($actor, ExecDriver::class, 'codex-1', None::create());
+        $this->asActor($agent, fn () => $inboxes->send($inbox->id, self::COLOUR));
+        $this->recordSession($agent, ExecDriver::class, 'codex-1', None::create());
 
-        $this->assertStringNotContainsString(self::COLOUR, $this->startOf($actor));
+        $this->assertStringNotContainsString(self::COLOUR, $this->startOf($agent));
 
         $this->dispatch(
             new SwitchAgentAccountCommand($agent->id, $accountId, SwitchAgentAccountData::new('haiku', 'low')),
         );
 
-        $missed = $this->startOf($actor);
+        $missed = $this->startOf($agent);
 
         $this->assertStringContainsString(self::COLOUR, $missed);
         $this->assertStringNotContainsString('Hello.', $missed);
@@ -220,12 +218,8 @@ final class SwitchAgentAccountTest extends EngineTestCase
      */
     private function claudeAgent(): AgentResource
     {
-        $actors = $this->domain(ActorsApi::class);
-        $actor = $actors->findOrFail($actors->create()->id);
-
         return $this->dispatch(
             new CreateAgentCommand(
-                $actor->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
@@ -237,12 +231,8 @@ final class SwitchAgentAccountTest extends EngineTestCase
      */
     private function terminalAgent(): AgentResource
     {
-        $actors = $this->domain(ActorsApi::class);
-        $actor = $actors->findOrFail($actors->create()->id);
-
         return $this->dispatch(
             new CreateAgentCommand(
-                $actor->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: TerminalDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),

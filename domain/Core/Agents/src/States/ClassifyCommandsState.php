@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\States;
 
+use App\Engine\Actors\Models\Actor;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Settings;
@@ -16,7 +17,6 @@ use App\Engine\States\ContextLine;
 use App\Engine\States\Contracts\ToolUseCounter;
 use App\Engine\States\Enums\HookType;
 use App\Mcp\Tools\LearnShellClassificationTool;
-use Domain\Core\Actors\Models\Actor;
 use Generator;
 use Override;
 

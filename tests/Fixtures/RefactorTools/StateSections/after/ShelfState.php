@@ -9,7 +9,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
-use Domain\Core\Actors\Models\Actor;
+use App\Engine\Actors\Models\Actor;
 
 /**
  * A shelf's state, its methods out of their sections.

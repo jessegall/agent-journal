@@ -19,7 +19,6 @@ use App\Enums\Icon;
 use App\Http\Pages\Contracts\InstructionPreviewExtensionProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
-use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
@@ -65,7 +64,7 @@ final readonly class SkillsDomain implements AgentFileSourceProvider, Domain, Ex
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [ActorsDomain::class, AgentsDomain::class],
+            required: [AgentsDomain::class],
             optional: [ChatDomain::class],
         );
     }

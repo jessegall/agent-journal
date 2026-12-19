@@ -12,7 +12,6 @@ use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
-use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Models\Agent;
@@ -29,7 +28,6 @@ final readonly class AgentChatMenuExtension implements MenuExtension
 {
     public function __construct(
         private AgentsApi $agents,
-        private ActorsApi $actors,
         private InboxesApi $inboxes,
     ) {}
 
@@ -118,9 +116,7 @@ final readonly class AgentChatMenuExtension implements MenuExtension
      */
     private function chatOf(AgentContract $agent): Option
     {
-        $actor = $this->actors->findOrFail($agent->actorId);
-
-        $newest = InboxFilters::forActor($actor)->limit(1);
+        $newest = InboxFilters::forActor($agent)->limit(1);
 
         return Option::fromValue($this->inboxes->findMany($newest)->first());
     }

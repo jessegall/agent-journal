@@ -44,7 +44,7 @@ final readonly class TakeoverTextWriter
 
         return $agent
             ->filter(fn (Agent $found): bool => $this->sessions->isBackFromAnother($actor, $found->driver))
-            ->map($this->missedBy(?, $actor, $inboxId))
+            ->map($this->missedBy(?, $inboxId))
             ->filter(static fn (Collection $messages): bool => $messages->isNotEmpty())
             ->map($this->textOf(...));
     }
@@ -53,14 +53,13 @@ final readonly class TakeoverTextWriter
      * What was written in the inbox since the agent's last turn with its program, or all of it when it never had one.
      *
      * @param  Agent  $agent
-     * @param  Actor  $actor
      * @param  string  $inboxId
      * @return Collection<string, covariant MessageContract>
      */
-    private function missedBy(Agent $agent, Actor $actor, string $inboxId): Collection
+    private function missedBy(Agent $agent, string $inboxId): Collection
     {
-        $seen = MessageFilters::inInbox($inboxId)->seenBy($actor)->last(self::LIMIT);
-        $missed = $this->sessions->lastTurnOn($actor, $agent->driver)->map($seen->since(...))->getOrElse($seen);
+        $seen = MessageFilters::inInbox($inboxId)->seenBy($agent)->last(self::LIMIT);
+        $missed = $this->sessions->lastTurnOn($agent, $agent->driver)->map($seen->since(...))->getOrElse($seen);
 
         return $this->inboxes->findMessages($missed);
     }

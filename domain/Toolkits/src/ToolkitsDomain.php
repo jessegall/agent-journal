@@ -16,7 +16,6 @@ use App\Engine\Drivers\Contracts\AgentImageSourceProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Screens\Contracts\ScreenProvider;
-use Domain\Core\Actors\ActorsDomain;
 use Domain\Toolkits\Commands\ArchiveToolkitEntry\ArchiveToolkitEntryCommand;
 use Domain\Toolkits\Commands\CheckToolkitArchive\VerifyToolkitArchiveCommand;
 use Domain\Toolkits\Commands\CopyToolkitEntry\CopyToolkitEntryCommand;
@@ -67,9 +66,7 @@ final readonly class ToolkitsDomain implements AgentImageSourceProvider, Domain,
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
-        return new DependencyDeclaration(
-            required: [ActorsDomain::class],
-        );
+        return new DependencyDeclaration();
     }
 
     #[Override]

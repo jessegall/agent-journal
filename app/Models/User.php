@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Engine\Actors\Concerns\ActsAsActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Dto\CreateFirstUserData;
 use App\Engine\Bus\Concerns\RaisesEvents;
@@ -46,6 +47,7 @@ use Override;
 #[Table('users')]
 final class User extends Auth\User implements Actor, EventRaiser
 {
+    use ActsAsActor;
     use HasUlids;
     use RaisesEvents;
     use TwoFactorAuthenticatable;
@@ -86,40 +88,6 @@ final class User extends Auth\User implements Actor, EventRaiser
         return $user;
     }
 
-    // ----------[ Mutations ]----------
-
-    /**
-     * Turns two-step sign-in on once the user gave a code that matches their secret.
-     */
-    public function confirmTwoStep(): void
-    {
-        $this->two_factor_confirmed_at = Carbon::now()->toImmutable();
-
-        $this->save();
-
-        $this->raise(new UserTwoStepConfirmed($this->actorId()));
-    }
-
-    // ----------[ Getters ]----------
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function name(): string
-    {
-        return $this->name;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function actorId(): string
-    {
-        return (string) $this->getKey();
-    }
-
     /**
      * The user an actor is; refused for an actor that is no user.
      */
@@ -134,6 +102,30 @@ final class User extends Auth\User implements Actor, EventRaiser
     public static function ofEmail(string $email): self
     {
         return self::query()->withEmail($email)->firstOrFail();
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Turns two-step sign-in on once the user gave a code that matches their secret.
+     */
+    public function confirmTwoStep(): void
+    {
+        $this->two_factor_confirmed_at = Carbon::now()->toImmutable();
+
+        $this->save();
+
+        $this->raise(new UserTwoStepConfirmed($this->actorId()));
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * The user shares the id of its actor.
+     */
+    protected static function actorColumn(): string
+    {
+        return 'id';
     }
 
     // ----------[ Scopes ]----------

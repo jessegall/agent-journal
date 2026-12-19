@@ -23,7 +23,6 @@ use App\Engine\Shell\Events\ProcessFinished;
 use App\Enums\Icon;
 use App\Http\Menus\Contracts\ContextMenuProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
-use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
@@ -92,7 +91,7 @@ final readonly class AgentsDomain implements ActorDriverSourceProvider, ContextM
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [ActorsDomain::class, InboxesDomain::class],
+            required: [InboxesDomain::class],
         );
     }
 

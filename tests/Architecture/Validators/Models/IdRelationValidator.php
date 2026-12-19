@@ -55,7 +55,7 @@ final readonly class IdRelationValidator extends CodeValidator
     /**
      * The model of an actor, the record an actor_id holds.
      */
-    private const string ACTOR_RECORD = 'Domain\\Core\\Actors\\Models\\Actor';
+    private const string ACTOR_RECORD = 'App\Engine\Actors\Models\Actor';
 
     /**
      * A column a model's generated doc comment declares, holding an id.

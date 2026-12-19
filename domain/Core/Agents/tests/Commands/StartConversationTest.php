@@ -7,9 +7,9 @@ namespace Domain\Core\Agents\Tests\Commands;
 use App\Drivers\Claude;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Codex;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Commands\StartConversation\StartConversationCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -43,7 +43,7 @@ final class StartConversationTest extends EngineTestCase
             $this->domain(AgentsApi::class)->findMany(AgentFilters::forActors($conversation->agentActorId)),
         );
 
-        $this->assertSame('Ada', $this->domain(ActorsApi::class)->findOrFail($conversation->agentActorId)->name());
+        $this->assertSame('Ada', $this->app->make(ActorResolver::class)->actorOf($conversation->agentActorId)->name());
     }
 
     public function test_an_agent_without_a_name_is_named_by_its_number_and_a_local_one_says_so(): void

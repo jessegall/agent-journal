@@ -12,7 +12,6 @@ use App\Engine\Instructions\InstructionComposer;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\Attributes\WritesRecords;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
@@ -123,9 +122,7 @@ final class UpdateProfileTest extends EngineTestCase
      */
     private function savedActor(): Actor
     {
-        $actors = $this->domain(ActorsApi::class);
-
-        return $actors->findOrFail($actors->create()->id);
+        return $this->newActor();
     }
 
     /**

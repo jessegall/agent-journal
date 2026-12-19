@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Tests\States;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Data\FileChangeData;
 use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Drivers\Enums\HookDecision;
@@ -19,7 +20,6 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\ActorContract;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Notifications\Tests\Support\ResolvesNotifications;
@@ -162,7 +162,7 @@ final class ScriptStopStateTest extends EngineTestCase
     /**
      * Opens a run of the agent in the run folder, and gives its id.
      */
-    private function openRunOf(ActorContract $agent): string
+    private function openRunOf(Actor $agent): string
     {
         $command = new CreateDriverRunCommand(
             $agent->actorId(),

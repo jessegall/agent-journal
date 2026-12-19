@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\States;
 
-use App\Engine\Actors\ActorResolver;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;

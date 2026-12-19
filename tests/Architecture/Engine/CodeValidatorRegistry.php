@@ -248,6 +248,7 @@ use Tests\Architecture\Validators\Models\EnumColumnValueValidator;
 use Tests\Architecture\Validators\Models\FirstWrappedInOptionValidator;
 use Tests\Architecture\Validators\Models\ForeignEventValidator;
 use Tests\Architecture\Validators\Models\GivenDataValidator;
+use Tests\Architecture\Validators\Models\HandedActorValidator;
 use Tests\Architecture\Validators\Models\HandedModelValidator;
 use Tests\Architecture\Validators\Models\HandedPieceValidator;
 use Tests\Architecture\Validators\Models\HandWrittenLinkTypeValidator;
@@ -514,6 +515,7 @@ final class CodeValidatorRegistry
         SingleEventValidator::class,
         ChangeEventValidator::class,
         ModelConstructorArgumentValidator::class,
+        HandedActorValidator::class,
         HandedModelValidator::class,
         ModelChangeCallerValidator::class,
         ModelMutationArgumentValidator::class,

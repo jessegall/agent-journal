@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Instructions\Models;
 
+use App\Engine\Actors\Models\Actor;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Concerns\TracksText;
 use App\Engine\Domains\RootModel;
@@ -19,7 +20,6 @@ use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\DownloadableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
-use Domain\Core\Actors\Models\Actor;
 use Domain\Instructions\Data\CreateUserInstructionData;
 use Domain\Instructions\Data\UpdateUserInstructionData;
 use Domain\Instructions\Data\UserInstructionActionsData;

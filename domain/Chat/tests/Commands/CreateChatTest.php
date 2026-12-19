@@ -7,6 +7,7 @@ namespace Domain\Chat\Tests\Commands;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\Codex\Effort;
 use App\Drivers\Codex\Model;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
 use App\Engine\Options\None;
@@ -19,7 +20,6 @@ use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\FirstMessageData;
 use Domain\Chat\Events\ChatStartedInProject;
-use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Messages\MessageTextWriter;
@@ -144,7 +144,7 @@ final class CreateChatTest extends EngineTestCase
 
         $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data, None::create(), new Some($profile->id)));
 
-        $agent = $this->domain(ActorsApi::class)->findOrFail(Agent::query()->firstOrFail()->actor_id);
+        $agent = $this->app->make(ActorResolver::class)->actorOf(Agent::query()->firstOrFail()->actor_id);
 
         $this->assertSame($profile->id, Profile::query()->forAgent($agent->actorId())->sole()->id);
     }

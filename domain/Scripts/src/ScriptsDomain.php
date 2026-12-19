@@ -16,7 +16,6 @@ use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
-use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Notifications\NotificationsDomain;
@@ -196,7 +195,7 @@ final readonly class ScriptsDomain implements Domain, ExtensionProvider, Schedul
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [AgentsDomain::class, InboxesDomain::class, ActorsDomain::class],
+            required: [AgentsDomain::class, InboxesDomain::class],
             optional: [ProfilesDomain::class, ChatDomain::class, NotificationsDomain::class],
         );
     }

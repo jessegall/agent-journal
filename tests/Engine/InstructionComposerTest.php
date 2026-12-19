@@ -13,7 +13,6 @@ use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use App\Mcp\ToolIndex;
-use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
@@ -134,12 +133,8 @@ final class InstructionComposerTest extends EngineTestCase
      */
     private function agentOn(string $driver): Actor
     {
-        $actors = $this->domain(ActorsApi::class);
-        $agent = $actors->findOrFail($actors->create()->id);
-
-        $this->dispatch(
+        $agent = $this->dispatch(
             new CreateAgentCommand(
-                $agent->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: $driver, model: 'haiku', effort: 'low', name: 'Ada'),
             ),

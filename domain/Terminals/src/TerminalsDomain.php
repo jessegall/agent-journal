@@ -19,7 +19,6 @@ use App\Http\Screens\Contracts\ScreenProvider;
 use App\Http\TerminalMenus\Contracts\PregeneratedFileProvider;
 use App\Http\TerminalMenus\Contracts\PregeneratedMenuProvider;
 use Domain\Chat\ChatDomain;
-use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Profiles\ProfilesDomain;
@@ -76,7 +75,6 @@ final readonly class TerminalsDomain implements Domain, ExtensionProvider, MenuE
     {
         return new DependencyDeclaration(
             required: [
-                ActorsDomain::class,
                 AgentsDomain::class,
                 ChatDomain::class,
                 InboxesDomain::class,

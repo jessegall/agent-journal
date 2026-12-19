@@ -11,7 +11,7 @@ use App\Engine\States\Enums\HookType;
 /**
  * Something a block of a script can wait for: an event that happened, or a hook called before something happens.
  */
-interface ScriptTrigger extends ScriptName
+interface ScriptTrigger extends DomainWord
 {
     /**
      * The event class, the command class or the type of hook it stands for.

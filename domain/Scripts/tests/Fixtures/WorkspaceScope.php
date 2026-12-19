@@ -19,12 +19,6 @@ final readonly class WorkspaceScope extends RecipientScope
     }
 
     #[Override]
-    public static function domain(): string
-    {
-        return WorkspaceWordsDomain::class;
-    }
-
-    #[Override]
     public function recipients(): array
     {
         return ['Workspace'];

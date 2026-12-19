@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\States;
 
-use App\Engine\Actors\ActorResolver;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\JournalPrompt;

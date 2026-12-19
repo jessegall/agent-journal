@@ -16,7 +16,6 @@ use App\Http\Menus\Contracts\MenuExtensionProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
-use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Scripts\ScriptsDomain;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
@@ -63,7 +62,7 @@ final readonly class TasksDomain implements Domain, ExtensionProvider, MenuExten
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [AgentsDomain::class, ActorsDomain::class],
+            required: [AgentsDomain::class],
             optional: [ChatDomain::class, CommentsDomain::class, ScriptsDomain::class],
         );
     }

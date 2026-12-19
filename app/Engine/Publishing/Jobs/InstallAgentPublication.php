@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Publishing\Jobs;
 
-use App\Engine\Actors\ActorResolver;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Publishing\AgentFileInstaller;

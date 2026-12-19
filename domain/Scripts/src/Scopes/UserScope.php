@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Scopes;
 
-use Domain\Core\Actors\ActorsDomain;
 use Override;
 
 /**
@@ -19,15 +18,6 @@ final readonly class UserScope extends RecipientScope
     public static function key(): string
     {
         return 'User';
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function domain(): string
-    {
-        return ActorsDomain::class;
     }
 
     /**

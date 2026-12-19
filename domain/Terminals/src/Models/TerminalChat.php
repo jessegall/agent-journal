@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace Domain\Terminals\Models;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Models;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Sessions\Models\DriverRun;
 use Carbon\CarbonInterface;
-use Domain\Core\Actors\Contracts\ActorContract;
-use Domain\Core\Actors\Models;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Projects\Contracts\ProjectContract;
@@ -139,7 +138,7 @@ final class TerminalChat extends RootModel
     public static function create(
         Actor $owner,
         ProjectContract $project,
-        ActorContract $agent,
+        Actor $agent,
         InboxContract $inbox,
         DriverRun $run,
         CreateTerminalChatData $data,
@@ -159,7 +158,9 @@ final class TerminalChat extends RootModel
 
         $chat->save();
 
-        $chat->raise(new TerminalChatCreated($chat->id, $agent->id, $inbox->id, $project->id, $data->tabChoices));
+        $chat->raise(
+            new TerminalChatCreated($chat->id, $agent->actorId(), $inbox->id, $project->id, $data->tabChoices),
+        );
 
         return $chat;
     }

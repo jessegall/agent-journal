@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Instructions;
 
 use App\Engine\Actors\ActorProgramReader;
-use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Instructions\Dto\Instruction;

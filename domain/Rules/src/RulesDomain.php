@@ -14,7 +14,6 @@ use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Comments\CommentsDomain;
-use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
 use Domain\Rules\Commands\DeleteRule\DeleteRuleCommand;
@@ -51,7 +50,7 @@ final readonly class RulesDomain implements Domain, ExtensionProvider, ScreenPro
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [AgentsDomain::class, ActorsDomain::class],
+            required: [AgentsDomain::class],
             optional: [CommentsDomain::class],
         );
     }

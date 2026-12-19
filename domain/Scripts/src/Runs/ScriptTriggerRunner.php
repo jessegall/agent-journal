@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Runs;
 
-use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Options\Option;
 use App\Engine\States\Enums\HookType;

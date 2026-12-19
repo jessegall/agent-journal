@@ -7,10 +7,9 @@ namespace Domain\Core\Agents\Tests\Commands;
 use App\Drivers\Claude\Effort;
 use App\Drivers\Claude\Model;
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Actors\Models\Actor;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\ActorsApi;
-use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -107,12 +106,8 @@ final class UpdateAgentTest extends EngineTestCase
 
     private function agent(): AgentResource
     {
-        $actors = $this->domain(ActorsApi::class);
-        $participant = $actors->findOrFail($actors->create()->id);
-
         return $this->dispatch(
             new CreateAgentCommand(
-                $participant->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),

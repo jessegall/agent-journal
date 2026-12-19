@@ -8,35 +8,26 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Data\NativeSubagentData;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
-use Domain\Core\Actors\Contracts\ActorsApi;
-use Domain\Core\Agents\Commands\Concerns\CreatesAgents;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Dto\FamilyLink;
 use Domain\Core\Agents\Dto\OccurrenceChange;
 use Domain\Core\Agents\Models\Agent;
-use Generator;
 use Spatie\LaravelData\Optional;
 
 #[Handles(ObserveNativeSubagentCommand::class)]
 final readonly class ObserveNativeSubagentHandler extends CommandHandler
 {
-    use CreatesAgents;
-
-    public function __construct(private ActorsApi $actors) {}
-
     /**
      * Records the report on the child it names, creating the child at its first start, or interrupts the children still
      * running in the run when there is no report, also when their host is gone.
      *
      * @param  ObserveNativeSubagentCommand  $command
      * @param  DriverRun  $run
-     * @return Generator<int, PushRootStatesCommand, mixed, void>
      */
-    public function handle(ObserveNativeSubagentCommand $command, DriverRun $run): Generator
+    public function handle(ObserveNativeSubagentCommand $command, DriverRun $run): void
     {
         foreach ($command->report as $report) {
-            yield from $this->observe($run, $report);
+            $this->observe($run, $report);
 
             return;
         }
@@ -52,9 +43,8 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
      *
      * @param  DriverRun  $run
      * @param  NativeSubagentData  $report
-     * @return Generator<int, PushRootStatesCommand, mixed, void>
      */
-    private function observe(DriverRun $run, NativeSubagentData $report): Generator
+    private function observe(DriverRun $run, NativeSubagentData $report): void
     {
         $change = OccurrenceChange::of($report);
 
@@ -66,7 +56,7 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
             }
 
             if (! $run->is_ended && self::startsNewChild($host, $report, $change)) {
-                yield $this->start($host, $run, $report);
+                $this->start($host, $run, $report);
             }
         }
     }
@@ -80,19 +70,15 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
     }
 
     /**
-     * Creates the child the report starts under its host, and gives the command that pushes its root states.
+     * Creates the child the report starts under its host.
      */
-    private function start(Agent $host, DriverRun $run, NativeSubagentData $report): PushRootStatesCommand
+    private function start(Agent $host, DriverRun $run, NativeSubagentData $report): void
     {
-        $settings = $this->settingsOf($host, $report);
-        $child = $this->createNamedAgent($this->actors, $this->actors->create(), $host->account, $settings);
-        $hostActor = $this->actors->findOrFail($host->actor_id);
+        $child = Agent::create($host->account, $this->settingsOf($host, $report));
 
         $child->linkTo($host, FamilyLink::native($run, $report));
 
-        $child->addNativeOccurrence($hostActor, $run, OccurrenceChange::of($report));
-
-        return new PushRootStatesCommand($child->actor_id);
+        $child->addNativeOccurrence($host, $run, OccurrenceChange::of($report));
     }
 
     /**

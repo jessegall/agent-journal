@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Fixtures;
 
-use App\Engine\Actors\Contracts\ActorNameSourceProvider;
+use App\Engine\Actors\Contracts\ActorDriverSourceProvider;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
@@ -15,7 +15,7 @@ use Override;
 /**
  * A test domain that requires the test domain and offers names of actors, of which it has none.
  */
-final readonly class BoxLabelsDomain implements ActorNameSourceProvider, Domain
+final readonly class BoxLabelsDomain implements ActorDriverSourceProvider, Domain
 {
     /**
      * {@inheritDoc}
@@ -149,7 +149,7 @@ final readonly class BoxLabelsDomain implements ActorNameSourceProvider, Domain
      * No names.
      */
     #[Override]
-    public function actorNameSources(): array
+    public function actorDriverSources(): array
     {
         return [];
     }

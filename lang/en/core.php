@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Actors ]----------
+
+    'actors.actor.unnamed' => 'Unnamed',
+
     // ----------[ Agent Files Dialog ]----------
 
     'agent_files_dialog.delete' => 'Delete files',

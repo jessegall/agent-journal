@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Jobs;
 
-use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Actors\UserActorType;
 use App\Engine\Bus\Contracts\Job;

@@ -15,10 +15,10 @@ use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
-use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 
 /**
@@ -32,16 +32,13 @@ trait SeedsAssignments
      * A parent and its journal subagent started about a task, with the parent's brief as the first message of their
      * inbox: the parent, the child, the inbox's id and the brief's id.
      *
-     * @return array{Actor, Actor, string, string}
+     * @return array{AgentResource, AgentResource, string, string}
      */
     private function assignedFamily(): array
     {
         $accountId = $this->codexAccount('Agents');
-        $actors = $this->domain(ActorsApi::class);
-        $parentAgent = $this->agentOn($accountId);
-        $childAgent = $this->agentOn($accountId);
-        $parent = $actors->findOrFail($parentAgent->actorId);
-        $child = $actors->findOrFail($childAgent->actorId);
+        $parent = $this->agentOn($accountId);
+        $child = $this->agentOn($accountId);
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Routes', members: [$parent, $child]);
         $messageId = $this->asActor($parent, fn (): string => $this->write($inbox->id, 'Read the routes.'));
@@ -52,7 +49,7 @@ trait SeedsAssignments
             hash('sha256', 'Read the routes.'),
         );
 
-        $this->dispatch(new AssignSubagentCommand($parentAgent->id, $childAgent->id, $inbox->id, $messageId, $data));
+        $this->dispatch(new AssignSubagentCommand($parent->id, $child->id, $inbox->id, $messageId, $data));
 
         return [$parent, $child, $inbox->id, $messageId];
     }

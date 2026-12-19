@@ -110,7 +110,6 @@ return [
     'mcp.tools.create.effort.description' => 'The effort the agent runs at, one its driver\'s program offers.',
     'mcp.tools.create.model.description' => 'The model the agent runs, one its driver\'s program offers.',
     'mcp.tools.create.name.description' => 'The agent\'s name.',
-    'mcp.tools.create.participant.description' => 'The id of the actor that becomes the agent.',
     'mcp.tools.delete.agent.description' => 'The number of the agent.',
     'mcp.tools.delete.description' => 'Deletes an agent; its actor stays.',
     'mcp.tools.start_wait.answer' => 'You are waiting for this command. End your turn when you have nothing else to do: you are told when it ends.',
@@ -168,7 +167,6 @@ return [
 
     'refused.running_in_host' => ':name is still working for its parent agent. Stop the parent first, then delete it.',
     'refused.observed_only' => ':name was started by its parent agent, which chose its name and settings. They cannot be changed here.',
-    'refused.actor_already_used' => 'This actor is already an agent.',
     'refused.delivery_changed' => 'These messages are no longer waiting, or were resumed already.',
     'refused.invalid_parent' => 'This agent already belongs to a parent, or would be its own parent.',
     'refused.key_reused' => 'This key was used before for other work. Use a new key for new work.',

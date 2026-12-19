@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Commands\StartTerminalSession;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\CommandBus;
@@ -20,7 +21,6 @@ use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use Domain\Chat\Contracts\ChatApi;
-use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Models\Project;
 use Domain\Terminals\Exceptions\TerminalAccountRefused;
@@ -32,7 +32,7 @@ use Generator;
 final readonly class StartTerminalSessionHandler extends CommandHandler
 {
     public function __construct(
-        private ActorsApi $actors,
+        private ActorResolver $actors,
         private ChatApi $chats,
         private CommandBus $commands,
     ) {}
@@ -110,7 +110,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
             workingFolder: $project->folderLocation,
         ));
 
-        $agent = $this->actors->findOrFail($agentActorId);
+        $agent = $this->actors->actorOf($agentActorId);
         $run = DriverRun::query()->whereKey($createdRun->id)->firstOrFail();
 
         TerminalChat::create($actor, $project, $agent, $conversation->inbox, $run, $command->chat);

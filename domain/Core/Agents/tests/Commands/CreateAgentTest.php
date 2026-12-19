@@ -5,30 +5,24 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Commands;
 
 use App\Drivers\Claude\StreamJsonDriver;
-use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Events\AgentCreated;
-use Domain\Core\Agents\Exceptions\AgentRefused;
 use Illuminate\Validation\ValidationException;
 use Spatie\LaravelData\Optional;
 
 #[CommandTest(CreateAgentCommand::class)]
 final class CreateAgentTest extends EngineTestCase
 {
-    public function test_an_actor_becomes_a_numbered_agent(): void
+    public function test_a_numbered_agent_is_created_with_an_actor_of_its_own(): void
     {
         $this->recordEvents();
 
-        $first = $this->participant();
-        $second = $this->participant();
-
         $one = $this->dispatch(
             new CreateAgentCommand(
-                $first->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(StreamJsonDriver::class, 'haiku', 'low', '  Ada '),
             ),
@@ -36,32 +30,29 @@ final class CreateAgentTest extends EngineTestCase
 
         $two = $this->dispatch(
             new CreateAgentCommand(
-                $second->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(StreamJsonDriver::class, 'haiku', 'low', 'Ada'),
             ),
         );
 
-        $this->assertSame(['Ada', $first->actorId()], [$one->name, $one->actorId]);
+        $this->assertSame('Ada', $one->name);
+        $this->assertNotSame($one->actorId, $two->actorId);
         $this->assertSame($one->number + 1, $two->number);
 
         $this->assertDatabaseHas('agents', [
             'id' => $one->id,
-            'actor_id' => $first->actorId(),
+            'actor_id' => $one->actorId,
             'name' => 'Ada',
         ]);
 
-        $this->assertSame('Ada', $this->domain(ActorsApi::class)->findOrFail($first->actorId())->name());
+        $this->assertSame('Ada', $this->app->make(ActorResolver::class)->actorOf($one->actorId)->name());
         $this->assertRaised(AgentCreated::class, fn (AgentCreated $event) => $event->agentId === $two->id);
     }
 
     public function test_an_agent_given_no_name_is_named_agent_and_its_number(): void
     {
-        $participant = $this->participant();
-
         $agent = $this->dispatch(
             new CreateAgentCommand(
-                $participant->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(StreamJsonDriver::class, 'haiku', 'low', new Optional()),
             ),
@@ -73,40 +64,16 @@ final class CreateAgentTest extends EngineTestCase
         $this->assertStringStartsNotWith($number, $agent->name);
     }
 
-    public function test_an_actor_is_one_agent_at_most(): void
-    {
-        $participant = $this->participant();
-
-        $command = new CreateAgentCommand(
-            $participant->actorId(),
-            $this->accountId(),
-            CreateAgentData::new(StreamJsonDriver::class, 'haiku', 'low', 'Ada'),
-        );
-
-        $this->dispatch($command);
-
-        $this->assertThrows(fn () => $this->dispatch($command), AgentRefused::class);
-        $this->assertDatabaseCount('agents', 1);
-    }
-
     public function test_a_blank_name_is_refused(): void
     {
         $this->recordEvents();
 
         $this->assertThrows(fn () => $this->dispatch(new CreateAgentCommand(
-            $this->participant()->actorId(),
             $this->accountId(),
             CreateAgentData::new(StreamJsonDriver::class, 'haiku', 'low', '   '),
         )), ValidationException::class);
 
         $this->assertDatabaseCount('agents', 0);
         $this->assertNotRaised(AgentCreated::class);
-    }
-
-    private function participant(): Actor
-    {
-        $actor = $this->domain(ActorsApi::class)->create();
-
-        return $this->domain(ActorsApi::class)->findOrFail($actor->id);
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Contracts;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\ApiRecord;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverEffort;
@@ -13,7 +14,7 @@ use App\Http\Data\ReaderSettingData;
 /**
  * An agent as other domains get it: the actor it is, its names and what it runs on.
  */
-interface AgentContract extends ApiRecord
+interface AgentContract extends Actor, ApiRecord
 {
     /**
      * The actor the agent is.

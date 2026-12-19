@@ -60,7 +60,7 @@ final class RelationApiWriter
     /**
      * The model of an actor, which a link to an actor names.
      */
-    private const string ACTOR_MODEL = 'Domain\Core\Actors\Models\Actor';
+    private const string ACTOR_MODEL = 'App\Engine\Actors\Models\Actor';
 
     /**
      * The namespace of the actor contract, imported so an actor's setter takes any actor as Contracts\Actor.

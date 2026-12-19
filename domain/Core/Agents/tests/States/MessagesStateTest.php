@@ -14,7 +14,6 @@ use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedProgram;
 use App\Engine\Testing\WorkingLauncher;
-use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
@@ -147,12 +146,9 @@ final class MessagesStateTest extends EngineTestCase
         $this->letRepliesRun();
 
         $user = $this->actor();
-        $actors = $this->domain(ActorsApi::class);
-        $agentActor = $actors->findOrFail($actors->create()->id);
 
-        $this->dispatch(
+        $agentActor = $this->dispatch(
             new CreateAgentCommand(
-                $agentActor->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
@@ -423,12 +419,9 @@ final class MessagesStateTest extends EngineTestCase
         Queue::fake();
 
         $user = $this->actor();
-        $actors = $this->domain(ActorsApi::class);
-        $agent = $actors->findOrFail($actors->create()->id);
 
-        $this->dispatch(
+        $agent = $this->dispatch(
             new CreateAgentCommand(
-                $agent->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
@@ -447,12 +440,9 @@ final class MessagesStateTest extends EngineTestCase
         $this->letRepliesRun();
 
         $user = $this->actor();
-        $actors = $this->domain(ActorsApi::class);
-        $agentActor = $actors->findOrFail($actors->create()->id);
 
-        $this->dispatch(
+        $agentActor = $this->dispatch(
             new CreateAgentCommand(
-                $agentActor->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),

@@ -27,9 +27,6 @@ final class CreateAgentTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'participant' => $schema->string()
-                ->description(__('agents.mcp.tools.create.participant.description'))
-                ->required(),
             'name' => $schema->string()->description(__('agents.mcp.tools.create.name.description'))->required(),
             'account' => $schema->string()->description(__('agents.mcp.tools.create.account.description'))->required(),
             'driver' => $schema->string()

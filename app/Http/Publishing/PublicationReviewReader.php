@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Publishing;
 
-use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;

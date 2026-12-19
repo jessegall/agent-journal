@@ -6,11 +6,11 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * An actor: someone who acts, named by its id. Users and agents are linked to it when they are rebuilt.
- */
 return new class extends Migration
 {
+    /**
+     * Creates the table of the actors: everyone who acts, named by its id.
+     */
     public function up(): void
     {
         Schema::create('actors', function (Blueprint $table): void {

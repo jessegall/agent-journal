@@ -8,7 +8,6 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
@@ -94,12 +93,8 @@ final class MessageTextWriterTest extends EngineTestCase
         Storage::fake('uploads');
         Queue::fake([ReplyToMessage::class]);
 
-        $actors = $this->domain(ActorsApi::class);
-        $agentActor = $actors->findOrFail($actors->create()->id);
-
-        $this->dispatch(
+        $agentActor = $this->dispatch(
             new CreateAgentCommand(
-                $agentActor->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: $driver, model: 'haiku', effort: 'low', name: 'Ada'),
             ),

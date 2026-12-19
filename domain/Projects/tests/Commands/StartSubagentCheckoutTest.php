@@ -12,7 +12,6 @@ use App\Engine\Docker\Dto\Mount;
 use App\Engine\Options\None;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Projects\Commands\StartSubagentCheckout\StartSubagentCheckoutCommand;
@@ -198,9 +197,7 @@ final class StartSubagentCheckoutTest extends EngineTestCase
      */
     private function childActor(): Actor
     {
-        $actors = $this->domain(ActorsApi::class);
-
-        return $actors->findOrFail($actors->create()->id);
+        return $this->newActor();
     }
 
     /**

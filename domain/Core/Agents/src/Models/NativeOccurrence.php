@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Models;
 
 use App\Engine\Actors\Contracts;
+use App\Engine\Actors\Models\Actor;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Sessions\Models\DriverRun;
-use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Agents\Dto\OccurrenceChange;
 use Domain\Core\Agents\Enums\NativeStatus;
 use Domain\Core\Agents\Events\NativeOccurrenceChanged;

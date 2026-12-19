@@ -9,18 +9,14 @@ use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Core\Actors\Contracts\ActorsApi;
 use Domain\Core\Agents\Mcp\Tools\CreateAgentTool;
 
 #[ToolTest(CreateAgentTool::class)]
 final class CreateAgentToolTest extends EngineTestCase
 {
-    public function test_an_actor_becomes_an_agent(): void
+    public function test_an_agent_is_created_on_the_account(): void
     {
-        $participant = $this->domain(ActorsApi::class)->create();
-
         JournalServer::tool(CreateAgentTool::class, [
-            'participant' => $participant->id,
             'name' => 'Ada',
             'account' => $this->accountId(),
             'driver' => StreamJsonDriver::key(),
@@ -28,10 +24,7 @@ final class CreateAgentToolTest extends EngineTestCase
             'effort' => 'low',
         ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('agents', [
-            'actor_id' => $participant->id,
-            'name' => 'Ada',
-        ]);
+        $this->assertDatabaseHas('agents', ['name' => 'Ada']);
     }
 
     public function test_the_driver_is_one_of_the_keys_every_driver_declares(): void

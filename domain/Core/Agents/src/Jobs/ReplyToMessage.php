@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Jobs;
 
-use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Drivers\Exceptions\StartNotReady;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language;
 
+use Domain\Scripts\Contracts\DomainWord;
 use Domain\Scripts\Contracts\RegisteredName;
-use Domain\Scripts\Contracts\ScriptName;
 use Illuminate\Support\Str;
 use Override;
 
@@ -14,7 +14,7 @@ use Override;
  */
 abstract readonly class GroupedName implements RegisteredName
 {
-    public function __construct(private ScriptName $word) {}
+    public function __construct(private DomainWord $word) {}
 
     /**
      * {@inheritDoc}

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Bus\Attributes;
 
-use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Attributes\Concerns\AccessesCommandProperty;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Exceptions\TargetUnresolved;

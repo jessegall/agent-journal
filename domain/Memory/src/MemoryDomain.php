@@ -13,7 +13,6 @@ use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
-use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
@@ -59,7 +58,7 @@ final readonly class MemoryDomain implements Domain, ExtensionProvider, ScreenPr
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [AgentsDomain::class, ActorsDomain::class],
+            required: [AgentsDomain::class],
             optional: [ChatDomain::class],
         );
     }

@@ -7,7 +7,7 @@ namespace Domain\Scripts\Contracts;
 /**
  * A command a script may run with DISPATCH, as the actor the script runs for.
  */
-interface ScriptCommand extends ScriptName
+interface ScriptCommand extends DomainWord
 {
     /**
      * The class of the values a script gives it; its properties give their names and types.

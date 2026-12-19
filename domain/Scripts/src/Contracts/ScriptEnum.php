@@ -9,7 +9,7 @@ use UnitEnum;
 /**
  * A fixed set of values a script may compare with by name: Journal, the domain's name, Enums, its key and the case.
  */
-interface ScriptEnum extends ScriptName
+interface ScriptEnum extends DomainWord
 {
     /**
      * The enum whose cases are the values.

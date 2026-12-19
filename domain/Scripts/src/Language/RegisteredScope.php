@@ -4,18 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language;
 
+use Domain\Scripts\Contracts\RegisteredName;
 use Domain\Scripts\Contracts\ScriptScope;
 use Override;
 
 /**
- * A scope with its group, such as Journal.Actors.Scope.
+ * A scope with its name: every scope chooses actors, so it stands in their group.
  */
-final readonly class RegisteredScope extends GroupedName
+final readonly class RegisteredScope implements RegisteredName
 {
-    public function __construct(public ScriptScope $scope)
-    {
-        parent::__construct($scope);
-    }
+    /**
+     * The group every scope stands in.
+     */
+    private const string GROUP = 'Journal.Actors.Scope';
+
+    public function __construct(public ScriptScope $scope) {}
 
     /**
      * Whether it holds actors of the type, such as Agent.
@@ -29,8 +32,26 @@ final readonly class RegisteredScope extends GroupedName
      * {@inheritDoc}
      */
     #[Override]
-    protected function section(): string
+    public function group(): string
     {
-        return 'Scope';
+        return self::GROUP;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function key(): string
+    {
+        return $this->scope::key();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function name(): string
+    {
+        return self::GROUP.'.'.$this->key();
     }
 }

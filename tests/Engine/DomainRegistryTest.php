@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
-use App\Engine\Actors\Contracts\ActorNameSourceProvider;
+use App\Engine\Actors\Contracts\ActorDriverSourceProvider;
 use App\Engine\Bus\CommandBus;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
@@ -18,7 +18,6 @@ use App\Engine\DomainSwitches\SwitchedOffDomainReader;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsDomain;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Bus;
 use Psr\Log\NullLogger;
@@ -157,7 +156,7 @@ final class DomainRegistryTest extends EngineTestCase
     {
         $registry = $this->registryOf(TestDomain::class, BoxLabelsDomain::class);
 
-        $providers = $registry->providing(ActorNameSourceProvider::class);
+        $providers = $registry->providing(ActorDriverSourceProvider::class);
 
         $this->assertSame([BoxLabelsDomain::class], array_map(get_class(...), $providers));
     }
@@ -166,7 +165,7 @@ final class DomainRegistryTest extends EngineTestCase
     {
         $registry = $this->registryOf(BoxLabelsDomain::class);
 
-        $this->assertSame([], $registry->providing(ActorNameSourceProvider::class));
+        $this->assertSame([], $registry->providing(ActorDriverSourceProvider::class));
     }
 
     public function test_the_domains_are_made_once(): void
@@ -247,7 +246,7 @@ final class DomainRegistryTest extends EngineTestCase
 
         $classes = array_map(get_class(...), $registry->domains());
 
-        $this->assertContains(ActorsDomain::class, $classes);
+        $this->assertContains($classes);
     }
 
     /**

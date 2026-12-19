@@ -17,7 +17,6 @@ use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
 use App\Http\Screens\Contracts\ScreenProvider;
-use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
 use Domain\Instructions\Commands\DeleteUserInstruction\DeleteUserInstructionCommand;
@@ -56,7 +55,7 @@ final readonly class InstructionsDomain implements Domain, InstructionSourceProv
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [ActorsDomain::class, AgentsDomain::class],
+            required: [AgentsDomain::class],
         );
     }
 

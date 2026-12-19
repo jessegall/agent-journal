@@ -2,25 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Domain\Core\Actors\Models;
+namespace App\Engine\Actors\Models;
 
 use App\Engine\Actors\Contracts;
-use App\Engine\Domains\Contracts\ApiRecordProvider;
+use App\Engine\Actors\Resources\ActorResource;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
-use Domain\Core\Actors\Data\UpdateActorData;
-use Domain\Core\Actors\Events\ActorCreated;
-use Domain\Core\Actors\Events\ActorUpdated;
-use Domain\Core\Actors\Resources\ActorResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Support\Carbon;
 use Override;
 
 /**
- * Someone who acts, named by its id: the root of the Actors domain.
- *
- * @implements ApiRecordProvider<ActorResource>
+ * Someone who acts, named by its id: what a user and an agent both are.
  *
  * @property string $id
  * @property Carbon|null $created_at
@@ -34,7 +28,7 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('actors')]
-final class Actor extends RootModel implements ApiRecordProvider, Contracts\Actor
+final class Actor extends RootModel implements Contracts\Actor
 {
     /**
      * The values a new row starts with.
@@ -52,36 +46,6 @@ final class Actor extends RootModel implements ApiRecordProvider, Contracts\Acto
         return ['name' => ClearableOption::class];
     }
 
-    // ----------[ Constructors ]----------
-
-    /**
-     * A new actor.
-     */
-    public static function create(): self
-    {
-        $actor = new self();
-
-        $actor->save();
-
-        $actor->raise(new ActorCreated($actor->actorId()));
-
-        return $actor;
-    }
-
-    // ----------[ Mutations ]----------
-
-    /**
-     * Gives the actor the name it goes by.
-     */
-    public function updateWith(UpdateActorData $data): void
-    {
-        $this->fillFromData($data);
-        $this->save();
-        $this->raise(new ActorUpdated($this->actorId()));
-    }
-
-    // ----------[ Getters ]----------
-
     /**
      * {@inheritDoc}
      */
@@ -97,7 +61,7 @@ final class Actor extends RootModel implements ApiRecordProvider, Contracts\Acto
     #[Override]
     public function name(): string
     {
-        return $this->name->getOrElse(__('actors.actor.unnamed'));
+        return $this->name->getOrElse(__('core.actors.actor.unnamed'));
     }
 
     /**

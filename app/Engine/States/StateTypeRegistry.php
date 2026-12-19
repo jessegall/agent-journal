@@ -109,16 +109,6 @@ final class StateTypeRegistry
     }
 
     /**
-     * The actor types some root is registered for.
-     *
-     * @return list<class-string<Actor>|class-string<ActorType>>
-     */
-    public function actorTypes(): array
-    {
-        return $this->gatheredFrom(self::actorTypeOf(...));
-    }
-
-    /**
      * The names of the states that handle this event.
      *
      * @param  class-string  $event
@@ -145,21 +135,6 @@ final class StateTypeRegistry
     public function anyEventClasses(): array
     {
         return array_values(array_filter($this->all(), Reflector::isStrictSubtype(?, AnyEventReceiver::class)));
-    }
-
-    /**
-     * What each state names, gathered once each.
-     *
-     * @template TName of string
-     *
-     * @param  callable(class-string<ActorState>): list<TName>  $namesOf
-     * @return list<TName>
-     */
-    private function gatheredFrom(callable $namesOf): array
-    {
-        $names = array_map($namesOf, $this->all());
-
-        return array_values(array_unique(array_merge(...$names)));
     }
 
     /**

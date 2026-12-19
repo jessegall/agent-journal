@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Domain\Core\Actors\Resources;
+namespace App\Engine\Actors\Resources;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
-use Domain\Core\Actors\Contracts\ActorContract;
 use Illuminate\Support\Carbon;
 use Override;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -18,7 +18,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  */
 #[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
-final class ActorResource extends JournalResource implements ActorContract
+final class ActorResource extends JournalResource implements Actor
 {
     /**
      * @param  string  $id
@@ -48,6 +48,6 @@ final class ActorResource extends JournalResource implements ActorContract
     #[Override]
     public function name(): string
     {
-        return $this->name->getOrElse(__('actors.actor.unnamed'));
+        return $this->name->getOrElse(__('core.actors.actor.unnamed'));
     }
 }

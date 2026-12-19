@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Models;
 
+use App\Engine\Actors\Concerns\ActsAsActor;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Dto\Mount;
@@ -117,8 +118,9 @@ use Override;
 #[Table('agents')]
 #[SequenceNumber('number')]
 #[ReloadSignal(AgentEvent::class, PublicationEvent::class)]
-final class Agent extends RootModel implements ActionableRecord, AddressedRecord, ApiRecordProvider, ListedRecord, ReadableRecord, SequentialRecord
+final class Agent extends RootModel implements ActionableRecord, Actor, AddressedRecord, ApiRecordProvider, ListedRecord, ReadableRecord, SequentialRecord
 {
+    use ActsAsActor;
     use AgentRelationApi {
         assignAccount as private __assignAccount;
     }
@@ -165,20 +167,12 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     // ----------[ Constructors ]----------
 
     /**
-     * A new agent for an actor that has none yet, with the next agent number.
-     *
-     * @param  Actor  $actor
-     * @param  Account  $account
-     * @param  CreateAgentData  $data
-     * @return self
+     * A new agent on the account, with the next agent number and an actor of its own.
      */
-    public static function create(Actor $actor, Account $account, CreateAgentData $data): self
+    public static function create(Account $account, CreateAgentData $data): self
     {
-        self::assertActorFree($actor);
-
         $agent = new self();
 
-        $agent->setActor($actor);
         $agent->setAccount($account);
 
         $agent->fillFromData($data);
@@ -599,16 +593,6 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     {
         if ($this->subagent_type->isDefined() || $this->is($parent)) {
             throw AgentRefused::invalidParent();
-        }
-    }
-
-    /**
-     * Refuses an actor that is an agent already.
-     */
-    private static function assertActorFree(Actor $actor): void
-    {
-        if (self::query()->forActor($actor)->exists()) {
-            throw AgentRefused::actorAlreadyUsed($actor->actorId());
         }
     }
 
