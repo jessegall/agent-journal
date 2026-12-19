@@ -9,6 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedDocker;
 use App\Engine\Testing\ShellRun;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 
 /**
  * The folder access script against the Docker mock: it gives the agents' Docker one folder, takes it away again, and never
@@ -38,6 +39,16 @@ final class FolderAccessScriptTest extends EngineTestCase
     private const string GRANT = '01jgr4ntaaaaaaaaaaaaaaaaaa';
 
     /**
+     * The grant of a folder whose request is dropped or left over.
+     */
+    private const string CANCELLED_GRANT = '01jgr4ntbbbbbbbbbbbbbbbbbb';
+
+    /**
+     * The call that lists the agents' containers.
+     */
+    private const string AGENTS = 'compose exec -T agent-docker docker ps -q';
+
+    /**
      * The restart.
      */
     private const string RESTART = 'compose up -d --no-deps --wait agent-docker';
@@ -64,7 +75,11 @@ final class FolderAccessScriptTest extends EngineTestCase
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertContains(self::RESTART, $this->docker()->calls());
         $this->assertStringContainsString("\"{$project}\"", $this->file('project-exports/compose.folders.yaml'));
-        $this->assertStringContainsString(self::SAMPLE_NO_HOST_PATH, $this->file('project-exports/compose.folders.yaml'));
+
+        $this->assertStringContainsString(
+            self::SAMPLE_NO_HOST_PATH,
+            $this->file('project-exports/compose.folders.yaml'),
+        );
 
         $settings = explode("\n", trim($this->file('.env')));
 
@@ -74,7 +89,7 @@ final class FolderAccessScriptTest extends EngineTestCase
         ], $settings);
 
         $this->assertStringStartsWith(self::GRANT.' ', $this->file('project-exports/bound.list'));
-        $this->assertSame('', $this->file('project-exports/asked.list'));
+        $this->assertSame([], $this->requests());
     }
 
     public function test_a_taken_folder_leaves_the_agents_docker(): void
@@ -90,9 +105,11 @@ final class FolderAccessScriptTest extends EngineTestCase
         $this->assertSame('', $this->file('project-exports/bound.list'));
     }
 
-    public function test_nothing_restarts_while_an_agent_runs(): void
+    #[TestWith(['folder-access-busy'], 'while one runs')]
+    #[TestWith(['folder-access-unknown'], 'while Docker cannot say')]
+    public function test_nothing_restarts_while_an_agent_may_run(string $recording): void
     {
-        $project = $this->installation(['folder-access-busy', 'folder-access']);
+        $project = $this->installation([$recording, 'folder-access']);
 
         $run = $this->request('give '.self::GRANT.' '.$project, [
             'JOURNAL_FOLDER_WAIT_TRIES' => '1',
@@ -101,8 +118,42 @@ final class FolderAccessScriptTest extends EngineTestCase
 
         $this->assertSame(3, $run->exitCode);
         $this->assertNotContains(self::RESTART, $this->docker()->calls());
-        $this->assertStringContainsString(self::GRANT, $this->file('project-exports/asked.list'));
+        $this->assertSame(['request.'.self::GRANT], $this->requests());
         $this->assertSame("waiting\n", $this->file('project-exports/status'));
+    }
+
+    public function test_a_request_cancelled_during_the_wait_is_not_given_and_one_made_then_is(): void
+    {
+        $project = $this->installation(['folder-access']);
+
+        $this->docker()->respondOnceFrom(dirname(__DIR__).'/Recordings/Docker/folder-access-busy.json', self::AGENTS);
+
+        $folder = $this->folder().'/project-exports';
+
+        // The script sleeps once, for the agent that runs; the user cancels one folder and asks for another meanwhile.
+        $this->docker()->addProgram('sleep', implode("\n", [
+            '#!/bin/sh',
+            "rm {$folder}/request.".self::CANCELLED_GRANT,
+            "echo 'give ".self::GRANT." {$project}' > {$folder}/request.".self::GRANT,
+        ])."\n");
+
+        $run = $this->request('give '.self::CANCELLED_GRANT.' '.dirname($project));
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertStringStartsWith(self::GRANT.' ', $this->file('project-exports/bound.list'));
+        $this->assertStringNotContainsString(self::CANCELLED_GRANT, $this->file('project-exports/bound.list'));
+    }
+
+    public function test_a_request_a_stopped_run_left_is_settled_by_the_next(): void
+    {
+        $project = $this->installation(['folder-access']);
+        $claimed = $this->folder().'/project-exports/claimed.'.self::CANCELLED_GRANT;
+
+        file_put_contents($claimed, 'take '.self::CANCELLED_GRANT."\n");
+
+        $this->assertTrue($this->request('give '.self::GRANT.' '.$project)->hasSucceeded());
+
+        $this->assertSame([], $this->requests());
     }
 
     public function test_a_folder_docker_desktop_refuses_keeps_the_folders_it_had_and_says_why(): void
@@ -131,7 +182,10 @@ final class FolderAccessScriptTest extends EngineTestCase
     {
         $project = $this->installation(['folder-access']);
 
-        file_put_contents($this->folder().'/project-exports/compose.folders.yaml', "services:\n    agent-docker:\n        volumes: []\n");
+        file_put_contents(
+            $this->folder().'/project-exports/compose.folders.yaml',
+            "services:\n    agent-docker:\n        volumes: []\n",
+        );
 
         $run = $this->request('give '.self::GRANT.' '.$project);
 
@@ -148,7 +202,10 @@ final class FolderAccessScriptTest extends EngineTestCase
      */
     private function installation(array $recordings): string
     {
-        $paths = array_map(static fn (string $name): string => dirname(__DIR__)."/Recordings/Docker/{$name}.json", $recordings);
+        $paths = array_map(
+            static fn (string $name): string => dirname(__DIR__)."/Recordings/Docker/{$name}.json",
+            $recordings,
+        );
 
         $this->docker = RecordedDocker::fromFiles($paths);
 
@@ -174,6 +231,28 @@ final class FolderAccessScriptTest extends EngineTestCase
     }
 
     /**
+     * Writes the request as the journal does, in a file named after its grant.
+     */
+    private function writeRequest(string $request): void
+    {
+        $grant = explode(' ', $request)[1];
+
+        file_put_contents($this->folder()."/project-exports/request.{$grant}", $request."\n");
+    }
+
+    /**
+     * The requests that wait or were not finished, by the name of their file.
+     *
+     * @return list<string>
+     */
+    private function requests(): array
+    {
+        $files = glob($this->folder().'/project-exports/{request,claimed}.*', GLOB_BRACE);
+
+        return array_map(basename(...), $files);
+    }
+
+    /**
      * Writes the request and runs the script in the installation.
      *
      * @param  string  $request
@@ -182,7 +261,7 @@ final class FolderAccessScriptTest extends EngineTestCase
      */
     private function request(string $request, array $environment = []): ShellRun
     {
-        file_put_contents($this->folder().'/project-exports/asked.list', $request."\n");
+        $this->writeRequest($request);
 
         return $this->docker()->run($this->folder().'/scripts/folder-access.sh', [
             'HOME' => $this->docker()->home,

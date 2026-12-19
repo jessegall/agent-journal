@@ -41,7 +41,7 @@ final class RequestFolderAccessTest extends EngineTestCase
             'give',
             $storage->id,
             self::FOLDER,
-        ])."\n", file_get_contents("{$exports}/asked.list"));
+        ])."\n", file_get_contents("{$exports}/request.{$storage->id}"));
     }
 
     public function test_a_folder_is_refused_and_nothing_written_where_the_installation_has_no_host_folders(): void
@@ -61,7 +61,7 @@ final class RequestFolderAccessTest extends EngineTestCase
         );
 
         $this->assertCount(0, $project->allStorages());
-        $this->assertFileDoesNotExist("{$exports}/asked.list");
+        $this->assertSame([], glob("{$exports}/request.*"));
     }
 
     public function test_a_folder_the_project_has_already_is_refused(): void
@@ -110,7 +110,7 @@ final class RequestFolderAccessTest extends EngineTestCase
         $storage = $project->allStorages()->sole();
 
         $this->assertSame(ProjectStorageStatus::NotChecked, $storage->status);
-        $this->assertFileDoesNotExist("{$exports}/asked.list");
+        $this->assertSame([], glob("{$exports}/request.*"));
 
         Bus::assertDispatched(
             InspectFolder::class,

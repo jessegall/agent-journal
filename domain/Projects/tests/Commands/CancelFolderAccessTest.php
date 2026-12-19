@@ -30,10 +30,30 @@ final class CancelFolderAccessTest extends EngineTestCase
 
         $this->dispatch(new RequestFolderAccessCommand($project->id, RequestFolderAccessData::new('/srv/work/atlas')));
 
-        $this->dispatch(new CancelFolderAccessCommand($project->id, $project->allStorages()->sole()->id));
+        $storage = $project->allStorages()->sole();
+
+        $this->dispatch(new CancelFolderAccessCommand($project->id, $storage->id));
 
         $this->assertSame(0, $project->countStorages());
-        $this->assertSame('', file_get_contents("{$exports}/asked.list"));
+        $this->assertFileDoesNotExist("{$exports}/request.{$storage->id}");
+    }
+
+    public function test_a_folder_the_server_is_giving_at_that_moment_is_taken_away_again(): void
+    {
+        $this->actor();
+
+        $exports = $this->exportsFolder();
+        $project = $this->projectIn('');
+
+        $this->dispatch(new RequestFolderAccessCommand($project->id, RequestFolderAccessData::new('/srv/work/atlas')));
+
+        $storage = $project->allStorages()->sole();
+
+        rename("{$exports}/request.{$storage->id}", "{$exports}/claimed.{$storage->id}");
+
+        $this->dispatch(new CancelFolderAccessCommand($project->id, $storage->id));
+
+        $this->assertSame("take {$storage->id}\n", file_get_contents("{$exports}/request.{$storage->id}"));
     }
 
     public function test_a_folder_the_server_gave_already_is_not_forgotten_here(): void

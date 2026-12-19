@@ -68,7 +68,7 @@ final class CreateProjectTest extends EngineTestCase
             'give',
             $storage->id,
             '/srv/work/atlas',
-        ])."\n", file_get_contents("{$exports}/asked.list"));
+        ])."\n", file_get_contents("{$exports}/request.{$storage->id}"));
     }
 
     public function test_a_folder_is_refused_and_nothing_written_where_the_installation_has_no_host_folders(): void

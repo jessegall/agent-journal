@@ -234,7 +234,7 @@ trait SeedsStorage
         mkdir($folder);
 
         config([
-            'projects.folder_access.asked' => "{$folder}/asked.list",
+            'projects.folder_access.requests' => $folder,
             'projects.folder_access.list' => "{$folder}/bound.list",
             'projects.folder_access.refusal' => "{$folder}/refusal.txt",
             'projects.folder_access.status' => "{$folder}/status",

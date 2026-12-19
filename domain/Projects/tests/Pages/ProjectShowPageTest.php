@@ -133,7 +133,7 @@ final class ProjectShowPageTest extends EngineTestCase
         $project = $this->project();
         $folder = sys_get_temp_dir().'/exports-'.Str::random(8);
 
-        config(['projects.folder_access.asked' => "{$folder}/asked.list"]);
+        config(['projects.folder_access.requests' => $folder]);
 
         $this->post(
             ReaderActionAddress::of(RequestFolderAccessCommand::class, $project->id),

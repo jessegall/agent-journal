@@ -37,7 +37,11 @@ final class ReconnectProjectStorageTest extends EngineTestCase
 
         $this->assertSame('/srv/work/atlas-moved', $reconnected->location);
         $this->assertSame(ProjectStorageStatus::WaitingForAccess, $reconnected->status);
-        $this->assertStringContainsString($storage->id, (string) file_get_contents("{$exports}/asked.list"));
+
+        $this->assertStringContainsString(
+            $storage->id,
+            (string) file_get_contents("{$exports}/request.{$storage->id}"),
+        );
     }
 
     public function test_a_changed_folder_in_the_shared_projects_folder_is_inspected_again(): void

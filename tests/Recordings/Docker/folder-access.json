@@ -1,43 +1,56 @@
 [
-    {
-        "arguments": [
-            "compose",
-            "exec",
-            "-T",
-            "agent-docker",
-            "docker",
-            "ps",
-            "-q"
-        ],
-        "output": "",
-        "error": "",
-        "exit": 0
-    },
-    {
-        "arguments": [
-            "compose",
-            "up",
-            "-d",
-            "--no-deps",
-            "--wait",
-            "agent-docker"
-        ],
-        "output": "",
-        "error": " Container journal-journal-agent-docker-1  Recreate\n Container journal-journal-agent-docker-1  Recreated\n Container journal-journal-agent-docker-1  Healthy\n",
-        "exit": 0
-    },
-    {
-        "arguments": [
-            "compose",
-            "exec",
-            "-T",
-            "agent-docker",
-            "test",
-            "-d",
-            "/srv/journal/project-exports/01jgr4ntaaaaaaaaaaaaaaaaaa"
-        ],
-        "output": "",
-        "error": "",
-        "exit": 0
-    }
+  {
+    "arguments": [
+      "compose",
+      "ps",
+      "-q",
+      "--status",
+      "running",
+      "agent-docker"
+    ],
+    "output": "6ce1881a433c88e3f8b6130b45205da4db1de75cedd3d2145d0b72d8683625f2\n",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "compose",
+      "exec",
+      "-T",
+      "agent-docker",
+      "docker",
+      "ps",
+      "-q"
+    ],
+    "output": "",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "compose",
+      "up",
+      "-d",
+      "--no-deps",
+      "--wait",
+      "agent-docker"
+    ],
+    "output": "",
+    "error": " Container journal-journal-agent-docker-1  Recreate\n Container journal-journal-agent-docker-1  Recreated\n Container journal-journal-agent-docker-1  Healthy\n",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "compose",
+      "exec",
+      "-T",
+      "agent-docker",
+      "test",
+      "-d",
+      "/srv/journal/project-exports/01jgr4ntaaaaaaaaaaaaaaaaaa"
+    ],
+    "output": "",
+    "error": "",
+    "exit": 0
+  }
 ]

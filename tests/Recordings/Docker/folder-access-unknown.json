@@ -1,0 +1,16 @@
+[
+  {
+    "arguments": [
+      "compose",
+      "exec",
+      "-T",
+      "agent-docker",
+      "docker",
+      "ps",
+      "-q"
+    ],
+    "output": "",
+    "error": "service \"agent-docker\" is not running\n",
+    "exit": 1
+  }
+]

@@ -5,22 +5,70 @@
 set -eu
 
 main() {
-    local folder requests bound wanted
+    local folder
     umask 077
     folder=$(find_installation_folder "$0")
     cd "$folder"
     load_libraries
-    requests=project-exports/asked.list
-    [ -s "$requests" ] || { print_text access.none_waiting; exit 0; }
-    cp "$requests" project-exports/.handled
-    bound=$(read_bound)
-    wanted=$(plan_folders "$folder" "$bound")
-    if [ "$wanted" != "$bound" ]; then
-        wait_for_idle_agents
-        apply_folders "$wanted"
-    fi
-    write_receipts "$wanted"
+    return_claimed
+    has_requests || { print_text access.none_waiting; exit 0; }
+    while has_requests; do
+        settle_requests "$folder"
+    done
     print_text access.given
+}
+
+# Gives and takes the folders as they are asked for once no agent runs; a request is claimed first, so one that is
+# cancelled or made later is never mistaken for it.
+settle_requests() {
+    local bound wanted requests
+    bound=$(read_bound)
+    requests=$(list_files request)
+    if [ "$(plan_folders "$1" "$bound" "$requests")" != "$bound" ]; then
+        wait_for_idle_agents
+        requests=$(list_files request)
+    fi
+    claim_requests "$requests"
+    wanted=$(plan_folders "$1" "$bound" "$(list_files claimed)")
+    [ "$wanted" = "$bound" ] || apply_folders "$wanted"
+    write_receipts "$wanted"
+}
+
+# The files of that name in the folder shared with the journal, which hold one request each: "<name>.<grant>".
+list_files() {
+    ls project-exports | grep "^$1\\." || :
+}
+
+has_requests() {
+    [ -n "$(list_files request)" ]
+}
+
+claim_requests() {
+    local file
+    for file in $1; do
+        mv -f "project-exports/$file" "project-exports/claimed.${file#request.}" 2> /dev/null || :
+    done
+}
+
+# Gives back the requests a run claimed and did not finish; a newer request for the same folder stays in its place.
+return_claimed() {
+    local file grant
+    for file in $(list_files claimed); do
+        grant=${file#claimed.}
+        if [ -e "project-exports/request.$grant" ]; then
+            rm -f "project-exports/$file"
+        else
+            mv -f "project-exports/$file" "project-exports/request.$grant"
+        fi
+    done
+}
+
+# The lines of the request files, "give <grant> <path>" or "take <grant>" each.
+read_requests() {
+    local file
+    for file in $1; do
+        cat "project-exports/$file" 2> /dev/null || :
+    done
 }
 
 find_installation_folder() {
@@ -42,12 +90,12 @@ read_bound() {
     [ ! -f project-exports/bound.list ] || cat project-exports/bound.list
 }
 
-# The folders the agents' Docker is to have once the requests are handled; a refused request is written down with why.
+# The folders the agents' Docker is to have once the named requests are settled; a refused request is written down with why.
 plan_folders() {
     local installation=$1 action grant path reason
     : > project-exports/.refusals
     printf '%s\n' "$2" | sed '/^$/d' > project-exports/.wanted
-    while read -r action grant path; do
+    read_requests "$3" | while read -r action grant path; do
         sed -i.bak "/^$grant /d" project-exports/.wanted && rm -f project-exports/.wanted.bak
         [ "$action" = give ] || continue
         if reason=$(require_shareable_folder "$path" "$installation"); then
@@ -55,21 +103,30 @@ plan_folders() {
         else
             printf '%s %s\n' "$grant" "$reason" >> project-exports/.refusals
         fi
-    done < project-exports/.handled
+    done
     cat project-exports/.wanted
 }
 
 # Waits until no agent's container runs in the agents' Docker; a request that was cancelled meanwhile ends the wait.
 wait_for_idle_agents() {
     local tries=0
-    until [ -z "$(docker compose exec -T agent-docker docker ps -q)" ]; do
-        [ -s project-exports/asked.list ] || { rm -f project-exports/status; print_text access.cancelled; exit 0; }
+    until is_idle; do
+        has_requests || { rm -f project-exports/status; print_text access.cancelled; exit 0; }
         [ "$tries" -lt "${JOURNAL_FOLDER_WAIT_TRIES:-120}" ] || { print_text access.agents_run >&2; exit 3; }
         printf 'waiting\n' > project-exports/status
         print_text access.waiting
         sleep "${JOURNAL_FOLDER_WAIT_SECONDS:-5}"
         tries=$((tries + 1))
     done
+}
+
+# Whether no agent's container runs: the agents' Docker says so, or does not run itself. One that cannot say is not idle.
+is_idle() {
+    local service containers
+    service=$(docker compose ps -q --status running agent-docker) || return 1
+    [ -n "$service" ] || return 0
+    containers=$(docker compose exec -T agent-docker docker ps -q) || return 1
+    [ -z "$containers" ]
 }
 
 # Writes the folders into the compose file of the agents' Docker and restarts it; when Docker refuses, the folders it had stay.
@@ -82,6 +139,7 @@ apply_folders() {
         restore_folders
         refuse_given "$(print_text access.refused_mac)"
         write_refusals
+        return_claimed
         print_text access.refused >&2
         exit 1
     fi
@@ -131,27 +189,25 @@ verify_mounts() {
 # Writes the given folders down for the journal to read, and the refusals with why.
 refuse_given() {
     local action grant path
-    while read -r action grant path; do
-        [ "$action" = give ] && printf '%s %s\n' "$grant" "$1" >> project-exports/.refusals
-    done < project-exports/.handled
+    read_requests "$(list_files claimed)" | while read -r action grant path; do
+        [ "$action" != give ] || printf '%s %s\n' "$grant" "$1" >> project-exports/.refusals
+    done
 }
 
 write_receipts() {
     printf '%s\n' "$1" | sed '/^$/d' > project-exports/.bound.list
     mv -f project-exports/.bound.list project-exports/bound.list
     write_refusals
-    clear_handled
+    clear_claimed
 }
 
 write_refusals() {
     mv -f project-exports/.refusals project-exports/refusal.txt
 }
 
-# Drops the requests this run handled; one that came in meanwhile stays for the next run.
-clear_handled() {
-    grep -vxF -f project-exports/.handled project-exports/asked.list > project-exports/.asked.list || true
-    mv -f project-exports/.asked.list project-exports/asked.list
-    rm -f project-exports/.handled project-exports/.wanted project-exports/status project-exports/.restart project-exports/.compose.folders.before
+# Drops the requests that are settled, with what this run wrote for itself.
+clear_claimed() {
+    rm -f project-exports/claimed.* project-exports/.wanted project-exports/status project-exports/.restart project-exports/.compose.folders.before
 }
 
 main "$@"

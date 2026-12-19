@@ -23,14 +23,24 @@ final readonly class FolderAccessGateway
     private const string GIVE = 'give';
 
     /**
-     * The remove.
+     * The word a request to take a folder away starts with.
      */
     private const string REMOVE = 'take';
 
+    /**
+     * The name of the file that holds a request, before the grant it is about.
+     */
+    private const string REQUEST = 'request';
+
+    /**
+     * The name the script gives that file while it settles the request.
+     */
+    private const string CLAIMED = 'claimed';
+
     public function __construct(
         private Filesystem $files,
-        #[Config('projects.folder_access.asked')]
-        private string $requested,
+        #[Config('projects.folder_access.requests')]
+        private string $requests,
         #[Config('projects.folder_access.list')]
         private string $bound,
         #[Config('projects.folder_access.refusal')]
@@ -40,11 +50,11 @@ final readonly class FolderAccessGateway
     ) {}
 
     /**
-     * Requests the folder under the grant; requesting twice requests once.
+     * Requests the folder under the grant, in place of what was requested for the grant before.
      */
     public function give(string $grantId, string $folder): void
     {
-        $this->add(implode(' ', [self::GIVE, $grantId, $folder]));
+        $this->write($grantId, implode(' ', [self::GIVE, $grantId, $folder]));
     }
 
     /**
@@ -52,19 +62,19 @@ final readonly class FolderAccessGateway
      */
     public function remove(string $grantId): void
     {
-        $this->add(implode(' ', [self::REMOVE, $grantId]));
+        $this->write($grantId, implode(' ', [self::REMOVE, $grantId]));
     }
 
     /**
-     * Drops the request of the grant that waits.
+     * Drops the request of the grant; one the script is settling already is taken away again after it.
      */
     public function cancel(string $grantId): void
     {
-        $kept = collect($this->linesOf($this->requested))
-            ->reject(str_contains(?, " {$grantId}"))
-            ->all();
+        $this->files->delete($this->requestFile(self::REQUEST, $grantId));
 
-        $this->write($this->requested, $kept);
+        if ($this->files->exists($this->requestFile(self::CLAIMED, $grantId))) {
+            $this->remove($grantId);
+        }
     }
 
     /**
@@ -99,18 +109,6 @@ final readonly class FolderAccessGateway
     private function isWaitingForAgents(): bool
     {
         return $this->read($this->status)->map(trim(...))->select('waiting')->isDefined();
-    }
-
-    /**
-     * Adds the line to the requests unless it is there.
-     */
-    private function add(string $line): void
-    {
-        $lines = $this->linesOf($this->requested);
-
-        if (! in_array($line, $lines, true)) {
-            $this->write($this->requested, [...$lines, $line]);
-        }
     }
 
     /**
@@ -156,20 +154,26 @@ final readonly class FolderAccessGateway
     }
 
     /**
-     * Writes the lines to the file.
-     *
-     * @param  string  $path
-     * @param  array<string>  $lines
+     * Writes the request of the grant beside its place and moves it there, so the script never reads half of one.
      */
-    private function write(string $path, array $lines): void
+    private function write(string $grantId, string $request): void
     {
-        $file = self::fileAt($path);
+        $file = $this->requestFile(self::REQUEST, $grantId);
+        $written = $this->requestFile('new', $grantId);
 
         $this->files->ensureDirectoryExists(dirname($file));
 
-        $text = implode(array_map(static fn (string $line): string => "{$line}\n", $lines));
+        $this->files->put($written, "{$request}\n");
 
-        $this->files->put($file, $text);
+        $this->files->move($written, $file);
+    }
+
+    /**
+     * The file of that name about the grant in the folder shared with the script.
+     */
+    private function requestFile(string $name, string $grantId): string
+    {
+        return self::fileAt("{$this->requests}/{$name}.{$grantId}");
     }
 
     /**

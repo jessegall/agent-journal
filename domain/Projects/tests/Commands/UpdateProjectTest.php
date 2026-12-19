@@ -58,7 +58,7 @@ final class UpdateProjectTest extends EngineTestCase
 
         $request = implode(' ', ['give', $storage->id, self::NEW_FOLDER]);
 
-        $this->assertStringContainsString($request, file_get_contents("{$exports}/asked.list"));
+        $this->assertStringContainsString($request, file_get_contents("{$exports}/request.{$storage->id}"));
     }
 
     public function test_a_folder_is_refused_and_nothing_written_where_the_installation_has_no_host_folders(): void

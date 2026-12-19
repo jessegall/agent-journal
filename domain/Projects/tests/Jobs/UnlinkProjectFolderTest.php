@@ -39,7 +39,7 @@ final class UnlinkProjectFolderTest extends EngineTestCase
         $this->assertStringContainsString(implode(' ', [
             'take',
             $storage->id,
-        ]), (string) file_get_contents("{$exports}/asked.list"));
+        ]), (string) file_get_contents("{$exports}/request.{$storage->id}"));
 
         $this->assertNotNull($storage->fresh());
 
