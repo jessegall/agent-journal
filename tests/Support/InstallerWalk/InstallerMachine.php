@@ -533,15 +533,13 @@ final class InstallerMachine implements TouredMachine
      */
     private function temporaryEntries(): array
     {
-        $entries = [
+        return array_map(basename(...), [
             ...glob($this->docker->home.'/journal-install.*') ?: [],
             ...glob($this->docker->home.'/journal-screen.*') ?: [],
             ...glob($this->docker->home.'/journal-held.*') ?: [],
             ...glob($this->docker->home.'/journal-spin*') ?: [],
             ...glob($this->docker->home.'/tmp.*') ?: [],
-        ];
-
-        return array_values(array_map(basename(...), $entries));
+        ]);
     }
 
     /**

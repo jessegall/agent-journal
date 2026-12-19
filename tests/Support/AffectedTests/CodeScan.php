@@ -148,7 +148,7 @@ final class CodeScan
 
             foreach ($call->getArgs() as $argument) {
                 $values = $argument->value instanceof Array_
-                    ? array_map(fn (Node\ArrayItem $item): Node\Expr => $item->value, array_filter($argument->value->items))
+                    ? array_map(fn (Node\ArrayItem $item): Node\Expr => $item->value, $argument->value->items)
                     : [$argument->value];
 
                 foreach ($values as $value) {
@@ -183,7 +183,11 @@ final class CodeScan
         $values = [];
 
         foreach ($this->finder->findInstanceOf($statements, $type) as $call) {
-            if (! $call instanceof CallLike || $call->isPartialFunctionApplication() || ! in_array($this->callName($call), $callNames, true)) {
+            if (! $call instanceof CallLike || $call->isPartialFunctionApplication() || ! in_array(
+                $this->callName($call),
+                $callNames,
+                true,
+            )) {
                 continue;
             }
 

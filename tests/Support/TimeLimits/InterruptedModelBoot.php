@@ -15,11 +15,9 @@ final class InterruptedModelBoot
 {
     public static function forget(): void
     {
-        $clear = function (): void {
-            static::$booting = [];
-        };
-
-        Closure::bind($clear, null, Model::class)();
+        Closure::bind(static function (): void {
+            Model::$booting = [];
+        }, null, Model::class)();
 
         Model::clearBootedModels();
     }

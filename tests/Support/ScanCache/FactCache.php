@@ -9,7 +9,7 @@ use Illuminate\Cache\RedisStore;
 use Illuminate\Cache\Repository;
 use Illuminate\Contracts\Cache\Lock;
 use Illuminate\Contracts\Cache\LockProvider;
-use Illuminate\Redis\Connections\Connection;
+use Illuminate\Redis\Connections\PhpRedisConnection;
 use Illuminate\Redis\RedisManager;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Facade;
@@ -220,7 +220,7 @@ final class FactCache
             }
         });
 
-        return array_combine($identities, array_map(array_values(...), $results));
+        return array_combine($identities, array_map(array_values(...), (array) $results));
     }
 
     /**
@@ -238,7 +238,7 @@ final class FactCache
     /**
      * The Redis connection the facts live on.
      */
-    private static function redis(): Connection
+    private static function redis(): PhpRedisConnection
     {
         $store = self::repository()->getStore();
 
@@ -246,7 +246,13 @@ final class FactCache
             throw new LogicException('The fact cache is not on Redis.');
         }
 
-        return $store->connection();
+        $connection = $store->connection();
+
+        if (! $connection instanceof PhpRedisConnection) {
+            throw new LogicException('The fact cache needs the phpredis extension.');
+        }
+
+        return $connection;
     }
 
     /**

@@ -16,7 +16,9 @@ final class TerminalEmulator
     private const string ESCAPE = "\e";
 
     /**
-     * @var list<list<string>>
+     * The character in each cell, by line and column.
+     *
+     * @var array<int, array<int, string>>
      */
     private array $cells;
 
@@ -75,7 +77,7 @@ final class TerminalEmulator
      */
     public function lines(): array
     {
-        return array_map(self::textOf(...), $this->cells);
+        return array_values(array_map(self::textOf(...), $this->cells));
     }
 
     /**
@@ -99,7 +101,7 @@ final class TerminalEmulator
     /**
      * The text of a line of cells without the spaces at its end.
      *
-     * @param  list<string>  $cells
+     * @param  array<int, string>  $cells
      * @return string
      */
     private static function textOf(array $cells): string

@@ -373,7 +373,17 @@ final class ScanCache
 
             // A rule reading facts of the file this process already makes them for goes on under the lock it holds.
             if (isset(self::$heldFiles[$fileFingerprint])) {
-                self::makeFile($byScan, $scans, $identities, $indexes, $path, $codes[$path], $checkoutPaths[$path], $fingerprints, $cached);
+                self::makeFile(
+                    $byScan,
+                    $scans,
+                    $identities,
+                    $indexes,
+                    $path,
+                    $codes[$path],
+                    $checkoutPaths[$path],
+                    $fingerprints,
+                    $cached,
+                );
 
                 continue;
             }
@@ -390,7 +400,17 @@ final class ScanCache
             self::$heldFiles[$fileFingerprint] = true;
 
             try {
-                self::makeFile($byScan, $scans, $identities, $indexes, $path, $codes[$path], $checkoutPaths[$path], $fingerprints, $cached);
+                self::makeFile(
+                    $byScan,
+                    $scans,
+                    $identities,
+                    $indexes,
+                    $path,
+                    $codes[$path],
+                    $checkoutPaths[$path],
+                    $fingerprints,
+                    $cached,
+                );
             } finally {
                 unset(self::$heldFiles[$fileFingerprint]);
 
@@ -407,7 +427,17 @@ final class ScanCache
 
             $stored = FactCache::many($fingerprints);
 
-            self::makeFile($byScan, $scans, $identities, $batch[$path], $path, $codes[$path], $checkoutPaths[$path], $fingerprints, $stored);
+            self::makeFile(
+                $byScan,
+                $scans,
+                $identities,
+                $batch[$path],
+                $path,
+                $codes[$path],
+                $checkoutPaths[$path],
+                $fingerprints,
+                $stored,
+            );
 
             $lock->release();
         }
@@ -583,7 +613,7 @@ final class ScanCache
             return self::$fingerprints[$path] ??= FileFingerprint::of($code);
         }
 
-        $dependencies = array_values(array_filter($scan->dependenciesOf($path), is_file(...)));
+        $dependencies = array_values(array_filter($scan->dependenciesOf(), is_file(...)));
         $contents = array_map(self::contentsOf(...), $dependencies);
         $checkoutPaths = array_map(FactCache::checkoutPathOf(...), $dependencies);
 

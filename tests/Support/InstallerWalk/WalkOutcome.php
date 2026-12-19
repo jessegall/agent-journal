@@ -57,7 +57,7 @@ final readonly class WalkOutcome
      */
     public function dockerCalls(): array
     {
-        return array_values(array_slice($this->after->dockerCalls, count($this->before->dockerCalls)));
+        return array_slice($this->after->dockerCalls, count($this->before->dockerCalls));
     }
 
     /**

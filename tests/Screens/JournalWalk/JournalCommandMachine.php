@@ -344,8 +344,8 @@ final class JournalCommandMachine implements TouredMachine
     private function temporaryEntries(): array
     {
         return array_map(basename(...), [
-            ...$this->files->glob($this->world->home.'/tmp.*'),
-            ...$this->files->glob($this->world->home.'/journal-*'),
+            ...glob($this->world->home.'/tmp.*') ?: [],
+            ...glob($this->world->home.'/journal-*') ?: [],
         ]);
     }
 

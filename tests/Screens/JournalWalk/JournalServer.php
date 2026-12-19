@@ -35,7 +35,7 @@ final class JournalServer
     private Process|null $process = null;
 
     /**
-     * @param  Closure(array{method: string, address: string, headers: array<string, string>, fields: array<string, mixed>, files: array<string, string>, body: string}): array{status: int, headers: array<string, string>, body: string}  $application
+     * @param  Closure(RelayedRequest): array{status: int, headers: array<string, string>, body: string}  $application
      */
     public function __construct(private readonly Closure $application)
     {
@@ -87,7 +87,8 @@ final class JournalServer
     public function respond(): void
     {
         foreach ($this->files->glob("{$this->folder}/*.request") as $path) {
-            $response = ($this->application)($this->files->json($path));
+            $request = RelayedRequest::from($this->files->json($path));
+            $response = ($this->application)($request);
             $file = substr($path, 0, -strlen('.request'));
 
             $this->files->delete($path);

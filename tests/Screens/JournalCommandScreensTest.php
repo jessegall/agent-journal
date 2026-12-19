@@ -34,6 +34,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Screens\JournalWalk\JournalCommandMachine;
 use Tests\Screens\JournalWalk\JournalCommandWorld;
 use Tests\Screens\JournalWalk\JournalServer;
+use Tests\Screens\JournalWalk\RelayedRequest;
 use Tests\Support\ScreenWalk\ScreenReport;
 use Tests\Support\ScreenWalk\ScreenTour;
 use Tests\Support\ScreenWalk\TourWalk;
@@ -296,22 +297,22 @@ final class JournalCommandScreensTest extends EngineTestCase
     /**
      * The application's answer to a request the command made.
      *
-     * @param  array{method: string, address: string, headers: array<string, string>, fields: array<string, mixed>, files: array<string, string>, body: string}  $request
+     * @param  RelayedRequest  $request
      * @return array{status: int, headers: array<string, string>, body: string}
      */
-    private function respondTo(array $request): array
+    private function respondTo(RelayedRequest $request): array
     {
-        $server = $this->transformHeadersToServerVars($request['headers']);
-        $files = array_map(self::uploadOf(...), $request['files']);
+        $server = $this->transformHeadersToServerVars($request->headers);
+        $files = array_map(self::uploadOf(...), $request->files);
 
         $response = $this->call(
-            $request['method'],
-            $request['address'],
-            $request['fields'],
+            $request->method,
+            $request->address,
+            $request->fields,
             [],
             $files,
             $server,
-            $request['body'],
+            $request->body,
         );
 
         $body = (string) $response->getContent();

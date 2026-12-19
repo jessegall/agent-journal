@@ -112,17 +112,20 @@ trait RefreshHookDatabase
         $connection = $this->app->make(DatabaseManager::class)->connection();
         $select = $connection->select("select tablename from pg_tables where schemaname = current_schema() and tablename <> 'migrations'");
 
-        $tables = array_map(
-            fn (object $table) => (string) $table->tablename,
-            $select,
+        $tables = array_column($select, 'tablename');
+
+        $validations = array_map(
+            fn (string $table) => "select '{$table}' as name where exists (select 1 from \"{$table}\")",
+            $tables,
         );
 
-        $validations = array_map(fn (string $table) => "select '{$table}' as name where exists (select 1 from \"{$table}\")", $tables);
+        if ($validations === []) {
+            return [];
+        }
 
-        return $validations === [] ? [] : array_map(
-            fn (object $holding) => (string) $holding->name,
-            $connection->select(implode(' union all ', $validations)),
-        );
+        $holding = $connection->select(implode(' union all ', $validations));
+
+        return array_column($holding, 'name');
     }
 
     /**
@@ -137,6 +140,8 @@ trait RefreshHookDatabase
 
         $quoted = implode(', ', array_map(fn (string $table) => '"'.$table.'"', $tables));
 
-        $this->app->make(DatabaseManager::class)->connection()->statement("truncate table {$quoted} restart identity cascade");
+        $this->app->make(DatabaseManager::class)
+            ->connection()
+            ->statement("truncate table {$quoted} restart identity cascade");
     }
 }

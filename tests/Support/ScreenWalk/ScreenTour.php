@@ -121,7 +121,7 @@ final class ScreenTour
         for ($moves = 0; $moves < self::MOST_MOVES; $moves++) {
             $screen = $reader->next();
 
-            if ($last !== null && $move !== null) {
+            if ($last !== null) {
                 $this->map->note($last, $move, $screen);
             }
 

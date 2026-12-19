@@ -217,7 +217,7 @@ function dropDatabasesOfRemovedWorktrees(PDO $server, string $root, string $runn
 
         $held->execute([$base]);
 
-        if ($held->fetchColumn() !== true) {
+        if (! $held->fetchColumn()) {
             continue;
         }
 
@@ -291,7 +291,11 @@ function testCount(string $root, array $paths, string|null $filter = null): int
     foreach (testFilesOf($root, $paths) as $file) {
         preg_match_all('/function (test_\w+)\(/', (string) file_get_contents($file), $methods);
 
-        $kept = array_filter($methods[1], fn (string $method) => $filter === null || preg_match("/{$filter}/", $method) === 1);
+        $kept = array_filter(
+            $methods[1],
+            fn (string $method) => $filter === null || preg_match("/{$filter}/", $method) === 1,
+        );
+
         $count += count($kept);
     }
 

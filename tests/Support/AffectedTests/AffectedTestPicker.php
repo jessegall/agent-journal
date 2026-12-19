@@ -62,14 +62,14 @@ final readonly class AffectedTestPicker
     public function for(array $changedFiles, int $mostMethods = self::MOST_TEST_METHODS): AffectedTestSelection
     {
         $index = CodeIndex::of($this->factsByFile());
-        $packages = array_map(fn (string $file): string => substr($file, strlen(self::PACKAGE)), array_filter($changedFiles, str_starts_with(?, self::PACKAGE)));
+        $packages = self::namesAfter(self::PACKAGE, $changedFiles);
 
         $changedFiles = [
             ...array_diff($changedFiles, array_map(fn (string $package): string => self::PACKAGE.$package, $packages)),
             ...$this->filesUsingPackages($index, $packages),
         ];
 
-        $configKeys = array_map(fn (string $file): string => substr($file, strlen(self::CONFIG)), array_filter($changedFiles, str_starts_with(?, self::CONFIG)));
+        $configKeys = self::namesAfter(self::CONFIG, $changedFiles);
 
         $changedFiles = [
             ...array_diff($changedFiles, array_map(fn (string $key): string => self::CONFIG.$key, $configKeys)),
@@ -100,8 +100,15 @@ final readonly class AffectedTestPicker
             $reached = [...$reached, ...$users];
 
             foreach ($users as $user) {
-                $via = array_values(array_filter($classes, fn (string $name): bool => in_array($user, $index->usersOf([$name]), true)));
-                $from = array_values(array_unique(array_filter(array_map(fn (string $name): string|null => $origin[$name] ?? null, $via))));
+                $via = array_values(
+                    array_filter($classes, fn (string $name): bool => in_array($user, $index->usersOf([$name]), true)),
+                );
+
+                $from = array_values(
+                    array_unique(
+                        array_filter(array_map(fn (string $name): string|null => $origin[$name] ?? null, $via)),
+                    ),
+                );
 
                 $trail[$user] = new TrailStep($user, $step, $via, $from);
             }
@@ -117,7 +124,9 @@ final readonly class AffectedTestPicker
             $classes = $index->classesReachedThrough($users);
         }
 
-        return AffectedTestSelection::nearestOf($ranked, $mostMethods, $step)->withAlwaysRun($alwaysRun)->withTrail($trail);
+        return AffectedTestSelection::nearestOf($ranked, $mostMethods, $step)
+            ->withAlwaysRun($alwaysRun)
+            ->withTrail($trail);
     }
 
     /**
@@ -132,7 +141,10 @@ final readonly class AffectedTestPicker
     {
         $names = array_filter(
             array_keys($index->users),
-            fn (string $name): bool => str_starts_with($name, CodeIndex::CONFIG) && array_any($keys, fn (string $key): bool => $this->isRelatedKey(substr($name, strlen(CodeIndex::CONFIG)), $key)),
+            fn (string $name): bool => str_starts_with($name, CodeIndex::CONFIG) && array_any(
+                $keys,
+                fn (string $key): bool => $this->isRelatedKey(substr($name, strlen(CodeIndex::CONFIG)), $key),
+            ),
         );
 
         return $index->usersOf(array_values($names));
@@ -155,7 +167,11 @@ final readonly class AffectedTestPicker
      */
     private function filesUsingPackages(CodeIndex $index, array $packages): array
     {
-        $lock = is_file($this->root.'/composer.lock') ? json_decode((string) file_get_contents($this->root.'/composer.lock'), true) : [];
+        $lock = is_file($this->root.'/composer.lock') ? json_decode(
+            (string) file_get_contents($this->root.'/composer.lock'),
+            true,
+        ) : [];
+
         $namespaces = [];
 
         foreach ([...$lock['packages'] ?? [], ...$lock['packages-dev'] ?? []] as $package) {
@@ -168,7 +184,13 @@ final readonly class AffectedTestPicker
             }
         }
 
-        $names = array_filter(array_keys($index->users), fn (string $name): bool => array_any($namespaces, fn (string $namespace): bool => $namespace !== '' && str_starts_with($name, rtrim($namespace, '\\').'\\')));
+        $names = array_filter(
+            array_keys($index->users),
+            fn (string $name): bool => array_any(
+                $namespaces,
+                fn (int|string $namespace): bool => $namespace !== '' && str_starts_with($name, rtrim((string) $namespace, '\\').'\\'),
+            ),
+        );
 
         return $index->usersOf(array_values($names));
     }
@@ -218,12 +240,17 @@ final readonly class AffectedTestPicker
                 continue;
             }
 
-            $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($folderPath, \FilesystemIterator::SKIP_DOTS));
+            $files = new \RecursiveIteratorIterator(
+                new \RecursiveDirectoryIterator($folderPath, \FilesystemIterator::SKIP_DOTS),
+            );
 
             foreach ($files as $file) {
                 $path = substr($file->getPathname(), strlen($this->root) + 1);
 
-                if ($file->getExtension() !== 'php' || array_any(self::SEPARATE_RUN_FOLDERS, str_starts_with($path, ?))) {
+                if ($file->getExtension() !== 'php' || array_any(
+                    self::SEPARATE_RUN_FOLDERS,
+                    str_starts_with($path, ?),
+                )) {
                     continue;
                 }
 
@@ -266,9 +293,25 @@ final readonly class AffectedTestPicker
     }
 
     /**
+     * What follows the prefix in each file that starts with it.
+     *
+     * @param  string  $prefix
+     * @param  list<string>  $files
+     * @return list<string>
+     */
+    private static function namesAfter(string $prefix, array $files): array
+    {
+        $prefixed = array_values(array_filter($files, str_starts_with(?, $prefix)));
+
+        return array_map(static fn (string $file): string => substr($file, strlen($prefix)), $prefixed);
+    }
+
+    /**
      * The number of test methods the ranked tests hold.
      *
-     * * @param  list<RankedTest>  $ranked */
+     * @param  list<RankedTest>  $ranked
+     * @return int
+     */
     private function methodCountOf(array $ranked): int
     {
         return array_sum(array_map(fn (RankedTest $test): int => count($test->methods), $ranked));

@@ -189,7 +189,7 @@ final class TerminalSession
             return null;
         }
 
-        return chr(ord($match[1]) - 96);
+        return chr(ord($match[1]) & 0x1F);
     }
 
     /**
