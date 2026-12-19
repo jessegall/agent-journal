@@ -132,8 +132,6 @@ final class AssignSubagentTest extends EngineTestCase
 
         $data = AssignmentReceiptData::new(self::SUBJECT, hash('sha256', $request), hash('sha256', $work));
 
-        return $this->dispatch(
-            new AssignSubagentCommand($parent->actorId, $child->actorId, $inbox->id, $message->id, $data),
-        );
+        return $this->dispatch(new AssignSubagentCommand($parent->id, $child->id, $inbox->id, $message->id, $data));
     }
 }

@@ -34,7 +34,6 @@ final readonly class SelectionReviewer
     public function review(ProfileResource $profile, SaveToolkitSelectionData $data): SelectionReview
     {
         $manifest = $this->manifestOf($profile, $data);
-        $newestVersions = $this->toolkits->newestVersionsOf($manifest->keys());
 
         $fingerprint = self::digestOf([
             'mode' => $data->mode,
@@ -42,7 +41,7 @@ final readonly class SelectionReviewer
             'version' => $data->version,
             'restore' => $data->restoreVersion,
             'manifest' => $manifest->digest,
-            'newestVersions' => $newestVersions,
+            'newestVersions' => $manifest->newestVersions,
         ]);
 
         $givenFingerprint = $data->preview instanceof Optional ? $fingerprint : $data->preview;

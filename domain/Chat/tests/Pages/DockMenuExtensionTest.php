@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Pages;
 
+use App\Engine\Records\RecordReference;
+use App\Engine\Shell\Models\Process;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
@@ -39,6 +41,14 @@ final class DockMenuExtensionTest extends EngineTestCase
         $chats = array_column($form->fields[0]->options, 'value');
 
         $this->assertEqualsCanonicalizing([$firstChatId, $secondChatId], $chats);
+    }
+
+    public function test_a_command_offers_no_dock_in_chat_as_it_belongs_to_its_chat(): void
+    {
+        $processId = $this->commandIn($this->workingChat(), 'toolu_1');
+        $record = RecordReference::to(Process::class, $processId)->toText();
+
+        $this->assertSame([], $this->dockFormsOf($this->menuOf($record)));
     }
 
     public function test_a_memory_offers_no_dock_in_chat(): void

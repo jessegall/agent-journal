@@ -368,6 +368,10 @@ final class ToolkitBuild extends RootModel
      */
     public function newestAttempt(): Option
     {
+        if ($this->relationLoaded('attempts')) {
+            return Option::fromValue($this->attempts->sortByDesc('number')->first());
+        }
+
         return $this->firstAttemptsNumbered($this->countAttempts());
     }
 
@@ -445,7 +449,7 @@ final class ToolkitBuild extends RootModel
         $pieces = [];
 
         foreach ($this->newestAttempt() as $attempt) {
-            foreach ($this->getProbesOfAttempt($attempt->number)->reject->hasPassed() as $probe) {
+            foreach ($this->probesIn($attempt->number)->reject->hasPassed() as $probe) {
                 $pieces[] = $probe->problemText();
             }
 
@@ -630,10 +634,25 @@ final class ToolkitBuild extends RootModel
     private function publishedProbes(): Collection
     {
         foreach ($this->published_attempt as $number) {
-            return $this->getProbesOfAttempt($number);
+            return $this->probesIn($number);
         }
 
         return new Collection();
+    }
+
+    /**
+     * The checks of the attempt in the order they ended, taken from those loaded with the build when they were.
+     *
+     * @param  int  $number
+     * @return Collection<int, ToolkitProbe>
+     */
+    private function probesIn(int $number): Collection
+    {
+        if (! $this->relationLoaded('probes')) {
+            return $this->getProbesOfAttempt($number);
+        }
+
+        return $this->probes->where('attempt_number', $number)->sortBy([['created_at', 'asc'], ['id', 'asc']])->values();
     }
 
     /**
@@ -801,14 +820,20 @@ final class ToolkitBuild extends RootModel
     }
 
     /**
-     * Limits the builds to the newest one of each set of toolkits.
+     * Limits the builds to the newest of each of the sets of toolkits with the digests.
      *
      * @param  Builder<self>  $query
+     * @param  list<string>  $selectionDigests
      */
     #[Scope]
-    protected function newestPerSelection(Builder $query): void
+    protected function newestOfSelections(Builder $query, array $selectionDigests): void
     {
-        $newest = self::query()->distinct('selection_digest')->select('id')->orderBy('selection_digest')->newestFirst();
+        $newest = self::query()
+            ->forSelections($selectionDigests)
+            ->distinct('selection_digest')
+            ->select('id')
+            ->orderBy('selection_digest')
+            ->newestFirst();
 
         $query->whereIn('id', $newest);
     }

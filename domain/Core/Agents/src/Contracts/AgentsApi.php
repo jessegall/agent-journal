@@ -72,23 +72,17 @@ interface AgentsApi extends ResourceApi
      * request.
      *
      * @param  string  $parentActorId
-     * @param  string  $subject  what the parent was working on then
      * @param  string  $requestDigest  the digest that recognises the request
      * @param  string  $inputDigest  the digest of the work the request names
      * @return Option<AgentAssignmentContract>
      */
-    public function previousAssignment(
-        string $parentActorId,
-        string $subject,
-        string $requestDigest,
-        string $inputDigest,
-    ): Option;
+    public function previousAssignment(string $parentActorId, string $requestDigest, string $inputDigest): Option;
 
     /**
      * Makes the child the subagent of the parent for the work the message holds; a repeated request changes nothing.
      *
-     * @param  string  $parentActorId
-     * @param  string  $childActorId
+     * @param  string  $parentId
+     * @param  string  $childId
      * @param  string  $inboxId
      * @param  string  $messageId
      * @param  string  $subject  what the parent was working on then
@@ -96,8 +90,8 @@ interface AgentsApi extends ResourceApi
      * @param  string  $inputDigest  the digest of the work the request names
      */
     public function assignSubagent(
-        string $parentActorId,
-        string $childActorId,
+        string $parentId,
+        string $childId,
         string $inboxId,
         string $messageId,
         string $subject,

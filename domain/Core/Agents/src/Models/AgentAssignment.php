@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Models;
 
-use App\Engine\Actors\Contracts;
 use App\Engine\Domains\RootModel;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
@@ -68,9 +67,7 @@ final class AgentAssignment extends RootModel
      */
     public static function create(
         Agent $parent,
-        Contracts\Actor $parentActor,
         Agent $child,
-        Contracts\Actor $childActor,
         InboxContract $inbox,
         MessageHeader $message,
         AssignmentReceiptData $data,
@@ -78,13 +75,14 @@ final class AgentAssignment extends RootModel
         $assignment = new self();
 
         $assignment->setParent($parent);
-        $assignment->setParentActor($parentActor);
         $assignment->setChild($child);
-        $assignment->setChildActor($childActor);
         $assignment->setInbox($inbox);
         $assignment->setMessage($message);
 
         $assignment->fillFromData($data);
+
+        $assignment->parent_actor_id = $parent->actor_id;
+        $assignment->child_actor_id = $child->actor_id;
 
         $assignment->save();
 
@@ -178,9 +176,9 @@ final class AgentAssignment extends RootModel
     /**
      * The receipt again for a repeated request, refused when its key now names other work.
      */
-    public function recall(AssignmentReceiptData $request): self
+    public function recall(string $inputDigest): self
     {
-        $this->assertSameRequest($request);
+        $this->assertSameRequest($inputDigest);
 
         return $this;
     }
@@ -199,9 +197,9 @@ final class AgentAssignment extends RootModel
     /**
      * Refuses a request whose key names other work than the first time.
      */
-    private function assertSameRequest(AssignmentReceiptData $request): void
+    private function assertSameRequest(string $inputDigest): void
     {
-        if (! $request->isForInput($this->input_digest)) {
+        if ($inputDigest !== $this->input_digest) {
             throw AgentRefused::keyReused();
         }
     }

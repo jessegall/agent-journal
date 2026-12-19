@@ -42,7 +42,10 @@ final readonly class ToolkitsApi implements Contracts\ToolkitsApi
     {
         $found = ToolkitEntry::query()->available()->withKeys($chosen)->get();
 
-        return $this->manifests->chosenManifestOf($chosen, $found);
+        $manifest = $this->manifests->chosenManifestOf($chosen, $found);
+        $current = ToolkitEntry::query()->available()->withKeys($manifest->keys());
+
+        return $manifest->withNewestVersions($current->pluck('version', 'key')->all());
     }
 
     /**
@@ -62,15 +65,6 @@ final readonly class ToolkitsApi implements Contracts\ToolkitsApi
         }
 
         return $images;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function newestVersionsOf(array $keys): array
-    {
-        return ToolkitEntry::query()->available()->withKeys($keys)->pluck('version', 'key')->all();
     }
 
     /**
@@ -144,9 +138,9 @@ final readonly class ToolkitsApi implements Contracts\ToolkitsApi
     private static function newestBuildsOf(array $digests): array
     {
         $builds = ToolkitBuild::query()
-            ->forSelections(array_values($digests))
-            ->newestPerSelection()
+            ->newestOfSelections(array_values($digests))
             ->get()
+            ->load(['attempts', 'probes'])
             ->keyBy('selection_digest')
             ->map(ImageBuild::fromBuild(...))
             ->all();

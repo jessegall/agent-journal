@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Commands\AssignSubagent;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
@@ -25,30 +24,19 @@ final readonly class AssignSubagentHandler extends CommandHandler
      */
     public function handle(
         AssignSubagentCommand $command,
-        Actor $parentActor,
-        Actor $childActor,
+        Agent $parent,
+        Agent $child,
         InboxContract $inbox,
         AssignmentReceiptData $data,
     ): AgentAssignment {
-        $parent = Agent::query()->forActor($parentActor)->lockForUpdate()->firstOrFail();
-
-        foreach ($parent->firstAssignmentsForRequest($data->requestDigest) as $assignment) {
-            return $assignment->recall($data);
+        foreach ($parent->recallAssignment($data) as $assignment) {
+            return $assignment;
         }
 
-        $child = Agent::query()->forActor($childActor)->lockForUpdate()->firstOrFail();
         $brief = $this->inboxes->messageHeaders(MessageFilters::inInbox($command->inboxId)->only($command->messageId));
 
         $child->linkTo($parent, FamilyLink::journal($data));
 
-        return AgentAssignment::create(
-            $parent,
-            $parentActor,
-            $child,
-            $childActor,
-            $inbox,
-            $brief->firstOrFail(),
-            $data,
-        );
+        return AgentAssignment::create($parent, $child, $inbox, $brief->firstOrFail(), $data);
     }
 }

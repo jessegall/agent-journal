@@ -143,19 +143,13 @@ final readonly class AgentsApi implements Contracts\AgentsApi
      * {@inheritDoc}
      */
     #[Override]
-    public function previousAssignment(
-        string $parentActorId,
-        string $subject,
-        string $requestDigest,
-        string $inputDigest,
-    ): Option {
-        $receipt = AssignmentReceiptData::new($subject, $requestDigest, $inputDigest);
-
+    public function previousAssignment(string $parentActorId, string $requestDigest, string $inputDigest): Option
+    {
         return Agent::query()
             ->forActorId($parentActorId)
             ->option()
             ->flatMap(static fn (Agent $parent): Option => $parent->firstAssignmentsForRequest($requestDigest))
-            ->map(static fn (AgentAssignment $assignment): AgentAssignment => $assignment->recall($receipt))
+            ->map(static fn (AgentAssignment $assignment): AgentAssignment => $assignment->recall($inputDigest))
             ->map(static fn (AgentAssignment $recalled): AgentAssignmentContract => $recalled->asResource());
     }
 
@@ -164,8 +158,8 @@ final readonly class AgentsApi implements Contracts\AgentsApi
      */
     #[Override]
     public function assignSubagent(
-        string $parentActorId,
-        string $childActorId,
+        string $parentId,
+        string $childId,
         string $inboxId,
         string $messageId,
         string $subject,
@@ -174,7 +168,7 @@ final readonly class AgentsApi implements Contracts\AgentsApi
     ): void {
         $data = AssignmentReceiptData::new($subject, $requestDigest, $inputDigest);
 
-        $command = new AssignSubagentCommand($parentActorId, $childActorId, $inboxId, $messageId, $data);
+        $command = new AssignSubagentCommand($parentId, $childId, $inboxId, $messageId, $data);
 
         $this->commands->dispatch($command);
     }

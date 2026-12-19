@@ -54,7 +54,6 @@ final readonly class DispatchAgentHandler extends CommandHandler
 
         $previousAssignment = $this->agents->previousAssignment(
             $actor->getKey(),
-            $request->subject,
             $request->requestDigest,
             $request->inputDigest,
         );
@@ -79,7 +78,9 @@ final readonly class DispatchAgentHandler extends CommandHandler
         $mode = $data->modeFor($profile->writesFiles());
         $conversation = $this->startSubagent($profile, $data);
 
-        $this->assign($conversation, $data, $parent, $request);
+        $child = $this->agents->findMany(AgentFilters::forActors($conversation->agentActorId))->sole();
+
+        $this->assign($child, $conversation->inbox->id, $data, $parent, $request);
 
         $checkout = $this->projects->startSubagentCheckout(
             $origin->runId,
@@ -87,8 +88,6 @@ final readonly class DispatchAgentHandler extends CommandHandler
             $conversation->inbox->id,
             $mode,
         );
-
-        $child = $this->agents->findMany(AgentFilters::forActors($conversation->agentActorId))->sole();
 
         return DispatchedAgentData::of($child, $parent, $checkout, $mode, $conversation->inbox->id);
     }
@@ -122,17 +121,18 @@ final readonly class DispatchAgentHandler extends CommandHandler
      * Writes the work to the subagent and records the assignment under the request.
      */
     private function assign(
-        StartedConversationData $conversation,
+        AgentContract $child,
+        string $inboxId,
         DispatchAgentData $data,
         AgentContract $parent,
         DispatchRequest $request,
     ): void {
-        $brief = $this->inboxes->send($conversation->inbox->id, $data->work);
+        $brief = $this->inboxes->send($inboxId, $data->work);
 
         $this->agents->assignSubagent(
-            $parent->actorId,
-            $conversation->agentActorId,
-            $conversation->inbox->id,
+            $parent->id,
+            $child->id,
+            $inboxId,
             $brief->id,
             $request->subject,
             $request->requestDigest,

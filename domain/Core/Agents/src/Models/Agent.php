@@ -40,6 +40,7 @@ use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Core\Agents\Data\AgentActionsData;
 use Domain\Core\Agents\Data\AgentListItemData;
 use Domain\Core\Agents\Data\AgentReaderData;
+use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
@@ -448,6 +449,18 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The assignment the agent already made for the same request; refused when the request now names other work.
+     *
+     * @param  AssignmentReceiptData  $data
+     * @return Option<AgentAssignment>
+     */
+    public function recallAssignment(AssignmentReceiptData $data): Option
+    {
+        return $this->firstAssignmentsForRequest($data->requestDigest)
+            ->map(static fn (AgentAssignment $assignment): AgentAssignment => $assignment->recall($data->inputDigest));
+    }
 
     /**
      * The name users see: a subagent's name with its number, as subagents of one type share a name.

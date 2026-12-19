@@ -30,20 +30,13 @@ interface ToolkitsApi extends DomainApi
     public function imagesOf(array $pins, array $appliedDigests = []): array;
 
     /**
-     * The frozen manifest of a new choice of toolkits, each named by key or as key@version, among those not archived.
+     * The frozen manifest of a new choice of toolkits, each named by key or as key@version, among those not archived,
+     * with the newest version of every key it reaches.
      *
      * @param  list<string>  $chosen
      * @return ToolkitManifestData
      */
     public function manifestOf(array $chosen): ToolkitManifestData;
-
-    /**
-     * The newest version of each of the keys not archived, by key.
-     *
-     * @param  list<string>  $keys
-     * @return array<string, int>
-     */
-    public function newestVersionsOf(array $keys): array;
 
     /**
      * The toolkits that can be added to an image, by name, with how many images use each.

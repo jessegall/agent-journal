@@ -38,8 +38,10 @@ trait SeedsAssignments
     {
         $accountId = $this->codexAccount('Agents');
         $actors = $this->domain(ActorsApi::class);
-        $parent = $actors->findOrFail($this->agentOn($accountId)->actorId);
-        $child = $actors->findOrFail($this->agentOn($accountId)->actorId);
+        $parentAgent = $this->agentOn($accountId);
+        $childAgent = $this->agentOn($accountId);
+        $parent = $actors->findOrFail($parentAgent->actorId);
+        $child = $actors->findOrFail($childAgent->actorId);
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Routes', members: [$parent, $child]);
         $messageId = $this->asActor($parent, fn (): string => $this->write($inbox->id, 'Read the routes.'));
@@ -50,7 +52,7 @@ trait SeedsAssignments
             hash('sha256', 'Read the routes.'),
         );
 
-        $this->dispatch(new AssignSubagentCommand($parent->getKey(), $child->getKey(), $inbox->id, $messageId, $data));
+        $this->dispatch(new AssignSubagentCommand($parentAgent->id, $childAgent->id, $inbox->id, $messageId, $data));
 
         return [$parent, $child, $inbox->id, $messageId];
     }

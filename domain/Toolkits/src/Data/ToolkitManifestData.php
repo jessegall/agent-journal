@@ -20,6 +20,7 @@ final class ToolkitManifestData extends JournalData
      * @param  list<FrozenEntryData>  $entries
      * @param  list<string>  $stepKeys
      * @param  string  $digest
+     * @param  array<string, int>  $newestVersions  the newest version of each key not archived, as they were when it was chosen
      */
     public function __construct(
         #[DataCollectionOf(EntryReferenceData::class)]
@@ -28,6 +29,7 @@ final class ToolkitManifestData extends JournalData
         public readonly array $entries,
         public readonly array $stepKeys,
         public readonly string $digest,
+        public readonly array $newestVersions,
     ) {}
 
     /**
@@ -65,6 +67,19 @@ final class ToolkitManifestData extends JournalData
         }
 
         return new EntryTree($entries);
+    }
+
+    /**
+     * The manifest with the newest version of its keys, by key in the order of the alphabet.
+     *
+     * @param  array<string, int>  $versions
+     * @return self
+     */
+    public function withNewestVersions(array $versions): self
+    {
+        ksort($versions);
+
+        return clone ($this, ['newestVersions' => $versions]);
     }
 
     /**

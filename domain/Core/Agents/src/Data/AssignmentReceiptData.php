@@ -29,12 +29,4 @@ final class AssignmentReceiptData extends CommandData
     {
         return self::validateAndCreate(get_defined_vars());
     }
-
-    /**
-     * Whether the request names the work of the given input digest.
-     */
-    public function isForInput(string $inputDigest): bool
-    {
-        return hash_equals($inputDigest, $this->inputDigest);
-    }
 }

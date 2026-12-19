@@ -37,7 +37,7 @@ final class ToolkitBuildTest extends EngineTestCase
 
         $digests = [$builds->firstOrFail()->selection_digest, $other->selection_digest];
 
-        $ids = ToolkitBuild::query()->forSelections($digests)->newestPerSelection()->pluck('id')->all();
+        $ids = ToolkitBuild::query()->newestOfSelections($digests)->pluck('id')->all();
 
         $this->assertCount(2, $builds);
         $this->assertEqualsCanonicalizing([$builds->sortBy('created_at')->last()->id, $other->id], $ids);

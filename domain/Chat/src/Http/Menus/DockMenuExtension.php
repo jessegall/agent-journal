@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Menus;
 
 use App\Engine\Records\RecordReference;
-use App\Engine\Sessions\DriverRunStore;
 use App\Http\Data\CreationOptionData;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
@@ -18,7 +17,6 @@ use App\Http\Menus\RecordMenu;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Http\DockForm;
 use Domain\Chat\Support\RecordCardRegistry;
-use Domain\Chat\Support\ResolvesDock;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\ArchiveFilter;
@@ -30,12 +28,9 @@ use Override;
  */
 final readonly class DockMenuExtension implements MenuExtension
 {
-    use ResolvesDock;
-
     public function __construct(
         private RecordCardRegistry $cards,
         private InboxesApi $inboxes,
-        private DriverRunStore $runs,
     ) {}
 
     /**
@@ -59,36 +54,14 @@ final readonly class DockMenuExtension implements MenuExtension
             return $menu;
         }
 
-        $chats = $this->chatsOf($request, $record->get());
+        $active = InboxFilters::forActor($request->actor)->matching(ArchiveFilter::Active);
+        $chats = $this->inboxes->findMany($active)->map(self::optionOf(...))->values()->all();
 
         if ($chats === []) {
             return $menu->withGroup(self::unavailableGroup());
         }
 
         return $menu->withForm(__('chat.dock_form.label'), DockForm::forRecord($request->subject, $chats));
-    }
-
-    /**
-     * The viewer's chats the record can be docked in: those that hold its mark, for a record that belongs to its chat,
-     * and only the chat of its run for a command.
-     *
-     * @param  MenuRequest  $request
-     * @param  RecordReference  $record
-     * @return list<CreationOptionData>
-     */
-    private function chatsOf(MenuRequest $request, RecordReference $record): array
-    {
-        $inboxes = $this->inboxes->findMany(InboxFilters::forActor($request->actor)->matching(ArchiveFilter::Active));
-        $dockRestriction = $this->restrictionOf($this->cards, $this->runs, $record);
-        $chats = [];
-
-        foreach ($inboxes as $inbox) {
-            if ($dockRestriction->allows($inbox->id)) {
-                $chats[] = self::optionOf($inbox);
-            }
-        }
-
-        return $chats;
     }
 
     /**
