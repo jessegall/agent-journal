@@ -66,7 +66,7 @@ final readonly class InboxFilters extends ResourceFilters
      */
     public function withMembers(): self
     {
-        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->with('members'));
+        return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->with('members'));
     }
 
     /**
@@ -74,7 +74,7 @@ final readonly class InboxFilters extends ResourceFilters
      */
     public function withUnreadCount(Actor $actor): self
     {
-        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->withUnreadCount($actor));
+        return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->withUnreadCount($actor));
     }
 
     /**
@@ -82,6 +82,6 @@ final readonly class InboxFilters extends ResourceFilters
      */
     public function withTabPosition(Actor $actor): self
     {
-        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->withTabPosition($actor));
+        return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->withTabPosition($actor));
     }
 }

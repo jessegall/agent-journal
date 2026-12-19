@@ -103,12 +103,15 @@ final readonly class ToolCommandInput implements CommandInput
      */
     private function childIdOf(string $class, mixed $given): mixed
     {
+        if (! is_string($given) && ! is_int($given)) {
+            return $given;
+        }
+
         $rootType = $class::rootType();
         $rootClass = $this->types->classOf($rootType);
         $rootId = $this->idsOf($rootClass, $this->request->all()[$rootType] ?? null);
-        $isNamed = is_string($rootId) && (is_string($given) || is_int($given));
 
-        if (! $isNamed) {
+        if (! is_string($rootId)) {
             return $given;
         }
 

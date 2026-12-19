@@ -84,13 +84,13 @@ final readonly class DispatchAgentHandler extends CommandHandler
         $checkout = $this->projects->startSubagentCheckout(
             $origin->runId,
             $conversation->agentActorId,
-            $conversation->inboxId,
+            $conversation->inbox->id,
             $mode,
         );
 
         $child = $this->agents->findMany(AgentFilters::forActors($conversation->agentActorId))->sole();
 
-        return DispatchedAgentData::of($child, $parent, $checkout, $mode, $conversation->inboxId);
+        return DispatchedAgentData::of($child, $parent, $checkout, $mode, $conversation->inbox->id);
     }
 
     /**
@@ -127,12 +127,12 @@ final readonly class DispatchAgentHandler extends CommandHandler
         AgentContract $parent,
         DispatchRequest $request,
     ): void {
-        $brief = $this->inboxes->send($conversation->inboxId, $data->work);
+        $brief = $this->inboxes->send($conversation->inbox->id, $data->work);
 
         $this->agents->assignSubagent(
             $parent->actorId,
             $conversation->agentActorId,
-            $conversation->inboxId,
+            $conversation->inbox->id,
             $brief->id,
             $request->subject,
             $request->requestDigest,

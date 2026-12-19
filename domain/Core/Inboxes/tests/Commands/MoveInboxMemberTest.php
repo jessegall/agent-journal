@@ -95,6 +95,6 @@ final class MoveInboxMemberTest extends EngineTestCase
      */
     private static function tabPositionOf(InboxResource $inbox): float
     {
-        return $inbox->tabPosition->getOrElse(INF);
+        return $inbox->tabPosition()->getOrElse(INF);
     }
 }

@@ -118,7 +118,7 @@ function nameOf(view: VueWrapper): unknown {
 }
 
 function page(changes: Partial<NewChatFormData> = {}) {
-    const props = { title: "New chat", hasTopBar: true, form: { ...form, ...changes } };
+    const props = { title: "New chat", hasTopBar: true, dialogValues: ["project"], form: { ...form, ...changes } };
 
     return shallowMount(New, {
         props,
@@ -274,11 +274,16 @@ it("turns the separate copy off with its reason for a project without Git", asyn
 it("starts in a project just made once its files are ready", async () => {
     const making = projectChoice("atlas", true, true);
     const preparing = { ...making, option: { ...making.option, isUnavailable: true }, folders: [] };
-    const view = page({ projects: [preparing], defaultProject: "atlas" });
+    const view = page({
+        projects: [preparing] as unknown as NewChatFormData["projects"],
+        defaultProject: "atlas",
+    });
 
     expect(propOf(view, "[data-new-chat-start]", "disabled")).toBe(true);
 
-    await view.setProps({ form: { ...(view.props("form") as NewChatFormData), projects: [making] } });
+    const projects = [making] as unknown as NewChatFormData["projects"];
+
+    await view.setProps({ form: { ...form, projects, defaultProject: "atlas" } });
 
     expect(propOf(view, "[data-new-chat-start]", "disabled")).toBe(false);
     expect(workspaceItems(view)).toHaveLength(2);

@@ -159,7 +159,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
 
         $items = $this->entriesOf($chatId)['items'];
 
-        $this->assertSame($first->body, end($items)['replyTo']['text']);
+        $this->assertSame(self::messageTexts(1)[0], end($items)['replyTo']['text']);
     }
 
     public function test_a_long_chat_takes_as_many_queries_as_a_short_one(): void

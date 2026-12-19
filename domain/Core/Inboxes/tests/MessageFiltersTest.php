@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Tests;
 
 use App\Engine\Actors\CurrentActor;
+use App\Engine\Domains\Exceptions\InvalidSelection;
 use App\Engine\Domains\Exceptions\RelationNotSelected;
 use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
@@ -14,10 +15,12 @@ use Domain\Core\Inboxes\Commands\RemoveMessageReader\RemoveMessageReaderCommand;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Events\MessageRead;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
@@ -30,6 +33,16 @@ final class MessageFiltersTest extends EngineTestCase
     public function test_a_read_without_a_bound_and_a_limit_below_one_are_refused(): void
     {
         $inboxes = $this->domain(Inboxes::class);
+
+        $this->assertThrows(
+            fn () => $inboxes->findMessages(MessageFilters::acrossInboxes()->unreadBy($this->newActor())),
+            InvalidSelection::class,
+        );
+
+        $this->assertThrows(
+            fn () => $inboxes->messageHeaders(MessageFilters::acrossInboxes()->waitingFor($this->newActor())),
+            InvalidSelection::class,
+        );
 
         $this->assertThrows(
             fn () => $inboxes->findMessages(MessageFilters::acrossInboxes()),
@@ -101,6 +114,49 @@ final class MessageFiltersTest extends EngineTestCase
             'message_id' => $message->id,
             'actor_id' => $reader->getKey(),
         ]);
+    }
+
+    public function test_a_fact_that_was_not_selected_is_refused_and_a_selected_one_that_is_none_is_none(): void
+    {
+        $inboxes = $this->domain(Inboxes::class);
+        $viewer = $this->actor();
+        $inbox = $this->inboxWith($viewer);
+        $message = $inboxes->send($inbox->id, 'Hello');
+        $selected = $inboxes->findMessage($message->id, MessageFilters::acrossInboxes()->withQuoteAndFiles())->get();
+        $strangerTab = InboxFilters::all()->withTabPosition($this->newActor());
+
+        $this->assertTrue($selected->quotedMessage()->isEmpty());
+
+        $selected->attachedUploads()->push('changed by one caller');
+
+        $this->assertCount(0, $selected->attachedUploads());
+        $this->assertTrue($inboxes->findOrFail($inbox->id, $strangerTab)->tabPosition()->isEmpty());
+
+        $this->assertThrows(
+            fn () => $inboxes->findMessage($message->id)->get()->quotedMessage(),
+            RelationNotSelected::class,
+        );
+
+        $this->assertThrows(fn () => $inboxes->findOrFail($inbox->id)->tabPosition(), RelationNotSelected::class);
+    }
+
+    public function test_headers_are_read_without_the_text_of_the_messages(): void
+    {
+        $inboxes = $this->domain(Inboxes::class);
+        $inbox = $this->inboxWith($this->actor());
+        $message = $inboxes->send($inbox->id, 'Hello');
+        $filters = MessageFilters::inInbox($inbox->id)->last(20);
+
+        DB::enableQueryLog();
+
+        $headers = $inboxes->messageHeaders($filters);
+        $queries = implode(' ', array_column(DB::getQueryLog(), 'query'));
+
+        $this->assertSame([$message->id], $headers->keys()->all());
+        $this->assertStringNotContainsString('body', $queries);
+        $this->assertStringNotContainsString('*', $queries);
+
+        $this->assertThrows(fn () => $inboxes->messageHeaders($filters->withQuoteAndFiles()), InvalidSelection::class);
     }
 
     public function test_the_writer_and_the_journal_itself_open_nothing(): void

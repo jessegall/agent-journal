@@ -32,8 +32,8 @@ final readonly class CreateChatController
             $request->profileId(),
         );
 
-        $chat = $this->commands->dispatch($command);
+        $conversation = $this->commands->dispatch($command);
 
-        return $this->redirect->route('chats.show', $chat->id);
+        return $this->redirect->route('chats.show', $conversation->inbox->id);
     }
 }

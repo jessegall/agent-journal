@@ -93,15 +93,9 @@ trait AccessesResources
     {
         $filters = $this->filtersOf($selection, $ids);
 
-        if ($filters->matchesNothing()) {
-            return new Collection();
-        }
+        $this->assertFittingFilters($filters);
 
-        $filters->assertBounded();
-
-        $records = $this->recordsWith(new Some($filters))->get();
-
-        return $filters->inRequestedOrder($records)->map(self::recordOf(...));
+        return $filters->recordsOf($this->records())->map(self::recordOf(...));
     }
 
     /**
@@ -125,14 +119,24 @@ trait AccessesResources
      */
     private function recordsWith(Option $filters = new None()): ModelQuery
     {
-        $unfiltered = $this->unfiltered();
-        $chain = $filters->getOrElse($unfiltered);
+        $chain = $filters->getOrCall($this->unfiltered(...));
 
-        if (! $chain instanceof $unfiltered) {
-            throw InvalidSelection::ofAnotherRecord();
-        }
+        $this->assertFittingFilters($chain);
 
         return $chain->applyTo($this->records());
+    }
+
+    /**
+     * Refuses the filters of another kind of record.
+     *
+     * @param  ResourceFilters<TModel>  $filters
+     * @return void
+     */
+    private function assertFittingFilters(ResourceFilters $filters): void
+    {
+        if ($filters::class !== $this->unfiltered()::class) {
+            throw InvalidSelection::ofAnotherRecord();
+        }
     }
 
     /**

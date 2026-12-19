@@ -44,6 +44,14 @@ final class InvalidSelection extends InvalidArgumentException
     }
 
     /**
+     * The filters load more than the read gives back.
+     */
+    public static function loadsMore(): self
+    {
+        return new self('These filters load more than this read gives back.');
+    }
+
+    /**
      * The filters select another kind of record than the one read.
      */
     public static function ofAnotherRecord(): self

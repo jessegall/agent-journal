@@ -24,6 +24,7 @@ abstract readonly class ResourceFilters
      * @param  list<Closure(ModelQuery<TModel>): mixed>  $conditions
      * @param  bool  $isReversed  whether the order counts from the end, so the records are turned around once they are read
      * @param  bool  $isBounded  whether the chain says itself how much it reads at most
+     * @param  bool  $isLoading  whether the chain loads more than the records' own columns
      * @param  Option<list<string>>  $ids  the ids to read, in their order; none when any id will do
      * @param  Option<Closure(ModelQuery<TModel>): mixed>  $order
      */
@@ -31,6 +32,7 @@ abstract readonly class ResourceFilters
         private array $conditions = [],
         private bool $isReversed = false,
         private bool $isBounded = false,
+        private bool $isLoading = false,
         private Option $ids = new None(),
         private Option $order = new None(),
     ) {}
@@ -100,12 +102,32 @@ abstract readonly class ResourceFilters
     }
 
     /**
+     * The records of the query that fit the chain, by their id, in the order of the chain; refused for a chain that could
+     * read every record there is.
+     *
+     * @param  ModelQuery<TModel>  $query
+     * @return Collection<string, TModel>
+     */
+    final public function recordsOf(ModelQuery $query): Collection
+    {
+        if ($this->matchesNothing()) {
+            return new Collection();
+        }
+
+        $this->assertBounded();
+
+        $records = $this->applyTo($query)->get();
+
+        return $this->inRequestedOrder($records);
+    }
+
+    /**
      * The records by their id, in the order of the ids given, or else in their own order.
      *
      * @param  Collection<int, TModel>  $records
      * @return Collection<string, TModel>
      */
-    final public function inRequestedOrder(Collection $records): Collection
+    private function inRequestedOrder(Collection $records): Collection
     {
         $found = $records->toBase()->keyBy(static fn (Model $record): string => $record->getKey());
 
@@ -125,7 +147,7 @@ abstract readonly class ResourceFilters
     /**
      * Whether the chain holds an empty list of ids, so there is nothing to read.
      */
-    final public function matchesNothing(): bool
+    private function matchesNothing(): bool
     {
         return array_any([...$this->ids], static fn (array $ids): bool => $ids === []);
     }
@@ -137,6 +159,16 @@ abstract readonly class ResourceFilters
     {
         if (! $this->isBounded) {
             throw InvalidSelection::unbounded();
+        }
+    }
+
+    /**
+     * Refuses a chain that loads more than the records' own columns, where only those are given back.
+     */
+    final public function assertLoadsNothing(): void
+    {
+        if ($this->isLoading) {
+            throw InvalidSelection::loadsMore();
         }
     }
 
@@ -160,6 +192,17 @@ abstract readonly class ResourceFilters
     final protected function whereBounded(Closure $condition): static
     {
         return clone ($this->where($condition), ['isBounded' => true]);
+    }
+
+    /**
+     * The chain that also loads what the records do not hold themselves.
+     *
+     * @param  Closure(ModelQuery<TModel>): mixed  $load
+     * @return static
+     */
+    final protected function loading(Closure $load): static
+    {
+        return clone ($this->where($load), ['isLoading' => true]);
     }
 
     /**

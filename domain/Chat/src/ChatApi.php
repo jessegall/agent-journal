@@ -29,6 +29,7 @@ use Domain\Chat\Dto\MarkSource;
 use Domain\Chat\Enums\MarkStep;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\MarkRegistry;
+use Domain\Core\Agents\Data\StartedConversationData;
 use Override;
 use Spatie\LaravelData\Optional;
 
@@ -92,7 +93,7 @@ final readonly class ChatApi implements Chat
         string $effort,
         string|Optional $driver = new Optional(),
         RecordReference|Option|null $subject = null,
-    ): string {
+    ): StartedConversationData {
         $command = new CreateChatCommand(
             $accountId,
             CreateChatData::new($label, $model, $effort, driver: $driver),
@@ -101,7 +102,7 @@ final readonly class ChatApi implements Chat
             Option::ensure($subject),
         );
 
-        return $this->commands->dispatch($command)->id;
+        return $this->commands->dispatch($command);
     }
 
     /**
@@ -117,23 +118,11 @@ final readonly class ChatApi implements Chat
      * {@inheritDoc}
      */
     #[Override]
-    public function chatIdShowing(RecordReference $record): Option
-    {
-        return ChatMark::query()
-            ->forRecord($record)
-            ->option()
-            ->map(static fn (ChatMark $mark): string => $mark->inbox_id);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function writeReply(RecordReference $record, string $body): void
+    public function writeReply(string $inboxId, RecordReference $record, string $body): void
     {
         $data = ReplyToChatMarkData::new($body);
 
-        foreach (ChatMark::query()->forRecord($record)->option() as $mark) {
+        foreach (ChatMark::query()->inInbox($inboxId)->forRecord($record)->option() as $mark) {
             $this->commands->dispatch(new ReplyToChatMarkCommand($mark->id, $data));
         }
     }
@@ -149,7 +138,7 @@ final readonly class ChatApi implements Chat
         array $profile,
         string $body,
         array $files,
-    ): string {
+    ): StartedConversationData {
         $account = Account::query()->held()->newestFirst()->firstOrFail();
         $chosen = ChosenAccount::from($account);
 
@@ -173,6 +162,6 @@ final readonly class ChatApi implements Chat
             new Some($message),
         );
 
-        return $this->commands->dispatch($command)->id;
+        return $this->commands->dispatch($command);
     }
 }

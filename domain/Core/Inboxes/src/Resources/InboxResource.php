@@ -20,6 +20,7 @@ use Illuminate\Support\Collection;
 use Override;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+use Spatie\LaravelData\Optional;
 
 /**
  * An inbox as it is sent out.
@@ -35,7 +36,7 @@ final class InboxResource extends JournalResource implements ActionNotice, Inbox
      * @param  Carbon  $updatedAt
      * @param  bool  $isArchived
      * @param  Option<int>  $unreadCount
-     * @param  Option<float>  $tabPosition
+     * @param  Option<float>|Optional  $tabPosition
      * @param  Option<Collection<int, InboxMemberResource>>  $members
      * @param  Option<Collection<int, MessageResource>>  $messages
      * @param  Option<Collection<int, MessageResource>>  $newestMessages
@@ -49,7 +50,7 @@ final class InboxResource extends JournalResource implements ActionNotice, Inbox
         public readonly Carbon $updatedAt,
         public readonly bool $isArchived,
         public readonly Option $unreadCount,
-        public readonly Option $tabPosition,
+        public readonly Option|Optional $tabPosition,
         #[RelatedResourceOf(InboxMember::class)]
         public readonly Option $members,
         #[RelatedResourceOf(Message::class)]
@@ -69,6 +70,19 @@ final class InboxResource extends JournalResource implements ActionNotice, Inbox
     public function unreadCount(): int
     {
         return $this->unreadCount->getOrThrow(RelationNotSelected::named('unreadCount'));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function tabPosition(): Option
+    {
+        if ($this->tabPosition instanceof Optional) {
+            throw RelationNotSelected::named('tabPosition');
+        }
+
+        return $this->tabPosition;
     }
 
     /**

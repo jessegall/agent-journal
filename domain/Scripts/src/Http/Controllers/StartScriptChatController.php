@@ -29,7 +29,7 @@ final readonly class StartScriptChatController
     {
         $script = $scriptRequest->record();
 
-        $chatId = $this->chat->startSubjectChat(
+        $conversation = $this->chat->startSubjectChat(
             RecordReference::of($script),
             $script->name,
             ScriptEditorProfile::KEY,
@@ -40,7 +40,7 @@ final readonly class StartScriptChatController
 
         return $this->redirect->route('scripts.chat.show', [
             'script' => $script->id,
-            'inbox' => $chatId,
+            'inbox' => $conversation->inbox->id,
         ]);
     }
 }

@@ -21,10 +21,6 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use Domain\Chat\Contracts\Chat;
 use Domain\Core\Actors\Contracts\Actors;
-use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\Agents;
-use Domain\Core\Inboxes\Contracts\Inboxes;
-use Domain\Core\Inboxes\InboxFilters;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Models\Project;
 use Domain\Terminals\Exceptions\TerminalAccountRefused;
@@ -37,9 +33,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
 {
     public function __construct(
         private Actors $actors,
-        private Agents $agents,
         private Chat $chats,
-        private Inboxes $inboxes,
         private CommandBus $commands,
     ) {}
 
@@ -96,7 +90,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
         $localId = $local->map(self::idOf(...))->getOrElse($command->localAccountId);
         $accountId = $chosen->map(self::idOf(...))->getOrElse($localId);
 
-        $inboxId = $this->chats->createChat(
+        $conversation = $this->chats->createChat(
             $accountId,
             label: $command->data->name,
             model: $command->data->model,
@@ -105,11 +99,11 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
             subject: RecordReference::to(Project::class, $command->projectId),
         );
 
-        $agentActorId = $this->agentOf($inboxId);
+        $agentActorId = $conversation->agentActorId;
 
         $createdRun = $this->commands->dispatch(new CreateDriverRunCommand(
             $agentActorId,
-            $inboxId,
+            $conversation->inbox->id,
             $command->tokenHash,
             $command->data->driver,
             DriverRunType::Terminal,
@@ -117,27 +111,14 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
         ));
 
         $agent = $this->actors->findOrFail($agentActorId);
-        $inbox = $this->inboxes->findOrFail($inboxId);
         $run = DriverRun::query()->whereKey($createdRun->id)->firstOrFail();
 
-        TerminalChat::create($actor, $project, $agent, $inbox, $run, $command->chat);
+        TerminalChat::create($actor, $project, $agent, $conversation->inbox, $run, $command->chat);
 
         yield new AddAgentToChosenProfile($agentActorId, $command->chat->tabChoices);
         yield new PublishAgentFilesCommand([$agentActorId]);
 
         return $createdRun;
-    }
-
-    /**
-     * The actor of the agent of the new chat.
-     */
-    private function agentOf(string $inboxId): string
-    {
-        $inbox = $this->inboxes->findOrFail($inboxId, InboxFilters::all()->withMembers());
-
-        $agent = $this->agents->findMany(AgentFilters::forActors($inbox->memberActorIds()))->firstOrFail();
-
-        return $agent->actorId;
     }
 
     /**

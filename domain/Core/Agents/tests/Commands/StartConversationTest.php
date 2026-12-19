@@ -33,7 +33,7 @@ final class StartConversationTest extends EngineTestCase
         $conversation = $this->dispatch(new StartConversationCommand($this->accountId(), $this->conversationData()));
 
         $members = $this->domain(Inboxes::class)
-            ->findOrFail($conversation->inboxId, InboxFilters::all()->withMembers())
+            ->findOrFail($conversation->inbox->id, InboxFilters::all()->withMembers())
             ->memberActorIds();
 
         $this->assertEqualsCanonicalizing([$user->getKey(), $conversation->agentActorId], $members);

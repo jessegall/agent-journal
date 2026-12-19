@@ -31,7 +31,9 @@ final readonly class MessageFilters extends ResourceFilters
      */
     public static function inInbox(string $inboxId): self
     {
-        return self::acrossInboxes()->where(static fn (ModelQuery $query): ModelQuery => $query->inInbox($inboxId));
+        return self::acrossInboxes()->whereBounded(
+            static fn (ModelQuery $query): ModelQuery => $query->inInbox($inboxId),
+        );
     }
 
     /**
@@ -47,7 +49,7 @@ final readonly class MessageFilters extends ResourceFilters
      */
     public function unreadBy(Actor $actor): self
     {
-        return $this->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->unreadBy($actor));
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->unreadBy($actor));
     }
 
     /**
@@ -116,7 +118,9 @@ final readonly class MessageFilters extends ResourceFilters
      */
     public function withQuoteAndFiles(): self
     {
-        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->with(['repliesToMessage', 'uploads']));
+        return $this->loading(
+            static fn (ModelQuery $query): ModelQuery => $query->with(['repliesToMessage', 'uploads']),
+        );
     }
 
     /**
@@ -124,7 +128,7 @@ final readonly class MessageFilters extends ResourceFilters
      */
     public function withReactions(): self
     {
-        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->with('reactions'));
+        return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->with('reactions'));
     }
 
     /**
@@ -133,6 +137,6 @@ final readonly class MessageFilters extends ResourceFilters
      */
     public function withDelivery(Actor $viewer): self
     {
-        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->withDelivery($viewer));
+        return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->withDelivery($viewer));
     }
 }

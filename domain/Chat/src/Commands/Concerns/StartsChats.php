@@ -13,7 +13,6 @@ use App\Engine\Records\RecordReference;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Core\Agents\Data\StartedConversationData;
-use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Models\Inbox;
 use Generator;
 
@@ -43,13 +42,13 @@ trait StartsChats
     }
 
     /**
-     * Starts the chat in its project and links its inbox to the record it is about, and gives back the inbox.
+     * Starts the chat in its project and links its inbox to the record it is about.
      *
      * @param  StartedConversationData  $conversation
      * @param  CreateChatData  $data
      * @param  Option<string>  $project
      * @param  Option<RecordReference>  $subject
-     * @return Generator<int, ChatStartedInProject, mixed, InboxContract>
+     * @return Generator<int, ChatStartedInProject, mixed, void>
      */
     private function linkChat(
         StartedConversationData $conversation,
@@ -57,19 +56,17 @@ trait StartsChats
         Option $project = new None(),
         Option $subject = new None(),
     ): Generator {
-        $inbox = $this->inboxes->findOrFail($conversation->inboxId);
+        $inboxId = $conversation->inbox->id;
 
         foreach ($project as $project) {
-            yield new ChatStartedInProject($inbox->id, $conversation->agentActorId, $project, $data->folder);
+            yield new ChatStartedInProject($inboxId, $conversation->agentActorId, $project, $data->folder);
         }
 
         foreach ($subject as $subject) {
-            $source = RecordReference::to(Inbox::class, $inbox->id);
+            $source = RecordReference::to(Inbox::class, $inboxId);
 
             $this->commands->dispatch(new CreateLinkCommand($source->toText(), $subject->toText()));
         }
-
-        return $inbox;
     }
 
     /**

@@ -30,7 +30,7 @@ final readonly class UploadFilters extends ResourceFilters
      */
     public static function inInbox(string $inboxId): self
     {
-        return self::all()->where(static fn (ModelQuery $query): ModelQuery => $query->inInbox($inboxId));
+        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->inInbox($inboxId));
     }
 
     /**
@@ -38,7 +38,7 @@ final readonly class UploadFilters extends ResourceFilters
      */
     public static function forActor(Actor $actor): self
     {
-        return self::all()->where(static fn (ModelQuery $query): ModelQuery => $query->inInboxOf($actor));
+        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->inInboxOf($actor));
     }
 
     /**

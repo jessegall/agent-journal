@@ -10,6 +10,7 @@ use App\Engine\Actors\CurrentActor;
 use App\Engine\Actors\UserActorType;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\ChatDomain;
@@ -25,7 +26,18 @@ use Domain\Questions\Models\Question;
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class WriteQuestionAnswer implements Job
 {
-    public function __construct(public string $questionId, public int $number, public string $answer) {}
+    /**
+     * @param  string  $questionId
+     * @param  int  $number
+     * @param  string  $answer
+     * @param  Option<string>  $inboxId  the chat the question was raised in; none for one raised outside a chat
+     */
+    public function __construct(
+        public string $questionId,
+        public int $number,
+        public string $answer,
+        public Option $inboxId = new None(),
+    ) {}
 
     /**
      * Writes the answer once in the question's chat, so its agent always has it; an answer given by someone outside the
@@ -35,19 +47,19 @@ final readonly class WriteQuestionAnswer implements Job
     {
         $record = RecordReference::to(Question::class, $this->questionId);
 
-        foreach ($chat->chatIdShowing($record) as $inboxId) {
+        foreach ($this->inboxId as $inboxId) {
             $memberIds = $inboxes->find($inboxId, InboxFilters::all()->withMembers())
                 ->map(static fn (InboxContract $inbox): array => $inbox->memberActorIds())
                 ->getOrElse([]);
 
             if (in_array($current->actor()->getKey(), $memberIds, true)) {
-                $chat->writeReply($record, body: self::messageOf($this->number, $this->answer));
+                $chat->writeReply($inboxId, $record, self::messageOf($this->number, $this->answer));
 
                 continue;
             }
 
             foreach ($this->userOf($actors, $memberIds) as $userId) {
-                $this->writeAs($userId, $record, $chat, $current);
+                $this->writeAs($userId, $inboxId, $chat, $current);
             }
         }
     }
@@ -55,16 +67,18 @@ final readonly class WriteQuestionAnswer implements Job
     /**
      * Writes the answer as the user of the chat, naming who gave it.
      */
-    private function writeAs(string $userId, RecordReference $record, Chat $chat, CurrentActor $current): void
+    private function writeAs(string $userId, string $inboxId, Chat $chat, CurrentActor $current): void
     {
+        $record = RecordReference::to(Question::class, $this->questionId);
+
         $body = __('questions.jobs.write_question_answer.answer_of', [
             'name' => $current->actor()->name(),
             'number' => $this->number,
             'answer' => $this->answer,
         ]);
 
-        $current->actingAs($userId, static function () use ($chat, $record, $body): void {
-            $chat->writeReply($record, $body);
+        $current->actingAs($userId, static function () use ($chat, $inboxId, $record, $body): void {
+            $chat->writeReply($inboxId, $record, $body);
         });
     }
 

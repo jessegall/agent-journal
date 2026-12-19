@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Jobs;
 
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Tests\Support\SeedsChatQuestions;
@@ -47,7 +48,9 @@ final class WriteQuestionAnswerTest extends EngineTestCase
 
         $this->dispatch(new AnswerQuestionCommand($question->id, AnswerQuestionData::new(answer: 'Postgres')));
 
-        $this->app->call([new WriteQuestionAnswer($question->id, $question->number, 'Postgres'), 'handle']);
+        $again = new WriteQuestionAnswer($question->id, $question->number, 'Postgres', new Some($chat->id));
+
+        $this->app->call([$again, 'handle']);
 
         $this->assertCount(1, $this->messagesIn($chat->id));
     }

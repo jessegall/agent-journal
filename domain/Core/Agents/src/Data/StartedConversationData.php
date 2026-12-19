@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Data;
 
 use App\Engine\Data\JournalData;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
@@ -15,7 +16,6 @@ final class StartedConversationData extends JournalData
     public function __construct(
         #[Ulid]
         public readonly string $agentActorId,
-        #[Ulid]
-        public readonly string $inboxId,
+        public readonly InboxContract $inbox,
     ) {}
 }

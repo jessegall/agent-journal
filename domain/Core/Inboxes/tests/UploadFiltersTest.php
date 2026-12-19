@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests;
 
+use App\Engine\Domains\Exceptions\InvalidSelection;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Contracts\Inboxes;
@@ -28,17 +29,31 @@ final class UploadFiltersTest extends EngineTestCase
         Storage::fake('uploads');
     }
 
+    public function test_a_page_of_the_files_of_every_inbox_is_refused(): void
+    {
+        $inboxes = $this->domain(Inboxes::class);
+
+        $this->assertThrows(fn () => $inboxes->paginateUploads(10, UploadFilters::all()), InvalidSelection::class);
+    }
+
     public function test_a_member_finds_only_the_files_of_its_own_inboxes_with_their_total(): void
     {
         $stranger = $this->newActor();
 
-        $this->asActor($stranger, fn (): UploadContract => $this->uploadIn($this->inboxWith($stranger)->id, 'theirs.txt'));
+        $this->asActor(
+            $stranger,
+            fn (): UploadContract => $this->uploadIn($this->inboxWith($stranger)->id, 'theirs.txt'),
+        );
 
         $actor = $this->actor();
         $upload = $this->uploadIn($this->inboxWith($actor)->id, 'plan.txt');
         $files = $this->domain(Inboxes::class)->paginateUploads(10, UploadFilters::forActor($actor));
 
-        $this->assertSame([$upload->id], $files->getCollection()->map(static fn (UploadContract $upload): string => $upload->id)->values()->all());
+        $this->assertSame(
+            [$upload->id],
+            $files->getCollection()->map(static fn (UploadContract $upload): string => $upload->id)->values()->all(),
+        );
+
         $this->assertSame(1, $files->total());
     }
 
@@ -50,9 +65,16 @@ final class UploadFiltersTest extends EngineTestCase
         $this->uploadIn($inboxId, 'plan.txt');
 
         $named = $this->uploadIn($inboxId, '50%_plan.txt');
-        $files = $this->domain(Inboxes::class)->paginateUploads(10, UploadFilters::forActor($actor)->nameContains('%_'));
 
-        $this->assertSame([$named->id], $files->getCollection()->map(static fn (UploadContract $upload): string => $upload->id)->values()->all());
+        $files = $this->domain(Inboxes::class)->paginateUploads(
+            10,
+            UploadFilters::forActor($actor)->nameContains('%_'),
+        );
+
+        $this->assertSame(
+            [$named->id],
+            $files->getCollection()->map(static fn (UploadContract $upload): string => $upload->id)->values()->all(),
+        );
     }
 
     public function test_a_file_asked_in_another_inbox_is_not_given(): void
@@ -61,7 +83,10 @@ final class UploadFiltersTest extends EngineTestCase
         $upload = $this->uploadIn($this->inboxWith($actor)->id, 'plan.txt');
         $inboxes = $this->domain(Inboxes::class);
 
-        $this->assertTrue($inboxes->findUpload($upload->id, UploadFilters::inInbox($this->inboxWith($actor)->id))->isEmpty());
+        $this->assertTrue(
+            $inboxes->findUpload($upload->id, UploadFilters::inInbox($this->inboxWith($actor)->id))->isEmpty(),
+        );
+
         $this->assertTrue($inboxes->findUpload($upload->id)->isDefined());
     }
 

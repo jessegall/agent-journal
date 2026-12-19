@@ -618,6 +618,17 @@ final class Message extends ChildModel implements ApiRecordProvider, SequentialR
     }
 
     /**
+     * Reads only where a message is, who wrote it and when, without what it says.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function onlyHeaderColumns(Builder $query): void
+    {
+        $query->select(['id', 'inbox_id', 'actor_id', 'number', 'created_at']);
+    }
+
+    /**
      * Orders the messages oldest number first.
      *
      * @param  Builder<self>  $query

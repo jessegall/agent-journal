@@ -38,6 +38,7 @@ use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\Data\UpdateInboxData;
+use Domain\Core\Inboxes\Dto\MessageHeaderValue;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\InboxMember;
@@ -166,7 +167,11 @@ final readonly class InboxesApi implements Inboxes
     #[Override]
     public function messageHeaders(MessageFilters $filters): Collection
     {
-        return self::messagesWith($filters)->map(static fn (Message $message): MessageHeader => $message->asResource());
+        $filters->assertLoadsNothing();
+
+        $messages = $filters->recordsOf(Message::queryUnder(Inbox::query())->onlyHeaderColumns());
+
+        return $messages->map(static fn (Message $message): MessageHeader => MessageHeaderValue::from($message));
     }
 
     /**
@@ -186,7 +191,7 @@ final readonly class InboxesApi implements Inboxes
     #[Override]
     public function findMessages(MessageFilters $filters): Collection
     {
-        $messages = self::messagesWith($filters);
+        $messages = $filters->recordsOf(Message::queryUnder(Inbox::query()));
 
         $this->openFor($messages, $this->current->acting());
 
@@ -220,10 +225,12 @@ final readonly class InboxesApi implements Inboxes
         foreach (Option::ensure($origin) as $run) {
             $reply = new WriteTurnReplyCommand($inboxId, $run->runId, $data, $repliesTo);
 
-            return $this->commands->dispatch($reply);
+            return MessageHeaderValue::from($this->commands->dispatch($reply));
         }
 
-        return $this->commands->dispatch(new CreateMessageCommand($inboxId, $data, $repliesTo));
+        $message = $this->commands->dispatch(new CreateMessageCommand($inboxId, $data, $repliesTo));
+
+        return MessageHeaderValue::from($message);
     }
 
     /**
@@ -234,7 +241,9 @@ final readonly class InboxesApi implements Inboxes
     {
         $data = MessageReactionData::new($reaction);
 
-        return $this->commands->dispatch(new AddMessageReactionCommand($inboxId, $messageId, $data));
+        $message = $this->commands->dispatch(new AddMessageReactionCommand($inboxId, $messageId, $data));
+
+        return MessageHeaderValue::from($message);
     }
 
     /**
@@ -245,7 +254,9 @@ final readonly class InboxesApi implements Inboxes
     {
         $data = MessageReactionData::new($reaction);
 
-        return $this->commands->dispatch(new RemoveMessageReactionCommand($inboxId, $messageId, $data));
+        $message = $this->commands->dispatch(new RemoveMessageReactionCommand($inboxId, $messageId, $data));
+
+        return MessageHeaderValue::from($message);
     }
 
     // ----------[ Files ]----------
@@ -270,6 +281,8 @@ final readonly class InboxesApi implements Inboxes
     #[Override]
     public function paginateUploads(int $size, UploadFilters $filters): LengthAwarePaginator
     {
+        $filters->assertBounded();
+
         return $filters->applyTo(Upload::queryUnder(Inbox::query()))
             ->paginate($size)
             ->through(static fn (Upload $upload): UploadContract => $upload->asResource());
@@ -321,25 +334,6 @@ final readonly class InboxesApi implements Inboxes
     }
 
     /**
-     * The messages that fit the filters, by their id; refused for filters that could read every message.
-     *
-     * @param  MessageFilters  $filters
-     * @return Collection<string, Message>
-     */
-    private static function messagesWith(MessageFilters $filters): Collection
-    {
-        if ($filters->matchesNothing()) {
-            return new Collection();
-        }
-
-        $filters->assertBounded();
-
-        $messages = $filters->applyTo(Message::queryUnder(Inbox::query()))->get();
-
-        return $filters->inRequestedOrder($messages);
-    }
-
-    /**
      * Records the actor as a reader of those of the messages it has not read; nothing while nobody acts.
      *
      * @param  Collection<string, Message>  $messages
@@ -349,7 +343,8 @@ final readonly class InboxesApi implements Inboxes
     {
         foreach ($reader as $actor) {
             $messageIds = $messages->keys()->values()->all();
-            $unread = self::messagesWith(MessageFilters::acrossInboxes()->only($messageIds)->unreadBy($actor));
+            $filters = MessageFilters::acrossInboxes()->only($messageIds)->unreadBy($actor);
+            $unread = $filters->recordsOf(Message::queryUnder(Inbox::query())->onlyHeaderColumns());
 
             if ($unread->isNotEmpty()) {
                 $shown = $messages->only($unread->keys()->all());

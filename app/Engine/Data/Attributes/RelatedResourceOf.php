@@ -52,7 +52,13 @@ final readonly class RelatedResourceOf implements InjectsPropertyValue
             return Skipped::create();
         }
 
-        if (! self::isLoadedRelation($payload, $dataProperty)) {
+        $isLoaded = self::isLoadedRelation($payload, $dataProperty);
+
+        if (! $isLoaded && $dataProperty->type->isOptional) {
+            return Skipped::create();
+        }
+
+        if (! $isLoaded) {
             return self::emptyOf($dataProperty);
         }
 

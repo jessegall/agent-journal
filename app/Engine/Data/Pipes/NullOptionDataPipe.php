@@ -6,8 +6,11 @@ namespace App\Engine\Data\Pipes;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 use Override;
 use Spatie\LaravelData\DataPipes\DataPipe;
+use Spatie\LaravelData\Optional;
 use Spatie\LaravelData\Support\Creation\CreationContext;
 use Spatie\LaravelData\Support\DataClass;
 use Spatie\LaravelData\Support\DataProperty;
@@ -31,12 +34,42 @@ final class NullOptionDataPipe implements DataPipe
     public function handle(mixed $payload, DataClass $class, array $properties, CreationContext $creationContext): array
     {
         foreach ($class->properties as $name => $property) {
+            if (self::isLeftOut($property, $properties)) {
+                $properties[$name] = self::isSelectedIn($payload, $name) ? None::create() : Optional::create();
+
+                continue;
+            }
+
             if (self::isEmptyOption($property, $properties)) {
                 $properties[$name] = None::create();
             }
         }
 
         return $properties;
+    }
+
+    /**
+     * Whether the property tells a fact that was not selected apart from one that is none, and got no value.
+     *
+     * @param  DataProperty  $property
+     * @param  array<array-key, mixed>  $properties
+     * @return bool
+     */
+    private static function isLeftOut(DataProperty $property, array $properties): bool
+    {
+        if (! $property->type->isOptional || ! $property->type->acceptsType(Option::class)) {
+            return false;
+        }
+
+        return ! array_key_exists($property->name, $properties) || $properties[$property->name] instanceof Optional;
+    }
+
+    /**
+     * Whether the model the value class is made of was read with the fact, so it has none.
+     */
+    private static function isSelectedIn(mixed $payload, string $name): bool
+    {
+        return $payload instanceof Model && array_key_exists(Str::snake($name), $payload->getAttributes());
     }
 
     /**

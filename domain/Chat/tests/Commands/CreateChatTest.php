@@ -57,7 +57,7 @@ final class CreateChatTest extends EngineTestCase
 
         $created = $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data));
 
-        $chat = $this->domain(Inboxes::class)->findOrFail($created->id);
+        $chat = $this->domain(Inboxes::class)->findOrFail($created->inbox->id);
         $agent = Agent::query()->firstOrFail();
 
         $this->assertSame(self::LABEL, $chat->label);
@@ -185,7 +185,7 @@ final class CreateChatTest extends EngineTestCase
 
         $links = $this->app->make(LinkReader::class)->of($subject);
 
-        $this->assertCount(1, $links->where('source_id', $created->id)->where('target_id', $task->id));
+        $this->assertCount(1, $links->where('source_id', $created->inbox->id)->where('target_id', $task->id));
     }
 
     public function test_two_chats_share_the_hidden_profile_and_each_agent_reads_the_subject_and_the_first_message(): void
@@ -203,8 +203,11 @@ final class CreateChatTest extends EngineTestCase
         $created = $this->dispatch($this->subjectChat($task->id));
 
         $inboxes = $this->domain(Inboxes::class);
-        $message = $inboxes->findMessages(MessageFilters::inInbox($created->id)->last(1))->values()->sole();
-        $read = $this->app->make(MessageTextWriter::class)->textsOf($created->id, [$message->id], $this->actor())->text;
+        $message = $inboxes->findMessages(MessageFilters::inInbox($created->inbox->id)->last(1))->values()->sole();
+
+        $read = $this->app->make(MessageTextWriter::class)
+            ->textsOf($created->inbox->id, [$message->id], $this->actor())
+            ->text;
 
         $agentActorIds = $this->domain(Agents::class)->paginate(10, AgentFilters::all())->pluck('actorId')->all();
 

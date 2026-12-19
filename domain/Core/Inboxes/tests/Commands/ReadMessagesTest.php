@@ -28,7 +28,7 @@ final class ReadMessagesTest extends EngineTestCase
         $first = $this->asActor($writer, fn () => $write('First'));
         $second = $this->asActor($writer, fn () => $write('Second'));
 
-        $this->dispatch(new ReadMessagesCommand([$inbox->id], [$first->id => $first->version]));
+        $this->dispatch(new ReadMessagesCommand([$inbox->id], [$first->id => 1]));
 
         $this->assertSame(
             [$second->id],
@@ -48,13 +48,13 @@ final class ReadMessagesTest extends EngineTestCase
             new UpdateMessageCommand($inbox->id, $shown->id, UpdateMessageData::new('Second')),
         ));
 
-        $inboxes->read($inbox->id, [$shown->id => $shown->version]);
+        $inboxes->read($inbox->id, [$shown->id => 1]);
 
         $unread = MessageFilters::inInbox($inbox->id)->unreadBy($reader);
 
         $this->assertSame([$shown->id], $inboxes->messageHeaders($unread)->keys()->all());
 
-        $inboxes->read($inbox->id, [$shown->id => $shown->version + 1]);
+        $inboxes->read($inbox->id, [$shown->id => 2]);
 
         $this->assertSame([], $inboxes->messageHeaders($unread)->keys()->all());
     }
@@ -73,7 +73,7 @@ final class ReadMessagesTest extends EngineTestCase
 
             $inboxIds[] = $inbox->id;
 
-            $versions[$message->id] = $message->version;
+            $versions[$message->id] = 1;
         }
 
         $this->dispatch(new ReadMessagesCommand($inboxIds, $versions));
@@ -91,7 +91,7 @@ final class ReadMessagesTest extends EngineTestCase
         $inbox = $inboxes->create(label: 'Team', members: [$writer]);
         $message = $this->asActor($writer, fn () => $inboxes->send($inbox->id, 'Open'));
 
-        $this->dispatch(new ReadMessagesCommand([$inbox->id], [$message->id => $message->version]));
+        $this->dispatch(new ReadMessagesCommand([$inbox->id], [$message->id => 1]));
 
         $this->assertDatabaseCount('message_readers', 1);
     }

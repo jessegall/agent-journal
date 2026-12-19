@@ -43,6 +43,11 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 {
     use StartsTerminalChats;
 
+    /**
+     * What the message says.
+     */
+    private const string WORDS = 'Hello';
+
     public function test_a_message_to_a_terminal_agent_starts_no_turn_and_stays_one_waiting_message(): void
     {
         $this->actor();
@@ -69,7 +74,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $run = $this->dispatch($command);
         $chat = TerminalChat::query()->forAgent($run->actorId)->firstOrFail();
         $inboxes = $this->domain(Inboxes::class);
-        $message = $inboxes->send($chat->inbox_id, 'Hello');
+        $message = $inboxes->send($chat->inbox_id, self::WORDS);
 
         $this->app->call([new ReplyToMessage($run->actorId, $chat->inbox_id, $message->id), 'handle']);
         $this->app->call([new ReplyToMessage($run->actorId, $chat->inbox_id, $message->id), 'handle']);
@@ -94,8 +99,8 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         );
 
         $this->assertSame(1, DriverRun::query()->count());
-        $this->assertSame(1, substr_count($firstContext, $message->body));
-        $this->assertStringNotContainsString($message->body, $nextContext);
+        $this->assertSame(1, substr_count($firstContext, self::WORDS));
+        $this->assertStringNotContainsString(self::WORDS, $nextContext);
     }
 
     public function test_a_waiting_message_reaches_a_terminal_agent_with_the_prompt_that_wakes_it(): void
@@ -123,7 +128,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $run = $this->dispatch($command);
         $chat = TerminalChat::query()->forAgent($run->actorId)->firstOrFail();
-        $message = $this->domain(Inboxes::class)->send($chat->inbox_id, 'Hello');
+        $message = $this->domain(Inboxes::class)->send($chat->inbox_id, self::WORDS);
 
         $this->app->call([new ReplyToMessage($run->actorId, $chat->inbox_id, $message->id), 'handle']);
 
@@ -137,7 +142,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $context = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse('');
 
-        $this->assertStringContainsString($message->body, $context);
+        $this->assertStringContainsString(self::WORDS, $context);
     }
 
     public function test_a_message_handed_to_a_terminal_agent_with_its_prompt_is_read_by_the_agent_afterwards(): void
@@ -166,7 +171,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $run = $this->dispatch($command);
         $chat = TerminalChat::query()->forAgent($run->actorId)->firstOrFail();
         $inboxes = $this->domain(Inboxes::class);
-        $message = $inboxes->send($chat->inbox_id, 'Hello');
+        $message = $inboxes->send($chat->inbox_id, self::WORDS);
 
         $this->app->call([new ReplyToMessage($run->actorId, $chat->inbox_id, $message->id), 'handle']);
 
@@ -190,14 +195,14 @@ final class TerminalAgentRunnerTest extends EngineTestCase
             fn () => $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse(''),
         );
 
-        $this->assertStringContainsString($message->body, $context);
+        $this->assertStringContainsString(self::WORDS, $context);
 
         $this->assertSame(
             [],
             $inboxes->messageHeaders(MessageFilters::inInbox($chat->inbox_id)->unreadBy($agent))->keys()->all(),
         );
 
-        $this->assertStringNotContainsString($message->body, $again);
+        $this->assertStringNotContainsString(self::WORDS, $again);
     }
 
     public function test_a_waiting_message_the_agent_has_read_already_is_not_handed_to_it_again(): void
@@ -226,7 +231,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $run = $this->dispatch($command);
         $chat = TerminalChat::query()->forAgent($run->actorId)->firstOrFail();
         $inboxes = $this->domain(Inboxes::class);
-        $message = $inboxes->send($chat->inbox_id, 'Hello');
+        $message = $inboxes->send($chat->inbox_id, self::WORDS);
 
         $this->app->call([new ReplyToMessage($run->actorId, $chat->inbox_id, $message->id), 'handle']);
 
@@ -246,7 +251,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $context = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse('');
 
-        $this->assertStringNotContainsString($message->body, $context);
+        $this->assertStringNotContainsString(self::WORDS, $context);
     }
 
     public function test_a_message_a_turn_may_have_handed_over_is_not_handed_to_the_terminal_too(): void
@@ -278,7 +283,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         Queue::fake([ReplyToMessage::class]);
 
-        $message = $inboxes->send($chat->inbox_id, 'Hello');
+        $message = $inboxes->send($chat->inbox_id, self::WORDS);
 
         $observation = new DeliveryObservation("chat:{$chat->inbox_id}", [$message->id], TurnDeliveryStatus::Sending);
 
@@ -296,7 +301,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $context = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse('');
 
-        $this->assertStringNotContainsString($message->body, $context);
+        $this->assertStringNotContainsString(self::WORDS, $context);
     }
 
     public function test_a_terminal_agent_is_given_the_journals_text_when_its_session_starts(): void

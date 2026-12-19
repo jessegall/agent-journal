@@ -56,7 +56,7 @@ final readonly class CreateDraftHandler extends CommandHandler
         }
 
         foreach ($command->newChat as $drafterChat) {
-            return new Some($this->inboxes->findOrFail($this->startChat($drafterChat)));
+            return new Some($this->startChat($drafterChat));
         }
 
         return None::create();
@@ -71,15 +71,17 @@ final readonly class CreateDraftHandler extends CommandHandler
     }
 
     /**
-     * Starts the drafter's chat, working in no project, and gives back the id of its inbox.
+     * Starts the drafter's chat, working in no project, and gives back its inbox.
      */
-    private function startChat(DrafterChatData $newChat): string
+    private function startChat(DrafterChatData $newChat): InboxContract
     {
-        return $this->chat->createChat(
+        $conversation = $this->chat->createChat(
             $newChat->accountId,
             label: __('autofill.commands.create_draft.drafter'),
             model: $newChat->model,
             effort: $newChat->effort,
         );
+
+        return $conversation->inbox;
     }
 }

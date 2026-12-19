@@ -42,7 +42,7 @@ final readonly class StartConversationHandler extends CommandHandler
 
         return StartedConversationData::from([
             'agentActorId' => $agent->actor_id,
-            'inboxId' => $inbox->id,
+            'inbox' => $inbox,
         ]);
     }
 }

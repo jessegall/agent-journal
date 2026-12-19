@@ -24,13 +24,6 @@ interface InboxContract extends ApiRecord
     public bool $isArchived { get; }
 
     /**
-     * Where the tab of the actor of the filters stands; none for an actor who is no member.
-     *
-     * @var Option<float>
-     */
-    public Option $tabPosition { get; }
-
-    /**
      * How many messages the actor of the filters has not read.
      *
      * @return int
@@ -38,6 +31,15 @@ interface InboxContract extends ApiRecord
      * @throws RelationNotSelected when the count was not selected
      */
     public function unreadCount(): int;
+
+    /**
+     * Where the actor's tab of the inbox stands; none when the actor is no member.
+     *
+     * @return Option<float>
+     *
+     * @throws RelationNotSelected when the tab position was not selected
+     */
+    public function tabPosition(): Option;
 
     /**
      * The ids of the actors in the inbox.

@@ -75,6 +75,11 @@ final class ResourceShapeWriter extends CodeGenerator
     private const array ID_RULES = ['ExternalId', 'Ulid', 'Uuid'];
 
     /**
+     * The type of an Option whose fact may not have been selected at all.
+     */
+    private const string SELECTED_OPTION = 'Option|Optional';
+
+    /**
      * The file of every Resource the steps wrote, for the generator to hand back.
      *
      * @var list<TreeFile>
@@ -195,8 +200,12 @@ final class ResourceShapeWriter extends CodeGenerator
      * @param  string  $resourceName
      * @param  list<ResourceProperty>  $properties
      */
-    private function writeConstructor(TreeFile $file, ClassLike $resource, string $resourceName, array $properties): void
-    {
+    private function writeConstructor(
+        TreeFile $file,
+        ClassLike $resource,
+        string $resourceName,
+        array $properties,
+    ): void {
         $constructor = $resource->getMethod('__construct');
 
         if ($constructor === null) {
@@ -251,7 +260,7 @@ final class ResourceShapeWriter extends CodeGenerator
      */
     private static function parameterOf(ResourceProperty $property, Param|null $existing = null): Param
     {
-        $type = self::typeNodeOf($property->type);
+        $type = self::typeNodeOf(self::keepsSelection($property, $existing) ? self::SELECTED_OPTION : $property->type);
         $groups = array_values(array_filter($existing->attrGroups ?? [], self::isCustomAttribute(...)));
 
         if ($property->collectionOf !== null) {
@@ -275,13 +284,26 @@ final class ResourceShapeWriter extends CodeGenerator
     }
 
     /**
+     * Whether a user declared the Option so that a fact that was not selected stays apart from one that is none.
+     */
+    private static function keepsSelection(ResourceProperty $property, Param|null $existing = null): bool
+    {
+        return $property->type === 'Option' && $existing !== null
+            && self::typeTextOf($existing) === self::SELECTED_OPTION;
+    }
+
+    /**
      * The parameter without the rules of an id.
      */
     private static function withoutIdRules(Param $parameter): Param
     {
         $kept = array_filter(
             $parameter->attrGroups,
-            static fn (AttributeGroup $group): bool => ! in_array($group->attrs[0]->name->getLast(), self::ID_RULES, true),
+            static fn (AttributeGroup $group): bool => ! in_array(
+                $group->attrs[0]->name->getLast(),
+                self::ID_RULES,
+                true,
+            ),
         );
 
         if (count($kept) === count($parameter->attrGroups)) {
@@ -379,6 +401,10 @@ final class ResourceShapeWriter extends CodeGenerator
             $name = self::nameOf($parameter);
             $type = $documented[$name] ?? self::typeTextOf($parameter);
 
+            if (self::typeTextOf($parameter) === self::SELECTED_OPTION && ! str_ends_with($type, '|Optional')) {
+                $type .= '|Optional';
+            }
+
             $lines[] = "     * @param  {$type}  \${$name}";
         }
 
@@ -461,7 +487,13 @@ final class ResourceShapeWriter extends CodeGenerator
     {
         $printer = new Standard();
 
-        return implode(', ', array_map($printer->prettyPrint(...), array_map(static fn (Param $parameter): array => [$parameter], $parameters)));
+        return implode(
+            ', ',
+            array_map(
+                $printer->prettyPrint(...),
+                array_map(static fn (Param $parameter): array => [$parameter], $parameters),
+            ),
+        );
     }
 
     // ----------[ Tests ]----------

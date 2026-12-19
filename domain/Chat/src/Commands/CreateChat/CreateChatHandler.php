@@ -11,7 +11,7 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use Domain\Chat\Commands\Concerns\StartsChats;
 use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Core\Agents\Contracts\Agents;
-use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Profiles\Contracts\Profiles;
 use Generator;
@@ -30,11 +30,11 @@ final readonly class CreateChatHandler extends CommandHandler
 
     /**
      * Creates the chat's agent and its inbox in one transaction, puts the agent on the chosen or hidden profile, writes the first message, and
-     * gives back the inbox.
+     * gives back both.
      *
      * @param  CreateChatCommand  $command
      * @param  Account  $account
-     * @return Generator<int, ChatStartedInProject, mixed, InboxContract>
+     * @return Generator<int, ChatStartedInProject, mixed, StartedConversationData>
      */
     public function handle(CreateChatCommand $command, Account $account): Generator
     {
@@ -42,13 +42,13 @@ final readonly class CreateChatHandler extends CommandHandler
 
         $this->addToProfile($conversation->agentActorId, $command);
 
-        $inbox = yield from $this->linkChat($conversation, $command->data, $command->project, $command->subject);
+        yield from $this->linkChat($conversation, $command->data, $command->project, $command->subject);
 
         foreach ($command->message as $message) {
-            $this->inboxes->send($inbox->id, body: $message->body, files: $message->files);
+            $this->inboxes->send($conversation->inbox->id, body: $message->body, files: $message->files);
         }
 
-        return $inbox;
+        return $conversation;
     }
 
     /**

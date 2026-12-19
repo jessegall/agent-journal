@@ -373,11 +373,11 @@ abstract class ChatPageLayout extends PageObject implements Screen
     }
 
     /**
-     * Where the viewer's tab of the inbox stands; last for an inbox read without its position.
+     * Where the viewer's tab of the inbox stands; last for an inbox the viewer is no member of.
      */
     private static function tabPositionOf(InboxContract $inbox): float
     {
-        return $inbox->tabPosition->getOrElse(INF);
+        return $inbox->tabPosition()->getOrElse(INF);
     }
 
     /**

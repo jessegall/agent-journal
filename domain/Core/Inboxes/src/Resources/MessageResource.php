@@ -23,6 +23,7 @@ use Illuminate\Support\Collection;
 use Override;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+use Spatie\LaravelData\Optional;
 
 /**
  * A message as it is sent out.
@@ -48,7 +49,7 @@ final class MessageResource extends JournalResource implements ActionNotice, Mes
      * @param  Option<Collection<int, MessageReaderResource>>  $readers
      * @param  Option<Collection<int, MessageReceiptResource>>  $receipts
      * @param  Option<Collection<int, MessageResource>>  $replies
-     * @param  Option<MessageResource>  $repliesToMessage
+     * @param  Option<MessageResource>|Optional  $repliesToMessage
      * @param  Option<InboxResource>  $root
      * @param  Option<Collection<int, UploadResource>>  $uploads
      */
@@ -75,7 +76,7 @@ final class MessageResource extends JournalResource implements ActionNotice, Mes
         #[RelatedResourceOf(Message::class)]
         public readonly Option $replies,
         #[RelatedResourceOf(Message::class)]
-        public readonly Option $repliesToMessage,
+        public readonly Option|Optional $repliesToMessage,
         #[RelatedResourceOf(Inbox::class)]
         public readonly Option $root,
         #[RelatedResourceOf(Upload::class)]
@@ -106,7 +107,7 @@ final class MessageResource extends JournalResource implements ActionNotice, Mes
     #[Override]
     public function quotedMessage(): Option
     {
-        if ($this->repliesToMessageId->isDefined() && $this->repliesToMessage->isEmpty()) {
+        if ($this->repliesToMessage instanceof Optional) {
             throw RelationNotSelected::named('repliesToMessage');
         }
 
@@ -119,7 +120,7 @@ final class MessageResource extends JournalResource implements ActionNotice, Mes
     #[Override]
     public function attachedUploads(): Collection
     {
-        return $this->uploads->getOrThrow(RelationNotSelected::named('uploads'));
+        return $this->uploads->getOrThrow(RelationNotSelected::named('uploads'))->collect();
     }
 
     /**
@@ -128,7 +129,7 @@ final class MessageResource extends JournalResource implements ActionNotice, Mes
     #[Override]
     public function givenReactions(): Collection
     {
-        return $this->reactions->getOrThrow(RelationNotSelected::named('reactions'));
+        return $this->reactions->getOrThrow(RelationNotSelected::named('reactions'))->collect();
     }
 
     /**

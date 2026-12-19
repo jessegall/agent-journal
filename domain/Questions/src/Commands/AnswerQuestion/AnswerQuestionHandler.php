@@ -22,7 +22,7 @@ final readonly class AnswerQuestionHandler extends CommandHandler
     {
         $question->answer($data);
 
-        yield new WriteQuestionAnswer($command->questionId, $question->number, $data->answer);
+        yield new WriteQuestionAnswer($command->questionId, $question->number, $data->answer, $question->inbox_id);
         yield new UndockQuestion($command->questionId);
 
         return $question;
