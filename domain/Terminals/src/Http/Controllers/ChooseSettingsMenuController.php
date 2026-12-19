@@ -11,7 +11,7 @@ use App\Http\Middleware\ActAsDriverRun;
 use App\Http\TerminalMenus\Data\MenuResponseData;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\Agents;
-use Domain\Projects\Resources\ProjectResource;
+use Domain\Projects\Contracts\ProjectContract;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Exceptions\StartChoiceRefused;
 use Domain\Terminals\Http\Requests\ChooseSettingsMenuRequest;
@@ -138,7 +138,7 @@ final readonly class ChooseSettingsMenuController
     /**
      * Keeps the chosen way to reach the program on the owner's local account of it.
      */
-    private function keepDeliveryMethod(ProjectResource $project, StartSelection $chosen): void
+    private function keepDeliveryMethod(ProjectContract $project, StartSelection $chosen): void
     {
         $local = $this->settings->localAccountOf($project, $chosen);
         $deliveryMethod = $this->start->deliveryMethodFor($project, $chosen);

@@ -12,7 +12,6 @@ use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\LinkProjectFolderData;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLink;
-use Domain\Projects\ProjectsApi;
 
 /**
  * Seeds projects whose link waits, and the reports of a link script.
@@ -55,8 +54,6 @@ trait SeedsLinks
      */
     private function waitingProjectOf(Actor $actor, CreateProjectData $data): array
     {
-        $projects = $this->domain(ProjectsApi::class);
-
         $created = $this->asActor(
             $actor,
             fn () => $this->dispatch(

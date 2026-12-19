@@ -6,8 +6,8 @@ namespace Domain\Delegation\Data;
 
 use App\Engine\Data\JournalData;
 use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Projects\Contracts\ProjectCheckoutContract;
 use Domain\Projects\Enums\DispatchMode;
-use Domain\Projects\Resources\ProjectCheckoutResource;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
@@ -23,7 +23,7 @@ final class DispatchedAgentData extends JournalData
         public readonly string $inboxId,
         public readonly DispatchMode $workspaceMode,
         public readonly bool $isReadOnly,
-        public readonly ProjectCheckoutResource $checkout,
+        public readonly ProjectCheckoutContract $checkout,
     ) {}
 
     /**
@@ -32,7 +32,7 @@ final class DispatchedAgentData extends JournalData
     public static function of(
         AgentContract $child,
         AgentContract $parent,
-        ProjectCheckoutResource $checkout,
+        ProjectCheckoutContract $checkout,
         DispatchMode $mode,
         string $inboxId,
     ): self {
@@ -52,7 +52,7 @@ final class DispatchedAgentData extends JournalData
     public static function ofAssignment(
         AgentContract $child,
         AgentContract $parent,
-        ProjectCheckoutResource $checkout,
+        ProjectCheckoutContract $checkout,
         string $inboxId,
     ): self {
         $mode = DispatchMode::Worktree;

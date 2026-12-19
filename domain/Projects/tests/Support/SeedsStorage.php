@@ -37,7 +37,6 @@ use Domain\Projects\Jobs\RestoreBackupIntoVolume;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectBackup;
 use Domain\Projects\Models\ProjectStorage;
-use Domain\Projects\ProjectsApi;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Str;
@@ -55,7 +54,6 @@ trait SeedsStorage
      */
     private function projectIn(string $folder): Project
     {
-        $projects = $this->domain(ProjectsApi::class);
         $given = Option::fromValue($folder);
         $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Atlas', folder: $given)));
 

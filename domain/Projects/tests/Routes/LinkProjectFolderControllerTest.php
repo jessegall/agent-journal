@@ -11,7 +11,6 @@ use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Http\Controllers\LinkProjectFolderController;
 use Domain\Projects\Models\Project;
-use Domain\Projects\ProjectsApi;
 
 #[Tests(LinkProjectFolderController::class)]
 final class LinkProjectFolderControllerTest extends EngineTestCase
@@ -55,7 +54,6 @@ final class LinkProjectFolderControllerTest extends EngineTestCase
     private function waitingProject(): array
     {
         $actor = $this->actor();
-        $projects = $this->domain(ProjectsApi::class);
 
         $created = $this->dispatch(
             new CreateProjectCommand(CreateProjectData::new(name: 'Journal', folder: '/projects/journal')),

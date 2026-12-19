@@ -10,7 +10,6 @@ use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Http\Pages\AddProject\ProjectAddedPage;
 use Domain\Projects\Jobs\InspectFolder;
-use Domain\Projects\ProjectsApi;
 use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia;
 
@@ -24,8 +23,6 @@ final class ProjectAddedPageTest extends EngineTestCase
         Bus::fake([InspectFolder::class]);
 
         $this->actor();
-
-        $projects = $this->domain(ProjectsApi::class);
 
         $this->dispatch(
             new CreateProjectCommand(CreateProjectData::new(name: 'Atlas', folder: '/Users/someone/projects/atlas')),

@@ -13,7 +13,7 @@ use Domain\Integrations\Enums\RepositoryVisibility;
 use Domain\Integrations\Exceptions\RepositoryPublicationRefused;
 use Domain\Integrations\Jobs\PublishRepository;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
-use Domain\Projects\ProjectsApi;
+use Domain\Projects\Contracts\Projects;
 use Illuminate\Support\Facades\Queue;
 
 #[CommandTest(CreateRepositoryPublicationCommand::class)]
@@ -54,7 +54,7 @@ final class CreateRepositoryPublicationTest extends EngineTestCase
         $account = $this->connectedAccount($actor);
         $project = $this->publishableProject();
 
-        $this->domain(ProjectsApi::class)->update($project->id, remote: 'https://github.com/octo-test/elsewhere.git');
+        $this->domain(Projects::class)->changeRemote($project->id, 'https://github.com/octo-test/elsewhere.git');
 
         $this->expectExceptionObject(RepositoryPublicationRefused::notPublishable());
 

@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Domain\Terminals\Commands\StartTerminalSession;
 
 use App\Engine\Bus\Attributes\Atomic;
+use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Resources\DriverRunResource;
+use Domain\Projects\Models\Project;
 use Domain\Terminals\Commands\TerminalCommand;
 use Domain\Terminals\Data\CreateTerminalChatData;
 use Domain\Terminals\Data\TerminalAgentData;
@@ -37,6 +39,7 @@ final readonly class StartTerminalSessionCommand extends TerminalCommand impleme
      * @param  Option<string>  $accountId
      */
     public function __construct(
+        #[Target(Project::class)]
         public string $projectId,
         public TerminalAgentData $data,
         public string $tokenHash,

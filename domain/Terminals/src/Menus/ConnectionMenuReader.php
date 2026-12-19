@@ -10,8 +10,8 @@ use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use App\Http\TerminalMenus\Actions\OpenPage;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
-use Domain\Projects\ProjectsApi;
-use Domain\Projects\Resources\ProjectResource;
+use Domain\Projects\Contracts\ProjectContract;
+use Domain\Projects\Contracts\Projects;
 use Domain\Projects\SetupOptionReader;
 use Domain\Terminals\Dto\StartSelection;
 
@@ -25,13 +25,13 @@ final readonly class ConnectionMenuReader
         private StartMenuTabReader $tabs,
         private AccountProviderRegistry $providers,
         private SetupOptionReader $options,
-        private ProjectsApi $projects,
+        private Projects $projects,
     ) {}
 
     /**
      * The connection tab of the folder's project, keeping the start's choices.
      */
-    public function connectionMenuOf(ProjectResource $project, StartSelection $selection): ConnectionMenu
+    public function connectionMenuOf(ProjectContract $project, StartSelection $selection): ConnectionMenu
     {
         $frame = $this->tabs->frameOf($project, $selection);
         $connectionItems = $this->connectionItemsOf($project);
@@ -43,10 +43,10 @@ final readonly class ConnectionMenuReader
     /**
      * The folder, and each program with how it signs in; the journal and the project stand under the tab's title.
      *
-     * @param  ProjectResource  $project
+     * @param  ProjectContract  $project
      * @return list<TerminalMenuItemData>
      */
-    private function connectionItemsOf(ProjectResource $project): array
+    private function connectionItemsOf(ProjectContract $project): array
     {
         $folder = TerminalMenuItemData::of(
             'folder',

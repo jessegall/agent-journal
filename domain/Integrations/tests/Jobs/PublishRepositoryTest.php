@@ -16,8 +16,8 @@ use Domain\Integrations\Exceptions\RepositoryPublicationRefused;
 use Domain\Integrations\Jobs\PublishRepository;
 use Domain\Integrations\Models\RepositoryPublication;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Domain\Projects\Contracts\Projects;
 use Domain\Projects\Models\Project;
-use Domain\Projects\ProjectsApi;
 use Domain\Projects\Resources\ProjectResource;
 use Illuminate\Http\Client\Request;
 use Illuminate\Process\ProcessResult;
@@ -44,7 +44,7 @@ final class PublishRepositoryTest extends EngineTestCase
         $this->runJob($publication);
 
         $pushes = $this->pushes();
-        $volume = $this->domain(ProjectsApi::class)->repositoryVolumeOf($project->id)->get();
+        $volume = $this->domain(Projects::class)->findOrFail($project->id)->repositoryVolume->get();
         $remote = Project::query()->findOrFail($project->id)->remoteAddress();
 
         $this->assertSame(RepositoryPublicationStatus::Published, $publication->fresh()->status);
@@ -87,7 +87,7 @@ final class PublishRepositoryTest extends EngineTestCase
     {
         [$project, $publication] = $this->publishing(self::NAME);
 
-        $this->domain(ProjectsApi::class)->update($project->id, remote: 'https://github.com/octo-test/elsewhere.git');
+        $this->domain(Projects::class)->changeRemote($project->id, 'https://github.com/octo-test/elsewhere.git');
 
         $this->runJob($publication);
 

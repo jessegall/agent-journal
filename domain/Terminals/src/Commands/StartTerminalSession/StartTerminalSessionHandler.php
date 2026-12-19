@@ -19,14 +19,14 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
-use Domain\Chat\ChatApi;
+use Domain\Chat\Contracts\Chat;
 use Domain\Core\Actors\Contracts\Actors;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\Agents;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Models\Project;
-use Domain\Projects\ProjectsApi;
 use Domain\Terminals\Exceptions\TerminalAccountRefused;
 use Domain\Terminals\Jobs\AddAgentToChosenProfile;
 use Domain\Terminals\Models\TerminalChat;
@@ -38,10 +38,9 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
     public function __construct(
         private Actors $actors,
         private Agents $agents,
-        private ChatApi $chats,
+        private Chat $chats,
         private Inboxes $inboxes,
         private CommandBus $commands,
-        private ProjectsApi $projects,
     ) {}
 
     /**
@@ -49,10 +48,11 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
      * a start code that made a chat before gives back that chat's run.
      *
      * @param  StartTerminalSessionCommand  $command
+     * @param  ProjectContract  $project
      * @param  Actor  $actor
      * @return Generator<int, AddAgentToChosenProfile|PublishAgentFilesCommand, mixed, DriverRun|DriverRunResource>
      */
-    public function handle(StartTerminalSessionCommand $command, Actor $actor): Generator
+    public function handle(StartTerminalSessionCommand $command, ProjectContract $project, Actor $actor): Generator
     {
         $startedChat = TerminalChat::query()->withStartCode($command->chat->startCode)->option();
         $isStartedBefore = $startedChat->isDefined();
@@ -64,7 +64,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
         $local = Account::query()->localOf($command->authenticatedActorId, $command->provider)->option();
         $chosen = $command->accountId->map(self::usableAccount($command, ?));
 
-        return yield from $this->startChat($command, $actor, $local, $chosen);
+        return yield from $this->startChat($command, $project, $actor, $local, $chosen);
     }
 
     /**
@@ -72,6 +72,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
      * or else the local one, the driver run of that agent working in the project, and the terminal chat that holds them.
      *
      * @param  StartTerminalSessionCommand  $command
+     * @param  ProjectContract  $project
      * @param  Actor  $actor
      * @param  Option<Account>  $local
      * @param  Option<Account>  $chosen
@@ -79,11 +80,11 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
      */
     private function startChat(
         StartTerminalSessionCommand $command,
+        ProjectContract $project,
         Actor $actor,
         Option $local = new None(),
         Option $chosen = new None(),
     ): Generator {
-        $workingFolder = $this->projects->workingFolderOf($command->projectId);
         $isLocalNeeded = $local->isEmpty();
 
         if ($isLocalNeeded) {
@@ -112,10 +113,9 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
             $command->tokenHash,
             $command->data->driver,
             DriverRunType::Terminal,
-            workingFolder: $workingFolder,
+            workingFolder: $project->folderLocation,
         ));
 
-        $project = $this->projects->findOrFail($command->projectId);
         $agent = $this->actors->findOrFail($agentActorId);
         $inbox = $this->inboxes->findOrFail($inboxId);
         $run = DriverRun::query()->whereKey($createdRun->id)->firstOrFail();

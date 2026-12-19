@@ -5,16 +5,21 @@ declare(strict_types=1);
 namespace Domain\Projects;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\Contracts\DomainApi;
+use App\Engine\Domains\Concerns\AccessesResources;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Projects\Commands\ChooseProjectTransfer\ChooseProjectTransferCommand;
-use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Commands\ImportProject\ImportProjectCommand;
 use Domain\Projects\Commands\ReserveImportDestination\ReserveImportDestinationCommand;
 use Domain\Projects\Commands\StartSubagentCheckout\StartSubagentCheckoutCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
+use Domain\Projects\Contracts\ImportOperation;
+use Domain\Projects\Contracts\ProjectCheckoutContract;
+use Domain\Projects\Contracts\ProjectContract;
+use Domain\Projects\Contracts\Projects;
 use Domain\Projects\Data\ChooseProjectTransferData;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\StartSubagentCheckoutData;
@@ -27,82 +32,39 @@ use Domain\Projects\Enums\DispatchMode;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectLink;
-use Domain\Projects\Resources\ProjectCheckoutResource;
 use Domain\Projects\Resources\ProjectResource;
-use Domain\Projects\Resources\StorageOperationResource;
-use Spatie\LaravelData\Optional;
+use Override;
 
 /**
- * The reads and writes of the Projects domain.
+ * The reads and writes of the projects for other domains.
  */
-final readonly class ProjectsApi implements DomainApi
+final readonly class ProjectsApi implements Projects
 {
+    /**
+     * @use AccessesResources<Project, ProjectResource, ProjectFilters>
+     */
+    use AccessesResources;
+
     public function __construct(private CommandBus $commands) {}
 
-    // ----------[ Reads ]----------
-
     /**
-     * The project with the id, if there is one.
-     *
-     * @param  string  $id
-     * @return Option<ProjectResource>
+     * {@inheritDoc}
      */
-    public function find(string $id): Option
-    {
-        return Project::findById($id)->map(static fn (Project $project): ProjectResource => $project->asResource());
-    }
-
-    /**
-     * Returns the project with the id, and fails when there is none.
-     */
-    public function findOrFail(string $id): ProjectResource
-    {
-        return Project::query()->findOrFail($id)->asResource();
-    }
-
-    /**
-     * The project a linked folder's key belongs to.
-     *
-     * @param  string  $key
-     * @return Option<ProjectResource>
-     */
+    #[Override]
     public function findByLinkKey(string $key): Option
     {
         $digest = ProjectLink::digestOf($key);
 
-        $project = Project::query()->linkedByKeyDigest($digest)->option();
-
-        return $project->map(static fn (Project $linked): Project => $linked->holdingProject())->map(
-            static fn (Project $project): ProjectResource => $project->asResource(),
-        );
+        return Project::query()
+            ->linkedByKeyDigest($digest)
+            ->option()
+            ->map(static fn (Project $linked): ProjectContract => $linked->holdingProject()->asResource());
     }
 
     /**
-     * The name of the volume that holds the project's files; none for files elsewhere.
-     *
-     * @param  string  $projectId
-     * @return Option<string>
+     * {@inheritDoc}
      */
-    public function repositoryVolumeOf(string $projectId): Option
-    {
-        $project = Project::query()->findOrFail($projectId);
-
-        return $project->repositoryVolume();
-    }
-
-    /**
-     * The volume one try of an import fills: being made, waiting for its files at its location, or failed with why.
-     */
-    public function importDestinationOf(string $projectId, string $operationId): ImportDestination
-    {
-        $project = Project::query()->findOrFail($projectId);
-
-        return $project->importDestination($operationId);
-    }
-
-    /**
-     * The project's connection with the folder it is linked to on a user's machine, and the state of its newest copy.
-     */
+    #[Override]
     public function connectionOf(string $projectId): ProjectConnection
     {
         $project = Project::query()->findOrFail($projectId);
@@ -111,26 +73,9 @@ final readonly class ProjectsApi implements DomainApi
     }
 
     /**
-     * The folder a run in the project works in, read with the project locked until the command ends; none while the
-     * project has no folder.
-     *
-     * @param  string  $projectId
-     * @return Option<string>
+     * {@inheritDoc}
      */
-    public function workingFolderOf(string $projectId): Option
-    {
-        $project = Project::query()->lockForUpdate()->findOrFail($projectId);
-
-        return $project->folderLocation();
-    }
-
-    /**
-     * Where a transfer of the project stands; none when the project has no transfer of that id.
-     *
-     * @param  string  $projectId
-     * @param  string  $transferId
-     * @return Option<TransferState>
-     */
+    #[Override]
     public function transferStateOf(string $projectId, string $transferId): Option
     {
         $project = Project::query()->findOrFail($projectId);
@@ -142,11 +87,10 @@ final readonly class ProjectsApi implements DomainApi
         return new Some(TransferState::from($project->getTransfer($transferId)));
     }
 
-    // ----------[ Writes ]----------
-
     /**
-     * Chooses a file of a transfer, or leaves it out.
+     * {@inheritDoc}
      */
+    #[Override]
     public function chooseTransferFile(string $projectId, string $transferId, string $path, bool $isChosen): void
     {
         $data = ChooseProjectTransferData::new($path, $isChosen);
@@ -155,88 +99,109 @@ final readonly class ProjectsApi implements DomainApi
     }
 
     /**
-     * Creates a project named after the repository at the remote, to be cloned from it, and gives back its resource.
+     * {@inheritDoc}
      */
-    public function createCloned(string $remote): ProjectResource
+    #[Override]
+    public function changeRemote(string $projectId, string $remote): void
     {
-        return $this->commands->dispatch(new CreateProjectCommand(CreateProjectData::clonedFrom($remote)));
+        $data = UpdateProjectData::new(remote: $remote);
+
+        $this->commands->dispatch(new UpdateProjectCommand($projectId, $data));
     }
 
     /**
-     * Updates the project and gives back its resource.
+     * {@inheritDoc}
      */
-    public function update(
-        string $projectId,
-        string|Optional $name = new Optional(),
-        string|Optional $folder = new Optional(),
-        string|Optional $remote = new Optional(),
-    ): ProjectResource {
-        $data = UpdateProjectData::new($name, $folder, $remote);
-
-        return $this->commands->dispatch(new UpdateProjectCommand($projectId, $data));
-    }
-
-    /**
-     * Gives a subagent its folder from the checkout its parent's run mounted: a share to read, or a copy of its own.
-     */
+    #[Override]
     public function startSubagentCheckout(
         string $runId,
         string $childActorId,
         string $inboxId,
         DispatchMode $mode,
-    ): ProjectCheckoutResource {
+    ): ProjectCheckoutContract {
         $data = StartSubagentCheckoutData::new($mode);
 
         return $this->commands->dispatch(new StartSubagentCheckoutCommand($runId, $childActorId, $inboxId, $data));
     }
 
     /**
-     * The checkout of the subagent the assignment in the inbox started; none once it is gone.
-     *
-     * @param  string  $inboxId
-     * @return Option<ProjectCheckoutResource>
+     * {@inheritDoc}
      */
+    #[Override]
     public function subagentCheckout(string $inboxId): Option
     {
         return ProjectCheckout::query()
             ->forAssignment($inboxId)
             ->option()
-            ->map(static fn (ProjectCheckout $checkout): ProjectCheckoutResource => $checkout->asResource());
+            ->map(static fn (ProjectCheckout $checkout): ProjectCheckoutContract => $checkout->asResource());
     }
 
     /**
-     * Reserves a new volume of the project for one try of an import, and gives back the work of filling it.
+     * {@inheritDoc}
      */
-    public function reserveImportDestination(string $projectId): StorageOperationResource
+    #[Override]
+    public function startImport(string $remote): ImportOperation
+    {
+        return $this->commands->dispatch(new ImportProjectCommand(CreateProjectData::clonedFrom($remote)));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function startImportAgain(string $projectId): ImportOperation
     {
         return $this->commands->dispatch(new ReserveImportDestinationCommand($projectId));
     }
 
     /**
-     * Ends the work of filling an import's volume: the files came in whole and are the project's files.
+     * {@inheritDoc}
      */
-    public function completeImportFill(string $projectId, string $operationId): ProjectResource
+    #[Override]
+    public function importDestinationOf(string $projectId, string $fillId): ImportDestination
     {
-        $data = UpdateStorageOperationData::filled();
+        $project = Project::query()->findOrFail($projectId);
 
-        return $this->commands->dispatch(new UpdateStorageOperationCommand($projectId, $operationId, $data));
+        return $project->importDestination($fillId);
     }
 
     /**
-     * Ends the work of filling an import's volume as failed, with why when it is known; the volume is left as it is.
-     *
-     * @param  string  $projectId
-     * @param  string  $operationId
-     * @param  string|Option<string>|null  $reason
-     * @return ProjectResource
+     * {@inheritDoc}
      */
-    public function failImportFill(
-        string $projectId,
-        string $operationId,
-        string|Option|null $reason = null,
-    ): ProjectResource {
+    #[Override]
+    public function completeImport(string $projectId, string $fillId): void
+    {
+        $data = UpdateStorageOperationData::filled();
+
+        $this->commands->dispatch(new UpdateStorageOperationCommand($projectId, $fillId, $data));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function failImport(string $projectId, string $fillId, string|Option|null $reason = null): void
+    {
         $data = UpdateStorageOperationData::failedWith(Option::ensure($reason));
 
-        return $this->commands->dispatch(new UpdateStorageOperationCommand($projectId, $operationId, $data));
+        $this->commands->dispatch(new UpdateStorageOperationCommand($projectId, $fillId, $data));
+    }
+
+    /**
+     * Every project.
+     *
+     * @return ModelQuery<Project>
+     */
+    private function records(): ModelQuery
+    {
+        return Project::query();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    private function unfiltered(): ProjectFilters
+    {
+        return ProjectFilters::all();
     }
 }

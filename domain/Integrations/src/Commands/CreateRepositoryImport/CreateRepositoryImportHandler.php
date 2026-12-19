@@ -13,8 +13,7 @@ use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Support\GithubClient;
 use Domain\Integrations\Support\IntegrationSecretReader;
-use Domain\Projects\ProjectsApi;
-use Domain\Projects\Resources\StorageOperationResource;
+use Domain\Projects\Contracts\Projects;
 use Generator;
 
 #[Handles(CreateRepositoryImportCommand::class)]
@@ -23,7 +22,7 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
     public function __construct(
         private GithubClient $github,
         private IntegrationSecretReader $credentials,
-        private ProjectsApi $projects,
+        private Projects $projects,
     ) {}
 
     /**
@@ -52,8 +51,7 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
             return $import;
         }
 
-        $fill = $this->createFilledProject($values);
-
+        $fill = $this->projects->startImport($values->remote());
         $import = RepositoryImport::create($account, $actor, $fill, $values);
 
         yield new CloneRepository($import->id);
@@ -72,16 +70,5 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
         $preview = $this->github->previewOf($token, $data->repository);
 
         return CreateRepositoryImportData::new($data->repository, $preview->branch, $data->commit);
-    }
-
-    /**
-     * Creates the project named after the repository and reserves the volume its files are cloned into, and gives back the
-     * work of filling it.
-     */
-    private function createFilledProject(CreateRepositoryImportData $data): StorageOperationResource
-    {
-        $project = $this->projects->createCloned($data->remote());
-
-        return $this->projects->reserveImportDestination($project->id);
     }
 }

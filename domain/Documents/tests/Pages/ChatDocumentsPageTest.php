@@ -6,7 +6,7 @@ namespace Domain\Documents\Tests\Pages;
 
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Chat\ChatApi;
+use Domain\Chat\Contracts\Chat;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
@@ -56,7 +56,7 @@ final class ChatDocumentsPageTest extends EngineTestCase
             new CreateDocumentCommand(CreateDocumentData::new(title: 'Notes', abstract: 'Short.', body: 'Text.')),
         );
 
-        $this->domain(ChatApi::class)->dock($chatId, new DockableDocument($document->id));
+        $this->domain(Chat::class)->dock($chatId, new DockableDocument($document->id));
 
         $dockItemId = $this->get(route('chats.show', ['inbox' => $chatId]))->inertiaProps('dock.items.0.key');
 

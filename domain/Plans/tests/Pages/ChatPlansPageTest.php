@@ -6,7 +6,7 @@ namespace Domain\Plans\Tests\Pages;
 
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Chat\ChatApi;
+use Domain\Chat\Contracts\Chat;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Data\CreatePlanData;
@@ -54,7 +54,7 @@ final class ChatPlansPageTest extends EngineTestCase
 
         $plan = $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'Roadmap', brief: 'All of it.')));
 
-        $this->domain(ChatApi::class)->dock($chatId, new DockablePlan($plan->id));
+        $this->domain(Chat::class)->dock($chatId, new DockablePlan($plan->id));
 
         $dockItemId = $this->get(route('chats.show', ['inbox' => $chatId]))->inertiaProps('dock.items.0.key');
 

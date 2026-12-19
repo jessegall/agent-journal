@@ -12,7 +12,6 @@ use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\PrepareProjectVolume;
 use Domain\Projects\Models\Project;
-use Domain\Projects\ProjectsApi;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Bus;
@@ -145,7 +144,6 @@ final class CreateProjectStorageTest extends EngineTestCase
 
         $this->docker = $this->agentsDocker();
 
-        $projects = $this->domain(ProjectsApi::class);
         $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Atlas')));
 
         return Project::query()->findOrFail($created->id);

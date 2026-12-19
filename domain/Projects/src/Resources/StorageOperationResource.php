@@ -8,6 +8,7 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
+use Domain\Projects\Contracts\ImportOperation;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Enums\StorageOperationType;
@@ -18,7 +19,7 @@ use Illuminate\Support\Carbon;
  * A piece of work on storage.
  */
 #[Generated('resource-shapes')]
-final class StorageOperationResource extends JournalResource
+final class StorageOperationResource extends JournalResource implements ImportOperation
 {
     /**
      * @param  string  $id

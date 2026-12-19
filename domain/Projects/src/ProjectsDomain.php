@@ -55,6 +55,7 @@ use Domain\Projects\Commands\DeleteStorageLocks\DeleteStorageLocksCommand;
 use Domain\Projects\Commands\DeleteUnusedVolumes\DeleteUnusedVolumesCommand;
 use Domain\Projects\Commands\EndNativeCheckout\EndNativeCheckoutCommand;
 use Domain\Projects\Commands\GrantProjectDocker\GrantProjectDockerCommand;
+use Domain\Projects\Commands\ImportProject\ImportProjectCommand;
 use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
 use Domain\Projects\Commands\ReconnectProjectStorage\ReconnectProjectStorageCommand;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
@@ -200,6 +201,7 @@ final readonly class ProjectsDomain implements Domain, ExtensionProvider, Instru
             UnlinkProjectStorageCommand::class,
             CreateProjectCheckoutCommand::class,
             RestartProjectCheckoutCommand::class,
+            ImportProjectCommand::class,
             ReserveImportDestinationCommand::class,
             CreateStorageLockCommand::class,
             DeleteStorageLocksCommand::class,

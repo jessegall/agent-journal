@@ -20,8 +20,8 @@ use Domain\Integrations\Events\RepositoryPublicationUpdated;
 use Domain\Integrations\Exceptions\RepositoryPublicationRefused;
 use Domain\Integrations\Models\Concerns\Api\RepositoryPublicationRelationApi;
 use Domain\Integrations\Resources\RepositoryPublicationResource;
+use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Models\Project;
-use Domain\Projects\Resources\ProjectResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -103,7 +103,7 @@ final class RepositoryPublication extends RootModel
     public static function create(
         IntegrationAccount $account,
         Actor $actor,
-        ProjectResource $project,
+        ProjectContract $project,
         CreateRepositoryPublicationData $data,
     ): self {
         $account->assertCanClone();
@@ -227,7 +227,7 @@ final class RepositoryPublication extends RootModel
     /**
      * Refuses a project that has a repository already, and one another publication still goes on for.
      */
-    private static function assertPublishable(ProjectResource $project): void
+    private static function assertPublishable(ProjectContract $project): void
     {
         if (! $project->isPublishable) {
             throw RepositoryPublicationRefused::notPublishable();

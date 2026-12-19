@@ -14,7 +14,7 @@ use App\Http\TerminalMenus\Actions\Next;
 use App\Http\TerminalMenus\Contracts\MenuSection;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
-use Domain\Projects\Resources\ProjectResource;
+use Domain\Projects\Contracts\ProjectContract;
 use Domain\Terminals\Dto\StartMenuTabFrame;
 use Domain\Terminals\Http\Middleware\LinkedFolderThrottleMiddleware;
 use Domain\Terminals\Http\Middleware\UndrawableScreenMiddleware;
@@ -42,11 +42,11 @@ abstract class StartMenuTab extends TerminalMenu implements ChildScreen
      * What the tab's item says on the start screen beside its label, for the folder's project and what was chosen on the
      * tab.
      *
-     * @param  ProjectResource  $project
+     * @param  ProjectContract  $project
      * @param  Option<string>  $choice
      * @return string
      */
-    abstract public static function startLine(ProjectResource $project, Option $choice = new None()): string;
+    abstract public static function startLine(ProjectContract $project, Option $choice = new None()): string;
 
     /**
      * What the tab shows under the bar of tabs.

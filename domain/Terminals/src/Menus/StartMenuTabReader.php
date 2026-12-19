@@ -8,7 +8,7 @@ use App\Http\Screens\ChildScreenRegistry;
 use App\Http\TerminalMenus\Actions\FetchMenu;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Enums\MenuTarget;
-use Domain\Projects\Resources\ProjectResource;
+use Domain\Projects\Contracts\ProjectContract;
 use Domain\Terminals\Dto\StartMenuTabFrame;
 use Domain\Terminals\Dto\StartSelection;
 use Illuminate\Container\Attributes\Config;
@@ -27,11 +27,11 @@ final readonly class StartMenuTabReader
     /**
      * An item for each tab, with its address and what it says for the project and what was chosen.
      *
-     * @param  ProjectResource  $project
+     * @param  ProjectContract  $project
      * @param  StartSelection  $selection
      * @return list<TerminalMenuItemData>
      */
-    public function startItemsOf(ProjectResource $project, StartSelection $selection): array
+    public function startItemsOf(ProjectContract $project, StartSelection $selection): array
     {
         $items = [];
 
@@ -48,7 +48,7 @@ final readonly class StartMenuTabReader
     /**
      * What a tab of the project shows around its own content, each tab of the bar keeping the start's choices.
      */
-    public function frameOf(ProjectResource $project, StartSelection $selection): StartMenuTabFrame
+    public function frameOf(ProjectContract $project, StartSelection $selection): StartMenuTabFrame
     {
         $tabItems = [];
 

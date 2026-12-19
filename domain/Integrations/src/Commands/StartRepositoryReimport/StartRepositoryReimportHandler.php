@@ -12,7 +12,7 @@ use Domain\Integrations\Jobs\CloneRepository;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Support\GithubClient;
 use Domain\Integrations\Support\IntegrationSecretReader;
-use Domain\Projects\ProjectsApi;
+use Domain\Projects\Contracts\Projects;
 use Generator;
 
 #[Handles(StartRepositoryReimportCommand::class)]
@@ -21,7 +21,7 @@ final readonly class StartRepositoryReimportHandler extends CommandHandler
     public function __construct(
         private GithubClient $github,
         private IntegrationSecretReader $credentials,
-        private ProjectsApi $projects,
+        private Projects $projects,
     ) {}
 
     /**
@@ -39,7 +39,7 @@ final readonly class StartRepositoryReimportHandler extends CommandHandler
         $account = $import->account;
         $token = $this->credentials->open($account->githubReference(), $account->secretOwner());
         $values = $this->newestValuesOf($token, $import->repository);
-        $fill = $this->projects->reserveImportDestination($projectId);
+        $fill = $this->projects->startImportAgain($projectId);
 
         $again = RepositoryImport::createRetryOf($import, $actor, $fill, $values);
 

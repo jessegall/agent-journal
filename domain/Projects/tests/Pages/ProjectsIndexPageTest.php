@@ -15,7 +15,6 @@ use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Http\Pages\ProjectsIndexPage;
 use Domain\Projects\Models\Project;
-use Domain\Projects\ProjectsApi;
 use Domain\Projects\Resources\ProjectResource;
 use Domain\Projects\Tests\Support\SeedsLinks;
 use Illuminate\Support\Collection;
@@ -43,7 +42,6 @@ final class ProjectsIndexPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $projects = $this->domain(ProjectsApi::class);
         $linked = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Shop')));
         $linkedProject = Project::query()->findOrFail($linked->id);
 

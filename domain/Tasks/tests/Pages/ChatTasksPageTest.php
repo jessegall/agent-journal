@@ -6,7 +6,7 @@ namespace Domain\Tasks\Tests\Pages;
 
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Chat\ChatApi;
+use Domain\Chat\Contracts\Chat;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
@@ -54,7 +54,7 @@ final class ChatTasksPageTest extends EngineTestCase
 
         $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Socket', brief: 'It drops.')));
 
-        $this->domain(ChatApi::class)->dock($chatId, new DockableTask($task->id));
+        $this->domain(Chat::class)->dock($chatId, new DockableTask($task->id));
 
         $dockItemId = $this->get(route('chats.show', ['inbox' => $chatId]))->inertiaProps('dock.items.0.key');
 

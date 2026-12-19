@@ -7,11 +7,11 @@ namespace Domain\Projects\Tests\Commands;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
+use Domain\Projects\Contracts\Projects;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Events\ProjectLinkUpdated;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
-use Domain\Projects\ProjectsApi;
 use Domain\Projects\Tests\Support\SeedsLinks;
 
 #[CommandTest(LinkProjectFolderCommand::class)]
@@ -47,7 +47,7 @@ final class LinkProjectFolderTest extends EngineTestCase
         $this->sendReport($first, $firstCode);
         $this->sendReport($second, $secondCode);
 
-        $projects = $this->domain(ProjectsApi::class);
+        $projects = $this->domain(Projects::class);
         $secondKey = $this->linkOf($second)->key()->get();
 
         $this->assertSame($first->id, $second->refresh()->joined_project_id);

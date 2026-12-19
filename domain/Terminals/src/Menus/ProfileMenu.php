@@ -11,7 +11,7 @@ use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
 use Domain\Profiles\Contracts\ProfileContract;
 use Domain\Profiles\Contracts\Profiles;
-use Domain\Projects\Resources\ProjectResource;
+use Domain\Projects\Contracts\ProjectContract;
 use Domain\Terminals\Dto\StartMenuTabFrame;
 use Illuminate\Container\Container;
 use Override;
@@ -90,7 +90,7 @@ final class ProfileMenu extends StartMenuTab
      * {@inheritDoc}
      */
     #[Override]
-    public static function startLine(ProjectResource $project, Option $choice = new None()): string
+    public static function startLine(ProjectContract $project, Option $choice = new None()): string
     {
         $profiles = Container::getInstance()->make(Profiles::class);
 

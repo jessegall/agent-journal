@@ -23,7 +23,7 @@ use Domain\Delegation\Dto\DispatchRequest;
 use Domain\Delegation\Exceptions\DelegationRefused;
 use Domain\Profiles\Contracts\ProfileContract;
 use Domain\Profiles\Contracts\Profiles;
-use Domain\Projects\ProjectsApi;
+use Domain\Projects\Contracts\Projects;
 
 #[Handles(DispatchAgentCommand::class)]
 final readonly class DispatchAgentHandler extends CommandHandler
@@ -33,7 +33,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
         private Agents $agents,
         private Inboxes $inboxes,
         private Profiles $profiles,
-        private ProjectsApi $projects,
+        private Projects $projects,
     ) {}
 
     /**

@@ -15,7 +15,6 @@ use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Http\Controllers\ShowProjectLinkScriptController;
 use Domain\Projects\Models\Project;
-use Domain\Projects\ProjectsApi;
 use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Support\Facades\File;
@@ -462,7 +461,6 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
     private function waitingCode(): string
     {
         $actor = $this->actor();
-        $projects = $this->domain(ProjectsApi::class);
 
         $created = $this->dispatch(
             new CreateProjectCommand(CreateProjectData::new(name: 'Journal', folder: '/projects/journal')),

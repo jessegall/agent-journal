@@ -8,6 +8,7 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
+use Domain\Projects\Contracts\ProjectCheckoutContract;
 use Domain\Projects\Enums\CheckoutRole;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
@@ -19,7 +20,7 @@ use Illuminate\Support\Carbon;
  * What one actor works in for a project.
  */
 #[Generated('resource-shapes')]
-final class ProjectCheckoutResource extends JournalResource
+final class ProjectCheckoutResource extends JournalResource implements ProjectCheckoutContract
 {
     /**
      * @param  string  $id

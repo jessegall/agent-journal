@@ -21,9 +21,9 @@ use Domain\Integrations\Enums\RepositoryVisibility;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\RepositoryPublication;
+use Domain\Projects\Contracts\ProjectContract;
+use Domain\Projects\Contracts\Projects;
 use Domain\Projects\Models\Project;
-use Domain\Projects\ProjectsApi;
-use Domain\Projects\Resources\ProjectResource;
 use Illuminate\Support\Str;
 use Override;
 
@@ -33,7 +33,7 @@ use Override;
 final readonly class PublishProjectMenuExtension implements MenuExtension
 {
     public function __construct(
-        private ProjectsApi $projects,
+        private Projects $projects,
         private IntegrationRegistry $services,
     ) {}
 
@@ -68,11 +68,11 @@ final readonly class PublishProjectMenuExtension implements MenuExtension
     /**
      * The form that publishes the project: the account, the repository's name and who can see it.
      *
-     * @param  ProjectResource  $project
+     * @param  ProjectContract  $project
      * @param  list<IntegrationAccount>  $accounts
      * @return CreationFormData
      */
-    private static function formOf(ProjectResource $project, array $accounts): CreationFormData
+    private static function formOf(ProjectContract $project, array $accounts): CreationFormData
     {
         $label = __('integrations.publish_form.label');
 
@@ -93,7 +93,12 @@ final readonly class PublishProjectMenuExtension implements MenuExtension
                 $accountOptions,
                 $firstAccount,
             ),
-            CreationFieldData::text('name', __('integrations.publish_form.name_label'), $name, Option::fromValue($name)),
+            CreationFieldData::text(
+                'name',
+                __('integrations.publish_form.name_label'),
+                $name,
+                Option::fromValue($name),
+            ),
             CreationFieldData::choice(
                 'visibility',
                 __('integrations.publish_form.visibility_label'),
@@ -128,7 +133,7 @@ final readonly class PublishProjectMenuExtension implements MenuExtension
      * The project the reference names; none when it is gone.
      *
      * @param  RecordReference  $record
-     * @return Option<ProjectResource>
+     * @return Option<ProjectContract>
      */
     private function projectOf(RecordReference $record): Option
     {
@@ -168,7 +173,7 @@ final readonly class PublishProjectMenuExtension implements MenuExtension
     /**
      * Whether the project can be published and is not being published now.
      */
-    private static function isPublishable(ProjectResource $project): bool
+    private static function isPublishable(ProjectContract $project): bool
     {
         return $project->isPublishable && RepositoryPublication::query()->runningFor($project->id)->doesntExist();
     }

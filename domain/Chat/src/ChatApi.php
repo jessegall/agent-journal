@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Drivers\Accounts\Models\Account;
-use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -18,6 +16,7 @@ use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Commands\ReplyToChatMark\ReplyToChatMarkCommand;
 use Domain\Chat\Commands\ShowRecord\ShowRecordCommand;
 use Domain\Chat\Commands\UndockItems\UndockItemsCommand;
+use Domain\Chat\Contracts\Chat;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\FirstMessageData;
 use Domain\Chat\Data\HiddenProfileData;
@@ -30,14 +29,13 @@ use Domain\Chat\Dto\MarkSource;
 use Domain\Chat\Enums\MarkStep;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\MarkRegistry;
-use Illuminate\Http\UploadedFile;
+use Override;
 use Spatie\LaravelData\Optional;
 
 /**
- * What other domains do with Chat: dock their own records in a chat, and mark what their actions did in the chat of
- * the run that did it.
+ * The writes and the one read of the chats for other domains.
  */
-final readonly class ChatApi implements DomainApi
+final readonly class ChatApi implements Chat
 {
     public function __construct(
         private CommandBus $commands,
@@ -45,18 +43,9 @@ final readonly class ChatApi implements DomainApi
     ) {}
 
     /**
-     * Writes the mark of one occurrence of the domain's action, once, in the chat the run works in, with its safe words
-     * and the private content its dialog opens; a run of anything but a chat gets none.
-     *
-     * @param  RunOrigin  $origin  the run the action happened in
-     * @param  class-string  $writer  the class that writes the mark
-     * @param  string  $action  the action the mark is of, such as the tool
-     * @param  string  $id  the id of the occurrence, which writes it once
-     * @param  string  $key
-     * @param  string  $preview  what anyone in the chat reads of it
-     * @param  array<string, mixed>  $payload
-     * @return void
+     * {@inheritDoc}
      */
+    #[Override]
     public function mark(
         RunOrigin $origin,
         string $writer,
@@ -75,52 +64,40 @@ final readonly class ChatApi implements DomainApi
     }
 
     /**
-     * Docks the dockable's record in the chat; nothing happens when it was docked there before or there is no room.
+     * {@inheritDoc}
      */
+    #[Override]
     public function dock(string $inboxId, Dockable $dockable): void
     {
         $this->commands->dispatch(new DockRecordCommand($inboxId, $dockable));
     }
 
     /**
-     * Closes every card of the record in every chat.
-     *
-     * @param  RecordReference  $record
-     * @return void
+     * {@inheritDoc}
      */
+    #[Override]
     public function undock(RecordReference $record): void
     {
         $this->commands->dispatch(new UndockItemsCommand($record->toText(), UndockItemsData::now()));
     }
 
     /**
-     * Creates a chat with a new agent on the account, and gives back the id of its inbox.
-     *
-     * @param  string  $accountId
-     * @param  string  $label
-     * @param  string  $model
-     * @param  string  $effort
-     * @param  class-string<Driver>|Optional  $driver
-     * @param  string|Option<string>|null  $project  the project the agent works in; none for a chat without one
-     * @param  string|Option<string>|null  $profileId  the profile the agent works by; none for an agent without one
-     * @param  RecordReference|Option<RecordReference>|null  $subject  the record the chat is about, which its agent is told; none for any other chat
-     * @return string the id of the chat's inbox
+     * {@inheritDoc}
      */
+    #[Override]
     public function createChat(
         string $accountId,
         string $label,
         string $model,
         string $effort,
         string|Optional $driver = new Optional(),
-        string|Option|null $project = null,
-        string|Option|null $profileId = null,
         RecordReference|Option|null $subject = null,
     ): string {
         $command = new CreateChatCommand(
             $accountId,
             CreateChatData::new($label, $model, $effort, driver: $driver),
-            Option::ensure($project),
-            Option::ensure($profileId),
+            None::create(),
+            None::create(),
             Option::ensure($subject),
         );
 
@@ -128,19 +105,18 @@ final readonly class ChatApi implements DomainApi
     }
 
     /**
-     * Shows a new record in the chat: its mark, and then its card in the chat's dock.
+     * {@inheritDoc}
      */
+    #[Override]
     public function showRecord(string $inboxId, Dockable $dockable): void
     {
         $this->commands->dispatch(new ShowRecordCommand($inboxId, $dockable));
     }
 
     /**
-     * The id of the chat that shows the record by its mark; none when the record is shown in no chat.
-     *
-     * @param  RecordReference  $record
-     * @return Option<string>
+     * {@inheritDoc}
      */
+    #[Override]
     public function chatIdShowing(RecordReference $record): Option
     {
         return ChatMark::query()
@@ -150,9 +126,9 @@ final readonly class ChatApi implements DomainApi
     }
 
     /**
-     * Writes the message once in the chat that shows the record, as the actor who is acting; a record shown in no chat is
-     * left alone, and so is one that was answered there before.
+     * {@inheritDoc}
      */
+    #[Override]
     public function writeReply(RecordReference $record, string $body): void
     {
         $data = ReplyToChatMarkData::new($body);
@@ -163,17 +139,9 @@ final readonly class ChatApi implements DomainApi
     }
 
     /**
-     * Starts a chat about the record, with the message as its first, on an agent of the hidden profile. The agent runs on
-     * the newest account the journal holds, and the profile gets that account's program, model and effort.
-     *
-     * @param  RecordReference  $subject
-     * @param  string  $label  the chat's name
-     * @param  string  $profileKey  the key the hidden profile is found by
-     * @param  array<string, mixed>  $profile  the values of the hidden profile, without what its agent runs
-     * @param  string  $body  the first message
-     * @param  list<UploadedFile>  $files  the files given with it
-     * @return string the id of the new chat
+     * {@inheritDoc}
      */
+    #[Override]
     public function startSubjectChat(
         RecordReference $subject,
         string $label,

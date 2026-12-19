@@ -9,12 +9,12 @@ use App\Engine\Bus\CommandHandler;
 use Domain\Integrations\Data\UpdateRepositoryImportData;
 use Domain\Integrations\Enums\RepositoryImportStatus;
 use Domain\Integrations\Models\RepositoryImport;
-use Domain\Projects\ProjectsApi;
+use Domain\Projects\Contracts\Projects;
 
 #[Handles(UpdateRepositoryImportCommand::class)]
 final readonly class UpdateRepositoryImportHandler extends CommandHandler
 {
-    public function __construct(private ProjectsApi $projects) {}
+    public function __construct(private Projects $projects) {}
 
     /**
      * The import with its new status; the work that fills its project's volume ends with it, so a good clone's files are
@@ -37,8 +37,8 @@ final readonly class UpdateRepositoryImportHandler extends CommandHandler
     private function endFill(string $projectId, string $operationId, UpdateRepositoryImportData $data): void
     {
         match ($data->status) {
-            RepositoryImportStatus::Cloned => $this->projects->completeImportFill($projectId, $operationId),
-            RepositoryImportStatus::Failed => $this->projects->failImportFill($projectId, $operationId, $data->note),
+            RepositoryImportStatus::Cloned => $this->projects->completeImport($projectId, $operationId),
+            RepositoryImportStatus::Failed => $this->projects->failImport($projectId, $operationId, $data->note),
             RepositoryImportStatus::Waiting => null,
         };
     }

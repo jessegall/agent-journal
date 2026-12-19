@@ -7,6 +7,7 @@ namespace Domain\Projects\Tests;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Contracts\Projects;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Models\Project;
@@ -24,7 +25,7 @@ final class ProjectsApiTest extends EngineTestCase
 
         $this->agentsDocker();
 
-        $projects = $this->domain(ProjectsApi::class);
+        $projects = $this->domain(Projects::class);
         $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Atlas')));
         $project = Project::query()->findOrFail($created->id);
         $older = $this->volumeStorage($project);
@@ -42,7 +43,7 @@ final class ProjectsApiTest extends EngineTestCase
     {
         $this->actor();
 
-        $projects = $this->domain(ProjectsApi::class);
+        $projects = $this->domain(Projects::class);
         $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Atlas')));
 
         $connection = $projects->connectionOf($created->id);

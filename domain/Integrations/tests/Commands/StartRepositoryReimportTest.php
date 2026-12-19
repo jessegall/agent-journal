@@ -13,9 +13,9 @@ use Domain\Integrations\Enums\RepositoryImportStatus;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
 use Domain\Integrations\Jobs\CloneRepository;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Domain\Projects\Contracts\Projects;
 use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Models\Project;
-use Domain\Projects\ProjectsApi;
 use Illuminate\Support\Facades\Bus;
 
 #[CommandTest(StartRepositoryReimportCommand::class)]
@@ -28,7 +28,7 @@ final class StartRepositoryReimportTest extends EngineTestCase
         $failed = $this->failedImport();
 
         $again = $this->dispatch(new StartRepositoryReimportCommand($failed->id));
-        $project = $this->domain(ProjectsApi::class)->findOrFail($failed->projectId->get());
+        $project = $this->domain(Projects::class)->findOrFail($failed->projectId->get());
 
         $this->assertNotSame($failed->id, $again->id);
         $this->assertSame($failed->projectId->get(), $again->projectId->get());

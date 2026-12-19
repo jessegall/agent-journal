@@ -12,7 +12,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Autofill\Data\DrafterChatData;
 use Domain\Autofill\Models\Draft;
-use Domain\Chat\ChatApi;
+use Domain\Chat\Contracts\Chat;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\InboxFilters;
@@ -20,7 +20,7 @@ use Domain\Core\Inboxes\InboxFilters;
 #[Handles(CreateDraftCommand::class)]
 final readonly class CreateDraftHandler extends CommandHandler
 {
-    public function __construct(private Inboxes $inboxes, private ChatApi $chat) {}
+    public function __construct(private Inboxes $inboxes, private Chat $chat) {}
 
     /**
      * Starts the drafter's chat when there is none, creates the draft, and writes the drafter in it.

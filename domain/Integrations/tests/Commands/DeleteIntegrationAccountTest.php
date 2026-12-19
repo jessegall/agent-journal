@@ -10,10 +10,10 @@ use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCo
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Events\IntegrationAccountDeleted;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Domain\Projects\Contracts\Projects;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Models\Project;
-use Domain\Projects\ProjectsApi;
 use Illuminate\Support\Facades\Bus;
 
 #[CommandTest(DeleteIntegrationAccountCommand::class)]
@@ -51,7 +51,7 @@ final class DeleteIntegrationAccountTest extends EngineTestCase
 
         $this->dispatch(new DeleteIntegrationAccountCommand($account->id));
 
-        $project = $this->domain(ProjectsApi::class)->findOrFail($import->projectId->get());
+        $project = $this->domain(Projects::class)->findOrFail($import->projectId->get());
 
         $fill = Project::query()
             ->findOrFail($project->id)

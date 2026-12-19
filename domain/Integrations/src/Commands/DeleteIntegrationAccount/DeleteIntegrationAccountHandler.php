@@ -9,13 +9,13 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\Some;
 use Domain\Integrations\Jobs\EraseAccountToken;
 use Domain\Integrations\Models\IntegrationAccount;
-use Domain\Projects\ProjectsApi;
+use Domain\Projects\Contracts\Projects;
 use Generator;
 
 #[Handles(DeleteIntegrationAccountCommand::class)]
 final readonly class DeleteIntegrationAccountHandler extends CommandHandler
 {
-    public function __construct(private ProjectsApi $projects) {}
+    public function __construct(private Projects $projects) {}
 
     /**
      * Deletes the account after failing the folders its unfinished clones were filling, and erases the token it held,
@@ -30,7 +30,7 @@ final readonly class DeleteIntegrationAccountHandler extends CommandHandler
 
         foreach ($account->allWaitingImports() as $import) {
             foreach ($import->fill_operation_id as $operationId) {
-                $this->projects->failImportFill($import->project_id->get(), $operationId, $reason);
+                $this->projects->failImport($import->project_id->get(), $operationId, $reason);
             }
         }
 

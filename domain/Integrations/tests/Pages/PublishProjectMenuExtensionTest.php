@@ -17,7 +17,7 @@ use Domain\Integrations\Http\Menus\PublishProjectMenuExtension;
 use Domain\Integrations\Jobs\PublishRepository;
 use Domain\Integrations\Models\RepositoryPublication;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
-use Domain\Projects\ProjectsApi;
+use Domain\Projects\Contracts\Projects;
 use Illuminate\Support\Facades\Queue;
 
 #[Tests(PublishProjectMenuExtension::class)]
@@ -35,10 +35,18 @@ final class PublishProjectMenuExtensionTest extends EngineTestCase
         $account = $this->connectedAccount($actor);
         $project = $this->publishableProject();
         $menu = $this->menuOf($project->id);
-        $form = collect($menu['forms'])->firstWhere('dialog.key', DialogReferenceData::to(CreateRepositoryPublicationCommand::class)->key);
+
+        $form = collect($menu['forms'])->firstWhere(
+            'dialog.key',
+            DialogReferenceData::to(CreateRepositoryPublicationCommand::class)->key,
+        );
+
         $fields = collect($form['fields'])->keyBy('name');
 
-        $this->assertContains(DialogReferenceData::to(CreateRepositoryPublicationCommand::class)->key, array_column($menu['groups'], 'key'));
+        $this->assertContains(
+            DialogReferenceData::to(CreateRepositoryPublicationCommand::class)->key,
+            array_column($menu['groups'], 'key'),
+        );
 
         $this->assertSame(
             ReaderActionAddress::withoutRecord(CreateRepositoryPublicationCommand::class, ['project' => $project->id]),
@@ -96,7 +104,7 @@ final class PublishProjectMenuExtensionTest extends EngineTestCase
 
         $this->connectedAccount($actor);
 
-        $this->domain(ProjectsApi::class)->update($project->id, remote: 'https://github.com/octo-test/elsewhere.git');
+        $this->domain(Projects::class)->changeRemote($project->id, 'https://github.com/octo-test/elsewhere.git');
 
         $this->assertNotContains(
             DialogReferenceData::to(CreateRepositoryPublicationCommand::class)->key,

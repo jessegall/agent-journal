@@ -6,8 +6,8 @@ namespace Domain\Scripts\Http\Controllers;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
-use Domain\Chat\ChatApi;
 use Domain\Chat\ChatDomain;
+use Domain\Chat\Contracts\Chat;
 use Domain\Scripts\Http\Requests\ScriptRequest;
 use Domain\Scripts\Http\Requests\StartScriptChatRequest;
 use Domain\Scripts\Support\ScriptEditorProfile;
@@ -18,7 +18,7 @@ use Illuminate\Routing\Redirector;
 final readonly class StartScriptChatController
 {
     public function __construct(
-        private ChatApi $chat,
+        private Chat $chat,
         private Redirector $redirect,
     ) {}
 

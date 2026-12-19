@@ -173,6 +173,14 @@ readonly newerVersion?: number,
 readonly href: string | null,
 readonly note: string | null,
 };
+export type ImageBuild = {
+readonly id: string,
+readonly version: number,
+readonly status: BuildStatus,
+readonly finishedSteps: string[],
+readonly leftOutCommands: string[],
+readonly problem: string | null,
+};
 export type ImageChoiceData = {
 readonly recordId: string,
 readonly name: string,
@@ -473,7 +481,8 @@ hasTopBar: boolean,
 export type ToolkitImage = {
 readonly stack: FrozenEntryData[],
 readonly tree: EntryTree,
-readonly build: undefined | null,
+readonly baseCommands: string[],
+readonly build: ImageBuild | null,
 };
 export type ToolkitListFilter = 'toolkits' | 'tools' | 'local';
 export type ToolkitManifestData = {

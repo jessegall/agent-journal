@@ -11,7 +11,7 @@ use App\Http\TerminalMenus\Enums\MenuTarget;
 use Domain\Profiles\Contracts\ProfileContract;
 use Domain\Profiles\Contracts\Profiles;
 use Domain\Profiles\ProfileFilters;
-use Domain\Projects\Resources\ProjectResource;
+use Domain\Projects\Contracts\ProjectContract;
 use Domain\Terminals\Dto\StartSelection;
 
 /**
@@ -35,7 +35,7 @@ final readonly class ProfileMenuReader
     /**
      * The profiles tab of the folder's project, with the profile chosen so far marked.
      */
-    public function profileMenuOf(ProjectResource $project, StartSelection $selection): ProfileMenu
+    public function profileMenuOf(ProjectContract $project, StartSelection $selection): ProfileMenu
     {
         $frame = $this->tabs->frameOf($project, $selection);
         $profileItems = [$this->noProfileItemOf($selection)];

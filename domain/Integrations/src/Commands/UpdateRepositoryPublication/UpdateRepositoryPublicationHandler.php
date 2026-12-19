@@ -8,12 +8,12 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Integrations\Data\UpdateRepositoryPublicationData;
 use Domain\Integrations\Models\RepositoryPublication;
-use Domain\Projects\ProjectsApi;
+use Domain\Projects\Contracts\Projects;
 
 #[Handles(UpdateRepositoryPublicationCommand::class)]
 final readonly class UpdateRepositoryPublicationHandler extends CommandHandler
 {
-    public function __construct(private ProjectsApi $projects) {}
+    public function __construct(private Projects $projects) {}
 
     /**
      * The publication with its new status; once its repository is made, the project's remote is that repository.
@@ -25,7 +25,7 @@ final readonly class UpdateRepositoryPublicationHandler extends CommandHandler
         $publication->updateWith($data);
 
         foreach ($publication->remoteAddress() as $remote) {
-            $this->projects->update($publication->project_id, remote: $remote);
+            $this->projects->changeRemote($publication->project_id, $remote);
         }
 
         return $publication;

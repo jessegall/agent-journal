@@ -9,11 +9,12 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\ProjectCardData;
+use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Http\ProjectCard;
 use Domain\Projects\Models\Project;
-use Domain\Projects\ProjectsApi;
 
 #[Tests(ProjectCard::class)]
 final class ProjectCardTest extends EngineTestCase
@@ -28,7 +29,7 @@ final class ProjectCardTest extends EngineTestCase
             ),
         );
 
-        $this->domain(ProjectsApi::class)->update($project->id, name: 'Notebook');
+        $this->dispatch(new UpdateProjectCommand($project->id, UpdateProjectData::new('Notebook')));
 
         $reference = RecordReference::to(Project::class, $project->id);
         $card = $this->domain(RecordCardRegistry::class)->cardsOf([$reference])[$reference->toText()];

@@ -13,8 +13,8 @@ use Domain\Core\Actors\Contracts\ActorContract;
 use Domain\Core\Actors\Models;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Models\Project;
-use Domain\Projects\Resources\ProjectResource;
 use Domain\Terminals\Data\AllowTerminalChatContinuationData;
 use Domain\Terminals\Data\ContinuationProofData;
 use Domain\Terminals\Data\CreateTerminalChatData;
@@ -138,7 +138,7 @@ final class TerminalChat extends RootModel
      */
     public static function create(
         Actor $owner,
-        ProjectResource $project,
+        ProjectContract $project,
         ActorContract $agent,
         InboxContract $inbox,
         DriverRun $run,

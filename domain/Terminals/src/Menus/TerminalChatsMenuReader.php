@@ -9,7 +9,7 @@ use App\Engine\Options\Option;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\Inboxes;
-use Domain\Projects\Resources\ProjectResource;
+use Domain\Projects\Contracts\ProjectContract;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Menus\Actions\ContinueChat;
 use Domain\Terminals\Models\TerminalChat;
@@ -31,13 +31,13 @@ final readonly class TerminalChatsMenuReader
      * The screen of the owner's latest conversations in the project, newest first, with their times in the zone; only those on
      * the program when one is named. Their agents and accounts are read once for the whole list.
      *
-     * @param  ProjectResource  $project
+     * @param  ProjectContract  $project
      * @param  string  $timeZone
      * @param  Option<string>  $program
      * @return TerminalChatsMenu
      */
     public function chatsMenuOf(
-        ProjectResource $project,
+        ProjectContract $project,
         string $timeZone,
         Option $program = new None(),
     ): TerminalChatsMenu {

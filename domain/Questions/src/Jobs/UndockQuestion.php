@@ -8,8 +8,8 @@ use App\Engine\Bus\Contracts\DisplayOnly;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
-use Domain\Chat\ChatApi;
 use Domain\Chat\ChatDomain;
+use Domain\Chat\Contracts\Chat;
 use Domain\Questions\Models\Question;
 
 /**
@@ -23,7 +23,7 @@ final readonly class UndockQuestion implements DisplayOnly, Job
     /**
      * Closes every card of the question.
      */
-    public function handle(ChatApi $chat): void
+    public function handle(Chat $chat): void
     {
         $chat->undock(RecordReference::to(Question::class, $this->questionId));
     }

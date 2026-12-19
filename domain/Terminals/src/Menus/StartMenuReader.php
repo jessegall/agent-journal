@@ -27,7 +27,7 @@ use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Enums\MenuItemMark;
 use App\Http\TerminalMenus\Enums\MenuRole;
 use App\Http\TerminalMenus\Menu;
-use Domain\Projects\Resources\ProjectResource;
+use Domain\Projects\Contracts\ProjectContract;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Dto\StartSettings;
 use Domain\Terminals\Enums\StartNotice;
@@ -67,7 +67,7 @@ final readonly class StartMenuReader
     /**
      * The start screen of the project with the choices, each replaced by the first offered one when it is not offered.
      */
-    public function startMenuOf(ProjectResource $project, StartSelection $selection): StartMenu
+    public function startMenuOf(ProjectContract $project, StartSelection $selection): StartMenu
     {
         return new StartMenu($this->settingsOf($project, $selection));
     }
@@ -76,7 +76,7 @@ final readonly class StartMenuReader
      * The start screen of the project with the notice of that name on top, such as the chat that was not registered or the
      * choices that changed.
      */
-    public function noticedMenuOf(ProjectResource $project, StartSelection $selection, StartNotice $notice): StartMenu
+    public function noticedMenuOf(ProjectContract $project, StartSelection $selection, StartNotice $notice): StartMenu
     {
         $shown = $notice->notice();
 
@@ -88,7 +88,7 @@ final readonly class StartMenuReader
     /**
      * Everything the start screen shows for the choices.
      */
-    private function settingsOf(ProjectResource $project, StartSelection $selection): StartSettings
+    private function settingsOf(ProjectContract $project, StartSelection $selection): StartSettings
     {
         $resolved = $this->resolved($project, $selection);
         $startAddress = route('terminals.menus.choose', [], false);
@@ -116,7 +116,7 @@ final readonly class StartMenuReader
      * The list an item of the start screen is chosen from, with the current choice marked.
      */
     public function choiceMenuOf(
-        ProjectResource $project,
+        ProjectContract $project,
         StartSelection $selection,
         string $item,
         string $address,
@@ -141,7 +141,7 @@ final readonly class StartMenuReader
      * The choices after the item took the value; what depends on a new program goes back to that program's first options.
      */
     public function chosen(
-        ProjectResource $project,
+        ProjectContract $project,
         StartSelection $selection,
         string $item,
         string $value,
@@ -154,7 +154,7 @@ final readonly class StartMenuReader
     /**
      * Whether the value is one the item offers for these choices.
      */
-    public function isOffered(ProjectResource $project, StartSelection $selection, string $item, string $value): bool
+    public function isOffered(ProjectContract $project, StartSelection $selection, string $item, string $value): bool
     {
         $resolved = $this->resolved($project, $selection);
         $keys = array_column($this->optionsOf($project, $resolved, $item), 'key');
@@ -166,7 +166,7 @@ final readonly class StartMenuReader
      * A digest of everything the choices are made from, which changes when a program, an account, a model or an effort
      * is added or goes.
      */
-    public function revisionOf(ProjectResource $project, StartSelection $selection): string
+    public function revisionOf(ProjectContract $project, StartSelection $selection): string
     {
         $resolved = $this->resolved($project, $selection);
 
@@ -183,7 +183,7 @@ final readonly class StartMenuReader
     /**
      * The choices with every one that is not offered replaced by the first that is.
      */
-    public function resolved(ProjectResource $project, StartSelection $selection): StartSelection
+    public function resolved(ProjectContract $project, StartSelection $selection): StartSelection
     {
         $provider = $this->providerOf($selection->program);
         $accounts = array_column($this->accountOptionsOf($project, $provider), 'key');
@@ -238,11 +238,11 @@ final readonly class StartMenuReader
     /**
      * The choices the screen sends back with a choice, with the digest of what they were made from.
      *
-     * @param  ProjectResource  $project
+     * @param  ProjectContract  $project
      * @param  StartSelection  $resolved
      * @return array<string, string>
      */
-    public function valuesOf(ProjectResource $project, StartSelection $resolved): array
+    public function valuesOf(ProjectContract $project, StartSelection $resolved): array
     {
         $isSkipping = self::skipOf($resolved) === 'on';
 
@@ -262,7 +262,7 @@ final readonly class StartMenuReader
      * The item of the terminal settings with the way a waiting message reaches the program.
      */
     public function wakeItemOf(
-        ProjectResource $project,
+        ProjectContract $project,
         StartSelection $selection,
         string $address,
         string $screen,
@@ -280,14 +280,14 @@ final readonly class StartMenuReader
     /**
      * The items of the start screen with what a new chat starts with.
      *
-     * @param  ProjectResource  $project
+     * @param  ProjectContract  $project
      * @param  StartSelection  $resolved
      * @param  string  $address  Where a choice made on a row is sent.
      * @param  string  $screen  The name of the screen the rows stand on.
      * @return list<TerminalMenuItemData>
      */
     public function choiceItemsOf(
-        ProjectResource $project,
+        ProjectContract $project,
         StartSelection $resolved,
         string $address,
         string $screen,
@@ -428,12 +428,12 @@ final readonly class StartMenuReader
     /**
      * What the item is chosen from for these choices.
      *
-     * @param  ProjectResource  $project
+     * @param  ProjectContract  $project
      * @param  StartSelection  $resolved
      * @param  string  $item
      * @return list<TerminalMenuItemData>
      */
-    private function optionsOf(ProjectResource $project, StartSelection $resolved, string $item): array
+    private function optionsOf(ProjectContract $project, StartSelection $resolved, string $item): array
     {
         $provider = $this->providerOf($resolved->program);
 
@@ -455,11 +455,11 @@ final readonly class StartMenuReader
      * The owner's accounts for the program, the one on the machine first, by their id; the machine's login when the owner
      * has none there yet, and only that one when the program cannot sign in with an account the journal holds.
      *
-     * @param  ProjectResource  $project
+     * @param  ProjectContract  $project
      * @param  AccountProvider  $provider
      * @return list<array{key: string, label: string}>
      */
-    private function accountOptionsOf(ProjectResource $project, AccountProvider $provider): array
+    private function accountOptionsOf(ProjectContract $project, AccountProvider $provider): array
     {
         $local = Account::query()->localOf($project->actorId, $provider)->option();
 
@@ -509,7 +509,7 @@ final readonly class StartMenuReader
      * The way a waiting message reaches the program of the choices: the one chosen when it is offered, else the one the
      * owner's local account keeps, else the program's default.
      */
-    public function deliveryMethodFor(ProjectResource $project, StartSelection $selection): DeliveryMethod
+    public function deliveryMethodFor(ProjectContract $project, StartSelection $selection): DeliveryMethod
     {
         $provider = $this->providerOf($selection->program);
         $deliveryMethod = $this->deliveryMethodOf($project, $provider, $selection);
@@ -522,7 +522,7 @@ final readonly class StartMenuReader
      * the program's default.
      */
     private function deliveryMethodOf(
-        ProjectResource $project,
+        ProjectContract $project,
         AccountProvider $provider,
         StartSelection $selection,
     ): string {
@@ -590,12 +590,12 @@ final readonly class StartMenuReader
     /**
      * What the item is chosen from, with its current choice marked.
      *
-     * @param  ProjectResource  $project
+     * @param  ProjectContract  $project
      * @param  StartSelection  $resolved
      * @param  string  $item
      * @return list<TerminalMenuItemData>
      */
-    private function markedOptionsOf(ProjectResource $project, StartSelection $resolved, string $item): array
+    private function markedOptionsOf(ProjectContract $project, StartSelection $resolved, string $item): array
     {
         $current = $resolved->values()[$item];
         $options = $this->optionsOf($project, $resolved, $item);

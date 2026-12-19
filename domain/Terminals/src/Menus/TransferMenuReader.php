@@ -20,11 +20,11 @@ use App\Http\TerminalMenus\Enums\MenuItemMark;
 use App\Http\TerminalMenus\Enums\MenuRole;
 use App\Http\TerminalMenus\Enums\MenuTarget;
 use App\Http\TerminalMenus\Menu;
+use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Data\TransferChoiceData;
 use Domain\Projects\Dto\TransferState;
 use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Enums\TransferStep;
-use Domain\Projects\Resources\ProjectResource;
 use Domain\Terminals\Menus\Actions\RunTransfer;
 use Illuminate\Container\Attributes\Config;
 
@@ -48,7 +48,7 @@ final readonly class TransferMenuReader
      * The transfer's screen, sending the history along or not.
      */
     public function transferMenuOf(
-        ProjectResource $project,
+        ProjectContract $project,
         TransferState $transfer,
         bool $includesHistory,
     ): TransferMenu {

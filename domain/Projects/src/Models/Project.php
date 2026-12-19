@@ -11,6 +11,7 @@ use App\Engine\Docker\Dto\DiskSpace;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Domains\TransactionLock;
@@ -94,6 +95,8 @@ use Override;
 /**
  * A codebase the journal works in: its name and the folder it lives in on the host. The root of the Projects domain.
  *
+ * @implements ApiRecordProvider<ProjectResource>
+ *
  * @property string $id
  * @property string $actor_id
  * @property int $number
@@ -165,7 +168,7 @@ use Override;
 #[Table('projects')]
 #[SequenceNumber('number')]
 #[ReloadSignal(ProjectEvent::class, StorageLockEvent::class)]
-final class Project extends RootModel implements ActionableRecord, AddressedRecord, ListedRecord, ReadableRecord, SequentialRecord
+final class Project extends RootModel implements ActionableRecord, AddressedRecord, ApiRecordProvider, ListedRecord, ReadableRecord, SequentialRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;

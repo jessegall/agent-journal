@@ -7,8 +7,8 @@ namespace Domain\Projects\Jobs;
 use App\Engine\Bus\Contracts\DisplayOnly;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use Domain\Chat\ChatApi;
 use Domain\Chat\ChatDomain;
+use Domain\Chat\Contracts\Chat;
 use Domain\Core\Agents\CurrentInbox;
 use Domain\Projects\Docking\DockableProject;
 
@@ -23,7 +23,7 @@ final readonly class DockNewProject implements DisplayOnly, Job
     /**
      * Offers the project; nothing for a maker that works in no chat.
      */
-    public function handle(ChatApi $chat, CurrentInbox $currentInbox): void
+    public function handle(Chat $chat, CurrentInbox $currentInbox): void
     {
         $dockable = new DockableProject($this->projectId);
 

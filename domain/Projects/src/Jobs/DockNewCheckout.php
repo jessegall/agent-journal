@@ -9,8 +9,8 @@ use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use Domain\Chat\ChatApi;
 use Domain\Chat\ChatDomain;
+use Domain\Chat\Contracts\Chat;
 use Domain\Core\Agents\CurrentInbox;
 use Domain\Projects\Docking\DockableProjectFolder;
 
@@ -29,7 +29,7 @@ final readonly class DockNewCheckout implements DisplayOnly, Job
     /**
      * Offers the folder in that chat; nothing for an agent that works in no chat.
      */
-    public function handle(ChatApi $chat, CurrentInbox $currentInbox): void
+    public function handle(Chat $chat, CurrentInbox $currentInbox): void
     {
         $dockable = new DockableProjectFolder($this->checkoutId);
 

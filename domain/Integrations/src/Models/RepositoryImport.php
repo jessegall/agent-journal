@@ -21,8 +21,8 @@ use Domain\Integrations\Events\RepositoryImportUpdated;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
 use Domain\Integrations\Models\Concerns\Api\RepositoryImportRelationApi;
 use Domain\Integrations\Resources\RepositoryImportResource;
+use Domain\Projects\Contracts\ImportOperation;
 use Domain\Projects\Models\Project;
-use Domain\Projects\Resources\StorageOperationResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -107,7 +107,7 @@ final class RepositoryImport extends RootModel implements SequentialRecord
     public static function create(
         IntegrationAccount $account,
         Actor $actor,
-        StorageOperationResource $fill,
+        ImportOperation $fill,
         CreateRepositoryImportData $data,
     ): self {
         $account->assertConnected();
@@ -137,14 +137,14 @@ final class RepositoryImport extends RootModel implements SequentialRecord
      *
      * @param  RepositoryImport  $failed
      * @param  Actor  $actor
-     * @param  StorageOperationResource  $fill
+     * @param  ImportOperation  $fill
      * @param  CreateRepositoryImportData  $data
      * @return self
      */
     public static function createRetryOf(
         RepositoryImport $failed,
         Actor $actor,
-        StorageOperationResource $fill,
+        ImportOperation $fill,
         CreateRepositoryImportData $data,
     ): self {
         $newest = self::query()->forProject($failed->project_id->get())->newestNumberFirst()->firstOrFail();

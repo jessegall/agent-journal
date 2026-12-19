@@ -12,8 +12,8 @@ use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
-use Domain\Chat\ChatApi;
 use Domain\Chat\ChatDomain;
+use Domain\Chat\Contracts\Chat;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Core\Inboxes\InboxFilters;
@@ -31,7 +31,7 @@ final readonly class WriteQuestionAnswer implements Job
      * Writes the answer once in the question's chat, so its agent always has it; an answer given by someone outside the
      * chat is written by the chat's user and names who gave it. Nothing for a question with no chat.
      */
-    public function handle(ChatApi $chat, Inboxes $inboxes, ActorResolver $actors, CurrentActor $current): void
+    public function handle(Chat $chat, Inboxes $inboxes, ActorResolver $actors, CurrentActor $current): void
     {
         $record = RecordReference::to(Question::class, $this->questionId);
 
@@ -55,7 +55,7 @@ final readonly class WriteQuestionAnswer implements Job
     /**
      * Writes the answer as the user of the chat, naming who gave it.
      */
-    private function writeAs(string $userId, RecordReference $record, ChatApi $chat, CurrentActor $current): void
+    private function writeAs(string $userId, RecordReference $record, Chat $chat, CurrentActor $current): void
     {
         $body = __('questions.jobs.write_question_answer.answer_of', [
             'name' => $current->actor()->name(),

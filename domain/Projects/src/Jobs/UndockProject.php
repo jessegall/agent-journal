@@ -8,8 +8,8 @@ use App\Engine\Bus\Contracts\DisplayOnly;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
-use Domain\Chat\ChatApi;
 use Domain\Chat\ChatDomain;
+use Domain\Chat\Contracts\Chat;
 use Domain\Projects\Models\Project;
 
 /**
@@ -23,7 +23,7 @@ final readonly class UndockProject implements DisplayOnly, Job
     /**
      * Closes the project's cards.
      */
-    public function handle(ChatApi $chat): void
+    public function handle(Chat $chat): void
     {
         $record = RecordReference::to(Project::class, $this->projectId);
 

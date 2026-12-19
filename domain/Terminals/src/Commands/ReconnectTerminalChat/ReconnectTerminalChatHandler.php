@@ -10,26 +10,29 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
-use Domain\Projects\ProjectsApi;
+use Domain\Projects\Contracts\ProjectContract;
 use Domain\Terminals\Models\TerminalChat;
 
 #[Handles(ReconnectTerminalChatCommand::class)]
 final readonly class ReconnectTerminalChatHandler extends CommandHandler
 {
-    public function __construct(private CommandBus $commands, private ProjectsApi $projects) {}
+    public function __construct(private CommandBus $commands) {}
 
     /**
      * Makes the new run and binds the chat to it in one transaction, and gives back the run.
      */
-    public function handle(ReconnectTerminalChatCommand $command, TerminalChat $terminalChat): DriverRun
-    {
+    public function handle(
+        ReconnectTerminalChatCommand $command,
+        TerminalChat $terminalChat,
+        ProjectContract $project,
+    ): DriverRun {
         $createdRun = $this->commands->dispatch(new CreateDriverRunCommand(
             $terminalChat->agent_actor_id,
             $terminalChat->inbox_id,
             $command->tokenHash,
             $command->driver,
             DriverRunType::Terminal,
-            workingFolder: $this->projects->workingFolderOf($command->projectId),
+            workingFolder: $project->folderLocation,
         ));
 
         $run = DriverRun::query()->whereKey($createdRun->id)->firstOrFail();

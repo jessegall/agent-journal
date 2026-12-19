@@ -9,8 +9,8 @@ use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use Domain\Core\Agents\Contracts\AgentContract;
-use Domain\Projects\ProjectsApi;
-use Domain\Projects\Resources\ProjectResource;
+use Domain\Projects\Contracts\ProjectContract;
+use Domain\Projects\Contracts\Projects;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Models\TerminalChat;
 
@@ -28,7 +28,7 @@ final readonly class SettingsMenuReader
     public function __construct(
         private StartMenuReader $start,
         private ChatAgentReader $chatAgents,
-        private ProjectsApi $projects,
+        private Projects $projects,
     ) {}
 
     /**
@@ -49,7 +49,7 @@ final readonly class SettingsMenuReader
      * The settings screen of the project and agent for the selection.
      */
     private function menuOf(
-        ProjectResource $project,
+        ProjectContract $project,
         AgentContract $agent,
         StartSelection $selection,
         string $switchKey,
@@ -73,7 +73,7 @@ final readonly class SettingsMenuReader
     /**
      * The project the run's conversation works in.
      */
-    public function projectOf(DriverRun $run): ProjectResource
+    public function projectOf(DriverRun $run): ProjectContract
     {
         return $this->projects->findOrFail(self::chatOfRun($run)->project_id);
     }
@@ -89,7 +89,7 @@ final readonly class SettingsMenuReader
     /**
      * The owner's local account of the chosen program, which keeps how a waiting message reaches it.
      */
-    public function localAccountOf(ProjectResource $project, StartSelection $chosen): Account
+    public function localAccountOf(ProjectContract $project, StartSelection $chosen): Account
     {
         $provider = $this->start->providerOf($chosen->program);
 
@@ -123,11 +123,11 @@ final readonly class SettingsMenuReader
     /**
      * The start screen's items the settings show.
      *
-     * @param  ProjectResource  $project
+     * @param  ProjectContract  $project
      * @param  StartSelection  $selection
      * @return list<TerminalMenuItemData>
      */
-    private function settingsItemsOf(ProjectResource $project, StartSelection $selection): array
+    private function settingsItemsOf(ProjectContract $project, StartSelection $selection): array
     {
         $address = route('terminals.menus.settings-choose', [], false);
         $items = $this->start->choiceItemsOf($project, $selection, $address, 'settings');

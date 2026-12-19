@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Http\Middleware;
 
 use Closure;
-use Domain\Projects\ProjectsApi;
+use Domain\Projects\Contracts\Projects;
 use Domain\Terminals\Exceptions\FolderKeyUnknown;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Http\Request;
@@ -28,7 +28,7 @@ final readonly class LinkedFolderThrottleMiddleware
      */
     private const int MINUTE = 60;
 
-    public function __construct(private RateLimiter $limiter, private ProjectsApi $projects) {}
+    public function __construct(private RateLimiter $limiter, private Projects $projects) {}
 
     /**
      * Refuses a request over its folder's limit for the group, or one whose key no folder holds.

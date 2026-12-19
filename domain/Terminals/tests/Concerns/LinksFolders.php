@@ -11,7 +11,6 @@ use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\LinkProjectFolderData;
 use Domain\Projects\Models\Project;
-use Domain\Projects\ProjectsApi;
 
 /**
  * Seeds a project whose folder is linked, for the requests the journal command sends with the folder's key.
@@ -23,8 +22,6 @@ trait LinksFolders
      */
     private function linkedFolderKey(Actor $actor, string $folder = '/Users/someone/journal'): string
     {
-        $projects = $this->domain(ProjectsApi::class);
-
         $created = $this->asActor(
             $actor,
             fn () => $this->dispatch(

@@ -9,9 +9,9 @@ use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\TerminalMenus\Actions\OpenPage;
 use App\Http\TerminalMenus\Menu;
+use Domain\Projects\Contracts\ProjectContract;
+use Domain\Projects\Contracts\Projects;
 use Domain\Projects\Dto\ProjectConnection;
-use Domain\Projects\ProjectsApi;
-use Domain\Projects\Resources\ProjectResource;
 use Domain\Terminals\Dto\StartMenuTabFrame;
 use Domain\Terminals\Menus\Actions\StartTransfer;
 use Illuminate\Container\Container;
@@ -82,9 +82,9 @@ final class ProjectFilesMenu extends StartMenuTab
      * {@inheritDoc}
      */
     #[Override]
-    public static function startLine(ProjectResource $project, Option $choice = new None()): string
+    public static function startLine(ProjectContract $project, Option $choice = new None()): string
     {
-        return Container::getInstance()->make(ProjectsApi::class)->connectionOf($project->id)->copyState;
+        return Container::getInstance()->make(Projects::class)->connectionOf($project->id)->copyState;
     }
 
     /**

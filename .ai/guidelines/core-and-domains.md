@@ -49,9 +49,9 @@
   --apply`).
 - The domains' dependencies, required and optional alike, form no cycle: two domains never name each other. What one does
   with the other moves into the domain that owns the subject, as Projects docks its own cards in the chat through
-  `ChatApi` (`DomainCycleValidator`).
+  the contract `Chat` (`DomainCycleValidator`).
 - Chat names no optional domain. A domain that shows something in a chat names Chat as its own optional domain and
-  docks its cards, writes its marks, adds its child screens and starts chats through `ChatApi`; Chat docks only what the
+  docks its cards, writes its marks, adds its child screens and starts chats through the contract `Chat`; Chat docks only what the
   engine owns, such as a process.
 - A domain dispatches only its own commands and raises only its own events, and an engine part only its own. It reaches
   another domain only through that domain's API, whose methods dispatch that domain's own commands and give back their
