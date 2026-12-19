@@ -19,18 +19,12 @@ final class BlankComparison
     /**
      * The comparisons that hold when the text is blank.
      */
-    public const array EMPTY_TESTS = [
-        BinaryOp\Identical::class,
-        BinaryOp\Equal::class,
-    ];
+    public const array EMPTY_TESTS = [BinaryOp\Identical::class, BinaryOp\Equal::class];
 
     /**
      * The comparisons that hold when the text has something in it.
      */
-    public const array DEFINED_TESTS = [
-        BinaryOp\NotIdentical::class,
-        BinaryOp\NotEqual::class,
-    ];
+    public const array DEFINED_TESTS = [BinaryOp\NotIdentical::class, BinaryOp\NotEqual::class];
 
     /**
      * The value the comparison compares with a blank string, none for any other comparison or node.

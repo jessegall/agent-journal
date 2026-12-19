@@ -61,7 +61,10 @@ final readonly class PlansApi implements DomainApi
      */
     public function create(string $title, Option $brief = new None()): PlanResource
     {
-        $data = CreatePlanData::from(['title' => $title, 'brief' => $brief]);
+        $data = CreatePlanData::from([
+            'title' => $title,
+            'brief' => $brief,
+        ]);
 
         return $this->commands->dispatch(new CreatePlanCommand($data));
     }
@@ -75,7 +78,11 @@ final readonly class PlansApi implements DomainApi
         string|Optional $brief = new Optional(),
         PlanStatus|Optional $status = new Optional(),
     ): PlanResource {
-        $data = UpdatePlanData::from(['title' => $title, 'brief' => $brief, 'status' => $status]);
+        $data = UpdatePlanData::from([
+            'title' => $title,
+            'brief' => $brief,
+            'status' => $status,
+        ]);
 
         return $this->commands->dispatch(new UpdatePlanCommand($planId, $data));
     }
@@ -93,7 +100,10 @@ final readonly class PlansApi implements DomainApi
      */
     public function createPhase(string $planId, string $title, string $goal): PhaseResource
     {
-        $data = CreatePhaseData::from(['title' => $title, 'goal' => $goal]);
+        $data = CreatePhaseData::from([
+            'title' => $title,
+            'goal' => $goal,
+        ]);
 
         return $this->commands->dispatch(new CreatePhaseCommand($planId, $data));
     }

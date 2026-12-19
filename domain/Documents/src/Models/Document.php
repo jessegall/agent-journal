@@ -101,20 +101,14 @@ final class Document extends RootModel implements ActionableRecord, AddressedRec
     /**
      * The columns that hold a document's text; a save that changes one makes a revision.
      */
-    private const array TEXT_COLUMNS = [
-        'title',
-        'abstract',
-        'body',
-    ];
+    private const array TEXT_COLUMNS = ['title', 'abstract', 'body'];
 
     /**
      * The values a new row starts with.
      *
      * @var array<string, mixed>
      */
-    protected $attributes = [
-        'status' => DocumentStatus::Open,
-    ];
+    protected $attributes = ['status' => DocumentStatus::Open];
 
     /**
      * {@inheritDoc}

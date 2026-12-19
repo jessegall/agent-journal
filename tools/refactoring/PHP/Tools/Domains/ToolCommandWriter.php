@@ -41,10 +41,7 @@ final class ToolCommandWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->nameCommands(...),
-            UnusedImportDropper::class,
-        ];
+        return [$this->nameCommands(...), UnusedImportDropper::class];
     }
 
     /**
@@ -132,10 +129,7 @@ final class ToolCommandWriter extends RefactorTool
                     new ToolFixtureCase(
                         'A tool names its command; a commandFor that looks something up stays.',
                         new ToolCommandWriter(),
-                        [
-                            self::FOLDER.'/ChangeTaskTool.php',
-                            self::FOLDER.'/CloseTaskTool.php',
-                        ],
+                        [self::FOLDER.'/ChangeTaskTool.php', self::FOLDER.'/CloseTaskTool.php'],
                     ),
                 ];
             }

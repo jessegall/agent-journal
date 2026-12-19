@@ -16,13 +16,7 @@ final class ListedEntrySource
     /**
      * The programs every step of this catalogue has.
      */
-    private const array STEP_PROGRAMS = [
-        'jq',
-        'pip',
-        'python',
-        'rg',
-        'ripgrep',
-    ];
+    private const array STEP_PROGRAMS = ['jq', 'pip', 'python', 'rg', 'ripgrep'];
 
     /**
      * @var array<string, FrozenEntryData>
@@ -74,19 +68,14 @@ final class ListedEntrySource
      * @param  list<string>  $platforms
      * @return self
      */
-    public function step(string $pin, array $requires = [], array $platforms = [
-        'linux/amd64',
-        'linux/arm64',
-    ]): self
+    public function step(string $pin, array $requires = [], array $platforms = ['linux/amd64', 'linux/arm64']): self
     {
         return $this->add($pin, 'step', [
             'requires' => array_map(self::reference(...), $requires),
             'platforms' => $platforms,
             'source' => 'shipped',
             'recipeDigest' => str_repeat('a', 64),
-            'inputs' => [
-                'exports' => array_fill_keys(self::STEP_PROGRAMS, '/opt/programs/listed/bin/program'),
-            ],
+            'inputs' => ['exports' => array_fill_keys(self::STEP_PROGRAMS, '/opt/programs/listed/bin/program')],
         ]);
     }
 

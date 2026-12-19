@@ -34,9 +34,7 @@ final class ExistingInstallMenu extends InstallChoiceMenu
     #[Override]
     protected function lines(): array
     {
-        return [
-            '{state.existing_folder}',
-        ];
+        return ['{state.existing_folder}'];
     }
 
     /**
@@ -65,9 +63,6 @@ final class ExistingInstallMenu extends InstallChoiceMenu
     #[Override]
     protected function choices(): array
     {
-        return [
-            $this->item('another')->onSelect(new GoBack()),
-            $this->item('replace')->onSelect(new GoOn()),
-        ];
+        return [$this->item('another')->onSelect(new GoBack()), $this->item('replace')->onSelect(new GoOn())];
     }
 }

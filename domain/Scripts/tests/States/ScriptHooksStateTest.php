@@ -40,9 +40,7 @@ final class ScriptHooksStateTest extends EngineTestCase
 
         $call = new HookCall(
             'UserPromptSubmit',
-            [
-                'prompt' => 'review',
-            ],
+            ['prompt' => 'review'],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),

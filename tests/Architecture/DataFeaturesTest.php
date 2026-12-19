@@ -59,9 +59,7 @@ final class DataFeaturesTest extends TestCase
     public function test_a_collection_mapped_by_hand_belongs_to_the_mapped_collection_rule(): void
     {
         $this->assertSame(
-            [
-                self::FIXTURES.'/Collection/BookCollection.php:24',
-            ],
+            [self::FIXTURES.'/Collection/BookCollection.php:24'],
             MappedCollectionRule::in([base_path(self::FIXTURES.'/Collection')]),
         );
     }
@@ -80,9 +78,7 @@ final class DataFeaturesTest extends TestCase
     public function test_a_rename_in_to_array_belongs_to_the_renaming_rule(): void
     {
         $this->assertSame(
-            [
-                self::FIXTURES.'/Mapping/RenamedByHand.php:17',
-            ],
+            [self::FIXTURES.'/Mapping/RenamedByHand.php:17'],
             RenamingToArrayRule::in([base_path(self::FIXTURES.'/Mapping')]),
         );
     }
@@ -91,11 +87,7 @@ final class DataFeaturesTest extends TestCase
     {
         $folders = array_map(
             static fn (string $case) => base_path(self::FIXTURES."/{$case}"),
-            [
-                'Collection',
-                'Construction',
-                'Mapping',
-            ],
+            ['Collection', 'Construction', 'Mapping'],
         );
 
         $this->assertSame([], array_filter(ScanCache::findingsInFolders(new DataFeatureScan(), $folders)));

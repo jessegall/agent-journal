@@ -49,6 +49,10 @@ final class UpdateIntegrationAccountData extends JournalData
         #[SensitiveParameter] string $token,
         string|Optional $approval,
     ): self {
-        return self::from(['code' => $code, 'token' => $token, 'approval' => $approval]);
+        return self::from([
+            'code' => $code,
+            'token' => $token,
+            'approval' => $approval,
+        ]);
     }
 }

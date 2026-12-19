@@ -35,9 +35,7 @@ final class SharedPrefixRenamer extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->dropSharedPrefixes(...),
-        ];
+        return [$this->dropSharedPrefixes(...)];
     }
 
     /**
@@ -108,10 +106,7 @@ final class SharedPrefixRenamer extends RefactorTool
         $newName = ltrim($new, '$');
 
         $variables = new NodeFinder()->findInstanceOf(
-            [
-                ...$method->getParams(),
-                ...(array) $method->getStmts(),
-            ],
+            [...$method->getParams(), ...(array) $method->getStmts()],
             Variable::class,
         );
 
@@ -184,9 +179,7 @@ final class SharedPrefixRenamer extends RefactorTool
                     new ToolFixtureCase(
                         'The leading word goes from the parameter, its uses and its doc line.',
                         new SharedPrefixRenamer(),
-                        [
-                            'tests/Fixtures/RefactorTools/SharedPrefixNames/NoteLabeler.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/SharedPrefixNames/NoteLabeler.php'],
                     ),
                 ];
             }

@@ -83,10 +83,7 @@ final class BackUpProjectStorageTest extends EngineTestCase
         [$project, $backup] = $this->startedBackup();
         $docker = $this->agentsDocker();
 
-        $docker->containerOutputs = [
-            $this->writtenBackupOf($backup, BackupDisk::Same),
-            'restore equal',
-        ];
+        $docker->containerOutputs = [$this->writtenBackupOf($backup, BackupDisk::Same), 'restore equal'];
 
         $this->runJob($project, $backup);
 
@@ -260,10 +257,7 @@ final class BackUpProjectStorageTest extends EngineTestCase
         [$project, $backup] = $this->startedBackup();
         $docker = $this->agentsDocker();
 
-        $docker->containerOutputs = [
-            $this->writtenBackupOf($backup, BackupDisk::Unknown),
-            'restore matches',
-        ];
+        $docker->containerOutputs = [$this->writtenBackupOf($backup, BackupDisk::Unknown), 'restore matches'];
 
         new BackUpProjectStorage($project->id, $backup->operation_id)->failed(new RuntimeException(self::DOCKER_ERROR));
 
@@ -380,10 +374,7 @@ final class BackUpProjectStorageTest extends EngineTestCase
 
         $created = $this->dispatch(new CreateProjectBackupCommand($project->id));
 
-        return [
-            $project,
-            $project->getBackup($created->id),
-        ];
+        return [$project, $project->getBackup($created->id)];
     }
 
     /**

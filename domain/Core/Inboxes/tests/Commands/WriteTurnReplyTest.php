@@ -60,7 +60,12 @@ final class WriteTurnReplyTest extends EngineTestCase
         $reply = $this->finish($inbox, $agent, requiresQuestion: false);
 
         $this->assertSame($questionIds[1], $reply->get()->repliesToMessageId->get());
-        $this->assertDatabaseMissing('message_receipts', ['actor_id' => $agent->getKey(), 'reply_id' => null]);
+
+        $this->assertDatabaseMissing('message_receipts', [
+            'actor_id' => $agent->getKey(),
+            'reply_id' => null,
+        ]);
+
         $this->assertDatabaseCount('message_receipts', 2);
         $this->assertRaised(TurnReplyWritten::class, fn (TurnReplyWritten $event) => $event->coveredIds === $questionIds);
     }
@@ -111,7 +116,11 @@ final class WriteTurnReplyTest extends EngineTestCase
         $reply = $this->finishWith($inbox, $agent, $words)->get();
 
         $this->assertSame($other->id, $reply->inboxId);
-        $this->assertDatabaseMissing('messages', ['inbox_id' => $inbox->id, 'actor_id' => $agent->getKey()]);
+
+        $this->assertDatabaseMissing('messages', [
+            'inbox_id' => $inbox->id,
+            'actor_id' => $agent->getKey(),
+        ]);
     }
 
     public function test_the_reply_command_is_dropped_when_the_agent_already_replied_to_that_message(): void
@@ -201,11 +210,7 @@ final class WriteTurnReplyTest extends EngineTestCase
 
         $this->asActor($agent, fn () => $this->dispatch(new PresentMessagesCommand($inbox->id, $this->runOf($inbox, $agent)->id, $messageIds, self::TURN)));
 
-        return [
-            $inbox,
-            $agent,
-            $messageIds,
-        ];
+        return [$inbox, $agent, $messageIds];
     }
 
     /**

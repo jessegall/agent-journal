@@ -28,40 +28,30 @@ final readonly class WorkspaceWordsDomain extends CircleTestDomain implements Sc
     #[Override]
     public function scriptRecipients(): array
     {
-        return [
-            WorkspaceRecipient::class,
-        ];
+        return [WorkspaceRecipient::class];
     }
 
     #[Override]
     public function scriptScopes(): array
     {
-        return [
-            WorkspaceScope::class,
-        ];
+        return [WorkspaceScope::class];
     }
 
     #[Override]
     public function scriptTriggers(): array
     {
-        return [
-            IssueCreatedTrigger::class,
-        ];
+        return [IssueCreatedTrigger::class];
     }
 
     #[Override]
     public function scriptKeywords(): array
     {
-        return [
-            NoteKeyword::class,
-        ];
+        return [NoteKeyword::class];
     }
 
     #[Override]
     public function scriptComparisons(): array
     {
-        return [
-            StartsWithout::class,
-        ];
+        return [StartsWithout::class];
     }
 }

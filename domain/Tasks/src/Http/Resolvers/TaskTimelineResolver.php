@@ -83,7 +83,10 @@ final readonly class TaskTimelineResolver implements PageResolver
             $entries[] = self::entryOf($log, $names);
         }
 
-        return TimelineDayData::from(['label' => $day, 'entries' => $entries]);
+        return TimelineDayData::from([
+            'label' => $day,
+            'entries' => $entries,
+        ]);
     }
 
     /**

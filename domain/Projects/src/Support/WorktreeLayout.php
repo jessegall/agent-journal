@@ -57,10 +57,7 @@ final readonly class WorktreeLayout
      */
     public static function mountsOf(string $source, string $volume, string $storageId, bool $isReadOnly): array
     {
-        return [
-            Mount::at($volume, self::folderOf($storageId), $isReadOnly),
-            self::commonMountOf($source, $isReadOnly),
-        ];
+        return [Mount::at($volume, self::folderOf($storageId), $isReadOnly), self::commonMountOf($source, $isReadOnly)];
     }
 
     /**

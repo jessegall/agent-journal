@@ -40,9 +40,7 @@ final class DelegationInstructionSourceTest extends EngineTestCase
             'program' => 'codex',
             'model' => 'gpt-6-luna',
             'effort' => 'low',
-            'access' => [
-                'canDispatchSubagents' => $canDispatch,
-            ],
+            'access' => ['canDispatchSubagents' => $canDispatch],
         ]);
 
         $this->dispatch(new AddProfileAgentCommand($profile->id, $host->actorId));

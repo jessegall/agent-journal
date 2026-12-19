@@ -64,7 +64,10 @@ final class IntegrationClientTest extends EngineTestCase
     {
         Http::fake([
             'api.github.com/user' => Http::response('', 302, ['Location' => 'https://elsewhere.example/user']),
-            '*' => Http::response(['id' => 1, 'login' => 'elsewhere']),
+            '*' => Http::response([
+                'id' => 1,
+                'login' => 'elsewhere',
+            ]),
         ]);
 
         $this->assertRefusedAs('integration.wrong_answer');
@@ -77,10 +80,23 @@ final class IntegrationClientTest extends EngineTestCase
 
         Http::fake([
             'api.github.com/user' => Http::sequence()
-                ->push(['id' => 1, 'login' => 'octo', 'bio' => $padding])
-                ->push(['id' => 1, 'login' => "octo\u{202E}"])
-                ->push(['id' => 1, 'login' => self::TOKEN])
-                ->push(['id' => -1, 'login' => 'octo']),
+                ->push([
+                    'id' => 1,
+                    'login' => 'octo',
+                    'bio' => $padding,
+                ])
+                ->push([
+                    'id' => 1,
+                    'login' => "octo\u{202E}",
+                ])
+                ->push([
+                    'id' => 1,
+                    'login' => self::TOKEN,
+                ])
+                ->push([
+                    'id' => -1,
+                    'login' => 'octo',
+                ]),
         ]);
 
         $this->assertRefusedAs('integration.wrong_answer');
@@ -96,25 +112,18 @@ final class IntegrationClientTest extends EngineTestCase
             'updated_at' => '2026-12-01',
         ];
 
-        $twentyOne = [
-            ...array_fill(0, 20, $good),
-            [
-                'full_name' => 'octo/late',
-            ],
-        ];
+        $twentyOne = [...array_fill(0, 20, $good), ['full_name' => 'octo/late']];
 
-        $brokenTwentieth = [
-            ...array_fill(0, 19, $good),
-            [
-                'updated_at' => '2026-12-01',
-            ],
-        ];
+        $brokenTwentieth = [...array_fill(0, 19, $good), ['updated_at' => '2026-12-01']];
 
         Http::fake([
             'api.github.com/user/repos*' => Http::sequence()
                 ->push($twentyOne)
                 ->push($brokenTwentieth)
-                ->push([['full_name' => self::TOKEN, 'updated_at' => '2026-12-01']]),
+                ->push([[
+                    'full_name' => self::TOKEN,
+                    'updated_at' => '2026-12-01',
+                ]]),
         ]);
 
         $github = $this->github();
@@ -163,19 +172,11 @@ final class IntegrationClientTest extends EngineTestCase
                             'name' => 'Ada',
                         ],
                     ],
-                    'errors' => [
-                        [
-                            'message' => 'partial',
-                        ],
-                    ],
+                    'errors' => [['message' => 'partial']],
                 ]),
         ]);
 
-        foreach ([
-            'integration.throttled',
-            'integration.token_refused',
-            'integration.wrong_answer',
-        ] as $expected) {
+        foreach (['integration.throttled', 'integration.token_refused', 'integration.wrong_answer'] as $expected) {
             try {
                 $this->client()->identityOf($linear, self::TOKEN);
 

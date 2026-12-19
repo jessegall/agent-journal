@@ -35,9 +35,7 @@ final class IndexMessagesTool extends IndexTool
     #[Override]
     protected function arguments(JsonSchema $schema): array
     {
-        return [
-            'inbox' => $schema->string()->description(__('inboxes.mcp.tools.index_messages.inbox'))->required(),
-        ];
+        return ['inbox' => $schema->string()->description(__('inboxes.mcp.tools.index_messages.inbox'))->required()];
     }
 
     #[Override]

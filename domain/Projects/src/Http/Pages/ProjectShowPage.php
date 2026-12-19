@@ -96,9 +96,6 @@ final class ProjectShowPage extends ProjectsPageLayout
         $dialogs[] = ProjectDockerDialog::of($project->id);
         $dialogs[] = ProjectDeleteDialog::of($project->id);
 
-        return [
-            ...$dialogs,
-            ...parent::dialogs(),
-        ];
+        return [...$dialogs, ...parent::dialogs()];
     }
 }

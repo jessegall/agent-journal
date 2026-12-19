@@ -36,11 +36,7 @@ final readonly class FirstWrappedInOptionValidator extends CodeValidator
     /**
      * The static and instance calls that start a model query.
      */
-    private const array QUERY_STARTS = [
-        'query',
-        'newQuery',
-        'newModelQuery',
-    ];
+    private const array QUERY_STARTS = ['query', 'newQuery', 'newModelQuery'];
 
     /**
      * The end of a return type that makes a method a relation, which forwards option() to its query.
@@ -281,14 +277,8 @@ final readonly class FirstWrappedInOptionValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a query or relation read with first() and wrapped is found, and a list or a reused local is not',
-                        [
-                            'tests/Fixtures/FirstWrappedInOption',
-                        ],
-                        [
-                            "19{$fault}",
-                            "24{$fault}",
-                            "31{$fault}",
-                        ],
+                        ['tests/Fixtures/FirstWrappedInOption'],
+                        ["19{$fault}", "24{$fault}", "31{$fault}"],
                         leftAfterTool: [],
                     ),
                 ];

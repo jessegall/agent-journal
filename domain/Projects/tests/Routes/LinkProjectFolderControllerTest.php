@@ -19,7 +19,10 @@ final class LinkProjectFolderControllerTest extends EngineTestCase
         [$project, $code] = $this->waitingProject();
 
         $response = $this->withHeader('Authorization', "Bearer {$code}")
-            ->post('/projects/link', ['machine' => 'laptop', 'folder' => '/Users/someone/journal']);
+            ->post('/projects/link', [
+                'machine' => 'laptop',
+                'folder' => '/Users/someone/journal',
+            ]);
 
         $link = $project->fresh()->findLink()->get();
         $key = $link->key()->get();
@@ -35,7 +38,10 @@ final class LinkProjectFolderControllerTest extends EngineTestCase
         $this->withExceptionHandling();
 
         $this->withHeader('Authorization', 'Bearer '.str_repeat('0', 64))
-            ->post('/projects/link', ['machine' => 'laptop', 'folder' => '/Users/someone/journal'])
+            ->post('/projects/link', [
+                'machine' => 'laptop',
+                'folder' => '/Users/someone/journal',
+            ])
             ->assertForbidden();
     }
 
@@ -55,9 +61,6 @@ final class LinkProjectFolderControllerTest extends EngineTestCase
 
         $project = Project::query()->findOrFail($created->id);
 
-        return [
-            $project,
-            $project->findLink()->get()->oneTimeCode()->get(),
-        ];
+        return [$project, $project->findLink()->get()->oneTimeCode()->get()];
     }
 }

@@ -30,10 +30,7 @@ enum RuleAction: string implements RecordAction
     public static function offeredFor(RuleStatus $status): array
     {
         return match ($status) {
-            RuleStatus::Proposed => [
-                self::Approve,
-                self::Deny,
-            ],
+            RuleStatus::Proposed => [self::Approve, self::Deny],
             RuleStatus::Active, RuleStatus::Refused => [],
         };
     }

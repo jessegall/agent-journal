@@ -36,19 +36,12 @@ final class ComponentExtractor extends RefactorTool implements ArgumentReceiver
     /**
      * The frontend folders.
      */
-    private const array FRONTEND_FOLDERS = [
-        'resources/js',
-        'domain',
-    ];
+    private const array FRONTEND_FOLDERS = ['resources/js', 'domain'];
 
     /**
      * The parts of a path of code a generator writes.
      */
-    private const array GENERATED = [
-        '/generated/',
-        '/actions/',
-        '/routes/',
-    ];
+    private const array GENERATED = ['/generated/', '/actions/', '/routes/'];
 
     /**
      * The most a good component is given, and the most slots and class props it has.
@@ -115,9 +108,7 @@ final class ComponentExtractor extends RefactorTool implements ArgumentReceiver
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->extractComponents(...),
-        ];
+        return [$this->extractComponents(...)];
     }
 
     /**
@@ -397,10 +388,7 @@ final class ComponentExtractor extends RefactorTool implements ArgumentReceiver
 
                 $uses[$path][$component->path] = $component->path;
 
-                $candidates[$path] = [
-                    ...$candidates[$path] ?? [],
-                    ...$component->innerComponents(),
-                ];
+                $candidates[$path] = [...$candidates[$path] ?? [], ...$component->innerComponents()];
             }
         }
 
@@ -431,7 +419,9 @@ final class ComponentExtractor extends RefactorTool implements ArgumentReceiver
                 return [
                     new ToolFixtureCase(
                         'Markup of two domains becomes a shared component by its given name, with props, an event and a slot.',
-                        new ComponentExtractor(['domain/Notes/resources/js/components/list/NoteCard.vue:14' => 'RecordSummary']),
+                        new ComponentExtractor([
+                            'domain/Notes/resources/js/components/list/NoteCard.vue:14' => 'RecordSummary',
+                        ]),
                         self::inFixtures(
                             'TwoDomains/domain/Notes/resources/js/components/list/NoteCard.vue',
                             'TwoDomains/domain/Tasks/resources/js/components/list/TaskCard.vue',

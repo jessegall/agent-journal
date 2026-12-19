@@ -47,7 +47,10 @@ final class UpdateCommentTest extends EngineTestCase
             new UpdateCommentCommand($comment->id, UpdateCommentData::from(['record' => self::SECOND_RECORD])),
         );
 
-        $this->assertDatabaseHas('comments', ['id' => $reply->id, 'record' => self::SECOND_RECORD]);
+        $this->assertDatabaseHas('comments', [
+            'id' => $reply->id,
+            'record' => self::SECOND_RECORD,
+        ]);
     }
 
     public function test_a_reply_cannot_move_away_from_its_parent(): void
@@ -57,12 +60,19 @@ final class UpdateCommentTest extends EngineTestCase
         $move = new UpdateCommentCommand($reply->id, UpdateCommentData::from(['record' => self::SECOND_RECORD]));
 
         $this->assertThrows(fn () => $this->dispatch($move), CommentRefused::class);
-        $this->assertDatabaseMissing('comments', ['id' => $reply->id, 'record' => self::SECOND_RECORD]);
+
+        $this->assertDatabaseMissing('comments', [
+            'id' => $reply->id,
+            'record' => self::SECOND_RECORD,
+        ]);
     }
 
     private function reply(string $parentId): CommentResource|Comment
     {
-        $data = CreateCommentData::from(['text' => 'Agreed.', 'record' => 'task:01JAAAAAAAAAAAAAAAAAAAAAAA']);
+        $data = CreateCommentData::from([
+            'text' => 'Agreed.',
+            'record' => 'task:01JAAAAAAAAAAAAAAAAAAAAAAA',
+        ]);
 
         return $this->dispatch(new CreateCommentCommand($data, new Some($parentId)));
     }

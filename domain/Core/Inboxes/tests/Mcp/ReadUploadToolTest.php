@@ -57,6 +57,9 @@ final class ReadUploadToolTest extends EngineTestCase
         $inbox = $inboxes->create(label: 'Team', members: [$this->actor()]);
         $upload = $inboxes->createUpload($inbox->id, file: $file);
 
-        return JournalServer::tool(ReadUploadTool::class, ['inbox' => $inbox->id, 'upload' => $upload->id]);
+        return JournalServer::tool(ReadUploadTool::class, [
+            'inbox' => $inbox->id,
+            'upload' => $upload->id,
+        ]);
     }
 }

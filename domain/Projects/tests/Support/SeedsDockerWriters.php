@@ -50,7 +50,11 @@ trait SeedsDockerWriters
         $project = $this->readyProject($folder);
         $data = CreateProjectCheckoutData::from(FolderMode::ProjectFolder);
         $created = $this->asActor($agent, fn () => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data)));
-        $prepared = PreparedCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
+
+        $prepared = PreparedCheckoutData::from([
+            'commit' => str_repeat('a', 40),
+            'branch' => 'main',
+        ]);
 
         $this->confirmCheckout(Project::query()->findOrFail($project->id)->getCheckout($created->id), $prepared);
 
@@ -119,14 +123,9 @@ trait SeedsDockerWriters
         return new ProgramStartOptions(
             $agent->getKey(),
             'claude',
-            [
-                '--print',
-            ],
+            ['--print'],
             ProjectFolderSource::FOLDER,
-            mounts: [
-                $folder,
-                $mask,
-            ],
+            mounts: [$folder, $mask],
         );
     }
 

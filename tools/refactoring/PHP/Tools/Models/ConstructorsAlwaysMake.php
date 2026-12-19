@@ -54,10 +54,7 @@ final class ConstructorsAlwaysMake extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->rewriteConstructors(...),
-            UnusedImportDropper::class,
-        ];
+        return [$this->rewriteConstructors(...), UnusedImportDropper::class];
     }
 
     /**
@@ -201,10 +198,7 @@ final class ConstructorsAlwaysMake extends RefactorTool
         $kept = DocumentationComment::withoutReturn($comment->getText());
         $others = array_values(array_filter($method->getComments(), static fn ($each) => $each !== $comment));
 
-        $method->setAttribute('comments', $kept === null ? $others : [
-            ...$others,
-            new Doc($kept),
-        ]);
+        $method->setAttribute('comments', $kept === null ? $others : [...$others, new Doc($kept)]);
     }
 
     /**
@@ -218,9 +212,7 @@ final class ConstructorsAlwaysMake extends RefactorTool
     private static function replacementOf(Stmt $statement, string $save): array|null
     {
         if ($statement instanceof Stmt\Expression && self::isInsertIfAbsent($statement->expr)) {
-            return [
-                self::saveOf($statement->expr, $save),
-            ];
+            return [self::saveOf($statement->expr, $save)];
         }
 
         if (! $statement instanceof Stmt\If_ || $statement->elseifs !== [] || $statement->else !== null) {
@@ -235,10 +227,7 @@ final class ConstructorsAlwaysMake extends RefactorTool
         }
 
         if (self::isInsertIfAbsent($condition) && $body !== []) {
-            return [
-                self::saveOf($condition, $save),
-                ...$body,
-            ];
+            return [self::saveOf($condition, $save), ...$body];
         }
 
         return null;
@@ -259,9 +248,7 @@ final class ConstructorsAlwaysMake extends RefactorTool
             return null;
         }
 
-        return [
-            self::saveOf($call, $save),
-        ];
+        return [self::saveOf($call, $save)];
     }
 
     /**
@@ -397,7 +384,9 @@ final class ConstructorsAlwaysMake extends RefactorTool
     {
         return match (true) {
             $statement instanceof Stmt\If_ => [$statement->cond],
-            $statement instanceof Stmt\Expression, $statement instanceof Stmt\Return_ => array_filter([$statement->expr]),
+            $statement instanceof Stmt\Expression, $statement instanceof Stmt\Return_ => array_filter([
+                $statement->expr,
+            ]),
             default => [],
         };
     }
@@ -456,10 +445,7 @@ final class ConstructorsAlwaysMake extends RefactorTool
     private static function typeNamesOf(Node|null $type = null): array
     {
         return match (true) {
-            $type instanceof NullableType => [
-                'null',
-                ...self::typeNamesOf($type->type),
-            ],
+            $type instanceof NullableType => ['null', ...self::typeNamesOf($type->type)],
             $type instanceof UnionType => array_merge(...array_map(self::typeNamesOf(...), $type->types)),
             $type instanceof Name => [CodebaseTree::resolvedNameOf($type)],
             $type instanceof Identifier => [$type->toString()],
@@ -497,9 +483,7 @@ final class ConstructorsAlwaysMake extends RefactorTool
                     new ToolFixtureCase(
                         'a constructor that could give back null saves plainly and a constructor that always makes its row keeps its body',
                         new ConstructorsAlwaysMake(),
-                        [
-                            'tests/Fixtures/RefactorTools/ConstructorsAlwaysMake/Models/Reservation.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/ConstructorsAlwaysMake/Models/Reservation.php'],
                     ),
                 ];
             }

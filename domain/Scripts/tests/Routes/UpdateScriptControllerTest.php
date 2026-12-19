@@ -24,7 +24,11 @@ final class UpdateScriptControllerTest extends EngineTestCase
         ]);
 
         $response->assertRedirect("/scripts/{$script->id}")->assertInertiaFlash('notice', $script->actionNotice());
-        $this->assertDatabaseHas('scripts', ['id' => $script->id, 'source' => $source]);
+
+        $this->assertDatabaseHas('scripts', [
+            'id' => $script->id,
+            'source' => $source,
+        ]);
     }
 
     public function test_a_script_that_does_not_read_is_refused(): void
@@ -33,11 +37,17 @@ final class UpdateScriptControllerTest extends EngineTestCase
 
         $script = $this->script();
 
-        $this->from("/scripts/{$script->id}")->post("/scripts/{$script->id}", ['name' => 'Review', 'source' => 'ON'])
+        $this->from("/scripts/{$script->id}")->post("/scripts/{$script->id}", [
+            'name' => 'Review',
+            'source' => 'ON',
+        ])
             ->assertRedirect("/scripts/{$script->id}")
             ->assertSessionHasErrors('source');
 
-        $this->assertDatabaseHas('scripts', ['id' => $script->id, 'source' => $script->source]);
+        $this->assertDatabaseHas('scripts', [
+            'id' => $script->id,
+            'source' => $script->source,
+        ]);
     }
 
     private function script(): ScriptResource

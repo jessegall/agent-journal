@@ -30,9 +30,7 @@ final class LocalArgumentRenamer extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->renameLocals(...),
-        ];
+        return [$this->renameLocals(...)];
     }
 
     /**

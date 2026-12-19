@@ -152,14 +152,8 @@ final readonly class ParameterTagValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a tagged doc comment that leaves parameters out is found; an untagged, inherited or complete one is not',
-                        [
-                            'tests/Fixtures/ParameterTags',
-                        ],
-                        [
-                            "18\tCrate::pack \$label",
-                            "18\tCrate::pack \$isFragile",
-                            "28\tCrate::label \$prefix",
-                        ],
+                        ['tests/Fixtures/ParameterTags'],
+                        ["18\tCrate::pack \$label", "18\tCrate::pack \$isFragile", "28\tCrate::label \$prefix"],
                         leftAfterTool: [],
                     ),
                 ];

@@ -27,11 +27,7 @@ final class ClearAgentActivityTest extends EngineTestCase
         $agent = $this->newActor();
         $other = $this->newActor();
 
-        $members = [
-            $owner,
-            $agent,
-            $other,
-        ];
+        $members = [$owner, $agent, $other];
 
         $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: $members)->id;
         $subject = InboxSubject::of($chatId);

@@ -60,11 +60,7 @@ final readonly class RemindersDomain implements ActionMarkProvider, Domain, Scre
     #[Override]
     public function commands(): array
     {
-        return [
-            CreateReminderCommand::class,
-            UpdateReminderCommand::class,
-            DeleteReminderCommand::class,
-        ];
+        return [CreateReminderCommand::class, UpdateReminderCommand::class, DeleteReminderCommand::class];
     }
 
     #[Override]
@@ -72,9 +68,7 @@ final readonly class RemindersDomain implements ActionMarkProvider, Domain, Scre
     {
         $line = new MarkPreview(__('reminders.mark.request'), Icon::Reminder);
 
-        return [
-            new ActionDefinition('reminders', MarkStep::Request, $line, isDefault: true),
-        ];
+        return [new ActionDefinition('reminders', MarkStep::Request, $line, isDefault: true)];
     }
 
     #[Override]
@@ -109,18 +103,13 @@ final readonly class RemindersDomain implements ActionMarkProvider, Domain, Scre
     #[Override]
     public function screens(): array
     {
-        return [
-            RemindersIndexPage::class,
-            ReminderShowPage::class,
-        ];
+        return [RemindersIndexPage::class, ReminderShowPage::class];
     }
 
     #[Override]
     public function recordTypes(): array
     {
-        return [
-            'reminder' => Reminder::class,
-        ];
+        return ['reminder' => Reminder::class];
     }
 
     #[Override]

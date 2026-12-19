@@ -44,7 +44,10 @@ final class InstallDockerScriptTest extends EngineTestCase
     {
         $docker = $this->world();
 
-        $run = $this->step($docker, 'rights', ['USER_ID' => '1000', 'SUDO_REMEMBERS' => 'yes']);
+        $run = $this->step($docker, 'rights', [
+            'USER_ID' => '1000',
+            'SUDO_REMEMBERS' => 'yes',
+        ]);
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
         $this->assertFileDoesNotExist("{$docker->home}/shown");
@@ -120,7 +123,10 @@ final class InstallDockerScriptTest extends EngineTestCase
     {
         $docker = $this->world();
 
-        $run = $this->step($docker, 'remove', ['USER_ID' => '0', 'INSTALL_WORK' => "{$docker->home}/work"]);
+        $run = $this->step($docker, 'remove', [
+            'USER_ID' => '0',
+            'INSTALL_WORK' => "{$docker->home}/work",
+        ]);
 
         $ran = (string) file_get_contents("{$docker->home}/ran");
 
@@ -212,7 +218,10 @@ final class InstallDockerScriptTest extends EngineTestCase
     {
         $docker = $this->world();
 
-        $run = $this->step($docker, 'remove', ['USER_ID' => '0', 'INSTALL_WORK' => "{$docker->home}/work"]);
+        $run = $this->step($docker, 'remove', [
+            'USER_ID' => '0',
+            'INSTALL_WORK' => "{$docker->home}/work",
+        ]);
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
         $this->assertStringContainsString('DPkg::Lock::Timeout', (string) file_get_contents("{$docker->home}/ran"));
@@ -222,16 +231,15 @@ final class InstallDockerScriptTest extends EngineTestCase
     {
         $docker = $this->world();
 
-        $run = $this->step($docker, 'guide', ['CHOICE' => 'go_on', 'GUIDES_BEFORE_DOCKER' => '3']);
+        $run = $this->step($docker, 'guide', [
+            'CHOICE' => 'go_on',
+            'GUIDES_BEFORE_DOCKER' => '3',
+        ]);
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
 
         $this->assertSame(
-            [
-                'install-guide',
-                'install-guide',
-                'install-guide',
-            ],
+            ['install-guide', 'install-guide', 'install-guide'],
             file("{$docker->home}/shown", FILE_IGNORE_NEW_LINES),
         );
     }
@@ -260,7 +268,10 @@ final class InstallDockerScriptTest extends EngineTestCase
     {
         $docker = $this->world();
 
-        $run = $this->step($docker, 'keep', ['USER_ID' => '0', 'INSTALL_WORK' => "{$docker->home}/work"]);
+        $run = $this->step($docker, 'keep', [
+            'USER_ID' => '0',
+            'INSTALL_WORK' => "{$docker->home}/work",
+        ]);
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
         $this->assertFileDoesNotExist("{$docker->home}/ran");

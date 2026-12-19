@@ -57,12 +57,7 @@ final readonly class SiblingChangeValidator extends CodeValidator
         foreach (ModelClassReader::in($file) as $model) {
             $name = $model->namespacedName?->toString() ?? '';
 
-            $facts[] = [
-                'model',
-                $name,
-                self::rootOf($model),
-                ModelSectionReader::publicWritersOf($file->code, $model),
-            ];
+            $facts[] = ['model', $name, self::rootOf($model), ModelSectionReader::publicWritersOf($file->code, $model)];
 
             if (! ParsedFile::extendsType($name, ChildModel::class)) {
                 continue;
@@ -72,14 +67,7 @@ final readonly class SiblingChangeValidator extends CodeValidator
 
             foreach ($model->getMethods() as $method) {
                 foreach (self::callsIn($method, $namespace) as [$line, $class, $called]) {
-                    $facts[] = [
-                        'call',
-                        $name,
-                        $file->path,
-                        $class,
-                        $line,
-                        $called,
-                    ];
+                    $facts[] = ['call', $name, $file->path, $class, $line, $called];
                 }
             }
         }
@@ -99,10 +87,7 @@ final readonly class SiblingChangeValidator extends CodeValidator
         foreach ($facts as $fileFacts) {
             foreach ($fileFacts as $fact) {
                 if ($fact[0] === 'model') {
-                    $models[$fact[1]] = [
-                        $fact[2],
-                        $fact[3],
-                    ];
+                    $models[$fact[1]] = [$fact[2], $fact[3]];
                 } else {
                     $calls[] = $fact;
                 }
@@ -170,11 +155,7 @@ final readonly class SiblingChangeValidator extends CodeValidator
             $variable = $call->var instanceof Variable && is_string($call->var->name) ? $call->var->name : '';
 
             if (isset($types[$variable]) && $call->name instanceof Identifier) {
-                $calls[] = [
-                    $call->getStartLine(),
-                    $types[$variable],
-                    $call->name->toString(),
-                ];
+                $calls[] = [$call->getStartLine(), $types[$variable], $call->name->toString()];
             }
         }
 
@@ -259,9 +240,7 @@ final readonly class SiblingChangeValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a child changing a sibling is found; one changing its own child is not',
-                        [
-                            'tests/Fixtures/SiblingChanges',
-                        ],
+                        ['tests/Fixtures/SiblingChanges'],
                         [
                             "tests/Fixtures/SiblingChanges/Book.php:27\tBook changes Label::stickOn: let Shelf do it",
                             "tests/Fixtures/SiblingChanges/Book.php:30\tBook changes Label::stickOn: let Shelf do it",

@@ -14,9 +14,7 @@ final readonly class RightKey extends MenuKey
     #[Override]
     public function input(): array
     {
-        return [
-            'right',
-        ];
+        return ['right'];
     }
 
     #[Override]

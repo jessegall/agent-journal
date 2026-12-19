@@ -52,7 +52,10 @@ final readonly class MemoryApi implements DomainApi
      */
     public function create(string $text, int $weight): MemoryResource
     {
-        $data = CreateMemoryData::from(['text' => $text, 'weight' => $weight]);
+        $data = CreateMemoryData::from([
+            'text' => $text,
+            'weight' => $weight,
+        ]);
 
         return $this->commands->dispatch(new CreateMemoryCommand($data));
     }
@@ -66,7 +69,11 @@ final readonly class MemoryApi implements DomainApi
         int|Optional $weight = new Optional(),
         MemoryStatus|Optional $status = new Optional(),
     ): MemoryResource {
-        $data = UpdateMemoryData::from(['text' => $text, 'weight' => $weight, 'status' => $status]);
+        $data = UpdateMemoryData::from([
+            'text' => $text,
+            'weight' => $weight,
+            'status' => $status,
+        ]);
 
         return $this->commands->dispatch(new UpdateMemoryCommand($memoryId, $data));
     }

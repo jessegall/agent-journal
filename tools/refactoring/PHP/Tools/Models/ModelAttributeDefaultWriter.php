@@ -48,11 +48,7 @@ final class ModelAttributeDefaultWriter extends RefactorTool
     /**
      * The model bases.
      */
-    private const array MODEL_BASES = [
-        'RootModel',
-        'ChildModel',
-        'Model',
-    ];
+    private const array MODEL_BASES = ['RootModel', 'ChildModel', 'Model'];
 
     // ----------[ Steps ]----------
 
@@ -62,9 +58,7 @@ final class ModelAttributeDefaultWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->moveDefaults(...),
-        ];
+        return [$this->moveDefaults(...)];
     }
 
     /**
@@ -123,10 +117,7 @@ final class ModelAttributeDefaultWriter extends RefactorTool
         foreach ($defaults as [$statement]) {
             $lineStart = strrpos(substr($code, 0, $statement->getStartFilePos()), "\n") + 1;
 
-            $edits[$lineStart] = [
-                $statement->getEndFilePos() + 2,
-                [],
-            ];
+            $edits[$lineStart] = [$statement->getEndFilePos() + 2, []];
         }
 
         $list = self::attributeListOf($class);
@@ -134,13 +125,7 @@ final class ModelAttributeDefaultWriter extends RefactorTool
         if ($list !== null) {
             $insertAt = strrpos(substr($code, 0, $list->getEndFilePos()), "\n") + 1;
 
-            $edits[$insertAt] = [
-                $insertAt,
-                [
-                    $this->entriesText($defaults),
-                    "\n",
-                ],
-            ];
+            $edits[$insertAt] = [$insertAt, [$this->entriesText($defaults), "\n"]];
 
             return $edits;
         }
@@ -148,12 +133,7 @@ final class ModelAttributeDefaultWriter extends RefactorTool
         $firstMethod = $class->getMethods()[0];
         $insertAt = $this->startOf($firstMethod, $code);
 
-        $edits[$insertAt] = [
-            $insertAt,
-            [
-                $this->propertyText($defaults),
-            ],
-        ];
+        $edits[$insertAt] = [$insertAt, [$this->propertyText($defaults)]];
 
         return $edits;
     }
@@ -264,11 +244,7 @@ final class ModelAttributeDefaultWriter extends RefactorTool
                 continue;
             }
 
-            $defaults[] = [
-                $statement,
-                $assign->var->name->toString(),
-                $this->defaultText($assign->expr, $code),
-            ];
+            $defaults[] = [$statement, $assign->var->name->toString(), $this->defaultText($assign->expr, $code)];
         }
 
         return $defaults;
@@ -487,9 +463,7 @@ final class ModelAttributeDefaultWriter extends RefactorTool
                     new ToolFixtureCase(
                         'a case of the enum a column is cast to and an empty Option of an Option column move too',
                         new ModelAttributeDefaultWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/ModelAttributeDefaults/Bin.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/ModelAttributeDefaults/Bin.php'],
                     ),
                 ];
             }

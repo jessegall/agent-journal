@@ -34,10 +34,7 @@ final class InstallReadyMenuTest extends EngineTestCase
         $list = $this->app->make(InstallReadyMenu::class)->toMenuResponse()->sections[4];
 
         $this->assertSame(
-            [
-                new SetValue('build_cache', 'keep')->selection(),
-                new SetValue('build_cache', 'clear')->selection(),
-            ],
+            [new SetValue('build_cache', 'keep')->selection(), new SetValue('build_cache', 'clear')->selection()],
             array_map(static fn ($item): array => $item->onSelect, $list->items),
         );
     }
@@ -47,11 +44,7 @@ final class InstallReadyMenuTest extends EngineTestCase
         $keys = $this->app->make(InstallReadyMenu::class)->toMenuResponse()->sections[5];
 
         $this->assertSame(
-            [
-                new Choose()->selection(),
-                new OpenInBrowser('setup_address')->selection(),
-                new Close()->selection(),
-            ],
+            [new Choose()->selection(), new OpenInBrowser('setup_address')->selection(), new Close()->selection()],
             array_map(static fn ($key): array => $key->onSelect, $keys->keys),
         );
     }

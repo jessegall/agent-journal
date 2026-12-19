@@ -33,9 +33,7 @@ final class CreateDockItemData extends JournalData
     {
         return self::from([
             'record' => $dockable->record()->toText(),
-            'state' => [
-                'isWaiting' => $dockable->isWaiting(),
-            ],
+            'state' => ['isWaiting' => $dockable->isWaiting()],
         ]);
     }
 

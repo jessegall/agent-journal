@@ -28,9 +28,7 @@ final class NegatedConditionWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->writeOutNegations(...),
-        ];
+        return [$this->writeOutNegations(...)];
     }
 
     /**
@@ -67,9 +65,7 @@ final class NegatedConditionWriter extends RefactorTool
                     new ToolFixtureCase(
                         'A negated comparison takes the opposite operator and a negated && or || is written out by De Morgan.',
                         new NegatedConditionWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/NegatedConditions/Lamp.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/NegatedConditions/Lamp.php'],
                     ),
                 ];
             }

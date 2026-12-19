@@ -31,11 +31,7 @@ final class MethodCallIndex
     /**
      * The words that name a constructor, a parent and the class itself in a static call.
      */
-    private const array SPECIAL_CLASSES = [
-        'self',
-        'static',
-        'parent',
-    ];
+    private const array SPECIAL_CLASSES = ['self', 'static', 'parent'];
 
     /**
      * The kinds of node that may call a method or name one as a callable, which the node index the calls are read
@@ -238,10 +234,7 @@ final class MethodCallIndex
                 $word = self::isCallSite($site) ? self::siteWordOf($site) : null;
 
                 if ($word !== null && isset($this->spellings[$word])) {
-                    $sites[$word][] = [
-                        $file,
-                        $site,
-                    ];
+                    $sites[$word][] = [$file, $site];
                 }
             }
         }
@@ -265,10 +258,7 @@ final class MethodCallIndex
         if (isset($this->methods[$target]) && ($site instanceof New_ || $site instanceof StaticCall || $site instanceof MethodCall)) {
             $this->targets[spl_object_id($site)] = $target;
 
-            $this->calls[$target][] = [
-                $file,
-                $site,
-            ];
+            $this->calls[$target][] = [$file, $site];
         }
     }
 
@@ -352,10 +342,7 @@ final class MethodCallIndex
      */
     private function declaringClassOf(string $className, string $methodName): string|null
     {
-        $family = [
-            $className,
-            ...$this->types->ancestorsOf($className),
-        ];
+        $family = [$className, ...$this->types->ancestorsOf($className)];
 
         foreach ($family as $declaringName) {
             if ($this->tree->classDeclaration($declaringName)?->getMethod($methodName) !== null) {

@@ -30,7 +30,10 @@ final class LeftoverLoginsScriptTest extends EngineTestCase
     {
         $docker = $this->worldWithOldLogin();
 
-        $run = $docker->run($this->script(), ['RELEASE' => dirname(__DIR__, 2), 'CHOICE' => 'remove']);
+        $run = $docker->run($this->script(), [
+            'RELEASE' => dirname(__DIR__, 2),
+            'CHOICE' => 'remove',
+        ]);
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
         $this->assertSame(['leftover-logins'], file("{$docker->home}/shown", FILE_IGNORE_NEW_LINES));
@@ -42,7 +45,10 @@ final class LeftoverLoginsScriptTest extends EngineTestCase
     {
         $docker = $this->worldWithOldLogin();
 
-        $run = $docker->run($this->script(), ['RELEASE' => dirname(__DIR__, 2), 'CHOICE' => 'keep']);
+        $run = $docker->run($this->script(), [
+            'RELEASE' => dirname(__DIR__, 2),
+            'CHOICE' => 'keep',
+        ]);
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
         $this->assertDirectoryExists("{$docker->home}/project/.journal/server/chat-1");
@@ -53,7 +59,10 @@ final class LeftoverLoginsScriptTest extends EngineTestCase
         foreach ($this->app->make(AccountProviderRegistry::class)->all() as $provider) {
             $docker = $this->worldWithOldLogin($provider->loginFile());
 
-            $run = $docker->run($this->script(), ['RELEASE' => dirname(__DIR__, 2), 'CHOICE' => 'keep']);
+            $run = $docker->run($this->script(), [
+                'RELEASE' => dirname(__DIR__, 2),
+                'CHOICE' => 'keep',
+            ]);
 
             $this->assertSame(0, $run->exitCode, $run->errorOutput);
             $this->assertSame(["{$docker->home}/project/.journal/server/chat-1"], $this->listedFolders($docker));

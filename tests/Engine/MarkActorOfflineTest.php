@@ -19,7 +19,10 @@ final class MarkActorOfflineTest extends EngineTestCase
         $this->dispatch(new RecordActorPresenceCommand($actorId));
         $this->dispatch(new MarkActorOfflineCommand($actorId));
 
-        $this->assertDatabaseHas('actor_presences', ['actor_id' => $actorId, 'is_online' => false]);
+        $this->assertDatabaseHas('actor_presences', [
+            'actor_id' => $actorId,
+            'is_online' => false,
+        ]);
     }
 
     public function test_an_actor_that_never_gave_a_sign_gets_no_presence(): void

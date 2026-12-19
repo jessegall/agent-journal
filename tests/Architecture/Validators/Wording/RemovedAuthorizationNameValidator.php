@@ -38,10 +38,7 @@ final readonly class RemovedAuthorizationNameValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('app'),
-            base_path('domain'),
-        ];
+        return [base_path('app'), base_path('domain')];
     }
 
     #[Override]
@@ -51,9 +48,7 @@ final readonly class RemovedAuthorizationNameValidator extends CodeValidator
             return [];
         }
 
-        return [
-            substr($file->path, strlen(base_path()) + 1).': '.$match[0],
-        ];
+        return [substr($file->path, strlen(base_path()) + 1).': '.$match[0]];
     }
 
     #[Override]
@@ -78,27 +73,19 @@ final readonly class RemovedAuthorizationNameValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a removed class name is found',
-                        [
-                            'tests/Fixtures/RemovedAuthorizationNameValidator/UsesRemovedName.php',
-                        ],
-                        [
-                            'tests/Fixtures/RemovedAuthorizationNameValidator/UsesRemovedName.php: AbilityGrant',
-                        ],
+                        ['tests/Fixtures/RemovedAuthorizationNameValidator/UsesRemovedName.php'],
+                        ['tests/Fixtures/RemovedAuthorizationNameValidator/UsesRemovedName.php: AbilityGrant'],
                     ),
                     new FixtureCase(
                         'the removed Operation attribute is found',
-                        [
-                            'tests/Fixtures/RemovedAuthorizationNameValidator/UsesRemovedAttribute.php',
-                        ],
+                        ['tests/Fixtures/RemovedAuthorizationNameValidator/UsesRemovedAttribute.php'],
                         [
                             'tests/Fixtures/RemovedAuthorizationNameValidator/UsesRemovedAttribute.php: Attributes\\Operation',
                         ],
                     ),
                     new FixtureCase(
                         'the current ActorAbility name passes',
-                        [
-                            'tests/Fixtures/RemovedAuthorizationNameValidator/KeepsCurrentName.php',
-                        ],
+                        ['tests/Fixtures/RemovedAuthorizationNameValidator/KeepsCurrentName.php'],
                         [],
                     ),
                 ];

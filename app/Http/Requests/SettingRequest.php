@@ -18,14 +18,7 @@ final class SettingRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'value' => [
-                'present',
-                'nullable',
-                'string',
-                'max:2000',
-            ],
-        ];
+        return ['value' => ['present', 'nullable', 'string', 'max:2000']];
     }
 
     /**

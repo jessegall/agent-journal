@@ -141,10 +141,7 @@ final readonly class RuleBasedClassifier implements Contracts\CommandClassifier
             return SegmentClassification::withoutProgram()->withUnresolved($unresolved);
         }
 
-        $command = [
-            $segment->program->get(),
-            ...$segment->arguments,
-        ];
+        $command = [$segment->program->get(), ...$segment->arguments];
 
         return $this->classifyCommand($command, $depth)->withUnresolved($unresolved);
     }

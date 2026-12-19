@@ -42,10 +42,7 @@ final readonly class ConfigChange
             $fullKey = "{$prefix}.{$key}";
 
             if (is_array($value) && $value !== [] && ! array_is_list($value)) {
-                $flat = [
-                    ...$flat,
-                    ...self::flattened($fullKey, $value),
-                ];
+                $flat = [...$flat, ...self::flattened($fullKey, $value)];
 
                 continue;
             }

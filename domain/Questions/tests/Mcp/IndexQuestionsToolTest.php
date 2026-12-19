@@ -17,10 +17,7 @@ final class IndexQuestionsToolTest extends EngineTestCase
     {
         $this->actor();
 
-        foreach ([
-            'Database?',
-            'Name?',
-        ] as $title) {
+        foreach (['Database?', 'Name?'] as $title) {
             $this->domain(QuestionsApi::class)->create(title: $title, context: 'We need one.');
         }
 

@@ -27,9 +27,7 @@ final class StatementSpacer extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->addBlankLines(...),
-        ];
+        return [$this->addBlankLines(...)];
     }
 
     /**
@@ -94,9 +92,7 @@ final class StatementSpacer extends RefactorTool
                     new ToolFixtureCase(
                         'Statements that do not belong together get a blank line between them.',
                         new StatementSpacer(),
-                        [
-                            'tests/Fixtures/RefactorTools/StatementSpacing/Workshop.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/StatementSpacing/Workshop.php'],
                     ),
                 ];
             }

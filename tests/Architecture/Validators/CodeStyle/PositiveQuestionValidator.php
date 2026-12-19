@@ -104,9 +104,7 @@ final readonly class PositiveQuestionValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'negative questions whose body is only a negation are found; a positive name, a body that does more and a protected method are not',
-                        [
-                            'tests/Fixtures/PositiveQuestions/Lamp.php',
-                        ],
+                        ['tests/Fixtures/PositiveQuestions/Lamp.php'],
                         [
                             "44\tLamp::isHidden asks the negative of isVisible",
                             "79\tLamp::isOff asks the negative of isOn",
@@ -122,9 +120,7 @@ final readonly class PositiveQuestionValidator extends CodeValidator
                     ),
                     new FixtureCase(
                         'a check that stands twice or beside its negation is found; different checks and calls that may answer differently are not',
-                        [
-                            'tests/Fixtures/PositiveQuestions/Toggle.php',
-                        ],
+                        ['tests/Fixtures/PositiveQuestions/Toggle.php'],
                         [
                             "24\tToggle::canFlip repeats a check",
                             "32\tToggle::isLoose repeats a check",

@@ -56,9 +56,6 @@ final class InstallerScenarioGenerator
      */
     private static function named(InstallerScenario $scenario): array
     {
-        return [
-            $scenario->name,
-            $scenario,
-        ];
+        return [$scenario->name, $scenario];
     }
 }

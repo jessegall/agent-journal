@@ -45,7 +45,10 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
 
         $this->get("/projects/link/{$code}.sh")->assertSee("STARTS_CHAT=''", false);
 
-        $this->post('/setup/local', ['next' => '/chats/new', 'startsChat' => true]);
+        $this->post('/setup/local', [
+            'next' => '/chats/new',
+            'startsChat' => true,
+        ]);
 
         $project = Project::query()->newestNumberFirst()->firstOrFail();
         $startingCode = $project->findLink()->get()->oneTimeCode()->get();
@@ -102,7 +105,11 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         );
 
         $result = Process::path($folder)
-            ->env(['HOME' => $home, 'JOURNAL_BIN_FOLDER' => "{$home}/bin", 'XDG_DATA_HOME' => "{$home}/.local/share"])
+            ->env([
+                'HOME' => $home,
+                'JOURNAL_BIN_FOLDER' => "{$home}/bin",
+                'XDG_DATA_HOME' => "{$home}/.local/share",
+            ])
             ->run(['sh', "{$home}/link.sh"]);
 
         $journal->stop();
@@ -156,7 +163,11 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         File::put("{$home}/link.sh", $script);
 
         $result = Process::path($folder)
-            ->env(['HOME' => $home, 'JOURNAL_BIN_FOLDER' => "{$home}/bin", 'XDG_DATA_HOME' => "{$home}/.local/share"])
+            ->env([
+                'HOME' => $home,
+                'JOURNAL_BIN_FOLDER' => "{$home}/bin",
+                'XDG_DATA_HOME' => "{$home}/.local/share",
+            ])
             ->run(['sh', "{$home}/link.sh"]);
 
         $journal->stop();
@@ -190,7 +201,11 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         File::put("{$home}/link.sh", $this->scriptFor($linkAddress, 'http://journal.test'));
 
         $result = Process::path($folder)
-            ->env(['HOME' => $home, 'JOURNAL_BIN_FOLDER' => "{$home}/bin", 'XDG_DATA_HOME' => "{$home}/.local/share"])
+            ->env([
+                'HOME' => $home,
+                'JOURNAL_BIN_FOLDER' => "{$home}/bin",
+                'XDG_DATA_HOME' => "{$home}/.local/share",
+            ])
             ->run(['sh', "{$home}/link.sh"]);
 
         $journal->stop();
@@ -209,16 +224,21 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
 
         File::ensureDirectoryExists($folder);
 
-        $router = base_path('tests/Fixtures/Projects/link-journal.php');
-
-        $journal = MockServer::start($router, ['REPORT_FILE' => "{$home}/report.json", 'LINK_OUTCOME' => 'refused']);
+        $journal = MockServer::start(base_path('tests/Fixtures/Projects/link-journal.php'), [
+            'REPORT_FILE' => "{$home}/report.json",
+            'LINK_OUTCOME' => 'refused',
+        ]);
 
         $linkAddress = $journal->address().'/link';
 
         File::put("{$home}/link.sh", $this->scriptFor($linkAddress, 'http://journal.test'));
 
         $result = Process::path($folder)
-            ->env(['HOME' => $home, 'JOURNAL_BIN_FOLDER' => "{$home}/bin", 'XDG_DATA_HOME' => "{$home}/.local/share"])
+            ->env([
+                'HOME' => $home,
+                'JOURNAL_BIN_FOLDER' => "{$home}/bin",
+                'XDG_DATA_HOME' => "{$home}/.local/share",
+            ])
             ->run(['sh', "{$home}/link.sh"]);
 
         $journal->stop();

@@ -51,9 +51,7 @@ final class PublicationVersion extends ChildModel
     #[Override]
     protected function casts(): array
     {
-        return [
-            'files' => DataCollection::asCast(PublishedFileData::class),
-        ];
+        return ['files' => DataCollection::asCast(PublishedFileData::class)];
     }
 
     // ----------[ Constructors ]----------

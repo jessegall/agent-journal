@@ -40,58 +40,32 @@ final readonly class AppServerMessage
     /**
      * The thread tokens.
      */
-    private const array THREAD_TOKENS = [
-        'params',
-        'tokenUsage',
-        'total',
-        'totalTokens',
-    ];
+    private const array THREAD_TOKENS = ['params', 'tokenUsage', 'total', 'totalTokens'];
 
     /**
      * The last tokens.
      */
-    private const array LAST_TOKENS = [
-        'params',
-        'tokenUsage',
-        'last',
-        'totalTokens',
-    ];
+    private const array LAST_TOKENS = ['params', 'tokenUsage', 'last', 'totalTokens'];
 
     /**
      * The thread id.
      */
-    private const array THREAD_ID = [
-        'result',
-        'thread',
-        'id',
-    ];
+    private const array THREAD_ID = ['result', 'thread', 'id'];
 
     /**
      * The item type.
      */
-    private const array ITEM_TYPE = [
-        'params',
-        'item',
-        'type',
-    ];
+    private const array ITEM_TYPE = ['params', 'item', 'type'];
 
     /**
      * The item text.
      */
-    private const array ITEM_TEXT = [
-        'params',
-        'item',
-        'text',
-    ];
+    private const array ITEM_TEXT = ['params', 'item', 'text'];
 
     /**
      * The turn status.
      */
-    private const array TURN_STATUS = [
-        'params',
-        'turn',
-        'status',
-    ];
+    private const array TURN_STATUS = ['params', 'turn', 'status'];
 
     /**
      * The completed status.

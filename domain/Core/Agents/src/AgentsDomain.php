@@ -108,10 +108,7 @@ final readonly class AgentsDomain implements ActionMarkProvider, ActorDriverSour
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [
-                ActorsDomain::class,
-                InboxesDomain::class,
-            ],
+            required: [ActorsDomain::class, InboxesDomain::class],
         );
     }
 
@@ -145,9 +142,7 @@ final readonly class AgentsDomain implements ActionMarkProvider, ActorDriverSour
     {
         $line = new MarkPreview(__('agents.mark.request'), Icon::Agents);
 
-        return [
-            new ActionDefinition('agents', MarkStep::Request, $line, isDefault: true),
-        ];
+        return [new ActionDefinition('agents', MarkStep::Request, $line, isDefault: true)];
     }
 
     #[Override]
@@ -166,18 +161,10 @@ final readonly class AgentsDomain implements ActionMarkProvider, ActorDriverSour
     public function listeners(): array
     {
         return [
-            AccountEvent::class => [
-                MoveAgentsWithoutAccount::class,
-            ],
-            ProcessFinished::class => [
-                ReplyAfterCommandsEnded::class,
-            ],
-            HookCalled::class => [
-                ObserveNativeSubagent::class,
-            ],
-            DriverRunEnded::class => [
-                EndNativeSubagent::class,
-            ],
+            AccountEvent::class => [MoveAgentsWithoutAccount::class],
+            ProcessFinished::class => [ReplyAfterCommandsEnded::class],
+            HookCalled::class => [ObserveNativeSubagent::class],
+            DriverRunEnded::class => [EndNativeSubagent::class],
         ];
     }
 
@@ -210,9 +197,7 @@ final readonly class AgentsDomain implements ActionMarkProvider, ActorDriverSour
     #[Override]
     public function recordTypes(): array
     {
-        return [
-            'agent' => Agent::class,
-        ];
+        return ['agent' => Agent::class];
     }
 
     #[Override]
@@ -287,33 +272,25 @@ final readonly class AgentsDomain implements ActionMarkProvider, ActorDriverSour
     #[Override]
     public function contextMenus(): array
     {
-        return [
-            AccountMenu::class,
-        ];
+        return [AccountMenu::class];
     }
 
     #[Override]
     public function actorDriverSources(): array
     {
-        return [
-            AgentDriverSource::class,
-        ];
+        return [AgentDriverSource::class];
     }
 
     #[Override]
     public function runSubjectResolvers(): array
     {
-        return [
-            InboxRunSubjectResolver::class,
-        ];
+        return [InboxRunSubjectResolver::class];
     }
 
     #[Override]
     public function instructionPlaceholders(): array
     {
-        return [
-            AgentNamePlaceholder::class,
-        ];
+        return [AgentNamePlaceholder::class];
     }
 
     #[Override]
@@ -335,8 +312,6 @@ final readonly class AgentsDomain implements ActionMarkProvider, ActorDriverSour
     #[Override]
     public function scriptRecipients(): array
     {
-        return [
-            AgentRecipient::class,
-        ];
+        return [AgentRecipient::class];
     }
 }

@@ -28,9 +28,7 @@ final class NoneArgumentDropper extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->dropNoneArguments(...),
-        ];
+        return [$this->dropNoneArguments(...)];
     }
 
     /**
@@ -41,10 +39,7 @@ final class NoneArgumentDropper extends RefactorTool
         $defaults = [];
 
         foreach ($tree->files('= new None()') as $file) {
-            $defaults = [
-                ...$defaults,
-                ...NoneArgumentValidator::defaultsIn($file->statements),
-            ];
+            $defaults = [...$defaults, ...NoneArgumentValidator::defaultsIn($file->statements)];
         }
 
         foreach ($tree->files(['new None()', 'None::create()']) as $file) {
@@ -83,9 +78,7 @@ final class NoneArgumentDropper extends RefactorTool
                     new ToolFixtureCase(
                         'the last None arguments a method gives by default are left out; one before a value and one without the default stay',
                         new NoneArgumentDropper(),
-                        [
-                            'tests/Fixtures/RefactorTools/NoneArguments/Lamp.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/NoneArguments/Lamp.php'],
                     ),
                 ];
             }

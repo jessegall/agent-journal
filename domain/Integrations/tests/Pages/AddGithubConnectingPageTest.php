@@ -28,7 +28,10 @@ final class AddGithubConnectingPageTest extends EngineTestCase
         $account = $this->connectedAccount($this->actor());
         $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData()));
 
-        $this->withSession(['setup.github' => ['accountId' => $account->id, 'importId' => $import->id]])
+        $this->withSession(['setup.github' => [
+            'accountId' => $account->id,
+            'importId' => $import->id,
+        ]])
             ->get(route('projects.add.github.connecting'))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component('dialog/Index')

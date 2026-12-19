@@ -103,9 +103,7 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
      *
      * @var array<string, mixed>
      */
-    protected $attributes = [
-        'is_required' => false,
-    ];
+    protected $attributes = ['is_required' => false];
 
     /**
      * @column folder_name string

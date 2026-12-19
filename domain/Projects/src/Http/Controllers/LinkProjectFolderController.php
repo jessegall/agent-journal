@@ -27,7 +27,11 @@ final readonly class LinkProjectFolderController
     {
         $code = $request->code();
         $project = Project::query()->waitingOnLinkCode($code)->option()->getOrThrow(ProjectRefused::linkCodeRefused());
-        $data = LinkProjectFolderData::from(['code' => $code, ...$request->reported()]);
+
+        $data = LinkProjectFolderData::from([
+            'code' => $code,
+            ...$request->reported(),
+        ]);
 
         $this->commands->dispatch(new LinkProjectFolderCommand($project->id, $data));
 

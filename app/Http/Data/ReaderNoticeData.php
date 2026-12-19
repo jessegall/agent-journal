@@ -27,6 +27,11 @@ final class ReaderNoticeData extends JournalData
      */
     public static function danger(string $title, string $text, PageActionData|Optional $action): self
     {
-        return self::from(['isDanger' => true, 'title' => $title, 'text' => $text, 'action' => $action]);
+        return self::from([
+            'isDanger' => true,
+            'title' => $title,
+            'text' => $text,
+            'action' => $action,
+        ]);
     }
 }

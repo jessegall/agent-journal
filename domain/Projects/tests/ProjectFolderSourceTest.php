@@ -52,7 +52,10 @@ final class ProjectFolderSourceTest extends EngineTestCase
 
         $this->assertSame($checkout->mountKey(), $folders->folderFor($hostActor)->get()->key->get());
 
-        $this->dispatch(new UpdateProjectCommand($project->id, UpdateProjectData::from(['folder' => '/projects/moved'])));
+        $this->dispatch(new UpdateProjectCommand($project->id, UpdateProjectData::from([
+            'folder' => '/projects/moved',
+        ])));
+
         $this->recordReady($checkout->source()->firstOrFail());
 
         $this->expectExceptionObject(ProjectRefused::folderChanged());

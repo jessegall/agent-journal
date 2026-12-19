@@ -26,14 +26,7 @@ final readonly class RelationConditionValidator extends CodeValidator
     /**
      * The first words of the builder's own conditions and orderings.
      */
-    private const array BUILDER_WORDS = [
-        'where',
-        'orWhere',
-        'orderBy',
-        'having',
-        'groupBy',
-        'join',
-    ];
+    private const array BUILDER_WORDS = ['where', 'orWhere', 'orderBy', 'having', 'groupBy', 'join'];
 
     // ----------[ Rule ]----------
 
@@ -116,9 +109,7 @@ final readonly class RelationConditionValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a relation that chains where is found; one that calls a scope is not',
-                        [
-                            'tests/Fixtures/RelationConditions',
-                        ],
+                        ['tests/Fixtures/RelationConditions'],
                         [
                             "21\tShelf::lentBooksOf chains where",
                             "22\tShelf::lentBooksOf chains where",

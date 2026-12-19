@@ -31,9 +31,7 @@ final class WaitForDockerMenuTest extends EngineTestCase
         $keys = $this->app->make(WaitForDockerMenu::class)->toMenuResponse()->sections[3];
 
         $this->assertSame(
-            [
-                new Quit()->selection(),
-            ],
+            [new Quit()->selection()],
             array_map(static fn ($key): array => $key->onSelect, $keys->keys),
         );
     }

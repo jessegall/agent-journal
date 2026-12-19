@@ -61,10 +61,7 @@ final readonly class ConnectionMenuReader
             $folder = $folder->withLine($location);
         }
 
-        return [
-            $folder,
-            ...$programItems,
-        ];
+        return [$folder, ...$programItems];
     }
 
     /**

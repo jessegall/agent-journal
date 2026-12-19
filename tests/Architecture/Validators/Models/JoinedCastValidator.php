@@ -86,13 +86,8 @@ final readonly class JoinedCastValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a cast joined with its class is found; one named through asCast() is not',
-                        [
-                            'tests/Fixtures/CastClasses',
-                        ],
-                        [
-                            "26\tOptionCast",
-                            "27\tDataCollection",
-                        ],
+                        ['tests/Fixtures/CastClasses'],
+                        ["26\tOptionCast", "27\tDataCollection"],
                         [],
                     ),
                 ];

@@ -29,22 +29,12 @@ final readonly class TestRecordWriteValidator extends CodeValidator
     /**
      * The table writes.
      */
-    private const array TABLE_WRITES = [
-        'insert',
-        'insertOrIgnore',
-        'insertGetId',
-        'update',
-        'upsert',
-        'delete',
-    ];
+    private const array TABLE_WRITES = ['insert', 'insertOrIgnore', 'insertGetId', 'update', 'upsert', 'delete'];
 
     /**
      * The model writes.
      */
-    private const array MODEL_WRITES = [
-        'forceFill',
-        'forceCreate',
-    ];
+    private const array MODEL_WRITES = ['forceFill', 'forceCreate'];
 
     /**
      * The mark.
@@ -73,10 +63,7 @@ final readonly class TestRecordWriteValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('tests'),
-            base_path('domain'),
-        ];
+        return [base_path('tests'), base_path('domain')];
     }
 
     /**
@@ -180,7 +167,9 @@ final readonly class TestRecordWriteValidator extends CodeValidator
             public function fixtures(): array
             {
                 return [
-                    new FixtureCase('a row written by hand is found, one in a marked helper is not', ['tests/Fixtures/TestRowWrites'], ["14\ttest_it_lists writes rows"]),
+                    new FixtureCase('a row written by hand is found, one in a marked helper is not', ['tests/Fixtures/TestRowWrites'], [
+                        "14\ttest_it_lists writes rows",
+                    ]),
                 ];
             }
         };

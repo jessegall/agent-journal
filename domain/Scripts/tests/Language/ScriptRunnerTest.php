@@ -64,104 +64,20 @@ final class ScriptRunnerTest extends EngineTestCase
     public function test_every_comparison_holds_as_it_says(): void
     {
         $cases = [
-            [
-                'hook.closingWords IS "done"',
-                [
-                    'closingWords' => 'done',
-                ],
-                true,
-            ],
-            [
-                'hook.closingWords IS NOT "done"',
-                [
-                    'closingWords' => 'done',
-                ],
-                false,
-            ],
-            [
-                'hook.closingWords IS ONE OF ("open", "done")',
-                [
-                    'closingWords' => 'done',
-                ],
-                true,
-            ],
-            [
-                'hook.closingWords IS EMPTY',
-                [
-                    'closingWords' => '',
-                ],
-                true,
-            ],
-            [
-                'hook.closingWords IS EMPTY',
-                [
-                    'closingWords' => '0',
-                ],
-                false,
-            ],
-            [
-                'hook.closingWords IS NOT EMPTY',
-                [
-                    'closingWords' => 'done',
-                ],
-                true,
-            ],
-            [
-                'hook.closingWords CONTAINS "on"',
-                [
-                    'closingWords' => 'done',
-                ],
-                true,
-            ],
-            [
-                'hook.closingWords STARTS WITH "do"',
-                [
-                    'closingWords' => 'done',
-                ],
-                true,
-            ],
-            [
-                'hook.closingWords ENDS WITH "ne"',
-                [
-                    'closingWords' => 'done',
-                ],
-                true,
-            ],
-            [
-                'hook.count > 2',
-                [
-                    'count' => 3,
-                ],
-                true,
-            ],
-            [
-                'hook.count >= 3',
-                [
-                    'count' => 3,
-                ],
-                true,
-            ],
-            [
-                'hook.count < 3',
-                [
-                    'count' => 3,
-                ],
-                false,
-            ],
-            [
-                'hook.count <= 3',
-                [
-                    'count' => 3,
-                ],
-                true,
-            ],
-            [
-                'hook.isAfterRefusedStop',
-                [
-                    'isAfterRefusedStop' => true,
-                ],
-                true,
-            ],
+            ['hook.closingWords IS "done"', ['closingWords' => 'done'], true],
+            ['hook.closingWords IS NOT "done"', ['closingWords' => 'done'], false],
+            ['hook.closingWords IS ONE OF ("open", "done")', ['closingWords' => 'done'], true],
+            ['hook.closingWords IS EMPTY', ['closingWords' => ''], true],
+            ['hook.closingWords IS EMPTY', ['closingWords' => '0'], false],
+            ['hook.closingWords IS NOT EMPTY', ['closingWords' => 'done'], true],
+            ['hook.closingWords CONTAINS "on"', ['closingWords' => 'done'], true],
+            ['hook.closingWords STARTS WITH "do"', ['closingWords' => 'done'], true],
+            ['hook.closingWords ENDS WITH "ne"', ['closingWords' => 'done'], true],
+            ['hook.count > 2', ['count' => 3], true],
+            ['hook.count >= 3', ['count' => 3], true],
+            ['hook.count < 3', ['count' => 3], false],
+            ['hook.count <= 3', ['count' => 3], true],
+            ['hook.isAfterRefusedStop', ['isAfterRefusedStop' => true], true],
         ];
 
         foreach ($cases as [$condition, $hook, $expected]) {
@@ -173,9 +89,7 @@ final class ScriptRunnerTest extends EngineTestCase
                 ...new ScriptRunner()->run(
                     self::blocksOf($script, HookType::StopRequested),
                     $script->names,
-                    [
-                        'hook' => $hook,
-                    ],
+                    ['hook' => $hook],
                     ScriptDelivery::inReply(),
                     [],
                 ),
@@ -195,11 +109,7 @@ final class ScriptRunnerTest extends EngineTestCase
             ...new ScriptRunner()->run(
                 $handlers,
                 $script->names,
-                [
-                    'hook' => [
-                        'command' => 'git push --force',
-                    ],
-                ],
+                ['hook' => ['command' => 'git push --force']],
                 ScriptDelivery::inReply(),
                 [],
             ),
@@ -209,11 +119,7 @@ final class ScriptRunnerTest extends EngineTestCase
             ...new ScriptRunner()->run(
                 $handlers,
                 $script->names,
-                [
-                    'hook' => [
-                        'command' => 'git push',
-                    ],
-                ],
+                ['hook' => ['command' => 'git push']],
                 ScriptDelivery::inReply(),
                 [],
             ),
@@ -257,9 +163,7 @@ final class ScriptRunnerTest extends EngineTestCase
             ...new ScriptRunner()->run(
                 self::blocksOf($script, HookType::SessionStarted),
                 $script->names,
-                [
-                    'hook' => [],
-                ],
+                ['hook' => []],
                 ScriptDelivery::inReply(),
                 [],
             ),
@@ -275,10 +179,7 @@ final class ScriptRunnerTest extends EngineTestCase
         $this->assertEquals([
             new ContextLine('Changed a.php'),
             new ContextLine('Changed b.php'),
-        ], $this->runWith($source, [
-            'a.php',
-            'b.php',
-        ]));
+        ], $this->runWith($source, ['a.php', 'b.php']));
     }
 
     public function test_a_loop_stops_after_a_hundred_rounds(): void
@@ -319,9 +220,7 @@ final class ScriptRunnerTest extends EngineTestCase
             ...new ScriptRunner()->run(
                 self::blocksOf($script, HookType::ToolRequested),
                 $script->names,
-                [
-                    'hook' => [],
-                ],
+                ['hook' => []],
                 ScriptDelivery::inReply(),
                 [],
             ),
@@ -342,16 +241,12 @@ final class ScriptRunnerTest extends EngineTestCase
         $yields = new ScriptRunner()->run(
             self::blocksOf($script, $hookType),
             $script->names,
-            [
-                'hook' => $hook,
-            ],
+            ['hook' => $hook],
             ScriptDelivery::inReply(),
             [],
         );
 
-        return [
-            ...$yields,
-        ];
+        return [...$yields];
     }
 
     /**
@@ -382,14 +277,8 @@ final class ScriptRunnerTest extends EngineTestCase
         $script = ScriptParser::parse($source);
         $blocks = self::blocksOf($script, HookType::ToolRequested);
 
-        $objects = [
-            'hook' => [
-                'files' => $files,
-            ],
-        ];
+        $objects = ['hook' => ['files' => $files]];
 
-        return [
-            ...new ScriptRunner()->run($blocks, $script->names, $objects, ScriptDelivery::inReply(), []),
-        ];
+        return [...new ScriptRunner()->run($blocks, $script->names, $objects, ScriptDelivery::inReply(), [])];
     }
 }

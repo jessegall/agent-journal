@@ -74,9 +74,7 @@ abstract class FilesPageLayout extends GalleryPageLayout
     #[Override]
     final protected function resultReloadSignals(): array
     {
-        return [
-            MessageEvent::class,
-        ];
+        return [MessageEvent::class];
     }
 
     /**
@@ -122,7 +120,11 @@ abstract class FilesPageLayout extends GalleryPageLayout
         $tile = GalleryTileData::from([
             'key' => $file->fileId(),
             'label' => $file->fileName(),
-            'line' => __('chat.files.tile_line', ['type' => $type, 'size' => $size, 'uploader' => $uploader]),
+            'line' => __('chat.files.tile_line', [
+                'type' => $type,
+                'size' => $size,
+                'uploader' => $uploader,
+            ]),
             'href' => $href,
             'icon' => Icon::File,
             'thumbnail' => FilePreviewData::thumbnailOf($file, $contentHref),

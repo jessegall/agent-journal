@@ -49,10 +49,7 @@ final readonly class FrontendFolderValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.vue',
-            '*.ts',
-        ];
+        return ['*.vue', '*.ts'];
     }
 
     /**
@@ -61,10 +58,7 @@ final readonly class FrontendFolderValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('resources/js'),
-            base_path('domain'),
-        ];
+        return [base_path('resources/js'), base_path('domain')];
     }
 
     /**
@@ -87,9 +81,7 @@ final readonly class FrontendFolderValidator extends CodeValidator
             return [];
         }
 
-        return [
-            dirname($path),
-        ];
+        return [dirname($path)];
     }
 
     /**
@@ -133,12 +125,8 @@ final readonly class FrontendFolderValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a folder with a capital is found, one in small letters is fine',
-                        [
-                            'tests/Fixtures/FrontendFolders',
-                        ],
-                        [
-                            'tests/Fixtures/FrontendFolders/resources/js/components/noteList',
-                        ],
+                        ['tests/Fixtures/FrontendFolders'],
+                        ['tests/Fixtures/FrontendFolders/resources/js/components/noteList'],
                     ),
                 ];
             }

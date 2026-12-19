@@ -23,6 +23,9 @@ final class CreatePlanToolTest extends EngineTestCase
             'brief' => 'Release 6.',
         ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('plans', ['title' => self::SAMPLE_SHIP_IT, 'status' => 'draft']);
+        $this->assertDatabaseHas('plans', [
+            'title' => self::SAMPLE_SHIP_IT,
+            'status' => 'draft',
+        ]);
     }
 }

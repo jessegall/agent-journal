@@ -36,7 +36,10 @@ final class GithubConnectingSetupPageTest extends EngineTestCase
         $data = $this->importData();
         $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $data));
 
-        $this->withSession(['setup.github' => ['accountId' => $account->id, 'importId' => $import->id]])
+        $this->withSession(['setup.github' => [
+            'accountId' => $account->id,
+            'importId' => $import->id,
+        ]])
             ->get(route('setup.connect.github.connecting'))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component('setups/GithubConnecting')
@@ -99,7 +102,10 @@ final class GithubConnectingSetupPageTest extends EngineTestCase
 
         $this->dispatch(new UpdateRepositoryImportCommand($import->id, $failedData));
 
-        $this->withSession(['setup.github' => ['accountId' => $account->id, 'importId' => $import->id]])
+        $this->withSession(['setup.github' => [
+            'accountId' => $account->id,
+            'importId' => $import->id,
+        ]])
             ->get(route('setup.connect.github.connecting'))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->where('importStatus', RepositoryImportStatus::Failed->value)

@@ -103,11 +103,7 @@ final readonly class StringLiteralScan extends CodeValidator
             public function test_browser_labels_and_server_page_texts_are_read(): void
             {
                 $this->assertSame(
-                    [
-                        'app/Http/View/Link.php:3',
-                        'resources/js/Link.vue:2',
-                        'resources/js/options.ts:1',
-                    ],
+                    ['app/Http/View/Link.php:3', 'resources/js/Link.vue:2', 'resources/js/options.ts:1'],
                     $this->findings(base_path('tests/Fixtures/MachineTexts')),
                 );
             }
@@ -122,10 +118,7 @@ final readonly class StringLiteralScan extends CodeValidator
                         continue;
                     }
 
-                    $texts = [
-                        ...FrontendTextScan::inTemplate($file),
-                        ...FrontendTextScan::inScript($file),
-                    ];
+                    $texts = [...FrontendTextScan::inTemplate($file), ...FrontendTextScan::inScript($file)];
 
                     foreach ($texts as $text) {
                         if (preg_match(self::COMPUTER, $text->text) === 1) {

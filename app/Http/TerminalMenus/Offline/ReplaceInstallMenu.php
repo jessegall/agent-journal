@@ -39,9 +39,6 @@ final class ReplaceInstallMenu extends InstallDeletionMenu
     #[Override]
     protected function choices(): array
     {
-        return [
-            $this->item('keep')->onSelect(new Cancel()),
-            $this->item('replace')->onSelect(new GoOn()),
-        ];
+        return [$this->item('keep')->onSelect(new Cancel()), $this->item('replace')->onSelect(new GoOn())];
     }
 }

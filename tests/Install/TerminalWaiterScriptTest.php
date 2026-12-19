@@ -43,7 +43,10 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         $waiter = $this->waiterIn($folder, 'codex');
         $program = 'sh "$0" codex "$1" & sleep '.self::PROGRAM_SECONDS;
 
-        $result = Process::env(['JOURNAL_ORIGIN_FILE' => "{$folder}/origin", 'JOURNAL_TOKEN' => self::RUN_TOKEN])
+        $result = Process::env([
+            'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
+            'JOURNAL_TOKEN' => self::RUN_TOKEN,
+        ])
             ->timeout(30)
             ->run(['sh', '-c', $program, $waiter, "{$folder}/chat"]);
 

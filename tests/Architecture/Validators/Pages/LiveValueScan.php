@@ -41,34 +41,17 @@ final readonly class LiveValueScan extends CodeValidator
     /**
      * The hand built calls.
      */
-    private const array HAND_BUILT_CALLS = [
-        'value',
-        'mark',
-        'on',
-        'resolve',
-    ];
+    private const array HAND_BUILT_CALLS = ['value', 'mark', 'on', 'resolve'];
 
     /**
      * The token functions.
      */
-    private const array TOKEN_FUNCTIONS = [
-        'hrtime',
-        'microtime',
-        'time',
-        'now',
-        'md5',
-        'sha1',
-        'hash',
-        'crc32',
-    ];
+    private const array TOKEN_FUNCTIONS = ['hrtime', 'microtime', 'time', 'now', 'md5', 'sha1', 'hash', 'crc32'];
 
     /**
      * The sibling types.
      */
-    private const array SIBLING_TYPES = [
-        PageResolver::class,
-        DataResolver::class,
-    ];
+    private const array SIBLING_TYPES = [PageResolver::class, DataResolver::class];
 
     // ----------[ Rule ]----------
 
@@ -152,10 +135,7 @@ final readonly class LiveValueScan extends CodeValidator
             ];
         }
 
-        foreach ([
-            ...self::promotedParameters($class),
-            ...$class->getProperties(),
-        ] as $property) {
+        foreach ([...self::promotedParameters($class), ...$class->getProperties()] as $property) {
             if (self::isLiveTyped($property) && ! self::namesLiveEvents($property)) {
                 $fault = 'typed LiveProp, but its #[DataResolver] names no live events';
 
@@ -367,10 +347,7 @@ final readonly class LiveValueScan extends CodeValidator
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
             public function test_every_live_page_value_is_a_property_typed_live(): void
             {
-                $folders = [
-                    base_path('app'),
-                    ...DomainFileReader::domainCode(),
-                ];
+                $folders = [base_path('app'), ...DomainFileReader::domainCode()];
 
                 $this->assertNoResults($this->faultsIn($folders), 'Type it LiveProp with #[Resolver(..., reloadSignals: [...])]: ');
             }

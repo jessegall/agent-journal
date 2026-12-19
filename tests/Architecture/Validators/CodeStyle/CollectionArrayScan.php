@@ -31,10 +31,7 @@ final readonly class CollectionArrayScan extends CodeValidator
     /**
      * The array conversions.
      */
-    private const array ARRAY_CONVERSIONS = [
-        'all',
-        'toArray',
-    ];
+    private const array ARRAY_CONVERSIONS = ['all', 'toArray'];
 
     /**
      * The collection methods.
@@ -74,10 +71,7 @@ final readonly class CollectionArrayScan extends CodeValidator
             $collections = [];
             $arrays = [];
 
-            $findings = [
-                ...$findings,
-                ...self::findIn($function->getStmts() ?? [], $collections, $arrays),
-            ];
+            $findings = [...$findings, ...self::findIn($function->getStmts() ?? [], $collections, $arrays)];
         }
 
         return $findings;
@@ -102,10 +96,7 @@ final readonly class CollectionArrayScan extends CodeValidator
                 $child = $node->{$name};
                 $children = array_filter(is_array($child) ? $child : [$child], fn (mixed $value) => $value instanceof Node);
 
-                $findings = [
-                    ...$findings,
-                    ...self::findIn($children, $collections, $arrays),
-                ];
+                $findings = [...$findings, ...self::findIn($children, $collections, $arrays)];
             }
 
             if ($node instanceof Assign && $node->var instanceof Variable && is_string($node->var->name)) {
@@ -220,10 +211,7 @@ final readonly class CollectionArrayScan extends CodeValidator
             #[TimeLimit(seconds: 15, reason: 'It scans PHP source for array functions that consume resolved collections.')]
             public function test_collection_operations_use_collection_methods(): void
             {
-                $paths = [
-                    app_path(),
-                    ...DomainFileReader::domainCode(),
-                ];
+                $paths = [app_path(), ...DomainFileReader::domainCode()];
 
                 $findings = CodeValidatorRegistry::findingsInFolders(CollectionArrayScan::class, $paths);
 

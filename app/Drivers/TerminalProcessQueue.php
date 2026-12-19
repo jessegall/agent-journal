@@ -110,7 +110,10 @@ final readonly class TerminalProcessQueue
      */
     private function workOf(string $actorId): TerminalProcessWorkData
     {
-        $stored = $this->cache->get($this->workKey($actorId), ['starts' => [], 'stops' => []]);
+        $stored = $this->cache->get($this->workKey($actorId), [
+            'starts' => [],
+            'stops' => [],
+        ]);
 
         return TerminalProcessWorkData::from($stored);
     }

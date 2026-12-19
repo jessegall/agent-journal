@@ -33,7 +33,14 @@ final class WeighMemoriesToolTest extends EngineTestCase
             ],
         ]])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('memories', ['id' => $first->id, 'weight' => 8]);
-        $this->assertDatabaseHas('memories', ['id' => $second->id, 'weight' => 0]);
+        $this->assertDatabaseHas('memories', [
+            'id' => $first->id,
+            'weight' => 8,
+        ]);
+
+        $this->assertDatabaseHas('memories', [
+            'id' => $second->id,
+            'weight' => 0,
+        ]);
     }
 }

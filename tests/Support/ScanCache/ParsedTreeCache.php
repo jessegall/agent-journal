@@ -141,7 +141,10 @@ final class ParsedTreeCache
 
         $treeWrite = microtime(true);
 
-        FactCache::repository()->put($key, ['fingerprint' => $digest, 'tree' => $statements], self::TREE_SECONDS);
+        FactCache::repository()->put($key, [
+            'fingerprint' => $digest,
+            'tree' => $statements,
+        ], self::TREE_SECONDS);
 
         WalkTimer::add('cached tree writes', $treeWrite);
 

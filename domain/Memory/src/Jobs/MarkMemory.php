@@ -71,7 +71,10 @@ final readonly class MarkMemory implements DisplayOnly, Job
             foreach ($this->memoryOf($origin) as $memory) {
                 $preview = __('memory.mark.number', ['number' => $memory->number]);
 
-                $this->mark($chat, $origin, $preview, ['number' => $memory->number, 'text' => $memory->text]);
+                $this->mark($chat, $origin, $preview, [
+                    'number' => $memory->number,
+                    'text' => $memory->text,
+                ]);
             }
         }
     }

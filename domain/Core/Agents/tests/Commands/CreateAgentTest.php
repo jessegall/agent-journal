@@ -42,7 +42,13 @@ final class CreateAgentTest extends EngineTestCase
 
         $this->assertSame(['Ada', $first->getKey()], [$one->name, $one->actorId]);
         $this->assertSame($one->number + 1, $two->number);
-        $this->assertDatabaseHas('agents', ['id' => $one->id, 'actor_id' => $first->getKey(), 'name' => 'Ada']);
+
+        $this->assertDatabaseHas('agents', [
+            'id' => $one->id,
+            'actor_id' => $first->getKey(),
+            'name' => 'Ada',
+        ]);
+
         $this->assertSame('Ada', $this->domain(ActorsApi::class)->findOrFail($first->getKey())->name());
         $this->assertRaised(AgentCreated::class, fn (AgentCreated $event) => $event->agentId === $two->id);
     }

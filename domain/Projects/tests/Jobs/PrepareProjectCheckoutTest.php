@@ -75,13 +75,7 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
 
         $this->assertSame('read', $read->environment->valueOf('MODE')->get());
 
-        $this->assertSame([
-            'worktree',
-            $folder,
-            $branch,
-            self::COMMIT,
-            WorktreeLayout::lockReasonOf($storage->id),
-        ], [
+        $this->assertSame(['worktree', $folder, $branch, self::COMMIT, WorktreeLayout::lockReasonOf($storage->id)], [
             $added->environment->valueOf('MODE')->get(),
             $added->environment->valueOf('SOURCE')->get(),
             $added->environment->valueOf('BRANCH')->get(),

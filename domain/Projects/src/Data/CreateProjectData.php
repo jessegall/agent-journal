@@ -44,7 +44,10 @@ final class CreateProjectData extends JournalData
      */
     public static function newRepository(string $name): self
     {
-        return self::from(['name' => $name, 'startsRepository' => true]);
+        return self::from([
+            'name' => $name,
+            'startsRepository' => true,
+        ]);
     }
 
     /**
@@ -52,6 +55,9 @@ final class CreateProjectData extends JournalData
      */
     public static function clonedFrom(string $remote): self
     {
-        return self::from(['name' => basename($remote, '.git'), 'remote' => $remote]);
+        return self::from([
+            'name' => basename($remote, '.git'),
+            'remote' => $remote,
+        ]);
     }
 }

@@ -43,14 +43,8 @@ final readonly class DangerSectionDataResolver implements PageResolver
     {
         return DangerSectionData::from([
             'title' => __('core.pages.settings.danger.title'),
-            'actions' => [
-                $this->resetSettings(),
-                $this->factoryReset(),
-                $this->uninstall(),
-            ],
-            'forms' => [
-                $this->uninstallForm(),
-            ],
+            'actions' => [$this->resetSettings(), $this->factoryReset(), $this->uninstall()],
+            'forms' => [$this->uninstallForm()],
         ]);
     }
 
@@ -127,10 +121,7 @@ final readonly class DangerSectionDataResolver implements PageResolver
     {
         $nameLabel = __('core.pages.settings.danger.uninstall.name_label', ['name' => $this->journalName]);
 
-        $fields = [
-            CreationFieldData::text('name', $nameLabel, $this->journalName),
-            ...$this->dockerFields(),
-        ];
+        $fields = [CreationFieldData::text('name', $nameLabel, $this->journalName), ...$this->dockerFields()];
 
         $dialogTitle = __('core.pages.settings.danger.uninstall.confirm', ['name' => $this->journalName]);
         $submit = __('core.pages.settings.danger.uninstall.label');
@@ -153,9 +144,7 @@ final readonly class DangerSectionDataResolver implements PageResolver
         $label = __('core.pages.settings.danger.uninstall.docker_label');
         $hint = __('core.pages.settings.danger.uninstall.docker_hint');
 
-        return [
-            CreationFieldData::toggle('docker', $label, false, $hint),
-        ];
+        return [CreationFieldData::toggle('docker', $label, false, $hint)];
     }
 
     /**
@@ -163,6 +152,10 @@ final readonly class DangerSectionDataResolver implements PageResolver
      */
     private static function actionOf(string $title, string $line, PageActionData $action): DangerActionData
     {
-        return DangerActionData::from(['title' => $title, 'line' => $line, 'action' => $action]);
+        return DangerActionData::from([
+            'title' => $title,
+            'line' => $line,
+            'action' => $action,
+        ]);
     }
 }

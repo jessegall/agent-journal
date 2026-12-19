@@ -54,10 +54,7 @@ final class DispatchNode extends ScriptNode
     #[Override]
     public function uses(): array
     {
-        return [
-            $this->type,
-            $this->command,
-        ];
+        return [$this->type, $this->command];
     }
 
     #[Override]

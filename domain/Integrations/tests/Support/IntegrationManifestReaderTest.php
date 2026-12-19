@@ -88,8 +88,17 @@ final class IntegrationManifestReaderTest extends EngineTestCase
         $this->write('nested.json', json_encode($nested, JSON_THROW_ON_ERROR));
         $this->write('typed.json', json_encode($wrongType, JSON_THROW_ON_ERROR));
         $this->write('versioned.json', json_encode($version, JSON_THROW_ON_ERROR));
-        $this->write('other.json', json_encode([...$github, 'key' => 'atlas'], JSON_THROW_ON_ERROR));
-        $this->write('atlas.json', json_encode([...$github, 'key' => 'atlas'], JSON_THROW_ON_ERROR));
+
+        $this->write('other.json', json_encode([
+            ...$github,
+            'key' => 'atlas',
+        ], JSON_THROW_ON_ERROR));
+
+        $this->write('atlas.json', json_encode([
+            ...$github,
+            'key' => 'atlas',
+        ], JSON_THROW_ON_ERROR));
+
         $this->write('Bad Name.json', '{}');
 
         $reading = $this->app->make(IntegrationManifestReader::class)->readFolder($this->folder);
@@ -119,10 +128,7 @@ final class IntegrationManifestReaderTest extends EngineTestCase
 
         $twice = [
             ...$github,
-            'tools' => [
-                $read,
-                $read,
-            ],
+            'tools' => [$read, $read],
         ];
 
         $address = [
@@ -139,19 +145,13 @@ final class IntegrationManifestReaderTest extends EngineTestCase
             ...$github,
             'pages' => [
                 ...$github['pages'],
-                'lists' => [
-                    'issues',
-                ],
+                'lists' => ['issues'],
             ],
         ];
 
         $found = [];
 
-        foreach ([
-            $twice,
-            $address,
-            $unknown,
-        ] as $broken) {
+        foreach ([$twice, $address, $unknown] as $broken) {
             $this->write('github.json', json_encode($broken, JSON_THROW_ON_ERROR));
 
             $reading = $this->app->make(IntegrationManifestReader::class)->readFolder($this->folder);

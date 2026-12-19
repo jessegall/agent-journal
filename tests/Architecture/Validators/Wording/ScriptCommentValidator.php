@@ -42,12 +42,7 @@ final readonly class ScriptCommentValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.ts',
-            '*.vue',
-            '*.go',
-            '*.sh',
-        ];
+        return ['*.ts', '*.vue', '*.go', '*.sh'];
     }
 
     /**
@@ -56,17 +51,7 @@ final readonly class ScriptCommentValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        $folders = [
-            'app',
-            'domain',
-            'tests',
-            'database',
-            'config',
-            'routes',
-            'bootstrap',
-            'resources/js',
-            'tools',
-        ];
+        $folders = ['app', 'domain', 'tests', 'database', 'config', 'routes', 'bootstrap', 'resources/js', 'tools'];
 
         return array_map(base_path(...), [...$folders, 'scripts', '.docker', 'bin']);
     }
@@ -153,9 +138,7 @@ final readonly class ScriptCommentValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a script comment telling history and one of four lines of prose fail, a plain comment passes',
-                        [
-                            'tests/Fixtures/ScriptCommentValidator/sample.ts',
-                        ],
+                        ['tests/Fixtures/ScriptCommentValidator/sample.ts'],
                         [
                             "tests/Fixtures/ScriptCommentValidator/sample.ts:1\thistory \"previously\": a comment says what the code is, not what it was",
                             "tests/Fixtures/ScriptCommentValidator/sample.ts:7\tlong: 4 lines of prose, at most 3: say less, or move it to a document",

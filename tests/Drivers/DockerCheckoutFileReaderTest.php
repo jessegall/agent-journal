@@ -82,10 +82,7 @@ final class DockerCheckoutFileReaderTest extends EngineTestCase
 
         $docker->output = "file\n.claude/skills/deploy/SKILL.md\n.agents/skills/review/SKILL.md\n";
 
-        $folders = [
-            '.claude/skills',
-            '.agents/skills',
-        ];
+        $folders = ['.claude/skills', '.agents/skills'];
 
         $paths = $store->list($actor, $folders, 'SKILL.md');
 
@@ -127,9 +124,20 @@ final class DockerCheckoutFileReaderTest extends EngineTestCase
 
         $printedFile = implode("\n", ['file', self::INSTRUCTIONS]);
 
-        $this->assertSame($printedFile, $this->readerPrints($folder, ['MODE' => 'read', 'FILE' => 'AGENTS.md']));
-        $this->assertSame("missing\n", $this->readerPrints($folder, ['MODE' => 'read', 'FILE' => 'GEMINI.md']));
-        $this->assertSame("outside\n", $this->readerPrints($folder, ['MODE' => 'read', 'FILE' => 'CLAUDE.md']));
+        $this->assertSame($printedFile, $this->readerPrints($folder, [
+            'MODE' => 'read',
+            'FILE' => 'AGENTS.md',
+        ]));
+
+        $this->assertSame("missing\n", $this->readerPrints($folder, [
+            'MODE' => 'read',
+            'FILE' => 'GEMINI.md',
+        ]));
+
+        $this->assertSame("outside\n", $this->readerPrints($folder, [
+            'MODE' => 'read',
+            'FILE' => 'CLAUDE.md',
+        ]));
 
         $this->assertSame("too_large\n", $this->readerPrints($folder, [
             'MODE' => 'read',
@@ -178,8 +186,16 @@ final class DockerCheckoutFileReaderTest extends EngineTestCase
             'PRIVATE_FILES' => 'CLAUDE.local.md',
         ]);
 
-        $ignored = $this->readerPrints($folder, ['MODE' => 'read', 'FILE' => 'notes.md', 'IMPORTED' => 'yes']);
-        $notImported = $this->readerPrints($folder, ['MODE' => 'read', 'FILE' => 'notes.md']);
+        $ignored = $this->readerPrints($folder, [
+            'MODE' => 'read',
+            'FILE' => 'notes.md',
+            'IMPORTED' => 'yes',
+        ]);
+
+        $notImported = $this->readerPrints($folder, [
+            'MODE' => 'read',
+            'FILE' => 'notes.md',
+        ]);
 
         File::deleteDirectory($folder);
 
@@ -244,10 +260,7 @@ final class DockerCheckoutFileReaderTest extends EngineTestCase
 
         sort($paths);
 
-        return [
-            $lines[0],
-            ...$paths,
-        ];
+        return [$lines[0], ...$paths];
     }
 
     /**
@@ -259,7 +272,11 @@ final class DockerCheckoutFileReaderTest extends EngineTestCase
         $data = CreateProjectCheckoutData::from(FolderMode::ProjectFolder);
         $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data));
         $checkout = Project::query()->findOrFail($project->id)->getCheckout($created->id);
-        $confirmData = PreparedCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
+
+        $confirmData = PreparedCheckoutData::from([
+            'commit' => str_repeat('a', 40),
+            'branch' => 'main',
+        ]);
 
         $this->confirmCheckout($checkout, $confirmData);
     }

@@ -19,9 +19,7 @@ final readonly class OptionalCircleSecondDomain extends CircleTestDomain
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [
-                OptionalCircleFirstDomain::class,
-            ],
+            required: [OptionalCircleFirstDomain::class],
         );
     }
 }

@@ -31,7 +31,11 @@ final class HeldNoticesStateTest extends EngineTestCase
     public function test_held_work_wakes_the_program_once_and_comes_at_its_next_tool(): void
     {
         $actorId = $this->agentActor()->getKey();
-        $data = HoldAgentNoticeData::from(['source' => 'message:7', 'text' => 'Message 7 waits for you.']);
+
+        $data = HoldAgentNoticeData::from([
+            'source' => 'message:7',
+            'text' => 'Message 7 waits for you.',
+        ]);
 
         $this->assertTrue($this->wakeOf($actorId)->context->isEmpty());
 
@@ -46,7 +50,11 @@ final class HeldNoticesStateTest extends EngineTestCase
     public function test_a_wake_the_program_never_took_is_sent_again_after_a_minute(): void
     {
         $actorId = $this->agentActor()->getKey();
-        $data = HoldAgentNoticeData::from(['source' => 'message:7', 'text' => 'Message 7 waits for you.']);
+
+        $data = HoldAgentNoticeData::from([
+            'source' => 'message:7',
+            'text' => 'Message 7 waits for you.',
+        ]);
 
         $this->dispatch(new HoldAgentNoticeCommand($actorId, $data));
 

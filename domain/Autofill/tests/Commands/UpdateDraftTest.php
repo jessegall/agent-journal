@@ -40,7 +40,11 @@ final class UpdateDraftTest extends EngineTestCase
         $command = new UpdateDraftCommand($draft->id, self::titled('colour'));
 
         $this->assertThrows(fn () => $this->dispatch($command), DraftRefused::class);
-        $this->assertDatabaseHas('drafts', ['id' => $draft->id, 'status' => DialogDraftStatus::Waiting]);
+
+        $this->assertDatabaseHas('drafts', [
+            'id' => $draft->id,
+            'status' => DialogDraftStatus::Waiting,
+        ]);
     }
 
     public function test_a_draft_is_filled_once(): void

@@ -30,18 +30,13 @@ final readonly class BroadPageChangeValidator extends WordLineValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            app_path(),
-            ...self::domainFolders('src'),
-        ];
+        return [app_path(), ...self::domainFolders('src')];
     }
 
     #[Override]
     public function codeFiles(): array
     {
-        return [
-            base_path('tests/Architecture/Validators/Wording/WordLineValidator.php'),
-        ];
+        return [base_path('tests/Architecture/Validators/Wording/WordLineValidator.php')];
     }
 
     #[Override]
@@ -66,12 +61,8 @@ final readonly class BroadPageChangeValidator extends WordLineValidator
                 return [
                     new FixtureCase(
                         'a broad page change is found at its yield and a scoped fact passes',
-                        [
-                            'tests/Fixtures/NativeDelivery',
-                        ],
-                        [
-                            'tests/Fixtures/NativeDelivery/BroadPage.php:17',
-                        ],
+                        ['tests/Fixtures/NativeDelivery'],
+                        ['tests/Fixtures/NativeDelivery/BroadPage.php:17'],
                     ),
                 ];
             }

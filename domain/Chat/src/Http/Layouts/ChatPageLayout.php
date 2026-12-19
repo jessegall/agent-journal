@@ -72,11 +72,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
     /**
      * The events that change what the page shows around the conversation.
      */
-    private const array LAYOUT_EVENTS = [
-        MessageEvent::class,
-        ChatEvent::class,
-        DriverRunEvent::class,
-    ];
+    private const array LAYOUT_EVENTS = [MessageEvent::class, ChatEvent::class, DriverRunEvent::class];
 
     #[Hidden, FromContainer(AgentsApi::class)]
     public AgentsApi $agents;
@@ -181,10 +177,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
     {
         $panels = array_map(self::panelActionOf(...), $this->panels());
 
-        return [
-            ...parent::menuGroups(),
-            MenuGroupData::ofActions('panels', $panels),
-        ];
+        return [...parent::menuGroups(), MenuGroupData::ofActions('panels', $panels)];
     }
 
     /**

@@ -43,23 +43,12 @@ final readonly class StartMenuReader
     /**
      * Whether the program skips its permission questions: on first, as on is recommended and starts every chat.
      */
-    private const array SKIP_CHOICES = [
-        'on',
-        'off',
-    ];
+    private const array SKIP_CHOICES = ['on', 'off'];
 
     /**
      * The items of the start screen that are chosen from a list.
      */
-    public const array CHOSEN_ITEMS = [
-        'program',
-        'account',
-        'model',
-        'effort',
-        'wake',
-        'skip',
-        'folder',
-    ];
+    public const array CHOSEN_ITEMS = ['program', 'account', 'model', 'effort', 'wake', 'skip', 'folder'];
 
     /**
      * The key of the account item when the owner has no account for the program yet: the login the program has on the
@@ -338,9 +327,7 @@ final readonly class StartMenuReader
     ): array {
         $choice = new PostChoice($address, $screen, $name);
 
-        return [
-            ...$chosen->map(TerminalMenuItemData::choosing($name, $label, ?, $choice)),
-        ];
+        return [...$chosen->map(TerminalMenuItemData::choosing($name, $label, ?, $choice))];
     }
 
     /**
@@ -374,15 +361,10 @@ final readonly class StartMenuReader
     private static function folderKeysOf(bool $isGit): array
     {
         if ($isGit) {
-            return [
-                'here',
-                'copy',
-            ];
+            return ['here', 'copy'];
         }
 
-        return [
-            'here',
-        ];
+        return ['here'];
     }
 
     /**
@@ -428,11 +410,7 @@ final readonly class StartMenuReader
     {
         $notices = [];
 
-        foreach ([
-            'program',
-            'account',
-            'model',
-        ] as $item) {
+        foreach (['program', 'account', 'model'] as $item) {
             $given = Option::fromArraysValue($selection->values(), $item);
             $kept = Option::fromArraysValue($resolved->values(), $item);
             $isGone = $given->isDefined() && ! $given->isSameAs($kept);
@@ -492,17 +470,12 @@ final readonly class StartMenuReader
         ]);
 
         if (! $provider->terminalDriver()::signsInWithHeldAccounts()) {
-            return [
-                $machine,
-            ];
+            return [$machine];
         }
 
         $held = Account::query()->heldFor($provider)->newestFirst()->get()->all();
 
-        return [
-            $machine,
-            ...array_map(self::accountOptionOf(...), $held),
-        ];
+        return [$machine, ...array_map(self::accountOptionOf(...), $held)];
     }
 
     /**
@@ -705,9 +678,7 @@ final readonly class StartMenuReader
             return [];
         }
 
-        return [
-            $this->skipItemOf($resolved, $address),
-        ];
+        return [$this->skipItemOf($resolved, $address)];
     }
 
     /**
@@ -815,11 +786,7 @@ final readonly class StartMenuReader
      */
     private static function startKeys(): array
     {
-        return [
-            new Start(),
-            new ContinueConversation(),
-            new Quit(),
-        ];
+        return [new Start(), new ContinueConversation(), new Quit()];
     }
 
     /**
@@ -829,10 +796,6 @@ final readonly class StartMenuReader
      */
     private static function choiceKeys(): array
     {
-        return [
-            new Move(),
-            new Choose(),
-            new GoBack(),
-        ];
+        return [new Move(), new Choose(), new GoBack()];
     }
 }

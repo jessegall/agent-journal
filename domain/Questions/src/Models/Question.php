@@ -96,9 +96,7 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
      *
      * @var array<string, mixed>
      */
-    protected $attributes = [
-        'status' => QuestionStatus::Open,
-    ];
+    protected $attributes = ['status' => QuestionStatus::Open];
 
     /**
      * {@inheritDoc}

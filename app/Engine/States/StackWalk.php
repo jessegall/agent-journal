@@ -75,10 +75,7 @@ final readonly class StackWalk
      */
     private function callFrame(WalkResult $result, ActorState $state, string|HookType $handler, object $input): void
     {
-        $receivers = [
-            $state,
-            ...$state->behaviours(),
-        ];
+        $receivers = [$state, ...$state->behaviours()];
 
         foreach ($receivers as $receiver) {
             $this->callReceiver($result, $receiver, $handler, $input);

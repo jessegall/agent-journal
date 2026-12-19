@@ -39,10 +39,7 @@ final class DisconnectedMenuTest extends EngineTestCase
         $keys = $this->app->make(DisconnectedMenu::class)->toMenuResponse()->sections[3];
 
         $this->assertSame(
-            [
-                new WorkWithoutJournal()->selection(),
-                new Quit()->selection(),
-            ],
+            [new WorkWithoutJournal()->selection(), new Quit()->selection()],
             array_map(static fn ($key): array => $key->onSelect, $keys->keys),
         );
     }

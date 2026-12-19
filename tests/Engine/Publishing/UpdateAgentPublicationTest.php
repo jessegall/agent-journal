@@ -39,6 +39,9 @@ final class UpdateAgentPublicationTest extends EngineTestCase
      */
     private static function failure(int $requestNumber): UpdateAgentPublicationData
     {
-        return UpdateAgentPublicationData::from(['requestNumber' => $requestNumber, 'deliveryFailure' => 'disk']);
+        return UpdateAgentPublicationData::from([
+            'requestNumber' => $requestNumber,
+            'deliveryFailure' => 'disk',
+        ]);
     }
 }

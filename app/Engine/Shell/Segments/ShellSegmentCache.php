@@ -67,7 +67,10 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader
      */
     public function registerProcess(string $actorId, string $processId, string $command, string $token): void
     {
-        $segment = WrappedSegmentData::from(['id' => $processId, 'text' => $command]);
+        $segment = WrappedSegmentData::from([
+            'id' => $processId,
+            'text' => $command,
+        ]);
 
         $startedAt = CarbonImmutable::now()->getTimestampMs() / 1000;
 
@@ -186,7 +189,10 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader
      */
     public function stop(string $segmentId, float $at, int $exitCode): void
     {
-        $this->change($segmentId, ['stoppedAt' => $at, 'exitCode' => $exitCode]);
+        $this->change($segmentId, [
+            'stoppedAt' => $at,
+            'exitCode' => $exitCode,
+        ]);
 
         foreach ($this->actorOf($segmentId) as $actorId) {
             $left = $this->runningIdsWithout($actorId, $segmentId);
@@ -275,9 +281,7 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader
         $runningIds = array_reverse($this->cache->get($this->runningKey($actorId), []));
         $recentIds = array_reverse($this->cache->get($this->actorKey($actorId), []));
 
-        $ids = [
-            ...$runningIds,
-            ...$recentIds, ];
+        $ids = [...$runningIds, ...$recentIds];
 
         return array_values(array_unique($ids));
     }

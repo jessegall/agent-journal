@@ -58,16 +58,10 @@ final class DispatchRequest extends JournalDto
     private static function tokenOf(Option $key, string $inputDigest): array
     {
         foreach ($key as $text) {
-            return [
-                'key',
-                $text,
-            ];
+            return ['key', $text];
         }
 
-        return [
-            'inputs',
-            $inputDigest,
-        ];
+        return ['inputs', $inputDigest];
     }
 
     /**

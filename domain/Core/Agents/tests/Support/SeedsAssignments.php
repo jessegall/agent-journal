@@ -52,12 +52,7 @@ trait SeedsAssignments
 
         $this->dispatch(new AssignSubagentCommand($parent->getKey(), $child->getKey(), $inbox->id, $messageId, $data));
 
-        return [
-            $parent,
-            $child,
-            $inbox->id,
-            $messageId,
-        ];
+        return [$parent, $child, $inbox->id, $messageId];
     }
 
     /**

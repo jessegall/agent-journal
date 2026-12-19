@@ -37,7 +37,10 @@ final class StartAgentWaitToolTest extends EngineTestCase
 
         $this->workInRun($actor, self::INBOX_ID);
 
-        $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => self::COMMAND])];
+        $segments = [WrappedSegmentData::from([
+            'id' => self::SEGMENT,
+            'text' => self::COMMAND,
+        ])];
 
         $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_1', self::COMMAND, self::COMMAND, $segments));
 

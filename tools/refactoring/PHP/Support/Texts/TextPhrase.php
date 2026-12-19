@@ -21,15 +21,7 @@ final class TextPhrase
     /**
      * The names that say nothing about the value, which is then named after what it is read from.
      */
-    private const array SILENT_NAMES = [
-        'get_name',
-        'get_or_else',
-        'key',
-        'name',
-        'text',
-        'to_string',
-        'value',
-    ];
+    private const array SILENT_NAMES = ['get_name', 'get_or_else', 'key', 'name', 'text', 'to_string', 'value'];
 
     /**
      * The words of the text, in the order the code holds them.

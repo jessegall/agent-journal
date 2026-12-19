@@ -14,9 +14,7 @@ final readonly class DownKey extends MenuKey
     #[Override]
     public function input(): array
     {
-        return [
-            'down',
-        ];
+        return ['down'];
     }
 
     #[Override]

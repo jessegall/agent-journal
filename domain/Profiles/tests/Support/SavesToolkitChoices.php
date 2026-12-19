@@ -67,7 +67,11 @@ trait SavesToolkitChoices
         ];
 
         $review = $this->app->make(SelectionReviewer::class)->review($profile, SaveToolkitSelectionData::from($fields));
-        $data = SaveToolkitSelectionData::from([...$fields, 'preview' => $review->fingerprint]);
+
+        $data = SaveToolkitSelectionData::from([
+            ...$fields,
+            'preview' => $review->fingerprint,
+        ]);
 
         $this->dispatch(new SaveToolkitSelectionCommand($profile->id, $data));
     }

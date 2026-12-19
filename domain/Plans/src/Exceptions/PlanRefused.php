@@ -16,7 +16,10 @@ final class PlanRefused extends DomainRefusal
      */
     public static function ended(int $number, string $status): self
     {
-        return new self('plan.ended', __('plans.refused.ended', ['number' => $number, 'status' => $status]));
+        return new self('plan.ended', __('plans.refused.ended', [
+            'number' => $number,
+            'status' => $status,
+        ]));
     }
 
     /**

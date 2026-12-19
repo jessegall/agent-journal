@@ -71,10 +71,7 @@ final readonly class ClassesDeclared extends CodeValidator
 
             public function test_no_unit_test_uses_the_hook_database(): void
             {
-                $folders = [
-                    base_path('tests/Unit'),
-                    ...DomainFileReader::domainFolders('tests/Unit'),
-                ];
+                $folders = [base_path('tests/Unit'), ...DomainFileReader::domainFolders('tests/Unit')];
 
                 $stored = [];
 

@@ -76,10 +76,7 @@ final class RecordDataWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->moveBuilders(...),
-            UnusedImportDropper::class,
-        ];
+        return [$this->moveBuilders(...), UnusedImportDropper::class];
     }
 
     /**
@@ -128,10 +125,7 @@ final class RecordDataWriter extends RefactorTool
 
         self::collectMovedMembers($class, $builder, $methods, $constants);
 
-        $moved = [
-            $builder,
-            ...array_values(array_filter(array_map($class->getMethod(...), $methods))),
-        ];
+        $moved = [$builder, ...array_values(array_filter(array_map($class->getMethod(...), $methods)))];
 
         $variable = lcfirst($short);
 
@@ -178,10 +172,7 @@ final class RecordDataWriter extends RefactorTool
         do {
             $before = count($methods) + count($constants);
 
-            $inside = [
-                $builder,
-                ...array_values(array_filter(array_map($class->getMethod(...), $methods))),
-            ];
+            $inside = [$builder, ...array_values(array_filter(array_map($class->getMethod(...), $methods)))];
 
             $outside = array_values(array_filter($class->stmts, static fn (Stmt $member): bool => ! in_array($member, $inside, true)));
             [$usedMethods, $usedConstants] = self::membersUsedBy($inside);
@@ -250,10 +241,7 @@ final class RecordDataWriter extends RefactorTool
             }
         }
 
-        return [
-            array_values(array_unique($methods)),
-            array_values(array_unique($constants)),
-        ];
+        return [array_values(array_unique($methods)), array_values(array_unique($constants))];
     }
 
     /**
@@ -400,9 +388,7 @@ final class RecordDataWriter extends RefactorTool
         $method->name = new Identifier('from'.ClassNameText::shortName($context->model));
         $method->flags = Modifiers::PUBLIC | Modifiers::STATIC;
 
-        $method->params = [
-            new Param(new Variable($context->variable), type: new FullyQualified($context->model)),
-        ];
+        $method->params = [new Param(new Variable($context->variable), type: new FullyQualified($context->model))];
 
         return $method;
     }
@@ -420,10 +406,7 @@ final class RecordDataWriter extends RefactorTool
         if (isset($context->instanceMethods[$name])) {
             $model = new Param(new Variable($context->variable), type: new FullyQualified($context->model));
 
-            $method->params = [
-                $model,
-                ...$method->params,
-            ];
+            $method->params = [$model, ...$method->params];
         }
 
         return $method;
@@ -464,11 +447,7 @@ final class RecordDataWriter extends RefactorTool
             $constants = array_values(array_filter($members, static fn (Stmt $member): bool => $member instanceof ClassConst));
             $methods = array_values(array_filter($members, static fn (Stmt $member): bool => ! $member instanceof ClassConst));
 
-            $existing->stmts = [
-                ...$constants,
-                ...$existing->stmts,
-                ...$methods,
-            ];
+            $existing->stmts = [...$constants, ...$existing->stmts, ...$methods];
 
             self::shortenNames($file, $existing);
 

@@ -212,12 +212,7 @@ final class ScriptRegistry
         $registered = array_map(static fn (RegisteredName $name): string => $name->name(), $this->registeredNames());
         $enumValues = $this->enumValueNames();
 
-        return [
-            ...$keywords,
-            ...$conditions,
-            ...$registered,
-            ...$enumValues,
-        ];
+        return [...$keywords, ...$conditions, ...$registered, ...$enumValues];
     }
 
     /**
@@ -230,10 +225,7 @@ final class ScriptRegistry
         $names = [];
 
         foreach ($this->enums() as $enum) {
-            $names = [
-                ...$names,
-                ...array_keys($enum->values()),
-            ];
+            $names = [...$names, ...array_keys($enum->values())];
         }
 
         return $names;
@@ -321,10 +313,7 @@ final class ScriptRegistry
         $triggers = [];
 
         foreach ($this->domains->providing(ScriptTriggerProvider::class) as $domain) {
-            $triggers = [
-                ...$triggers,
-                ...$this->triggersOf($domain),
-            ];
+            $triggers = [...$triggers, ...$this->triggersOf($domain)];
         }
 
         self::assertDistinctNames($triggers);
@@ -403,11 +392,6 @@ final class ScriptRegistry
      */
     private function registeredNames(): array
     {
-        return [
-            ...$this->triggers(),
-            ...$this->scopes(),
-            ...$this->commands(),
-            ...$this->pages(),
-        ];
+        return [...$this->triggers(), ...$this->scopes(), ...$this->commands(), ...$this->pages()];
     }
 }

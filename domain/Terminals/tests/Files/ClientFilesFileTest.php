@@ -82,12 +82,7 @@ final class ClientFilesFileTest extends EngineTestCase
 
         $this->assertSame(self::SAMPLE_BEARER.str_repeat('b', 64), $report['authorization']);
 
-        $this->assertSame([
-            'claude',
-            'sonnet',
-            'medium',
-            'off',
-        ], [
+        $this->assertSame(['claude', 'sonnet', 'medium', 'off'], [
             $report['fields']['command'],
             $report['fields']['model'],
             $report['fields']['effort'],
@@ -151,7 +146,10 @@ final class ClientFilesFileTest extends EngineTestCase
             ->input($prompt)
             ->run(['sh', $hook, 'claude', 'UserPromptSubmit']);
 
-        $withSwitchKey = Process::env(['JOURNAL_ORIGIN_FILE' => '/nowhere', 'JOURNAL_SWITCH_KEY' => 'F5'])
+        $withSwitchKey = Process::env([
+            'JOURNAL_ORIGIN_FILE' => '/nowhere',
+            'JOURNAL_SWITCH_KEY' => 'F5',
+        ])
             ->input($prompt)
             ->run(['sh', $hook, 'claude', 'UserPromptSubmit']);
 
@@ -406,7 +404,10 @@ final class ClientFilesFileTest extends EngineTestCase
         chmod("{$client}/run-provider.sh", 0755);
 
         $result = Process::timeout(15)
-            ->env(['KEYS' => $keys, 'JOURNAL_SWITCH_KEY' => 'F12'])
+            ->env([
+                'KEYS' => $keys,
+                'JOURNAL_SWITCH_KEY' => 'F12',
+            ])
             ->run(['sh', "{$fixtures}/run.sh", $client, "{$fixtures}/program.sh"]);
 
         File::deleteDirectory($client);
@@ -441,10 +442,7 @@ final class ClientFilesFileTest extends EngineTestCase
 
         $program = "#!/bin/sh\nprintf '%s\\n' \"\$@\" \"config=\$CLAUDE_CONFIG_DIR\" \"folder=\$PWD\" \"token=\$JOURNAL_TOKEN\" > \"\$HOME/program-ran\"\n";
 
-        foreach ([
-            'claude',
-            'codex',
-        ] as $command) {
+        foreach (['claude', 'codex'] as $command) {
             File::put("{$home}/bin/{$command}", $program);
 
             chmod("{$home}/bin/{$command}", 0755);
@@ -509,7 +507,11 @@ final class ClientFilesFileTest extends EngineTestCase
         chmod("{$folder}/bin/codex", 0755);
 
         $router = base_path('tests/Fixtures/TerminalWake/wake-journal.php');
-        $journal = MockServer::start($router, ['WAKE_WAY' => $deliveryMethod, 'ASKED_FILE' => "{$folder}/asked"]);
+
+        $journal = MockServer::start($router, [
+            'WAKE_WAY' => $deliveryMethod,
+            'ASKED_FILE' => "{$folder}/asked",
+        ]);
 
         File::put("{$folder}/origin", $journal->address()."\n");
 

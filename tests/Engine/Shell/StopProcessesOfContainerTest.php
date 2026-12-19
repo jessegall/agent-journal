@@ -28,14 +28,8 @@ final class StopProcessesOfContainerTest extends AgentContainerTestCase
         $this->app->make(ProgramLauncher::class)->stopAgentContainer($actorId);
 
         $this->assertSame(
-            [
-                ProcessStatus::Stopped,
-                ProcessStatus::Stopped,
-            ],
-            [
-                Process::query()->findOrFail($first->id)->status,
-                Process::query()->findOrFail($second->id)->status,
-            ],
+            [ProcessStatus::Stopped, ProcessStatus::Stopped],
+            [Process::query()->findOrFail($first->id)->status, Process::query()->findOrFail($second->id)->status],
         );
     }
 

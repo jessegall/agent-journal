@@ -26,7 +26,10 @@ final class UpdateProjectToolTest extends EngineTestCase
             'name' => self::SAMPLE_AGENT_JOURNAL_6,
         ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('projects', ['id' => $project->id, 'name' => self::SAMPLE_AGENT_JOURNAL_6]);
+        $this->assertDatabaseHas('projects', [
+            'id' => $project->id,
+            'name' => self::SAMPLE_AGENT_JOURNAL_6,
+        ]);
     }
 
     private function project(): ProjectResource

@@ -38,10 +38,7 @@ final class TransferMenuTest extends EngineTestCase
 
     public function test_a_step_with_nothing_to_choose_offers_only_back(): void
     {
-        $steps = [
-            Menu::spinner('comparing', 'Comparing'),
-            Menu::report('result', []),
-        ];
+        $steps = [Menu::spinner('comparing', 'Comparing'), Menu::report('result', [])];
 
         $screen = new TransferMenu('Send', 'line', $steps, [])->toMenuResponse();
 

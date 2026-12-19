@@ -45,27 +45,17 @@ final readonly class EnvironmentArrayValidator extends CodeValidator
     /**
      * The namespace of the engine's test doubles, whose environments are a process's.
      */
-    private const array TESTING_NAMESPACE = [
-        'App',
-        'Engine',
-        'Testing',
-    ];
+    private const array TESTING_NAMESPACE = ['App', 'Engine', 'Testing'];
 
     /**
      * The namespace of the fixtures, each of which stands for project code under its own name.
      */
-    private const array FIXTURE_NAMESPACE = [
-        'Tests',
-        'Fixtures',
-    ];
+    private const array FIXTURE_NAMESPACE = ['Tests', 'Fixtures'];
 
     /**
      * The namespace parts of the tests and the tools, whose environments are a process's.
      */
-    private const array PROCESS_WORDS = [
-        'Tests',
-        'Tools',
-    ];
+    private const array PROCESS_WORDS = ['Tests', 'Tools'];
 
     // ----------[ Rule ]----------
 
@@ -227,9 +217,7 @@ final readonly class EnvironmentArrayValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'an environment parameter or property typed array and $environment set to an array or written into are found; the bag, Docker\'s list of entries and a test\'s process environment are not',
-                        [
-                            'tests/Fixtures/EnvironmentArrays',
-                        ],
+                        ['tests/Fixtures/EnvironmentArrays'],
                         [
                             "21\tBoatRunner::run takes its environment as an array",
                             "34\t\$environment is built as an array",

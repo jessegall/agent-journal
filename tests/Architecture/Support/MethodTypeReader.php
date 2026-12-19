@@ -75,12 +75,7 @@ final class MethodTypeReader
     /**
      * The relations that give one record; every other relation gives a list.
      */
-    private const array SINGLE_RELATIONS = [
-        BelongsTo::class,
-        HasOne::class,
-        HasOneThrough::class,
-        MorphOne::class,
-    ];
+    private const array SINGLE_RELATIONS = [BelongsTo::class, HasOne::class, HasOneThrough::class, MorphOne::class];
 
     /**
      * How deep one expression is followed through assignments before it counts as unknown.
@@ -285,11 +280,7 @@ final class MethodTypeReader
     private function addAssignment(Expr $variable, Expr $value, bool $isLoop): void
     {
         if ($variable instanceof Expr\Variable && is_string($variable->name)) {
-            $this->assignments[$variable->name][] = [
-                $value->getStartFilePos(),
-                $value,
-                $isLoop,
-            ];
+            $this->assignments[$variable->name][] = [$value->getStartFilePos(), $value, $isLoop];
         }
     }
 
@@ -781,10 +772,7 @@ final class MethodTypeReader
         $classes = array_filter($arguments, self::isClassName(...));
         $selves = array_intersect($arguments, ['self', 'static', '$this']);
 
-        $found = [
-            ...array_values($classes),
-            ...array_values($selves),
-        ];
+        $found = [...array_values($classes), ...array_values($selves)];
 
         if ($found === []) {
             return null;

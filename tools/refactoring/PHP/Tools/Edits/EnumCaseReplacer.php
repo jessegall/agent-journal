@@ -67,9 +67,7 @@ final class EnumCaseReplacer extends RefactorTool implements ArgumentReceiver
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->replaceCases(...),
-        ];
+        return [$this->replaceCases(...)];
     }
 
     /**
@@ -117,9 +115,7 @@ final class EnumCaseReplacer extends RefactorTool implements ArgumentReceiver
                             'Tests\\Fixtures\\RefactorTools\\ReplaceEnumCases\\Support\\Light',
                             'Amber:Red',
                         ]),
-                        [
-                            'tests/Fixtures/RefactorTools/ReplaceEnumCases/Crossing.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/ReplaceEnumCases/Crossing.php'],
                     ),
                 ];
             }

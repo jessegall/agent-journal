@@ -41,10 +41,7 @@ final readonly class PageChangeListenerValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            resource_path('js'),
-            ...self::domainFolders('resources/js'),
-        ];
+        return [resource_path('js'), ...self::domainFolders('resources/js')];
     }
 
     #[Override]
@@ -95,9 +92,7 @@ final readonly class PageChangeListenerValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a page change listener is found by file and line with or without its dot',
-                        [
-                            'tests/Fixtures/PageChangeListeners',
-                        ],
+                        ['tests/Fixtures/PageChangeListeners'],
                         [
                             'tests/Fixtures/PageChangeListeners/declaredListener.ts:2',
                             'tests/Fixtures/PageChangeListeners/declaredListener.ts:3',

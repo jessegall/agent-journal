@@ -144,11 +144,7 @@ return [
     |
     */
 
-    'model_locations' => [
-        'app',
-        'domain/*/src',
-        'domain/Core/*/src',
-    ],
+    'model_locations' => ['app', 'domain/*/src', 'domain/Core/*/src'],
 
     /*
     |--------------------------------------------------------------------------
@@ -174,10 +170,7 @@ return [
     |
     */
 
-    'model_hooks' => [
-        ModelQueryScopeHook::class,
-        ModelPropertyTypeHook::class,
-    ],
+    'model_hooks' => [ModelQueryScopeHook::class, ModelPropertyTypeHook::class],
 
     /*
     |--------------------------------------------------------------------------
@@ -189,13 +182,8 @@ return [
     */
 
     'extra' => [
-        'Eloquent' => [
-            'Illuminate\Database\Eloquent\Builder',
-            'Illuminate\Database\Query\Builder',
-        ],
-        'Session' => [
-            'Illuminate\Session\Store',
-        ],
+        'Eloquent' => ['Illuminate\Database\Eloquent\Builder', 'Illuminate\Database\Query\Builder'],
+        'Session' => ['Illuminate\Session\Store'],
     ],
 
     'magic' => [],
@@ -299,9 +287,7 @@ return [
     |      `\Illuminate\Support\Str::class => 'string'`
     |
     */
-    'macro_default_return_types' => [
-        Factory::class => PendingRequest::class,
-    ],
+    'macro_default_return_types' => [Factory::class => PendingRequest::class],
 
     /*
     |--------------------------------------------------------------------------

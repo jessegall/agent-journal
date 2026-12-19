@@ -303,7 +303,10 @@ final readonly class DockerClient
      */
     public function createVolume(string $name, array $labels): void
     {
-        $this->endpoint()->post('volumes/create', ['Name' => $name, 'Labels' => $labels])->throw();
+        $this->endpoint()->post('volumes/create', [
+            'Name' => $name,
+            'Labels' => $labels,
+        ])->throw();
     }
 
     /**
@@ -329,7 +332,11 @@ final readonly class DockerClient
     public function hasContainerWithVolume(string $name): bool
     {
         $filters = json_encode(['volume' => [$name]], JSON_THROW_ON_ERROR);
-        $listed = $this->containers()->get('json', ['all' => 1, 'filters' => $filters])->throw()->json();
+
+        $listed = $this->containers()->get('json', [
+            'all' => 1,
+            'filters' => $filters,
+        ])->throw()->json();
 
         return $listed !== [];
     }

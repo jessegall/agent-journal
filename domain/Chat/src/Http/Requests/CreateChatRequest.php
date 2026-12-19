@@ -31,38 +31,13 @@ final class CreateChatRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'label' => [
-                'required',
-                'string',
-                'max:120',
-            ],
-            'account' => [
-                'required',
-                'string',
-            ],
-            'model' => [
-                'required',
-                'string',
-                'max:64',
-            ],
-            'effort' => [
-                'required',
-                'string',
-                'max:16',
-            ],
-            'folder' => [
-                'nullable',
-                Rule::enum(FolderMode::class)->only(FolderMode::chosen()),
-            ],
-            'project' => [
-                'nullable',
-                'string',
-                $this->offeredProject(...),
-            ],
-            'profile' => [
-                'nullable',
-                'string',
-            ],
+            'label' => ['required', 'string', 'max:120'],
+            'account' => ['required', 'string'],
+            'model' => ['required', 'string', 'max:64'],
+            'effort' => ['required', 'string', 'max:16'],
+            'folder' => ['nullable', Rule::enum(FolderMode::class)->only(FolderMode::chosen())],
+            'project' => ['nullable', 'string', $this->offeredProject(...)],
+            'profile' => ['nullable', 'string'],
         ];
     }
 

@@ -30,9 +30,7 @@ final class OptionConditionWriter extends RefactorTool
     /**
      * The words of the files that can hold such a return.
      */
-    private const array MENTIONS = [
-        '->filter',
-    ];
+    private const array MENTIONS = ['->filter'];
 
     // ----------[ Steps ]----------
 
@@ -42,9 +40,7 @@ final class OptionConditionWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->writeConditions(...),
-        ];
+        return [$this->writeConditions(...)];
     }
 
     /**
@@ -103,9 +99,7 @@ final class OptionConditionWriter extends RefactorTool
                     new ToolFixtureCase(
                         'a sure value filtered by a condition that never reads it becomes an if',
                         new OptionConditionWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/OptionConditions/Shelf.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/OptionConditions/Shelf.php'],
                     ),
                 ];
             }

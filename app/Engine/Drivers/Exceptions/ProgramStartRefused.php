@@ -21,7 +21,9 @@ final class ProgramStartRefused extends DomainRefusal
     {
         $named = implode(', ', $commands);
 
-        return new self('program_start.commands_running', __('core.engine.drivers.program_start_refused.commands_running', ['commands' => $named]));
+        return new self('program_start.commands_running', __('core.engine.drivers.program_start_refused.commands_running', [
+            'commands' => $named,
+        ]));
     }
 
     /**

@@ -36,17 +36,13 @@ final readonly class ComposeAgentDaemonSubnetValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            'compose.yaml',
-        ];
+        return ['compose.yaml'];
     }
 
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('compose.yaml'),
-        ];
+        return [base_path('compose.yaml')];
     }
 
     #[Override]
@@ -58,9 +54,7 @@ final readonly class ComposeAgentDaemonSubnetValidator extends CodeValidator
         $ranges = array_filter($command, str_starts_with(?, self::SUBNETS_FLAG));
 
         if ($ranges === []) {
-            return [
-                'agent-docker names no address range of its own',
-            ];
+            return ['agent-docker names no address range of its own'];
         }
 
         return [];
@@ -86,7 +80,9 @@ final readonly class ComposeAgentDaemonSubnetValidator extends CodeValidator
             public function fixtures(): array
             {
                 return [
-                    new FixtureCase('an agent daemon on the default ranges is caught', ['tests/Fixtures/Architecture/Compose/agent-daemon-default-subnets.yaml'], ['agent-docker names no address range of its own']),
+                    new FixtureCase('an agent daemon on the default ranges is caught', ['tests/Fixtures/Architecture/Compose/agent-daemon-default-subnets.yaml'], [
+                        'agent-docker names no address range of its own',
+                    ]),
                 ];
             }
         };

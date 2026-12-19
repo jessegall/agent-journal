@@ -22,7 +22,10 @@ final class GithubRepositoryPreviewSetupPageTest extends EngineTestCase
 
         $account = $this->connectedAccount($this->actor());
 
-        $this->withSession(['setup.github' => ['accountId' => $account->id, 'importId' => null]])
+        $this->withSession(['setup.github' => [
+            'accountId' => $account->id,
+            'importId' => null,
+        ]])
             ->get(route('setup.connect.github.repositories.preview', ['repository' => self::READABLE_REPOSITORY]))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component('setups/GithubRepositoryPreview')

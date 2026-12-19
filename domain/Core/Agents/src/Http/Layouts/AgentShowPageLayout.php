@@ -106,9 +106,7 @@ abstract class AgentShowPageLayout extends AgentsPageLayout
             AgentPanelPageLayout::class,
             'agent',
             __('agents.panel_of.label'),
-            [
-                'agent' => $this->request->recordId(),
-            ],
+            ['agent' => $this->request->recordId()],
             'agents.show',
             $this->openPanelPage(),
         );

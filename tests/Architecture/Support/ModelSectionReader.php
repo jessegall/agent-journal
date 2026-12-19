@@ -24,12 +24,7 @@ use RuntimeException;
 final class ModelSectionReader
 {
     /** The sections a method is placed in by what it is, never kept in because it sits there. */
-    public const array BY_VALIDATIONS = [
-        'Predicates',
-        'Getters',
-        'Accessors',
-        'Asserts',
-    ];
+    public const array BY_VALIDATIONS = ['Predicates', 'Getters', 'Accessors', 'Asserts'];
 
     /**
      * The sections.
@@ -49,14 +44,7 @@ final class ModelSectionReader
     /**
      * The sections a method's kind decides wherever it stands: a method whose kind names one of them goes there.
      */
-    private const array TYPE_SECTIONS = [
-        'Mutations',
-        'Predicates',
-        'Getters',
-        'Relations',
-        'Internals',
-        'Scopes',
-    ];
+    private const array TYPE_SECTIONS = ['Mutations', 'Predicates', 'Getters', 'Relations', 'Internals', 'Scopes'];
 
     /**
      * The relations.
@@ -260,11 +248,7 @@ final class ModelSectionReader
             }
 
             if (in_array($selfCallers[0], $constructors, true) && $selfCallers[0] !== $name) {
-                $candidates[] = [
-                    $method->getStartLine(),
-                    $name,
-                    $selfCallers[0],
-                ];
+                $candidates[] = [$method->getStartLine(), $name, $selfCallers[0]];
             }
         }
 
@@ -573,11 +557,7 @@ final class ModelSectionReader
                 continue;
             }
 
-            $found[] = [
-                $method->getStartLine(),
-                $name,
-                self::reachedCallsOf($source, $class, $name),
-            ];
+            $found[] = [$method->getStartLine(), $name, self::reachedCallsOf($source, $class, $name)];
         }
 
         return $found;

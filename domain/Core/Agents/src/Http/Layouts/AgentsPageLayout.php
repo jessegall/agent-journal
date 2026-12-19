@@ -92,9 +92,7 @@ abstract class AgentsPageLayout extends ListPageLayout
     #[Override]
     final protected function ways(): array
     {
-        return [
-            WayData::of(Icon::Accounts, AddAccountDialogData::addAction(), __('agents.accounts.way_line')),
-        ];
+        return [WayData::of(Icon::Accounts, AddAccountDialogData::addAction(), __('agents.accounts.way_line'))];
     }
 
     /**
@@ -105,8 +103,6 @@ abstract class AgentsPageLayout extends ListPageLayout
     #[Override]
     protected function dialogs(): array
     {
-        return [
-            AddAccountDialogData::pageDialog(),
-        ];
+        return [AddAccountDialogData::pageDialog()];
     }
 }

@@ -154,10 +154,7 @@ final readonly class ScriptNameResolver
         $values = [];
 
         foreach ($this->enums as $enum) {
-            $values = [
-                ...$values,
-                ...$enum->values(),
-            ];
+            $values = [...$values, ...$enum->values()];
         }
 
         return $values;
@@ -202,12 +199,7 @@ final readonly class ScriptNameResolver
      */
     public function unknownUses(): array
     {
-        $registered = [
-            ...$this->triggers,
-            ...$this->scopes,
-            ...$this->commands,
-            ...$this->pages,
-        ];
+        $registered = [...$this->triggers, ...$this->scopes, ...$this->commands, ...$this->pages];
 
         $groups = array_map(static fn (RegisteredName $found): string => $found->group(), $registered);
 

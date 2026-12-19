@@ -50,7 +50,10 @@ final class UpdateProjectTransferData extends JournalData
      */
     public static function placed(array $leftPaths): self
     {
-        return self::from(['status' => ProjectTransferStatus::Completed, 'leftPaths' => $leftPaths]);
+        return self::from([
+            'status' => ProjectTransferStatus::Completed,
+            'leftPaths' => $leftPaths,
+        ]);
     }
 
     /**

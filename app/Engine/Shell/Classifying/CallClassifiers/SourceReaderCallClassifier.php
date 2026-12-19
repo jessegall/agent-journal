@@ -19,13 +19,7 @@ final readonly class SourceReaderCallClassifier implements CallClassifier
     /**
      * The source readers.
      */
-    private const array SOURCE_READERS = [
-        'eval',
-        'source',
-        '.',
-        'ksh',
-        'fish',
-    ];
+    private const array SOURCE_READERS = ['eval', 'source', '.', 'ksh', 'fish'];
 
     #[Override]
     public function classifies(ProgramCall $call): bool

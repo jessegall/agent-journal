@@ -16,10 +16,7 @@ final readonly class EmptyValuePredicate implements ScriptPredicate
     #[Override]
     public static function words(): array
     {
-        return [
-            'IS',
-            'EMPTY',
-        ];
+        return ['IS', 'EMPTY'];
     }
 
     #[Override]

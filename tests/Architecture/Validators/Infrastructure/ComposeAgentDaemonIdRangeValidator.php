@@ -50,11 +50,7 @@ final readonly class ComposeAgentDaemonIdRangeValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            'compose.yaml',
-            'subuid',
-            'subgid',
-        ];
+        return ['compose.yaml', 'subuid', 'subgid'];
     }
 
     /**
@@ -63,11 +59,7 @@ final readonly class ComposeAgentDaemonIdRangeValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('compose.yaml'),
-            base_path('.docker/agent/subuid'),
-            base_path('.docker/agent/subgid'),
-        ];
+        return [base_path('compose.yaml'), base_path('.docker/agent/subuid'), base_path('.docker/agent/subgid')];
     }
 
     /**
@@ -150,7 +142,9 @@ final readonly class ComposeAgentDaemonIdRangeValidator extends CodeValidator
                         'agent-docker does not mount ./.docker/agent/subuid:/etc/subuid:ro',
                         'agent-docker does not mount ./.docker/agent/subgid:/etc/subgid:ro',
                     ]),
-                    new FixtureCase('a range of one engine is caught', ['tests/Fixtures/Architecture/Compose/subuid'], ['rootless:100000:65536 gives fewer than 262144 ids']),
+                    new FixtureCase('a range of one engine is caught', ['tests/Fixtures/Architecture/Compose/subuid'], [
+                        'rootless:100000:65536 gives fewer than 262144 ids',
+                    ]),
                 ];
             }
         };

@@ -34,9 +34,7 @@ final class ReloadSignalWriter extends RefactorTool
     /**
      * The words of the files that can hold such a method.
      */
-    private const array MENTIONS = [
-        'function invalidatedBy',
-    ];
+    private const array MENTIONS = ['function invalidatedBy'];
 
     // ----------[ Steps ]----------
 
@@ -46,10 +44,7 @@ final class ReloadSignalWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->writeSignals(...),
-            UnusedImportDropper::class,
-        ];
+        return [$this->writeSignals(...), UnusedImportDropper::class];
     }
 
     /**
@@ -113,10 +108,7 @@ final class ReloadSignalWriter extends RefactorTool
         $name = new Name($short, ['resolvedName' => new FullyQualified(ReloadSignalMethodValidator::ATTRIBUTE)]);
         $arguments = array_map(self::argumentOf(...), $signals);
 
-        $class->attrGroups = [
-            ...$class->attrGroups,
-            new AttributeGroup([new Attribute($name, $arguments)]),
-        ];
+        $class->attrGroups = [...$class->attrGroups, new AttributeGroup([new Attribute($name, $arguments)])];
     }
 
     /**

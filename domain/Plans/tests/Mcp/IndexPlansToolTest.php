@@ -18,10 +18,7 @@ final class IndexPlansToolTest extends EngineTestCase
     {
         $this->actor();
 
-        foreach ([
-            'Chat',
-            'Tasks',
-        ] as $title) {
+        foreach (['Chat', 'Tasks'] as $title) {
             $this->domain(PlansApi::class)->create(title: $title, brief: new Some('All of it.'));
         }
 

@@ -28,9 +28,18 @@ final class ChatFileEditsPageTest extends EngineTestCase
         $runId = $this->startChatRun($actor, $chat->id);
 
         $entries = [
-            FileChangeEntryData::from(['type' => FileChangeEntryData::KEPT, 'text' => 'kept']),
-            FileChangeEntryData::from(['type' => FileChangeEntryData::REMOVED, 'text' => 'old line']),
-            FileChangeEntryData::from(['type' => FileChangeEntryData::ADDED, 'text' => 'new line']),
+            FileChangeEntryData::from([
+                'type' => FileChangeEntryData::KEPT,
+                'text' => 'kept',
+            ]),
+            FileChangeEntryData::from([
+                'type' => FileChangeEntryData::REMOVED,
+                'text' => 'old line',
+            ]),
+            FileChangeEntryData::from([
+                'type' => FileChangeEntryData::ADDED,
+                'text' => 'new line',
+            ]),
         ];
 
         $changes = [new FileChangeData('notes.md', FileChangeType::Update, 1, 1, $entries)];

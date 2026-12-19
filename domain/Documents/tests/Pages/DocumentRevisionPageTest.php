@@ -28,7 +28,11 @@ final class DocumentRevisionPageTest extends EngineTestCase
 
         $documents->update($document->id, body: self::SECOND_TEXT);
 
-        $first = route('documents.revision', ['document' => $document->id, 'revision' => 1]);
+        $first = route('documents.revision', [
+            'document' => $document->id,
+            'revision' => 1,
+        ]);
+
         $name = $this->app->make(ActorNameReader::class)->nameOf($actor->getKey());
 
         $this->get(route('documents.show', $document->id))->assertInertia(fn (AssertableInertia $page) => $page
@@ -55,7 +59,10 @@ final class DocumentRevisionPageTest extends EngineTestCase
             body: new Some(self::FIRST_TEXT),
         );
 
-        $this->withExceptionHandling()->get(route('documents.revision', ['document' => $document->id, 'revision' => 9]))
+        $this->withExceptionHandling()->get(route('documents.revision', [
+            'document' => $document->id,
+            'revision' => 9,
+        ]))
             ->assertNotFound();
     }
 }

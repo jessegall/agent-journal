@@ -119,10 +119,7 @@ final readonly class ThrowOnlyGuardScan extends CodeValidator
      */
     private static function hasThrowOnlyBranches(If_ $branch): bool
     {
-        $arms = [
-            $branch->stmts,
-            ...array_map(fn (Node $arm) => $arm->stmts, $branch->elseifs),
-        ];
+        $arms = [$branch->stmts, ...array_map(fn (Node $arm) => $arm->stmts, $branch->elseifs)];
 
         if ($branch->else !== null) {
             $arms[] = $branch->else->stmts;
@@ -178,11 +175,7 @@ final readonly class ThrowOnlyGuardScan extends CodeValidator
 
             public function test_no_throw_only_method_of_the_core_or_the_domains_is_named_as_a_guard(): void
             {
-                $folders = [
-                    app_path(),
-                    ...DomainFileReader::domainCode(),
-                    base_path('tests/Support'),
-                ];
+                $folders = [app_path(), ...DomainFileReader::domainCode(), base_path('tests/Support')];
 
                 $this->assertNoResults($this->guardsIn($folders));
             }

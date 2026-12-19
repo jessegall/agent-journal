@@ -33,10 +33,7 @@ final readonly class RecordCardReader implements Contracts\RecordCardReader
             $type = new $recordClass()->getMorphClass();
             $recordIds = self::idsOfType($type, $records);
 
-            $cards = [
-                ...$cards,
-                ...$this->cardsOfType($type, $class, $recordIds),
-            ];
+            $cards = [...$cards, ...$this->cardsOfType($type, $class, $recordIds)];
         }
 
         return $cards;

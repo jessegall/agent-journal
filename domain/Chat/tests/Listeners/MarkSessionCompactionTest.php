@@ -29,7 +29,10 @@ final class MarkSessionCompactionTest extends EngineTestCase
 
         $this->app->make(Dispatcher::class)->dispatch(new SessionReplyPrepared($origin, self::HOOK_ID));
 
-        $this->assertDatabaseHas('chat_marks', ['inbox_id' => $chatId, 'mark_key' => MarkRegistry::COMPACT]);
+        $this->assertDatabaseHas('chat_marks', [
+            'inbox_id' => $chatId,
+            'mark_key' => MarkRegistry::COMPACT,
+        ]);
     }
 
     public function test_a_start_that_follows_no_compaction_draws_no_compaction_line(): void

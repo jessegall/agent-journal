@@ -33,10 +33,7 @@ final class ProtobufReader
             $number = $key >> 3;
             $type = WireType::tryFrom($key & 7) ?? throw ImageBuildFailed::unreadableTrace();
 
-            $fields = [
-                ...$fields,
-                ...$reader->fieldOf($number, $type),
-            ];
+            $fields = [...$fields, ...$reader->fieldOf($number, $type)];
         }
 
         return $fields;
@@ -60,12 +57,8 @@ final class ProtobufReader
     private function fieldOf(int $number, WireType $type): array
     {
         return match ($type) {
-            WireType::Varint => [
-                new ProtobufField($number, $this->varint()),
-            ],
-            WireType::LengthDelimited => [
-                new ProtobufField($number, $this->lengthDelimited()),
-            ],
+            WireType::Varint => [new ProtobufField($number, $this->varint())],
+            WireType::LengthDelimited => [new ProtobufField($number, $this->lengthDelimited())],
             WireType::Fixed64 => $this->skipped(8),
             WireType::Fixed32 => $this->skipped(4),
         };

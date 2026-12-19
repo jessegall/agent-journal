@@ -72,9 +72,7 @@ trait SeedsScripts
             'actorType' => 'Agent',
             'expected' => 'output',
             'expectedText' => self::GREETING,
-            'values' => [
-                'prompt' => 'Hello',
-            ],
+            'values' => ['prompt' => 'Hello'],
         ];
     }
 
@@ -90,9 +88,7 @@ trait SeedsScripts
             'situation' => 'a stop halfway',
             'actorType' => 'Agent',
             'expected' => 'nothing',
-            'values' => [
-                'closingWords' => 'halfway',
-            ],
+            'values' => ['closingWords' => 'halfway'],
         ];
     }
 }

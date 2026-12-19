@@ -96,13 +96,8 @@ final readonly class PageRouteValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'each page a routes file names is found, and a controller is not',
-                        [
-                            'tests/Fixtures/RefactorTools/PageRoutes/routes/web.php',
-                        ],
-                        [
-                            "10\tShelfIndexPage",
-                            "11\tShelfBooksPage",
-                        ],
+                        ['tests/Fixtures/RefactorTools/PageRoutes/routes/web.php'],
+                        ["10\tShelfIndexPage", "11\tShelfBooksPage"],
                     ),
                 ];
             }

@@ -85,12 +85,7 @@ final readonly class CoreDomainWordValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.php',
-            '*.ts',
-            '*.vue',
-            '*.sh',
-        ];
+        return ['*.php', '*.ts', '*.vue', '*.sh'];
     }
 
     /**
@@ -178,10 +173,7 @@ final readonly class CoreDomainWordValidator extends CodeValidator
             }
         }
 
-        $coreWords = [
-            ...self::CORE_WORDS,
-            ...array_map(self::pluralOf(...), self::CORE_WORDS),
-        ];
+        $coreWords = [...self::CORE_WORDS, ...array_map(self::pluralOf(...), self::CORE_WORDS)];
 
         return array_values(array_unique(array_diff($words, $coreWords)));
     }
@@ -214,10 +206,7 @@ final readonly class CoreDomainWordValidator extends CodeValidator
             $joined[] = $words[$index].$next;
         }
 
-        return [
-            ...$words,
-            ...$joined,
-        ];
+        return [...$words, ...$joined];
     }
 
     /**
@@ -264,9 +253,7 @@ final readonly class CoreDomainWordValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'the name of a domain built on another is found in a file name, a name and a comment, and a root domain is not',
-                        [
-                            'tests/Fixtures/CoreDomainWords/app',
-                        ],
+                        ['tests/Fixtures/CoreDomainWords/app'],
                         [
                             "tests/Fixtures/CoreDomainWords/app/ZebraCounter.php:1\tzebra\tthe file name",
                             "tests/Fixtures/CoreDomainWords/app/ZebraCounter.php:8\tzebras\t* Counts what an agent stored, such as the zebras beside the giraffes.",

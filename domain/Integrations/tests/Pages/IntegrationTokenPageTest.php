@@ -59,7 +59,10 @@ final class IntegrationTokenPageTest extends EngineTestCase
 
         $this->actor();
 
-        $address = route('integrations.token', ['provider' => 'linear', 'integration' => $waiting->id]);
+        $address = route('integrations.token', [
+            'provider' => 'linear',
+            'integration' => $waiting->id,
+        ]);
 
         $this->get(route('integrations.show', $waiting->id))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.menu.groups.0.items.0.label', __('integrations.token.submit')));
@@ -87,7 +90,10 @@ final class IntegrationTokenPageTest extends EngineTestCase
 
         $this->actor();
 
-        $unsigned = route('integrations.token.store', ['provider' => 'linear', 'approval' => 'x']);
+        $unsigned = route('integrations.token.store', [
+            'provider' => 'linear',
+            'approval' => 'x',
+        ]);
 
         $this->withExceptionHandling()->post($unsigned, ['token' => 'fake-linear-key'])->assertForbidden();
         $this->withExceptionHandling()->get(route('integrations.token', ['provider' => 'github']))->assertNotFound();

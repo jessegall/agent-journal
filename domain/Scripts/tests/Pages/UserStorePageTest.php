@@ -32,9 +32,7 @@ final class UserStorePageTest extends EngineTestCase
 
         $data = SetScriptStoreValueData::from([
             'name' => 'visits',
-            'value' => [
-                'value' => 1,
-            ],
+            'value' => ['value' => 1],
         ]);
 
         $this->dispatch(

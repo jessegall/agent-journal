@@ -61,11 +61,7 @@ final class ConstructorUseIndex
 
     public function __construct(private readonly CodebaseTree $tree, TreeNodeIndex $nodes)
     {
-        foreach ([
-            New_::class,
-            Attribute::class,
-            StaticCall::class,
-        ] as $type) {
+        foreach ([New_::class, Attribute::class, StaticCall::class] as $type) {
             foreach ($nodes->nodesOf($type) as [$file, $call]) {
                 $this->addCall($file, $call);
             }
@@ -123,10 +119,7 @@ final class ConstructorUseIndex
 
             foreach ($this->tree->classDeclaration($className)?->getMethod(self::CONSTRUCTOR)->params ?? [] as $parameter) {
                 if ($parameter->var instanceof Variable && $parameter->var->name === $name) {
-                    yield [
-                        $parameter,
-                        $items,
-                    ];
+                    yield [$parameter, $items];
                 }
             }
         }
@@ -148,10 +141,7 @@ final class ConstructorUseIndex
         $method = $call instanceof StaticCall && $call->name instanceof Identifier ? $call->name->toString() : self::CONSTRUCTOR;
 
         if ($method === self::CONSTRUCTOR) {
-            $this->calls[$declaringClass][] = [
-                $file,
-                $call,
-            ];
+            $this->calls[$declaringClass][] = [$file, $call];
         }
 
         if ($method === 'from') {
@@ -194,10 +184,7 @@ final class ConstructorUseIndex
 
         foreach ($array instanceof Array_ ? $array->items : [] as $item) {
             if ($item->key instanceof String_) {
-                $items["{$className}::{$item->key->value}"][] = [
-                    $file,
-                    $item,
-                ];
+                $items["{$className}::{$item->key->value}"][] = [$file, $item];
             }
         }
 

@@ -44,9 +44,6 @@ final class DeleteMessageToolTest extends EngineTestCase
             fn () => $this->domain(InboxesApi::class)->createMessage($inbox->id, body: 'Hello'),
         );
 
-        return [
-            $inbox,
-            $message,
-        ];
+        return [$inbox, $message];
     }
 }

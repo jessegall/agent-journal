@@ -37,10 +37,7 @@ final readonly class CommandReturnValidator extends CodeValidator
     /**
      * The classes a type names that say how a value is held, not what it is.
      */
-    private const array HOLDERS = [
-        Command::class,
-        Option::class,
-    ];
+    private const array HOLDERS = [Command::class, Option::class];
 
     // ----------[ Rule ]----------
 
@@ -324,9 +321,7 @@ final readonly class CommandReturnValidator extends CodeValidator
                     new FixtureCase(
                         'a command without a template, and one that names the model where the bus gives its resource, are '
                             .'found; a void and a number are not',
-                        [
-                            'tests/Fixtures/CommandReturns',
-                        ],
+                        ['tests/Fixtures/CommandReturns'],
                         [
                             "tests/Fixtures/CommandReturns/CreateShelfCommand.php:12\tCreateShelfCommand declares no return type",
                             "tests/Fixtures/CommandReturns/FindShelfCommand.php:14\tFindShelfCommand returns "

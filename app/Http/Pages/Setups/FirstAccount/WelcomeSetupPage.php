@@ -50,7 +50,9 @@ final class WelcomeSetupPage extends SetupStepPageLayout
     #[Override]
     protected function primary(): Option
     {
-        return new Some(SetupActionData::from(['label' => __('core.pages.setups.first_account.welcome.primary.label')]));
+        return new Some(SetupActionData::from([
+            'label' => __('core.pages.setups.first_account.welcome.primary.label'),
+        ]));
     }
 
     #[Override]

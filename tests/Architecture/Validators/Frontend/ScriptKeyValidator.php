@@ -25,30 +25,21 @@ final readonly class ScriptKeyValidator extends CodeValidator
      *
      * @var list<string>
      */
-    private const array LOOP_SIGNALS = [
-        'idle',
-        'interrupt',
-    ];
+    private const array LOOP_SIGNALS = ['idle', 'interrupt'];
 
     /**
      * What the screen state takes in place of a key: its first state and a screen read again.
      *
      * @var list<string>
      */
-    private const array STATE_STEPS = [
-        'init',
-        'reload',
-    ];
+    private const array STATE_STEPS = ['init', 'reload'];
 
     /**
      * The starts of a key's name that say text was typed or pasted, which goes into the field the cursor is on.
      *
      * @var list<string>
      */
-    private const array TEXT_PREFIXES = [
-        'text:',
-        'paste:',
-    ];
+    private const array TEXT_PREFIXES = ['text:', 'paste:'];
 
     /**
      * The start of the names of the functions that read a key and name it.
@@ -112,10 +103,7 @@ final readonly class ScriptKeyValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            'menu.sh',
-            'menu-state.jq',
-        ];
+        return ['menu.sh', 'menu-state.jq'];
     }
 
     /**
@@ -124,10 +112,7 @@ final readonly class ScriptKeyValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('resources/terminal/lib/menu.sh'),
-            base_path('resources/terminal/menu-state.jq'),
-        ];
+        return [base_path('resources/terminal/lib/menu.sh'), base_path('resources/terminal/menu-state.jq')];
     }
 
     /**
@@ -215,10 +200,7 @@ final readonly class ScriptKeyValidator extends CodeValidator
 
             $depth = self::depthAfter($line, $depth);
 
-            $names = [
-                ...self::armNamesOf($line, $depth),
-                ...self::testedNamesOf($line),
-            ];
+            $names = [...self::armNamesOf($line, $depth), ...self::testedNamesOf($line)];
 
             $keyNames = array_diff($names, self::LOOP_SIGNALS);
 
@@ -316,30 +298,17 @@ final readonly class ScriptKeyValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a loop that decides what a key does fails',
-                        [
-                            "{$folder}/bad.sh",
-                        ],
-                        [
-                            "{$folder}/bad.sh:8",
-                            "{$folder}/bad.sh:11",
-                        ],
+                        ["{$folder}/bad.sh"],
+                        ["{$folder}/bad.sh:8", "{$folder}/bad.sh:11"],
                     ),
                     new FixtureCase(
                         'a screen state that decides what a key does fails',
-                        [
-                            "{$folder}/bad.jq",
-                        ],
-                        [
-                            "{$folder}/bad.jq:3",
-                            "{$folder}/bad.jq:4",
-                        ],
+                        ["{$folder}/bad.jq"],
+                        ["{$folder}/bad.jq:3", "{$folder}/bad.jq:4"],
                     ),
                     new FixtureCase(
                         'a library that only names the key and applies its binding passes',
-                        [
-                            "{$folder}/good.sh",
-                            "{$folder}/good.jq",
-                        ],
+                        ["{$folder}/good.sh", "{$folder}/good.jq"],
                         [],
                     ),
                 ];

@@ -105,10 +105,7 @@ final class MarkTurnDoneTest extends EngineTestCase
      */
     private function chatWithAgent(string $label): string
     {
-        $members = [
-            $this->user,
-            $this->agent,
-        ];
+        $members = [$this->user, $this->agent];
 
         return $this->domain(InboxesApi::class)->create(label: $label, members: $members)->id;
     }

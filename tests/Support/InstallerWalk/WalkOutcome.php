@@ -71,10 +71,7 @@ final readonly class WalkOutcome
         $after = [];
 
         foreach ($this->visits as $visit) {
-            $after = $visit->isRouteMove ? [] : [
-                ...$after,
-                $visit->screen,
-            ];
+            $after = $visit->isRouteMove ? [] : [...$after, $visit->screen];
         }
 
         return array_values(array_unique($after));

@@ -114,8 +114,14 @@ final class FolderInspection extends JournalDto
             'link' => __('projects.folder_check.link', ['target' => $detail]),
             'mount' => __('projects.folder_check.mount', ['folder' => $detail]),
             'outside_git' => __('projects.folder_check.outside_git', ['folder' => $detail]),
-            'name_clash' => __('projects.folder_check.name_clash', ['first' => $first, 'second' => trim($second)]),
-            'not_writable' => __('projects.folder_check.not_writable', ['user' => $first, 'folder' => trim($second)]),
+            'name_clash' => __('projects.folder_check.name_clash', [
+                'first' => $first,
+                'second' => trim($second),
+            ]),
+            'not_writable' => __('projects.folder_check.not_writable', [
+                'user' => $first,
+                'folder' => trim($second),
+            ]),
             default => __('projects.folder_check.missing'),
         };
     }

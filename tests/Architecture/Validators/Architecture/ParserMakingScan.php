@@ -57,7 +57,9 @@ final readonly class ParserMakingScan extends CodeValidator
             public function fixtures(): array
             {
                 return [
-                    new FixtureCase('no test or refactoring tool makes a parser alone', ['tests/Fixtures/ArchitectureCodeReads/RawReadingTest.php'], ['tests/Fixtures/ArchitectureCodeReads/RawReadingTest.php:17']),
+                    new FixtureCase('no test or refactoring tool makes a parser alone', ['tests/Fixtures/ArchitectureCodeReads/RawReadingTest.php'], [
+                        'tests/Fixtures/ArchitectureCodeReads/RawReadingTest.php:17',
+                    ]),
                 ];
             }
         };

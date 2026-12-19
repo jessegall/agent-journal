@@ -99,9 +99,7 @@ trait RefreshHookDatabase
      */
     protected function connectionsToTransact(): array
     {
-        return [
-            null,
-        ];
+        return [null];
     }
 
     /**

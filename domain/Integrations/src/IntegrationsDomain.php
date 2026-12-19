@@ -93,11 +93,7 @@ final readonly class IntegrationsDomain implements ActionMarkProvider, Domain, M
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [
-                ActorsDomain::class,
-                InboxesDomain::class,
-                ProjectsDomain::class,
-            ],
+            required: [ActorsDomain::class, InboxesDomain::class, ProjectsDomain::class],
         );
     }
 
@@ -130,9 +126,7 @@ final readonly class IntegrationsDomain implements ActionMarkProvider, Domain, M
     {
         $line = new MarkPreview(__('integrations.mark.request'), Icon::Connections);
 
-        return [
-            new ActionDefinition('integrations', MarkStep::Request, $line, isDefault: true),
-        ];
+        return [new ActionDefinition('integrations', MarkStep::Request, $line, isDefault: true)];
     }
 
     #[Override]
@@ -162,9 +156,7 @@ final readonly class IntegrationsDomain implements ActionMarkProvider, Domain, M
     #[Override]
     public function routes(): array
     {
-        return [
-            dirname(__DIR__).'/routes/web.php',
-        ];
+        return [dirname(__DIR__).'/routes/web.php'];
     }
 
     #[Override]
@@ -195,9 +187,7 @@ final readonly class IntegrationsDomain implements ActionMarkProvider, Domain, M
     #[Override]
     public function recordTypes(): array
     {
-        return [
-            'integration' => IntegrationAccount::class,
-        ];
+        return ['integration' => IntegrationAccount::class];
     }
 
     #[Override]
@@ -229,50 +219,36 @@ final readonly class IntegrationsDomain implements ActionMarkProvider, Domain, M
     #[Override]
     public function setupOptions(): array
     {
-        return [
-            GithubSetupOption::class,
-        ];
+        return [GithubSetupOption::class];
     }
 
     #[Override]
     public function readerExtensions(): array
     {
-        return [
-            RepositoryImportReaderExtension::class,
-            AccountRecipientReaderExtension::class,
-        ];
+        return [RepositoryImportReaderExtension::class, AccountRecipientReaderExtension::class];
     }
 
     #[Override]
     public function scheduledJobs(): array
     {
-        return [
-            new ScheduledJob(ResumeCloneWork::class, 1),
-        ];
+        return [new ScheduledJob(ResumeCloneWork::class, 1)];
     }
 
     #[Override]
     public function menuExtensions(): array
     {
-        return [
-            RecloneMenuExtension::class,
-            PublishProjectMenuExtension::class,
-        ];
+        return [RecloneMenuExtension::class, PublishProjectMenuExtension::class];
     }
 
     #[Override]
     public function releaseValidators(): array
     {
-        return [
-            ServiceFileValidator::class,
-        ];
+        return [ServiceFileValidator::class];
     }
 
     #[Override]
     public function runningWorkSources(): array
     {
-        return [
-            RunningCloneWork::class,
-        ];
+        return [RunningCloneWork::class];
     }
 }

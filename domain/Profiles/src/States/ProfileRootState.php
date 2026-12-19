@@ -42,15 +42,11 @@ final class ProfileRootState extends ActorState
             ->flatMap(static fn (Profile $profile): Option => $profile->access->refusalOf($call));
 
         foreach ($refusal as $reason) {
-            return [
-                StateResponse::deny($reason),
-            ];
+            return [StateResponse::deny($reason)];
         }
 
         if ($call->toolType->is(ToolType::Subagent)) {
-            return [
-                StateResponse::allow(),
-            ];
+            return [StateResponse::allow()];
         }
 
         return [];

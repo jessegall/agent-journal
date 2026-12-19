@@ -29,7 +29,9 @@ final class GithubRepositoryData extends JournalData
      */
     public static function fromArray(array $repository): self
     {
-        $updated = __('integrations.github_repository.from_array.updated', ['ago' => Carbon::parse($repository['updated_at'])->ago()]);
+        $updated = __('integrations.github_repository.from_array.updated', [
+            'ago' => Carbon::parse($repository['updated_at'])->ago(),
+        ]);
 
         $line = self::lineOf($repository['private'], $updated);
         $icon = self::iconOf($repository['private']);

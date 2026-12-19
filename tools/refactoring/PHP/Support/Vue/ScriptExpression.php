@@ -98,10 +98,7 @@ final readonly class ScriptExpression
             );
 
             if (is_string($type)) {
-                $tokens[] = [
-                    $type,
-                    $match[0],
-                ];
+                $tokens[] = [$type, $match[0]];
             }
         }
 

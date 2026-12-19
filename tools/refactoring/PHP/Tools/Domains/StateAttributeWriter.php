@@ -55,10 +55,7 @@ final class StateAttributeWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->rewriteStates(...),
-            UnusedImportDropper::class,
-        ];
+        return [$this->rewriteStates(...), UnusedImportDropper::class];
     }
 
     /**
@@ -87,10 +84,7 @@ final class StateAttributeWriter extends RefactorTool
         $root = $this->attributeOf($class, self::OLD_ROOT);
         $actor = $root?->args[0]->value ?? new ClassConstFetch(new Name('Actor'), 'class');
 
-        $arguments = [
-            new Arg($actor),
-            new Arg($type->args[0]->value),
-        ];
+        $arguments = [new Arg($actor), new Arg($type->args[0]->value)];
 
         if ($root !== null) {
             $arguments[] = new Arg(new ConstFetch(new Name('true')), name: new Identifier('isRoot'));
@@ -98,10 +92,7 @@ final class StateAttributeWriter extends RefactorTool
 
         $kept = array_values(array_filter($class->attrGroups, fn (AttributeGroup $group): bool => ! $this->isOld($group)));
 
-        $class->attrGroups = [
-            new AttributeGroup([new Attribute(new Name('State'), $arguments)]),
-            ...$kept,
-        ];
+        $class->attrGroups = [new AttributeGroup([new Attribute(new Name('State'), $arguments)]), ...$kept];
 
         $file->import(self::NEW_STATE);
 

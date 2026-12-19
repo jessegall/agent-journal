@@ -26,11 +26,7 @@ final readonly class PageComponentLoadScan extends CodeValidator
     /**
      * The component folders.
      */
-    private const array COMPONENT_FOLDERS = [
-        'pages/',
-        'panels/',
-        'components/',
-    ];
+    private const array COMPONENT_FOLDERS = ['pages/', 'panels/', 'components/'];
 
     /**
      * The loader import.
@@ -144,10 +140,7 @@ final readonly class PageComponentLoadScan extends CodeValidator
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
             public function test_no_component_a_page_names_reads_through_a_loader(): void
             {
-                $folders = [
-                    base_path('app'),
-                    ...DomainFileReader::domainCode(),
-                ];
+                $folders = [base_path('app'), ...DomainFileReader::domainCode()];
 
                 $this->assertNoResults($this->faultsIn($folders), 'Send it from the page: ');
             }

@@ -88,12 +88,7 @@ final class InstallChosenFolderTest extends EngineTestCase
             'server-address',
         ]);
 
-        $screens = [
-            'install-where',
-            'install-reach',
-            'install-location',
-            'install-location',
-        ];
+        $screens = ['install-where', 'install-reach', 'install-location', 'install-location'];
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
         $this->assertSame($screens, $this->shownScreens($docker));

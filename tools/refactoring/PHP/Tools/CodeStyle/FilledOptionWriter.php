@@ -39,12 +39,7 @@ final class FilledOptionWriter extends RefactorTool
     /**
      * The reads of an Option that give its value, which the plain value replaces whole.
      */
-    private const array VALUE_READS = [
-        'get',
-        'getOrElse',
-        'getOrCall',
-        'getOrThrow',
-    ];
+    private const array VALUE_READS = ['get', 'getOrElse', 'getOrCall', 'getOrThrow'];
 
     // ----------[ Steps ]----------
 
@@ -54,10 +49,7 @@ final class FilledOptionWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->writePlainValues(...),
-            UnusedImportDropper::class,
-        ];
+        return [$this->writePlainValues(...), UnusedImportDropper::class];
     }
 
     /**
@@ -106,10 +98,7 @@ final class FilledOptionWriter extends RefactorTool
 
         $file->markChanged();
 
-        $callWords = [
-            $method->name->toString(),
-            new Name($className)->getLast(),
-        ];
+        $callWords = [$method->name->toString(), new Name($className)->getLast()];
 
         foreach ($tree->files($callWords) as $each) {
             $isChanged = self::unwrapCallsIn($each, $className, $methodName, $position, $name);
@@ -139,10 +128,7 @@ final class FilledOptionWriter extends RefactorTool
 
                 foreach ($class->getMethods() as $method) {
                     if (strtolower($method->name->toString()) === $methodName) {
-                        return [
-                            $file,
-                            $method,
-                        ];
+                        return [$file, $method];
                     }
                 }
             }
@@ -215,10 +201,7 @@ final class FilledOptionWriter extends RefactorTool
     {
         $isChanged = false;
 
-        $calls = [
-            ...$file->nodesOf(New_::class),
-            ...$file->nodesOf(StaticCall::class),
-        ];
+        $calls = [...$file->nodesOf(New_::class), ...$file->nodesOf(StaticCall::class)];
 
         foreach ($calls as $call) {
             $isTarget = $call->class instanceof Name && FilledOptionValidator::resolvedOf($call->class) === $className

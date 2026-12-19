@@ -110,10 +110,7 @@ final readonly class CatalogueEntrySource
         $level = $roots;
 
         while ($level !== []) {
-            $found = [
-                ...$found,
-                ...$level,
-            ];
+            $found = [...$found, ...$level];
 
             $level = $this->levelUnder($level, $found);
         }
@@ -133,10 +130,7 @@ final readonly class CatalogueEntrySource
         $missing = [];
 
         foreach ($level as $entry) {
-            $missing = [
-                ...$missing,
-                ...array_diff_key($entry->linkedPins(), $found),
-            ];
+            $missing = [...$missing, ...array_diff_key($entry->linkedPins(), $found)];
         }
 
         if ($missing === []) {
@@ -158,10 +152,7 @@ final readonly class CatalogueEntrySource
 
         foreach ($steps as $step) {
             if (! $step->frozen()->installsFiles()) {
-                $commands = [
-                    ...$commands,
-                    ...array_keys($step->frozen()->stepExports()),
-                ];
+                $commands = [...$commands, ...array_keys($step->frozen()->stepExports())];
             }
         }
 

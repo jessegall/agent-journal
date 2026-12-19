@@ -44,9 +44,7 @@ final class SettingValue extends RootModel
     #[Override]
     protected function casts(): array
     {
-        return [
-            'value' => 'json',
-        ];
+        return ['value' => 'json'];
     }
 
     // ----------[ Constructors ]----------

@@ -144,9 +144,7 @@ abstract class SelfTestCase extends Assert
         $providers = $method->getAttributes(DataProvider::class);
 
         if ($providers === []) {
-            return [
-                '' => [],
-            ];
+            return ['' => []];
         }
 
         $sets = [];

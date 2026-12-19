@@ -109,10 +109,7 @@ final readonly class ContextMenuRegistry
         $provided = $this->domains->classesOf(ContextMenuProvider::class, static fn (ContextMenuProvider $domain): array => $domain->contextMenus());
         $classes = [];
 
-        foreach ([
-            ...self::CORE_MENUS,
-            ...$provided,
-        ] as $class) {
+        foreach ([...self::CORE_MENUS, ...$provided] as $class) {
             $key = $class::key();
 
             if (isset($classes[$key])) {

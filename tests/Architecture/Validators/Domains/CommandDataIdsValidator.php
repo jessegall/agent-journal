@@ -68,10 +68,7 @@ final readonly class CommandDataIdsValidator extends CodeValidator
 
             $parent = $class->extends->getLast();
 
-            $facts = [
-                ...$facts,
-                ...self::factsOf($class->name->toString(), $parent, $constructor),
-            ];
+            $facts = [...$facts, ...self::factsOf($class->name->toString(), $parent, $constructor)];
         }
 
         return $facts;
@@ -174,13 +171,8 @@ final readonly class CommandDataIdsValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'ids in a command\'s Data are found; an id in Data no command takes is not',
-                        [
-                            'tests/Fixtures/CommandDataIds',
-                        ],
-                        [
-                            'ShelveBookData::$authorId',
-                            'ShelveBookData::$tagIds',
-                        ],
+                        ['tests/Fixtures/CommandDataIds'],
+                        ['ShelveBookData::$authorId', 'ShelveBookData::$tagIds'],
                     ),
                 ];
             }

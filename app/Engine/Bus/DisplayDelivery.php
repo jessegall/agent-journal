@@ -36,7 +36,10 @@ final readonly class DisplayDelivery
         try {
             $deliver();
         } catch (Throwable $failure) {
-            $this->log->warning('Display delivery failed', ['class' => $class, 'failure' => $failure::class]);
+            $this->log->warning('Display delivery failed', [
+                'class' => $class,
+                'failure' => $failure::class,
+            ]);
         }
     }
 }

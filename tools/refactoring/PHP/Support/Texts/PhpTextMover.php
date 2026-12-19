@@ -66,10 +66,7 @@ final readonly class PhpTextMover
 
             if ($constant instanceof Const_ && $constant->getAttribute('parent') instanceof ClassConst) {
                 foreach (PhpTextReader::classAround($constant) as $class) {
-                    $constants[$constant->name->toString()][$class] = [
-                        $text,
-                        $constant,
-                    ];
+                    $constants[$constant->name->toString()][$class] = [$text, $constant];
                 }
             }
         }
@@ -101,10 +98,7 @@ final readonly class PhpTextMover
 
         foreach ($texts as $text) {
             if ($text->position instanceof Node) {
-                $placedTexts[] = [
-                    $text,
-                    $text->position,
-                ];
+                $placedTexts[] = [$text, $text->position];
             }
         }
 
@@ -177,10 +171,7 @@ final readonly class PhpTextMover
                 $class = isset($constants[$name]) ? $this->declaringClassOf($fetch, $constants[$name]) : null;
 
                 if ($class !== null) {
-                    $uses["{$class}::{$name}"][] = [
-                        $file,
-                        $fetch,
-                    ];
+                    $uses["{$class}::{$name}"][] = [$file, $fetch];
                 }
             }
         }

@@ -34,10 +34,7 @@ final readonly class ForeignEventValidator extends CodeValidator
     /**
      * The past tenses of attaching a related record, which the parent does with add<Child> and remove<Child>.
      */
-    private const array ATTACH_WORDS = [
-        'Added',
-        'Removed',
-    ];
+    private const array ATTACH_WORDS = ['Added', 'Removed'];
 
     // ----------[ Rule ]----------
 
@@ -225,12 +222,8 @@ final readonly class ForeignEventValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a shelf raising a book\'s event is found; its own event is not',
-                        [
-                            'tests/Fixtures/OwnEvents',
-                        ],
-                        [
-                            "tests/Fixtures/OwnEvents/Shelf.php:21\tShelf raises BookCreated, the event of Book",
-                        ],
+                        ['tests/Fixtures/OwnEvents'],
+                        ["tests/Fixtures/OwnEvents/Shelf.php:21\tShelf raises BookCreated, the event of Book"],
                         [],
                     ),
                 ];

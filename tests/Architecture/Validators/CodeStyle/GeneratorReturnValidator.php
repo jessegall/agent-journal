@@ -159,13 +159,8 @@ final readonly class GeneratorReturnValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a yielding method typed iterable or untyped is found',
-                        [
-                            self::FIXTURE,
-                        ],
-                        [
-                            self::FIXTURE.":16\tbooks()",
-                            self::FIXTURE.":26\tauthors()",
-                        ],
+                        [self::FIXTURE],
+                        [self::FIXTURE.":16\tbooks()", self::FIXTURE.":26\tauthors()"],
                         leftAfterTool: [],
                     ),
                 ];

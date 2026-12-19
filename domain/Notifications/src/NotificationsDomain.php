@@ -63,11 +63,7 @@ final readonly class NotificationsDomain implements ActionMarkProvider, Domain, 
     #[Override]
     public function commands(): array
     {
-        return [
-            CreateNotificationCommand::class,
-            UpdateNotificationCommand::class,
-            DeleteNotificationCommand::class,
-        ];
+        return [CreateNotificationCommand::class, UpdateNotificationCommand::class, DeleteNotificationCommand::class];
     }
 
     #[Override]
@@ -75,19 +71,13 @@ final readonly class NotificationsDomain implements ActionMarkProvider, Domain, 
     {
         $line = new MarkPreview(__('notifications.mark.request'), Icon::Bell);
 
-        return [
-            new ActionDefinition('notifications', MarkStep::Request, $line, isDefault: true),
-        ];
+        return [new ActionDefinition('notifications', MarkStep::Request, $line, isDefault: true)];
     }
 
     #[Override]
     public function tools(): array
     {
-        return [
-            CreateNotificationTool::class,
-            UpdateNotificationTool::class,
-            DeleteNotificationTool::class,
-        ];
+        return [CreateNotificationTool::class, UpdateNotificationTool::class, DeleteNotificationTool::class];
     }
 
     #[Override]
@@ -105,26 +95,19 @@ final readonly class NotificationsDomain implements ActionMarkProvider, Domain, 
     #[Override]
     public function routes(): array
     {
-        return [
-            dirname(__DIR__).'/routes/web.php',
-        ];
+        return [dirname(__DIR__).'/routes/web.php'];
     }
 
     #[Override]
     public function screens(): array
     {
-        return [
-            NotificationsIndexPage::class,
-            NotificationShowPage::class,
-        ];
+        return [NotificationsIndexPage::class, NotificationShowPage::class];
     }
 
     #[Override]
     public function recordTypes(): array
     {
-        return [
-            'notification' => Notification::class,
-        ];
+        return ['notification' => Notification::class];
     }
 
     #[Override]
@@ -154,16 +137,12 @@ final readonly class NotificationsDomain implements ActionMarkProvider, Domain, 
     #[Override]
     public function sharedProps(): array
     {
-        return [
-            NotificationBellPropsData::from([]),
-        ];
+        return [NotificationBellPropsData::from([])];
     }
 
     #[Override]
     public function scriptRecipients(): array
     {
-        return [
-            UserRecipient::class,
-        ];
+        return [UserRecipient::class];
     }
 }

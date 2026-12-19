@@ -53,16 +53,17 @@ trait SeedsNativeHosts
         $command = new CreateProjectCheckoutCommand($project->id, $data);
         $created = $this->asActor($hostActor, fn () => $this->dispatch($command));
         $checkout = Project::query()->findOrFail($project->id)->getCheckout($created->id);
-        $prepared = PreparedCheckoutData::from(['commit' => $commit, 'branch' => 'main']);
+
+        $prepared = PreparedCheckoutData::from([
+            'commit' => $commit,
+            'branch' => 'main',
+        ]);
 
         $this->confirmCheckout($checkout, $prepared);
 
         $this->printCommit($this->app->make(DockerService::class), $commit);
 
-        return [
-            $host,
-            $checkout->fresh(),
-        ];
+        return [$host, $checkout->fresh()];
     }
 
     /**
@@ -88,10 +89,7 @@ trait SeedsNativeHosts
 
         $this->asActor($hostActor, fn () => $this->readyCopy($project, $docker, $mode));
 
-        return [
-            $host,
-            ProjectCheckout::query()->activeOf($host->actorId)->firstOrFail(),
-        ];
+        return [$host, ProjectCheckout::query()->activeOf($host->actorId)->firstOrFail()];
     }
 
     /**
@@ -113,14 +111,14 @@ trait SeedsNativeHosts
             'program' => 'codex',
             'model' => 'gpt-6-luna',
             'effort' => 'low',
-            'access' => [
-                'tools' => [
-                    'read',
-                ],
-            ],
+            'access' => ['tools' => ['read']],
         ]);
 
-        $data = DispatchAgentData::from(['name' => 'Ada', 'work' => 'Read the routes.']);
+        $data = DispatchAgentData::from([
+            'name' => 'Ada',
+            'work' => 'Read the routes.',
+        ]);
+
         $hostActor = $this->domain(ActorsApi::class)->findOrFail($host->actorId);
 
         $receipt = $this->asActor($hostActor, function () use ($runId, $profile, $data): DispatchedAgentData {

@@ -252,7 +252,10 @@ final class SettingsPageTest extends EngineTestCase
 
         $this->assertFileDoesNotExist("{$folder}/uninstall");
 
-        $this->post(route('settings.uninstall'), ['name' => config('app.name'), 'docker' => '1'])->assertRedirect();
+        $this->post(route('settings.uninstall'), [
+            'name' => config('app.name'),
+            'docker' => '1',
+        ])->assertRedirect();
 
         $this->assertSame("no\n", file_get_contents("{$folder}/uninstall"));
 

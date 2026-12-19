@@ -22,7 +22,10 @@ final class HookCallTest extends EngineTestCase
 
     public function test_the_context_percent_is_the_tokens_in_use_of_the_window(): void
     {
-        $call = $this->callWith(['journal_context_tokens' => 160_000, 'journal_context_window' => 200_000]);
+        $call = $this->callWith([
+            'journal_context_tokens' => 160_000,
+            'journal_context_window' => 200_000,
+        ]);
 
         $this->assertSame(80, $call->contextPercent()->get());
     }

@@ -94,12 +94,8 @@ trait SeedsIntegrations
     protected function setUpSeedsIntegrations(): void
     {
         $hosts = new NamedHostResolver([
-            'api.github.com' => [
-                self::GITHUB_ADDRESS,
-            ],
-            'api.linear.app' => [
-                self::LINEAR_ADDRESS,
-            ],
+            'api.github.com' => [self::GITHUB_ADDRESS],
+            'api.linear.app' => [self::LINEAR_ADDRESS],
         ]);
 
         $this->app->instance(DnsHostResolver::class, $hosts);
@@ -111,7 +107,10 @@ trait SeedsIntegrations
     protected function fakeGithub(): void
     {
         Http::fake([
-            'api.github.com/user' => Http::response(['id' => 4242, 'login' => self::FAKE_LOGIN]),
+            'api.github.com/user' => Http::response([
+                'id' => 4242,
+                'login' => self::FAKE_LOGIN,
+            ]),
             'api.github.com/user/repos*' => Http::response([
                 [
                     'full_name' => self::READABLE_REPOSITORY,
@@ -123,9 +122,7 @@ trait SeedsIntegrations
                 ],
             ]),
             'api.github.com/repos/'.self::READABLE_REPOSITORY.'/commits/'.self::READABLE_BRANCH => Http::response(
-                [
-                    'sha' => self::READABLE_COMMIT,
-                ],
+                ['sha' => self::READABLE_COMMIT],
             ),
             'api.github.com/repos/'.self::READABLE_REPOSITORY => Http::response([
                 'full_name' => self::READABLE_REPOSITORY,
@@ -142,7 +139,10 @@ trait SeedsIntegrations
     protected function fakeGithubRepositories(): void
     {
         Http::fake([
-            'api.github.com/user' => Http::response(['id' => 4242, 'login' => self::FAKE_LOGIN]),
+            'api.github.com/user' => Http::response([
+                'id' => 4242,
+                'login' => self::FAKE_LOGIN,
+            ]),
             'api.github.com/user/repos' => static fn (Request $request) => $request['name'] === self::TAKEN_NAME
                 ? Http::response(['message' => 'Repository creation failed.'], 422)
                 : Http::response([
@@ -175,7 +175,10 @@ trait SeedsIntegrations
                 (string) $request['query'],
                 'viewer',
             )
-                ? Http::response(['data' => ['viewer' => ['id' => 'lin-7', 'name' => self::LINEAR_LOGIN]]])
+                ? Http::response(['data' => ['viewer' => [
+                    'id' => 'lin-7',
+                    'name' => self::LINEAR_LOGIN,
+                ]]])
                 : Http::response(['data' => ['issues' => ['nodes' => [[
                     'title' => 'Sign in',
                     'identifier' => self::LINEAR_ISSUE,

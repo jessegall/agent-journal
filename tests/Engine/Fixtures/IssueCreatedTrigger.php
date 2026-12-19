@@ -39,9 +39,7 @@ final readonly class IssueCreatedTrigger implements ScriptTrigger
     #[Override]
     public function recipients(): array
     {
-        return [
-            'Workspace',
-        ];
+        return ['Workspace'];
     }
 
     /**

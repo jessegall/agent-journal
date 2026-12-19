@@ -41,11 +41,7 @@ final readonly class ScreenTextValidator extends CodeValidator
     /**
      * The skipped path segments.
      */
-    private const array SKIPPED_PATH_SEGMENTS = [
-        '/generated/',
-        '.test.',
-        '/node_modules/',
-    ];
+    private const array SKIPPED_PATH_SEGMENTS = ['/generated/', '.test.', '/node_modules/'];
 
     // ----------[ Rule ]----------
 
@@ -64,11 +60,7 @@ final readonly class ScreenTextValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.vue',
-            '*.ts',
-            '*.php',
-        ];
+        return ['*.vue', '*.ts', '*.php'];
     }
 
     /**
@@ -96,10 +88,7 @@ final readonly class ScreenTextValidator extends CodeValidator
         }
 
         $found = match (pathinfo($file->path, PATHINFO_EXTENSION)) {
-            'vue' => [
-                ...self::inTemplate($file->code),
-                ...self::inScript($file->code),
-            ],
+            'vue' => [...self::inTemplate($file->code), ...self::inScript($file->code)],
             'ts' => self::inScript($file->code),
             default => self::inPhp($file),
         };
@@ -245,10 +234,7 @@ final readonly class ScreenTextValidator extends CodeValidator
 
             foreach (NodeIndex::findInstanceOf($method->stmts ?? [], String_::class) as $string) {
                 $texts[] = FrontendTextScan::isReadable($string->value)
-                    ? [
-                        $string->getStartLine(),
-                        FrontendTextScan::oneLine($string->value),
-                    ]
+                    ? [$string->getStartLine(), FrontendTextScan::oneLine($string->value)]
                     : null;
             }
         }
@@ -268,10 +254,7 @@ final readonly class ScreenTextValidator extends CodeValidator
         $line = substr_count(substr($source, 0, $offset + $leading), "\n") + 1;
 
         if (FrontendTextScan::isReadable($text)) {
-            return [
-                $line,
-                FrontendTextScan::oneLine($text),
-            ];
+            return [$line, FrontendTextScan::oneLine($text)];
         }
 
         return null;

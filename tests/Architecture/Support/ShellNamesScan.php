@@ -49,9 +49,7 @@ final readonly class ShellNamesScan implements FileScan
      */
     private function declaredName(string $line, string $location): DeclaredName
     {
-        [$declarationType, $name] = explode("\t", $line) + [
-            1 => '',
-        ];
+        [$declarationType, $name] = explode("\t", $line) + [1 => ''];
 
         $role = $declarationType === 'function' ? 'action' : 'thing';
 

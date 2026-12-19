@@ -196,10 +196,7 @@ final class EventPathCounter
      */
     private function mostRaisesOfLoop(For_|Foreach_|While_|Do_ $loop, int $rest, array $foreignRecords): int
     {
-        $passRecords = [
-            ...$foreignRecords,
-            ...self::passRecordOf($loop),
-        ];
+        $passRecords = [...$foreignRecords, ...self::passRecordOf($loop)];
 
         if (self::endsMethod($loop->stmts)) {
             return $this->mostRaisesOfBranches([$loop->stmts, []], $rest, $passRecords);
@@ -223,9 +220,7 @@ final class EventPathCounter
         );
 
         if ($isNamedValue) {
-            return [
-                $loop->valueVar->name,
-            ];
+            return [$loop->valueVar->name];
         }
 
         return [];

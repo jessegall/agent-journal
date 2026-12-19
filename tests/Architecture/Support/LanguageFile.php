@@ -55,10 +55,7 @@ final readonly class LanguageFile
      */
     public function with(array $texts): self
     {
-        $all = [
-            ...$this->texts,
-            ...$texts,
-        ];
+        $all = [...$this->texts, ...$texts];
 
         ksort($all);
 
@@ -112,6 +109,11 @@ final readonly class LanguageFile
             return "'".addcslashes($text, "'\\")."'";
         }
 
-        return '"'.strtr($text, ['\\' => '\\\\', '"' => '\\"', '$' => '\\$', "\n" => '\\n']).'"';
+        return '"'.strtr($text, [
+            '\\' => '\\\\',
+            '"' => '\\"',
+            '$' => '\\$',
+            "\n" => '\\n',
+        ]).'"';
     }
 }

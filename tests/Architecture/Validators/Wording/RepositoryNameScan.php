@@ -109,10 +109,7 @@ final readonly class RepositoryNameScan extends CodeValidator
 
             public function test_no_repository_is_left(): void
             {
-                $folders = [
-                    app_path(),
-                    ...DomainFileReader::domainCode(),
-                ];
+                $folders = [app_path(), ...DomainFileReader::domainCode()];
 
                 $this->assertNoResults(self::repositoriesIn($folders));
             }

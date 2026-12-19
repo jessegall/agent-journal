@@ -31,29 +31,17 @@ final readonly class StackWriteScan extends CodeValidator
     /**
      * The stack row's persisting methods, named only by the stack row.
      */
-    private const array PERSISTING = [
-        'insertIfMissing',
-        'saveFrames',
-        'closeAt',
-    ];
+    private const array PERSISTING = ['insertIfMissing', 'saveFrames', 'closeAt'];
 
     /**
      * Persisting method names other classes share, judged only where the file names the stack row.
      */
-    private const array SHARED_NAMES = [
-        'startFor',
-        'setRawAttributes',
-        'forceFill',
-        'update',
-    ];
+    private const array SHARED_NAMES = ['startFor', 'setRawAttributes', 'forceFill', 'update'];
 
     /**
      * The columns.
      */
-    private const array COLUMNS = [
-        'frames',
-        'status',
-    ];
+    private const array COLUMNS = ['frames', 'status'];
 
     // ----------[ Rule ]----------
 

@@ -267,11 +267,7 @@ final readonly class HookPayload
             return new Some($this->responseJson());
         }
 
-        $texts = [
-            ...$this->responseText(),
-            ...$this->responseStdout(),
-            ...$this->responseStderr(),
-        ];
+        $texts = [...$this->responseText(), ...$this->responseStdout(), ...$this->responseStderr()];
 
         $printed = implode("\n", $texts);
 

@@ -49,10 +49,7 @@ final class ConstructorParameterDropper extends RefactorTool implements Argument
         foreach ($arguments as $argument) {
             [$class, $parameter] = explode('::', trim($argument), 2);
 
-            $parameters[] = [
-                $class,
-                $parameter,
-            ];
+            $parameters[] = [$class, $parameter];
         }
 
         return $parameters;
@@ -64,10 +61,7 @@ final class ConstructorParameterDropper extends RefactorTool implements Argument
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->dropParameters(...),
-            UnusedImportDropper::class,
-        ];
+        return [$this->dropParameters(...), UnusedImportDropper::class];
     }
 
     /**

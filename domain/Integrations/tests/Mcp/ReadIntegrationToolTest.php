@@ -23,7 +23,10 @@ final class ReadIntegrationToolTest extends EngineTestCase
 
         $this->readyAccount($this->actor());
 
-        JournalServer::tool(ReadIntegrationTool::class, ['operation' => 'github.repositories', 'words' => 'NOTES'])
+        JournalServer::tool(ReadIntegrationTool::class, [
+            'operation' => 'github.repositories',
+            'words' => 'NOTES',
+        ])
             ->assertHasNoErrors()
             ->assertSee('"external":true')
             ->assertSee('octo-test/notes')

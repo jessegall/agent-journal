@@ -52,12 +52,8 @@ final class ProfileShowPageTest extends EngineTestCase
         $profile = $this->domain(
             ProfilesApi::class,
         )->create(name: 'Writer', program: 'claude', model: 'sonnet', brief: 'Write.', access: [
-            'tools' => [
-                'read',
-            ],
-            'folders' => [
-                'docs',
-            ],
+            'tools' => ['read'],
+            'folders' => ['docs'],
         ]);
 
         $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page

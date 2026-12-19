@@ -21,9 +21,7 @@ final readonly class AgentFileGatherer
     /**
      * The sources the engine registers itself, so their files stay when a domain is off.
      */
-    private const array ENGINE_SOURCES = [
-        InstructionFileSource::class,
-    ];
+    private const array ENGINE_SOURCES = [InstructionFileSource::class];
 
     public function __construct(private DomainRegistry $domains, private Container $container) {}
 

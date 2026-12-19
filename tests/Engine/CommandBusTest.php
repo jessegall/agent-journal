@@ -31,7 +31,12 @@ final class CommandBusTest extends TestDomainTestCase
         $collection = $this->dispatch(new StockBoxCommand('Fiction'));
 
         $this->assertInstanceOf(BoxResource::class, $collection);
-        $this->assertDatabaseHas('engine_boxes', ['id' => $collection->id, 'label' => 'Fiction']);
+
+        $this->assertDatabaseHas('engine_boxes', [
+            'id' => $collection->id,
+            'label' => 'Fiction',
+        ]);
+
         $this->assertRaised(BoxStocked::class);
     }
 

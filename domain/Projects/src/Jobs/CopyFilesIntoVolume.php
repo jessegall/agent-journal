@@ -30,11 +30,7 @@ class CopyFilesIntoVolume extends StorageJob
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->makeVolume(...),
-            $this->copyFiles(...),
-            $this->compareFiles(...),
-        ];
+        return [$this->makeVolume(...), $this->copyFiles(...), $this->compareFiles(...)];
     }
 
     /**

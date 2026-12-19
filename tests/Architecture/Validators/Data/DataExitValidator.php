@@ -139,10 +139,7 @@ final readonly class DataExitValidator extends CodeValidator
             }
         }
 
-        $holds = [
-            ...$implementers,
-            ...self::includeSubclasses($holds, $subclasses, array_keys($values)),
-        ];
+        $holds = [...$implementers, ...self::includeSubclasses($holds, $subclasses, array_keys($values))];
 
         $reached = self::reachedFrom(self::resolvedCalls($crossing, $returns), $holds);
         $kept = self::reachedFrom(self::resolvedCalls($stored, $returns), $holds);
@@ -186,10 +183,7 @@ final readonly class DataExitValidator extends CodeValidator
             foreach ($subclasses[$parent] ?? [] as $type => $fields) {
                 $holds[$parent][] = $type;
 
-                $holds[$type] = [
-                    ...$fields,
-                    $parent,
-                ];
+                $holds[$type] = [...$fields, $parent];
 
                 $pending[] = $type;
             }

@@ -54,10 +54,7 @@ final class LogAgentToolCallTest extends EngineTestCase
         $this->owner = $this->actor();
         $this->agent = $this->newActor();
 
-        $members = [
-            $this->owner,
-            $this->agent,
-        ];
+        $members = [$this->owner, $this->agent];
 
         $this->chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: $members)->id;
     }
@@ -182,9 +179,7 @@ final class LogAgentToolCallTest extends EngineTestCase
     {
         $call = new HookCall(
             'PreToolUse',
-            [
-                'tool_use_id' => 'toolu_1',
-            ],
+            ['tool_use_id' => 'toolu_1'],
             ToolType::Other,
             toolName: new Some($tool),
             shellCall: $shell,

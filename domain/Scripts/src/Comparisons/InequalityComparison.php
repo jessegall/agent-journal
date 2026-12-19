@@ -16,10 +16,7 @@ final readonly class InequalityComparison implements ScriptComparison
     #[Override]
     public static function words(): array
     {
-        return [
-            'IS',
-            'NOT',
-        ];
+        return ['IS', 'NOT'];
     }
 
     #[Override]

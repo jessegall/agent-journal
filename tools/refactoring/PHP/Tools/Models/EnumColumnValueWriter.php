@@ -26,9 +26,7 @@ final class EnumColumnValueWriter extends RefactorTool
     /**
      * The words of the files that can hold such a value: every model that declares its casts.
      */
-    private const array MENTIONS = [
-        'function casts',
-    ];
+    private const array MENTIONS = ['function casts'];
 
     // ----------[ Steps ]----------
 
@@ -38,9 +36,7 @@ final class EnumColumnValueWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->writeCases(...),
-        ];
+        return [$this->writeCases(...)];
     }
 
     /**

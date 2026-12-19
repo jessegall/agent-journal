@@ -98,7 +98,9 @@ final class BackupCodesSetupPage extends SetupStepPageLayout
     #[Override]
     protected function primary(): Option
     {
-        return new Some(SetupActionData::from(['label' => __('core.pages.setups.first_account.backup_codes.primary.label')]));
+        return new Some(SetupActionData::from([
+            'label' => __('core.pages.setups.first_account.backup_codes.primary.label'),
+        ]));
     }
 
     /**

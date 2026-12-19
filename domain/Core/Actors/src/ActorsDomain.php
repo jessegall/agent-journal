@@ -54,10 +54,7 @@ final readonly class ActorsDomain implements ActorNameSourceProvider, ActorSourc
     #[Override]
     public function commands(): array
     {
-        return [
-            CreateActorCommand::class,
-            UpdateActorCommand::class,
-        ];
+        return [CreateActorCommand::class, UpdateActorCommand::class];
     }
 
     #[Override]
@@ -87,9 +84,7 @@ final readonly class ActorsDomain implements ActorNameSourceProvider, ActorSourc
     #[Override]
     public function recordTypes(): array
     {
-        return [
-            'actor' => Actor::class,
-        ];
+        return ['actor' => Actor::class];
     }
 
     #[Override]
@@ -119,27 +114,18 @@ final readonly class ActorsDomain implements ActorNameSourceProvider, ActorSourc
     #[Override]
     public function actorNameSources(): array
     {
-        return [
-            ActorsNameSource::class,
-        ];
+        return [ActorsNameSource::class];
     }
 
     #[Override]
     public function actorSources(): array
     {
-        return [
-            ActorsApi::class,
-        ];
+        return [ActorsApi::class];
     }
 
     #[Override]
     public function scriptScopes(): array
     {
-        return [
-            AgentScope::class,
-            UserScope::class,
-            MeScope::class,
-            AnyScope::class,
-        ];
+        return [AgentScope::class, UserScope::class, MeScope::class, AnyScope::class];
     }
 }

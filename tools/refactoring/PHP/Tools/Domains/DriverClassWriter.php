@@ -48,9 +48,7 @@ final class DriverClassWriter extends RefactorTool implements ArgumentReceiver
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->replaceKeys(...),
-        ];
+        return [$this->replaceKeys(...)];
     }
 
     /**
@@ -61,10 +59,7 @@ final class DriverClassWriter extends RefactorTool implements ArgumentReceiver
         $drivers = [];
 
         foreach ($tree->files('function key(') as $file) {
-            $drivers = [
-                ...$drivers,
-                ...DriverKeyReader::declaredIn($file->statements),
-            ];
+            $drivers = [...$drivers, ...DriverKeyReader::declaredIn($file->statements)];
         }
 
         foreach ($tree->files(array_keys($drivers)) as $file) {

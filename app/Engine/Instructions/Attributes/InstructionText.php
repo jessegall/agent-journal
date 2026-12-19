@@ -34,10 +34,7 @@ final class InstructionText extends CustomValidationAttribute implements Validat
     #[Override]
     public function getRules(ValidationPath $path): array
     {
-        return [
-            'string',
-            $this,
-        ];
+        return ['string', $this];
     }
 
     /**

@@ -46,10 +46,7 @@ final readonly class ManualDataMappingValidator extends CodeValidator
     /**
      * The names that stand for the class the code is written in.
      */
-    private const array PROJECT_CLASS_NAMES = [
-        'self',
-        'static',
-    ];
+    private const array PROJECT_CLASS_NAMES = ['self', 'static'];
 
     // ----------[ Rule ]----------
 
@@ -267,10 +264,7 @@ final readonly class ManualDataMappingValidator extends CodeValidator
     {
         $names = [];
 
-        foreach ([
-            $loop->keyVar,
-            $loop->valueVar,
-        ] as $variable) {
+        foreach ([$loop->keyVar, $loop->valueVar] as $variable) {
             if ($variable instanceof Variable && is_string($variable->name)) {
                 $names[] = $variable->name;
             }

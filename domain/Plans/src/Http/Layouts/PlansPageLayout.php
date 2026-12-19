@@ -110,9 +110,7 @@ abstract class PlansPageLayout extends ListPageLayout
         $title = __('plans.creation_forms.title');
         $submit = __('plans.creation_forms.submit');
 
-        return [
-            CreationFormData::forCommand(CreatePlanCommand::class, 'plans.create', $title, $fields, $submit),
-        ];
+        return [CreationFormData::forCommand(CreatePlanCommand::class, 'plans.create', $title, $fields, $submit)];
     }
 
     /**
@@ -136,7 +134,10 @@ abstract class PlansPageLayout extends ListPageLayout
         $started = Plan::query()->withStatuses(PlanStatus::Started)->count();
         $drafts = Plan::query()->withStatuses(PlanStatus::Draft)->count();
 
-        return new Some(__('plans.landing.line', ['started' => $started, 'drafts' => $drafts]));
+        return new Some(__('plans.landing.line', [
+            'started' => $started,
+            'drafts' => $drafts,
+        ]));
     }
 
     /**
@@ -179,7 +180,11 @@ abstract class PlansPageLayout extends ListPageLayout
     private static function lineOf(Plan $plan): ReaderLineData
     {
         $open = PageActionData::visit(__('plans.landing.open'), route('plans.show', $plan->id));
-        $line = __('plans.landing.plan_line', ['number' => $plan->number, 'progress' => $plan->progressLine()]);
+
+        $line = __('plans.landing.plan_line', [
+            'number' => $plan->number,
+            'progress' => $plan->progressLine(),
+        ]);
 
         return ReaderLineData::withLineAndAction($plan->title, $line, $open);
     }

@@ -73,12 +73,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     /**
      * The attributes of a node that say how the printer writes it; every other attribute belongs to the test's file.
      */
-    private const array KEPT_ATTRIBUTES = [
-        'kind',
-        'rawValue',
-        'docLabel',
-        'docIndentation',
-    ];
+    private const array KEPT_ATTRIBUTES = ['kind', 'rawValue', 'docLabel', 'docIndentation'];
 
     /**
      * The rules that gained fixture cases, by class, with the file that asked.
@@ -114,11 +109,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->convertTests(...),
-            $this->moveRuleFreeTests(...),
-            UnusedImportDropper::class,
-        ];
+        return [$this->convertTests(...), $this->moveRuleFreeTests(...), UnusedImportDropper::class];
     }
 
     /**
@@ -481,16 +472,8 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         }
 
         [$expected, $actual, $message] = match ($name) {
-            'assertNoResults', 'assertEmpty' => [
-                new Array_([]),
-                $arguments[0] ?? null,
-                $arguments[1] ?? null,
-            ],
-            'assertSame', 'assertEquals' => [
-                $arguments[0] ?? null,
-                $arguments[1] ?? null,
-                $arguments[2] ?? null,
-            ],
+            'assertNoResults', 'assertEmpty' => [new Array_([]), $arguments[0] ?? null, $arguments[1] ?? null],
+            'assertSame', 'assertEquals' => [$arguments[0] ?? null, $arguments[1] ?? null, $arguments[2] ?? null],
             default => throw new UnexpectedValueException("{$name} is not a comparison of what a rule finds"),
         };
 
@@ -499,14 +482,10 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         }
 
         if ($actual instanceof StaticCall && $this->isTesterCall($actual, 'findingsOf')) {
-            return [
-                $this->projectAction($tree, $actual, $expected, $message),
-            ];
+            return [$this->projectAction($tree, $actual, $expected, $message)];
         }
 
-        return [
-            $this->fixtureAction($tree, $actual, $expected),
-        ];
+        return [$this->fixtureAction($tree, $actual, $expected)];
     }
 
     /**
@@ -574,15 +553,10 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     private static function concatenated(Expr $expression): array
     {
         if (! $expression instanceof Expr\BinaryOp\Concat) {
-            return [
-                $expression,
-            ];
+            return [$expression];
         }
 
-        return [
-            ...self::concatenated($expression->left),
-            ...self::concatenated($expression->right),
-        ];
+        return [...self::concatenated($expression->left), ...self::concatenated($expression->right)];
     }
 
     /**
@@ -828,10 +802,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
             && $scan->name->toString() === 'class' && $scan->class instanceof Name;
 
         if ($isClassName) {
-            return [
-                $scan->class->toString(),
-                null,
-            ];
+            return [$scan->class->toString(), null];
         }
 
         if ($scan instanceof New_ && $scan->class instanceof Name) {
@@ -841,10 +812,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
                 self::assertPure($configuredValidator);
             }
 
-            return [
-                $scan->class->toString(),
-                $configuredValidator,
-            ];
+            return [$scan->class->toString(), $configuredValidator];
         }
 
         throw new UnexpectedValueException('the rule it asks is not named by its class');
@@ -859,9 +827,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     private static function pathsOf(Node $paths): array
     {
         if (! $paths instanceof Array_) {
-            return [
-                self::pathOf($paths),
-            ];
+            return [self::pathOf($paths)];
         }
 
         $found = [];
@@ -910,16 +876,11 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     private static function literalPiecesOf(Node $expression): array
     {
         if ($expression instanceof String_) {
-            return [
-                $expression->value,
-            ];
+            return [$expression->value];
         }
 
         if ($expression instanceof Expr\BinaryOp\Concat) {
-            return [
-                ...self::literalPiecesOf($expression->left),
-                ...self::literalPiecesOf($expression->right),
-            ];
+            return [...self::literalPiecesOf($expression->left), ...self::literalPiecesOf($expression->right)];
         }
 
         if ($expression instanceof FuncCall && $expression->name instanceof Name) {
@@ -952,9 +913,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         if ($function === 'implode' && $list instanceof Array_) {
             $segments = array_map(static fn (ArrayItem $item) => self::literalOf($item->value), $list->items);
 
-            return [
-                implode(self::literalOf($arguments[0]->value), $segments),
-            ];
+            return [implode(self::literalOf($arguments[0]->value), $segments)];
         }
 
         throw new UnexpectedValueException("{$function}() is not a call it can read");
@@ -1517,9 +1476,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         $method = new ClassMethod('message', [
             'flags' => Modifiers::PUBLIC,
             'returnType' => new Identifier('string'),
-            'stmts' => [
-                new Return_(new String_($text)),
-            ],
+            'stmts' => [new Return_(new String_($text))],
         ]);
 
         $method->setDocComment(new Doc("/**\n * What a failure asks the reader to do.\n */"));
@@ -1559,9 +1516,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         $method = new ClassMethod('fixtures', [
             'flags' => Modifiers::PUBLIC,
             'returnType' => new Identifier('array'),
-            'stmts' => [
-                new Return_(new Array_([$item], ['kind' => Array_::KIND_SHORT])),
-            ],
+            'stmts' => [new Return_(new Array_([$item], ['kind' => Array_::KIND_SHORT]))],
         ]);
 
         $method->setDocComment(new Doc("/**\n * @return list<FixtureCase>\n */"));
@@ -1578,9 +1533,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     {
         $paths = new Array_(
             array_map(static fn (string $path) => new ArrayItem(new String_($path)), $action['paths']),
-            [
-                'kind' => Array_::KIND_SHORT,
-            ],
+            ['kind' => Array_::KIND_SHORT],
         );
 
         $arguments = [
@@ -1632,9 +1585,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         $method = new ClassMethod('fixingTool', [
             'flags' => Modifiers::PUBLIC,
             'returnType' => $returnType,
-            'stmts' => [
-                new Return_($tool),
-            ],
+            'stmts' => [new Return_($tool)],
         ]);
 
         $method->setDocComment(new Doc("/**\n * The tool that fixes what the rule finds.\n */"));
@@ -1801,10 +1752,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
                 continue;
             }
 
-            [$configuredValidator, $settings] = self::validateIn($bodies, $rule, $tree->root(), $class) ?? [
-                null,
-                [],
-            ];
+            [$configuredValidator, $settings] = self::validateIn($bodies, $rule, $tree->root(), $class) ?? [null, []];
 
             $found = $this->findingsNow($tree, $rule, $settings, $paths);
 
@@ -1978,9 +1926,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         $isFile = Option::fromValue(pathinfo($path, PATHINFO_EXTENSION))->isDefined();
 
         if ($isFile) {
-            return [
-                $path,
-            ];
+            return [$path];
         }
 
         return array_map(static fn (TreeFile $file) => $file->path, $tree->textFilesUnder($path, $fileNames));
@@ -2082,10 +2028,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
                 $arguments[] = new Arg(self::settingNode($value, "{$root}/"), false, false, [], $argument->name);
             }
 
-            return [
-                new New_(new FullyQualified($rule), $arguments),
-                $settings,
-            ];
+            return [new New_(new FullyQualified($rule), $arguments), $settings];
         }
 
         return null;

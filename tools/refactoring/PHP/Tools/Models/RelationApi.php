@@ -48,11 +48,7 @@ final class RelationApi extends CodeGenerator
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->writeGenerated(...),
-            $this->createThroughParents(...),
-            UnusedImportDropper::class,
-        ];
+        return [$this->writeGenerated(...), $this->createThroughParents(...), UnusedImportDropper::class];
     }
 
     /**
@@ -69,10 +65,7 @@ final class RelationApi extends CodeGenerator
                 if ($writer->isModel($model) && ! self::isGenerated($file) && ! $this->isFixture($file)) {
                     $files = $writer->filesOf($model, $file->path);
 
-                    $expected = [
-                        ...$expected,
-                        ...$files,
-                    ];
+                    $expected = [...$expected, ...$files];
 
                     foreach ($writer->apiTraitOf($model) as $apiTrait) {
                         $this->useApiTrait($file, $model, $apiTrait, $files !== []);
@@ -97,19 +90,13 @@ final class RelationApi extends CodeGenerator
             $isApiUse = $statement instanceof TraitUse && $this->namesTrait($statement, $shortName);
             $isUsed = $isUsed || $isApiUse;
 
-            $kept = $isApiUse && ! $hasApi ? $kept : [
-                ...$kept,
-                $statement,
-            ];
+            $kept = $isApiUse && ! $hasApi ? $kept : [...$kept, $statement];
         }
 
         if ($hasApi && ! $isUsed) {
             $file->import($apiTrait);
 
-            $model->stmts = [
-                new TraitUse([new Name($shortName)]),
-                ...$model->stmts,
-            ];
+            $model->stmts = [new TraitUse([new Name($shortName)]), ...$model->stmts];
 
             $file->markChanged();
         }
@@ -306,12 +293,7 @@ final class RelationApi extends CodeGenerator
 
             private function treeAfterRun(): CodebaseTree
             {
-                $names = [
-                    'Shelf.php',
-                    'Book.php',
-                    'Label.php',
-                    'Library.php',
-                ];
+                $names = ['Shelf.php', 'Book.php', 'Label.php', 'Library.php'];
 
                 $paths = array_map($this->path(...), $names);
                 $leftBehind = $this->path('Concerns/Api/ShelfMagazinesApi.php');

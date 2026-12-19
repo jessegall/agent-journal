@@ -26,7 +26,12 @@ final class DuplicateProfileTest extends EngineTestCase
         $this->actor();
 
         $profiles = $this->domain(ProfilesApi::class);
-        $profile = $this->profile(['access' => ['tools' => ['read'], 'folders' => ['docs']]]);
+
+        $profile = $this->profile(['access' => [
+            'tools' => ['read'],
+            'folders' => ['docs'],
+        ]]);
+
         $data = UpdateProfileData::from(['excludedInstructions' => ['shell']]);
 
         $this->dispatch(new UpdateProfileCommand($profile->id, $data));

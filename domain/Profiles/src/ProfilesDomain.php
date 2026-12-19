@@ -92,12 +92,7 @@ final readonly class ProfilesDomain implements ActionMarkProvider, DockerAccessP
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [
-                ToolkitsDomain::class,
-                AgentsDomain::class,
-                ActorsDomain::class,
-                NotificationsDomain::class,
-            ],
+            required: [ToolkitsDomain::class, AgentsDomain::class, ActorsDomain::class, NotificationsDomain::class],
         );
     }
 
@@ -128,9 +123,7 @@ final readonly class ProfilesDomain implements ActionMarkProvider, DockerAccessP
     {
         $line = new MarkPreview(__('profiles.mark.request'), Icon::IdCard);
 
-        return [
-            new ActionDefinition('profiles', MarkStep::Request, $line, isDefault: true),
-        ];
+        return [new ActionDefinition('profiles', MarkStep::Request, $line, isDefault: true)];
     }
 
     #[Override]
@@ -150,11 +143,7 @@ final readonly class ProfilesDomain implements ActionMarkProvider, DockerAccessP
     #[Override]
     public function listeners(): array
     {
-        return [
-            UserCreated::class => [
-                ShippedProfileCreator::class,
-            ],
-        ];
+        return [UserCreated::class => [ShippedProfileCreator::class]];
     }
 
     #[Override]
@@ -166,17 +155,13 @@ final readonly class ProfilesDomain implements ActionMarkProvider, DockerAccessP
     #[Override]
     public function routes(): array
     {
-        return [
-            dirname(__DIR__).'/routes/web.php',
-        ];
+        return [dirname(__DIR__).'/routes/web.php'];
     }
 
     #[Override]
     public function recordTypes(): array
     {
-        return [
-            'profile' => Profile::class,
-        ];
+        return ['profile' => Profile::class];
     }
 
     #[Override]
@@ -194,10 +179,7 @@ final readonly class ProfilesDomain implements ActionMarkProvider, DockerAccessP
     #[Override]
     public function states(): array
     {
-        return [
-            ProfileRootState::class,
-            ValidateChangesState::class,
-        ];
+        return [ProfileRootState::class, ValidateChangesState::class];
     }
 
     #[Override]
@@ -211,52 +193,37 @@ final readonly class ProfilesDomain implements ActionMarkProvider, DockerAccessP
     #[Override]
     public function instructionSources(): array
     {
-        return [
-            ProfileBriefSource::class,
-        ];
+        return [ProfileBriefSource::class];
     }
 
     #[Override]
     public function instructionPlaceholders(): array
     {
-        return [
-            ProfileNamePlaceholder::class,
-            ProfileToolsPlaceholder::class,
-        ];
+        return [ProfileNamePlaceholder::class, ProfileToolsPlaceholder::class];
     }
 
     #[Override]
     public function internalAgentSources(): array
     {
-        return [
-            HiddenProfileAgentSource::class,
-        ];
+        return [HiddenProfileAgentSource::class];
     }
 
     #[Override]
     public function instructionFilters(): array
     {
-        return [
-            ProfileInstructionFilter::class,
-        ];
+        return [ProfileInstructionFilter::class];
     }
 
     #[Override]
     public function publishedChangeEvents(): array
     {
-        return [
-            ProfileUpdated::class,
-            ProfileHiddenValuesUpdated::class,
-            ProfileAgentAdded::class,
-        ];
+        return [ProfileUpdated::class, ProfileHiddenValuesUpdated::class, ProfileAgentAdded::class];
     }
 
     #[Override]
     public function scriptBindings(): array
     {
-        return [
-            ProfileScriptBinding::class,
-        ];
+        return [ProfileScriptBinding::class];
     }
 
     #[Override]
@@ -275,17 +242,13 @@ final readonly class ProfilesDomain implements ActionMarkProvider, DockerAccessP
     #[Override]
     public function toolkitChoiceSources(): array
     {
-        return [
-            ProfileToolkitChoiceSource::class,
-        ];
+        return [ProfileToolkitChoiceSource::class];
     }
 
     #[Override]
     public function toolkitsTabs(): array
     {
-        return [
-            ImagesTab::class,
-        ];
+        return [ImagesTab::class];
     }
 
     #[Override]

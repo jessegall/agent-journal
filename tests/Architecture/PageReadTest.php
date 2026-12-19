@@ -46,15 +46,8 @@ final class PageReadTest extends TestCase
         $this->assertSame(
             [
                 "{$folder}/NativeRefusal.php" => [],
-                "{$folder}/PanelLoader.php" => [
-                    13,
-                ],
-                "{$folder}/RefusalShare.php" => [
-                    16,
-                    21,
-                    27,
-                    34,
-                ],
+                "{$folder}/PanelLoader.php" => [13],
+                "{$folder}/RefusalShare.php" => [16, 21, 27, 34],
             ],
             CodeValidatorRegistry::findingsInFolders(PageReadScan::class, [$folder]),
         );
@@ -89,9 +82,6 @@ final class PageReadTest extends TestCase
      */
     private static function productionPaths(): array
     {
-        return [
-            base_path('app'),
-            ...DomainFileReader::domainCode(),
-        ];
+        return [base_path('app'), ...DomainFileReader::domainCode()];
     }
 }

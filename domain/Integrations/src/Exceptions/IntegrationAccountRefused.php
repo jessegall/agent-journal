@@ -38,7 +38,9 @@ final class IntegrationAccountRefused extends DomainRefusal
      */
     public static function notConnected(int $number): self
     {
-        return new self('integration.not_connected', __('integrations.account_refused.not_connected', ['number' => $number]));
+        return new self('integration.not_connected', __('integrations.account_refused.not_connected', [
+            'number' => $number,
+        ]));
     }
 
     /**
@@ -78,7 +80,10 @@ final class IntegrationAccountRefused extends DomainRefusal
      */
     public static function wrongIdentity(string $provider, string $login): self
     {
-        $message = __('integrations.account_refused.other_identity', ['provider' => $provider, 'login' => $login]);
+        $message = __('integrations.account_refused.other_identity', [
+            'provider' => $provider,
+            'login' => $login,
+        ]);
 
         return new self('integration.other_identity', $message, 'token');
     }
@@ -112,7 +117,9 @@ final class IntegrationAccountRefused extends DomainRefusal
      */
     public static function throttled(string $provider): self
     {
-        return new self('integration.throttled', __('integrations.account_refused.throttled', ['provider' => $provider]));
+        return new self('integration.throttled', __('integrations.account_refused.throttled', [
+            'provider' => $provider,
+        ]));
     }
 
     /**
@@ -134,7 +141,9 @@ final class IntegrationAccountRefused extends DomainRefusal
      */
     public static function unusableResponse(string $provider): self
     {
-        return new self('integration.wrong_answer', __('integrations.account_refused.wrong_answer', ['provider' => $provider]));
+        return new self('integration.wrong_answer', __('integrations.account_refused.wrong_answer', [
+            'provider' => $provider,
+        ]));
     }
 
     /**

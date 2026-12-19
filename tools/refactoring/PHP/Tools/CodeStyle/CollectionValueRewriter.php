@@ -28,9 +28,7 @@ final class CollectionValueRewriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->chainValues(...),
-        ];
+        return [$this->chainValues(...)];
     }
 
     /**
@@ -75,9 +73,7 @@ final class CollectionValueRewriter extends RefactorTool
                     new ToolFixtureCase(
                         'The list of a collection is chained with values().',
                         new CollectionValueRewriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/CollectionValues/Shelf.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/CollectionValues/Shelf.php'],
                     ),
                 ];
             }

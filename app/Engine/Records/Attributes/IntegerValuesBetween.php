@@ -29,9 +29,6 @@ final class IntegerValuesBetween extends CustomValidationAttribute
     #[Override]
     public function getRules(ValidationPath $path): array
     {
-        return [
-            'array',
-            new WholeNumbersBetween($this->lowest, $this->highest),
-        ];
+        return ['array', new WholeNumbersBetween($this->lowest, $this->highest)];
     }
 }

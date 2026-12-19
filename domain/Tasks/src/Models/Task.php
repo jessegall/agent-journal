@@ -103,9 +103,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
      *
      * @var array<string, mixed>
      */
-    protected $attributes = [
-        'status' => TaskStatus::Open,
-    ];
+    protected $attributes = ['status' => TaskStatus::Open];
 
     /**
      * {@inheritDoc}

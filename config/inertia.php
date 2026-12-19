@@ -36,20 +36,8 @@ return [
     */
 
     'pages' => [
-
-        'paths' => [
-            resource_path('js/pages'),
-        ],
-
-        'extensions' => [
-            'js',
-            'jsx',
-            'svelte',
-            'ts',
-            'tsx',
-            'vue',
-        ],
-
+        'paths' => [resource_path('js/pages')],
+        'extensions' => ['js', 'jsx', 'svelte', 'ts', 'tsx', 'vue'],
     ],
 
     /*
@@ -63,11 +51,7 @@ return [
     |
     */
 
-    'testing' => [
-
-        'ensure_pages_exist' => true,
-
-    ],
+    'testing' => ['ensure_pages_exist' => true],
 
     /*
     |--------------------------------------------------------------------------
@@ -81,20 +65,9 @@ return [
     */
 
     'devtools' => [
-
         'redact' => [
-            'keys' => [
-                'code',
-                'token',
-                'secret',
-                'password',
-                'password_confirmation',
-                'key',
-                'apiKey',
-                'journalToken',
-            ],
+            'keys' => ['code', 'token', 'secret', 'password', 'password_confirmation', 'key', 'apiKey', 'journalToken'],
         ],
-
     ],
 
 ];

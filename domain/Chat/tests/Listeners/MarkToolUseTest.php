@@ -90,7 +90,11 @@ final class MarkToolUseTest extends EngineTestCase
             ),
         );
 
-        $this->assertDatabaseHas('chat_marks', ['inbox_id' => $this->chatId, 'type' => 'using', 'subject' => 'Bash']);
+        $this->assertDatabaseHas('chat_marks', [
+            'inbox_id' => $this->chatId,
+            'type' => 'using',
+            'subject' => 'Bash',
+        ]);
     }
 
     public function test_a_shell_call_draws_no_line_as_its_process_shows(): void
@@ -126,11 +130,7 @@ final class MarkToolUseTest extends EngineTestCase
 
         $mark = ChatMark::query()->forToolCall($hookId)->firstOrFail();
 
-        $this->assertSame([
-            ChatMarkType::Using,
-            Icon::Todos->value,
-            [],
-        ], [
+        $this->assertSame([ChatMarkType::Using, Icon::Todos->value, []], [
             $mark->type,
             $mark->icon->get(),
             $mark->details->toArray(),

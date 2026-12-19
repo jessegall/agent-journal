@@ -74,10 +74,7 @@ final class JournalOfflineMenu extends ChoiceListMenu
     #[Override]
     protected function choices(): array
     {
-        return [
-            $this->item('retry')->onSelect(new TryAgain()),
-            $this->item('quit')->onSelect(new Quit()),
-        ];
+        return [$this->item('retry')->onSelect(new TryAgain()), $this->item('quit')->onSelect(new Quit())];
     }
 
     /**
@@ -86,9 +83,6 @@ final class JournalOfflineMenu extends ChoiceListMenu
     #[Override]
     protected function keyLine(): array
     {
-        return [
-            new TryAgain(),
-            new Quit(),
-        ];
+        return [new TryAgain(), new Quit()];
     }
 }

@@ -127,15 +127,9 @@ final readonly class JoinedCommandValidator extends CodeValidator
             $shortBefore = self::shortNameOf($before['command']);
 
             if ($before['result'] !== '' && in_array($before['result'], $command['reads'], true)) {
-                $signs[] = [
-                    $command['line'],
-                    "{$short} takes the result of {$shortBefore}",
-                ];
+                $signs[] = [$command['line'], "{$short} takes the result of {$shortBefore}"];
             } elseif ($command['about'] !== '' && $command['about'] === $before['about']) {
-                $signs[] = [
-                    $command['line'],
-                    "{$shortBefore} and {$short} are sent about one record",
-                ];
+                $signs[] = [$command['line'], "{$shortBefore} and {$short} are sent about one record"];
             }
         }
 
@@ -169,9 +163,7 @@ final readonly class JoinedCommandValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a command on the result before, two about one record and one run in two places are found; a marked method and a branch are not',
-                        [
-                            'tests/Fixtures/JoinedCommands',
-                        ],
+                        ['tests/Fixtures/JoinedCommands'],
                         [
                             "tests/Fixtures/JoinedCommands/ShelfMover.php:21\tMoveShelfCommand takes the result of EmptyShelfCommand",
                             "tests/Fixtures/JoinedCommands/ShelfMover.php:27\tRenameShelfCommand and PaintShelfCommand are sent about one record",

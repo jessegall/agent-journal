@@ -223,9 +223,7 @@ final readonly class AuthenticatedActorValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'each way round the bus is found, and a command that leaves its actor to the bus is not',
-                        [
-                            'tests/Fixtures/AuthenticatedActors',
-                        ],
+                        ['tests/Fixtures/AuthenticatedActors'],
                         [
                             "17\tStockShelfCommand takes its actor in the constructor",
                             "17\tStockShelfCommand is authenticated without the trait",

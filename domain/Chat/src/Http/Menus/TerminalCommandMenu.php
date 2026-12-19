@@ -36,10 +36,7 @@ final readonly class TerminalCommandMenu extends ChatItemMenu
     /**
      * The kinds of tool call the terminal shows.
      */
-    public const array TOOL_TYPES = [
-        ToolType::Shell,
-        ToolType::Read,
-    ];
+    public const array TOOL_TYPES = [ToolType::Shell, ToolType::Read];
 
     public function __construct(InboxesApi $inboxes, private DriverRunStore $runs, private ProcessReader $processes)
     {
@@ -86,8 +83,16 @@ final readonly class TerminalCommandMenu extends ChatItemMenu
     #[Override]
     protected function menuOf(string $subject, object $line): MenuData
     {
-        $expand = SetExpandedMenuActionData::from(['subject' => $subject, 'isExpanded' => true]);
-        $collapse = SetExpandedMenuActionData::from(['subject' => $subject, 'isExpanded' => false]);
+        $expand = SetExpandedMenuActionData::from([
+            'subject' => $subject,
+            'isExpanded' => true,
+        ]);
+
+        $collapse = SetExpandedMenuActionData::from([
+            'subject' => $subject,
+            'isExpanded' => false,
+        ]);
+
         $copy = CopyTextMenuActionData::from(['text' => $line->text]);
 
         return MenuData::forSubject(self::KEY, $subject, [

@@ -45,18 +45,13 @@ final readonly class TemplateDepthValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.vue',
-        ];
+        return ['*.vue'];
     }
 
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('resources/js'),
-            base_path('domain'),
-        ];
+        return [base_path('resources/js'), base_path('domain')];
     }
 
     #[Override]
@@ -101,9 +96,7 @@ final readonly class TemplateDepthValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'each place where the seventh level starts is found with its depth',
-                        [
-                            'tests/Fixtures/TemplateDepth/DeepPanel.vue',
-                        ],
+                        ['tests/Fixtures/TemplateDepth/DeepPanel.vue'],
                         [
                             'tests/Fixtures/TemplateDepth/DeepPanel.vue:15: 8 levels deep',
                             'tests/Fixtures/TemplateDepth/DeepPanel.vue:23: 7 levels deep',

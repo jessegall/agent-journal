@@ -14,9 +14,7 @@ final readonly class EnterKey extends MenuKey
     #[Override]
     public function input(): array
     {
-        return [
-            'enter',
-        ];
+        return ['enter'];
     }
 
     #[Override]

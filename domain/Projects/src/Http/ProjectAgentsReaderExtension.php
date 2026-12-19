@@ -46,10 +46,7 @@ final readonly class ProjectAgentsReaderExtension implements ReaderExtension
     public function reloadSignals(RecordReference $record): array
     {
         if ($record->isOf(Project::class)) {
-            return [
-                ProjectEvent::class,
-                StorageLockEvent::class,
-            ];
+            return [ProjectEvent::class, StorageLockEvent::class];
         }
 
         return [];
@@ -111,7 +108,10 @@ final readonly class ProjectAgentsReaderExtension implements ReaderExtension
             $labels[] = $branch;
         }
 
-        return __('projects.agents_reader_extension.line', ['place' => implode(' ', $labels), 'state' => $state]);
+        return __('projects.agents_reader_extension.line', [
+            'place' => implode(' ', $labels),
+            'state' => $state,
+        ]);
     }
 
     /**

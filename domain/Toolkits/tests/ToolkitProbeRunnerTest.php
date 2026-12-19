@@ -58,11 +58,7 @@ final class ToolkitProbeRunnerTest extends EngineTestCase
 
     public function test_a_program_that_does_not_run_fails_alone_with_what_it_printed(): void
     {
-        $this->docker->containerExitCodes = [
-            0,
-            0,
-            127,
-        ];
+        $this->docker->containerExitCodes = [0, 0, 127];
 
         $this->docker->containerOutputs = [
             "/usr/local/bin/claude\n",
@@ -95,11 +91,7 @@ final class ToolkitProbeRunnerTest extends EngineTestCase
 
     public function test_a_program_that_was_killed_or_ran_out_of_time_is_interrupted_and_never_failed(): void
     {
-        $this->docker->containerExitCodes = [
-            0,
-            137,
-            0,
-        ];
+        $this->docker->containerExitCodes = [0, 137, 0];
 
         $this->assertTrue($this->probesWithin(60)[1]->status->is(ProbeStatus::Interrupted));
 
@@ -135,10 +127,7 @@ final class ToolkitProbeRunnerTest extends EngineTestCase
             ->platform('linux/arm64')
             ->steps([])
             ->exports([])
-            ->programs([
-                $this->program('rg'),
-                $this->program('fd'),
-            ])->baseCommands([])->deadline(CarbonImmutable::now()->addSeconds($seconds))->build();
+            ->programs([$this->program('rg'), $this->program('fd')])->baseCommands([])->deadline(CarbonImmutable::now()->addSeconds($seconds))->build();
 
         return iterator_to_array($this->app->make(ToolkitProbeRunner::class)->verify($image, $work, 'claude'), false);
     }

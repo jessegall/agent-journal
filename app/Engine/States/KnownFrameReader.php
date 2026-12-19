@@ -49,10 +49,7 @@ final readonly class KnownFrameReader
         $parentIds = $frames->flatMap(self::parentIdsOf(...))->all();
         $none = array_fill_keys($frames->modelKeys(), 0);
 
-        return [
-            ...$none,
-            ...array_count_values($parentIds),
-        ];
+        return [...$none, ...array_count_values($parentIds)];
     }
 
     /**
@@ -126,9 +123,7 @@ final readonly class KnownFrameReader
      */
     private static function parentIdsOf(ActorFrame $frame): array
     {
-        return [
-            ...$frame->parent_id,
-        ];
+        return [...$frame->parent_id];
     }
 
     /**

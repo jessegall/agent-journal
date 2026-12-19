@@ -31,13 +31,7 @@ final class LinkProjectFolderTest extends EngineTestCase
 
         $this->assertSame(ProjectLinkStatus::Linked, $link->status);
 
-        $this->assertSame([
-            'laptop',
-            '/Users/someone/journal',
-        ], [
-            $link->machine->get(),
-            $link->folder->get(),
-        ]);
+        $this->assertSame(['laptop', '/Users/someone/journal'], [$link->machine->get(), $link->folder->get()]);
 
         $this->assertTrue($link->key()->isDefined());
         $this->assertRaised(ProjectLinkUpdated::class);

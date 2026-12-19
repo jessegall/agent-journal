@@ -109,10 +109,7 @@ final class ParameterTagLine
             return implode("\n", $lines);
         }
 
-        $added = self::hasTag($lines) ? [$line] : [
-            "{$indent}*",
-            $line,
-        ];
+        $added = self::hasTag($lines) ? [$line] : ["{$indent}*", $line];
 
         array_splice($lines, $position($lines), 0, $added);
 
@@ -159,11 +156,7 @@ final class ParameterTagLine
 
         $text = trim(Str::between($comment, '/**', '*/'));
 
-        return [
-            '/**',
-            self::INDENT."* {$text}",
-            self::INDENT.'*/',
-        ];
+        return ['/**', self::INDENT."* {$text}", self::INDENT.'*/'];
     }
 
     /**

@@ -125,10 +125,7 @@ final readonly class ToolLabelReader
         $labels = [];
 
         foreach ($this->providers->all() as $provider) {
-            $labels = [
-                ...$labels,
-                ...$provider->toolLabels(),
-            ];
+            $labels = [...$labels, ...$provider->toolLabels()];
         }
 
         return $labels;

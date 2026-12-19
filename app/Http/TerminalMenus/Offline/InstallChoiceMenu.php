@@ -49,14 +49,7 @@ abstract class InstallChoiceMenu extends TerminalMenu
     {
         $choices = $this->choices();
 
-        $keys = count($choices) > 1 ? [
-            new Move(),
-            new Choose(),
-            new GoBack(),
-        ] : [
-            new Choose(),
-            new GoBack(),
-        ];
+        $keys = count($choices) > 1 ? [new Move(), new Choose(), new GoBack()] : [new Choose(), new GoBack()];
 
         return [
             Menu::header($this->title(), __('core.terminal_menus.offline.install_choice_menu.line')),

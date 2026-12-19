@@ -100,9 +100,7 @@ final readonly class EnumColumnValueValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a case value and a literal given to an enum column are found; a case and a text column are not',
-                        [
-                            'tests/Fixtures/EnumColumnValues',
-                        ],
+                        ['tests/Fixtures/EnumColumnValues'],
                         [
                             "19\tShelf gives state a stored value, not its case",
                             "25\tShelf gives state a stored value, not its case",

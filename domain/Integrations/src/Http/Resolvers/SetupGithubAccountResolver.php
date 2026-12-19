@@ -79,11 +79,20 @@ final readonly class SetupGithubAccountResolver
     {
         $import = $this->import();
         $folderLabel = __('integrations.pages.setups.github_connecting.folder_step');
-        $cloneLabel = __('integrations.pages.setups.github_connecting.clone_step', ['repository' => $import->repository]);
+
+        $cloneLabel = __('integrations.pages.setups.github_connecting.clone_step', [
+            'repository' => $import->repository,
+        ]);
 
         return [
-            StepLineData::from(['label' => $folderLabel, 'status' => self::folderStateOf($import)]),
-            StepLineData::from(['label' => $cloneLabel, 'status' => self::cloneStateOf($import)]),
+            StepLineData::from([
+                'label' => $folderLabel,
+                'status' => self::folderStateOf($import),
+            ]),
+            StepLineData::from([
+                'label' => $cloneLabel,
+                'status' => self::cloneStateOf($import),
+            ]),
         ];
     }
 

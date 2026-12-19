@@ -65,11 +65,7 @@ final readonly class AddressQueryReadValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.js',
-            '*.ts',
-            '*.vue',
-        ];
+        return ['*.js', '*.ts', '*.vue'];
     }
 
     /**
@@ -80,10 +76,7 @@ final readonly class AddressQueryReadValidator extends CodeValidator
     {
         $root = $this->rootFolder();
 
-        return [
-            $root.'/resources/js',
-            ...self::pathsMatching($root.'/domain/*/resources/js'),
-        ];
+        return [$root.'/resources/js', ...self::pathsMatching($root.'/domain/*/resources/js')];
     }
 
     /**
@@ -200,10 +193,7 @@ final readonly class AddressQueryReadValidator extends CodeValidator
             public function test_query_reads_are_found_outside_the_list_query_module(): void
             {
                 $this->assertSame(
-                    [
-                        'domain/Notes/resources/js/NoteTab.vue:3',
-                        'resources/js/composables/useSelectedNote.ts:3',
-                    ],
+                    ['domain/Notes/resources/js/NoteTab.vue:3', 'resources/js/composables/useSelectedNote.ts:3'],
                     self::fixtureFindings(),
                 );
             }

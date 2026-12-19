@@ -56,9 +56,7 @@ final readonly class ScriptStorePanelDataResolver implements PageResolver
             __('scripts.store_panel.clear_label'),
             DeleteScriptStoreValuesCommand::class,
             $script->id,
-            [
-                'notice' => $notice,
-            ],
+            ['notice' => $notice],
         );
 
         return $clear->withConfirm(__('scripts.store_panel.clear_question'))->asDangerous()->reading(['store']);
@@ -81,10 +79,7 @@ final readonly class ScriptStorePanelDataResolver implements PageResolver
             $scriptValues,
         );
 
-        return [
-            ...$scriptItems,
-            ...$this->sharedItemsOf($script),
-        ];
+        return [...$scriptItems, ...$this->sharedItemsOf($script)];
     }
 
     /**
@@ -110,9 +105,7 @@ final readonly class ScriptStorePanelDataResolver implements PageResolver
      */
     private static function actorIdsOf(ScriptStoreValue $value): array
     {
-        return [
-            ...$value->actor_id,
-        ];
+        return [...$value->actor_id];
     }
 
     /**
@@ -195,9 +188,7 @@ final readonly class ScriptStorePanelDataResolver implements PageResolver
             __('scripts.store_panel.clear_shared_label'),
             DeleteScriptStoreValueCommand::class,
             $value->id,
-            [
-                'notice' => __('scripts.store_panel.shared_cleared'),
-            ],
+            ['notice' => __('scripts.store_panel.shared_cleared')],
         );
 
         $action = $clear->withConfirm($question)->asDangerous()->reading(['store']);

@@ -55,9 +55,7 @@ final class ScriptTestRun extends ChildModel
     #[Override]
     protected function casts(): array
     {
-        return [
-            'results' => DataCollection::asCast(ScriptTestResultData::class),
-        ];
+        return ['results' => DataCollection::asCast(ScriptTestResultData::class)];
     }
 
     // ----------[ Constructors ]----------

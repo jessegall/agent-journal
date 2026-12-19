@@ -72,10 +72,7 @@ final class StoreCallInliner extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->inlineStoreCalls(...),
-            UnusedImportDropper::class,
-        ];
+        return [$this->inlineStoreCalls(...), UnusedImportDropper::class];
     }
 
     /**

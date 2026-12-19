@@ -26,7 +26,10 @@ final class UpdateDocumentToolTest extends EngineTestCase
             'body' => self::SAMPLE_DOMAIN_BLUEPRINT_REVISED,
         ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('documents', ['id' => $document->id, 'body' => self::SAMPLE_DOMAIN_BLUEPRINT_REVISED]);
+        $this->assertDatabaseHas('documents', [
+            'id' => $document->id,
+            'body' => self::SAMPLE_DOMAIN_BLUEPRINT_REVISED,
+        ]);
     }
 
     private function document(): DocumentResource

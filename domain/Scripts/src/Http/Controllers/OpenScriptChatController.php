@@ -35,7 +35,10 @@ final readonly class OpenScriptChatController
         $newest = $this->inboxes->newestOf($chatIds, $this->current->actor());
 
         foreach ($newest as $inbox) {
-            return $this->redirect->route('scripts.chat.show', ['script' => $script->id, 'inbox' => $inbox->id]);
+            return $this->redirect->route('scripts.chat.show', [
+                'script' => $script->id,
+                'inbox' => $inbox->id,
+            ]);
         }
 
         return $this->redirect->route('scripts.chat.start', $script->id);

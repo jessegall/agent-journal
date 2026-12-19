@@ -40,23 +40,12 @@ final readonly class ConstructorShapeScan extends CodeValidator
     /**
      * Return types that let a constructor give back something other than the row it made.
      */
-    private const array EMPTY_RESULTS = [
-        'null',
-        'bool',
-        'Option',
-        'PhpOption\Option',
-        'App\Engine\Options\Option',
-    ];
+    private const array EMPTY_RESULTS = ['null', 'bool', 'Option', 'PhpOption\Option', 'App\Engine\Options\Option'];
 
     /**
      * Static calls that read the table, or make a row only when none is found.
      */
-    private const array READS = [
-        'query',
-        'firstOrCreate',
-        'firstOrNew',
-        'updateOrCreate',
-    ];
+    private const array READS = ['query', 'firstOrCreate', 'firstOrNew', 'updateOrCreate'];
 
     // ----------[ Rule ]----------
 
@@ -189,10 +178,7 @@ final readonly class ConstructorShapeScan extends CodeValidator
     private static function typeNamesOf(Node|null $type = null): array
     {
         return match (true) {
-            $type instanceof Node\NullableType => [
-                'null',
-                ...self::typeNamesOf($type->type),
-            ],
+            $type instanceof Node\NullableType => ['null', ...self::typeNamesOf($type->type)],
             $type instanceof Node\UnionType, $type instanceof Node\IntersectionType => array_merge(
                 ...array_map(self::typeNamesOf(...), $type->types),
             ),
@@ -305,7 +291,10 @@ final readonly class ConstructorShapeScan extends CodeValidator
 
             public function test_the_tool_leaves_nothing(): void
             {
-                $found = self::findingsAfterTool(new ConstructorsAlwaysMake(), ConstructorShapeScan::class, [self::FIXTURES]);
+                $found = self::findingsAfterTool(new ConstructorsAlwaysMake(), ConstructorShapeScan::class, [
+                    self::FIXTURES,
+                ]);
+
                 $left = array_map(self::nameOf(...), $found);
 
                 $this->assertSame([], $left);

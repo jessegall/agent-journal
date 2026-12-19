@@ -31,7 +31,12 @@ final class CreateUploadTest extends EngineTestCase
         $this->recordEvents();
 
         $file = UploadedFile::fake()->create('notes.txt', 2);
-        $data = CreateMessageData::from(['body' => 'See the file', 'files' => [$file]]);
+
+        $data = CreateMessageData::from([
+            'body' => 'See the file',
+            'files' => [$file],
+        ]);
+
         $message = $this->dispatch(new CreateMessageCommand($inbox->id, $data));
 
         $this->assertDatabaseHas('uploads', [
@@ -50,7 +55,9 @@ final class CreateUploadTest extends EngineTestCase
         $writer = $this->actor();
         $inbox = $this->inboxWith($writer);
 
-        $upload = $this->dispatch(new CreateUploadCommand($inbox->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)])));
+        $upload = $this->dispatch(new CreateUploadCommand($inbox->id, CreateUploadData::from([
+            'file' => UploadedFile::fake()->create('notes.txt', 2),
+        ])));
 
         $storedPath = Inbox::query()->findOrFail($inbox->id)->getUpload($upload->id)->stored_path;
 

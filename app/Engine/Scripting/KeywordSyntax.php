@@ -186,15 +186,10 @@ final readonly class KeywordSyntax
         );
 
         if (! $hasElse) {
-            return [
-                'END',
-            ];
+            return ['END'];
         }
 
-        return [
-            'END',
-            'ELSE',
-        ];
+        return ['END', 'ELSE'];
     }
 
     /**
@@ -202,11 +197,6 @@ final readonly class KeywordSyntax
      */
     private function with(SyntaxPiece $piece): self
     {
-        return clone ($this, [
-            'pieces' => [
-                ...$this->pieces,
-                $piece,
-            ],
-        ]);
+        return clone ($this, ['pieces' => [...$this->pieces, $piece]]);
     }
 }

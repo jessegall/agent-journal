@@ -26,12 +26,13 @@ final class UpdateDraftToolTest extends EngineTestCase
 
         JournalServer::tool(UpdateDraftTool::class, [
             'draft' => $draft->id,
-            'values' => [
-                'title' => 'Fix it',
-            ],
+            'values' => ['title' => 'Fix it'],
         ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('drafts', ['id' => $draft->id, 'status' => DialogDraftStatus::Filled]);
+        $this->assertDatabaseHas('drafts', [
+            'id' => $draft->id,
+            'status' => DialogDraftStatus::Filled,
+        ]);
     }
 
     public function test_a_form_of_another_chat_and_a_field_it_lacks_are_refused(): void
@@ -45,16 +46,12 @@ final class UpdateDraftToolTest extends EngineTestCase
 
         JournalServer::tool(UpdateDraftTool::class, [
             'draft' => $elsewhere->id,
-            'values' => [
-                'title' => 'Fix it',
-            ],
+            'values' => ['title' => 'Fix it'],
         ])->assertHasErrors();
 
         JournalServer::tool(UpdateDraftTool::class, [
             'draft' => $draft->id,
-            'values' => [
-                'colour' => 'red',
-            ],
+            'values' => ['colour' => 'red'],
         ])->assertHasErrors();
 
         $this->assertDatabaseMissing('drafts', ['status' => DialogDraftStatus::Filled]);

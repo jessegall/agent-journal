@@ -37,8 +37,16 @@ final class ShowProjectTransferControllerTest extends EngineTestCase
             'isModeOnly' => false,
         ]);
 
-        $preview = TransferPreviewData::from(['sending' => [$change], 'getting' => [], 'unsupported' => ['pipe']]);
-        $data = UpdateProjectTransferData::from(['status' => ProjectTransferStatus::Previewed, 'preview' => $preview]);
+        $preview = TransferPreviewData::from([
+            'sending' => [$change],
+            'getting' => [],
+            'unsupported' => ['pipe'],
+        ]);
+
+        $data = UpdateProjectTransferData::from([
+            'status' => ProjectTransferStatus::Previewed,
+            'preview' => $preview,
+        ]);
 
         $this->app->make(CommandBus::class)->dispatch(new UpdateProjectTransferCommand($project->id, $transfer->id, $data));
 

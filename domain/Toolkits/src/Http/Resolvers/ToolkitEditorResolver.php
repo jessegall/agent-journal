@@ -115,10 +115,7 @@ final readonly class ToolkitEditorResolver implements PageResolver
     {
         $heldKeys = array_map(static fn (EntryReferenceData $pin): string => $pin->key, array_values($held));
 
-        $takenKeys = [
-            ...$heldKeys,
-            ...iterator_to_array($toolkitKey, false),
-        ];
+        $takenKeys = [...$heldKeys, ...iterator_to_array($toolkitKey, false)];
 
         $others = ToolkitEntry::query()
             ->available()
@@ -135,10 +132,7 @@ final readonly class ToolkitEditorResolver implements PageResolver
             $picks[] = self::pickOf($heldTree->entries[$pin], $heldTree);
         }
 
-        foreach ([
-            EntryType::Toolkit,
-            EntryType::Tool,
-        ] as $type) {
+        foreach ([EntryType::Toolkit, EntryType::Tool] as $type) {
             foreach ($others->where('type', $type) as $entry) {
                 if (! $tree->isInBase($entry->frozen())) {
                     $picks[] = self::pickOf($entry->frozen(), $tree);

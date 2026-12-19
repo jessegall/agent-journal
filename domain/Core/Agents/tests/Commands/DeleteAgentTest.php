@@ -83,7 +83,11 @@ final class DeleteAgentTest extends EngineTestCase
         $this->dispatch(new DeleteAgentCommand($agent->id, DeleteAgentData::from(['isForced' => true])));
 
         $this->assertDatabaseMissing('agents', ['id' => $agent->id]);
-        $this->assertDatabaseMissing('driver_runs', ['actor_id' => $agent->actorId, 'is_ended' => false]);
+
+        $this->assertDatabaseMissing('driver_runs', [
+            'actor_id' => $agent->actorId,
+            'is_ended' => false,
+        ]);
     }
 
     public function test_a_native_child_that_still_runs_is_refused_also_with_force(): void

@@ -41,12 +41,12 @@ final class UndockItemToolTest extends EngineTestCase
 
         $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
             'version' => 1,
-            'state' => [
-                'isPinned' => true,
-            ],
+            'state' => ['isPinned' => true],
         ])));
 
-        JournalServer::tool(UndockItemTool::class, ['record' => $record])->assertHasErrors([__('chat.dock_item_refused.pinned')]);
+        JournalServer::tool(UndockItemTool::class, ['record' => $record])->assertHasErrors([
+            __('chat.dock_item_refused.pinned'),
+        ]);
 
         $this->assertSame(1, DockItem::query()->openIn($inboxId)->count());
     }

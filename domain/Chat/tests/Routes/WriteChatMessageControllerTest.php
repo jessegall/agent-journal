@@ -41,9 +41,7 @@ final class WriteChatMessageControllerTest extends EngineTestCase
 
         $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/messages", [
             'body' => 'See the file',
-            'files' => [
-                $file,
-            ],
+            'files' => [$file],
         ]);
 
         $page = $this->get("/chats/{$chat->id}");
@@ -66,9 +64,7 @@ final class WriteChatMessageControllerTest extends EngineTestCase
 
         $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/messages", [
             'body' => '',
-            'files' => [
-                $image,
-            ],
+            'files' => [$image],
         ])->assertSessionHasNoErrors();
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $show) => $show

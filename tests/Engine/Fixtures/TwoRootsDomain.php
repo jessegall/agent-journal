@@ -91,10 +91,7 @@ final readonly class TwoRootsDomain implements Domain
     #[Override]
     public function states(): array
     {
-        return [
-            BoxRootState::class,
-            BoxRootState::class,
-        ];
+        return [BoxRootState::class, BoxRootState::class];
     }
 
     #[Override]

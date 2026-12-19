@@ -26,10 +26,7 @@ final class ValidEntryDefinition extends CustomValidationAttribute implements Da
     /**
      * The keys a reference to an entry holds.
      */
-    private const array REFERENCE_KEYS = [
-        'key',
-        'version',
-    ];
+    private const array REFERENCE_KEYS = ['key', 'version'];
 
     /**
      * The keys of each type's value, and which of them hold a list of references, one reference, a
@@ -37,51 +34,24 @@ final class ValidEntryDefinition extends CustomValidationAttribute implements Da
      */
     private const array SHAPES = [
         'toolkit' => [
-            'keys' => [
-                'tools',
-                'includes',
-            ],
-            'referenceLists' => [
-                'tools',
-                'includes',
-            ],
+            'keys' => ['tools', 'includes'],
+            'referenceLists' => ['tools', 'includes'],
             'references' => [],
             'textLists' => [],
             'textMaps' => [],
         ],
         'tool' => [
-            'keys' => [
-                'step',
-                'programs',
-                'arguments',
-                'group',
-            ],
+            'keys' => ['step', 'programs', 'arguments', 'group'],
             'referenceLists' => [],
-            'references' => [
-                'step',
-            ],
-            'textLists' => [
-                'arguments',
-            ],
-            'textMaps' => [
-                'programs',
-            ],
+            'references' => ['step'],
+            'textLists' => ['arguments'],
+            'textMaps' => ['programs'],
         ],
         'step' => [
-            'keys' => [
-                'requires',
-                'platforms',
-                'source',
-                'recipeDigest',
-                'inputs',
-            ],
-            'referenceLists' => [
-                'requires',
-            ],
+            'keys' => ['requires', 'platforms', 'source', 'recipeDigest', 'inputs'],
+            'referenceLists' => ['requires'],
             'references' => [],
-            'textLists' => [
-                'platforms',
-            ],
+            'textLists' => ['platforms'],
             'textMaps' => [],
         ],
     ];
@@ -97,10 +67,7 @@ final class ValidEntryDefinition extends CustomValidationAttribute implements Da
     #[Override]
     public function getRules(ValidationPath $path): array
     {
-        return [
-            'array',
-            $this,
-        ];
+        return ['array', $this];
     }
 
     /**

@@ -53,9 +53,7 @@ final readonly class ModelCommandBoundaryValidator extends CodeValidator
             return [];
         }
 
-        return [
-            "{$path}\timports from the bus or a Commands namespace",
-        ];
+        return ["{$path}\timports from the bus or a Commands namespace"];
     }
 
     #[Override]

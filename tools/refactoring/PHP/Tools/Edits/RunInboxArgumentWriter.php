@@ -51,17 +51,12 @@ final class RunInboxArgumentWriter extends RefactorTool
     /**
      * The tests' methods that open a run for their actor and the subject they are given second.
      */
-    private const array RUN_METHODS = [
-        'workInRun',
-        'openRun',
-    ];
+    private const array RUN_METHODS = ['workInRun', 'openRun'];
 
     /**
      * The tests' methods that open a run for the subject they are given first.
      */
-    private const array SUBJECT_FIRST_METHODS = [
-        'startRun',
-    ];
+    private const array SUBJECT_FIRST_METHODS = ['startRun'];
 
     /**
      * The text an inbox's subject starts with.
@@ -76,11 +71,7 @@ final class RunInboxArgumentWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->rewriteRunCommands(...),
-            $this->rewriteSessionSettings(...),
-            $this->rewriteTestCalls(...),
-        ];
+        return [$this->rewriteRunCommands(...), $this->rewriteSessionSettings(...), $this->rewriteTestCalls(...)];
     }
 
     /**
@@ -112,10 +103,7 @@ final class RunInboxArgumentWriter extends RefactorTool
      */
     private function rewriteTestCalls(CodebaseTree $tree): void
     {
-        $methods = [
-            ...self::RUN_METHODS,
-            ...self::SUBJECT_FIRST_METHODS,
-        ];
+        $methods = [...self::RUN_METHODS, ...self::SUBJECT_FIRST_METHODS];
 
         foreach ($tree->nodesOf(MethodCall::class, $methods, self::callsRunMethod(...)) as [$file, $call]) {
             $position = self::isSubjectFirst($call) ? 0 : 1;
@@ -226,10 +214,7 @@ final class RunInboxArgumentWriter extends RefactorTool
      */
     private static function callsRunMethod(MethodCall $call): bool
     {
-        $methods = [
-            ...self::RUN_METHODS,
-            ...self::SUBJECT_FIRST_METHODS,
-        ];
+        $methods = [...self::RUN_METHODS, ...self::SUBJECT_FIRST_METHODS];
 
         return $call->name instanceof Identifier && in_array($call->name->toString(), $methods, true);
     }
@@ -270,9 +255,7 @@ final class RunInboxArgumentWriter extends RefactorTool
                     new ToolFixtureCase(
                         'each subject that names an inbox becomes its id, and any other is left',
                         new RunInboxArgumentWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/RunInboxArguments/RunOpener.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/RunInboxArguments/RunOpener.php'],
                     ),
                 ];
             }

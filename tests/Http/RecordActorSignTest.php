@@ -29,7 +29,10 @@ final class RecordActorSignTest extends EngineTestCase
 
         $this->get('/');
 
-        $this->assertDatabaseHas('actor_presences', ['actor_id' => $user->getKey(), 'is_online' => true]);
+        $this->assertDatabaseHas('actor_presences', [
+            'actor_id' => $user->getKey(),
+            'is_online' => true,
+        ]);
     }
 
     public function test_a_partial_reload_a_user_causes_is_a_sign(): void
@@ -76,7 +79,10 @@ final class RecordActorSignTest extends EngineTestCase
 
         $this->withToken(self::TOKEN)->postJson('/hooks/claude', $recording['payloads']['shell command'])->assertOk();
 
-        $this->assertDatabaseHas('actor_presences', ['actor_id' => $actorId, 'is_online' => true]);
+        $this->assertDatabaseHas('actor_presences', [
+            'actor_id' => $actorId,
+            'is_online' => true,
+        ]);
     }
 
     /**

@@ -58,9 +58,7 @@ final class HandedReadMover extends RefactorTool
     /**
      * The words of the files that can hold a command handler.
      */
-    private const array MENTIONS = [
-        'extends CommandHandler',
-    ];
+    private const array MENTIONS = ['extends CommandHandler'];
 
     /**
      * The attribute a copied class name carries with the full name the model's file imports for it.
@@ -80,10 +78,7 @@ final class HandedReadMover extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->moveReads(...),
-            UnusedImportDropper::class,
-        ];
+        return [$this->moveReads(...), UnusedImportDropper::class];
     }
 
     /**
@@ -288,18 +283,12 @@ final class HandedReadMover extends RefactorTool
             $parameter = $argument instanceof Arg && ! $isLocal ? self::parameterOf($target, $call, $position) : null;
 
             if ($argument instanceof Arg && $parameter !== null) {
-                $values[] = [
-                    $argument->value,
-                    RelationApiWriter::parameterName($parameter),
-                ];
+                $values[] = [$argument->value, RelationApiWriter::parameterName($parameter)];
             }
         }
 
         if ($call instanceof MethodCall) {
-            $values[] = [
-                $call->var,
-                self::OBJECT_VARIABLE,
-            ];
+            $values[] = [$call->var, self::OBJECT_VARIABLE];
         }
 
         return $values;

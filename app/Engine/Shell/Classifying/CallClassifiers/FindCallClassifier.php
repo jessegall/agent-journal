@@ -21,30 +21,17 @@ final readonly class FindCallClassifier implements CallClassifier
     /**
      * The command starts.
      */
-    private const array COMMAND_STARTS = [
-        '-exec',
-        '-execdir',
-        '-ok',
-        '-okdir',
-    ];
+    private const array COMMAND_STARTS = ['-exec', '-execdir', '-ok', '-okdir'];
 
     /**
      * The command ends.
      */
-    private const array COMMAND_ENDS = [
-        ';',
-        '+',
-    ];
+    private const array COMMAND_ENDS = [';', '+'];
 
     /**
      * The writing options.
      */
-    private const array WRITING_OPTIONS = [
-        '-fprint',
-        '-fprint0',
-        '-fprintf',
-        '-fls',
-    ];
+    private const array WRITING_OPTIONS = ['-fprint', '-fprint0', '-fprintf', '-fls'];
 
     /**
      * {@inheritDoc}
@@ -103,15 +90,11 @@ final readonly class FindCallClassifier implements CallClassifier
     private function actionsOf(string $text): array
     {
         if ($text === '-delete') {
-            return [
-                Action::Delete,
-            ];
+            return [Action::Delete];
         }
 
         if (in_array($text, self::WRITING_OPTIONS, true)) {
-            return [
-                Action::Write,
-            ];
+            return [Action::Write];
         }
 
         return [];

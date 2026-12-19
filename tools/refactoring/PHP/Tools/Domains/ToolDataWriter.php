@@ -42,10 +42,7 @@ final class ToolDataWriter extends RefactorTool
     /**
      * The request reads that give an argument as it came, which ::from() of the request gives alike.
      */
-    private const array PLAIN_READS = [
-        'get',
-        'input',
-    ];
+    private const array PLAIN_READS = ['get', 'input'];
 
     // ----------[ Steps ]----------
 
@@ -55,10 +52,7 @@ final class ToolDataWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->buildFromRequests(...),
-            UnusedImportDropper::class,
-        ];
+        return [$this->buildFromRequests(...), UnusedImportDropper::class];
     }
 
     /**
@@ -250,17 +244,15 @@ final class ToolDataWriter extends RefactorTool
                     $items[] = new Node\ArrayItem(self::freshCopyOf($value), new String_($key));
                 }
 
-                $create = new StaticCall(new Name('self'), 'validateAndCreate', [new Arg(new Array_($items, ['kind' => Array_::KIND_SHORT]))]);
+                $create = new StaticCall(new Name('self'), 'validateAndCreate', [
+                    new Arg(new Array_($items, ['kind' => Array_::KIND_SHORT])),
+                ]);
 
                 $method = new ClassMethod('fromTool', [
                     'flags' => Modifiers::PUBLIC | Modifiers::STATIC,
-                    'params' => [
-                        new Param(new Variable('request'), null, new Name('Request')),
-                    ],
+                    'params' => [new Param(new Variable('request'), null, new Name('Request'))],
                     'returnType' => new Identifier('static'),
-                    'stmts' => [
-                        new Stmt\Return_($create),
-                    ],
+                    'stmts' => [new Stmt\Return_($create)],
                 ]);
 
                 $method->setDocComment(new Doc("/**\n     * The value class built from the tool's arguments, read its own way and checked by its rules.\n     */"));

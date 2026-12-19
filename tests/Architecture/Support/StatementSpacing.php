@@ -31,10 +31,7 @@ final readonly class StatementSpacing
         $lines = [];
 
         foreach (NodeIndex::find($statements, self::isBody(...)) as $body) {
-            $lines = [
-                ...$lines,
-                ...self::missingIn(array_values($body->stmts ?? [])),
-            ];
+            $lines = [...$lines, ...self::missingIn(array_values($body->stmts ?? []))];
         }
 
         $distinct = array_values(array_unique($lines));

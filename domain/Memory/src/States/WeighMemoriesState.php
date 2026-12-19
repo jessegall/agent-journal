@@ -83,9 +83,7 @@ final class WeighMemoriesState extends ActorState
             return [];
         }
 
-        return [
-            StateResponse::refuseStop(__('memory.states.weigh.hold_until_weighed')),
-        ];
+        return [StateResponse::refuseStop(__('memory.states.weigh.hold_until_weighed'))];
     }
 
     // ----------[ Events ]----------

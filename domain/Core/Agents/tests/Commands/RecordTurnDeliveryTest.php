@@ -77,13 +77,7 @@ final class RecordTurnDeliveryTest extends EngineTestCase
 
         $left = TurnDelivery::query()->forCause($waitingObservation->causeKey)->sole();
 
-        $this->assertSame([
-            [
-                'message-1',
-            ],
-            TurnDeliveryStatus::Waiting,
-            2,
-        ], [
+        $this->assertSame([['message-1'], TurnDeliveryStatus::Waiting, 2], [
             $left->message_ids,
             $left->status,
             $left->version,

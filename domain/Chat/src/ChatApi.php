@@ -191,12 +191,26 @@ final readonly class ChatApi implements DomainApi
     ): string {
         $account = Account::query()->held()->newestFirst()->firstOrFail();
         $chosen = ChosenAccount::from($account);
-        $hidden = HiddenProfileData::from(['key' => $profileKey, 'profile' => $chosen->profileWith($profile)]);
-        $message = FirstMessageData::from(['body' => $body, 'files' => $files]);
+
+        $hidden = HiddenProfileData::from([
+            'key' => $profileKey,
+            'profile' => $chosen->profileWith($profile),
+        ]);
+
+        $message = FirstMessageData::from([
+            'body' => $body,
+            'files' => $files,
+        ]);
+
+        $data = CreateChatData::from([
+            'label' => $label,
+            'model' => $chosen->model,
+            'effort' => $chosen->effort,
+        ]);
 
         $command = new CreateChatCommand(
             $chosen->accountId,
-            CreateChatData::from(['label' => $label, 'model' => $chosen->model, 'effort' => $chosen->effort]),
+            $data,
             None::create(),
             None::create(),
             new Some($subject),

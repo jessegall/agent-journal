@@ -22,10 +22,9 @@
   `assertTrue`), or stand in a run of three or more different calls on one object. A statement over several lines, a block
   and a return always stand apart (`StatementSpacingValidator`, `php tools/refactor statement-spacing --apply`).
 - A method parameter its body never reads goes, with its argument at every call; an inherited signature, a listener's handle and a state's hook keep theirs. A parameter of an abstract or interface method that no implementation reads goes from the whole family, and a method handed on as a callable keeps its signature (`UnusedParameterValidator`, `php tools/refactor remove-unused-parameters --apply`).
-- A returned or yielded array opens one item per line at every level, even with one item; any other array of two or
-  more items that share a line goes one to a line, and an argument that fits its line once joined stands on one line. In a
-  call or an array whose values stand on lines of their own, an array that is such a value opens too, also with one item
-  (`ArrayLineValidator`, `php tools/refactor array-lines --apply`).
+- An array with keys and two or more items has one item per line, wherever it stands. A list of only values stands on one
+  line, also when it is returned, assigned or looped over; it opens one item per line only when the line would pass 120
+  characters or an item itself takes more lines (`ArrayLineValidator`, `php tools/refactor array-lines --apply`).
 - A returned or yielded call stands on one line when the whole statement fits in 120 characters and no call in it takes
   more than five arguments; else its arguments go one per line. A chain over several lines and a call with an array, a
   closure or a comment keep their layout (`ReturnedCallLayoutValidator`, `php tools/refactor returned-calls --apply`).

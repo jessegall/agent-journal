@@ -61,28 +61,18 @@ final class ResourceShapeWriter extends CodeGenerator
     /**
      * The short names of the model bases, which every model's file names.
      */
-    private const array MODEL_BASE_NAMES = [
-        'RootModel',
-        'ChildModel',
-    ];
+    private const array MODEL_BASE_NAMES = ['RootModel', 'ChildModel'];
 
     /**
      * The attributes the tool writes on a parameter itself, by their short names.
      */
-    private const array WRITTEN_ATTRIBUTES = [
-        'DataCollectionOf',
-        'RelatedResourceOf',
-    ];
+    private const array WRITTEN_ATTRIBUTES = ['DataCollectionOf', 'RelatedResourceOf'];
 
     /**
      * The rules of an id, by their short names. A Resource is made from its model alone and never validated, so it
      * carries none.
      */
-    private const array ID_RULES = [
-        'ExternalId',
-        'Ulid',
-        'Uuid',
-    ];
+    private const array ID_RULES = ['ExternalId', 'Ulid', 'Uuid'];
 
     /**
      * The file of every Resource the steps wrote, for the generator to hand back.
@@ -128,11 +118,7 @@ final class ResourceShapeWriter extends CodeGenerator
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->writeResources(...),
-            UnusedImportDropper::class,
-            $this->writeGenerated(...),
-        ];
+        return [$this->writeResources(...), UnusedImportDropper::class, $this->writeGenerated(...)];
     }
 
     /**
@@ -174,12 +160,7 @@ final class ResourceShapeWriter extends CodeGenerator
             if ($resourceFile instanceof TreeFile && $resource instanceof ClassLike) {
                 $properties = ResourceShapeReader::propertiesOf($model, $file->statements);
 
-                $resources[] = [
-                    $resourceFile,
-                    $resource,
-                    $resourceName,
-                    $properties,
-                ];
+                $resources[] = [$resourceFile, $resource, $resourceName, $properties];
             }
         }
 
@@ -244,11 +225,7 @@ final class ResourceShapeWriter extends CodeGenerator
             }
         }
 
-        $parameters = [
-            ...$columns,
-            ...$relations,
-            ...$extras,
-        ];
+        $parameters = [...$columns, ...$relations, ...$extras];
 
         $documentation = self::documentationOf($parameters, $properties, $constructor->getDocComment()?->getText());
 

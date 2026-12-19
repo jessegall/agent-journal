@@ -42,8 +42,15 @@ final class ArchiveToolkitToolTest extends EngineTestCase
             'version' => 1,
         ])->assertHasErrors(['outer']);
 
-        JournalServer::tool(ArchiveToolkitTool::class, ['toolkit' => 'outer', 'version' => 1])->assertHasNoErrors();
-        JournalServer::tool(ArchiveToolkitTool::class, ['toolkit' => 'mine', 'version' => 1])->assertHasNoErrors();
+        JournalServer::tool(ArchiveToolkitTool::class, [
+            'toolkit' => 'outer',
+            'version' => 1,
+        ])->assertHasNoErrors();
+
+        JournalServer::tool(ArchiveToolkitTool::class, [
+            'toolkit' => 'mine',
+            'version' => 1,
+        ])->assertHasNoErrors();
 
         $this->assertSame(0, ToolkitEntry::query()->available()->withKeys(['mine', 'outer'])->count());
     }

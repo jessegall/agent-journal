@@ -114,8 +114,6 @@ final class ProfileMenu extends StartMenuTab
     #[Override]
     protected function tabSections(): array
     {
-        return [
-            Menu::pagedList('profiles', $this->profileItems),
-        ];
+        return [Menu::pagedList('profiles', $this->profileItems)];
     }
 }

@@ -62,10 +62,7 @@ final readonly class DockerfileCacheValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            'Dockerfile',
-            '*.Dockerfile',
-        ];
+        return ['Dockerfile', '*.Dockerfile'];
     }
 
     /**
@@ -74,9 +71,7 @@ final readonly class DockerfileCacheValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('.docker'),
-        ];
+        return [base_path('.docker')];
     }
 
     /**
@@ -366,7 +361,9 @@ final readonly class DockerfileCacheValidator extends CodeValidator
             {
                 $faults = [];
 
-                foreach (CodeValidatorRegistry::findingsByFile(DockerfileCacheValidator::class, [$path]) as $file => $found) {
+                foreach (CodeValidatorRegistry::findingsByFile(DockerfileCacheValidator::class, [
+                    $path,
+                ]) as $file => $found) {
                     $relative = substr($file, strlen(base_path()) + 1);
 
                     foreach ($found as $fault) {

@@ -31,10 +31,7 @@ final class OptionCastAttributeRemover extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->removeAttributes(...),
-            UnusedImportDropper::class,
-        ];
+        return [$this->removeAttributes(...), UnusedImportDropper::class];
     }
 
     /**
@@ -43,10 +40,7 @@ final class OptionCastAttributeRemover extends RefactorTool
     private function removeAttributes(CodebaseTree $tree): void
     {
         foreach ($tree->files(['OptionCast']) as $file) {
-            $properties = [
-                ...$file->nodesOf(Property::class),
-                ...$file->nodesOf(Param::class),
-            ];
+            $properties = [...$file->nodesOf(Property::class), ...$file->nodesOf(Param::class)];
 
             foreach ($properties as $property) {
                 $found = OptionCastAttributeValidator::attributesIn([$property]);
@@ -104,9 +98,7 @@ final class OptionCastAttributeRemover extends RefactorTool
                     new ToolFixtureCase(
                         'An attribute naming OptionCast alone goes with its empty group; a class cast and a neighbour stay.',
                         new OptionCastAttributeRemover(),
-                        [
-                            'tests/Fixtures/RefactorTools/OptionCastAttributes/ShelfData.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/OptionCastAttributes/ShelfData.php'],
                     ),
                 ];
             }

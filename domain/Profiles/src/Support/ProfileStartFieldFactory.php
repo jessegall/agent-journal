@@ -121,7 +121,10 @@ final readonly class ProfileStartFieldFactory
         $options = [];
 
         foreach ($this->providers as $provider) {
-            $options[] = CreationOptionData::from(['value' => $provider->key(), 'label' => $provider->label()]);
+            $options[] = CreationOptionData::from([
+                'value' => $provider->key(),
+                'label' => $provider->label(),
+            ]);
         }
 
         return $options;
@@ -162,9 +165,6 @@ final readonly class ProfileStartFieldFactory
             return $options;
         }
 
-        return [
-            ...$options,
-            $current,
-        ];
+        return [...$options, $current];
     }
 }

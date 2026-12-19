@@ -42,9 +42,7 @@ final class ToolDefinitionData extends JournalData implements EntryDefinition
     #[Override]
     public function links(): array
     {
-        return [
-            EntryLink::step($this->step),
-        ];
+        return [EntryLink::step($this->step)];
     }
 
     /**
@@ -75,7 +73,10 @@ final class ToolDefinitionData extends JournalData implements EntryDefinition
             $renamed[$exports[$name]] = $source;
         }
 
-        return self::from([...$this->toArray(), 'programs' => $renamed]);
+        return self::from([
+            ...$this->toArray(),
+            'programs' => $renamed,
+        ]);
     }
 
     /**

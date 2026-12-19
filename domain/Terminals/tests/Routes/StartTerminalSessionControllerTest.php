@@ -66,7 +66,11 @@ final class StartTerminalSessionControllerTest extends EngineTestCase
         $this->assertSame([TerminalDriver::class, Model::Luna], [$agent->driver, $agent->model]);
 
         $this->withToken(self::TOKEN)->postJson('/agent/mcp/v1', self::LIST_TOOLS)->assertOk();
-        $this->assertDatabaseHas('terminal_chats', ['start_code' => 'a1b2c3', 'agent_actor_id' => $run->actor_id]);
+
+        $this->assertDatabaseHas('terminal_chats', [
+            'start_code' => 'a1b2c3',
+            'agent_actor_id' => $run->actor_id,
+        ]);
     }
 
     public function test_an_account_the_journal_holds_is_never_given_to_a_program_on_the_machine(): void
@@ -89,7 +93,11 @@ final class StartTerminalSessionControllerTest extends EngineTestCase
         $run = DriverRun::query()->withToken(self::TOKEN)->firstOrFail();
 
         $this->assertDatabaseHas('agents', ['actor_id' => $run->actor_id]);
-        $this->assertDatabaseMissing('agents', ['actor_id' => $run->actor_id, 'account_id' => $heldAccountId]);
+
+        $this->assertDatabaseMissing('agents', [
+            'actor_id' => $run->actor_id,
+            'account_id' => $heldAccountId,
+        ]);
     }
 
     public function test_a_terminal_that_cannot_type_is_never_given_typing_and_its_chat_keeps_that(): void
@@ -108,7 +116,11 @@ final class StartTerminalSessionControllerTest extends EngineTestCase
         $response = $this->withToken($key)->withHeader('Journal-Typing', 'no')->postJson('/terminal/sessions', $chat);
 
         $response->assertOk()->assertJson(['deliveryMethod' => DeliveryMethod::Channel->value]);
-        $this->assertDatabaseHas('terminal_chats', ['start_code' => 'a1b2c3', 'can_type' => false]);
+
+        $this->assertDatabaseHas('terminal_chats', [
+            'start_code' => 'a1b2c3',
+            'can_type' => false,
+        ]);
     }
 
     public function test_a_terminal_that_can_type_is_given_the_programs_first_way(): void

@@ -26,9 +26,7 @@ final class CastClassWriter extends RefactorTool
     /**
      * The words of the files that can hold such a cast.
      */
-    private const array MENTIONS = [
-        "::class.':'",
-    ];
+    private const array MENTIONS = ["::class.':'"];
 
     /**
      * Spatie's collection of Data, which the journal's extends.
@@ -43,9 +41,7 @@ final class CastClassWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->nameCasts(...),
-        ];
+        return [$this->nameCasts(...)];
     }
 
     /**
@@ -103,9 +99,7 @@ final class CastClassWriter extends RefactorTool
                     new ToolFixtureCase(
                         'a cast joined with its class is named through asCast()',
                         new CastClassWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/CastClasses/Shelf.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/CastClasses/Shelf.php'],
                     ),
                 ];
             }

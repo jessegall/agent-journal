@@ -16,9 +16,7 @@ final class TerminalRun extends InteractiveRun
     /**
      * No approval or sandbox in the agent's own container.
      */
-    private const array OPTIONS = [
-        '--dangerously-bypass-approvals-and-sandbox',
-    ];
+    private const array OPTIONS = ['--dangerously-bypass-approvals-and-sandbox'];
 
     #[Override]
     protected function program(): string
@@ -38,17 +36,9 @@ final class TerminalRun extends InteractiveRun
         ];
 
         if ($this->sessionId->isEmpty()) {
-            return [
-                ...$options,
-                $prompt,
-            ];
+            return [...$options, $prompt];
         }
 
-        return [
-            'resume',
-            ...$options,
-            $this->sessionId(),
-            $prompt,
-        ];
+        return ['resume', ...$options, $this->sessionId(), $prompt];
     }
 }

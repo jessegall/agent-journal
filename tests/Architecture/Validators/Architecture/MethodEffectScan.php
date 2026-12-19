@@ -33,12 +33,7 @@ final readonly class MethodEffectScan extends CodeValidator
     /**
      * The functions that hand an event, a job or a broadcast to the framework.
      */
-    private const array DISPATCH_FUNCTIONS = [
-        'event',
-        'dispatch',
-        'dispatch_sync',
-        'broadcast',
-    ];
+    private const array DISPATCH_FUNCTIONS = ['event', 'dispatch', 'dispatch_sync', 'broadcast'];
 
     /**
      * The calls that end a query and fetch rows.

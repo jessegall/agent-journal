@@ -16,9 +16,7 @@ final readonly class AtMostComparison implements ScriptComparison
     #[Override]
     public static function words(): array
     {
-        return [
-            '<=',
-        ];
+        return ['<='];
     }
 
     #[Override]

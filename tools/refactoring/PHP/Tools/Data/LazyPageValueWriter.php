@@ -40,9 +40,7 @@ final class LazyPageValueWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->writeLazyValues(...),
-        ];
+        return [$this->writeLazyValues(...)];
     }
 
     /**
@@ -74,7 +72,10 @@ final class LazyPageValueWriter extends RefactorTool
             return;
         }
 
-        $closure = new ArrowFunction(['expr' => $hook->body, 'returnType' => $property->type]);
+        $closure = new ArrowFunction([
+            'expr' => $hook->body,
+            'returnType' => $property->type,
+        ]);
 
         $file->replace($hook->body, new StaticCall(new Name('Lazy'), 'closure', [new Arg($closure)]));
 
@@ -122,9 +123,7 @@ final class LazyPageValueWriter extends RefactorTool
                     new ToolFixtureCase(
                         'an object and a missing value of a get hook become lazy; a text, an Option and a resolved value are left',
                         new LazyPageValueWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/LazyPageValues/LetterPage.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/LazyPageValues/LetterPage.php'],
                     ),
                 ];
             }

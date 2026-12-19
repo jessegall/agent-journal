@@ -19,7 +19,10 @@ final class AddGithubCommandPageTest extends EngineTestCase
     {
         $account = $this->waitingAccount($this->actor());
 
-        $this->withSession(['setup.github' => ['accountId' => $account->id, 'importId' => null]])
+        $this->withSession(['setup.github' => [
+            'accountId' => $account->id,
+            'importId' => null,
+        ]])
             ->get(route('projects.add.github.command'))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component('dialog/Index')

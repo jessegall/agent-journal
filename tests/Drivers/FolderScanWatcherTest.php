@@ -81,7 +81,11 @@ final class FolderScanWatcherTest extends EngineTestCase
             'removed' => 1,
         ], collect($changes['src/notes.md'])->only('type', 'added', 'removed')->all());
 
-        $this->assertContains(['type' => 'del', 'text' => 'two'], $changes['src/notes.md']['entries']);
+        $this->assertContains([
+            'type' => 'del',
+            'text' => 'two',
+        ], $changes['src/notes.md']['entries']);
+
         $this->assertSame('create', $changes['fresh.txt']['type']);
     }
 
@@ -140,7 +144,11 @@ final class FolderScanWatcherTest extends EngineTestCase
         File::cleanDirectory($reports);
 
         $router = base_path('tests/Fixtures/FileScan/file-changes-journal.php');
-        $journal = MockServer::start($router, ['REPORT_FOLDER' => $reports, 'REFUSE_FILE' => "{$this->root}/refuse"]);
+
+        $journal = MockServer::start($router, [
+            'REPORT_FOLDER' => $reports,
+            'REFUSE_FILE' => "{$this->root}/refuse",
+        ]);
 
         File::put("{$this->root}/origin", $journal->address()."\n");
 

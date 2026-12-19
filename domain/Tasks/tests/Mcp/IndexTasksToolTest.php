@@ -19,15 +19,14 @@ final class IndexTasksToolTest extends EngineTestCase
     {
         $this->actor();
 
-        foreach ([
-            'First',
-            'Second',
-            'Third',
-        ] as $title) {
+        foreach (['First', 'Second', 'Third'] as $title) {
             $this->domain(TasksApi::class)->create(title: $title, brief: new Some('Do it.'));
         }
 
-        JournalServer::tool(IndexTasksTool::class, ['page' => 2, 'page_size' => 2])
+        JournalServer::tool(IndexTasksTool::class, [
+            'page' => 2,
+            'page_size' => 2,
+        ])
             ->assertHasNoErrors()
             ->assertSee(['"title":"First"', '"page":2', '"pageSize":2', '"total":3'])
             ->assertDontSee('"title":"Third"');

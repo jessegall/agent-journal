@@ -26,9 +26,7 @@ final class FindAttribute extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->findAttribute(...),
-        ];
+        return [$this->findAttribute(...)];
     }
 
     /**
@@ -67,9 +65,7 @@ final class FindAttribute extends RefactorTool
                     new ToolFixtureCase(
                         'One attribute is read with findAttribute.',
                         new FindAttribute(),
-                        [
-                            'tests/Fixtures/RefactorTools/FindAttribute/TargetReader.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/FindAttribute/TargetReader.php'],
                     ),
                 ];
             }

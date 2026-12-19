@@ -64,7 +64,10 @@ final class SetScriptStoreValueTest extends EngineTestCase
             new SetScriptStoreValueCommand(new Some($script->id), None::create(), None::create(), self::valueOf(1)),
         );
 
-        $this->assertDatabaseHas('script_store_values', ['script_id' => $script->id, 'actor_id' => null]);
+        $this->assertDatabaseHas('script_store_values', [
+            'script_id' => $script->id,
+            'actor_id' => null,
+        ]);
     }
 
     /**
@@ -74,9 +77,7 @@ final class SetScriptStoreValueTest extends EngineTestCase
     {
         return SetScriptStoreValueData::from([
             'name' => 'stops',
-            'value' => [
-                'value' => $value,
-            ],
+            'value' => ['value' => $value],
         ]);
     }
 }

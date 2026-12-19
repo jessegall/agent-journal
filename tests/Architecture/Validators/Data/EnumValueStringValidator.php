@@ -41,11 +41,7 @@ final readonly class EnumValueStringValidator extends CodeValidator
     /**
      * The module folders.
      */
-    private const array MODULE_FOLDERS = [
-        'Models',
-        'Events',
-        'Commands',
-    ];
+    private const array MODULE_FOLDERS = ['Models', 'Events', 'Commands'];
 
     // ----------[ Rule ]----------
 
@@ -265,9 +261,7 @@ final readonly class EnumValueStringValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'an event carrying its model\'s enum values as strings is found; one carrying the enum, and a command of another module, are kept',
-                        [
-                            'tests/Fixtures/EnumValueStringValidator',
-                        ],
+                        ['tests/Fixtures/EnumValueStringValidator'],
                         [
                             "tests/Fixtures/EnumValueStringValidator/Events/MoonUpdated.php:11\tTests\\Fixtures\\EnumValueStringValidator\\Events\\MoonUpdated carries phase as a string",
                             "tests/Fixtures/EnumValueStringValidator/Events/MoonUpdated.php:11\tTests\\Fixtures\\EnumValueStringValidator\\Events\\MoonUpdated carries previousPhase as a string",

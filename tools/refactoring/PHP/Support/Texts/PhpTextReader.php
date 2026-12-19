@@ -83,24 +83,12 @@ final readonly class PhpTextReader
     /**
      * The attributes whose text an agent reads.
      */
-    private const array TEXT_ATTRIBUTES = [
-        'Description',
-        'Help',
-        'Instructions',
-        'Title',
-    ];
+    private const array TEXT_ATTRIBUTES = ['Description', 'Help', 'Instructions', 'Title'];
 
     /**
      * The calls that write to a log.
      */
-    private const array LOG_CALLS = [
-        'debug',
-        'error',
-        'info',
-        'log',
-        'logged',
-        'warning',
-    ];
+    private const array LOG_CALLS = ['debug', 'error', 'info', 'log', 'logged', 'warning'];
 
     /**
      * The calls that take a name, a pattern or a query.
@@ -135,13 +123,7 @@ final readonly class PhpTextReader
     /**
      * A name with one of these words holds a shell command, a query or a marker the code replaces.
      */
-    private const array CODE_NAME_WORDS = [
-        'command',
-        'marker',
-        'query',
-        'selection',
-        'signature',
-    ];
+    private const array CODE_NAME_WORDS = ['command', 'marker', 'query', 'selection', 'signature'];
 
     /**
      * What a line of a Dockerfile starts with.

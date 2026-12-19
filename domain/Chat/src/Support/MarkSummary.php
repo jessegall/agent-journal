@@ -57,7 +57,10 @@ final readonly class MarkSummary
 
         foreach ($mark->shownDetails() as $detail) {
             foreach ($this->publicValueOf($detail) as $value) {
-                $details[] = ChatMarkDetailData::from(['label' => $detail->label, 'value' => $value]);
+                $details[] = ChatMarkDetailData::from([
+                    'label' => $detail->label,
+                    'value' => $value,
+                ]);
             }
         }
 

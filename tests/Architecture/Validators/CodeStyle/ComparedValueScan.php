@@ -86,10 +86,7 @@ final readonly class ComparedValueScan extends CodeValidator
     {
         return match (true) {
             $node instanceof Identical, $node instanceof NotIdentical,
-            $node instanceof Equal, $node instanceof NotEqual => [
-                $node->left,
-                $node->right,
-            ],
+            $node instanceof Equal, $node instanceof NotEqual => [$node->left, $node->right],
             $node instanceof Instanceof_ => [$node->class],
             $node instanceof Switch_ => array_values(array_filter(array_map(fn (Node\Stmt\Case_ $case) => $case->cond, $node->cases))),
             $node instanceof Match_ => array_merge(...array_map(fn (Node\MatchArm $arm) => $arm->conds ?? [], $node->arms)),
@@ -199,11 +196,9 @@ final readonly class ComparedValueScan extends CodeValidator
             {
                 $fixture = self::FIXTURES.'/Greeting.php';
 
-                $this->assertSame([
-                    "{$fixture}:18",
-                    "{$fixture}:24",
-                    "{$fixture}:31",
-                ], $this->validatesIn([base_path(self::FIXTURES)]));
+                $this->assertSame(["{$fixture}:18", "{$fixture}:24", "{$fixture}:31"], $this->validatesIn([
+                    base_path(self::FIXTURES),
+                ]));
             }
 
             /**
@@ -255,11 +250,7 @@ final readonly class ComparedValueScan extends CodeValidator
                 return [
                     'namespace' => $class->namespaceName(),
                     'folder' => dirname($class->fileName()->get()),
-                    'words' => [
-                        $provider->key(),
-                        $provider->programName(),
-                        ...$driverKeys,
-                    ],
+                    'words' => [$provider->key(), $provider->programName(), ...$driverKeys],
                 ];
             }
 

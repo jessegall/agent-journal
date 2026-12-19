@@ -32,8 +32,6 @@ final readonly class ContinueChat extends ItemAction
     #[Override]
     public function values(): array
     {
-        return [
-            'chat' => $this->chat,
-        ];
+        return ['chat' => $this->chat];
     }
 }

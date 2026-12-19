@@ -70,12 +70,7 @@ final readonly class MessageMenu implements ContextMenu, LazyMenu
      */
     public static function controls(): array
     {
-        return [
-            self::reply(),
-            self::quote(),
-            self::copy(),
-            self::react(),
-        ];
+        return [self::reply(), self::quote(), self::copy(), self::react()];
     }
 
     /**

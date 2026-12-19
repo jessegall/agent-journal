@@ -166,7 +166,10 @@ final class FolderDocker extends ChildModel
      */
     public function folder(): DockerStoreFolderData
     {
-        return DockerStoreFolderData::from(['storageId' => $this->storage_id, 'generation' => $this->generation]);
+        return DockerStoreFolderData::from([
+            'storageId' => $this->storage_id,
+            'generation' => $this->generation,
+        ]);
     }
 
     /**

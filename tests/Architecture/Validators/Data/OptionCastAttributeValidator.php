@@ -32,11 +32,7 @@ final readonly class OptionCastAttributeValidator extends CodeValidator
     /**
      * The attributes of laravel-data that name a cast or a transformer.
      */
-    private const array CAST_ATTRIBUTES = [
-        'WithCast',
-        'WithTransformer',
-        'WithCastAndTransformer',
-    ];
+    private const array CAST_ATTRIBUTES = ['WithCast', 'WithTransformer', 'WithCastAndTransformer'];
 
     // ----------[ Rule ]----------
 
@@ -143,13 +139,8 @@ final readonly class OptionCastAttributeValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'an attribute that names OptionCast alone is found; one that names the class it holds is not',
-                        [
-                            'tests/Fixtures/OptionCastAttributes',
-                        ],
-                        [
-                            "18\tWithCastAndTransformer names OptionCast",
-                            "21\tWithCast names OptionCast",
-                        ],
+                        ['tests/Fixtures/OptionCastAttributes'],
+                        ["18\tWithCastAndTransformer names OptionCast", "21\tWithCast names OptionCast"],
                     ),
                 ];
             }

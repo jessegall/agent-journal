@@ -16,7 +16,10 @@ final class CancelLocalProjectSetupControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->post('/setup/local', ['next' => '/chats/new', 'startsChat' => true]);
+        $this->post('/setup/local', [
+            'next' => '/chats/new',
+            'startsChat' => true,
+        ]);
 
         $this->from('/chats/new')->delete('/setup/local')->assertRedirect('/chats/new');
 

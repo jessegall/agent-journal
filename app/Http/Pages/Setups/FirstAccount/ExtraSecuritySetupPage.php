@@ -63,6 +63,8 @@ final class ExtraSecuritySetupPage extends SetupStepPageLayout
     #[Override]
     protected function primary(): Option
     {
-        return new Some(SetupActionData::from(['label' => __('core.pages.setups.first_account.extra_security.primary.label')]));
+        return new Some(SetupActionData::from([
+            'label' => __('core.pages.setups.first_account.extra_security.primary.label'),
+        ]));
     }
 }

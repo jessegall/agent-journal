@@ -68,9 +68,7 @@ final class ProfileAccessData extends JournalData
      */
     public static function messages(): array
     {
-        return [
-            'canDispatchSubagents.accepted_if' => __('profiles.refused.journal_required'),
-        ];
+        return ['canDispatchSubagents.accepted_if' => __('profiles.refused.journal_required')];
     }
 
     /**
@@ -178,7 +176,10 @@ final class ProfileAccessData extends JournalData
         if ($this->isOutsideList($name)) {
             $allowed = implode(', ', $this->journalTools);
 
-            return new Some(__('profiles.access.refusal_of_journal_tool', ['name' => $name, 'allowed' => $allowed]));
+            return new Some(__('profiles.access.refusal_of_journal_tool', [
+                'name' => $name,
+                'allowed' => $allowed,
+            ]));
         }
 
         if ($name === self::PROCESS_TOOL) {
@@ -211,7 +212,10 @@ final class ProfileAccessData extends JournalData
         $labels = array_map(static fn (ToolType $allowed): string => $allowed->label(), $this->tools);
         $allowed = Arr::join($labels, ', ', ' and ');
 
-        return new Some(__('profiles.access.refusal_of_tool', ['label' => $type->label(), 'allowed' => $allowed]));
+        return new Some(__('profiles.access.refusal_of_tool', [
+            'label' => $type->label(),
+            'allowed' => $allowed,
+        ]));
     }
 
     /**

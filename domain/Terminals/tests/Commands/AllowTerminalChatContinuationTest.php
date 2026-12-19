@@ -101,7 +101,10 @@ final class AllowTerminalChatContinuationTest extends EngineTestCase
      */
     private static function reconnectOf(TerminalChat $chat, int $version, string $token = 'a-new-token'): ReconnectTerminalChatCommand
     {
-        $proof = ContinuationProofData::from(['secretDigest' => hash('sha256', self::SECRET), 'version' => $version]);
+        $proof = ContinuationProofData::from([
+            'secretDigest' => hash('sha256', self::SECRET),
+            'version' => $version,
+        ]);
 
         $tokenHash = DriverRun::hashOf($token);
 

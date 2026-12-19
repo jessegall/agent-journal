@@ -120,22 +120,13 @@ final readonly class HandlerAssertValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a handler calling an assert, on a model or its class, is found, and a model calling its own is not',
-                        [
-                            'tests/Fixtures/HandlerAsserts',
-                        ],
-                        [
-                            "14\tFlyKiteHandler calls assertTied",
-                            "15\tFlyKiteHandler calls assertLaunchable",
-                        ],
+                        ['tests/Fixtures/HandlerAsserts'],
+                        ["14\tFlyKiteHandler calls assertTied", "15\tFlyKiteHandler calls assertLaunchable"],
                     ),
                     new FixtureCase(
                         'a handler that checks and throws itself is found',
-                        [
-                            'tests/Fixtures/HandlerThrows',
-                        ],
-                        [
-                            "15\tLandKiteHandler throws",
-                        ],
+                        ['tests/Fixtures/HandlerThrows'],
+                        ["15\tLandKiteHandler throws"],
                     ),
                 ];
             }

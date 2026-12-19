@@ -230,9 +230,7 @@ final readonly class ForeignWriteValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a handler that writes in another domain without being Atomic is found, passing on and creating too; an Atomic command and reading are not',
-                        [
-                            'tests/Fixtures/ForeignWrites',
-                        ],
+                        ['tests/Fixtures/ForeignWrites'],
                         [
                             "CreateLibraryHandler\tReadersApi::create, LettersApi::create",
                             "MoveShelfHandler\tReadersApi::update",

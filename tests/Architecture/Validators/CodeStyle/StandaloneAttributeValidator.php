@@ -133,13 +133,8 @@ final readonly class StandaloneAttributeValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'an attribute sharing its line with a property or promoted parameter is found',
-                        [
-                            'tests/Fixtures/StandaloneAttributes/Card.php',
-                        ],
-                        [
-                            "12\tan attribute shares its line",
-                            "18\tan attribute shares its line",
-                        ],
+                        ['tests/Fixtures/StandaloneAttributes/Card.php'],
+                        ["12\tan attribute shares its line", "18\tan attribute shares its line"],
                     ),
                 ];
             }

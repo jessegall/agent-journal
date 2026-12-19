@@ -45,7 +45,13 @@ final class CreateScriptTest extends EngineTestCase
         ])));
 
         $this->assertSame('Review', $script->name);
-        $this->assertDatabaseHas('script_revisions', ['script_id' => $script->id, 'number' => 1, 'source' => $source]);
+
+        $this->assertDatabaseHas('script_revisions', [
+            'script_id' => $script->id,
+            'number' => 1,
+            'source' => $source,
+        ]);
+
         $this->assertRaised(ScriptCreated::class);
     }
 
@@ -145,7 +151,11 @@ final class CreateScriptTest extends EngineTestCase
         $this->actor();
 
         $binding = $this->bindingOf($this->profile()->id);
-        $data = CreateScriptData::from(['name' => 'Profile', 'source' => self::STOP_SOURCE]);
+
+        $data = CreateScriptData::from([
+            'name' => 'Profile',
+            'source' => self::STOP_SOURCE,
+        ]);
 
         $script = $this->dispatch(new CreateScriptCommand(new Some($binding->toText()), $data));
 
@@ -172,18 +182,28 @@ final class CreateScriptTest extends EngineTestCase
 
         $this->actor();
 
-        $data = CreateScriptData::from(['name' => 'Shared', 'source' => self::STOP_SOURCE]);
+        $data = CreateScriptData::from([
+            'name' => 'Shared',
+            'source' => self::STOP_SOURCE,
+        ]);
 
         $this->dispatch(new CreateScriptCommand(new Some($binding->toText()), $data));
 
-        $this->assertDatabaseHas('scripts', ['name' => 'Shared', 'binding_id' => $binding->id]);
+        $this->assertDatabaseHas('scripts', [
+            'name' => 'Shared',
+            'binding_id' => $binding->id,
+        ]);
     }
 
     public function test_a_script_of_a_record_no_domain_registers_is_refused(): void
     {
         $this->actor();
 
-        $data = CreateScriptData::from(['name' => 'Nowhere', 'source' => self::STOP_SOURCE]);
+        $data = CreateScriptData::from([
+            'name' => 'Nowhere',
+            'source' => self::STOP_SOURCE,
+        ]);
+
         $command = new CreateScriptCommand(new Some('planet:01ARZ3NDEKTSV4RRFFQ69G5FAV'), $data);
 
         $this->assertThrows(fn () => $this->dispatch($command), ScriptRefused::class);

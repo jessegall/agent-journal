@@ -98,22 +98,25 @@ final class ImageShowPageTest extends EngineTestCase
             ->where('image.statusLine', __('toolkits.image.installing', ['name' => 'Both-Kit']))
             ->where('image.steps.count', 3)
             ->where('image.steps.done', 0)
-            ->where('image.steps.line', __('toolkits.image.step', ['step' => 1, 'count' => 3])));
+            ->where('image.steps.line', __('toolkits.image.step', [
+                'step' => 1,
+                'count' => 3,
+            ])));
     }
 
     public function test_a_command_that_did_not_pass_its_probe_is_shown_as_left_out(): void
     {
-        $this->app->make(DockerService::class)->containerExitCodes = [
-            0,
-            0,
-            127,
-        ];
+        $this->app->make(DockerService::class)->containerExitCodes = [0, 0, 127];
 
         $this->saveKits($this->profile, 0, ['both-kit@1']);
 
         $this->openImage(fn (AssertableInertia $page) => $page
             ->where('image.state.label', __('toolkits.states.partial'))
-            ->where('image.blocks.0.commands.1', ['name' => 'extra', 'isLeftOut' => true, 'isClashing' => false])
+            ->where('image.blocks.0.commands.1', [
+                'name' => 'extra',
+                'isLeftOut' => true,
+                'isClashing' => false,
+            ])
             ->where('image.blocks.0.mark.label', __('toolkits.blocks.left_out', ['commands' => 'extra']))
             ->where('image.repair.output', "extra\nexit 127")
             ->missing('image.repair.previousSave'));
@@ -241,7 +244,10 @@ final class ImageShowPageTest extends EngineTestCase
      */
     private function draftAddress(array $chosen): string
     {
-        return route('profiles.images.show', ['profile' => $this->profile->id, 'chosen' => $chosen]);
+        return route('profiles.images.show', [
+            'profile' => $this->profile->id,
+            'chosen' => $chosen,
+        ]);
     }
 
     /**

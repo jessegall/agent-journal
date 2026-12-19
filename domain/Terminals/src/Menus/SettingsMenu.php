@@ -98,18 +98,11 @@ final class SettingsMenu extends TerminalMenu
         $back = new GoBack();
 
         if ($this->switchKey === 'off') {
-            return [
-                $edit,
-                $back,
-            ];
+            return [$edit, $back];
         }
 
         $switch = new ReturnToProgram($this->program, $this->switchKey);
 
-        return [
-            $edit,
-            $switch,
-            $back,
-        ];
+        return [$edit, $switch, $back];
     }
 }

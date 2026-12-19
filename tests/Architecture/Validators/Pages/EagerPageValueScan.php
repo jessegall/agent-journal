@@ -116,10 +116,7 @@ final readonly class EagerPageValueScan extends CodeValidator
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
             public function test_every_page_value_beyond_a_scalar_is_lazy(): void
             {
-                $folders = [
-                    base_path('app'),
-                    ...DomainFileReader::domainCode(),
-                ];
+                $folders = [base_path('app'), ...DomainFileReader::domainCode()];
 
                 $this->assertNoResults(
                     $this->faultsIn($folders),

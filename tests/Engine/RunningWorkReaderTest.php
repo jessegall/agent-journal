@@ -102,12 +102,7 @@ final class RunningWorkReaderTest extends EngineTestCase
 
         $this->record($runId, 'Stop', HookResponse::neutral());
 
-        $this->assertSame([
-            0,
-            1,
-            1,
-            0,
-        ], [
+        $this->assertSame([0, 1, 1, 0], [
             count($afterStart),
             count($inTurn),
             count($afterRefusedStop),

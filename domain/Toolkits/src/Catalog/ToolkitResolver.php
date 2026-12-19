@@ -56,7 +56,11 @@ final readonly class ToolkitResolver
         $pin = $entry->reference->pin();
         $linked = array_values($entry->linkedPins());
         $loaded = $this->loaded($linked, $entriesOf, [$pin => true]);
-        $resolution = new Resolution([...$loaded, $pin => $entry], $this->driverPrograms());
+
+        $resolution = new Resolution([
+            ...$loaded,
+            $pin => $entry,
+        ], $this->driverPrograms());
 
         $this->visit($entry, [], $resolution);
 
@@ -86,10 +90,7 @@ final readonly class ToolkitResolver
 
             $found = $entriesOf($pending);
 
-            $loaded = [
-                ...$loaded,
-                ...$found,
-            ];
+            $loaded = [...$loaded, ...$found];
 
             if (count($loaded) > Resolution::MOST_ENTRIES) {
                 throw ToolkitRefused::tooLarge([]);
@@ -113,10 +114,7 @@ final readonly class ToolkitResolver
         $pins = [];
 
         foreach ($entries as $entry) {
-            $pins = [
-                ...$pins,
-                ...$entry->linkedPins(),
-            ];
+            $pins = [...$pins, ...$entry->linkedPins()];
         }
 
         return array_values(array_diff_key($pins, $visited));

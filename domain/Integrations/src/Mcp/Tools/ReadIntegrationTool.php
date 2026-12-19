@@ -26,10 +26,7 @@ final class ReadIntegrationTool extends JournalTool implements SensitiveTool
     /**
      * The arguments the tool takes.
      */
-    private const array ARGUMENTS = [
-        'operation',
-        'words',
-    ];
+    private const array ARGUMENTS = ['operation', 'words'];
 
     /**
      * The most characters the words hold.
@@ -57,7 +54,11 @@ final class ReadIntegrationTool extends JournalTool implements SensitiveTool
             return Response::error($refusal->getMessage());
         }
 
-        return Response::json(['external' => true, 'limit' => IntegrationClient::ITEM_LIMIT, 'items' => $items]);
+        return Response::json([
+            'external' => true,
+            'limit' => IntegrationClient::ITEM_LIMIT,
+            'items' => $items,
+        ]);
     }
 
     /**

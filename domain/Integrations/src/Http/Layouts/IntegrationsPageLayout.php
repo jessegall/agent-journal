@@ -117,7 +117,10 @@ abstract class IntegrationsPageLayout extends ListPageLayout
         $connected = IntegrationAccount::query()->withStatus(IntegrationAccountStatus::Connected)->count();
         $waiting = IntegrationAccount::query()->withStatus(IntegrationAccountStatus::Waiting)->count();
 
-        return new Some(__('integrations.landing.line', ['connected' => $connected, 'waiting' => $waiting]));
+        return new Some(__('integrations.landing.line', [
+            'connected' => $connected,
+            'waiting' => $waiting,
+        ]));
     }
 
     /**

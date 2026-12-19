@@ -49,18 +49,12 @@ final readonly class ToolDataValidator extends CodeValidator
     /**
      * The value endings.
      */
-    private const array VALUE_ENDINGS = [
-        'Data',
-        'Dto',
-    ];
+    private const array VALUE_ENDINGS = ['Data', 'Dto'];
 
     /**
      * The names a class uses for itself in a static call.
      */
-    private const array SELF_CLASS_NAMES = [
-        'self',
-        'static',
-    ];
+    private const array SELF_CLASS_NAMES = ['self', 'static'];
 
     // ----------[ Rule ]----------
 
@@ -136,10 +130,7 @@ final readonly class ToolDataValidator extends CodeValidator
 
             foreach ($request === null ? [] : self::buildsIn($method) as $build) {
                 if (! self::isFromRequest($build, $request) && ! self::isFromRecord($build, $method, $request)) {
-                    $builds[] = [
-                        $method,
-                        $build,
-                    ];
+                    $builds[] = [$method, $build];
                 }
             }
         }
@@ -170,11 +161,7 @@ final readonly class ToolDataValidator extends CodeValidator
                 $built = $isFed ? self::valueClassOf($class, $call, $file) : null;
 
                 if ($built !== null) {
-                    $builds[] = [
-                        $method,
-                        $call,
-                        $built,
-                    ];
+                    $builds[] = [$method, $call, $built];
                 }
             }
         }
@@ -191,9 +178,7 @@ final readonly class ToolDataValidator extends CodeValidator
      */
     private static function requestValuesIn(ClassMethod $method, string $request): array
     {
-        $names = [
-            $request,
-        ];
+        $names = [$request];
 
         foreach (NodeIndex::findInstanceOf($method->stmts ?? [], Assign::class) as $assign) {
             $isLocal = $assign->var instanceof Variable && is_string($assign->var->name);
@@ -359,9 +344,7 @@ final readonly class ToolDataValidator extends CodeValidator
             $type = $class->getMethod($method)?->returnType;
 
             if ($type instanceof Name) {
-                return [
-                    CodebaseTree::resolvedNameOf($type),
-                ];
+                return [CodebaseTree::resolvedNameOf($type)];
             }
 
             return [];
@@ -413,10 +396,7 @@ final readonly class ToolDataValidator extends CodeValidator
     {
         $builds = [];
 
-        foreach ([
-            StaticCall::class,
-            New_::class,
-        ] as $type) {
+        foreach ([StaticCall::class, New_::class] as $type) {
             foreach (NodeIndex::findInstanceOf($method->stmts ?? [], $type) as $build) {
                 if ($build->class instanceof Name && Str::endsWith($build->class->getLast(), self::VALUE_ENDINGS)) {
                     $builds[] = $build;
@@ -501,9 +481,7 @@ final readonly class ToolDataValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a value class built by hand is found, one built from the request is not',
-                        [
-                            self::TOOL,
-                        ],
+                        [self::TOOL],
                         [
                             self::TOOL.":18\tcommandFor() builds LabelData",
                             self::TOOL.":21\tcommandFor() builds TagNoteData",
@@ -520,15 +498,9 @@ final readonly class ToolDataValidator extends CodeValidator
                     ),
                     new FixtureCase(
                         'a helper given the request\'s values that gives back a value class is found, others are not',
-                        [
-                            self::HELPER_TOOL,
-                        ],
-                        [
-                            self::HELPER_TOOL.":22\tcommandFor() builds NoteDraftData through draft()",
-                        ],
-                        leftAfterTool: [
-                            self::HELPER_TOOL.":22\tcommandFor() builds NoteDraftData through draft()",
-                        ],
+                        [self::HELPER_TOOL],
+                        [self::HELPER_TOOL.":22\tcommandFor() builds NoteDraftData through draft()"],
+                        leftAfterTool: [self::HELPER_TOOL.":22\tcommandFor() builds NoteDraftData through draft()"],
                     ),
                 ];
             }

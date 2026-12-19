@@ -44,9 +44,7 @@ final class UndockItemsTest extends EngineTestCase
 
         $this->dispatch(new UpdateDockItemCommand($firstInboxId, $pinned->id, UpdateDockItemData::from([
             'version' => 1,
-            'state' => [
-                'isPinned' => true,
-            ],
+            'state' => ['isPinned' => true],
         ])));
 
         $this->dispatch(new UndockItemsCommand($record, UndockItemsData::now()));
@@ -76,16 +74,12 @@ final class UndockItemsTest extends EngineTestCase
 
         $this->dispatch(new UpdateDockItemCommand($firstInboxId, $pinned->id, UpdateDockItemData::from([
             'version' => 1,
-            'state' => [
-                'isPinned' => true,
-            ],
+            'state' => ['isPinned' => true],
         ])));
 
         $this->dispatch(new UpdateDockItemCommand($thirdInboxId, $changed->id, UpdateDockItemData::from([
             'version' => 1,
-            'state' => [
-                'isPinned' => false,
-            ],
+            'state' => ['isPinned' => false],
         ])));
 
         $this->app->call([new CloseRecordDockLater($record, $versions, 5), 'handle']);

@@ -116,10 +116,7 @@ final readonly class ArgumentReorderer
             }
         }
 
-        $call->args = [
-            ...self::placedArguments($placed, $method),
-            ...$named,
-        ];
+        $call->args = [...self::placedArguments($placed, $method), ...$named];
     }
 
     /**

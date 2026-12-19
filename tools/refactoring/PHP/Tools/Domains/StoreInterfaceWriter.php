@@ -35,9 +35,7 @@ final class StoreInterfaceWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->addStoreInterface(...),
-        ];
+        return [$this->addStoreInterface(...)];
     }
 
     /**
@@ -82,9 +80,7 @@ final class StoreInterfaceWriter extends RefactorTool
                     new ToolFixtureCase(
                         'Every class named Store implements ResourceStore.',
                         new StoreInterfaceWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/StoreInterfaces/Stores.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/StoreInterfaces/Stores.php'],
                     ),
                 ];
             }

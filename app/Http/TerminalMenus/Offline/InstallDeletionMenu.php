@@ -20,10 +20,7 @@ abstract class InstallDeletionMenu extends InstallChoiceMenu
     #[Override]
     protected function lines(): array
     {
-        return [
-            '{state.existing_folder}',
-            $this->text('deleted'),
-        ];
+        return ['{state.existing_folder}', $this->text('deleted')];
     }
 
     /**
@@ -37,10 +34,6 @@ abstract class InstallDeletionMenu extends InstallChoiceMenu
         [$folder, $deleted] = $this->lines();
         [$keep, $delete] = $this->choices();
 
-        return [
-            Menu::text([$folder]),
-            Menu::confirm($this->title(), $deleted, $keep, $delete),
-            Menu::confirmKeys(),
-        ];
+        return [Menu::text([$folder]), Menu::confirm($this->title(), $deleted, $keep, $delete), Menu::confirmKeys()];
     }
 }

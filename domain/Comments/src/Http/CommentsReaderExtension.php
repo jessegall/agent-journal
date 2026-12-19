@@ -44,9 +44,7 @@ final readonly class CommentsReaderExtension implements ReaderExtension
     public function reloadSignals(RecordReference $record): array
     {
         if (CommentableRecord::allows($record)) {
-            return [
-                CommentEvent::class,
-            ];
+            return [CommentEvent::class];
         }
 
         return [];
@@ -68,7 +66,10 @@ final readonly class CommentsReaderExtension implements ReaderExtension
         $older = $total - $newest->count();
 
         if ($older > 0) {
-            array_unshift($lines, ReaderLineData::from(['text' => trans_choice('comments.reader_extension.older', $older, ['count' => $older])]));
+            $text = trans_choice('comments.reader_extension.older', $older, ['count' => $older]);
+            $olderLine = ReaderLineData::from(['text' => $text]);
+
+            array_unshift($lines, $olderLine);
         }
 
         return $reader->withTotalFactSection(__('comments.reader_extension.section'), $lines, $total);
@@ -110,9 +111,6 @@ final readonly class CommentsReaderExtension implements ReaderExtension
 
         $replied = Comment::query()->onRecord($record)->whereKey($repliedIds)->pluck('number', 'id')->all();
 
-        return [
-            ...$replied,
-            ...$shown,
-        ];
+        return [...$replied, ...$shown];
     }
 }

@@ -30,11 +30,7 @@ final class RecordReadHoister extends RefactorTool
     /**
      * The query calls that read one row or fail.
      */
-    private const array RECORD_READS = [
-        'findOrFail',
-        'firstOrFail',
-        'sole',
-    ];
+    private const array RECORD_READS = ['findOrFail', 'firstOrFail', 'sole'];
 
     /**
      * The call on a read that stays in its expression: the read's own resource.
@@ -49,9 +45,7 @@ final class RecordReadHoister extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->hoistRecordReads(...),
-        ];
+        return [$this->hoistRecordReads(...)];
     }
 
     /**
@@ -140,9 +134,7 @@ final class RecordReadHoister extends RefactorTool
                     new ToolFixtureCase(
                         'a call on a row read gets the read as a local named after the model; the read\'s resource and a taken name stay',
                         new RecordReadHoister(),
-                        [
-                            'tests/Fixtures/RefactorTools/RowReadLocals/ShelfReader.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/RowReadLocals/ShelfReader.php'],
                     ),
                 ];
             }

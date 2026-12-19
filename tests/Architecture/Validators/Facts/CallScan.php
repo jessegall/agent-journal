@@ -153,10 +153,7 @@ final readonly class CallScan extends CodeValidator
 
             public function test_no_test_fakes_every_event(): void
             {
-                $folders = [
-                    base_path('tests'),
-                    ...DomainFileReader::domainFolders('tests'),
-                ];
+                $folders = [base_path('tests'), ...DomainFileReader::domainFolders('tests')];
 
                 $bare = [];
 

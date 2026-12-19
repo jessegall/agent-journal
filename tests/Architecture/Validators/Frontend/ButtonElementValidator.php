@@ -44,18 +44,13 @@ final readonly class ButtonElementValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.vue',
-        ];
+        return ['*.vue'];
     }
 
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('resources/js'),
-            base_path('domain'),
-        ];
+        return [base_path('resources/js'), base_path('domain')];
     }
 
     #[Override]
@@ -95,12 +90,8 @@ final readonly class ButtonElementValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a button element is found, a button component is fine',
-                        [
-                            'tests/Fixtures/ButtonElement/NoteActions.vue',
-                        ],
-                        [
-                            'tests/Fixtures/ButtonElement/NoteActions.vue:10',
-                        ],
+                        ['tests/Fixtures/ButtonElement/NoteActions.vue'],
+                        ['tests/Fixtures/ButtonElement/NoteActions.vue:10'],
                     ),
                 ];
             }

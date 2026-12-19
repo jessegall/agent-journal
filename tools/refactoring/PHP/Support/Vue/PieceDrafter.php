@@ -101,10 +101,7 @@ final class PieceDrafter
     private function draft(): PieceDraft
     {
         foreach ($this->piece->around as $element) {
-            $this->scope = [
-                ...$this->scope,
-                ...$this->template->namesGivenBy($element, $this->scope),
-            ];
+            $this->scope = [...$this->scope, ...$this->template->namesGivenBy($element, $this->scope)];
         }
 
         foreach ($this->piece->elements() as $element) {
@@ -308,12 +305,7 @@ final class PieceDrafter
             return false;
         }
 
-        $before = [
-            $this->imports,
-            $this->values,
-            $this->declarations,
-            $this->typeNames,
-        ];
+        $before = [$this->imports, $this->values, $this->declarations, $this->typeNames];
 
         $this->declarations[$name] = $declaration;
 
@@ -335,10 +327,7 @@ final class PieceDrafter
     {
         $script = substr($this->piece->file->code, 0, (int) strpos($this->piece->file->code, '</script>'));
 
-        foreach ([
-            ...$this->declarations,
-            $declaration,
-        ] as $moved) {
+        foreach ([...$this->declarations, $declaration] as $moved) {
             $script = Str::remove($moved->code, $script);
         }
 

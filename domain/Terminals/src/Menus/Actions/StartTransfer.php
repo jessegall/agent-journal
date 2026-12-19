@@ -32,8 +32,6 @@ final readonly class StartTransfer extends ItemAction
     #[Override]
     public function values(): array
     {
-        return [
-            'direction' => $this->direction,
-        ];
+        return ['direction' => $this->direction];
     }
 }

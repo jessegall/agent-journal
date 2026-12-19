@@ -26,9 +26,7 @@ final class ClearAgentStoreControllerTest extends EngineTestCase
 
         $data = SetScriptStoreValueData::from([
             'name' => 'reviews',
-            'value' => [
-                'value' => 1,
-            ],
+            'value' => ['value' => 1],
         ]);
 
         $this->dispatch(new SetScriptStoreValueCommand(None::create(), new Some($agent->actorId), None::create(), $data));

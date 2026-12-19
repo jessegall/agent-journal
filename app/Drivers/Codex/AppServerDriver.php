@@ -29,10 +29,7 @@ final readonly class AppServerDriver implements Driver
     /**
      * The arguments.
      */
-    private const array ARGUMENTS = [
-        'app-server',
-        '--stdio',
-    ];
+    private const array ARGUMENTS = ['app-server', '--stdio'];
 
     public function __construct(private ProgramLauncher $launcher) {}
 

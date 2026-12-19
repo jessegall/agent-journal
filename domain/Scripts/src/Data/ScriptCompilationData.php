@@ -41,7 +41,10 @@ final class ScriptCompilationData extends JournalData
         $problems = array_map(self::problemOf(...), ScriptValidator::problemsOf($parsed));
 
         if (! $parsed->hasHandlerWithoutScope()) {
-            return self::from(['problems' => $problems, 'flows' => $parsed->handlers]);
+            return self::from([
+                'problems' => $problems,
+                'flows' => $parsed->handlers,
+            ]);
         }
 
         return self::from([

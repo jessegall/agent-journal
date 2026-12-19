@@ -32,7 +32,9 @@ final class TransferScriptTest extends EngineTestCase
     {
         $this->docker = RecordedDocker::missing();
 
-        $run = $this->docker->run(dirname(__DIR__).'/Fixtures/TerminalMenu/transfer-stop.sh', ['RELEASE' => dirname(__DIR__, 2)]);
+        $run = $this->docker->run(dirname(__DIR__).'/Fixtures/TerminalMenu/transfer-stop.sh', [
+            'RELEASE' => dirname(__DIR__, 2),
+        ]);
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
 

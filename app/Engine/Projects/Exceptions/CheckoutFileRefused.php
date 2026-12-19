@@ -30,7 +30,9 @@ final class CheckoutFileRefused extends DomainRefusal
      */
     public static function outside(string $path): self
     {
-        return new self('checkout_file.outside', __('core.engine.projects.checkout_file_refused.outside', ['path' => $path]));
+        return new self('checkout_file.outside', __('core.engine.projects.checkout_file_refused.outside', [
+            'path' => $path,
+        ]));
     }
 
     /**
@@ -38,7 +40,9 @@ final class CheckoutFileRefused extends DomainRefusal
      */
     public static function private(string $path): self
     {
-        return new self('checkout_file.private', __('core.engine.projects.checkout_file_refused.private', ['path' => $path]));
+        return new self('checkout_file.private', __('core.engine.projects.checkout_file_refused.private', [
+            'path' => $path,
+        ]));
     }
 
     /**
@@ -46,7 +50,9 @@ final class CheckoutFileRefused extends DomainRefusal
      */
     public static function changed(string $path): self
     {
-        return new self('checkout_file.changed', __('core.engine.projects.checkout_file_refused.changed', ['path' => $path]));
+        return new self('checkout_file.changed', __('core.engine.projects.checkout_file_refused.changed', [
+            'path' => $path,
+        ]));
     }
 
     /**

@@ -121,10 +121,7 @@ final class ToolkitsIndexPageTest extends EngineTestCase
         $review = $this->reviewOf([
             'mode' => 'create',
             'named' => 'Data work',
-            'picks' => [
-                'rg@1',
-                'python-toolkit@1',
-            ],
+            'picks' => ['rg@1', 'python-toolkit@1'],
         ]);
 
         $this->assertSame('data-work', $review['key']);
@@ -142,25 +139,29 @@ final class ToolkitsIndexPageTest extends EngineTestCase
 
         $this->post(ReaderActionAddress::withoutRecord(CreateToolkitEntryCommand::class), [
             'name' => 'Data work',
-            'contents' => [
-                'rg@1',
-                'python-toolkit@1',
-            ],
+            'contents' => ['rg@1', 'python-toolkit@1'],
             'preview' => $review['preview'],
         ])->assertRedirect(route('toolkits.show', $this->entryWithKey('data-work')->id));
     }
 
     public function test_the_review_says_what_stops_a_toolkit_and_gives_a_second_one_of_a_name_its_toolkit_key(): void
     {
-        $this->assertNull($this->reviewOf(['mode' => 'create', 'named' => '', 'picks' => ['rg@1']])['preview']);
-        $this->assertNull($this->reviewOf(['mode' => 'create', 'named' => 'Empty', 'picks' => []])['preview']);
+        $this->assertNull($this->reviewOf([
+            'mode' => 'create',
+            'named' => '',
+            'picks' => ['rg@1'],
+        ])['preview']);
+
+        $this->assertNull($this->reviewOf([
+            'mode' => 'create',
+            'named' => 'Empty',
+            'picks' => [],
+        ])['preview']);
 
         $this->assertSame('search-2', $this->reviewOf([
             'mode' => 'create',
             'named' => 'Search',
-            'picks' => [
-                'fd@1',
-            ],
+            'picks' => ['fd@1'],
         ])['key']);
     }
 

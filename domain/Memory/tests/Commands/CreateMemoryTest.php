@@ -41,7 +41,10 @@ final class CreateMemoryTest extends EngineTestCase
     {
         $this->actor();
 
-        $command = new CreateMemoryCommand(CreateMemoryData::from(['text' => '  ', 'weight' => 9]));
+        $command = new CreateMemoryCommand(CreateMemoryData::from([
+            'text' => '  ',
+            'weight' => 9,
+        ]));
 
         $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
         $this->assertDatabaseCount('memories', 0);

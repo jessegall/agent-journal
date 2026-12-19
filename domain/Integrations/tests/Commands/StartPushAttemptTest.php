@@ -48,7 +48,9 @@ final class StartPushAttemptTest extends EngineTestCase
 
         $this->expectExceptionObject(RepositoryPublicationRefused::ended());
 
-        $this->dispatch(new StartPushAttemptCommand($publicationId, StartPushAttemptData::from(['tokenDigest' => self::DIGEST])));
+        $this->dispatch(new StartPushAttemptCommand($publicationId, StartPushAttemptData::from([
+            'tokenDigest' => self::DIGEST,
+        ])));
     }
 
     /**

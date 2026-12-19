@@ -22,10 +22,7 @@ final readonly class ServedRequestRecorder
      *
      * @var list<string>
      */
-    private const array LEFT_OUT_PATHS = [
-        '_boost/browser-logs',
-        'up',
-    ];
+    private const array LEFT_OUT_PATHS = ['_boost/browser-logs', 'up'];
 
     /**
      * The most characters of a method and a path the log keeps.

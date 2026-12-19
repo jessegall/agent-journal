@@ -22,11 +22,7 @@ final readonly class StepRecipeReader
     /**
      * The lock files.
      */
-    private const array LOCK_FILES = [
-        'Dockerfile',
-        'files.lock',
-        'commands.lock',
-    ];
+    private const array LOCK_FILES = ['Dockerfile', 'files.lock', 'commands.lock'];
 
     public function __construct(
         private Filesystem $files,

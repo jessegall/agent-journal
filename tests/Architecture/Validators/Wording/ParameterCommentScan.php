@@ -109,7 +109,9 @@ final readonly class ParameterCommentScan extends CodeValidator
             public function fixtures(): array
             {
                 return [
-                    new FixtureCase('a comment among parameters is reported and a divider is not', ['tests/Fixtures/ParameterComments'], [16]),
+                    new FixtureCase('a comment among parameters is reported and a divider is not', ['tests/Fixtures/ParameterComments'], [
+                        16,
+                    ]),
                 ];
             }
 

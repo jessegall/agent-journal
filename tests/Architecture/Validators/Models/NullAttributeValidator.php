@@ -90,12 +90,8 @@ final readonly class NullAttributeValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'null in $attributes is found; Option::NONE and a plain default are not',
-                        [
-                            'tests/Fixtures/NullAttributes',
-                        ],
-                        [
-                            '19',
-                        ],
+                        ['tests/Fixtures/NullAttributes'],
+                        ['19'],
                         [],
                     ),
                 ];

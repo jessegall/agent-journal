@@ -38,10 +38,7 @@ final readonly class TestNameValidator extends CodeValidator
      * The words that say what kind of class a subject is, which its test's name may leave out: CreateTaskTest tests
      * CreateTaskCommand.
      */
-    private const array ROLE_WORDS = [
-        'Command',
-        'Data',
-    ];
+    private const array ROLE_WORDS = ['Command', 'Data'];
 
     // ----------[ Rule ]----------
 
@@ -60,10 +57,7 @@ final readonly class TestNameValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('tests'),
-            base_path('domain'),
-        ];
+        return [base_path('tests'), base_path('domain')];
     }
 
     /**
@@ -279,9 +273,7 @@ final readonly class TestNameValidator extends CodeValidator
 
                 $name = 'a test named for something else is listed and a well named one passes';
 
-                return [
-                    new FixtureCase($name, [self::FIXTURES], $expected),
-                ];
+                return [new FixtureCase($name, [self::FIXTURES], $expected)];
             }
 
             /**
@@ -333,10 +325,7 @@ final readonly class TestNameValidator extends CodeValidator
                 $coreFolders = DomainFileReader::foldersMatching(base_path('tests/*'));
                 $domainFolders = DomainFileReader::foldersMatching(base_path('domain/*/tests/*'));
 
-                $folders = [
-                    ...$coreFolders,
-                    ...$domainFolders,
-                ];
+                $folders = [...$coreFolders, ...$domainFolders];
 
                 return array_values(array_filter($folders, self::holdsTests(...)));
             }

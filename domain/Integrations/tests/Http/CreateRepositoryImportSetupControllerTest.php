@@ -27,7 +27,10 @@ final class CreateRepositoryImportSetupControllerTest extends EngineTestCase
 
         $account = $this->connectedAccount($this->actor());
 
-        $this->withSession(['setup.github' => ['accountId' => $account->id, 'importId' => null]])
+        $this->withSession(['setup.github' => [
+            'accountId' => $account->id,
+            'importId' => null,
+        ]])
             ->post(route('setup.connect.github.repositories.store'), [
                 ...$this->importData()->toArray(),
                 'next' => '/setup/github/connecting',
@@ -46,7 +49,10 @@ final class CreateRepositoryImportSetupControllerTest extends EngineTestCase
 
         $account = $this->connectedAccount($this->actor());
 
-        $this->withSession(['setup.github' => ['accountId' => $account->id, 'importId' => null]])
+        $this->withSession(['setup.github' => [
+            'accountId' => $account->id,
+            'importId' => null,
+        ]])
             ->from(route('setup.connect.github.repositories'))
             ->post(route('setup.connect.github.repositories.store'), [
                 'repository' => self::UNREADABLE_REPOSITORY,

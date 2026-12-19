@@ -28,7 +28,10 @@ final class ProcessRunnerScriptTest extends EngineTestCase
 
         File::ensureDirectoryExists("{$folder}/chat");
 
-        $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), ['REPORT_FILE' => $report]);
+        $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
+            'REPORT_FILE' => $report,
+        ]);
+
         $script = base_path('resources/terminal/run-process.sh');
         $command = 'pwd; echo printed; exit 3';
 

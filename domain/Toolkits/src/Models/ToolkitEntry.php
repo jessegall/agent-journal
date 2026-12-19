@@ -96,9 +96,7 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
     /**
      * @var array<string, int>
      */
-    protected $attributes = [
-        'version' => 1,
-    ];
+    protected $attributes = ['version' => 1];
 
     /**
      * @column definition \Domain\Toolkits\Data\EntryDefinitionData

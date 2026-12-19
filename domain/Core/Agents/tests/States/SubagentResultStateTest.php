@@ -41,7 +41,11 @@ final class SubagentResultStateTest extends EngineTestCase
 
         $this->assertStringContainsString(self::REPLY, $this->toolRequestOf($parent)->context->getOrElse(''));
         $this->assertStringNotContainsString(self::REPLY, $this->toolRequestOf($parent)->context->getOrElse(''));
-        $this->assertDatabaseHas('message_readers', ['message_id' => $replyId, 'actor_id' => $parent->getKey()]);
+
+        $this->assertDatabaseHas('message_readers', [
+            'message_id' => $replyId,
+            'actor_id' => $parent->getKey(),
+        ]);
     }
 
     public function test_a_turn_about_another_subject_quotes_nothing_and_the_reply_waits(): void

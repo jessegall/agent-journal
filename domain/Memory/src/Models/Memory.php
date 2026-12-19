@@ -91,9 +91,7 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
      *
      * @var array<string, mixed>
      */
-    protected $attributes = [
-        'status' => MemoryStatus::Active,
-    ];
+    protected $attributes = ['status' => MemoryStatus::Active];
 
     /**
      * {@inheritDoc}
@@ -101,9 +99,7 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     #[Override]
     protected function casts(): array
     {
-        return [
-            'status' => MemoryStatus::class,
-        ];
+        return ['status' => MemoryStatus::class];
     }
 
     // ----------[ Constructors ]----------

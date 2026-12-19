@@ -32,18 +32,13 @@ final readonly class LanguageFileValidator extends CodeValidator
     #[Override]
     public function codeFiles(): array
     {
-        return [
-            base_path('tests/Architecture/Support/LanguageFile.php'),
-        ];
+        return [base_path('tests/Architecture/Support/LanguageFile.php')];
     }
 
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('lang'),
-            base_path('domain'),
-        ];
+        return [base_path('lang'), base_path('domain')];
     }
 
     #[Override]
@@ -56,9 +51,7 @@ final readonly class LanguageFileValidator extends CodeValidator
             return [];
         }
 
-        return [
-            $path,
-        ];
+        return [$path];
     }
 
     #[Override]
@@ -90,12 +83,8 @@ final readonly class LanguageFileValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'nested keys and a broken text are found, a flat file in segments is fine',
-                        [
-                            'tests/Fixtures/LanguageFiles/lang/en',
-                        ],
-                        [
-                            'tests/Fixtures/LanguageFiles/lang/en/nested.php',
-                        ],
+                        ['tests/Fixtures/LanguageFiles/lang/en'],
+                        ['tests/Fixtures/LanguageFiles/lang/en/nested.php'],
                     ),
                 ];
             }

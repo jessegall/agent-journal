@@ -72,13 +72,8 @@ final readonly class SkillsDomain implements ActionMarkProvider, AgentFileSource
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [
-                ActorsDomain::class,
-                AgentsDomain::class,
-            ],
-            optional: [
-                ChatDomain::class,
-            ],
+            required: [ActorsDomain::class, AgentsDomain::class],
+            optional: [ChatDomain::class],
         );
     }
 
@@ -112,9 +107,7 @@ final readonly class SkillsDomain implements ActionMarkProvider, AgentFileSource
                 MarkSkillRead::KEY,
                 MarkStep::Completed,
                 $readLine,
-                [
-                    ReadSkillTool::class,
-                ],
+                [ReadSkillTool::class],
                 writer: new Some(MarkSkillRead::class),
                 dialog: new Some(SkillDialog::class),
             ),
@@ -154,18 +147,13 @@ final readonly class SkillsDomain implements ActionMarkProvider, AgentFileSource
     #[Override]
     public function screens(): array
     {
-        return [
-            SkillsIndexPage::class,
-            SkillShowPage::class,
-        ];
+        return [SkillsIndexPage::class, SkillShowPage::class];
     }
 
     #[Override]
     public function recordTypes(): array
     {
-        return [
-            'skill' => Skill::class,
-        ];
+        return ['skill' => Skill::class];
     }
 
     #[Override]
@@ -192,10 +180,7 @@ final readonly class SkillsDomain implements ActionMarkProvider, AgentFileSource
     #[Override]
     public function states(): array
     {
-        return [
-            SkillsRootState::class,
-            ReadSkillsState::class,
-        ];
+        return [SkillsRootState::class, ReadSkillsState::class];
     }
 
     #[Override]
@@ -207,34 +192,24 @@ final readonly class SkillsDomain implements ActionMarkProvider, AgentFileSource
     #[Override]
     public function agentFileSources(): array
     {
-        return [
-            SkillFileSource::class,
-        ];
+        return [SkillFileSource::class];
     }
 
     #[Override]
     public function instructionPreviewExtensions(): array
     {
-        return [
-            ReplacedSkillPreviewExtension::class,
-        ];
+        return [ReplacedSkillPreviewExtension::class];
     }
 
     #[Override]
     public function instructionSources(): array
     {
-        return [
-            SkillsInstructionSource::class,
-        ];
+        return [SkillsInstructionSource::class];
     }
 
     #[Override]
     public function publishedChangeEvents(): array
     {
-        return [
-            SkillCreated::class,
-            SkillUpdated::class,
-            SkillDeleted::class,
-        ];
+        return [SkillCreated::class, SkillUpdated::class, SkillDeleted::class];
     }
 }

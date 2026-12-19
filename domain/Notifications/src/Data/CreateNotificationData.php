@@ -29,6 +29,10 @@ final class CreateNotificationData extends JournalData
      */
     public static function of(string $title, string $text, string $recipient): self
     {
-        return self::from(['title' => $title, 'text' => $text, 'recipient' => $recipient]);
+        return self::from([
+            'title' => $title,
+            'text' => $text,
+            'recipient' => $recipient,
+        ]);
     }
 }

@@ -29,11 +29,7 @@ readonly class WordLineValidator extends CodeValidator
     /**
      * The file names of code: PHP, TypeScript and Vue.
      */
-    public const array CODE_FILES = [
-        '*.php',
-        '*.ts',
-        '*.vue',
-    ];
+    public const array CODE_FILES = ['*.php', '*.ts', '*.vue'];
 
     /**
      * Generated code, which no rule of words reads.
@@ -105,13 +101,7 @@ readonly class WordLineValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        $settings = [
-            $this->pattern,
-            $this->names,
-            $this->skipped,
-            $this->exemptFiles,
-            $this->exemptLine,
-        ];
+        $settings = [$this->pattern, $this->names, $this->skipped, $this->exemptFiles, $this->exemptLine];
 
         return 'word-lines:1:'.hash('sha1', serialize($settings));
     }

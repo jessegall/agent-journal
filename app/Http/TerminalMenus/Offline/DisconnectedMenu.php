@@ -88,9 +88,6 @@ final class DisconnectedMenu extends ChoiceListMenu
     #[Override]
     protected function keyLine(): array
     {
-        return [
-            new WorkWithoutJournal(),
-            new Quit(),
-        ];
+        return [new WorkWithoutJournal(), new Quit()];
     }
 }

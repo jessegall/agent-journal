@@ -29,16 +29,10 @@ final class PrintRun extends OneShotRun
         if ($this->sessionId->isEmpty()) {
             $this->sessionId = Some::create($this->start->newSessionId);
 
-            return [
-                '--print',
-                ...ClaudeProgram::opening($this->start, $this->sessionId()),
-            ];
+            return ['--print', ...ClaudeProgram::opening($this->start, $this->sessionId())];
         }
 
-        return [
-            '--print',
-            ...ClaudeProgram::resuming($this->start, $this->sessionId()),
-        ];
+        return ['--print', ...ClaudeProgram::resuming($this->start, $this->sessionId())];
     }
 
     #[Override]

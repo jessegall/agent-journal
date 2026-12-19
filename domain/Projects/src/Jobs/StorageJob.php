@@ -107,7 +107,11 @@ abstract class StorageJob implements BusMessage, ShouldBeUnique, ShouldQueue
                 $result = $step($project, $operation);
                 $progress = $index + 1;
                 $status = $progress === count($steps) ? StorageOperationStatus::Done : StorageOperationStatus::Running;
-                $state = StorageOperationStateData::from(['status' => $status, 'progress' => $progress]);
+
+                $state = StorageOperationStateData::from([
+                    'status' => $status,
+                    'progress' => $progress,
+                ]);
 
                 $this->record($commands, $state, $result);
             }
@@ -129,7 +133,11 @@ abstract class StorageJob implements BusMessage, ShouldBeUnique, ShouldQueue
         int $progress,
         string $outcome,
     ): void {
-        $state = StorageOperationStateData::from(['status' => $status, 'progress' => $progress, 'outcome' => $outcome]);
+        $state = StorageOperationStateData::from([
+            'status' => $status,
+            'progress' => $progress,
+            'outcome' => $outcome,
+        ]);
 
         $this->record($commands, $state, StorageStepResultData::nothing());
     }
@@ -139,7 +147,10 @@ abstract class StorageJob implements BusMessage, ShouldBeUnique, ShouldQueue
      */
     private function record(CommandBus $commands, StorageOperationStateData $state, StorageStepResultData $result): void
     {
-        $data = UpdateStorageOperationData::from(['state' => $state, 'result' => $result]);
+        $data = UpdateStorageOperationData::from([
+            'state' => $state,
+            'result' => $result,
+        ]);
 
         $commands->dispatch(new UpdateStorageOperationCommand($this->projectId, $this->operationId, $data));
     }

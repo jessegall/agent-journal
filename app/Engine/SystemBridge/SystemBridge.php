@@ -36,10 +36,7 @@ final readonly class SystemBridge
      *
      * @var list<string>
      */
-    private const array SKIPPED_FOLDERS = [
-        'node_modules',
-        'vendor',
-    ];
+    private const array SKIPPED_FOLDERS = ['node_modules', 'vendor'];
 
     /**
      * Folders of the machine the journal never shows or reads: the system's and the apps' own data, the containers'

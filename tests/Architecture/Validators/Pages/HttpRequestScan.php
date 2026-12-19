@@ -36,24 +36,12 @@ final readonly class HttpRequestScan extends CodeValidator
     /**
      * The send verbs.
      */
-    private const array SEND_VERBS = [
-        'get',
-        'post',
-        'put',
-        'patch',
-        'delete',
-        'head',
-        'send',
-    ];
+    private const array SEND_VERBS = ['get', 'post', 'put', 'patch', 'delete', 'head', 'send'];
 
     /**
      * The throw verbs.
      */
-    private const array THROW_VERBS = [
-        'throw',
-        'throwif',
-        'throwunless',
-    ];
+    private const array THROW_VERBS = ['throw', 'throwif', 'throwunless'];
 
     /**
      * The client types.
@@ -100,10 +88,7 @@ final readonly class HttpRequestScan extends CodeValidator
 
             foreach ($calls as $call) {
                 if (self::isRequest($call, $clientProperties, $clientMethods)) {
-                    $requests[] = [
-                        $class,
-                        $call,
-                    ];
+                    $requests[] = [$class, $call];
                 }
             }
         }
@@ -432,10 +417,7 @@ final readonly class HttpRequestScan extends CodeValidator
             {
                 $requestsByFile = [];
 
-                $folders = [
-                    app_path(),
-                    ...DomainFileReader::domainCode(),
-                ];
+                $folders = [app_path(), ...DomainFileReader::domainCode()];
 
                 foreach (CodeValidatorRegistry::findingsInFolders(HttpRequestScan::class, $folders) as $path => $requests) {
                     $requestsByFile[substr($path, strlen(base_path()) + 1)] = $requests;

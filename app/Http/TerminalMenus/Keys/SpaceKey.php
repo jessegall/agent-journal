@@ -14,9 +14,7 @@ final readonly class SpaceKey extends MenuKey
     #[Override]
     public function input(): array
     {
-        return [
-            'text: ',
-        ];
+        return ['text: '];
     }
 
     #[Override]

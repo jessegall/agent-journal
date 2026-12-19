@@ -86,15 +86,10 @@ final readonly class AccountMenu implements ContextMenu, LazyMenu
         $agents = PageActionData::visit(__('agents.account.show_agents'), route('agents.account', $account->id));
 
         if ($account->isLocal()) {
-            return [
-                $agents,
-            ];
+            return [$agents];
         }
 
-        return [
-            AddAccountDialogData::signInAgainAction(),
-            $agents,
-        ];
+        return [AddAccountDialogData::signInAgainAction(), $agents];
     }
 
     /**
@@ -105,9 +100,7 @@ final readonly class AccountMenu implements ContextMenu, LazyMenu
         $url = ReaderActionAddress::of(
             UpdateAccountCommand::class,
             $account->id,
-            [
-                'notice' => __('agents.account.renamed'),
-            ],
+            ['notice' => __('agents.account.renamed')],
         );
 
         $label = __('agents.account.rename');
@@ -126,9 +119,7 @@ final readonly class AccountMenu implements ContextMenu, LazyMenu
         $href = ReaderActionAddress::of(
             DeleteAccountCommand::class,
             $account->id,
-            [
-                'notice' => __('agents.account.removed'),
-            ],
+            ['notice' => __('agents.account.removed')],
         );
 
         return PageActionData::post(__('agents.account.remove'), $href)->withConfirm(

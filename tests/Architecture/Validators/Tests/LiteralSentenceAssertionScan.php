@@ -59,11 +59,7 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
     /**
      * The page assertions that compare a prop with a value.
      */
-    private const array PAGE_WHERES = [
-        'where',
-        'whereAll',
-        'whereContains',
-    ];
+    private const array PAGE_WHERES = ['where', 'whereAll', 'whereContains'];
 
     // ----------[ Rule ]----------
 
@@ -86,10 +82,7 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
         $arranged = self::arrangedTextsOf($file->statements);
 
         foreach (NodeIndex::findInstanceOf($file->statements, Node\Stmt\ClassMethod::class) as $method) {
-            $results = [
-                ...$results,
-                ...self::findingsIn($method),
-            ];
+            $results = [...$results, ...self::findingsIn($method)];
         }
 
         return array_values(array_filter($results, static fn (array $finding): bool => ! self::isArranged($finding['sentence'], $arranged)));
@@ -114,10 +107,7 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
             }
 
             foreach (array_filter($call->args, static fn (Node $argument): bool => $argument instanceof Node\Arg) as $argument) {
-                $assertedLocals = [
-                    ...$assertedLocals,
-                    ...self::comparedLocalsOf($argument->value),
-                ];
+                $assertedLocals = [...$assertedLocals, ...self::comparedLocalsOf($argument->value)];
             }
         }
 
@@ -133,11 +123,7 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
             $text = self::isLiteral($literal) ? self::literalTextOf($literal) : null;
 
             if ($text !== null && ! isset($inAssertions[spl_object_id($literal)])) {
-                $arranged = [
-                    ...$arranged,
-                    $text,
-                    ...self::regexSplit(self::FRAGMENT_EDGE, $text),
-                ];
+                $arranged = [...$arranged, $text, ...self::regexSplit(self::FRAGMENT_EDGE, $text)];
             }
         }
 
@@ -153,9 +139,7 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
     private static function comparedLocalsOf(Expr $value): array
     {
         if ($value instanceof Expr\Variable && is_string($value->name)) {
-            return [
-                $value->name,
-            ];
+            return [$value->name];
         }
 
         $pieces = match (true) {
@@ -358,10 +342,7 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
         foreach ($files as $file) {
             self::regexMatchAll('/public function (assert\w+)\(/', ParsedFile::textOf($file), $found);
 
-            $declared = [
-                ...$declared,
-                ...$found[1],
-            ];
+            $declared = [...$declared, ...$found[1]];
         }
 
         $phpunit = ParsedFile::reflectionOf(Assert::class);
@@ -413,9 +394,7 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
     private static function literalTextsOf(Expr $value, array $locals): array
     {
         if ($value instanceof Expr\Variable && is_string($value->name) && isset($locals[$value->name])) {
-            return [
-                $locals[$value->name],
-            ];
+            return [$locals[$value->name]];
         }
 
         if ($value instanceof Expr\New_ || ($value instanceof Expr\StaticCall && ! $value->isPartialFunctionApplication())) {
@@ -431,9 +410,7 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
                 return [];
             }
 
-            return [
-                $text,
-            ];
+            return [$text];
         }
 
         $items = array_filter($value->items, fn (Node\ArrayItem|null $item = null) => $item !== null);

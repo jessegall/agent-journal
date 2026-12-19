@@ -23,14 +23,8 @@ final class UninstallJournalRequest extends FormRequest
     public function rules(#[Config('app.name')] string $journalName): array
     {
         return [
-            'name' => [
-                'required',
-                Rule::in([$journalName]),
-            ],
-            'docker' => [
-                'nullable',
-                'boolean',
-            ],
+            'name' => ['required', Rule::in([$journalName])],
+            'docker' => ['nullable', 'boolean'],
         ];
     }
 

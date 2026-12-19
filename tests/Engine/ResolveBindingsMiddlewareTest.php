@@ -38,10 +38,7 @@ final class ResolveBindingsMiddlewareTest extends TestDomainTestCase
 
     public function test_actor_targets_are_bound_as_actors(): void
     {
-        $readerIds = [
-            $this->newActor()->getKey(),
-            $this->newActor()->getKey(),
-        ];
+        $readerIds = [$this->newActor()->getKey(), $this->newActor()->getKey()];
 
         $ids = $this->dispatch(new NameReadersCommand($readerIds));
 

@@ -61,12 +61,7 @@ final readonly class ComponentNamer
     /**
      * The words that say enough on their own, without what the component is of.
      */
-    private const array COMPLETE = [
-        'LoadingText',
-        'LoadingBox',
-        'TitledText',
-        'LabelledText',
-    ];
+    private const array COMPLETE = ['LoadingText', 'LoadingBox', 'TitledText', 'LabelledText'];
 
     /**
      * @param  non-empty-list<MarkupOccurrence>  $occurrences
@@ -136,11 +131,7 @@ final readonly class ComponentNamer
             in_array($root->tag, ['ul', 'ol', 'dl'], true) => 'List',
             $root->tag === 'MenuItem' => 'MenuItem',
             $root->tag === 'article' => 'Card',
-            array_diff($tags, [
-                'Button',
-                'IconButton',
-                'Icon',
-            ]) === [] && array_intersect($tags, [
+            array_diff($tags, ['Button', 'IconButton', 'Icon']) === [] && array_intersect($tags, [
                 'Button',
                 'IconButton',
             ]) !== [] => 'Actions',
@@ -185,10 +176,7 @@ final readonly class ComponentNamer
             foreach ($occurrence->element->attributes as $attribute) {
                 $isMark = str_starts_with($attribute->plainName(), 'data-');
 
-                $words = [
-                    ...$words,
-                    ...($isMark ? explode('-', substr($attribute->plainName(), 5)) : []),
-                ];
+                $words = [...$words, ...($isMark ? explode('-', substr($attribute->plainName(), 5)) : [])];
             }
 
             $marks[] = array_map(ucfirst(...), $words);

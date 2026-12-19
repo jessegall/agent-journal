@@ -28,7 +28,10 @@ final class StartLocalProjectSetupControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->post('/setup/local', ['next' => '/chats/new', 'startsChat' => true])->assertRedirect('/chats/new');
+        $this->post('/setup/local', [
+            'next' => '/chats/new',
+            'startsChat' => true,
+        ])->assertRedirect('/chats/new');
 
         $project = Project::query()->newestNumberFirst()->firstOrFail();
 

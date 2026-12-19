@@ -33,12 +33,7 @@ final readonly class VariadicIdParameter
     /**
      * The types a variadic id parameter may carry.
      */
-    private const array VARIADIC_TYPES = [
-        'array|string',
-        'string|array',
-        'string|iterable',
-        'iterable|string',
-    ];
+    private const array VARIADIC_TYPES = ['array|string', 'string|array', 'string|iterable', 'iterable|string'];
 
     /**
      * Each parameter of ids the method declares the wrong way; none for a constructor, and none for a method that takes

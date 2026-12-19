@@ -35,9 +35,7 @@ final class ClassConstantTypeWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->typeConstants(...),
-        ];
+        return [$this->typeConstants(...)];
     }
 
     /**
@@ -69,10 +67,7 @@ final class ClassConstantTypeWriter extends RefactorTool
             $type = $constant->type === null && count($constant->consts) === 1 ? self::literalTypeOf($constant->consts[0]->value) : null;
 
             if ($type !== null) {
-                $untyped[] = [
-                    $constant,
-                    $type,
-                ];
+                $untyped[] = [$constant, $type];
             }
         }
 
@@ -129,9 +124,7 @@ final class ClassConstantTypeWriter extends RefactorTool
                     new ToolFixtureCase(
                         'each untyped constant of one literal declares its type',
                         new ClassConstantTypeWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/TypedClassConstants/Limits.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/TypedClassConstants/Limits.php'],
                     ),
                 ];
             }

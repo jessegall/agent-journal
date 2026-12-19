@@ -26,7 +26,10 @@ final class UpdateReminderToolTest extends EngineTestCase
             'title' => self::SAMPLE_VALIDATE_THE_RELEASE,
         ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('reminders', ['id' => $reminder->id, 'title' => self::SAMPLE_VALIDATE_THE_RELEASE]);
+        $this->assertDatabaseHas('reminders', [
+            'id' => $reminder->id,
+            'title' => self::SAMPLE_VALIDATE_THE_RELEASE,
+        ]);
     }
 
     private function reminder(): ReminderResource

@@ -62,7 +62,9 @@ final class ResumeTurnDeliveryTest extends EngineTestCase
         $this->assertTrue(TurnDelivery::query()->whereKey($delivery->id)->option()->isEmpty());
 
         $this->assertThrows(
-            fn () => $this->dispatch(new ResumeTurnDeliveryCommand($delivery->id, DeliveryVersionData::from(['version' => 2]))),
+            fn () => $this->dispatch(new ResumeTurnDeliveryCommand($delivery->id, DeliveryVersionData::from([
+                'version' => 2,
+            ]))),
             ModelNotFoundException::class,
         );
     }

@@ -538,18 +538,10 @@ final class UpdateScriptTest extends EngineTestCase
     public static function cuts(): array
     {
         return [
-            'while the new files hold and an image builds' => [
-                self::SAMPLE_COMPOSE_BUILD_WEB,
-            ],
-            'while the database migrates' => [
-                self::SAMPLE_COMPOSE_RUN_RM,
-            ],
-            'while the services restart' => [
-                self::SAMPLE_COMPOSE_UP_D,
-            ],
-            'after the restart and before the new commit is written' => [
-                self::SAMPLE_COMPOSE_EXEC_UP,
-            ],
+            'while the new files hold and an image builds' => [self::SAMPLE_COMPOSE_BUILD_WEB],
+            'while the database migrates' => [self::SAMPLE_COMPOSE_RUN_RM],
+            'while the services restart' => [self::SAMPLE_COMPOSE_UP_D],
+            'after the restart and before the new commit is written' => [self::SAMPLE_COMPOSE_EXEC_UP],
         ];
     }
 

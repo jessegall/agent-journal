@@ -35,10 +35,7 @@ final readonly class ModelReadValidator extends CodeValidator
     /**
      * The model bases.
      */
-    private const array MODEL_BASES = [
-        'App\Engine\Domains\RootModel',
-        'App\Engine\Domains\ChildModel',
-    ];
+    private const array MODEL_BASES = ['App\Engine\Domains\RootModel', 'App\Engine\Domains\ChildModel'];
 
     /**
      * The calls that run a query and give what it found.
@@ -331,9 +328,7 @@ final readonly class ModelReadValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a read of a relation in a model, a public finder of its own records and a relation that takes an Option are found; a relation that takes values, a write and a change or an assert that reads the model\'s own records are not',
-                        [
-                            'tests/Fixtures/ModelReads',
-                        ],
+                        ['tests/Fixtures/ModelReads'],
                         [
                             "tests/Fixtures/ModelReads/Shelf.php:25\tlentBooks() reads books()",
                             "tests/Fixtures/ModelReads/Shelf.php:30\thasBook() reads books()",

@@ -105,9 +105,7 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
      *
      * @var array<string, mixed>
      */
-    protected $attributes = [
-        'status' => PlanStatus::Draft,
-    ];
+    protected $attributes = ['status' => PlanStatus::Draft];
 
     /**
      * {@inheritDoc}

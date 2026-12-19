@@ -29,68 +29,25 @@ final class ProfileFormRequest extends FormRequest
         $toolTypes = array_column(ToolType::cases(), 'value');
 
         return [
-            'name' => [
-                'required',
-                'string',
-                'max:120',
-            ],
-            'program' => [
-                'required',
-                'string',
-                Rule::in($providers->keys()),
-            ],
-            'model' => [
-                'required',
-                'string',
-                'max:64',
-            ],
-            'effort' => [
-                'sometimes',
-                'string',
-                'max:32',
-            ],
-            'brief' => [
-                'required',
-                'string',
-            ],
-            'tools' => [
-                'array',
-            ],
-            'tools.*' => [
-                Rule::in($toolTypes),
-            ],
-            'journalTools' => [
-                'array',
-            ],
-            'journalTools.*' => [
-                Rule::in(JournalServer::toolNames()),
-            ],
-            'folders' => [
-                'nullable',
-                'string',
-            ],
-            'canDispatchSubagents' => [
-                'required',
-                'boolean',
-            ],
+            'name' => ['required', 'string', 'max:120'],
+            'program' => ['required', 'string', Rule::in($providers->keys())],
+            'model' => ['required', 'string', 'max:64'],
+            'effort' => ['sometimes', 'string', 'max:32'],
+            'brief' => ['required', 'string'],
+            'tools' => ['array'],
+            'tools.*' => [Rule::in($toolTypes)],
+            'journalTools' => ['array'],
+            'journalTools.*' => [Rule::in(JournalServer::toolNames())],
+            'folders' => ['nullable', 'string'],
+            'canDispatchSubagents' => ['required', 'boolean'],
             'canDispatchNativeSubagents' => [
                 'required',
                 'boolean',
                 Rule::when($this->isJournalDispatchOff(), ['declined']),
             ],
-            'requirements' => [
-                'array',
-            ],
-            'requirements.*.name' => [
-                'required',
-                'string',
-                'max:60',
-            ],
-            'requirements.*.command' => [
-                'required',
-                'string',
-                'max:500',
-            ],
+            'requirements' => ['array'],
+            'requirements.*.name' => ['required', 'string', 'max:60'],
+            'requirements.*.command' => ['required', 'string', 'max:500'],
         ];
     }
 

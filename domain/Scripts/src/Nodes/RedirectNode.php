@@ -47,10 +47,7 @@ final class RedirectNode extends ScriptNode
     #[Override]
     public function uses(): array
     {
-        return [
-            $this->type,
-            $this->page,
-        ];
+        return [$this->type, $this->page];
     }
 
     #[Override]

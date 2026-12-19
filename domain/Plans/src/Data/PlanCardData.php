@@ -36,7 +36,11 @@ final class PlanCardData extends RecordCardData
      */
     public static function fromPlan(Plan $plan): self
     {
-        $badge = ReaderStateData::from(['label' => $plan->status->label(), 'tone' => $plan->status->tone()]);
+        $badge = ReaderStateData::from([
+            'label' => $plan->status->label(),
+            'tone' => $plan->status->tone(),
+        ]);
+
         $status = $plan->status->isEnded() ? RecordCardStatus::Ended : RecordCardStatus::Open;
 
         $card = new self(

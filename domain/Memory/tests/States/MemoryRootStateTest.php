@@ -68,7 +68,11 @@ final class MemoryRootStateTest extends EngineTestCase
 
         $lines = $this->hook($agent, 'SessionStart', ['source' => 'compact'])->context->getOrElse('');
 
-        $expected = __('memory.states.root.line_of', ['number' => $kept->number, 'weight' => 3, 'memory' => $text]);
+        $expected = __('memory.states.root.line_of', [
+            'number' => $kept->number,
+            'weight' => 3,
+            'memory' => $text,
+        ]);
 
         $this->assertSame($expected, $lines);
 

@@ -31,21 +31,12 @@ final readonly class IdParameterReader
     /**
      * The types of a parameter that can hold an id: a plain value, an Option of one, or none written.
      */
-    private const array ID_TYPES = [
-        '',
-        'string',
-        'int',
-        'array',
-        'Option',
-    ];
+    private const array ID_TYPES = ['', 'string', 'int', 'array', 'Option'];
 
     /**
      * The calls that turn the value they are made on into another, such as a record into its id.
      */
-    private const array MAPPING_CALLS = [
-        'map',
-        'flatMap',
-    ];
+    private const array MAPPING_CALLS = ['map', 'flatMap'];
 
     /**
      * The parameters that hold an id, each with why: "the id <name>" or "<name> as <column>".

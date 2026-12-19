@@ -44,11 +44,7 @@ final readonly class SharedMarkupValidator extends CodeValidator
     /**
      * The parts of a path of code a generator writes.
      */
-    private const array GENERATED = [
-        '/generated/',
-        '/actions/',
-        '/routes/',
-    ];
+    private const array GENERATED = ['/generated/', '/actions/', '/routes/'];
 
     // ----------[ Rule ]----------
 
@@ -84,9 +80,7 @@ final readonly class SharedMarkupValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.vue',
-        ];
+        return ['*.vue'];
     }
 
     /**
@@ -95,10 +89,7 @@ final readonly class SharedMarkupValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('resources/js'),
-            base_path('domain'),
-        ];
+        return [base_path('resources/js'), base_path('domain')];
     }
 
     /**
@@ -113,9 +104,7 @@ final readonly class SharedMarkupValidator extends CodeValidator
 
         $path = substr($file->path, strlen(base_path()) + 1);
 
-        return [
-            AlikeMarkupFinder::markupOf($path, $file->code),
-        ];
+        return [AlikeMarkupFinder::markupOf($path, $file->code)];
     }
 
     /**
@@ -238,9 +227,7 @@ final readonly class SharedMarkupValidator extends CodeValidator
                     ),
                     new FixtureCase(
                         'the panel beside a chat and the one beside the script editor are one part, and so are two lines of one file',
-                        [
-                            'tests/Fixtures/SharedMarkup/Panels',
-                        ],
+                        ['tests/Fixtures/SharedMarkup/Panels'],
                         [
                             'same part in another style: tests/Fixtures/SharedMarkup/Panels/ChatPageLayout.vue:130 + tests/Fixtures/SharedMarkup/Panels/ScriptReader.vue:326: BesidePanel',
                             'same part: tests/Fixtures/SharedMarkup/Panels/ScriptReader.vue:268 + tests/Fixtures/SharedMarkup/Panels/ScriptReader.vue:280: div.border-b.border-line.flex.flex-none.gap-3.items-center.px-4.py-2.text-small.text-text-2',
@@ -248,10 +235,7 @@ final readonly class SharedMarkupValidator extends CodeValidator
                     ),
                     new FixtureCase(
                         'what the tool extracted is no longer found',
-                        [
-                            self::EXTRACTED.'/feedback/after',
-                            self::EXTRACTED.'/reader/after',
-                        ],
+                        [self::EXTRACTED.'/feedback/after', self::EXTRACTED.'/reader/after'],
                         [],
                     ),
                 ];

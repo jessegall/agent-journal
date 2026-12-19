@@ -25,7 +25,9 @@ final class CreateTerminalMessageTest extends EngineTestCase
         $chat = TerminalChat::query()->forRun($this->startedChat()->id)->firstOrFail();
         $data = CreateMessageData::from(['body' => self::SAMPLE_TEXT]);
 
-        $message = $this->dispatch(new CreateTerminalMessageCommand($chat->owner_id, $chat->inbox_id, $data, [$chat->agent_actor_id]));
+        $message = $this->dispatch(new CreateTerminalMessageCommand($chat->owner_id, $chat->inbox_id, $data, [
+            $chat->agent_actor_id,
+        ]));
 
         $stored = $this->domain(InboxesApi::class)->messagesAfter($chat->inbox_id, 20)->all();
 

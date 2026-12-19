@@ -119,24 +119,15 @@ final readonly class AlikeMarkupFinder
             $drawn = array_column($piece->drawnElements(), 'fixed');
 
             if (self::countOf($classes) >= self::SHAPE_CLASS_MINIMUM) {
-                $shapes[$piece->elements[0]['shape']][] = [
-                    $piece,
-                    $classes,
-                ];
+                $shapes[$piece->elements[0]['shape']][] = [$piece, $classes];
             }
 
             if (self::countOf($drawn) >= self::FRAME_CLASS_MINIMUM) {
-                $frames[$piece->elements[0]['frame']][] = [
-                    $piece,
-                    $drawn,
-                ];
+                $frames[$piece->elements[0]['frame']][] = [$piece, $drawn];
             }
         }
 
-        return [
-            ...self::groupsIn($shapes, MarkupLikeness::Same),
-            ...self::groupsIn($frames, MarkupLikeness::Framed),
-        ];
+        return [...self::groupsIn($shapes, MarkupLikeness::Same), ...self::groupsIn($frames, MarkupLikeness::Framed)];
     }
 
     /**
@@ -153,10 +144,7 @@ final readonly class AlikeMarkupFinder
             $settings = array_map(self::settingsOf(...), $piece->outline());
 
             if (self::countOf($settings) >= self::STYLE_CLASS_MINIMUM) {
-                $buckets[$piece->elements[0]['shape']][] = [
-                    $piece,
-                    $settings,
-                ];
+                $buckets[$piece->elements[0]['shape']][] = [$piece, $settings];
             }
         }
 
@@ -217,9 +205,7 @@ final readonly class AlikeMarkupFinder
                 if ($position === null) {
                     $found[] = [
                         'classes' => $classes,
-                        'pieces' => [
-                            $piece,
-                        ],
+                        'pieces' => [$piece],
                     ];
                 } else {
                     $found[$position]['pieces'][] = $piece;
@@ -292,10 +278,7 @@ final readonly class AlikeMarkupFinder
             $inside = array_values(array_filter($group->pieces, $isInside));
             $keepsOne = $outside !== [] && $group->likeness->isNot(MarkupLikeness::Framed);
 
-            $pieces = [
-                ...$outside,
-                ...array_slice($inside, 0, $keepsOne ? 1 : 0),
-            ];
+            $pieces = [...$outside, ...array_slice($inside, 0, $keepsOne ? 1 : 0)];
 
             if (count($pieces) < 2) {
                 continue;

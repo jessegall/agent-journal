@@ -24,10 +24,7 @@ final class VerifyToolkitArchiveData extends JournalData
     /**
      * The platforms.
      */
-    public const array PLATFORMS = [
-        'linux/arm64',
-        'linux/amd64',
-    ];
+    public const array PLATFORMS = ['linux/arm64', 'linux/amd64'];
 
     /**
      * @param  string  $name

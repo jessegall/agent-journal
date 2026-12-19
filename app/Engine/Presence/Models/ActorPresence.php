@@ -49,9 +49,7 @@ final class ActorPresence extends RootModel
      *
      * @var array<string, mixed>
      */
-    protected $attributes = [
-        'is_online' => true,
-    ];
+    protected $attributes = ['is_online' => true];
 
     /**
      * @return array<string, string>

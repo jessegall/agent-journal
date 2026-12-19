@@ -44,10 +44,7 @@ final readonly class InstanceComparisonValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('app'),
-            ...self::domainCode(),
-        ];
+        return [base_path('app'), ...self::domainCode()];
     }
 
     /**
@@ -142,10 +139,7 @@ final readonly class InstanceComparisonValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'two values of one class compared by a property or a method are found, the class that compares itself and two classes are not',
-                        [
-                            'tests/Fixtures/InstanceComparisons/Lamp.php',
-                            'tests/Fixtures/InstanceComparisons/Desk.php',
-                        ],
+                        ['tests/Fixtures/InstanceComparisons/Lamp.php', 'tests/Fixtures/InstanceComparisons/Desk.php'],
                         [
                             "19\ttwo Tests\\Fixtures\\InstanceComparisons\\Lamp are compared by hand",
                             "27\ttwo Tests\\Fixtures\\InstanceComparisons\\Lamp are compared by hand",

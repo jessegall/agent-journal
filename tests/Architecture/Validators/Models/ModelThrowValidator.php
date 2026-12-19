@@ -112,8 +112,12 @@ final readonly class ModelThrowValidator extends CodeValidator
             public function fixtures(): array
             {
                 return [
-                    new FixtureCase('every model throws only from an assert method', ['tests/Fixtures/ModelThrows/ThrowsOutsideAnAssert.php'], ['20	method close throws; move the check into an assert method']),
-                    new FixtureCase('a throw outside an assert method is listed', ['tests/Fixtures/ModelThrows/ThrowsOutsideAnAssert.php'], ['20	method close throws; move the check into an assert method']),
+                    new FixtureCase('every model throws only from an assert method', ['tests/Fixtures/ModelThrows/ThrowsOutsideAnAssert.php'], [
+                        '20	method close throws; move the check into an assert method',
+                    ]),
+                    new FixtureCase('a throw outside an assert method is listed', ['tests/Fixtures/ModelThrows/ThrowsOutsideAnAssert.php'], [
+                        '20	method close throws; move the check into an assert method',
+                    ]),
                 ];
             }
 

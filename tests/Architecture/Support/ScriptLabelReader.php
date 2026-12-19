@@ -25,10 +25,7 @@ final readonly class ScriptLabelReader
     {
         $hasScriptTag = preg_match(self::SCRIPT, $source, $match, PREG_OFFSET_CAPTURE) === 1;
 
-        [$code, $offset] = $hasScriptTag ? $match[1] : [
-            $source,
-            0,
-        ];
+        [$code, $offset] = $hasScriptTag ? $match[1] : [$source, 0];
 
         $keys = str_replace('-', '', FrontendTextScan::LABEL_KEYS);
 

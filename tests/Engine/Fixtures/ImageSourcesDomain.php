@@ -22,9 +22,6 @@ final readonly class ImageSourcesDomain extends CircleTestDomain implements Agen
     #[Override]
     public function agentImageSources(): array
     {
-        return [
-            FirstImageSource::class,
-            SecondImageSource::class,
-        ];
+        return [FirstImageSource::class, SecondImageSource::class];
     }
 }

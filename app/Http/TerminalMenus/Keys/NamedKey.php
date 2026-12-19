@@ -16,9 +16,7 @@ final readonly class NamedKey extends MenuKey
     #[Override]
     public function input(): array
     {
-        return [
-            strtolower($this->keyName),
-        ];
+        return [strtolower($this->keyName)];
     }
 
     #[Override]

@@ -75,10 +75,7 @@ final readonly class TestOverlapValidator extends CodeValidator
             $facts = self::factsOf($method);
 
             if (count($facts) >= self::SMALLEST_SET) {
-                $tests[] = [
-                    $method->name->toString(),
-                    $facts,
-                ];
+                $tests[] = [$method->name->toString(), $facts];
             }
         }
 
@@ -103,10 +100,7 @@ final readonly class TestOverlapValidator extends CodeValidator
      */
     public static function overlapLines(array $tests, float $threshold): array
     {
-        return [
-            ...self::overlaps($tests, $threshold),
-            ...self::coveredByCommandTests($tests),
-        ];
+        return [...self::overlaps($tests, $threshold), ...self::coveredByCommandTests($tests)];
     }
 
     /**
@@ -209,10 +203,7 @@ final readonly class TestOverlapValidator extends CodeValidator
 
             for ($first = 0; $first < $count; $first++) {
                 for ($second = $first + 1; $second < $count; $second++) {
-                    $pairs["{$names[$first]}|{$names[$second]}"] = [
-                        $names[$first],
-                        $names[$second],
-                    ];
+                    $pairs["{$names[$first]}|{$names[$second]}"] = [$names[$first], $names[$second]];
                 }
             }
         }

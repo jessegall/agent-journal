@@ -55,10 +55,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 ServedRequestRecorder::class,
                 KeepSensitiveResponsesPrivate::class,
             ],
-            prepend: [
-                TrimStrings::class,
-                ConvertEmptyStringsToNull::class,
-            ],
+            prepend: [TrimStrings::class, ConvertEmptyStringsToNull::class],
         );
     })
     ->withExceptions(function (Exceptions $exceptions): void {

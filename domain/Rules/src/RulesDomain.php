@@ -52,10 +52,7 @@ final readonly class RulesDomain implements ActionMarkProvider, Domain, ScreenPr
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [
-                AgentsDomain::class,
-                ActorsDomain::class,
-            ],
+            required: [AgentsDomain::class, ActorsDomain::class],
         );
     }
 
@@ -68,11 +65,7 @@ final readonly class RulesDomain implements ActionMarkProvider, Domain, ScreenPr
     #[Override]
     public function commands(): array
     {
-        return [
-            CreateRuleCommand::class,
-            UpdateRuleCommand::class,
-            DeleteRuleCommand::class,
-        ];
+        return [CreateRuleCommand::class, UpdateRuleCommand::class, DeleteRuleCommand::class];
     }
 
     #[Override]
@@ -80,20 +73,13 @@ final readonly class RulesDomain implements ActionMarkProvider, Domain, ScreenPr
     {
         $line = new MarkPreview(__('rules.mark.request'), Icon::Lines);
 
-        return [
-            new ActionDefinition('rules', MarkStep::Request, $line, isDefault: true),
-        ];
+        return [new ActionDefinition('rules', MarkStep::Request, $line, isDefault: true)];
     }
 
     #[Override]
     public function tools(): array
     {
-        return [
-            IndexRulesTool::class,
-            CreateRuleTool::class,
-            UpdateRuleTool::class,
-            DeleteRuleTool::class,
-        ];
+        return [IndexRulesTool::class, CreateRuleTool::class, UpdateRuleTool::class, DeleteRuleTool::class];
     }
 
     #[Override]
@@ -117,18 +103,13 @@ final readonly class RulesDomain implements ActionMarkProvider, Domain, ScreenPr
     #[Override]
     public function screens(): array
     {
-        return [
-            RulesIndexPage::class,
-            RuleShowPage::class,
-        ];
+        return [RulesIndexPage::class, RuleShowPage::class];
     }
 
     #[Override]
     public function recordTypes(): array
     {
-        return [
-            'rule' => Rule::class,
-        ];
+        return ['rule' => Rule::class];
     }
 
     #[Override]
@@ -146,9 +127,7 @@ final readonly class RulesDomain implements ActionMarkProvider, Domain, ScreenPr
     #[Override]
     public function states(): array
     {
-        return [
-            RulesRootState::class,
-        ];
+        return [RulesRootState::class];
     }
 
     #[Override]

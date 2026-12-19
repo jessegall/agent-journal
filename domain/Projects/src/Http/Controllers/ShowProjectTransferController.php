@@ -30,7 +30,10 @@ final readonly class ShowProjectTransferController
         $lines = self::linesOf($project->getTransfer($transfer));
         $body = implode("\n", $lines)."\n";
 
-        return new Response($body, 200, ['Content-Type' => 'text/plain', 'Cache-Control' => 'no-store']);
+        return new Response($body, 200, [
+            'Content-Type' => 'text/plain',
+            'Cache-Control' => 'no-store',
+        ]);
     }
 
     /**
@@ -42,9 +45,7 @@ final readonly class ShowProjectTransferController
      */
     private static function linesOf(ProjectTransfer $transfer): array
     {
-        $lines = [
-            'status='.$transfer->status->value,
-        ];
+        $lines = ['status='.$transfer->status->value];
 
         foreach ($transfer->preview as $preview) {
             array_push($lines, ...$preview->printedLines());

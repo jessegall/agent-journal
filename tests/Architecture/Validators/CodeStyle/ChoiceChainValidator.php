@@ -82,20 +82,12 @@ final readonly class ChoiceChainValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'ifs, an if with elseifs and nested ternaries that pick three fixed values by their own answers are found',
-                        [
-                            'tests/Fixtures/ChoiceChains/Lamp.php',
-                        ],
-                        [
-                            "23\tLamp::restingLabelOf picks one of 3 values",
-                            "39\tLamp::label picks one of 3 values",
-                        ],
+                        ['tests/Fixtures/ChoiceChains/Lamp.php'],
+                        ["23\tLamp::restingLabelOf picks one of 3 values", "39\tLamp::label picks one of 3 values"],
                     ),
                     new FixtureCase(
                         'guards, comparisons with constants, one subject asked several ways, two values, numbers, repeated or worked-out values are left',
-                        [
-                            'tests/Fixtures/ChoiceChains/Switchboard.php',
-                            'tests/Fixtures/ChoiceChains/LampStatus.php',
-                        ],
+                        ['tests/Fixtures/ChoiceChains/Switchboard.php', 'tests/Fixtures/ChoiceChains/LampStatus.php'],
                         [],
                     ),
                 ];

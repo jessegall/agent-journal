@@ -44,7 +44,7 @@ final class ChangeProjectDockerTest extends EngineTestCase
         $this->dispatch(new ChangeProjectDockerCommand($checkout->project_id, $this->dataOf(DockerAction::Disable)));
 
         $this->assertFalse(Project::query()->findOrFail($checkout->project_id)->is_docker_allowed);
-        $this->assertNull($docker->inspectNamed($daemonName));
+        $this->assertTrue($docker->inspectNamed($daemonName)->isEmpty());
         $this->assertSame(1, $this->dockerStores()->count());
         $this->assertTrue($this->app->make(ProjectDockerRunner::class)->folderFor($this->startOf($agent))->isEmpty());
         $this->assertRaised(ProjectDockerAccessChanged::class);

@@ -25,6 +25,9 @@ final class ScriptCompilationControllerTest extends EngineTestCase
             ->post('/scripts/compile', ['text' => "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  NOTHING\nEND\n"])
             ->assertInertiaFlash('scriptCompilation.problems.0.line', 2);
 
-        $this->assertDatabaseHas('scripts', ['id' => $script->id, 'source' => $script->source]);
+        $this->assertDatabaseHas('scripts', [
+            'id' => $script->id,
+            'source' => $script->source,
+        ]);
     }
 }

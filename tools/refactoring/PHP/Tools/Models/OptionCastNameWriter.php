@@ -29,10 +29,7 @@ final class OptionCastNameWriter extends RefactorTool
     /**
      * The words of the files that can hold such a cast.
      */
-    private const array MENTIONS = [
-        'Option::',
-        'OptionCast::',
-    ];
+    private const array MENTIONS = ['Option::', 'OptionCast::'];
 
     // ----------[ Steps ]----------
 
@@ -42,10 +39,7 @@ final class OptionCastNameWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->nameOption(...),
-            new UnusedImportDropper(),
-        ];
+        return [$this->nameOption(...), new UnusedImportDropper()];
     }
 
     /**
@@ -112,9 +106,7 @@ final class OptionCastNameWriter extends RefactorTool
                     new ToolFixtureCase(
                         'Option and OptionCast in casts() become ClearableOption',
                         new OptionCastNameWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/OptionCastNames/Shelf.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/OptionCastNames/Shelf.php'],
                     ),
                 ];
             }

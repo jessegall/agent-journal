@@ -15,16 +15,7 @@ final readonly class MarkupPiece
     /**
      * The elements that only hold others, one as good as another for how a piece looks.
      */
-    public const array BOXES = [
-        'div',
-        'section',
-        'aside',
-        'article',
-        'header',
-        'footer',
-        'main',
-        'nav',
-    ];
+    public const array BOXES = ['div', 'section', 'aside', 'article', 'header', 'footer', 'main', 'nav'];
 
     /**
      * @param  string  $path  the file, from the project's folder
@@ -49,10 +40,7 @@ final readonly class MarkupPiece
 
         foreach ($content as $node) {
             if ($node instanceof VueElement) {
-                $elements = [
-                    ...$elements,
-                    ...self::elementsOfOne($node),
-                ];
+                $elements = [...$elements, ...self::elementsOfOne($node)];
             }
         }
 
@@ -151,10 +139,7 @@ final readonly class MarkupPiece
     {
         $isDrawn = static fn (array $element): bool => self::isDrawn($element['tag']);
 
-        return [
-            $this->elements[0],
-            ...array_values(array_filter(array_slice($this->outline(), 1), $isDrawn)),
-        ];
+        return [$this->elements[0], ...array_values(array_filter(array_slice($this->outline(), 1), $isDrawn))];
     }
 
     /**
@@ -211,9 +196,6 @@ final readonly class MarkupPiece
             'frame' => hash('xxh3', $type.'('.implode(',', $frames).')'),
         ];
 
-        return [
-            $root,
-            ...$inside,
-        ];
+        return [$root, ...$inside];
     }
 }

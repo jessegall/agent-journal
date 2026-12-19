@@ -18,14 +18,7 @@ final class StoreIntegrationTokenRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'token' => [
-                'required',
-                'string',
-                'max:255',
-                'regex:/\A[!-~]+\z/',
-            ],
-        ];
+        return ['token' => ['required', 'string', 'max:255', 'regex:/\A[!-~]+\z/']];
     }
 
     /**

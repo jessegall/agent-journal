@@ -77,7 +77,10 @@ trait SeedsToolkitEntries
         $creation = $this->app->make(ToolkitDrafter::class)->creationOf(CreateToolkitEntryData::from($fields));
         $review = $this->app->make(EntryReviewer::class)->creation($creation);
 
-        return CreateToolkitEntryData::from([...$fields, 'preview' => $review->fingerprint]);
+        return CreateToolkitEntryData::from([
+            ...$fields,
+            'preview' => $review->fingerprint,
+        ]);
     }
 
     /**

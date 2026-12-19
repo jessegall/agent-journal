@@ -444,11 +444,7 @@ final readonly class EventGroupValidator extends CodeValidator
             {
                 $root = base_path('tests/Fixtures/EventGroups');
 
-                $folders = [
-                    "{$root}/Membership/Events",
-                    "{$root}/ForeignBase/Events",
-                    "{$root}/Empty/Events",
-                ];
+                $folders = ["{$root}/Membership/Events", "{$root}/ForeignBase/Events", "{$root}/Empty/Events"];
 
                 $groups = new EventGroupValidator($folders, $folders);
                 $facts = CodeValidatorRegistry::findingsByFile($groups, [$root]);
@@ -457,25 +453,25 @@ final readonly class EventGroupValidator extends CodeValidator
 
                 $actual = self::named($groups->baseFaults($events), $events);
 
-                $expected = [
-                    RecordAddedWithoutBase::class,
-                    WrongBaseAttached::class,
-                    ItemHappened::class,
-                ];
+                $expected = [RecordAddedWithoutBase::class, WrongBaseAttached::class, ItemHappened::class];
 
                 sort($actual);
                 sort($expected);
 
                 $this->assertSame($expected, $actual);
-                $this->assertSame([LonelyGroup::class], self::named($groups->emptyGroupFaults($events, $contracts), [LonelyGroup::class]));
+
+                $this->assertSame([LonelyGroup::class], self::named($groups->emptyGroupFaults($events, $contracts), [
+                    LonelyGroup::class,
+                ]));
+
                 $this->assertSame([MembershipEvent::class.':'], self::locationsOf($groups->sharedPropertyFaults($events, $contracts)));
 
-                $named = self::named(EventGroupValidator::wiringFaults([ForeignRecordRecorded::class => [RecordEvent::class.'@handle']]), [ForeignRecordRecorded::class]);
+                $named = self::named(EventGroupValidator::wiringFaults([ForeignRecordRecorded::class => [RecordEvent::class.'@handle']]), [
+                    ForeignRecordRecorded::class,
+                ]);
 
                 $this->assertSame(
-                    [
-                        ForeignRecordRecorded::class,
-                    ],
+                    [ForeignRecordRecorded::class],
                     $named,
                 );
             }

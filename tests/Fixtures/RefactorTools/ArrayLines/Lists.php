@@ -10,7 +10,7 @@ namespace Tests\Fixtures\RefactorTools\ArrayLines;
 final class Lists
 {
     /**
-     * A returned array with a nested one on one line.
+     * An array with keys on one line, its values lists.
      */
     public function listeners(): array
     {
@@ -18,34 +18,57 @@ final class Lists
     }
 
     /**
-     * An assigned array that crams two entries on a line.
+     * A list of values split over lines that one line holds.
      */
     public function colours(): array
     {
-        $colours = ['red', 'green',
-            'blue'];
+        $colours = [
+            'red',
+            'green',
+            'blue',
+        ];
 
         return $colours;
     }
 
     /**
-     * An argument split over lines that one line holds.
+     * Two lists of one call, each split over lines that one line holds.
      */
-    public function joined(): string
+    public function joined(): array
     {
-        return implode(', ', [
+        return array_combine([
             'a',
             'b',
+        ], [
+            'c',
         ]);
     }
 
     /**
-     * A returned array laid out already.
+     * A list too long for its line.
      */
-    public function laidOut(): array
+    public function words(): array
     {
-        return [
-            'one',
-        ];
+        return ['the first of the words', 'the second of the words', 'the third of the words', 'the fourth of the words'];
+    }
+
+    /**
+     * A list in a loop, and an array with one key.
+     */
+    public function looped(): array
+    {
+        foreach (['one', 'two'] as $number) {
+            $numbers[] = ['number' => $number];
+        }
+
+        return $numbers;
+    }
+
+    /**
+     * A list of arrays with keys.
+     */
+    public function entries(): array
+    {
+        return [['name' => 'one', 'size' => 1], ['name' => 'two', 'size' => 2]];
     }
 }

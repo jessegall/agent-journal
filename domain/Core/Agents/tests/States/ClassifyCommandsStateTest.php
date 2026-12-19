@@ -89,7 +89,10 @@ final class ClassifyCommandsStateTest extends EngineTestCase
             $this->shellRequestOf($actorId, "toolu_{$use}", 'zork --fast build/out');
         }
 
-        $data = LearnShellClassificationData::from(['segment' => 'zork --fast build/out', 'actions' => [Action::Read]]);
+        $data = LearnShellClassificationData::from([
+            'segment' => 'zork --fast build/out',
+            'actions' => [Action::Read],
+        ]);
 
         $this->asActor($actorId, fn () => $this->dispatch(new LearnShellClassificationCommand($data)));
 

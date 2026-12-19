@@ -16,11 +16,7 @@ final readonly class FilledValuePredicate implements ScriptPredicate
     #[Override]
     public static function words(): array
     {
-        return [
-            'IS',
-            'NOT',
-            'EMPTY',
-        ];
+        return ['IS', 'NOT', 'EMPTY'];
     }
 
     #[Override]

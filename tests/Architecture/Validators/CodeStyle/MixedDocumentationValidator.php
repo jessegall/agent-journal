@@ -146,14 +146,8 @@ final readonly class MixedDocumentationValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a class with a doc block on some of its methods is found, its constructor and tests do not count',
-                        [
-                            'tests/Fixtures/MixedDocBlocks/Shelves.php',
-                        ],
-                        [
-                            "26\tlabel()",
-                            "44\tlabel()",
-                            "66\tsize()",
-                        ],
+                        ['tests/Fixtures/MixedDocBlocks/Shelves.php'],
+                        ["26\tlabel()", "44\tlabel()", "66\tsize()"],
                     ),
                 ];
             }

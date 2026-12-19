@@ -51,7 +51,10 @@ final readonly class CommentsApi implements DomainApi
      */
     public function create(string $text, string $record): CommentResource
     {
-        $data = CreateCommentData::from(['text' => $text, 'record' => $record]);
+        $data = CreateCommentData::from([
+            'text' => $text,
+            'record' => $record,
+        ]);
 
         return $this->commands->dispatch(new CreateCommentCommand($data));
     }
@@ -64,7 +67,10 @@ final readonly class CommentsApi implements DomainApi
         string|Optional $text = new Optional(),
         string|Optional $record = new Optional(),
     ): CommentResource {
-        $data = UpdateCommentData::from(['text' => $text, 'record' => $record]);
+        $data = UpdateCommentData::from([
+            'text' => $text,
+            'record' => $record,
+        ]);
 
         return $this->commands->dispatch(new UpdateCommentCommand($commentId, $data));
     }

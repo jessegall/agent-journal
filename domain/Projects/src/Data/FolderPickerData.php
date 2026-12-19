@@ -118,15 +118,10 @@ final class FolderPickerData extends JournalData
     public function wayOptions(): array
     {
         if (! $this->isBridgeOn) {
-            return [
-                self::optionOf(FolderLinkWay::Command),
-            ];
+            return [self::optionOf(FolderLinkWay::Command)];
         }
 
-        return [
-            self::optionOf(FolderLinkWay::Picker),
-            self::optionOf(FolderLinkWay::Command),
-        ];
+        return [self::optionOf(FolderLinkWay::Picker), self::optionOf(FolderLinkWay::Command)];
     }
 
     /**

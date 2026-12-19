@@ -41,11 +41,7 @@ final class ConnectionMenuTest extends EngineTestCase
 
         $screen = new ConnectionMenu($frame, [], [])->toMenuResponse();
 
-        $labels = [
-            new Next()->label(),
-            new GoOn()->label(),
-            new GoBack()->label(),
-        ];
+        $labels = [new Next()->label(), new GoOn()->label(), new GoBack()->label()];
 
         $this->assertSame($labels, array_column($screen->sections[5]->keys, 'label'));
     }

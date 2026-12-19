@@ -126,7 +126,10 @@ final class StartProcessToolTest extends AgentContainerTestCase
         $this->reportOutput($process->id, $key)->assertNoContent();
 
         $this->withToken($key)
-            ->postJson(route('shell-segments', ['segment' => $process->id]), ['signal' => 'stopped', 'exitCode' => 0])
+            ->postJson(route('shell-segments', ['segment' => $process->id]), [
+                'signal' => 'stopped',
+                'exitCode' => 0,
+            ])
             ->assertNoContent();
 
         $finished = $process->fresh();

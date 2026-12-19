@@ -86,13 +86,8 @@ final readonly class SureOptionFilterValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a sure value filtered by a condition that never reads it is found; one that reads it, or a value that may be missing, is not',
-                        [
-                            'tests/Fixtures/SureOptionFilters',
-                        ],
-                        [
-                            '26',
-                            '34',
-                        ],
+                        ['tests/Fixtures/SureOptionFilters'],
+                        ['26', '34'],
                         [],
                     ),
                 ];

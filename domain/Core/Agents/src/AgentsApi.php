@@ -201,7 +201,11 @@ final readonly class AgentsApi implements DomainApi
         string|Optional $name = new Optional(),
     ): StartedConversationData {
         $agent = CreateAgentData::of($name, $driver, $model, $effort);
-        $data = StartConversationData::from(['label' => $label, 'agent' => $agent]);
+
+        $data = StartConversationData::from([
+            'label' => $label,
+            'agent' => $agent,
+        ]);
 
         return $this->commands->dispatch(new StartConversationCommand($accountId, $data));
     }
@@ -228,7 +232,11 @@ final readonly class AgentsApi implements DomainApi
         string|Optional $model = new Optional(),
         string|Optional $effort = new Optional(),
     ): AgentResource {
-        $data = UpdateAgentData::from(['name' => $name, 'model' => $model, 'effort' => $effort]);
+        $data = UpdateAgentData::from([
+            'name' => $name,
+            'model' => $model,
+            'effort' => $effort,
+        ]);
 
         return $this->commands->dispatch(new UpdateAgentCommand($agentId, $data));
     }
@@ -243,7 +251,11 @@ final readonly class AgentsApi implements DomainApi
         string $effort,
         bool $isHandover = false,
     ): AgentResource {
-        $data = SwitchAgentAccountData::from(['model' => $model, 'effort' => $effort, 'isHandover' => $isHandover]);
+        $data = SwitchAgentAccountData::from([
+            'model' => $model,
+            'effort' => $effort,
+            'isHandover' => $isHandover,
+        ]);
 
         return $this->commands->dispatch(new SwitchAgentAccountCommand($agentId, $accountId, $data));
     }

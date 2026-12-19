@@ -45,10 +45,7 @@ final readonly class GivenDataReader
 
         foreach (NodeIndex::findInstanceOf($statements, Class_::class) as $class) {
             foreach (self::isModel($class) ? $class->getMethods() : [] as $method) {
-                $methods = [
-                    ...$methods,
-                    ...self::dataOf($method),
-                ];
+                $methods = [...$methods, ...self::dataOf($method)];
             }
         }
 

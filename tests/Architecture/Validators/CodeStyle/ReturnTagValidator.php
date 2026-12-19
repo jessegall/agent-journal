@@ -27,10 +27,7 @@ final readonly class ReturnTagValidator extends CodeValidator
     /**
      * The return types that give back no value.
      */
-    private const array NO_VALUE_TYPES = [
-        'void',
-        'never',
-    ];
+    private const array NO_VALUE_TYPES = ['void', 'never'];
 
     // ----------[ Rule ]----------
 
@@ -124,13 +121,8 @@ final readonly class ReturnTagValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a tagged doc comment with no return line is found; a void, untagged or inherited one is not',
-                        [
-                            'tests/Fixtures/ReturnTags',
-                        ],
-                        [
-                            "17\tShelf::isShelved",
-                            "27\tShelf::titlesOf",
-                        ],
+                        ['tests/Fixtures/ReturnTags'],
+                        ["17\tShelf::isShelved", "27\tShelf::titlesOf"],
                         leftAfterTool: [],
                     ),
                 ];

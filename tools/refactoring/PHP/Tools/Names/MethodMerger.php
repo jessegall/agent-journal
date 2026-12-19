@@ -59,12 +59,7 @@ final class MethodMerger extends RefactorTool implements ArgumentReceiver
     #[Override]
     protected function steps(): array
     {
-        $rename = [
-            'method',
-            $this->class,
-            $this->merged,
-            $this->kept,
-        ];
+        $rename = ['method', $this->class, $this->merged, $this->kept];
 
         return [
             $this->findMerged(...),
@@ -135,11 +130,7 @@ final class MethodMerger extends RefactorTool implements ArgumentReceiver
                     new ToolFixtureCase(
                         'every call of the merged method calls the one that stays, and the method goes',
                         new MethodMerger('Tests\\Fixtures\\RefactorTools\\MergedMethods\\Label', 'ofText', 'of'),
-                        [
-                            self::FIXTURES.'/Label.php',
-                            self::FIXTURES.'/Sticker.php',
-                            self::FIXTURES.'/Printer.php',
-                        ],
+                        [self::FIXTURES.'/Label.php', self::FIXTURES.'/Sticker.php', self::FIXTURES.'/Printer.php'],
                     ),
                 ];
             }

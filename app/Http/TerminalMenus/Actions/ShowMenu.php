@@ -30,8 +30,6 @@ final readonly class ShowMenu extends ItemAction
     {
         $pregenerated = Reflector::of($this->menu)->attribute(Pregenerated::class);
 
-        return [
-            'menu' => $pregenerated->path,
-        ];
+        return ['menu' => $pregenerated->path];
     }
 }

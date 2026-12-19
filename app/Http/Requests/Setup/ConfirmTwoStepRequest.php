@@ -19,12 +19,7 @@ final class ConfirmTwoStepRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'code' => [
-                'required',
-                'string',
-            ],
-        ];
+        return ['code' => ['required', 'string']];
     }
 
     /**
@@ -35,9 +30,7 @@ final class ConfirmTwoStepRequest extends FormRequest
     #[Override]
     public function messages(): array
     {
-        return [
-            'code.required' => __('core.requests.setup.confirm_two_step.messages.code.required'),
-        ];
+        return ['code.required' => __('core.requests.setup.confirm_two_step.messages.code.required')];
     }
 
     /**

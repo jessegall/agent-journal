@@ -39,9 +39,7 @@ final class RepeatedConditionWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->callRepeatedScopes(...),
-        ];
+        return [$this->callRepeatedScopes(...)];
     }
 
     /**
@@ -220,9 +218,7 @@ final class RepeatedConditionWriter extends RefactorTool
                     new ToolFixtureCase(
                         'A scope that writes out another scope\'s condition calls that scope first, with the value it tested; a copy is left.',
                         new RepeatedConditionWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/RepeatedChecks/Run.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/RepeatedChecks/Run.php'],
                     ),
                 ];
             }

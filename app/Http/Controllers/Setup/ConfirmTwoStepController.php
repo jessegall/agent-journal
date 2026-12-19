@@ -34,7 +34,9 @@ final readonly class ConfirmTwoStepController
         $secret = Fortify::currentEncrypter()->decrypt($user->two_factor_secret);
 
         if (! $this->provider->verify($secret, $request->code())) {
-            throw ValidationException::withMessages(['code' => __('core.controllers.setup.confirm_two_step.wrong_code')]);
+            throw ValidationException::withMessages([
+                'code' => __('core.controllers.setup.confirm_two_step.wrong_code'),
+            ]);
         }
 
         $this->commands->dispatch(new ConfirmTwoStepCommand());

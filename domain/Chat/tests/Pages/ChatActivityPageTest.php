@@ -53,12 +53,8 @@ final class ChatActivityPageTest extends EngineTestCase
         $this->finishTool(
             $runId,
             'toolu-1',
-            [
-                'title' => 'Fix',
-            ],
-            [
-                'number' => 7,
-            ],
+            ['title' => 'Fix'],
+            ['number' => 7],
             'mcp__journal__tasks_create',
             ToolType::Journal,
         );

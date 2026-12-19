@@ -50,7 +50,12 @@ final class CreateChatMarkTest extends EngineTestCase
         $chat = $this->chat();
 
         $stranger = $this->newActor();
-        $data = CreateChatMarkData::from(['type' => ChatMarkType::Working, 'subject' => 'Looking around']);
+
+        $data = CreateChatMarkData::from([
+            'type' => ChatMarkType::Working,
+            'subject' => 'Looking around',
+        ]);
+
         $command = new CreateChatMarkCommand($chat->id, $data);
 
         $mark = $this->asActor($stranger, fn () => $this->dispatch($command));

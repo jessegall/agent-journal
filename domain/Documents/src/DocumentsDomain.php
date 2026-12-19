@@ -56,12 +56,8 @@ final readonly class DocumentsDomain implements ActionMarkProvider, Domain, Reco
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [
-                AgentsDomain::class,
-            ],
-            optional: [
-                ChatDomain::class,
-            ],
+            required: [AgentsDomain::class],
+            optional: [ChatDomain::class],
         );
     }
 
@@ -74,11 +70,7 @@ final readonly class DocumentsDomain implements ActionMarkProvider, Domain, Reco
     #[Override]
     public function commands(): array
     {
-        return [
-            CreateDocumentCommand::class,
-            UpdateDocumentCommand::class,
-            DeleteDocumentCommand::class,
-        ];
+        return [CreateDocumentCommand::class, UpdateDocumentCommand::class, DeleteDocumentCommand::class];
     }
 
     #[Override]
@@ -86,9 +78,7 @@ final readonly class DocumentsDomain implements ActionMarkProvider, Domain, Reco
     {
         $line = new MarkPreview(__('documents.mark.request'), Icon::Documents);
 
-        return [
-            new ActionDefinition('documents', MarkStep::Request, $line, isDefault: true),
-        ];
+        return [new ActionDefinition('documents', MarkStep::Request, $line, isDefault: true)];
     }
 
     #[Override]
@@ -135,9 +125,7 @@ final readonly class DocumentsDomain implements ActionMarkProvider, Domain, Reco
     #[Override]
     public function recordTypes(): array
     {
-        return [
-            'document' => Document::class,
-        ];
+        return ['document' => Document::class];
     }
 
     #[Override]
@@ -167,8 +155,6 @@ final readonly class DocumentsDomain implements ActionMarkProvider, Domain, Reco
     #[Override]
     public function recordCards(): array
     {
-        return [
-            DocumentCard::class,
-        ];
+        return [DocumentCard::class];
     }
 }

@@ -72,7 +72,9 @@ final readonly class PageClassRoleScan extends CodeValidator
             public function fixtures(): array
             {
                 return [
-                    new FixtureCase('a formatter is reported and a data class is allowed', ['tests/Fixtures/PageClassRoles'], ['7	Move Tests\Fixtures\PageClassRoles\NoteFormatter beside the code it supports.']),
+                    new FixtureCase('a formatter is reported and a data class is allowed', ['tests/Fixtures/PageClassRoles'], [
+                        '7	Move Tests\Fixtures\PageClassRoles\NoteFormatter beside the code it supports.',
+                    ]),
                 ];
             }
 

@@ -59,9 +59,6 @@ final class StartDockerMenu extends ChoiceListMenu
     #[Override]
     protected function choices(): array
     {
-        return [
-            $this->item('start')->onSelect(new Start()),
-            $this->item('close')->onSelect(new Close()),
-        ];
+        return [$this->item('start')->onSelect(new Start()), $this->item('close')->onSelect(new Close())];
     }
 }

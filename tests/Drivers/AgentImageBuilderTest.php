@@ -146,10 +146,7 @@ final class AgentImageBuilderTest extends EngineTestCase
                 'rg' => '/opt/programs/search-tools/bin/rg',
                 'python3' => '/opt/programs/python-runtime/bin/python3',
             ],
-            [
-                'bash',
-                'git',
-            ],
+            ['bash', 'git'],
         );
 
         $dockerfile = File::get($image->dockerfile());
@@ -192,34 +189,13 @@ final class AgentImageBuilderTest extends EngineTestCase
     public static function refusedExports(): array
     {
         return [
-            'reserved' => [
-                'journal-hook',
-                '/opt/programs/search-tools/bin/x',
-            ],
-            'base command' => [
-                'git',
-                '/opt/programs/search-tools/bin/git',
-            ],
-            'sibling' => [
-                'FD',
-                '/opt/programs/search-tools/bin/fd',
-            ],
-            'outside the parts' => [
-                'sh',
-                '/usr/bin/sh',
-            ],
-            'whole bin' => [
-                'all',
-                '/opt/programs/search-tools/bin',
-            ],
-            'climbing out' => [
-                'up',
-                '/opt/programs/search-tools/../../etc/passwd',
-            ],
-            'not a plain name' => [
-                'rg;rm',
-                '/opt/programs/search-tools/bin/rg',
-            ],
+            'reserved' => ['journal-hook', '/opt/programs/search-tools/bin/x'],
+            'base command' => ['git', '/opt/programs/search-tools/bin/git'],
+            'sibling' => ['FD', '/opt/programs/search-tools/bin/fd'],
+            'outside the parts' => ['sh', '/usr/bin/sh'],
+            'whole bin' => ['all', '/opt/programs/search-tools/bin'],
+            'climbing out' => ['up', '/opt/programs/search-tools/../../etc/passwd'],
+            'not a plain name' => ['rg;rm', '/opt/programs/search-tools/bin/rg'],
         ];
     }
 
@@ -276,42 +252,12 @@ final class AgentImageBuilderTest extends EngineTestCase
     public static function refusedFiles(): array
     {
         return [
-            'link' => [
-                'fd',
-                '0755',
-                true,
-                false,
-            ],
-            'climbing out' => [
-                '../fd',
-                '0755',
-                false,
-                false,
-            ],
-            'absolute' => [
-                '/fd',
-                '0755',
-                false,
-                false,
-            ],
-            'duplicate' => [
-                'rg',
-                '0755',
-                false,
-                false,
-            ],
-            'mode' => [
-                'fd',
-                '0777',
-                false,
-                false,
-            ],
-            'changed bytes' => [
-                'fd',
-                '0755',
-                false,
-                true,
-            ],
+            'link' => ['fd', '0755', true, false],
+            'climbing out' => ['../fd', '0755', false, false],
+            'absolute' => ['/fd', '0755', false, false],
+            'duplicate' => ['rg', '0755', false, false],
+            'mode' => ['fd', '0777', false, false],
+            'changed bytes' => ['fd', '0755', false, true],
         ];
     }
 

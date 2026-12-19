@@ -21,12 +21,7 @@ final class RecordSetupProgressRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'change' => [
-                'required',
-                Rule::enum(SetupRunChange::class)->except([SetupRunChange::Step]),
-            ],
-        ];
+        return ['change' => ['required', Rule::enum(SetupRunChange::class)->except([SetupRunChange::Step])]];
     }
 
     /**
@@ -42,6 +37,9 @@ final class RecordSetupProgressRequest extends FormRequest
      */
     public function change(): RecordSetupProgressData
     {
-        return RecordSetupProgressData::from(['change' => $this->validated('change'), 'stage' => 1]);
+        return RecordSetupProgressData::from([
+            'change' => $this->validated('change'),
+            'stage' => 1,
+        ]);
     }
 }

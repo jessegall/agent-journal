@@ -114,12 +114,8 @@ final readonly class DomainCommandYieldValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a handler yielding a command of its own module is found, and an event it yields is not',
-                        [
-                            'tests/Fixtures/OwnCommandYields',
-                        ],
-                        [
-                            "15\tLaunchKiteHandler yields TieKiteCommand",
-                        ],
+                        ['tests/Fixtures/OwnCommandYields'],
+                        ["15\tLaunchKiteHandler yields TieKiteCommand"],
                     ),
                 ];
             }

@@ -67,9 +67,7 @@ final class DockItemData extends JournalData
 
         $pinValues = [
             ...$values,
-            'state' => [
-                'isPinned' => (int) ! $item->is_pinned,
-            ],
+            'state' => ['isPinned' => (int) ! $item->is_pinned],
         ];
 
         $pin = PageActionData::ofCommand($pinLabel, UpdateDockItemCommand::class, $item->inbox_id, $pinValues);

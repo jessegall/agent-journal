@@ -116,8 +116,15 @@ final readonly class ChangedFileMenu extends ChatItemMenu
             return [];
         }
 
-        $expand = SetExpandedMenuActionData::from(['subject' => $subject, 'isExpanded' => true]);
-        $collapse = SetExpandedMenuActionData::from(['subject' => $subject, 'isExpanded' => false]);
+        $expand = SetExpandedMenuActionData::from([
+            'subject' => $subject,
+            'isExpanded' => true,
+        ]);
+
+        $collapse = SetExpandedMenuActionData::from([
+            'subject' => $subject,
+            'isExpanded' => false,
+        ]);
 
         return [
             MenuItemData::action('show-all', self::showAllLabel($change), $expand)->whenCollapsed(),

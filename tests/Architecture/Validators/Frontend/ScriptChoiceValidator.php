@@ -28,12 +28,7 @@ final readonly class ScriptChoiceValidator extends CodeValidator
      *
      * @var list<string>
      */
-    private const array CHOICE_READS = [
-        "jq -r '.key",
-        '[ "$choice" =',
-        'case "$choice" in',
-        'case "$chosen" in',
-    ];
+    private const array CHOICE_READS = ["jq -r '.key", '[ "$choice" =', 'case "$choice" in', 'case "$chosen" in'];
 
     // ----------[ Rule ]----------
 
@@ -52,9 +47,7 @@ final readonly class ScriptChoiceValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.sh',
-        ];
+        return ['*.sh'];
     }
 
     /**
@@ -142,19 +135,12 @@ final readonly class ScriptChoiceValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a script that decides what a choice does fails',
-                        [
-                            "{$folder}/bad.sh",
-                        ],
-                        [
-                            "{$folder}/bad.sh:5",
-                            "{$folder}/bad.sh:6",
-                        ],
+                        ["{$folder}/bad.sh"],
+                        ["{$folder}/bad.sh:5", "{$folder}/bad.sh:6"],
                     ),
                     new FixtureCase(
                         'a script that lets the menu library run the action passes',
-                        [
-                            "{$folder}/good.sh",
-                        ],
+                        ["{$folder}/good.sh"],
                         [],
                     ),
                 ];

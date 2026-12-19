@@ -39,9 +39,7 @@ final class Actor extends RootModel implements Contracts\Actor
      *
      * @var array<string, mixed>
      */
-    protected $attributes = [
-        'name' => Option::NONE,
-    ];
+    protected $attributes = ['name' => Option::NONE];
 
     /**
      * {@inheritDoc}
@@ -49,9 +47,7 @@ final class Actor extends RootModel implements Contracts\Actor
     #[Override]
     protected function casts(): array
     {
-        return [
-            'name' => ClearableOption::class,
-        ];
+        return ['name' => ClearableOption::class];
     }
 
     // ----------[ Constructors ]----------

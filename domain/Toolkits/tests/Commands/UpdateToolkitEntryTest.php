@@ -57,7 +57,10 @@ final class UpdateToolkitEntryTest extends EngineTestCase
 
         $this->dispatch(new UpdateToolkitEntryCommand($search->id, $data));
 
-        $stale = UpdateToolkitEntryData::from([...$data->toArray(), 'name' => 'Search again']);
+        $stale = UpdateToolkitEntryData::from([
+            ...$data->toArray(),
+            'name' => 'Search again',
+        ]);
 
         $this->assertRefused(ToolkitRefused::stale(), $search, $stale);
         $this->assertSame(2, DB::table('toolkit_revisions')->where('toolkit_entry_id', $search->id)->count());
@@ -69,7 +72,11 @@ final class UpdateToolkitEntryTest extends EngineTestCase
 
         $this->seedTool('jq', ['jq']);
 
-        $data = UpdateToolkitEntryData::from(['version' => 1, 'contents' => ['rg', 'jq']]);
+        $data = UpdateToolkitEntryData::from([
+            'version' => 1,
+            'contents' => ['rg', 'jq'],
+        ]);
+
         $updated = $this->entryOf($this->dispatch(new UpdateToolkitEntryCommand($search->id, $data)));
         $reached = $updated->firstRevisionsNumbered(2)->get()->reachable_keys;
 
@@ -83,7 +90,11 @@ final class UpdateToolkitEntryTest extends EngineTestCase
         $this->seedSearch();
 
         $rg = ToolkitEntry::query()->withKeys(['rg'])->sole();
-        $data = UpdateToolkitEntryData::from(['version' => 1, 'contents' => []]);
+
+        $data = UpdateToolkitEntryData::from([
+            'version' => 1,
+            'contents' => [],
+        ]);
 
         $this->assertRefused(ToolkitRefused::notToolkit(), $rg, $data);
     }
@@ -118,7 +129,10 @@ final class UpdateToolkitEntryTest extends EngineTestCase
         $change = $this->app->make(ToolkitDrafter::class)->changeOf($resource, UpdateToolkitEntryData::from($fields));
         $review = $this->app->make(EntryReviewer::class)->change($resource, $change);
 
-        return UpdateToolkitEntryData::from([...$fields, 'preview' => $review->fingerprint]);
+        return UpdateToolkitEntryData::from([
+            ...$fields,
+            'preview' => $review->fingerprint,
+        ]);
     }
 
     /**

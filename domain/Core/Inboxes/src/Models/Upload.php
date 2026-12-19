@@ -83,11 +83,7 @@ final class Upload extends ChildModel implements PreviewableFile
     /**
      * The MIME types of files that are text though their type does not say so.
      */
-    private const array TEXT_MIME_TYPES = [
-        'application/json',
-        'application/xml',
-        'application/x-yaml',
-    ];
+    private const array TEXT_MIME_TYPES = ['application/json', 'application/xml', 'application/x-yaml'];
 
     /**
      * The most bytes of a text file read whole.
@@ -102,10 +98,7 @@ final class Upload extends ChildModel implements PreviewableFile
     /**
      * What the MIME type of an image or a sound starts with.
      */
-    private const array MEDIA_MIME_PREFIXES = [
-        'image/',
-        'audio/',
-    ];
+    private const array MEDIA_MIME_PREFIXES = ['image/', 'audio/'];
 
     /**
      * The updated at.
@@ -128,9 +121,7 @@ final class Upload extends ChildModel implements PreviewableFile
     #[Override]
     protected function casts(): array
     {
-        return [
-            'message_id' => ClearableOption::class,
-        ];
+        return ['message_id' => ClearableOption::class];
     }
 
     // ----------[ Constructors ]----------

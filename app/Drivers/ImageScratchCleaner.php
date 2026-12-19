@@ -21,10 +21,7 @@ final readonly class ImageScratchCleaner
     /**
      * The scratch folders, relative to the storage folder.
      */
-    private const array SCRATCH_FOLDERS = [
-        'app/agent-images/staging',
-        'framework/docker-contexts',
-    ];
+    private const array SCRATCH_FOLDERS = ['app/agent-images/staging', 'framework/docker-contexts'];
 
     public function __construct(private Filesystem $files) {}
 

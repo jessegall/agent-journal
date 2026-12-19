@@ -60,9 +60,7 @@ final class StorageLock extends ChildModel
     #[Override]
     protected function casts(): array
     {
-        return [
-            'identity' => ClearableOption::class,
-        ];
+        return ['identity' => ClearableOption::class];
     }
 
     // ----------[ Constructors ]----------
@@ -208,10 +206,7 @@ final class StorageLock extends ChildModel
     #[Scope]
     protected function heldNear(Builder $query, ProjectStorage $storage): void
     {
-        $paths = [
-            $storage->location,
-            ...self::foldersAround($storage->location),
-        ];
+        $paths = [$storage->location, ...self::foldersAround($storage->location)];
 
         $insidePattern = addcslashes($storage->location, '\\%_').'/%';
 

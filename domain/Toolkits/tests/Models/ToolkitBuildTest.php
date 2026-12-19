@@ -35,10 +35,7 @@ final class ToolkitBuildTest extends EngineTestCase
         $builds = $this->buildsOf(['search@1']);
         $other = $this->buildsOf(['python-toolkit@1'])->sole();
 
-        $digests = [
-            $builds->firstOrFail()->selection_digest,
-            $other->selection_digest,
-        ];
+        $digests = [$builds->firstOrFail()->selection_digest, $other->selection_digest];
 
         $ids = ToolkitBuild::query()->forSelections($digests)->newestPerSelection()->pluck('id')->all();
 

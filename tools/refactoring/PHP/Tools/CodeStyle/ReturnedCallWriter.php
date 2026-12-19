@@ -27,9 +27,7 @@ final class ReturnedCallWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->layOutCalls(...),
-        ];
+        return [$this->layOutCalls(...)];
     }
 
     /**
@@ -77,16 +75,12 @@ final class ReturnedCallWriter extends RefactorTool
                     new ToolFixtureCase(
                         'a wrapped call that fits is joined and a call of many arguments is wrapped',
                         new ReturnedCallWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/ReturnedCalls/Wrapped.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/ReturnedCalls/Wrapped.php'],
                     ),
                     new ToolFixtureCase(
                         'a call too wide for its line, a chain and a call with an array or a closure keep their layout',
                         new ReturnedCallWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/ReturnedCalls/Kept.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/ReturnedCalls/Kept.php'],
                     ),
                 ];
             }

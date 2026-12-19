@@ -25,6 +25,9 @@ final class UsageData extends JournalData
     {
         $label = __('core.usage.context', ['percent' => $percent]);
 
-        return self::from(['fraction' => $percent / 100, 'label' => $label]);
+        return self::from([
+            'fraction' => $percent / 100,
+            'label' => $label,
+        ]);
     }
 }

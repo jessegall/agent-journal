@@ -302,9 +302,7 @@ final readonly class ClassTermValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a class whose name hides or misnames its kind, or a working class named as a plural, is found',
-                        [
-                            'tests/Fixtures/ClassTerm',
-                        ],
+                        ['tests/Fixtures/ClassTerm'],
                         [
                             "tests/Fixtures/ClassTerm/HandlerMap.php\tHandlerMap\thides its kind",
                             "tests/Fixtures/ClassTerm/InboxService.php\tInboxService\ta Data class is named Data",

@@ -19,23 +19,12 @@ final readonly class GitCallClassifier implements CallClassifier
     /**
      * The valued options.
      */
-    private const array VALUED_OPTIONS = [
-        '-C',
-        '--git-dir',
-        '--work-tree',
-        '--namespace',
-    ];
+    private const array VALUED_OPTIONS = ['-C', '--git-dir', '--work-tree', '--namespace'];
 
     /**
      * The flags.
      */
-    private const array FLAGS = [
-        '--no-pager',
-        '--no-optional-locks',
-        '--bare',
-        '--literal-pathspecs',
-        '-P',
-    ];
+    private const array FLAGS = ['--no-pager', '--no-optional-locks', '--bare', '--literal-pathspecs', '-P'];
 
     /**
      * The valued form.

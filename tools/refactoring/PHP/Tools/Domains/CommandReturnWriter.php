@@ -68,10 +68,7 @@ final class CommandReturnWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->writeBaseTemplates(...),
-            $this->writeTemplates(...),
-        ];
+        return [$this->writeBaseTemplates(...), $this->writeTemplates(...)];
     }
 
     /**

@@ -23,7 +23,11 @@ final class ValidateDataMiddlewareTest extends TestDomainTestCase
         $command = new LabelBoxCommand($box->id, LabelBoxData::from(['label' => $label]));
 
         $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
-        $this->assertDatabaseHas('engine_boxes', ['id' => $box->id, 'label' => 'Winter']);
+
+        $this->assertDatabaseHas('engine_boxes', [
+            'id' => $box->id,
+            'label' => 'Winter',
+        ]);
     }
 
     public function test_a_data_with_a_value_left_out_passes(): void

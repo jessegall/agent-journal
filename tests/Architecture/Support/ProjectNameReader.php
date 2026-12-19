@@ -128,15 +128,7 @@ final class ProjectNameReader
 
             $folders = explode('/', dirname(substr($file, strlen($prefix))));
 
-            $excluded = [
-                'node_modules',
-                'vendor',
-                'generated',
-                'actions',
-                'routes',
-                'wayfinder',
-                'testdata',
-            ];
+            $excluded = ['node_modules', 'vendor', 'generated', 'actions', 'routes', 'wayfinder', 'testdata'];
 
             return array_intersect($folders, $excluded) === [];
         });
@@ -166,32 +158,22 @@ final class ProjectNameReader
         $pointer = $root.'/.git';
 
         if (! is_file($pointer) || ! str_contains($root, '/.journal/worktrees/')) {
-            return [
-                'git',
-            ];
+            return ['git'];
         }
 
         $metadata = trim(substr((string) file_get_contents($pointer), strlen('gitdir: ')));
 
         if (is_dir($metadata)) {
-            return [
-                'git',
-            ];
+            return ['git'];
         }
 
         $gitFolder = dirname($root, 4).'/.git/worktrees/'.basename($metadata);
 
         if (! is_dir($gitFolder)) {
-            return [
-                'git',
-            ];
+            return ['git'];
         }
 
-        return [
-            'git',
-            '--git-dir='.$gitFolder,
-            '--work-tree='.$root,
-        ];
+        return ['git', '--git-dir='.$gitFolder, '--work-tree='.$root];
     }
 
     /**
@@ -238,7 +220,10 @@ final class ProjectNameReader
      */
     public static function commandLines(array $command): array
     {
-        $process = proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+        $process = proc_open($command, [
+            1 => ['pipe', 'w'],
+            2 => ['pipe', 'w'],
+        ], $pipes);
 
         if ($process === false) {
             throw ProjectCommandFailed::notStarted($command);

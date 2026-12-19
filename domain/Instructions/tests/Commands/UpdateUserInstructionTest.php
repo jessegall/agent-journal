@@ -19,7 +19,9 @@ final class UpdateUserInstructionTest extends EngineTestCase
     {
         $instruction = $this->instruction();
 
-        $this->dispatch(new UpdateUserInstructionCommand($instruction->id, UpdateUserInstructionData::from(['enabled' => false])));
+        $this->dispatch(new UpdateUserInstructionCommand($instruction->id, UpdateUserInstructionData::from([
+            'enabled' => false,
+        ])));
 
         $this->assertStringNotContainsString(self::BODY, $this->composedText());
     }

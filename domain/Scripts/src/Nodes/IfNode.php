@@ -85,11 +85,7 @@ final class IfNode extends ScriptNode
         $conditionUses = $this->condition->uses();
         $branchUses = array_merge(...$statementUses);
 
-        return [
-            $this->type,
-            ...$conditionUses,
-            ...$branchUses,
-        ];
+        return [$this->type, ...$conditionUses, ...$branchUses];
     }
 
     /**
@@ -122,9 +118,6 @@ final class IfNode extends ScriptNode
      */
     private function statements(): array
     {
-        return [
-            ...$this->children,
-            ...$this->otherwise,
-        ];
+        return [...$this->children, ...$this->otherwise];
     }
 }

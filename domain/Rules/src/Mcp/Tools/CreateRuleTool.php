@@ -23,8 +23,6 @@ final class CreateRuleTool extends CommandTool
     #[Override]
     public function schema(JsonSchema $schema): array
     {
-        return [
-            'text' => $schema->string()->description(__('rules.mcp.tools.create.text.description'))->required(),
-        ];
+        return ['text' => $schema->string()->description(__('rules.mcp.tools.create.text.description'))->required()];
     }
 }

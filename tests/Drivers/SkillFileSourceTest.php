@@ -59,7 +59,10 @@ final class SkillFileSourceTest extends EngineTestCase
 
         $this->assertSame(['skills/code-review/SKILL.md'], array_keys($files));
 
-        $frontMatter = Yaml::dump(['name' => 'code-review', 'description' => 'Read before reviewing code.']);
+        $frontMatter = Yaml::dump([
+            'name' => 'code-review',
+            'description' => 'Read before reviewing code.',
+        ]);
 
         $fileSections = explode(self::FRONT_MATTER_MARK, $files['skills/code-review/SKILL.md']);
         $bodyBelowMark = PHP_EOL.self::BODY;
@@ -289,7 +292,11 @@ final class SkillFileSourceTest extends EngineTestCase
         $data = CreateProjectCheckoutData::from(FolderMode::ProjectFolder);
         $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data));
         $checkout = Project::query()->findOrFail($project->id)->getCheckout($created->id);
-        $confirmData = PreparedCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
+
+        $confirmData = PreparedCheckoutData::from([
+            'commit' => str_repeat('a', 40),
+            'branch' => 'main',
+        ]);
 
         $this->confirmCheckout($checkout, $confirmData);
 

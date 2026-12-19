@@ -27,11 +27,7 @@ final readonly class ClearableOptionValidator extends CodeValidator
      * The folders and files whose code makes or clears a ClearableOption: the Option classes, their cast and the trait
      * every model uses.
      */
-    private const array MAKERS = [
-        'app/Engine/Options/',
-        'app/Casts/',
-        'app/Engine/Domains/Concerns/ClearsOptions.php',
-    ];
+    private const array MAKERS = ['app/Engine/Options/', 'app/Casts/', 'app/Engine/Domains/Concerns/ClearsOptions.php'];
 
     // ----------[ Rule ]----------
 
@@ -111,12 +107,8 @@ final readonly class ClearableOptionValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'ClearableOption named outside a model is found',
-                        [
-                            'tests/Fixtures/ClearableOptions',
-                        ],
-                        [
-                            '17',
-                        ],
+                        ['tests/Fixtures/ClearableOptions'],
+                        ['17'],
                         [],
                     ),
                 ];

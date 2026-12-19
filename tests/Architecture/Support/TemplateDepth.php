@@ -25,10 +25,7 @@ final readonly class TemplateDepth
         $deep = [];
 
         foreach (self::elementsOf($content) as $element) {
-            $deep = [
-                ...$deep,
-                ...self::deepMarkupUnder([$element]),
-            ];
+            $deep = [...$deep, ...self::deepMarkupUnder([$element])];
         }
 
         return $deep;
@@ -63,9 +60,7 @@ final readonly class TemplateDepth
         }
 
         if (count($around) >= self::LIMIT) {
-            return [
-                new DeepMarkup($around, $children[0], count($around) + self::levelsOf($children)),
-            ];
+            return [new DeepMarkup($around, $children[0], count($around) + self::levelsOf($children))];
         }
 
         return array_merge(...array_map(

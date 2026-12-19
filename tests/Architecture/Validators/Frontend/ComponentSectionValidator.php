@@ -43,18 +43,13 @@ final readonly class ComponentSectionValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.vue',
-        ];
+        return ['*.vue'];
     }
 
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('resources/js'),
-            base_path('domain'),
-        ];
+        return [base_path('resources/js'), base_path('domain')];
     }
 
     #[Override]
@@ -101,9 +96,7 @@ final readonly class ComponentSectionValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a script out of order is found, with what keeps it from being sorted',
-                        [
-                            'tests/Fixtures/ComponentSections',
-                        ],
+                        ['tests/Fixtures/ComponentSections'],
                         [
                             'tests/Fixtures/ComponentSections/Mixed.vue',
                             'tests/Fixtures/ComponentSections/Waiting.vue',

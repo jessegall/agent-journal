@@ -46,9 +46,7 @@ final class FolderInUseMenuTest extends EngineTestCase
      */
     private function describe(object $section): array
     {
-        return [
-            'type' => $section->type,
-        ];
+        return ['type' => $section->type];
     }
 
     /**

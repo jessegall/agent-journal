@@ -395,10 +395,7 @@ final class CodeValidatorRegistry
     /**
      * The tests ArchitectureTest runs for each rule, as a run's filter names them.
      */
-    private const array RULE_TESTS = [
-        'test_the_project_keeps_the_rule',
-        'test_the_rule_proves_itself',
-    ];
+    private const array RULE_TESTS = ['test_the_project_keeps_the_rule', 'test_the_rule_proves_itself'];
 
     /**
      * The rules ArchitectureTest judges.
@@ -1084,9 +1081,7 @@ final class CodeValidatorRegistry
             return $built->fileNames();
         }
 
-        return [
-            '*.php',
-        ];
+        return ['*.php'];
     }
 
     /**

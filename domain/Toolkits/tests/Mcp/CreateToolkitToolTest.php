@@ -33,7 +33,10 @@ final class CreateToolkitToolTest extends EngineTestCase
 
     public function test_an_agent_makes_a_toolkit_of_the_newest_tools_by_their_keys(): void
     {
-        JournalServer::tool(CreateToolkitTool::class, ['name' => 'Data work', 'contents' => ['demo-kit', 'extra']])
+        JournalServer::tool(CreateToolkitTool::class, [
+            'name' => 'Data work',
+            'contents' => ['demo-kit', 'extra'],
+        ])
             ->assertHasNoErrors()
             ->assertSee('"key":"data-work"');
 
@@ -47,7 +50,10 @@ final class CreateToolkitToolTest extends EngineTestCase
 
     public function test_a_key_that_is_in_no_list_is_refused_by_its_name(): void
     {
-        JournalServer::tool(CreateToolkitTool::class, ['name' => 'Data work', 'contents' => ['nothing-here']])
+        JournalServer::tool(CreateToolkitTool::class, [
+            'name' => 'Data work',
+            'contents' => ['nothing-here'],
+        ])
             ->assertHasErrors(['nothing-here']);
     }
 }

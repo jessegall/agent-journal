@@ -93,7 +93,11 @@ final class PageActionData extends JournalData
     public static function downloadOf(string $label, RootModel&DownloadableRecord $record): self
     {
         $reference = RecordReference::to($record::class, $record->getKey());
-        $href = route('records.download', ['type' => $reference->type, 'id' => $reference->id]);
+
+        $href = route('records.download', [
+            'type' => $reference->type,
+            'id' => $reference->id,
+        ]);
 
         return self::download($label, $href);
     }
@@ -125,7 +129,10 @@ final class PageActionData extends JournalData
      */
     public static function post(string $label, string $href, array $only = []): self
     {
-        return clone (self::visit($label, $href), ['method' => PageActionMethod::Post, 'only' => $only]);
+        return clone (self::visit($label, $href), [
+            'method' => PageActionMethod::Post,
+            'only' => $only,
+        ]);
     }
 
     /**

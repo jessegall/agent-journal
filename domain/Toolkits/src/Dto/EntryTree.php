@@ -67,9 +67,7 @@ final class EntryTree extends JournalDto
     public function toolsUnder(FrozenEntryData $entry): array
     {
         if ($entry->hasType(EntryType::Tool)) {
-            return [
-                $entry,
-            ];
+            return [$entry];
         }
 
         $tools = [];
@@ -95,10 +93,7 @@ final class EntryTree extends JournalDto
         $linked = array_map(fn (string $pin): FrozenEntryData => $this->entries[$pin], $pins);
         $tools = array_filter($linked, static fn (FrozenEntryData $found): bool => $found->hasType(EntryType::Tool));
 
-        return [
-            ...$tools,
-            ...array_diff_key($linked, $tools),
-        ];
+        return [...$tools, ...array_diff_key($linked, $tools)];
     }
 
     /**
@@ -122,10 +117,7 @@ final class EntryTree extends JournalDto
         $names = [];
 
         foreach ($this->toolsUnder($entry) as $tool) {
-            $names = [
-                ...$names,
-                ...$tool->availablePrograms(),
-            ];
+            $names = [...$names, ...$tool->availablePrograms()];
         }
 
         return $names;
@@ -143,10 +135,7 @@ final class EntryTree extends JournalDto
 
         foreach ($this->toolsUnder($entry) as $tool) {
             if (! $this->isInBase($tool)) {
-                $names = [
-                    ...$names,
-                    ...$tool->availablePrograms(),
-                ];
+                $names = [...$names, ...$tool->availablePrograms()];
             }
         }
 

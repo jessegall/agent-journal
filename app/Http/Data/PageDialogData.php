@@ -49,7 +49,10 @@ final class PageDialogData extends JournalData
      */
     public static function ofCoreComponent(string $name, string $component, array $values = []): self
     {
-        $drawnBy = PageComponentData::from(['owner' => null, 'path' => $component]);
+        $drawnBy = PageComponentData::from([
+            'owner' => null,
+            'path' => $component,
+        ]);
 
         return new self($name, $drawnBy, $values);
     }

@@ -24,11 +24,7 @@ final class PrepareProjectRepository extends PrepareProjectVolume
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->makeVolume(...),
-            $this->initialiseRepository(...),
-            $this->verifyVolume(...),
-        ];
+        return [$this->makeVolume(...), $this->initialiseRepository(...), $this->verifyVolume(...)];
     }
 
     /**

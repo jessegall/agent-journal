@@ -163,9 +163,7 @@ final readonly class ScriptTriggerRunner
         $scriptDelivery = ScriptDelivery::forOccurrence('chain:'.$actorId)->forScript($scriptNames);
 
         foreach ($this->typeOf($writer) as $type) {
-            $objects = [
-                'actor' => ActorPayload::ofActor($writer, $type),
-            ];
+            $objects = ['actor' => ActorPayload::ofActor($writer, $type)];
 
             foreach ($this->registry->recipientOf($type->key()) as $recipient) {
                 $run = new ScriptEvaluation($objects, $names, $scriptDelivery, [], new Some($recipient));
@@ -309,9 +307,7 @@ final readonly class ScriptTriggerRunner
 
             $data = SetScriptStoreValueData::from([
                 'name' => $changed->kept->store->name,
-                'value' => [
-                    'value' => $value,
-                ],
+                'value' => ['value' => $value],
             ]);
 
             yield new SetScriptStoreValueCommand($changed->scriptId, $changed->actorId, $storeValueId, $data);

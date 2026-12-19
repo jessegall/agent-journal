@@ -30,8 +30,14 @@ final class UpdateAgentToolTest extends EngineTestCase
             effort: 'low',
         );
 
-        JournalServer::tool(UpdateAgentTool::class, ['agent' => $agent->id, 'name' => 'Grace'])->assertHasNoErrors();
+        JournalServer::tool(UpdateAgentTool::class, [
+            'agent' => $agent->id,
+            'name' => 'Grace',
+        ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('agents', ['id' => $agent->id, 'name' => 'Grace']);
+        $this->assertDatabaseHas('agents', [
+            'id' => $agent->id,
+            'name' => 'Grace',
+        ]);
     }
 }

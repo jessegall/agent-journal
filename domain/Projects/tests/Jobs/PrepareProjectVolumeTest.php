@@ -77,7 +77,9 @@ final class PrepareProjectVolumeTest extends EngineTestCase
         $project = $this->preparing();
         $storage = $project->allVolumeStorages()->sole();
 
-        $this->docker->volumes[] = new VolumeInspection($storage->location, '2026-12-09T09:24:16Z', ['journal.storage' => 'another']);
+        $this->docker->volumes[] = new VolumeInspection($storage->location, '2026-12-09T09:24:16Z', [
+            'journal.storage' => 'another',
+        ]);
 
         $this->runJob($project);
 

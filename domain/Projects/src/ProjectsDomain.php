@@ -155,13 +155,8 @@ final readonly class ProjectsDomain implements ActionMarkProvider, Domain, Instr
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [
-                AgentsDomain::class,
-                InboxesDomain::class,
-            ],
-            optional: [
-                ChatDomain::class,
-            ],
+            required: [AgentsDomain::class, InboxesDomain::class],
+            optional: [ChatDomain::class],
         );
     }
 
@@ -223,9 +218,7 @@ final readonly class ProjectsDomain implements ActionMarkProvider, Domain, Instr
     {
         $line = new MarkPreview(__('projects.mark.request'), Icon::Project);
 
-        return [
-            new ActionDefinition('projects', MarkStep::Request, $line, isDefault: true),
-        ];
+        return [new ActionDefinition('projects', MarkStep::Request, $line, isDefault: true)];
     }
 
     #[Override]
@@ -246,22 +239,11 @@ final readonly class ProjectsDomain implements ActionMarkProvider, Domain, Instr
     public function listeners(): array
     {
         return [
-            ChatStartedInProject::class => [
-                CreateCheckoutOfNewAgent::class,
-            ],
-            DriverRunStarted::class => [
-                LockFolderOfTerminal::class,
-            ],
-            NativeOccurrenceChanged::class => [
-                ShareNativeCheckout::class,
-                EndNativeCheckout::class,
-            ],
-            DriverRunEnded::class => [
-                DeleteStorageLockOfIdleActor::class,
-            ],
-            ProcessFinished::class => [
-                DeleteStorageLockOfIdleActor::class,
-            ],
+            ChatStartedInProject::class => [CreateCheckoutOfNewAgent::class],
+            DriverRunStarted::class => [LockFolderOfTerminal::class],
+            NativeOccurrenceChanged::class => [ShareNativeCheckout::class, EndNativeCheckout::class],
+            DriverRunEnded::class => [DeleteStorageLockOfIdleActor::class],
+            ProcessFinished::class => [DeleteStorageLockOfIdleActor::class],
         ];
     }
 
@@ -274,9 +256,7 @@ final readonly class ProjectsDomain implements ActionMarkProvider, Domain, Instr
     #[Override]
     public function routes(): array
     {
-        return [
-            dirname(__DIR__).'/routes/web.php',
-        ];
+        return [dirname(__DIR__).'/routes/web.php'];
     }
 
     #[Override]
@@ -334,9 +314,7 @@ final readonly class ProjectsDomain implements ActionMarkProvider, Domain, Instr
     #[Override]
     public function runningWorkSources(): array
     {
-        return [
-            RunningStorageWork::class,
-        ];
+        return [RunningStorageWork::class];
     }
 
     #[Override]
@@ -362,35 +340,25 @@ final readonly class ProjectsDomain implements ActionMarkProvider, Domain, Instr
     #[Override]
     public function setupOptions(): array
     {
-        return [
-            FolderSetupOption::class,
-            NewProjectSetupOption::class,
-        ];
+        return [FolderSetupOption::class, NewProjectSetupOption::class];
     }
 
     #[Override]
     public function instructionPlaceholders(): array
     {
-        return [
-            ProjectNamePlaceholder::class,
-            ProjectFolderPlaceholder::class,
-        ];
+        return [ProjectNamePlaceholder::class, ProjectFolderPlaceholder::class];
     }
 
     #[Override]
     public function instructionSources(): array
     {
-        return [
-            ProjectInstructionSource::class,
-        ];
+        return [ProjectInstructionSource::class];
     }
 
     #[Override]
     public function readerExtensions(): array
     {
-        return [
-            ProjectAgentsReaderExtension::class,
-        ];
+        return [ProjectAgentsReaderExtension::class];
     }
 
     #[Override]
@@ -413,19 +381,13 @@ final readonly class ProjectsDomain implements ActionMarkProvider, Domain, Instr
     #[Override]
     public function recordCards(): array
     {
-        return [
-            ProjectCard::class,
-            ProjectCheckoutCard::class,
-        ];
+        return [ProjectCard::class, ProjectCheckoutCard::class];
     }
 
     #[Override]
     public function menuExtensions(): array
     {
-        return [
-            ProjectChatMenuExtension::class,
-            ProjectCheckoutMenuExtension::class,
-        ];
+        return [ProjectChatMenuExtension::class, ProjectCheckoutMenuExtension::class];
     }
 
     #[Override]

@@ -109,10 +109,7 @@ final readonly class PlaceholderFiller
                 $isInCodeBlock = ! $isInCodeBlock;
             }
 
-            $lines[] = [
-                $line,
-                $isInCodeBlock,
-            ];
+            $lines[] = [$line, $isInCodeBlock];
         }
 
         return $lines;

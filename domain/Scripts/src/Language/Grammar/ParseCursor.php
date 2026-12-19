@@ -274,7 +274,9 @@ final class ParseCursor extends TokenCursor
         $line = $this->here()->line;
 
         if (! $this->isClosed()) {
-            throw ScriptSyntaxError::at($opening->line, __('scripts.language.grammar.parse_cursor.close.reason', ['keyword' => $keyword]));
+            throw ScriptSyntaxError::at($opening->line, __('scripts.language.grammar.parse_cursor.close.reason', [
+                'keyword' => $keyword,
+            ]));
         }
 
         return $line;

@@ -26,9 +26,7 @@ final class UpdateChatMarkTest extends EngineTestCase
         $data = CreateChatMarkData::from([
             'type' => ChatMarkType::Using,
             'subject' => 'mcp__journal__search',
-            'details' => [
-                'About' => 'setup',
-            ],
+            'details' => ['About' => 'setup'],
         ]);
 
         $mark = $this->dispatch(new CreateChatMarkCommand($chat->id, $data));
@@ -47,7 +45,17 @@ final class UpdateChatMarkTest extends EngineTestCase
 
         $details = ChatMark::query()->findOrFail($mark->id)->details->toArray();
 
-        $this->assertSame([['label' => 'About', 'value' => 'setup'], ['label' => 'Results', 'value' => '4']], $details);
+        $this->assertSame([
+            [
+                'label' => 'About',
+                'value' => 'setup',
+            ],
+            [
+                'label' => 'Results',
+                'value' => '4',
+            ],
+        ], $details);
+
         $this->assertRaised(ChatMarkUpdated::class);
     }
 }

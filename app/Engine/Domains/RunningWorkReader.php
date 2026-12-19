@@ -36,10 +36,7 @@ final readonly class RunningWorkReader
         $lines = array_map(self::agentLineOf(...), $names);
 
         foreach ($sources as $source) {
-            $lines = [
-                ...$lines,
-                ...$this->sourceOf($source)->runningWork(),
-            ];
+            $lines = [...$lines, ...$this->sourceOf($source)->runningWork()];
         }
 
         return $lines;
@@ -58,10 +55,7 @@ final readonly class RunningWorkReader
         foreach ($domains as $domain) {
             if ($domain instanceof RunningWorkSourceProvider) {
                 foreach (self::sourcesOf($domain) as $source) {
-                    $lines = [
-                        ...$lines,
-                        ...$this->sourceOf($source)->runningWork(),
-                    ];
+                    $lines = [...$lines, ...$this->sourceOf($source)->runningWork()];
                 }
             }
         }

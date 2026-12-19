@@ -33,9 +33,7 @@ final class DeleteActorScriptStoreValuesTest extends EngineTestCase
 
         $data = SetScriptStoreValueData::from([
             'name' => 'stops',
-            'value' => [
-                'value' => 2,
-            ],
+            'value' => ['value' => 2],
         ]);
 
         $this->dispatch(
@@ -49,6 +47,10 @@ final class DeleteActorScriptStoreValuesTest extends EngineTestCase
         $this->dispatch(new DeleteActorScriptStoreValuesCommand($cleared->actorId));
 
         $this->assertDatabaseMissing('script_store_values', ['actor_id' => $cleared->actorId]);
-        $this->assertDatabaseHas('script_store_values', ['actor_id' => $kept->actorId, 'value' => '{"value":2}']);
+
+        $this->assertDatabaseHas('script_store_values', [
+            'actor_id' => $kept->actorId,
+            'value' => '{"value":2}',
+        ]);
     }
 }

@@ -346,10 +346,7 @@ final readonly class ComponentDrafter
         $value = new ComponentValue(ComponentValue::CLASSES, [self::wordOf($first).'Class'], 'string', $given);
         $boundClass = ":class=\"{$draft->nextValueMark()}\"";
 
-        $attributes = $shared === [] ? [$boundClass] : [
-            self::classAttribute($shared),
-            $boundClass,
-        ];
+        $attributes = $shared === [] ? [$boundClass] : [self::classAttribute($shared), $boundClass];
 
         $written = implode(' ', $attributes);
 
@@ -453,13 +450,7 @@ final readonly class ComponentDrafter
         $word = self::wordOf($elements[0]);
         $isNamed = $property === 'name' && $elements[0]->isComponent();
 
-        $names = $isNamed ? [
-            $word,
-            "{$word}Name",
-        ] : [
-            $property,
-            $word.ucfirst($property),
-        ];
+        $names = $isNamed ? [$word, "{$word}Name"] : [$property, $word.ucfirst($property)];
 
         return new ComponentValue(ComponentValue::PROPERTY, $names, $this->typeOf($elements[0], $name), $given);
     }
@@ -554,10 +545,7 @@ final readonly class ComponentDrafter
             $rest = array_slice($content, $start);
 
             $ranges[] = $rest === []
-                ? [
-                    $elements[$position]->closeStart,
-                    $elements[$position]->closeStart,
-                ]
+                ? [$elements[$position]->closeStart, $elements[$position]->closeStart]
                 : $this->rangeOf($rest[0], end($rest));
         }
 
@@ -666,10 +654,7 @@ final readonly class ComponentDrafter
 
         $sharedName = $isEveryValueBound ? self::sharedLastName($given) : null;
 
-        $names = $sharedName === null || $sharedName === $name ? [$name] : [
-            $sharedName,
-            $name,
-        ];
+        $names = $sharedName === null || $sharedName === $name ? [$name] : [$sharedName, $name];
 
         $isNumber = preg_match('/^(?:count|total|percent)$/', $names[0]) === 1;
         [$start, $end] = $this->rangeOf($texts[0], $texts[0]);
@@ -759,10 +744,7 @@ final readonly class ComponentDrafter
         $start = $first instanceof VueText ? $first->start + strspn($first->text, " \t\n") : $first->start;
         $end = $last instanceof VueText ? $last->start + strlen(rtrim($last->text)) : $last->end;
 
-        return [
-            $start,
-            $end,
-        ];
+        return [$start, $end];
     }
 
     /**

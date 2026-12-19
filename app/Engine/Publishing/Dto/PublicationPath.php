@@ -19,11 +19,7 @@ final class PublicationPath extends JournalDto
     /**
      * The names refused in every path besides each program's login file: the folder above, Git's and the journal's.
      */
-    private const array REFUSED_NAMES = [
-        '..',
-        '.git',
-        '.journal',
-    ];
+    private const array REFUSED_NAMES = ['..', '.git', '.journal'];
 
     private function __construct(
         public readonly PublicationRoot $root,

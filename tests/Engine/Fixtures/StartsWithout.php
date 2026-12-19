@@ -16,10 +16,7 @@ final readonly class StartsWithout implements ScriptComparison
     #[Override]
     public static function words(): array
     {
-        return [
-            'STARTS',
-            'WITHOUT',
-        ];
+        return ['STARTS', 'WITHOUT'];
     }
 
     #[Override]

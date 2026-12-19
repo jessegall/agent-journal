@@ -55,7 +55,11 @@ final class ScriptVersionsPageTest extends EngineTestCase
             'baseSource' => self::SECOND,
         ])->assertRedirect();
 
-        $this->assertDatabaseHas('scripts', ['id' => $script->id, 'source' => self::FIRST]);
+        $this->assertDatabaseHas('scripts', [
+            'id' => $script->id,
+            'source' => self::FIRST,
+        ]);
+
         $this->assertDatabaseCount('script_revisions', 3);
     }
 }

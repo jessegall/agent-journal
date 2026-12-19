@@ -25,7 +25,10 @@ final class UpdateCommentToolTest extends EngineTestCase
             'text' => self::SAMPLE_CURRENT_NEEDS_TWO,
         ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('comments', ['id' => $comment->id, 'text' => self::SAMPLE_CURRENT_NEEDS_TWO]);
+        $this->assertDatabaseHas('comments', [
+            'id' => $comment->id,
+            'text' => self::SAMPLE_CURRENT_NEEDS_TWO,
+        ]);
     }
 
     private function comment(): CommentResource

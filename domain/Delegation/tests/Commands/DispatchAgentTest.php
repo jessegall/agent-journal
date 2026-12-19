@@ -41,14 +41,14 @@ final class DispatchAgentTest extends EngineTestCase
             'program' => 'codex',
             'model' => 'gpt-6-luna',
             'effort' => 'low',
-            'access' => [
-                'tools' => [
-                    'read',
-                ],
-            ],
+            'access' => ['tools' => ['read']],
         ]);
 
-        $data = DispatchAgentData::from(['name' => 'Ada', 'work' => 'Review the routes.']);
+        $data = DispatchAgentData::from([
+            'name' => 'Ada',
+            'work' => 'Review the routes.',
+        ]);
+
         $hostActor = $this->domain(ActorsApi::class)->findOrFail($host->actorId);
 
         $receipt = $this->asActor($hostActor, function () use ($runId, $profile, $data): DispatchedAgentData {
@@ -61,20 +61,13 @@ final class DispatchAgentTest extends EngineTestCase
 
         $this->assertSame([$child->number, $host->number], [$receipt->agent, $receipt->parent]);
 
-        $this->assertSame([
-            DispatchMode::Direct,
-            true,
-            ProjectCheckoutStatus::Ready,
-        ], [
+        $this->assertSame([DispatchMode::Direct, true, ProjectCheckoutStatus::Ready], [
             $receipt->workspaceMode,
             $receipt->isReadOnly,
             $receipt->checkout->status,
         ]);
 
-        $this->assertSame([
-            $checkout->project_id,
-            $checkout->branch->getOrElse(null),
-        ], [
+        $this->assertSame([$checkout->project_id, $checkout->branch->getOrElse(null)], [
             $receipt->checkout->projectId,
             $receipt->checkout->branch->getOrElse(null),
         ]);

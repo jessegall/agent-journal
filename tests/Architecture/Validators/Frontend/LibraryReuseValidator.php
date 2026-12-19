@@ -69,11 +69,7 @@ final readonly class LibraryReuseValidator extends CodeValidator
     /**
      * Generated frontend folders.
      */
-    private const array SKIPPED = [
-        '/generated/',
-        '/actions/',
-        '/routes/',
-    ];
+    private const array SKIPPED = ['/generated/', '/actions/', '/routes/'];
 
     /**
      * The tags.
@@ -121,9 +117,7 @@ final readonly class LibraryReuseValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.vue',
-        ];
+        return ['*.vue'];
     }
 
     /**
@@ -132,10 +126,7 @@ final readonly class LibraryReuseValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('resources/js'),
-            ...ParsedFile::filesMatching(base_path('domain/*/resources/js')),
-        ];
+        return [base_path('resources/js'), ...ParsedFile::filesMatching(base_path('domain/*/resources/js'))];
     }
 
     /**

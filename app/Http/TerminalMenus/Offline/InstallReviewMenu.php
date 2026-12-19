@@ -30,10 +30,7 @@ final class InstallReviewMenu extends InstallChoiceMenu
     #[Override]
     protected function lines(): array
     {
-        return [
-            '{state.existing_work}',
-            __('core.terminal_menus.offline.install_review_menu.deleted'),
-        ];
+        return ['{state.existing_work}', __('core.terminal_menus.offline.install_review_menu.deleted')];
     }
 
     /**
@@ -51,9 +48,6 @@ final class InstallReviewMenu extends InstallChoiceMenu
     #[Override]
     protected function choices(): array
     {
-        return [
-            $this->item('keep')->onSelect(new GoBack()),
-            $this->item('delete')->onSelect(new GoOn()),
-        ];
+        return [$this->item('keep')->onSelect(new GoBack()), $this->item('delete')->onSelect(new GoOn())];
     }
 }

@@ -29,7 +29,10 @@ final class ScriptSyntaxError extends RuntimeException
         public readonly string $reason,
         public readonly Option $fix = new None(),
     ) {
-        parent::__construct(__('scripts.language.syntax_error', ['script_line' => $scriptLine, 'reason' => $reason]));
+        parent::__construct(__('scripts.language.syntax_error', [
+            'script_line' => $scriptLine,
+            'reason' => $reason,
+        ]));
     }
 
     /**

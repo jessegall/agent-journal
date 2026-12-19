@@ -46,10 +46,7 @@ final readonly class AgentEditReader
         $edited = $this->editedTextsGiven($current, $published);
         $removed = $this->removedTextsGiven($current, $published);
 
-        return [
-            ...$edited,
-            ...$removed,
-        ];
+        return [...$edited, ...$removed];
     }
 
     /**

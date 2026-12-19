@@ -25,13 +25,20 @@ final class WeighMemoriesTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $this->dispatch(new WeighMemoriesCommand([
-            $first->id,
-            $second->id,
-        ], WeighMemoriesData::from(['weights' => [$first->number => 9, $second->number => 0]])));
+        $this->dispatch(new WeighMemoriesCommand([$first->id, $second->id], WeighMemoriesData::from(['weights' => [
+            $first->number => 9,
+            $second->number => 0,
+        ]])));
 
-        $this->assertDatabaseHas('memories', ['id' => $first->id, 'weight' => 9]);
-        $this->assertDatabaseHas('memories', ['id' => $second->id, 'weight' => 0]);
+        $this->assertDatabaseHas('memories', [
+            'id' => $first->id,
+            'weight' => 9,
+        ]);
+
+        $this->assertDatabaseHas('memories', [
+            'id' => $second->id,
+            'weight' => 0,
+        ]);
 
         $this->assertRaised(MemoriesWeighed::class, fn (MemoriesWeighed $event) => $event->memoryIds === [
             $first->id,
@@ -45,14 +52,16 @@ final class WeighMemoriesTest extends EngineTestCase
         $memory = $this->memory($actor, 5);
 
         $command = new WeighMemoriesCommand(
-            [
-                $memory->id,
-            ],
+            [$memory->id],
             WeighMemoriesData::from(['weights' => [$memory->number => 10]]),
         );
 
         $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
-        $this->assertDatabaseHas('memories', ['id' => $memory->id, 'weight' => 5]);
+
+        $this->assertDatabaseHas('memories', [
+            'id' => $memory->id,
+            'weight' => 5,
+        ]);
     }
 
     public function test_a_memory_of_another_actor_is_weighed_too(): void
@@ -61,16 +70,18 @@ final class WeighMemoriesTest extends EngineTestCase
         $memory = $this->memory($owner, 5);
 
         $command = new WeighMemoriesCommand(
-            [
-                $memory->id,
-            ],
+            [$memory->id],
             WeighMemoriesData::from(['weights' => [$memory->number => 1]]),
         );
 
         $this->actor();
+
         $this->dispatch($command);
 
-        $this->assertDatabaseHas('memories', ['id' => $memory->id, 'weight' => 1]);
+        $this->assertDatabaseHas('memories', [
+            'id' => $memory->id,
+            'weight' => 1,
+        ]);
     }
 
     private function memory(Actor $actor, int $weight): MemoryResource

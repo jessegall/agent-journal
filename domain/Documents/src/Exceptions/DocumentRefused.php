@@ -16,6 +16,9 @@ final class DocumentRefused extends DomainRefusal
      */
     public static function ended(int $number, string $status): self
     {
-        return new self('document.ended', __('documents.refused.ended', ['number' => $number, 'status' => $status]));
+        return new self('document.ended', __('documents.refused.ended', [
+            'number' => $number,
+            'status' => $status,
+        ]));
     }
 }

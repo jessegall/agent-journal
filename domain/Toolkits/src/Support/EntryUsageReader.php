@@ -101,7 +101,10 @@ final readonly class EntryUsageReader
         $joined = implode(', ', $commands);
 
         return ToolkitEntryListItemData::of($tool->id, $tool->name, $tool->type->icon(), $address)
-            ->withLine(__('toolkits.list.tool_line', ['step' => $stepName, 'commands' => $joined]))
+            ->withLine(__('toolkits.list.tool_line', [
+                'step' => $stepName,
+                'commands' => $joined,
+            ]))
             ->withUsage(trans_choice('toolkits.usage.toolkits', $count))
             ->withCommands($commands);
     }

@@ -30,10 +30,7 @@ final class OptionTernaryWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->writeMakers(...),
-            UnusedImportDropper::class,
-        ];
+        return [$this->writeMakers(...), UnusedImportDropper::class];
     }
 
     /**
@@ -70,9 +67,7 @@ final class OptionTernaryWriter extends RefactorTool
                     new ToolFixtureCase(
                         'a ternary between a Some and a None becomes the maker its condition asks for',
                         new OptionTernaryWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/OptionTernaries/Desk.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/OptionTernaries/Desk.php'],
                     ),
                 ];
             }

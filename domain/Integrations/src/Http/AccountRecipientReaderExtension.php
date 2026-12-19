@@ -39,9 +39,7 @@ final readonly class AccountRecipientReaderExtension implements ReaderExtension
     public function reloadSignals(RecordReference $record): array
     {
         if ($record->isOf(IntegrationAccount::class)) {
-            return [
-                IntegrationAccountEvent::class,
-            ];
+            return [IntegrationAccountEvent::class];
         }
 
         return [];

@@ -32,23 +32,12 @@ final readonly class ResourceShapeReader
     /**
      * The relation classes that hold many records.
      */
-    private const array MANY_RELATIONS = [
-        'HasMany',
-        'BelongsToMany',
-        'MorphMany',
-        'MorphToMany',
-        'HasManyThrough',
-    ];
+    private const array MANY_RELATIONS = ['HasMany', 'BelongsToMany', 'MorphMany', 'MorphToMany', 'HasManyThrough'];
 
     /**
      * The relation classes that hold one record of a known model.
      */
-    private const array SINGLE_RELATIONS = [
-        'BelongsTo',
-        'HasOne',
-        'MorphOne',
-        'HasOneThrough',
-    ];
+    private const array SINGLE_RELATIONS = ['BelongsTo', 'HasOne', 'MorphOne', 'HasOneThrough'];
 
     /**
      * The namespace every relation class stands in.
@@ -58,18 +47,12 @@ final readonly class ResourceShapeReader
     /**
      * The columns every model has that a saved record always holds, so their Resource property is never empty.
      */
-    private const array SAVED_TIMES = [
-        'created_at',
-        'updated_at',
-    ];
+    private const array SAVED_TIMES = ['created_at', 'updated_at'];
 
     /**
      * The classes an Option column of a model is documented as.
      */
-    private const array OPTION_TYPES = [
-        'Option',
-        'ClearableOption',
-    ];
+    private const array OPTION_TYPES = ['Option', 'ClearableOption'];
 
     /**
      * The PHP type each of PHP's own doc types is declared as, by its name in small letters.
@@ -103,20 +86,12 @@ final readonly class ResourceShapeReader
     /**
      * The types of a value a scope selects onto a record, such as a count or a position.
      */
-    private const array SELECTED_TYPES = [
-        'int',
-        'float',
-        'string',
-        'bool',
-    ];
+    private const array SELECTED_TYPES = ['int', 'float', 'string', 'bool'];
 
     /**
      * The model bases a concrete model of a domain extends.
      */
-    private const array MODEL_BASES = [
-        'App\\Engine\\Domains\\RootModel',
-        'App\\Engine\\Domains\\ChildModel',
-    ];
+    private const array MODEL_BASES = ['App\\Engine\\Domains\\RootModel', 'App\\Engine\\Domains\\ChildModel'];
 
     /**
      * Whether the class is a concrete model of a domain.
@@ -181,11 +156,7 @@ final readonly class ResourceShapeReader
 
         [$ids, $others] = new Collection($columns)->partition(self::isId(...));
 
-        return [
-            ...$ids->values()->all(),
-            ...$others->values()->all(),
-            ...$related,
-        ];
+        return [...$ids->values()->all(), ...$others->values()->all(), ...$related];
     }
 
     /**
@@ -262,10 +233,7 @@ final readonly class ResourceShapeReader
         }
 
         if ($option !== null || $isNullable) {
-            $optionImports = [
-                Option::class,
-                ...$classesImports,
-            ];
+            $optionImports = [Option::class, ...$classesImports];
 
             return new ResourceProperty($name, 'Option', "Option<{$documentedType}>", $optionImports);
         }
@@ -317,13 +285,8 @@ final readonly class ResourceShapeReader
     {
         return match (true) {
             $type instanceof UnionTypeNode => array_values($type->types),
-            $type instanceof NullableTypeNode => [
-                $type->type,
-                new IdentifierTypeNode('null'),
-            ],
-            default => [
-                $type,
-            ],
+            $type instanceof NullableTypeNode => [$type->type, new IdentifierTypeNode('null')],
+            default => [$type],
         };
     }
 
@@ -416,12 +379,7 @@ final readonly class ResourceShapeReader
         }
 
         if ($isMany) {
-            $imports = [
-                Collection::class,
-                $resource,
-                $relatedModel,
-                RelatedResourceOf::class,
-            ];
+            $imports = [Collection::class, $resource, $relatedModel, RelatedResourceOf::class];
 
             return [
                 new ResourceProperty(
@@ -435,12 +393,7 @@ final readonly class ResourceShapeReader
             ];
         }
 
-        $imports = [
-            Option::class,
-            $resource,
-            $relatedModel,
-            RelatedResourceOf::class,
-        ];
+        $imports = [Option::class, $resource, $relatedModel, RelatedResourceOf::class];
 
         return [
             new ResourceProperty($name, 'Option', "Option<{$collectionOf}>", $imports, relatedModel: $relatedModel),
@@ -566,9 +519,7 @@ final readonly class ResourceShapeReader
     private static function identifiersIn(TypeNode $type): array
     {
         return match (true) {
-            $type instanceof IdentifierTypeNode => [
-                $type,
-            ],
+            $type instanceof IdentifierTypeNode => [$type],
             $type instanceof GenericTypeNode => self::identifiersOfGeneric($type),
             $type instanceof UnionTypeNode => array_merge(...array_map(self::identifiersIn(...), $type->types)),
             $type instanceof NullableTypeNode => self::identifiersIn($type->type),
@@ -587,10 +538,7 @@ final readonly class ResourceShapeReader
         $base = new IdentifierTypeNode((string) $type->type);
         $arguments = array_merge(...array_map(self::identifiersIn(...), $type->genericTypes));
 
-        return [
-            $base,
-            ...$arguments,
-        ];
+        return [$base, ...$arguments];
     }
 
     /**

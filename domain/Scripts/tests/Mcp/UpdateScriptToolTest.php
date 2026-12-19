@@ -27,7 +27,10 @@ final class UpdateScriptToolTest extends EngineTestCase
             'name' => self::SAMPLE_CAREFUL_REVIEW,
         ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('scripts', ['id' => $script->id, 'name' => self::SAMPLE_CAREFUL_REVIEW]);
+        $this->assertDatabaseHas('scripts', [
+            'id' => $script->id,
+            'name' => self::SAMPLE_CAREFUL_REVIEW,
+        ]);
     }
 
     public function test_a_text_with_a_mistake_is_refused_with_its_line(): void
@@ -39,7 +42,10 @@ final class UpdateScriptToolTest extends EngineTestCase
             'source' => self::BROKEN,
         ])->assertHasErrors();
 
-        $this->assertDatabaseHas('scripts', ['id' => $script->id, 'source' => $script->source]);
+        $this->assertDatabaseHas('scripts', [
+            'id' => $script->id,
+            'source' => $script->source,
+        ]);
     }
 
     private function script(): ScriptResource

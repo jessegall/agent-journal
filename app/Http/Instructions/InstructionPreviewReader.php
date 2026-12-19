@@ -100,7 +100,10 @@ final readonly class InstructionPreviewReader
         $choices = [];
 
         foreach ($actorIds as $actorId) {
-            $choices[] = CreationOptionData::from(['value' => $actorId, 'label' => $names[$actorId] ?? $actorId]);
+            $choices[] = CreationOptionData::from([
+                'value' => $actorId,
+                'label' => $names[$actorId] ?? $actorId,
+            ]);
         }
 
         return $choices;

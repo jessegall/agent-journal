@@ -109,12 +109,8 @@ final readonly class ChildPageRouteValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a child page that writes its own address is found; one with a key alone and the parent page that is also a tab are not',
-                        [
-                            'tests/Fixtures/ChildPageRoutes',
-                        ],
-                        [
-                            "15\tShelfBooksPage",
-                        ],
+                        ['tests/Fixtures/ChildPageRoutes'],
+                        ["15\tShelfBooksPage"],
                     ),
                 ];
             }

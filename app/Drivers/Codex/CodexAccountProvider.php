@@ -62,11 +62,7 @@ final readonly class CodexAccountProvider extends AccountProvider
     #[Override]
     public function drivers(): array
     {
-        return [
-            AppServerDriver::class,
-            ExecDriver::class,
-            TerminalDriver::class,
-        ];
+        return [AppServerDriver::class, ExecDriver::class, TerminalDriver::class];
     }
 
     /**
@@ -268,11 +264,7 @@ final readonly class CodexAccountProvider extends AccountProvider
     #[Override]
     public function loginCommand(): array
     {
-        return [
-            'codex',
-            'login',
-            '--device-auth',
-        ];
+        return ['codex', 'login', '--device-auth'];
     }
 
     /**
@@ -317,7 +309,12 @@ final readonly class CodexAccountProvider extends AccountProvider
             return None::create();
         }
 
-        return new Some(LoginChallengeData::from(['url' => $address[0], 'code' => $code[0]]));
+        $challenge = LoginChallengeData::from([
+            'url' => $address[0],
+            'code' => $code[0],
+        ]);
+
+        return new Some($challenge);
     }
 
     /**
@@ -335,9 +332,7 @@ final readonly class CodexAccountProvider extends AccountProvider
     #[Override]
     public function skillFolders(): array
     {
-        return [
-            '.agents/skills',
-        ];
+        return ['.agents/skills'];
     }
 
     /**
@@ -348,10 +343,7 @@ final readonly class CodexAccountProvider extends AccountProvider
     public function instructionFiles(): InstructionFileFormat
     {
         return new InstructionFileFormat(
-            files: [
-                'AGENTS.override.md',
-                'AGENTS.md',
-            ],
+            files: ['AGENTS.override.md', 'AGENTS.md'],
             readsEveryFile: false,
             importPrefix: new None(),
             importDepth: 0,

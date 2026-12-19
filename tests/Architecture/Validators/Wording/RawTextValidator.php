@@ -44,21 +44,13 @@ final readonly class RawTextValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.php',
-            '*.vue',
-            '*.ts',
-        ];
+        return ['*.php', '*.vue', '*.ts'];
     }
 
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('app'),
-            base_path('domain'),
-            base_path('resources/js'),
-        ];
+        return [base_path('app'), base_path('domain'), base_path('resources/js')];
     }
 
     #[Override]
@@ -114,64 +106,43 @@ final readonly class RawTextValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a text a page shows is found, a key and a name are not',
-                        [
-                            'tests/Fixtures/RawTexts/Notes.php',
-                        ],
-                        [
-                            "12\tNo note yet",
-                        ],
+                        ['tests/Fixtures/RawTexts/Notes.php'],
+                        ["12\tNo note yet"],
                     ),
                     new FixtureCase(
                         'a line of a Dockerfile and the marker the builder replaces are left',
-                        [
-                            'tests/Fixtures/RawTexts/DockerRecipe.php',
-                        ],
+                        ['tests/Fixtures/RawTexts/DockerRecipe.php'],
                         [],
                     ),
                     new FixtureCase(
                         'a shell command is left',
-                        [
-                            'tests/Fixtures/RawTexts/ShellCommand.php',
-                        ],
+                        ['tests/Fixtures/RawTexts/ShellCommand.php'],
                         [],
                     ),
                     new FixtureCase(
                         'a piece of SQL or GraphQL is left',
-                        [
-                            'tests/Fixtures/RawTexts/QueryTexts.php',
-                        ],
+                        ['tests/Fixtures/RawTexts/QueryTexts.php'],
                         [],
                     ),
                     new FixtureCase(
                         'a line of program output is left',
-                        [
-                            'tests/Fixtures/RawTexts/ProgramOutput.php',
-                        ],
+                        ['tests/Fixtures/RawTexts/ProgramOutput.php'],
                         [],
                     ),
                     new FixtureCase(
                         'the description of an artisan command is left',
-                        [
-                            'tests/Fixtures/RawTexts/QueueCommand.php',
-                        ],
+                        ['tests/Fixtures/RawTexts/QueueCommand.php'],
                         [],
                     ),
                     new FixtureCase(
                         'the names of the shipped catalog are left',
-                        [
-                            'tests/Fixtures/RawTexts/resources/catalog.php',
-                        ],
+                        ['tests/Fixtures/RawTexts/resources/catalog.php'],
                         [],
                     ),
                     new FixtureCase(
                         'a text given as a named argument of a page value is found',
-                        [
-                            'tests/Fixtures/RawTexts/StatusData.php',
-                        ],
-                        [
-                            "22\tReconnecting…",
-                            "23\tRetry",
-                        ],
+                        ['tests/Fixtures/RawTexts/StatusData.php'],
+                        ["22\tReconnecting…", "23\tRetry"],
                     ),
                 ];
             }

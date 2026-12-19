@@ -96,10 +96,7 @@ abstract class EngineTestCase extends TestCase
     {
         $config = $app->make(Repository::class);
 
-        $domains = [
-            ...$config->get('journal.domains'),
-            ...$this->extraDomains(),
-        ];
+        $domains = [...$config->get('journal.domains'), ...$this->extraDomains()];
 
         $config->set('journal.domains', $domains);
     }

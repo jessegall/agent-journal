@@ -97,9 +97,7 @@ final class ServiceLogPage extends ServicesPageLayout implements PanelScreen
     #[Override]
     protected function panelTabs(): array
     {
-        return [
-            ChildScreenTabData::ofPage(self::class, $this->request->addressValues()),
-        ];
+        return [ChildScreenTabData::ofPage(self::class, $this->request->addressValues())];
     }
 
     /**

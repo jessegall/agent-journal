@@ -70,9 +70,7 @@ final class TurnDelivery extends RootModel
     /**
      * @var array<string, int>
      */
-    protected $attributes = [
-        'version' => 1,
-    ];
+    protected $attributes = ['version' => 1];
 
     /**
      * @column status \Domain\Core\Agents\Enums\TurnDeliveryStatus

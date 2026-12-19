@@ -20,12 +20,7 @@ final class ToggleChatReactionRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'reaction' => [
-                'required',
-                Rule::enum(Reaction::class),
-            ],
-        ];
+        return ['reaction' => ['required', Rule::enum(Reaction::class)]];
     }
 
     /**

@@ -89,16 +89,7 @@ final readonly class RenameMembersStep implements RefactorStep
     /**
      * The folders whose files a member rename searches.
      */
-    private const array SEARCHED = [
-        'app',
-        'domain',
-        'tests',
-        'tools',
-        'routes',
-        'bootstrap',
-        'config',
-        'database',
-    ];
+    private const array SEARCHED = ['app', 'domain', 'tests', 'tools', 'routes', 'bootstrap', 'config', 'database'];
 
     /**
      * @param  list<list<string>>  $renames  the member kind word, the class or folder, the old name and the new name
@@ -130,9 +121,7 @@ final readonly class RenameMembersStep implements RefactorStep
         foreach ($tree->files() as $file) {
             $path = substr($file->path, strlen($this->root) + 1);
 
-            $read = [
-                'statements' => $file->statements,
-            ];
+            $read = ['statements' => $file->statements];
 
             if (self::isSearched($path)) {
                 $indexes[$path] = self::typeIndex([$path => $read]);
@@ -161,10 +150,7 @@ final readonly class RenameMembersStep implements RefactorStep
             }
 
             foreach ($changes['edits'] as $path => $edits) {
-                $editsByFile[$path] = [
-                    ...$editsByFile[$path] ?? [],
-                    ...$edits,
-                ];
+                $editsByFile[$path] = [...$editsByFile[$path] ?? [], ...$edits];
             }
 
             $this->warn($rename, $changes);
@@ -379,13 +365,7 @@ final readonly class RenameMembersStep implements RefactorStep
 
         [$what, $owner, $old, $new] = $rename;
 
-        $types = [
-            'method',
-            'property',
-            'constant',
-            'variable',
-            'argument',
-        ];
+        $types = ['method', 'property', 'constant', 'variable', 'argument'];
 
         if (! in_array($what, $types, true) || Option::fromValue($owner)->isEmpty() || Option::fromValue($old)->isEmpty() || Option::fromValue($new)->isEmpty()) {
             throw self::malformed();
@@ -435,16 +415,10 @@ final readonly class RenameMembersStep implements RefactorStep
             $arguments = self::namedArgumentEdits($namedIndex[$old] ?? [], $functions, $old, $new, $index);
 
             foreach ($arguments['edits'] as $file => $sites) {
-                $changes['edits'][$file] = [
-                    ...$changes['edits'][$file] ?? [],
-                    ...$sites,
-                ];
+                $changes['edits'][$file] = [...$changes['edits'][$file] ?? [], ...$sites];
             }
 
-            $changes['unresolved'] = [
-                ...$changes['unresolved'],
-                ...$arguments['unresolved'],
-            ];
+            $changes['unresolved'] = [...$changes['unresolved'], ...$arguments['unresolved']];
         }
 
         return [
@@ -663,10 +637,7 @@ final readonly class RenameMembersStep implements RefactorStep
 
             $heirs = array_keys(array_filter($index, static fn (array $entry) => in_array($type, $entry['related'], true)));
 
-            foreach ([
-                ...$declaringAncestors,
-                ...$heirs,
-            ] as $neighbour) {
+            foreach ([...$declaringAncestors, ...$heirs] as $neighbour) {
                 if (! in_array($neighbour, $family, true)) {
                     $family[] = $neighbour;
                 }
@@ -771,10 +742,7 @@ final readonly class RenameMembersStep implements RefactorStep
         $static = $what === 'method' && in_array($old, $index[$class]['static'], true);
         $family = [];
 
-        foreach ([
-            $class,
-            ...$with,
-        ] as $start) {
+        foreach ([$class, ...$with] as $start) {
             foreach ($static ? self::descendantsOf($index, $start) : self::familyOf($index, $start, $what, $old) as $member) {
                 $family[$member] = true;
             }
@@ -830,11 +798,7 @@ final readonly class RenameMembersStep implements RefactorStep
                 array_push($found, ...self::memberSites($node, $what, $old, $new, $family, $receiverOf, $holdsFamilyClass, $static, $scopeCall));
 
                 if ($isScope && self::isScopeTextIn($node, $callOld, $index, $family, $others === [])) {
-                    $found[] = [
-                        $node->getStartFilePos(),
-                        $node->getEndFilePos(),
-                        $callNew,
-                    ];
+                    $found[] = [$node->getStartFilePos(), $node->getEndFilePos(), $callNew];
                 }
 
                 $receiver = self::instanceReceiverOf($node, $what, $usedNames);
@@ -1396,11 +1360,7 @@ final readonly class RenameMembersStep implements RefactorStep
         // self, static and parent name the class the code stands in, so they belong to the family only inside one of it
         $inFamily = static fn (Node|null $class = null): bool => $class instanceof Node\Name && (isset($family[self::fullName($class)]) || (in_array(
             $class->toLowerString(),
-            [
-                'self',
-                'static',
-                'parent',
-            ],
+            ['self', 'static', 'parent'],
             true,
         ) && self::isInsideFamily($node, $family)));
 
@@ -1486,10 +1446,7 @@ final readonly class RenameMembersStep implements RefactorStep
     private static function withNodesOf(array $first, array $second): array
     {
         foreach ($second as $path => $nodes) {
-            $first[$path] = [
-                ...$first[$path] ?? [],
-                ...$nodes,
-            ];
+            $first[$path] = [...$first[$path] ?? [], ...$nodes];
         }
 
         return $first;
@@ -1796,10 +1753,7 @@ final readonly class RenameMembersStep implements RefactorStep
      */
     private static function hasScope(array $index, string $model, string $name): bool
     {
-        foreach ([
-            $model,
-            ...self::ancestorsOf($index, $model),
-        ] as $type) {
+        foreach ([$model, ...self::ancestorsOf($index, $model)] as $type) {
             if (in_array($name, $index[$type]['scopes'] ?? [], true)) {
                 return true;
             }
@@ -1879,11 +1833,7 @@ final readonly class RenameMembersStep implements RefactorStep
 
         foreach ($node->args as $argument) {
             if ($argument instanceof Node\Arg && $argument->name?->toString() === $old) {
-                $sites[] = [
-                    $argument->name->getStartFilePos(),
-                    $argument->name->getEndFilePos(),
-                    $new,
-                ];
+                $sites[] = [$argument->name->getStartFilePos(), $argument->name->getEndFilePos(), $new];
             }
         }
 
@@ -1928,11 +1878,7 @@ final readonly class RenameMembersStep implements RefactorStep
             }
 
             foreach ($finder->find($method, self::isVariableNamed(?, $old)) as $variable) {
-                $sites[] = [
-                    $variable->getStartFilePos(),
-                    $variable->getEndFilePos(),
-                    '$'.$new,
-                ];
+                $sites[] = [$variable->getStartFilePos(), $variable->getEndFilePos(), '$'.$new];
             }
 
             array_push($sites, ...self::documentSites($method->getDocComment(), $old, $new));
@@ -1960,11 +1906,7 @@ final readonly class RenameMembersStep implements RefactorStep
             $statements = $line > 0 ? self::parameterScope($file['statements'], $path, $line, $old) : $file['statements'];
 
             foreach ($finder->find($statements, self::isVariableNamed(?, $old)) as $variable) {
-                $found[] = [
-                    $variable->getStartFilePos(),
-                    $variable->getEndFilePos(),
-                    '$'.$new,
-                ];
+                $found[] = [$variable->getStartFilePos(), $variable->getEndFilePos(), '$'.$new];
             }
 
             foreach ($finder->find(
@@ -2013,9 +1955,7 @@ final readonly class RenameMembersStep implements RefactorStep
             throw self::parameterMissing($path, $line, $parameter);
         }
 
-        return [
-            $innermost,
-        ];
+        return [$innermost];
     }
 
     /**
@@ -2157,11 +2097,7 @@ final readonly class RenameMembersStep implements RefactorStep
                 $ties = $argumentName === null ? [] : array_map(self::callTie($node, ?, $index), $functions);
 
                 if ($argumentName !== null && in_array(self::IN_FAMILY, $ties, true)) {
-                    $edits[$path][] = [
-                        $argumentName->getStartFilePos(),
-                        $argumentName->getEndFilePos(),
-                        $new,
-                    ];
+                    $edits[$path][] = [$argumentName->getStartFilePos(), $argumentName->getEndFilePos(), $new];
                 } elseif (in_array(self::UNKNOWN, $ties, true)) {
                     $unresolved[] = $path.':'.$node->getStartLine();
                 }
@@ -2407,7 +2343,9 @@ final readonly class RenameMembersStep implements RefactorStep
 
         $declaredNames = match (true) {
             $node instanceof Node\Scalar\String_ => [$node->value],
-            $node instanceof Node\Param && $node->var instanceof Node\Expr\Variable && is_string($node->var->name) => [$node->var->name],
+            $node instanceof Node\Param && $node->var instanceof Node\Expr\Variable && is_string($node->var->name) => [
+                $node->var->name,
+            ],
             $name instanceof Node\Identifier => [$name->toString()],
             $name instanceof Node\Name => [$name->getLast()],
             default => [],

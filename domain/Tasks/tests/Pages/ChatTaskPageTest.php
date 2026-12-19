@@ -21,7 +21,10 @@ final class ChatTaskPageTest extends EngineTestCase
     {
         [$chatId, $dockItemId] = $this->dockedChat();
 
-        $this->get(route('chats.tasks.show', ['inbox' => $chatId, 'dock' => $dockItemId]))
+        $this->get(route('chats.tasks.show', [
+            'inbox' => $chatId,
+            'dock' => $dockItemId,
+        ]))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->where('layout.panel.openKey', ChatTaskPage::key())
                 ->has('record.title'));
@@ -33,7 +36,10 @@ final class ChatTaskPageTest extends EngineTestCase
         $secondChatId = $this->domain(InboxesApi::class)->create(label: 'Else', members: [$this->actor()])->id;
 
         $this->withExceptionHandling()
-            ->get(route('chats.tasks.show', ['inbox' => $secondChatId, 'dock' => $dockItemId]))
+            ->get(route('chats.tasks.show', [
+                'inbox' => $secondChatId,
+                'dock' => $dockItemId,
+            ]))
             ->assertNotFound();
     }
 
@@ -53,9 +59,6 @@ final class ChatTaskPageTest extends EngineTestCase
 
         $dockItemId = $this->get(route('chats.show', ['inbox' => $chatId]))->inertiaProps('dock.items.0.key');
 
-        return [
-            $chatId,
-            $dockItemId,
-        ];
+        return [$chatId, $dockItemId];
     }
 }

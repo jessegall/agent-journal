@@ -119,13 +119,8 @@ final readonly class OptionCastNameValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'Option and OptionCast in casts() are found; ClearableOption and a Data attribute are not',
-                        [
-                            'tests/Fixtures/OptionCastNames',
-                        ],
-                        [
-                            '21',
-                            '22',
-                        ],
+                        ['tests/Fixtures/OptionCastNames'],
+                        ['21', '22'],
                         [],
                     ),
                 ];

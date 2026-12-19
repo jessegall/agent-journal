@@ -28,8 +28,16 @@ final class CreateInboxTest extends EngineTestCase
             new CreateInboxCommand(CreateInboxData::from(['label' => 'Team']), [$member->getKey()]),
         );
 
-        $this->assertDatabaseHas('inboxes', ['id' => $inbox->id, 'label' => 'Team']);
-        $this->assertDatabaseHas('inbox_members', ['inbox_id' => $inbox->id, 'actor_id' => $member->getKey()]);
+        $this->assertDatabaseHas('inboxes', [
+            'id' => $inbox->id,
+            'label' => 'Team',
+        ]);
+
+        $this->assertDatabaseHas('inbox_members', [
+            'inbox_id' => $inbox->id,
+            'actor_id' => $member->getKey(),
+        ]);
+
         $this->assertRaised(InboxCreated::class);
         $this->assertRaised(InboxMemberAdded::class);
     }

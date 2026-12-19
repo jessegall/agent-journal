@@ -23,7 +23,11 @@ final class SkillActionsData extends RecordActionsData
     public static function fromSkill(Skill $skill): self
     {
         $toggle = SkillRequirement::of($skill->is_required)->toPageAction($skill->id);
-        $address = ReaderActionAddress::of(UpdateSkillCommand::class, $skill->id, ['notice' => __('skills.actions.saved')]);
+
+        $address = ReaderActionAddress::of(UpdateSkillCommand::class, $skill->id, [
+            'notice' => __('skills.actions.saved'),
+        ]);
+
         $edit = SkillFormFactory::edit($address, $skill->name, $skill->description, $skill->body);
 
         return self::of([])

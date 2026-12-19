@@ -37,18 +37,12 @@ final readonly class FilledOptionValidator extends CodeValidator
     /**
      * The Option classes a parameter may be typed with, the engine's and the library's.
      */
-    private const array OPTION_CLASSES = [
-        'App\\Engine\\Options\\Option',
-        'PhpOption\\Option',
-    ];
+    private const array OPTION_CLASSES = ['App\\Engine\\Options\\Option', 'PhpOption\\Option'];
 
     /**
      * The Some classes an argument may make, the engine's and the library's.
      */
-    private const array SOME_CLASSES = [
-        'App\\Engine\\Options\\Some',
-        'PhpOption\\Some',
-    ];
+    private const array SOME_CLASSES = ['App\\Engine\\Options\\Some', 'PhpOption\\Some'];
 
     /**
      * The base classes whose objects are also built from arrays, so not every construction is a call in the code.
@@ -90,10 +84,7 @@ final readonly class FilledOptionValidator extends CodeValidator
     {
         $path = ProjectNameReader::projectPath($file->path, base_path());
 
-        return [
-            ...self::parametersIn($path, $file->statements),
-            ...self::callsIn($file->statements),
-        ];
+        return [...self::parametersIn($path, $file->statements), ...self::callsIn($file->statements)];
     }
 
     /**
@@ -391,9 +382,7 @@ final readonly class FilledOptionValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'an Option every call fills with a Some is found, one filled otherwise somewhere passes',
-                        [
-                            'tests/Fixtures/FilledOptions',
-                        ],
+                        ['tests/Fixtures/FilledOptions'],
                         [
                             "tests/Fixtures/FilledOptions/Greeting.php:18\t"
                                 .'Tests\\Fixtures\\FilledOptions\\Greeting::__construct $sender',

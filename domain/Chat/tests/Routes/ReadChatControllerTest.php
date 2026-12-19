@@ -23,13 +23,7 @@ final class ReadChatControllerTest extends EngineTestCase
         $second = $this->asActor($different, fn () => $inboxes->createMessage($chat->id, body: 'Second'));
         $viewersMessage = $inboxes->createMessage($chat->id, body: 'Mine');
 
-        $shown = [
-            'messages' => [
-                $first->id,
-                $second->id,
-                $viewersMessage->id,
-            ],
-        ];
+        $shown = ['messages' => [$first->id, $second->id, $viewersMessage->id]];
 
         $this->from("/chats/{$chat->id}")
             ->post("/chats/{$chat->id}/read", $shown)

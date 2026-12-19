@@ -52,10 +52,7 @@ final class ApiPlainValueWriter extends RefactorTool
     /**
      * The nodes the call index reads.
      */
-    private const array INDEXED_NODES = [
-        ClassLike::class,
-        ...MethodCallIndex::CALL_SITES,
-    ];
+    private const array INDEXED_NODES = [ClassLike::class, ...MethodCallIndex::CALL_SITES];
 
     /**
      * The doc comment read when a method or constructor has none.
@@ -105,10 +102,7 @@ final class ApiPlainValueWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->writePlainValues(...),
-            UnusedImportDropper::class,
-        ];
+        return [$this->writePlainValues(...), UnusedImportDropper::class];
     }
 
     /**
@@ -422,12 +416,7 @@ final class ApiPlainValueWriter extends RefactorTool
         $before = array_slice($method->params, 0, $position);
         $after = array_slice($method->params, $position + 1);
 
-        $method->params = [
-            ...$before,
-            ...$required,
-            ...$after,
-            ...$optional,
-        ];
+        $method->params = [...$before, ...$required, ...$after, ...$optional];
     }
 
     /**
@@ -451,10 +440,7 @@ final class ApiPlainValueWriter extends RefactorTool
         $from = new StaticCall($dataName, 'from', [new Arg(new Array_($items, ['kind' => Array_::KIND_SHORT]))]);
         $assignment = new Expression(new Assign(clone $dataParameter->var, $from));
 
-        $method->stmts = [
-            $assignment,
-            ...$method->stmts ?? [],
-        ];
+        $method->stmts = [$assignment, ...$method->stmts ?? []];
     }
 
     /**
@@ -496,10 +482,7 @@ final class ApiPlainValueWriter extends RefactorTool
             $named[] = $argument->name === null && $parameterName !== null ? new Arg($argument->value, name: new Identifier($parameterName)) : $argument;
         }
 
-        $call->args = [
-            ...array_slice($arguments, 0, $position),
-            ...$named,
-        ];
+        $call->args = [...array_slice($arguments, 0, $position), ...$named];
 
         $call->setAttribute('origNode', null);
 

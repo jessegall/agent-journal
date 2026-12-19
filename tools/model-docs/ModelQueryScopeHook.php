@@ -26,11 +26,7 @@ final class ModelQueryScopeHook implements ModelHookInterface
     /**
      * The model's static calls that start a query.
      */
-    private const array QUERY_STARTS = [
-        'query',
-        'newQuery',
-        'newModelQuery',
-    ];
+    private const array QUERY_STARTS = ['query', 'newQuery', 'newModelQuery'];
 
     /**
      * {@inheritDoc}

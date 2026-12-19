@@ -24,9 +24,7 @@ final class NoneAttributeWriter extends RefactorTool
     /**
      * The words of the files that can hold such a default.
      */
-    private const array MENTIONS = [
-        '$attributes',
-    ];
+    private const array MENTIONS = ['$attributes'];
 
     // ----------[ Steps ]----------
 
@@ -36,9 +34,7 @@ final class NoneAttributeWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->writeNone(...),
-        ];
+        return [$this->writeNone(...)];
     }
 
     /**
@@ -79,9 +75,7 @@ final class NoneAttributeWriter extends RefactorTool
                     new ToolFixtureCase(
                         'null in $attributes becomes Option::NONE',
                         new NoneAttributeWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/NoneAttributes/Lamp.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/NoneAttributes/Lamp.php'],
                     ),
                 ];
             }

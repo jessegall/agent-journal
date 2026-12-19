@@ -67,13 +67,8 @@ final readonly class PlansDomain implements ActionMarkProvider, Domain, RecordCa
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [
-                TasksDomain::class,
-                AgentsDomain::class,
-            ],
-            optional: [
-                ChatDomain::class,
-            ],
+            required: [TasksDomain::class, AgentsDomain::class],
+            optional: [ChatDomain::class],
         );
     }
 
@@ -102,9 +97,7 @@ final readonly class PlansDomain implements ActionMarkProvider, Domain, RecordCa
     {
         $line = new MarkPreview(__('plans.mark.request'), Icon::Flag);
 
-        return [
-            new ActionDefinition('plans', MarkStep::Request, $line, isDefault: true),
-        ];
+        return [new ActionDefinition('plans', MarkStep::Request, $line, isDefault: true)];
     }
 
     #[Override]
@@ -155,9 +148,7 @@ final readonly class PlansDomain implements ActionMarkProvider, Domain, RecordCa
     #[Override]
     public function recordTypes(): array
     {
-        return [
-            'plan' => Plan::class,
-        ];
+        return ['plan' => Plan::class];
     }
 
     #[Override]
@@ -187,16 +178,12 @@ final readonly class PlansDomain implements ActionMarkProvider, Domain, RecordCa
     #[Override]
     public function recordCards(): array
     {
-        return [
-            PlanCard::class,
-        ];
+        return [PlanCard::class];
     }
 
     #[Override]
     public function scriptTriggers(): array
     {
-        return [
-            PlanCompletedTrigger::class,
-        ];
+        return [PlanCompletedTrigger::class];
     }
 }

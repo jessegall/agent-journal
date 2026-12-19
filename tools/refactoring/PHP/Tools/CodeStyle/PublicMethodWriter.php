@@ -47,9 +47,7 @@ final class PublicMethodWriter extends RefactorTool implements ArgumentReceiver
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->makePublic(...),
-        ];
+        return [$this->makePublic(...)];
     }
 
     /**

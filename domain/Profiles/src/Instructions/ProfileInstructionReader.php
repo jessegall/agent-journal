@@ -26,7 +26,10 @@ final class ProfileInstructionReader
         $descriptions = Container::getInstance()->make(InstructionComposer::class)->placeholderDescriptions();
 
         foreach ($descriptions as $key => $description) {
-            $options[] = CreationOptionData::from(['value' => $key, 'label' => $description]);
+            $options[] = CreationOptionData::from([
+                'value' => $key,
+                'label' => $description,
+            ]);
         }
 
         return $options;
@@ -44,7 +47,10 @@ final class ProfileInstructionReader
         $options = [];
 
         foreach ($labels as $key => $label) {
-            $options[] = CreationOptionData::from(['value' => $key, 'label' => $label]);
+            $options[] = CreationOptionData::from([
+                'value' => $key,
+                'label' => $label,
+            ]);
         }
 
         return $options;

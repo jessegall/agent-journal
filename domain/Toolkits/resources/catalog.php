@@ -15,10 +15,7 @@ return [
             'type' => 'step',
             'value' => [
                 'requires' => [],
-                'platforms' => [
-                    'linux/amd64',
-                    'linux/arm64',
-                ],
+                'platforms' => ['linux/amd64', 'linux/arm64'],
                 'source' => 'shipped',
                 'recipeDigest' => '53fb4e48eff9a2cd6c597f85a1ff78c85b286e5c347b46204d897d7deb91b073',
                 'inputs' => [
@@ -40,12 +37,8 @@ return [
                     'key' => 'search-tools',
                     'version' => 1,
                 ],
-                'programs' => [
-                    'rg' => 'rg',
-                ],
-                'arguments' => [
-                    '--version',
-                ],
+                'programs' => ['rg' => 'rg'],
+                'arguments' => ['--version'],
                 'group' => 'Search',
             ],
         ],
@@ -60,12 +53,8 @@ return [
                     'key' => 'search-tools',
                     'version' => 1,
                 ],
-                'programs' => [
-                    'fd' => 'fd',
-                ],
-                'arguments' => [
-                    '--version',
-                ],
+                'programs' => ['fd' => 'fd'],
+                'arguments' => ['--version'],
                 'group' => 'Search',
             ],
         ],
@@ -97,10 +86,7 @@ return [
             'type' => 'step',
             'value' => [
                 'requires' => [],
-                'platforms' => [
-                    'linux/amd64',
-                    'linux/arm64',
-                ],
+                'platforms' => ['linux/amd64', 'linux/arm64'],
                 'source' => 'shipped',
                 'recipeDigest' => 'f2a86740881b8dbbcff9f1a91f81447e6b8a0e29d9f8ddc984c80fc2a40a1ecf',
                 'inputs' => [
@@ -128,10 +114,7 @@ return [
                     'python' => 'python',
                     'python3' => 'python3',
                 ],
-                'arguments' => [
-                    '-c',
-                    'import ssl, pip, sys; print(sys.version)',
-                ],
+                'arguments' => ['-c', 'import ssl, pip, sys; print(sys.version)'],
                 'group' => 'Python',
             ],
         ],
@@ -150,9 +133,7 @@ return [
                     'pip' => 'pip',
                     'pip3' => 'pip3',
                 ],
-                'arguments' => [
-                    '--version',
-                ],
+                'arguments' => ['--version'],
                 'group' => 'Python',
             ],
         ],
@@ -184,10 +165,7 @@ return [
             'type' => 'step',
             'value' => [
                 'requires' => [],
-                'platforms' => [
-                    'linux/amd64',
-                    'linux/arm64',
-                ],
+                'platforms' => ['linux/amd64', 'linux/arm64'],
                 'source' => 'base',
                 'recipeDigest' => 'e249174db5ec31046d066db164eec9ee8686f2711320d219c4df5048233281bb',
                 'inputs' => [
@@ -215,12 +193,8 @@ return [
                     'key' => 'agent-base',
                     'version' => 1,
                 ],
-                'programs' => [
-                    'curl' => 'curl',
-                ],
-                'arguments' => [
-                    '--version',
-                ],
+                'programs' => ['curl' => 'curl'],
+                'arguments' => ['--version'],
                 'group' => 'Web',
             ],
         ],
@@ -235,12 +209,8 @@ return [
                     'key' => 'agent-base',
                     'version' => 1,
                 ],
-                'programs' => [
-                    'git' => 'git',
-                ],
-                'arguments' => [
-                    '--version',
-                ],
+                'programs' => ['git' => 'git'],
+                'arguments' => ['--version'],
                 'group' => 'Web',
             ],
         ],
@@ -255,12 +225,8 @@ return [
                     'key' => 'agent-base',
                     'version' => 1,
                 ],
-                'programs' => [
-                    'jq' => 'jq',
-                ],
-                'arguments' => [
-                    '--version',
-                ],
+                'programs' => ['jq' => 'jq'],
+                'arguments' => ['--version'],
                 'group' => 'Web',
             ],
         ],
@@ -275,12 +241,8 @@ return [
                     'key' => 'agent-base',
                     'version' => 1,
                 ],
-                'programs' => [
-                    'node' => 'node',
-                ],
-                'arguments' => [
-                    '--version',
-                ],
+                'programs' => ['node' => 'node'],
+                'arguments' => ['--version'],
                 'group' => 'JavaScript',
             ],
         ],
@@ -295,12 +257,8 @@ return [
                     'key' => 'agent-base',
                     'version' => 1,
                 ],
-                'programs' => [
-                    'npm' => 'npm',
-                ],
-                'arguments' => [
-                    '--version',
-                ],
+                'programs' => ['npm' => 'npm'],
+                'arguments' => ['--version'],
                 'group' => 'JavaScript',
             ],
         ],
@@ -315,12 +273,8 @@ return [
                     'key' => 'agent-base',
                     'version' => 1,
                 ],
-                'programs' => [
-                    'npx' => 'npx',
-                ],
-                'arguments' => [
-                    '--version',
-                ],
+                'programs' => ['npx' => 'npx'],
+                'arguments' => ['--version'],
                 'group' => 'JavaScript',
             ],
         ],

@@ -85,9 +85,7 @@ final readonly class AgentFilesDeletionReader implements Contracts\AgentFilesDel
         }
 
         if ($lines === []) {
-            return [
-                ReaderLineData::from(['text' => __('core.agent_files_dialog.empty')]),
-            ];
+            return [ReaderLineData::from(['text' => __('core.agent_files_dialog.empty')])];
         }
 
         return $lines;

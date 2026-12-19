@@ -62,9 +62,7 @@ final class DataBuilderWriter extends CodeGenerator
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->writeGenerated(...),
-        ];
+        return [$this->writeGenerated(...)];
     }
 
     /**
@@ -85,10 +83,7 @@ final class DataBuilderWriter extends CodeGenerator
 
                 $full = $class->namespacedName->toString();
 
-                $files = [
-                    ...$files,
-                    ...$this->filesOf($file, $class, $full, $constructor->params),
-                ];
+                $files = [...$files, ...$this->filesOf($file, $class, $full, $constructor->params)];
 
                 self::useBuilderTrait($file, $class, $full);
             }
@@ -113,12 +108,7 @@ final class DataBuilderWriter extends CodeGenerator
         $folder = dirname($file->path).'/'.self::FOLDER;
         $documentTypes = self::documentTypesOf($class);
 
-        $imports = [
-            CodeGenerator::ATTRIBUTE,
-            'App\Engine\Data\Exceptions\BuildIncomplete',
-            self::BUILDING,
-            $full,
-        ];
+        $imports = [CodeGenerator::ATTRIBUTE, 'App\Engine\Data\Exceptions\BuildIncomplete', self::BUILDING, $full];
 
         $setters = [];
         $required = [];
@@ -253,9 +243,7 @@ final class DataBuilderWriter extends CodeGenerator
             $parameterCode = "{$parameterCode} = null";
         }
 
-        $pieces = [
-            "    /**\n     * The builder with the {$words} set.\n",
-        ];
+        $pieces = ["    /**\n     * The builder with the {$words} set.\n"];
 
         if ($documentType !== null) {
             self::importDocumentWords($documentType, $file, $imports);
@@ -390,10 +378,7 @@ final class DataBuilderWriter extends CodeGenerator
 
         $file->import("{$namespace}\\".self::FOLDER."\\{$short}");
 
-        $class->stmts = [
-            new TraitUse([new Name($short)]),
-            ...$class->stmts,
-        ];
+        $class->stmts = [new TraitUse([new Name($short)]), ...$class->stmts];
 
         $file->markChanged();
     }

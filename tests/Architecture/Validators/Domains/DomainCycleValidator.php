@@ -50,10 +50,7 @@ final readonly class DomainCycleValidator extends CodeValidator
                 continue;
             }
 
-            $named = [
-                ...DomainDependencyReader::requiredOf($class),
-                ...DomainDependencyReader::optionalOf($class),
-            ];
+            $named = [...DomainDependencyReader::requiredOf($class), ...DomainDependencyReader::optionalOf($class)];
 
             $facts[] = [
                 'domain' => $class->namespacedName?->toString() ?? '',
@@ -119,11 +116,7 @@ final readonly class DomainCycleValidator extends CodeValidator
     {
         $cycles = [];
 
-        $paths = [
-            [
-                $start,
-            ],
-        ];
+        $paths = [[$start]];
 
         while ($paths !== []) {
             $path = array_pop($paths);
@@ -133,10 +126,7 @@ final readonly class DomainCycleValidator extends CodeValidator
                 if ($next === $start) {
                     $cycles[] = self::fromFirst([...$path, $start]);
                 } elseif (! in_array($next, $path, true)) {
-                    $paths[] = [
-                        ...$path,
-                        $next,
-                    ];
+                    $paths[] = [...$path, $next];
                 }
             }
         }
@@ -160,15 +150,9 @@ final readonly class DomainCycleValidator extends CodeValidator
 
         $first = array_search(min($domains), $domains, true);
 
-        $turned = [
-            ...array_slice($domains, (int) $first),
-            ...array_slice($domains, 0, (int) $first),
-        ];
+        $turned = [...array_slice($domains, (int) $first), ...array_slice($domains, 0, (int) $first)];
 
-        return [
-            ...$turned,
-            $turned[0],
-        ];
+        return [...$turned, $turned[0]];
     }
 
     /**
@@ -206,9 +190,7 @@ final readonly class DomainCycleValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'two domains that name each other, one of them as optional, are found, and a chain that ends is not',
-                        [
-                            'tests/Fixtures/DomainCycles',
-                        ],
+                        ['tests/Fixtures/DomainCycles'],
                         [
                             "tests/Fixtures/DomainCycles/Domains.php:10\tDomains depend on each other: Ferries -> Harbours -> Ferries",
                         ],

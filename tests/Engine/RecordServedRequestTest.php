@@ -35,13 +35,7 @@ final class RecordServedRequestTest extends EngineTestCase
     {
         config(['journal.request_log.entries_limit' => self::ENTRIES_LIMIT]);
 
-        foreach ([
-            '/one',
-            '/two',
-            '/three',
-            '/four',
-            '/five',
-        ] as $path) {
+        foreach (['/one', '/two', '/three', '/four', '/five'] as $path) {
             $this->dispatch($this->commandFor($path));
         }
 

@@ -65,9 +65,7 @@ final readonly class DelegationDomain implements ActionMarkProvider, Domain, Ins
     #[Override]
     public function commands(): array
     {
-        return [
-            DispatchAgentCommand::class,
-        ];
+        return [DispatchAgentCommand::class];
     }
 
     #[Override]
@@ -75,17 +73,13 @@ final readonly class DelegationDomain implements ActionMarkProvider, Domain, Ins
     {
         $line = new MarkPreview(__('delegation.mark.request'), Icon::Agents);
 
-        return [
-            new ActionDefinition('dispatch', MarkStep::Request, $line, isDefault: true),
-        ];
+        return [new ActionDefinition('dispatch', MarkStep::Request, $line, isDefault: true)];
     }
 
     #[Override]
     public function tools(): array
     {
-        return [
-            DispatchAgentTool::class,
-        ];
+        return [DispatchAgentTool::class];
     }
 
     #[Override]
@@ -139,8 +133,6 @@ final readonly class DelegationDomain implements ActionMarkProvider, Domain, Ins
     #[Override]
     public function instructionSources(): array
     {
-        return [
-            DelegationInstructionSource::class,
-        ];
+        return [DelegationInstructionSource::class];
     }
 }

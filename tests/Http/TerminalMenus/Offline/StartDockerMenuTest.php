@@ -28,20 +28,8 @@ final class StartDockerMenuTest extends EngineTestCase
         $list = $this->app->make(StartDockerMenu::class)->toMenuResponse()->sections[2];
 
         $this->assertSame(
-            [
-                [
-                    'start',
-                    new Start()->selection(),
-                ],
-                [
-                    'close',
-                    new Close()->selection(),
-                ],
-            ],
-            array_map(static fn ($item): array => [
-                $item->key,
-                $item->onSelect,
-            ], $list->items),
+            [['start', new Start()->selection()], ['close', new Close()->selection()]],
+            array_map(static fn ($item): array => [$item->key, $item->onSelect], $list->items),
         );
     }
 
@@ -50,11 +38,7 @@ final class StartDockerMenuTest extends EngineTestCase
         $keys = $this->app->make(StartDockerMenu::class)->toMenuResponse()->sections[3];
 
         $this->assertSame(
-            [
-                new Move()->selection(),
-                new Choose()->selection(),
-                new Quit()->selection(),
-            ],
+            [new Move()->selection(), new Choose()->selection(), new Quit()->selection()],
             array_map(static fn ($key): array => $key->onSelect, $keys->keys),
         );
     }

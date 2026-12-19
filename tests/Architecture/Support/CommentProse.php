@@ -58,11 +58,7 @@ final class CommentProse
         foreach (self::ruleLines($commentWords) as $line) {
             [$type, $words, $why] = explode("\t", $line);
 
-            $rules[] = [
-                $type,
-                self::rulePattern($words),
-                $why,
-            ];
+            $rules[] = [$type, self::rulePattern($words), $why];
         }
 
         foreach (self::ruleLines($forbiddenWords) as $line) {
@@ -70,11 +66,7 @@ final class CommentProse
 
             // A word with the prefix before its colon (name: or a forbidden-word kind) is refused in names only, and an allow: line only frees one; prose keeps them.
             if (! str_starts_with($word, 'verb:') && ! str_starts_with($word, 'name:') && ! str_starts_with($word, 'allow:')) {
-                $rules[] = [
-                    'poetry',
-                    '/(?<![\w-])'.preg_quote($word, '/').'(?![\w-])/i',
-                    $why,
-                ];
+                $rules[] = ['poetry', '/(?<![\w-])'.preg_quote($word, '/').'(?![\w-])/i', $why];
             }
         }
 
@@ -177,10 +169,7 @@ final class CommentProse
                 $block[] = $line;
 
                 if (str_contains($trimmed, '*/')) {
-                    $comments[] = [
-                        $blockStart,
-                        self::prose(self::blockLines(implode("\n", $block))),
-                    ];
+                    $comments[] = [$blockStart, self::prose(self::blockLines(implode("\n", $block)))];
 
                     $block = null;
                 }
@@ -190,10 +179,7 @@ final class CommentProse
 
             if ($hasBlocks && str_starts_with($trimmed, '/*')) {
                 if ($run !== []) {
-                    $comments[] = [
-                        $runStart,
-                        self::prose($run),
-                    ];
+                    $comments[] = [$runStart, self::prose($run)];
 
                     $run = [];
                 }
@@ -202,10 +188,7 @@ final class CommentProse
                 $blockStart = $index + 1;
 
                 if (str_contains(substr($trimmed, 2), '*/')) {
-                    $comments[] = [
-                        $blockStart,
-                        self::prose(self::blockLines($line)),
-                    ];
+                    $comments[] = [$blockStart, self::prose(self::blockLines($line))];
 
                     $block = null;
                 }
@@ -222,20 +205,14 @@ final class CommentProse
             }
 
             if ($run !== []) {
-                $comments[] = [
-                    $runStart,
-                    self::prose($run),
-                ];
+                $comments[] = [$runStart, self::prose($run)];
 
                 $run = [];
             }
         }
 
         if ($run !== []) {
-            $comments[] = [
-                $runStart,
-                self::prose($run),
-            ];
+            $comments[] = [$runStart, self::prose($run)];
         }
 
         return $comments;

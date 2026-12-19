@@ -32,9 +32,7 @@ final class GlobalImportRemover extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->removeGlobalImports(...),
-        ];
+        return [$this->removeGlobalImports(...)];
     }
 
     /**
@@ -130,9 +128,7 @@ final class GlobalImportRemover extends RefactorTool
                     new ToolFixtureCase(
                         'A global class is written from the root in a file without a namespace.',
                         new GlobalImportRemover(),
-                        [
-                            'tests/Fixtures/RefactorTools/GlobalImportRemover/migration.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/GlobalImportRemover/migration.php'],
                     ),
                 ];
             }

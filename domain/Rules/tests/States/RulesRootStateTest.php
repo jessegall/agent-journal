@@ -37,9 +37,7 @@ final class RulesRootStateTest extends EngineTestCase
 
         $call = new HookCall(
             'SessionStart',
-            [
-                'source' => 'compact',
-            ],
+            ['source' => 'compact'],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),
@@ -47,8 +45,16 @@ final class RulesRootStateTest extends EngineTestCase
 
         $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
-        $firstLine = __('rules.to_context_line.text', ['number' => $first->number, 'text' => $first->text]);
-        $secondLine = __('rules.to_context_line.text', ['number' => $second->number, 'text' => $second->text]);
+        $firstLine = __('rules.to_context_line.text', [
+            'number' => $first->number,
+            'text' => $first->text,
+        ]);
+
+        $secondLine = __('rules.to_context_line.text', [
+            'number' => $second->number,
+            'text' => $second->text,
+        ]);
+
         $expected = "{$firstLine}\n{$secondLine}";
 
         $this->assertSame($expected, $response->context->getOrElse(''));

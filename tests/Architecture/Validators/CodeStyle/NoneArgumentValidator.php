@@ -38,10 +38,7 @@ final readonly class NoneArgumentValidator extends CodeValidator
     /**
      * The None classes an argument or a default may make.
      */
-    private const array NONE_CLASSES = [
-        'App\Engine\Options\None',
-        'PhpOption\None',
-    ];
+    private const array NONE_CLASSES = ['App\Engine\Options\None', 'PhpOption\None'];
 
     // ----------[ Rule ]----------
 
@@ -279,9 +276,7 @@ final readonly class NoneArgumentValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a last new None() for a parameter that defaults to it is found; one before a value, or without the default, is not',
-                        [
-                            'tests/Fixtures/NoneArguments/Lamp.php',
-                        ],
+                        ['tests/Fixtures/NoneArguments/Lamp.php'],
                         [
                             "tests/Fixtures/NoneArguments/Lamp.php:31\tTests\\Fixtures\\NoneArguments\\Lamp::dim",
                             "tests/Fixtures/NoneArguments/Lamp.php:32\tTests\\Fixtures\\NoneArguments\\Lamp::dim",

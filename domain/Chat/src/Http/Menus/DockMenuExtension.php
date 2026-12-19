@@ -117,7 +117,10 @@ final readonly class DockMenuExtension implements MenuExtension
      */
     private static function optionOf(InboxResource $inbox): CreationOptionData
     {
-        return CreationOptionData::from(['value' => $inbox->id, 'label' => $inbox->label]);
+        return CreationOptionData::from([
+            'value' => $inbox->id,
+            'label' => $inbox->label,
+        ]);
     }
 
     /**

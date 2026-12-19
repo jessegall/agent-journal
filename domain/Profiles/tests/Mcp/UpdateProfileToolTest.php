@@ -24,7 +24,10 @@ final class UpdateProfileToolTest extends EngineTestCase
             'model' => 'opus',
         ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('profiles', ['id' => $profile->id, 'model' => 'opus']);
+        $this->assertDatabaseHas('profiles', [
+            'id' => $profile->id,
+            'model' => 'opus',
+        ]);
     }
 
     public function test_what_the_profile_allows_changes(): void
@@ -34,18 +37,17 @@ final class UpdateProfileToolTest extends EngineTestCase
         JournalServer::tool(UpdateProfileTool::class, [
             'profile' => $profile->id,
             'access' => [
-                'tools' => [
-                    'read',
-                ],
-                'folders' => [
-                    'docs',
-                ],
+                'tools' => ['read'],
+                'folders' => ['docs'],
             ],
         ])->assertHasNoErrors();
 
         $access = $this->domain(ProfilesApi::class)->findOrFail($profile->id)->access;
 
-        $this->assertEquals(ProfileAccessData::from(['tools' => ['read'], 'folders' => ['docs']]), $access);
+        $this->assertEquals(ProfileAccessData::from([
+            'tools' => ['read'],
+            'folders' => ['docs'],
+        ]), $access);
     }
 
     private function profile(): ProfileResource

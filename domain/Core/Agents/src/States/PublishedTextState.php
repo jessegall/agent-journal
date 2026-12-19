@@ -123,8 +123,6 @@ final class PublishedTextState extends ActorState
      */
     private static function contextLinesOf(string $text): array
     {
-        return [
-            new ContextLine($text),
-        ];
+        return [new ContextLine($text)];
     }
 }

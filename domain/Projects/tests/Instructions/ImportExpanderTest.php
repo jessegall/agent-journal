@@ -32,10 +32,7 @@ final class ImportExpanderTest extends EngineTestCase
         $docker = $this->readyCheckout();
         $format = new ClaudeAccountProvider()->instructionFiles();
 
-        $docker->containerOutputs = [
-            ...array_fill(0, count($docker->startedContainers), ''),
-            "file\nInside",
-        ];
+        $docker->containerOutputs = [...array_fill(0, count($docker->startedContainers), ''), "file\nInside"];
 
         $source = implode("\n", ['See', '@guide.md']);
         $text = $this->app->make(ImportExpander::class)->expand($actor, $format, '.claude/CLAUDE.md', $source);
@@ -98,7 +95,11 @@ final class ImportExpanderTest extends EngineTestCase
         $data = CreateProjectCheckoutData::from(FolderMode::ProjectFolder);
         $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data));
         $checkout = Project::query()->findOrFail($project->id)->getCheckout($created->id);
-        $confirmData = PreparedCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
+
+        $confirmData = PreparedCheckoutData::from([
+            'commit' => str_repeat('a', 40),
+            'branch' => 'main',
+        ]);
 
         $this->confirmCheckout($checkout, $confirmData);
 

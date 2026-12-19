@@ -30,9 +30,7 @@ final readonly class StopKeyword implements ScriptKeyword
     #[Override]
     public function recipients(): array
     {
-        return [
-            AgentRecipient::class,
-        ];
+        return [AgentRecipient::class];
     }
 
     #[Override]

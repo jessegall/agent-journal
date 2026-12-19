@@ -50,7 +50,10 @@ final class CreationFormData extends JournalData
      */
     public function draftedAt(Option $address = new None(), Option $draftingOff = new None()): self
     {
-        return clone ($this, ['draftUrl' => $address, 'draftingOff' => $draftingOff]);
+        return clone ($this, [
+            'draftUrl' => $address,
+            'draftingOff' => $draftingOff,
+        ]);
     }
 
     /**

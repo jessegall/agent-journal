@@ -110,9 +110,7 @@ final readonly class RepeatedConditionValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a scope that writes out another scope\'s condition, or tests exactly what an earlier scope tests, is found; one that tests another value or calls the scope is not',
-                        [
-                            'tests/Fixtures/RepeatedChecks',
-                        ],
+                        ['tests/Fixtures/RepeatedChecks'],
                         [
                             "19\tRun::working\tnotEnded",
                             "25\tRun::open\tnotEnded",

@@ -23,7 +23,14 @@ final class ObserveNativeSubagentTest extends EngineTestCase
 
         $this->play($runId, 'claude', 'subagent start');
 
-        $this->assertDatabaseHas('agents', ['parent_id' => $host->id, 'subagent_type' => SubagentType::Native->value]);
-        $this->assertDatabaseHas('native_occurrences', ['driver_run_id' => $runId, 'host_actor_id' => $host->actorId]);
+        $this->assertDatabaseHas('agents', [
+            'parent_id' => $host->id,
+            'subagent_type' => SubagentType::Native->value,
+        ]);
+
+        $this->assertDatabaseHas('native_occurrences', [
+            'driver_run_id' => $runId,
+            'host_actor_id' => $host->actorId,
+        ]);
     }
 }

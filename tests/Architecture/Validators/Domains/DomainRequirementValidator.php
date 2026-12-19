@@ -166,10 +166,7 @@ final readonly class DomainRequirementValidator extends CodeValidator
             $optional = array_intersect($use['marks'], $named['optional'][$use['domain']] ?? []);
             $used = $use['named'][0] ?? '';
 
-            $usableDomains = [
-                ...$named['requires'][$use['domain']] ?? [],
-                ...$optional,
-            ];
+            $usableDomains = [...$named['requires'][$use['domain']] ?? [], ...$optional];
 
             if (! in_array($used, $usableDomains, true)) {
                 $faults[] = "{$use['location']}\t{$use['domain']} uses {$used} without requiring it";
@@ -429,9 +426,7 @@ final readonly class DomainRequirementValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a use of a domain that is not required is found, also when it is required through another domain',
-                        [
-                            'tests/Fixtures/DomainRequirements',
-                        ],
+                        ['tests/Fixtures/DomainRequirements'],
                         [
                             "tests/Fixtures/DomainRequirements/Domains.php:25\tZebras uses Fields without requiring it",
                             "tests/Fixtures/DomainRequirements/Domains.php:26\tZebras uses Stables without requiring it",
@@ -439,9 +434,7 @@ final readonly class DomainRequirementValidator extends CodeValidator
                     ),
                     new FixtureCase(
                         'an id of a record of a domain that is not required is found, in a property or a column, also beside an engine part of its name; one of its own, of a required domain or named by a contract of the journal is not',
-                        [
-                            'tests/Fixtures/DomainRecordIds',
-                        ],
+                        ['tests/Fixtures/DomainRecordIds'],
                         [
                             "tests/Fixtures/DomainRecordIds/Domain/Zebras/MoveZebraCommand.php:12\tZebras holds an id of Stables's Stable",
                             "tests/Fixtures/DomainRecordIds/Domain/Zebras/MoveZebraCommand.php:13\tZebras holds an id of Barns's Barn",
@@ -450,9 +443,7 @@ final readonly class DomainRequirementValidator extends CodeValidator
                     ),
                     new FixtureCase(
                         'a class marked for an optional domain uses it and its API, and an unmarked one uses neither',
-                        [
-                            'tests/Fixtures/OptionalRequirements',
-                        ],
+                        ['tests/Fixtures/OptionalRequirements'],
                         [
                             "tests/Fixtures/OptionalRequirements/Domains.php:26\tZebras uses Stables without requiring it",
                         ],

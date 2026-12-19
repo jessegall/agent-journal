@@ -122,9 +122,7 @@ final class ProjectShowPageTest extends EngineTestCase
 
         $this->post(
             ReaderActionAddress::of(RequestFolderAccessCommand::class, $project->id),
-            [
-                'folder' => '/srv/work/atlas',
-            ],
+            ['folder' => '/srv/work/atlas'],
         );
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
@@ -566,7 +564,12 @@ final class ProjectShowPageTest extends EngineTestCase
 
         $stored = ProjectCheckout::query()->findOrFail($checkout->id);
         $readerStored = ProjectCheckout::query()->findOrFail($readerCheckout->id);
-        $confirmData = PreparedCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
+
+        $confirmData = PreparedCheckoutData::from([
+            'commit' => str_repeat('a', 40),
+            'branch' => 'main',
+        ]);
+
         $lockData = CreateStorageLockData::from(['holderName' => 'Ada']);
 
         $this->confirmCheckout($stored, $confirmData);
@@ -621,7 +624,11 @@ final class ProjectShowPageTest extends EngineTestCase
         File::put("{$folder}/new.txt", 'a');
 
         $script = base_path('domain/Projects/resources/checkout/prepare.sh');
-        $result = Process::env(['MODE' => 'status', 'SOURCE' => $folder])->run(['sh', $script])->throw();
+
+        $result = Process::env([
+            'MODE' => 'status',
+            'SOURCE' => $folder,
+        ])->run(['sh', $script])->throw();
 
         $this->assertSame(['changed', 'new.txt'], explode(' ', trim($result->output())));
     }

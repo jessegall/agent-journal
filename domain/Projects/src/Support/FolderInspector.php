@@ -53,9 +53,7 @@ final readonly class FolderInspector
             ->with('FOLDER', self::MOUNTED_FOLDER)
             ->with('SHOWN_FOLDER', $storage->location);
 
-        $mounts = [
-            Mount::readOnly($source, self::MOUNTED_FOLDER),
-        ];
+        $mounts = [Mount::readOnly($source, self::MOUNTED_FOLDER)];
 
         try {
             $result = $this->containers->result(

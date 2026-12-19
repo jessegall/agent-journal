@@ -128,15 +128,8 @@ final readonly class StandaloneTernaryValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a ternary or yield from inside a larger expression is found, one standing alone passes',
-                        [
-                            'tests/Fixtures/StandaloneTernaries/Greeting.php',
-                        ],
-                        [
-                            "19\ta ternary",
-                            "27\ta ternary",
-                            "35\ta ternary",
-                            "45\ta yield from",
-                        ],
+                        ['tests/Fixtures/StandaloneTernaries/Greeting.php'],
+                        ["19\ta ternary", "27\ta ternary", "35\ta ternary", "45\ta yield from"],
                     ),
                 ];
             }

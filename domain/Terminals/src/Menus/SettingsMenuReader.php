@@ -23,11 +23,7 @@ final readonly class SettingsMenuReader
     /**
      * The items the settings show and change.
      */
-    private const array SETTINGS_ITEMS = [
-        'account',
-        'model',
-        'effort',
-    ];
+    private const array SETTINGS_ITEMS = ['account', 'model', 'effort'];
 
     public function __construct(
         private StartMenuReader $start,
@@ -138,10 +134,7 @@ final readonly class SettingsMenuReader
         $settingsItems = array_values(array_filter($items, self::isSettingsItem(...)));
         $wakeItem = $this->start->wakeItemOf($project, $selection, $address, 'settings');
 
-        return [
-            ...$settingsItems,
-            $wakeItem,
-        ];
+        return [...$settingsItems, $wakeItem];
     }
 
     /**

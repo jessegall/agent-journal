@@ -78,7 +78,10 @@ final readonly class SetupMenu implements ContextMenu, LazyMenu
         $actions = self::leadingActionsOf($setup, $run);
 
         if ($run->status->isNot(SetupRunStatus::NotStarted)) {
-            $restartHref = route('setups.update', ['setup' => $setup->key, 'change' => 'restart']);
+            $restartHref = route('setups.update', [
+                'setup' => $setup->key,
+                'change' => 'restart',
+            ]);
 
             $actions[] = PageActionData::post(__('core.pages.settings.setups_index.actions_of.label.restart'), $restartHref);
         }

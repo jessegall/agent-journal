@@ -41,9 +41,7 @@ final readonly class CreateMessageRequestedTrigger implements ScriptTrigger
     #[Override]
     public function recipients(): array
     {
-        return [
-            'User',
-        ];
+        return ['User'];
     }
 
     /**

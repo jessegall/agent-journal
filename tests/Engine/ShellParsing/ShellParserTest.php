@@ -147,11 +147,7 @@ final class ShellParserTest extends EngineTestCase
 
     public function test_an_empty_or_comment_line_is_complete_with_no_segment(): void
     {
-        foreach ([
-            '',
-            '   ',
-            '# only a note',
-        ] as $source) {
+        foreach (['', '   ', '# only a note'] as $source) {
             $line = $this->read($source);
 
             $this->assertSame(LineOutcome::Complete, $line->outcome, $source);
@@ -199,11 +195,7 @@ final class ShellParserTest extends EngineTestCase
         $tooMany = $this->read(implode(';', array_fill(0, ShellLimit::Segments->value + 1, 'true')));
         $tooDeep = $this->read(str_repeat('( ', $depth).'true'.str_repeat(' )', $depth));
 
-        foreach ([
-            $tooLong,
-            $tooMany,
-            $tooDeep,
-        ] as $line) {
+        foreach ([$tooLong, $tooMany, $tooDeep] as $line) {
             $this->assertSame(LineOutcome::LimitExceeded, $line->outcome);
             $this->assertSame([], $line->segments);
         }

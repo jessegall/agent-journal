@@ -30,10 +30,7 @@ final class HookDatabase
     /**
      * @var list<string>
      */
-    private const array BASE_NAMES = [
-        self::NAME,
-        self::CHECKPOINT_NAME,
-    ];
+    private const array BASE_NAMES = [self::NAME, self::CHECKPOINT_NAME];
 
     /**
      * The worktree base pattern.

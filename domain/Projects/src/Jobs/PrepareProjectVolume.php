@@ -26,10 +26,7 @@ class PrepareProjectVolume extends StorageJob
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->makeVolume(...),
-            $this->verifyVolume(...),
-        ];
+        return [$this->makeVolume(...), $this->verifyVolume(...)];
     }
 
     /**

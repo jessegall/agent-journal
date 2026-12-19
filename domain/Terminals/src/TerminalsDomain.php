@@ -107,11 +107,7 @@ final readonly class TerminalsDomain implements AgentRunnerProvider, Domain, Men
     #[Override]
     public function listeners(): array
     {
-        return [
-            DriverRunEnded::class => [
-                DisconnectChatOfEndedRun::class,
-            ],
-        ];
+        return [DriverRunEnded::class => [DisconnectChatOfEndedRun::class]];
     }
 
     #[Override]
@@ -123,9 +119,7 @@ final readonly class TerminalsDomain implements AgentRunnerProvider, Domain, Men
     #[Override]
     public function routes(): array
     {
-        return [
-            dirname(__DIR__).'/routes/web.php',
-        ];
+        return [dirname(__DIR__).'/routes/web.php'];
     }
 
     #[Override]
@@ -149,10 +143,7 @@ final readonly class TerminalsDomain implements AgentRunnerProvider, Domain, Men
     #[Override]
     public function states(): array
     {
-        return [
-            TerminalChatState::class,
-            ClosingWordsState::class,
-        ];
+        return [TerminalChatState::class, ClosingWordsState::class];
     }
 
     #[Override]
@@ -164,50 +155,36 @@ final readonly class TerminalsDomain implements AgentRunnerProvider, Domain, Men
     #[Override]
     public function agentRunners(): array
     {
-        return [
-            TerminalAgentRunner::class,
-        ];
+        return [TerminalAgentRunner::class];
     }
 
     #[Override]
     public function scheduledJobs(): array
     {
-        return [
-            new ScheduledJob(EndQuietTerminalRun::class, 1),
-        ];
+        return [new ScheduledJob(EndQuietTerminalRun::class, 1)];
     }
 
     #[Override]
     public function pregeneratedFiles(): array
     {
-        return [
-            ClientFilesFile::class,
-        ];
+        return [ClientFilesFile::class];
     }
 
     #[Override]
     public function menuExtensions(): array
     {
-        return [
-            TerminalAgentMenuExtension::class,
-        ];
+        return [TerminalAgentMenuExtension::class];
     }
 
     #[Override]
     public function readerExtensions(): array
     {
-        return [
-            ContinuationReaderExtension::class,
-        ];
+        return [ContinuationReaderExtension::class];
     }
 
     #[Override]
     public function screens(): array
     {
-        return [
-            ConnectionMenu::class,
-            ProjectFilesMenu::class,
-            ProfileMenu::class,
-        ];
+        return [ConnectionMenu::class, ProjectFilesMenu::class, ProfileMenu::class];
     }
 }

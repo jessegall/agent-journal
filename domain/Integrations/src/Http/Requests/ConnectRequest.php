@@ -20,13 +20,7 @@ final class ConnectRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'token' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-        ];
+        return ['token' => ['required', 'string', 'max:255']];
     }
 
     /**

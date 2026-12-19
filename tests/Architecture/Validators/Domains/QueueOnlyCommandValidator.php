@@ -326,9 +326,7 @@ final readonly class QueueOnlyCommandValidator extends CodeValidator
                     new FixtureCase(
                         'a handler a listener reaches that only queues a job is found; one that changes its record, and one '
                             .'no listener dispatches, are kept',
-                        [
-                            'tests/Fixtures/QueueOnlyCommandValidator',
-                        ],
+                        ['tests/Fixtures/QueueOnlyCommandValidator'],
                         [
                             "tests/Fixtures/QueueOnlyCommandValidator/RemindNoteHandler.php:11\tRemindNoteHandler only queues jobs",
                         ],

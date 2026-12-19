@@ -189,9 +189,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      *
      * @var array<string, mixed>
      */
-    protected $attributes = [
-        'is_docker_allowed' => true,
-    ];
+    protected $attributes = ['is_docker_allowed' => true];
 
     /**
      * @return array<string, string>

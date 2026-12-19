@@ -49,21 +49,13 @@ final readonly class CommandHandlerPairValidator extends CodeValidator
             $parent = $class->extends?->getLast() ?? '';
 
             if (! $class->isAbstract() && str_ends_with($name, 'Command') && str_ends_with($parent, 'Command')) {
-                $facts[] = [
-                    'command',
-                    $name,
-                    '',
-                ];
+                $facts[] = ['command', $name, ''];
             }
 
             $handled = self::handledBy($class);
 
             if (! $class->isAbstract() && $handled !== '') {
-                $facts[] = [
-                    'handler',
-                    $name,
-                    $handled,
-                ];
+                $facts[] = ['handler', $name, $handled];
             }
         }
 
@@ -172,9 +164,7 @@ final readonly class CommandHandlerPairValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a command without its handler and a handler handling another command are found',
-                        [
-                            'tests/Fixtures/CommandHandlerPairs',
-                        ],
+                        ['tests/Fixtures/CommandHandlerPairs'],
                         [
                             "LabelShelfHandler\thandles another command than the one beside it",
                             "StockShelfCommand\thas no handler beside it",

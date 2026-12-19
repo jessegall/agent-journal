@@ -90,13 +90,8 @@ final readonly class MethodBodyRunValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'statements that repeat a method with its values are found; a run with another statement and a lone call are not',
-                        [
-                            'tests/Fixtures/MethodBodyRuns',
-                        ],
-                        [
-                            "25\tShelf::widen repeats Shelf::saveChange",
-                            "34\tShelf::rename repeats Shelf::saveChange",
-                        ],
+                        ['tests/Fixtures/MethodBodyRuns'],
+                        ["25\tShelf::widen repeats Shelf::saveChange", "34\tShelf::rename repeats Shelf::saveChange"],
                         [],
                     ),
                 ];

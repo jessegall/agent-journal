@@ -52,9 +52,7 @@ final class UnreadLoadRemover extends RefactorTool implements ArgumentReceiver
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->isClearing ? $this->clearUsage(...) : $this->listUnread(...),
-        ];
+        return [$this->isClearing ? $this->clearUsage(...) : $this->listUnread(...)];
     }
 
     /**

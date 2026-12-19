@@ -139,10 +139,7 @@ final readonly class TestClassMethodScan extends CodeValidator
             /**
              * The framework test cases.
              */
-            private const array FRAMEWORK_TEST_CASES = [
-                Testing\TestCase::class,
-                Framework\TestCase::class,
-            ];
+            private const array FRAMEWORK_TEST_CASES = [Testing\TestCase::class, Framework\TestCase::class];
 
             /**
              * The lifecycle hooks.
@@ -160,10 +157,7 @@ final readonly class TestClassMethodScan extends CodeValidator
             #[TimeLimit(seconds: 20, reason: 'It scans test declarations in the core and its domains.')]
             public function test_no_fixture_method_uses_a_framework_test_case_method_name(): void
             {
-                $folders = [
-                    base_path('tests'),
-                    ...DomainFileReader::domainFolders('tests'),
-                ];
+                $folders = [base_path('tests'), ...DomainFileReader::domainFolders('tests')];
 
                 $paths = DomainFileReader::in($folders);
                 $fixtures = base_path('tests/Fixtures').'/';

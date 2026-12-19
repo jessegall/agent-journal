@@ -55,10 +55,7 @@ PATTERN;
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.sh',
-            '*.jq',
-        ];
+        return ['*.sh', '*.jq'];
     }
 
     /**
@@ -135,13 +132,8 @@ PATTERN;
                 return [
                     new FixtureCase(
                         'a script that writes a screen\'s items or sections fails on each line',
-                        [
-                            $bad,
-                        ],
-                        [
-                            "{$bad}:line 5",
-                            "{$bad}:line 9",
-                        ],
+                        [$bad],
+                        ["{$bad}:line 5", "{$bad}:line 9"],
                     ),
                     new FixtureCase('a script that hands values and reads sections passes', ['tests/Fixtures/ScreenWriteValidator/good.sh'], []),
                 ];

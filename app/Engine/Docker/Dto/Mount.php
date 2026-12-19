@@ -56,7 +56,11 @@ final class Mount extends JournalDto
      */
     public static function at(string $source, string $target, bool $isReadOnly): self
     {
-        return self::from(['source' => $source, 'target' => $target, 'isReadOnly' => $isReadOnly]);
+        return self::from([
+            'source' => $source,
+            'target' => $target,
+            'isReadOnly' => $isReadOnly,
+        ]);
     }
 
     /**
@@ -80,7 +84,11 @@ final class Mount extends JournalDto
      */
     public function seenAt(string $target, bool $isReadOnly): self
     {
-        return self::from(['source' => $this->source, 'target' => $target, 'isReadOnly' => $isReadOnly]);
+        return self::from([
+            'source' => $this->source,
+            'target' => $target,
+            'isReadOnly' => $isReadOnly,
+        ]);
     }
 
     /**

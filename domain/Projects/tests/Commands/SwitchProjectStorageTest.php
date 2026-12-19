@@ -78,9 +78,7 @@ final class SwitchProjectStorageTest extends EngineTestCase
         ]);
 
         $this->dispatch(new RecordStorageInspectionCommand($project->id, RecordStorageInspectionData::from([
-            'inspections' => [
-                $missing,
-            ],
+            'inspections' => [$missing],
         ])));
 
         $this->dispatch(new SwitchProjectStorageCommand($project->id, $restored->id));

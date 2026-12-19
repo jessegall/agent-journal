@@ -198,7 +198,10 @@ final readonly class ProjectsApi implements DomainApi
      */
     public function chooseTransferFile(string $projectId, string $transferId, string $path, bool $isChosen): void
     {
-        $data = ChooseProjectTransferData::from(['path' => $path, 'isChosen' => $isChosen]);
+        $data = ChooseProjectTransferData::from([
+            'path' => $path,
+            'isChosen' => $isChosen,
+        ]);
 
         $this->commands->dispatch(new ChooseProjectTransferCommand($projectId, $transferId, $data));
     }
@@ -250,7 +253,11 @@ final readonly class ProjectsApi implements DomainApi
         string|Optional $folder = new Optional(),
         string|Optional $remote = new Optional(),
     ): ProjectResource {
-        $data = UpdateProjectData::from(['name' => $name, 'folder' => $folder, 'remote' => $remote]);
+        $data = UpdateProjectData::from([
+            'name' => $name,
+            'folder' => $folder,
+            'remote' => $remote,
+        ]);
 
         return $this->commands->dispatch(new UpdateProjectCommand($projectId, $data));
     }

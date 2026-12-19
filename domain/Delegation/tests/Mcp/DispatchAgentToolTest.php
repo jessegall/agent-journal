@@ -98,7 +98,12 @@ final class DispatchAgentToolTest extends EngineTestCase
     {
         [$host, $checkout] = $this->hostWithCheckout();
         $runId = $this->mountedRunOf($host, 'claude');
-        $writer = $this->profile(['program' => 'codex', 'model' => 'gpt-6-luna', 'effort' => 'low'])->id;
+
+        $writer = $this->profile([
+            'program' => 'codex',
+            'model' => 'gpt-6-luna',
+            'effort' => 'low',
+        ])->id;
 
         $this->dispatchAs($host, $runId, [
             'profile' => $writer,
@@ -121,7 +126,12 @@ final class DispatchAgentToolTest extends EngineTestCase
     {
         [$host] = $this->hostWithCheckout();
         $runId = $this->mountedRunOf($host, 'claude');
-        $writer = $this->profile(['program' => 'codex', 'model' => 'gpt-6-luna', 'effort' => 'low'])->id;
+
+        $writer = $this->profile([
+            'program' => 'codex',
+            'model' => 'gpt-6-luna',
+            'effort' => 'low',
+        ])->id;
 
         $arguments = [
             'profile' => $writer,
@@ -130,7 +140,9 @@ final class DispatchAgentToolTest extends EngineTestCase
             'workspaceMode' => 'direct',
         ];
 
-        $this->dispatchAs($host, $runId, $arguments)->assertHasErrors([DelegationRefused::writerNeedsTree()->getMessage()]);
+        $this->dispatchAs($host, $runId, $arguments)->assertHasErrors([
+            DelegationRefused::writerNeedsTree()->getMessage(),
+        ]);
 
         $this->assertDatabaseCount('agents', 1);
         $this->assertDatabaseCount('messages', 0);
@@ -154,15 +166,26 @@ final class DispatchAgentToolTest extends EngineTestCase
 
         $agents->delete($this->newestSubagentIn('7')->id);
 
-        $this->dispatchAs($host, $runId, $arguments)->assertHasErrors([DelegationRefused::assignmentGone()->getMessage()]);
-        $this->dispatchAs($host, $runId, [...$arguments, 'requestKey' => 'review-again'])->assertHasNoErrors();
+        $this->dispatchAs($host, $runId, $arguments)->assertHasErrors([
+            DelegationRefused::assignmentGone()->getMessage(),
+        ]);
+
+        $this->dispatchAs($host, $runId, [
+            ...$arguments,
+            'requestKey' => 'review-again',
+        ])->assertHasNoErrors();
     }
 
     public function test_a_storage_refusal_after_the_subagent_was_started_leaves_no_agent_or_message(): void
     {
         [$host] = $this->hostWithCheckout();
         $runId = $this->mountedRunOf($host, 'claude');
-        $writer = $this->profile(['program' => 'codex', 'model' => 'gpt-6-luna', 'effort' => 'low'])->id;
+
+        $writer = $this->profile([
+            'program' => 'codex',
+            'model' => 'gpt-6-luna',
+            'effort' => 'low',
+        ])->id;
 
         config(['journal.projects.volume_bytes' => PHP_INT_MAX]);
 
@@ -196,11 +219,20 @@ final class DispatchAgentToolTest extends EngineTestCase
     {
         [$host] = $this->hostWithCheckout();
         $runId = $this->mountedRunOf($host, 'claude');
-        $codexProfile = $this->profile(['program' => 'codex', 'model' => 'gpt-6-luna', 'effort' => 'low']);
+
+        $codexProfile = $this->profile([
+            'program' => 'codex',
+            'model' => 'gpt-6-luna',
+            'effort' => 'low',
+        ]);
 
         $this->dispatch(new AddProfileAgentCommand($codexProfile->id, $host->actorId));
 
-        $this->dispatchAs($host, $runId, ['profile' => $this->readerProfile(), 'name' => 'Ada', 'work' => self::WORK])
+        $this->dispatchAs($host, $runId, [
+            'profile' => $this->readerProfile(),
+            'name' => 'Ada',
+            'work' => self::WORK,
+        ])
             ->assertHasErrors([__('profiles.access.dispatch_off')]);
 
         $this->assertDatabaseCount('agents', 1);
@@ -211,7 +243,11 @@ final class DispatchAgentToolTest extends EngineTestCase
         [$host] = $this->hostWithCheckout();
         $runId = $this->runOf($host->actorId, 'claude', None::create());
 
-        $this->dispatchAs($host, $runId, ['profile' => $this->readerProfile(), 'name' => 'Ada', 'work' => self::WORK])
+        $this->dispatchAs($host, $runId, [
+            'profile' => $this->readerProfile(),
+            'name' => 'Ada',
+            'work' => self::WORK,
+        ])
             ->assertHasErrors([ProjectRefused::noCheckout()->getMessage()]);
 
         $this->assertDatabaseCount('agents', 1);
@@ -247,11 +283,7 @@ final class DispatchAgentToolTest extends EngineTestCase
             'program' => 'codex',
             'model' => 'gpt-6-luna',
             'effort' => 'low',
-            'access' => [
-                'tools' => [
-                    'read',
-                ],
-            ],
+            'access' => ['tools' => ['read']],
         ];
 
         return $this->profile($values)->id;

@@ -945,10 +945,7 @@ final class Reflector implements Contracts\Reflector, InstanceComparator
      */
     public function classAndParents(): array
     {
-        return [
-            $this,
-            ...$this->parent()->map(fn (self $parent) => $parent->classAndParents())->getOrElse([]),
-        ];
+        return [$this, ...$this->parent()->map(fn (self $parent) => $parent->classAndParents())->getOrElse([])];
     }
 
     /**
@@ -1212,10 +1209,7 @@ final class Reflector implements Contracts\Reflector, InstanceComparator
      */
     private function classAndInterfaceTypes(): array
     {
-        return [
-            ...$this->classAndParents(),
-            ...$this->interfaces(),
-        ];
+        return [...$this->classAndParents(), ...$this->interfaces()];
     }
 
     /**

@@ -48,27 +48,19 @@ final readonly class NullComparisonValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.vue',
-        ];
+        return ['*.vue'];
     }
 
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('resources/js'),
-            base_path('domain'),
-        ];
+        return [base_path('resources/js'), base_path('domain')];
     }
 
     #[Override]
     public function collect(ParsedFile $file): array
     {
-        [$project, $path] = VueFile::located($file->path) ?: [
-            '',
-            $file->path,
-        ];
+        [$project, $path] = VueFile::located($file->path) ?: ['', $file->path];
 
         $types = new ScriptTypeReader(static fn (string $module): Option => Option::fromValue(ParsedFile::textOf($project.$module)));
         $findings = [];
@@ -110,9 +102,7 @@ final readonly class NullComparisonValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a text and the field of an item are found; a number and a value of an unknown type are fine',
-                        [
-                            'tests/Fixtures/NullComparisons',
-                        ],
+                        ['tests/Fixtures/NullComparisons'],
                         [
                             'resources/js/components/list/NoteFacts.vue:18: title !== null is title',
                             'resources/js/components/list/NoteFacts.vue:20: line.note === null is !line.note',

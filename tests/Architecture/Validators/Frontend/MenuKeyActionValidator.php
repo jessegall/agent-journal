@@ -28,10 +28,7 @@ final readonly class MenuKeyActionValidator extends CodeValidator
      *
      * @var list<string>
      */
-    private const array HAND_MADE = [
-        'MenuKeyData::from(',
-        'new MenuKeyData(',
-    ];
+    private const array HAND_MADE = ['MenuKeyData::from(', 'new MenuKeyData('];
 
     // ----------[ Rule ]----------
 
@@ -50,9 +47,7 @@ final readonly class MenuKeyActionValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.php',
-        ];
+        return ['*.php'];
     }
 
     /**
@@ -61,10 +56,7 @@ final readonly class MenuKeyActionValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('app'),
-            base_path('domain'),
-        ];
+        return [base_path('app'), base_path('domain')];
     }
 
     /**
@@ -138,18 +130,12 @@ final readonly class MenuKeyActionValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a menu that builds a key hint from two texts fails',
-                        [
-                            "{$folder}/HandMadeKeysMenu.php",
-                        ],
-                        [
-                            "{$folder}/HandMadeKeysMenu.php:13",
-                        ],
+                        ["{$folder}/HandMadeKeysMenu.php"],
+                        ["{$folder}/HandMadeKeysMenu.php:13"],
                     ),
                     new FixtureCase(
                         'a menu whose key hints are action objects passes',
-                        [
-                            "{$folder}/ActionKeysMenu.php",
-                        ],
+                        ["{$folder}/ActionKeysMenu.php"],
                         [],
                     ),
                 ];

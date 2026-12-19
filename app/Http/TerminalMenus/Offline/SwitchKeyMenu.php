@@ -25,21 +25,7 @@ final class SwitchKeyMenu extends TerminalMenu
      *
      * @var list<string>
      */
-    private const array KEYS = [
-        'F1',
-        'F2',
-        'F3',
-        'F4',
-        'F5',
-        'F6',
-        'F7',
-        'F8',
-        'F9',
-        'F10',
-        'F11',
-        'F12',
-        'off',
-    ];
+    private const array KEYS = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12', 'off'];
 
     /**
      * {@inheritDoc}

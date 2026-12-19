@@ -28,7 +28,9 @@ final class AddGithubAccountsPageTest extends EngineTestCase
             ->where('layout.title', __('integrations.pages.add_project.github_accounts.title'))
             ->has('layout.options', 2)
             ->where('layout.options.0.title', self::FAKE_LOGIN)
-            ->where('layout.options.0.href', route('projects.add.github.accounts.choose', ['integration' => $account->id]))
+            ->where('layout.options.0.href', route('projects.add.github.accounts.choose', [
+                'integration' => $account->id,
+            ]))
             ->where('layout.options.1.href', route('projects.add.github')));
     }
 

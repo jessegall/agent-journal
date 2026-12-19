@@ -24,11 +24,7 @@ final class CreateNewProjectRequest extends FormRequest
     {
         return [
             ...self::nextAddressRules(),
-            'name' => [
-                'required',
-                'string',
-                'max:120',
-            ],
+            'name' => ['required', 'string', 'max:120'],
         ];
     }
 

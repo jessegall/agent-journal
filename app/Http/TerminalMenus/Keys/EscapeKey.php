@@ -14,9 +14,7 @@ final readonly class EscapeKey extends MenuKey
     #[Override]
     public function input(): array
     {
-        return [
-            'escape',
-        ];
+        return ['escape'];
     }
 
     #[Override]

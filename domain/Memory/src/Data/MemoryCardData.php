@@ -49,9 +49,14 @@ final class MemoryCardData extends RecordCardData
     public static function fromMemory(Memory $memory): self
     {
         $isFaded = $memory->status->isEnded();
-        $badgeLabel = $isFaded ? __('memory.card.from_memory.faded') : __('memory.card.from_memory.weight', ['weight' => $memory->weight]);
+
         $badgeTone = $isFaded ? StateTone::Quiet : StateTone::Good;
-        $badge = ReaderStateData::from(['label' => $badgeLabel, 'tone' => $badgeTone]);
+
+        $badge = ReaderStateData::from([
+            'label' => self::badgeLabelOf($memory),
+            'tone' => $badgeTone,
+        ]);
+
         $status = $isFaded ? RecordCardStatus::Ended : RecordCardStatus::Open;
 
         return new self(
@@ -62,5 +67,17 @@ final class MemoryCardData extends RecordCardData
             route('memories.show', $memory->id),
             $memory->text,
         );
+    }
+
+    /**
+     * What the badge says: the memory's weight, or that it faded.
+     */
+    private static function badgeLabelOf(Memory $memory): string
+    {
+        if ($memory->status->isEnded()) {
+            return __('memory.card.from_memory.faded');
+        }
+
+        return __('memory.card.from_memory.weight', ['weight' => $memory->weight]);
     }
 }

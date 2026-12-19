@@ -27,7 +27,10 @@ final class AgentRefused extends DomainRefusal
      */
     public static function busy(string $name, string $reason): self
     {
-        return new self('agent.busy', __('agents.refused.busy', ['name' => $name, 'reason' => $reason]));
+        return new self('agent.busy', __('agents.refused.busy', [
+            'name' => $name,
+            'reason' => $reason,
+        ]));
     }
 
     /**

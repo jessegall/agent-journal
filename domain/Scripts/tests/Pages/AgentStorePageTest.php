@@ -26,11 +26,7 @@ final class AgentStorePageTest extends EngineTestCase
 
         $agent = $this->agentOn($this->codexAccount('Store'));
 
-        foreach ([
-            'First',
-            'Second',
-            'Third',
-        ] as $name) {
+        foreach (['First', 'Second', 'Third'] as $name) {
             $script = $this->domain(ScriptsApi::class)->create(
                 name: $name,
                 source: "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
@@ -38,9 +34,7 @@ final class AgentStorePageTest extends EngineTestCase
 
             $data = SetScriptStoreValueData::from([
                 'name' => 'stops',
-                'value' => [
-                    'value' => 1,
-                ],
+                'value' => ['value' => 1],
             ]);
 
             $this->dispatch(

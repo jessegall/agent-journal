@@ -67,7 +67,10 @@ final readonly class SessionDialog implements MarkDialog
             return None::create();
         }
 
-        $start = SessionMarkData::from(['hook' => $hook, 'file' => $file]);
+        $start = SessionMarkData::from([
+            'hook' => $hook,
+            'file' => $file,
+        ]);
 
         return Option::fromValue($start);
     }

@@ -33,9 +33,7 @@ final class ReadSkillTool extends CommandTool
     #[Override]
     public function schema(JsonSchema $schema): array
     {
-        return [
-            'skill' => $schema->string()->description(__('skills.mcp.tools.read.skill.description'))->required(),
-        ];
+        return ['skill' => $schema->string()->description(__('skills.mcp.tools.read.skill.description'))->required()];
     }
 
     /**

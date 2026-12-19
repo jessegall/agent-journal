@@ -27,16 +27,12 @@ final readonly class InstructionComposer
     /**
      * The engine sources.
      */
-    private const array ENGINE_SOURCES = [
-        JournalInstructionSource::class,
-    ];
+    private const array ENGINE_SOURCES = [JournalInstructionSource::class];
 
     /**
      * The engine placeholders.
      */
-    private const array ENGINE_PLACEHOLDERS = [
-        JournalToolsPlaceholder::class,
-    ];
+    private const array ENGINE_PLACEHOLDERS = [JournalToolsPlaceholder::class];
 
     public function __construct(
         private DomainRegistry $domains,
@@ -171,10 +167,7 @@ final readonly class InstructionComposer
 
         $pieces = [];
 
-        foreach ([
-            ...self::ENGINE_SOURCES,
-            ...$sources,
-        ] as $class) {
+        foreach ([...self::ENGINE_SOURCES, ...$sources] as $class) {
             $source = $this->container->make($class);
 
             array_push($pieces, ...$source->instructionsFor($actor));
@@ -280,10 +273,7 @@ final readonly class InstructionComposer
 
         $placeholders = [];
 
-        foreach ([
-            ...$classes,
-            ...self::ENGINE_PLACEHOLDERS,
-        ] as $class) {
+        foreach ([...$classes, ...self::ENGINE_PLACEHOLDERS] as $class) {
             $placeholder = $this->container->make($class);
 
             $placeholders[$placeholder->key()] ??= $placeholder;
@@ -328,13 +318,7 @@ final readonly class InstructionComposer
             return 0;
         }
 
-        return [
-            $first->section->value,
-            $first->key,
-        ] <=> [
-            $second->section->value,
-            $second->key,
-        ];
+        return [$first->section->value, $first->key] <=> [$second->section->value, $second->key];
     }
 
     /**

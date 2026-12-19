@@ -22,13 +22,7 @@ final class CreateFirstUserRequest extends FormRequest
     {
         $strong = Password::min(12)->mixedCase()->numbers()->symbols();
 
-        return [
-            'password' => [
-                'required',
-                'string',
-                $strong,
-            ],
-        ];
+        return ['password' => ['required', 'string', $strong]];
     }
 
     /**

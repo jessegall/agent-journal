@@ -41,9 +41,7 @@ final readonly class StatusNamedStateScan extends CodeValidator
     public function collect(ParsedFile $file): array
     {
         if (self::namesStatusState($file)) {
-            return [
-                $file->path,
-            ];
+            return [$file->path];
         }
 
         return [];
@@ -99,7 +97,9 @@ final readonly class StatusNamedStateScan extends CodeValidator
             public function fixtures(): array
             {
                 return [
-                    new FixtureCase('no status is named state', ['tests/Fixtures/Architecture/Statuses'], ['tests/Fixtures/Architecture/Statuses/StatusNamedState.php']),
+                    new FixtureCase('no status is named state', ['tests/Fixtures/Architecture/Statuses'], [
+                        'tests/Fixtures/Architecture/Statuses/StatusNamedState.php',
+                    ]),
                     new FixtureCase('a status named state is caught', [
                         'tests/Fixtures/Architecture/Statuses/StatusNamedState.php',
                         'tests/Fixtures/Architecture/Statuses',

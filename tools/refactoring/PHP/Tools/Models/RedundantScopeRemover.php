@@ -40,9 +40,7 @@ final class RedundantScopeRemover extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->replaceScopes(...),
-        ];
+        return [$this->replaceScopes(...)];
     }
 
     /**
@@ -168,10 +166,7 @@ final class RedundantScopeRemover extends RefactorTool
                     && isset($scopes[$statement->name->toString()])
                     && RedundantScopeValidator::builderMethodRepeatedBy($statement) !== null;
 
-                $kept = $isRedundant ? $kept : [
-                    ...$kept,
-                    $statement,
-                ];
+                $kept = $isRedundant ? $kept : [...$kept, $statement];
             }
 
             if (count($kept) !== count($type->stmts)) {

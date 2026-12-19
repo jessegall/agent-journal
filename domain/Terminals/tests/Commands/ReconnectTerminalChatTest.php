@@ -43,7 +43,12 @@ final class ReconnectTerminalChatTest extends EngineTestCase
 
         $this->assertSame($chat->agent_actor_id, $run->actorId);
         $this->assertSame(InboxSubject::of($chat->inbox_id), $run->subject);
-        $this->assertDatabaseHas('driver_runs', ['id' => $run->id, 'working_folder' => '/projects/journal']);
+
+        $this->assertDatabaseHas('driver_runs', [
+            'id' => $run->id,
+            'working_folder' => '/projects/journal',
+        ]);
+
         $this->assertSame($run->id, $again->driver_run_id);
         $this->assertTrue($again->is_connected);
         $this->assertSame(2, $again->version);
@@ -99,7 +104,10 @@ final class ReconnectTerminalChatTest extends EngineTestCase
      */
     private static function reconnectOf(TerminalChat $chat, int $version, string $token = 'a-new-token'): ReconnectTerminalChatCommand
     {
-        $proof = ContinuationProofData::from(['secretDigest' => hash('sha256', self::SECRET), 'version' => $version]);
+        $proof = ContinuationProofData::from([
+            'secretDigest' => hash('sha256', self::SECRET),
+            'version' => $version,
+        ]);
 
         $tokenHash = DriverRun::hashOf($token);
 

@@ -29,11 +29,7 @@ final readonly class FormattedDateArgumentScan extends CodeValidator
     /**
      * The formatters.
      */
-    private const array FORMATTERS = [
-        'toIso8601String',
-        'toAtomString',
-        'toDateTimeString',
-    ];
+    private const array FORMATTERS = ['toIso8601String', 'toAtomString', 'toDateTimeString'];
 
     // ----------[ Rule ]----------
 

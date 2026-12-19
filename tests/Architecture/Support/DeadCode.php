@@ -92,11 +92,7 @@ final class DeadCode
         $testFiles = array_values(array_filter($allTestFiles, self::isCurrentCode(...)));
         $rootFiles = array_values(array_filter(self::rootFiles($root), self::isCurrentCode(...)));
 
-        $phpFiles = [
-            ...$files,
-            ...$rootFiles,
-            ...$testFiles,
-        ];
+        $phpFiles = [...$files, ...$rootFiles, ...$testFiles];
 
         $scanned = CodeValidatorRegistry::findingsByFile(new DeadCodeValidator(), $phpFiles);
         $frontendWords = self::frontendWordsIn($root);
@@ -136,10 +132,7 @@ final class DeadCode
         }
 
         foreach ($listeners as $event => $eventListeners) {
-            $names[$event] = [
-                ...$names[$event] ?? [],
-                ...$eventListeners,
-            ];
+            $names[$event] = [...$names[$event] ?? [], ...$eventListeners];
         }
 
         foreach ($rootFiles as $file) {
@@ -189,10 +182,7 @@ final class DeadCode
         $domains = DomainFileReader::pathsMatching("{$root}/domain/*");
         $domainRelative = array_map(static fn (string $path) => substr($path, strlen($root) + 1), $domains);
 
-        return [
-            'tests',
-            ...array_map(static fn (string $domain) => "{$domain}/tests", $domainRelative),
-        ];
+        return ['tests', ...array_map(static fn (string $domain) => "{$domain}/tests", $domainRelative)];
     }
 
     /**
@@ -254,10 +244,7 @@ final class DeadCode
 
         $entries = array_fill_keys($rootFiles, true);
 
-        foreach ([
-            ...$files,
-            ...$rootFiles,
-        ] as $file) {
+        foreach ([...$files, ...$rootFiles] as $file) {
             foreach ($scanned[$file] as $facts) {
                 $isUntyped = $facts['types'] === [];
                 $isRetained = array_any($facts['types'], static fn (string $type) => isset($retained[$type]));
@@ -266,10 +253,7 @@ final class DeadCode
                     $productionMembers += array_fill_keys($facts['members'], true);
 
                     foreach ($facts['names'] as $name) {
-                        $productionTypes[$name] = [
-                            ...$productionTypes[$name] ?? [],
-                            ...$facts['types'],
-                        ];
+                        $productionTypes[$name] = [...$productionTypes[$name] ?? [], ...$facts['types']];
                     }
                 }
             }
@@ -438,10 +422,7 @@ final class DeadCode
     {
         $words = [];
 
-        $folders = [
-            "{$root}/resources/js",
-            ...DomainFileReader::foldersMatching("{$root}/domain/*/resources/js"),
-        ];
+        $folders = ["{$root}/resources/js", ...DomainFileReader::foldersMatching("{$root}/domain/*/resources/js")];
 
         foreach (array_filter($folders, is_dir(...)) as $folder) {
             foreach (DomainFileReader::filesUnder($folder) as $file) {
@@ -540,10 +521,7 @@ final class DeadCode
         $files = $php;
         $paths = array_map(static fn (string $folder) => "{$root}/{$folder}", self::REFERENCE_FOLDERS);
 
-        $folders = [
-            ...$paths,
-            ...DomainFileReader::foldersMatching("{$root}/domain/*/resources/js"),
-        ];
+        $folders = [...$paths, ...DomainFileReader::foldersMatching("{$root}/domain/*/resources/js")];
 
         foreach (array_filter($folders, is_dir(...)) as $path) {
             foreach (DomainFileReader::allIn($path) as $file) {
@@ -555,11 +533,7 @@ final class DeadCode
 
         $rootFiles = array_filter(DomainFileReader::pathsMatching("{$root}/*"), self::isReferenceFile(...));
 
-        $files = [
-            ...$files,
-            ...$rootFiles,
-            ...self::packageSourceFiles($root, $php),
-        ];
+        $files = [...$files, ...$rootFiles, ...self::packageSourceFiles($root, $php)];
 
         $references = [];
 
@@ -604,16 +578,7 @@ final class DeadCode
     {
         $name = basename($file);
 
-        $extensions = [
-            'md',
-            'sh',
-            'php',
-            'ts',
-            'vue',
-            'yaml',
-            'yml',
-            'json',
-        ];
+        $extensions = ['md', 'sh', 'php', 'ts', 'vue', 'yaml', 'yml', 'json'];
 
         return $name === 'Dockerfile'
             || str_starts_with($name, 'Dockerfile.')
@@ -657,10 +622,7 @@ final class DeadCode
         foreach ($paths as $path) {
             foreach ($scanned[$path] as $facts) {
                 foreach ($facts['settings'] as $setting => $field) {
-                    $declarations[$setting] = [
-                        $field,
-                        $path,
-                    ];
+                    $declarations[$setting] = [$field, $path];
                 }
 
                 foreach ($facts['members'] as $member) {

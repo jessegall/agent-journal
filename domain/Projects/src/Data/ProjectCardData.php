@@ -33,7 +33,10 @@ final class ProjectCardData extends RecordCardData
      */
     public static function fromProject(Project $project): self
     {
-        $badge = ReaderStateData::from(['label' => __('projects.card.from_project.badge'), 'tone' => StateTone::Good]);
+        $badge = ReaderStateData::from([
+            'label' => __('projects.card.from_project.badge'),
+            'tone' => StateTone::Good,
+        ]);
 
         return new self(
             __('projects.card.from_project.label', ['number' => $project->number]),

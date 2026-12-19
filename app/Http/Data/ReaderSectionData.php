@@ -37,7 +37,24 @@ final class ReaderSectionData extends JournalData
      */
     public static function counted(string $title, array $lines): self
     {
-        return self::from(['title' => $title, 'lines' => $lines, 'count' => count($lines)]);
+        return self::withTotal($title, $lines, count($lines));
+    }
+
+    /**
+     * A section that shows some of the lines, with how many there are in all.
+     *
+     * @param  string  $title
+     * @param  list<ReaderLineData>  $lines
+     * @param  int  $total
+     * @return ReaderSectionData
+     */
+    public static function withTotal(string $title, array $lines, int $total): self
+    {
+        return self::from([
+            'title' => $title,
+            'lines' => $lines,
+            'count' => $total,
+        ]);
     }
 
     /**

@@ -32,7 +32,10 @@ final class CopyToolkitEntryTest extends EngineTestCase
 
         $this->seedTool('jq', ['jq']);
 
-        $data = UpdateToolkitEntryData::from(['version' => 1, 'contents' => ['rg@1', 'jq@1']]);
+        $data = UpdateToolkitEntryData::from([
+            'version' => 1,
+            'contents' => ['rg@1', 'jq@1'],
+        ]);
 
         $this->dispatch(new UpdateToolkitEntryCommand($search->id, $data));
 
@@ -60,12 +63,20 @@ final class CopyToolkitEntryTest extends EngineTestCase
         $this->seedSearch();
 
         $rg = ToolkitEntry::query()->withKeys(['rg'])->sole();
-        $copy = $this->entryOf($this->dispatch(new CopyToolkitEntryCommand($rg->id, $this->copy($rg, 1, 'ripgrep', ['rg' => 'ripgrep']))));
+
+        $copy = $this->entryOf($this->dispatch(new CopyToolkitEntryCommand($rg->id, $this->copy($rg, 1, 'ripgrep', [
+            'rg' => 'ripgrep',
+        ]))));
+
         $typed = $copy->definition->typed();
 
         $this->assertInstanceOf(ToolDefinitionData::class, $typed);
         $this->assertSame(['ripgrep' => 'rg'], $typed->programs);
-        $this->assertRefused(ToolkitRefused::programTaken('rg', 'rg'), $rg, $this->unreviewedCopy(1, 'rg-two', ['rg' => 'rg']));
+
+        $this->assertRefused(ToolkitRefused::programTaken('rg', 'rg'), $rg, $this->unreviewedCopy(1, 'rg-two', [
+            'rg' => 'rg',
+        ]));
+
         $this->assertRefused(ToolkitRefused::exports(), $rg, $this->unreviewedCopy(1, 'rg-three', []));
     }
 
@@ -101,7 +112,10 @@ final class CopyToolkitEntryTest extends EngineTestCase
         $source = $entry->frozenRevision($revision);
         $review = $this->app->make(EntryReviewer::class)->copy($source, $copy);
 
-        return CopyToolkitEntryData::from([...$unreviewed->toArray(), 'preview' => $review->fingerprint]);
+        return CopyToolkitEntryData::from([
+            ...$unreviewed->toArray(),
+            'preview' => $review->fingerprint,
+        ]);
     }
 
     /**
@@ -114,7 +128,11 @@ final class CopyToolkitEntryTest extends EngineTestCase
      */
     private function unreviewedCopy(int $revision, string $key, array $exports): CopyToolkitEntryData
     {
-        return CopyToolkitEntryData::from(['revision' => $revision, 'name' => ucfirst($key), 'commands' => $exports]);
+        return CopyToolkitEntryData::from([
+            'revision' => $revision,
+            'name' => ucfirst($key),
+            'commands' => $exports,
+        ]);
     }
 
     /**

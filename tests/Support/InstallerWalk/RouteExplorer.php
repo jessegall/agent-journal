@@ -99,21 +99,13 @@ final class RouteExplorer
      */
     private static function byScreenActionFirst(array $routes): array
     {
-        $ranked = [
-            [],
-            [],
-            [],
-        ];
+        $ranked = [[], [], []];
 
         foreach ($routes as $route) {
             $ranked[self::rankOf($route)][] = $route;
         }
 
-        return [
-            ...$ranked[0],
-            ...$ranked[1],
-            ...$ranked[2],
-        ];
+        return [...$ranked[0], ...$ranked[1], ...$ranked[2]];
     }
 
     /**

@@ -113,12 +113,8 @@ final readonly class CollectionValuesValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'array_values around all() is found; values()->all() and array_values of anything else are not',
-                        [
-                            'tests/Fixtures/CollectionValues',
-                        ],
-                        [
-                            "13\tarray_values(...->all())",
-                        ],
+                        ['tests/Fixtures/CollectionValues'],
+                        ["13\tarray_values(...->all())"],
                         leftAfterTool: [],
                     ),
                 ];

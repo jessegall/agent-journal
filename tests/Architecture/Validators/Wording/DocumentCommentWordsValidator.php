@@ -23,12 +23,7 @@ final readonly class DocumentCommentWordsValidator extends CodeValidator
     /**
      * The folders whose doc comments are judged: the live code and this rule's fixtures.
      */
-    private const array JUDGED_FOLDERS = [
-        'app/',
-        'domain/',
-        'tests/Engine/',
-        'tests/Fixtures/DocCommentWords/',
-    ];
+    private const array JUDGED_FOLDERS = ['app/', 'domain/', 'tests/Engine/', 'tests/Fixtures/DocCommentWords/'];
 
     /**
      * Words that make code sound alive; each has a plain word for what the code does.
@@ -57,9 +52,7 @@ final readonly class DocumentCommentWordsValidator extends CodeValidator
     /**
      * Phrases that make code sound alive, read across words.
      */
-    private const array METAPHOR_PHRASES = [
-        'keeps watch',
-    ];
+    private const array METAPHOR_PHRASES = ['keeps watch'];
 
     /**
      * The most sentences.
@@ -221,9 +214,7 @@ final readonly class DocumentCommentWordsValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a metaphor word and a long description are found, a plain one is not',
-                        [
-                            'tests/Fixtures/DocCommentWords',
-                        ],
+                        ['tests/Fixtures/DocCommentWords'],
                         [
                             "tests/Fixtures/DocCommentWords/Shelf.php:15\tuses \"hears\"",
                             "tests/Fixtures/DocCommentWords/Shelf.php:15\tuses \"tells\"",

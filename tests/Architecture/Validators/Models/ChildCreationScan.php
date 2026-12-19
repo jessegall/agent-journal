@@ -63,9 +63,7 @@ final readonly class ChildCreationScan extends CodeValidator
             return [];
         }
 
-        return [
-            'call:'.$call->class->toString().'::'.$call->name->toString(),
-        ];
+        return ['call:'.$call->class->toString().'::'.$call->name->toString()];
     }
 
     // ----------[ Tests ]----------

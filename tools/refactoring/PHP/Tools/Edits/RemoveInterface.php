@@ -54,9 +54,7 @@ final class RemoveInterface extends RefactorTool implements ArgumentReceiver
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->removeInterfaces(...),
-        ];
+        return [$this->removeInterfaces(...)];
     }
 
     /**
@@ -151,10 +149,7 @@ final class RemoveInterface extends RefactorTool implements ArgumentReceiver
 
         $length = Option::fromArraysValue($clause, 0)->map(strlen(...))->getOrElse(0);
 
-        return [
-            $start - $length,
-            $end,
-        ];
+        return [$start - $length, $end];
     }
 
     // ----------[ Tests ]----------
@@ -176,10 +171,10 @@ final class RemoveInterface extends RefactorTool implements ArgumentReceiver
                 return [
                     new ToolFixtureCase(
                         'the interface and its import go, and the other interface stays',
-                        RemoveInterface::fromArguments(['Tests\\Fixtures\\RefactorTools\\RemoveInterface\\Support\\Dropped']),
-                        [
-                            'tests/Fixtures/RefactorTools/RemoveInterface/Crate.php',
-                        ],
+                        RemoveInterface::fromArguments([
+                            'Tests\\Fixtures\\RefactorTools\\RemoveInterface\\Support\\Dropped',
+                        ]),
+                        ['tests/Fixtures/RefactorTools/RemoveInterface/Crate.php'],
                     ),
                 ];
             }

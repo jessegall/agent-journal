@@ -46,7 +46,7 @@ final class DeleteProjectTest extends EngineTestCase
 
         $this->dispatch(new DeleteProjectCommand($checkout->project_id, DeleteProjectData::from([])));
 
-        $this->assertNull($docker->inspectNamed($daemonName));
+        $this->assertTrue($docker->inspectNamed($daemonName)->isEmpty());
         $this->assertDirectoryDoesNotExist($folder);
     }
 
@@ -105,7 +105,11 @@ final class DeleteProjectTest extends EngineTestCase
         Bus::fake([RemoveProjectLeftover::class]);
 
         $agreed = StorageContentsData::combined([StorageContentsData::fromPrinted(self::CONTENTS)])->fingerprint;
-        $deleted = $this->dispatch(new DeleteProjectCommand($project->id, DeleteProjectData::from(['agreedDigest' => $agreed])));
+
+        $deleted = $this->dispatch(new DeleteProjectCommand($project->id, DeleteProjectData::from([
+            'agreedDigest' => $agreed,
+        ])));
+
         $left = ProjectLeftover::query()->findOrFail($deleted->id);
 
         $this->assertSame($copy->location, $left->volumes->all()[0]->volume->name);

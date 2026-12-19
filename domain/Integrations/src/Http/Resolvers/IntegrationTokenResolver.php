@@ -51,7 +51,10 @@ final readonly class IntegrationTokenResolver implements PageResolver
 
         return IntegrationTokenFormData::of(
             $service,
-            __('integrations.token.line', ['name' => $service->name, 'host' => $service->host]),
+            __('integrations.token.line', [
+                'name' => $service->name,
+                'host' => $service->host,
+            ]),
             $recipient,
             __('integrations.token.label'),
             __('integrations.token.hint', ['name' => $service->name]),

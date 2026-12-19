@@ -14,8 +14,8 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ArrayLineWriter;
 
 /**
- * Arrays are laid out as ArrayLayoutPlan says: a returned or yielded array one entry a line at every level, a cramped
- * array split, and an argument that fits its line joined.
+ * Arrays are laid out as ArrayLayoutPlan says: an array with keys and two or more entries one entry a line, a list of
+ * values on one line when it fits.
  *
  * @extends CodeValidator<string>
  */
@@ -27,17 +27,13 @@ final readonly class ArrayLineValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'array-lines:2';
+        return 'array-lines:3';
     }
 
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('app'),
-            ...self::domainCode(),
-            base_path('tools'),
-        ];
+        return [base_path('app'), ...self::domainCode(), base_path('tools')];
     }
 
     #[Override]
@@ -55,7 +51,7 @@ final readonly class ArrayLineValidator extends CodeValidator
     #[Override]
     public function message(): string
     {
-        return 'Lay the array out one entry a line, or join an argument that fits. Fix them all with php tools/refactor '
+        return 'Open an array with keys one entry a line, and keep a list of values on its line. Fix them all with php tools/refactor '
             .'array-lines --apply';
     }
 
@@ -80,14 +76,15 @@ final readonly class ArrayLineValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a returned array on one line, a cramped array and a split argument that fits are found',
-                        [
-                            'tests/Fixtures/ArrayLines/Lists.php',
-                        ],
+                        'an array with keys on one line and a list of values that fits but is split are found; one that is too long is not',
+                        ['tests/Fixtures/ArrayLines/Lists.php'],
                         [
                             "17\tan array not laid out",
                             "25\tan array not laid out",
-                            "36\tan array not laid out",
+                            "39\tan array not laid out",
+                            "42\tan array not laid out",
+                            "52\tan array not laid out",
+                            "72\tan array not laid out",
                         ],
                     ),
                 ];

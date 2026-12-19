@@ -135,11 +135,7 @@ final readonly class JsonDecodeScan extends CodeValidator
             /**
              * The recipients.
              */
-            private const array RECIPIENTS = [
-                'from',
-                'collect',
-                'validateAndCreate',
-            ];
+            private const array RECIPIENTS = ['from', 'collect', 'validateAndCreate'];
 
             /**
              * The only methods allowed #[DecodesAnyJson], each because its JSON has no shape the journal names, such as a
@@ -159,10 +155,7 @@ final readonly class JsonDecodeScan extends CodeValidator
 
             public function test_every_decoded_json_goes_straight_into_a_data_class(): void
             {
-                $folders = [
-                    app_path(),
-                    ...DomainFileReader::domainCode(),
-                ];
+                $folders = [app_path(), ...DomainFileReader::domainCode()];
 
                 $loose = [];
 

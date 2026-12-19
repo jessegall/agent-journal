@@ -215,12 +215,8 @@ final readonly class AttributeOrderValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'stacked attributes longest first are found, shortest first passes',
-                        [
-                            'tests/Fixtures/AttributeOrders/Mark.php',
-                        ],
-                        [
-                            "12\tattributes not shortest first",
-                        ],
+                        ['tests/Fixtures/AttributeOrders/Mark.php'],
+                        ["12\tattributes not shortest first"],
                     ),
                 ];
             }

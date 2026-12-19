@@ -20,9 +20,7 @@ final class PartialCallWriter extends RefactorTool
     /**
      * The words of the files that can hold such a closure.
      */
-    private const array MENTIONS = [
-        'fn (',
-    ];
+    private const array MENTIONS = ['fn ('];
 
     // ----------[ Steps ]----------
 
@@ -32,9 +30,7 @@ final class PartialCallWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->writePartialCalls(...),
-        ];
+        return [$this->writePartialCalls(...)];
     }
 
     /**
@@ -69,9 +65,7 @@ final class PartialCallWriter extends RefactorTool
                     new ToolFixtureCase(
                         'a closure that only passes its parameters on becomes its partial call',
                         new PartialCallWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/PartialCalls/Shelf.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/PartialCalls/Shelf.php'],
                     ),
                 ];
             }

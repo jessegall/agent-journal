@@ -99,9 +99,7 @@ final readonly class NamedTypeScan extends CodeValidator
             return [];
         }
 
-        return [
-            $type,
-        ];
+        return [$type];
     }
 
     // ----------[ Tests ]----------

@@ -33,40 +33,13 @@ final class StartTerminalSessionRequest extends TerminalRequest
     public function rules(AccountProviderRegistry $providers): array
     {
         return [
-            'command' => [
-                'required',
-                Rule::in($providers->keys()),
-            ],
-            'name' => [
-                'required',
-                'string',
-                'max:120',
-            ],
-            'model' => [
-                'required',
-                'string',
-                'max:64',
-            ],
-            'effort' => [
-                'required',
-                'string',
-                'max:16',
-            ],
-            'token_digest' => [
-                'required',
-                'regex:/^[0-9a-f]{64}$/',
-            ],
-            'account' => [
-                'nullable',
-                'string',
-                'max:64',
-            ],
-            'start' => [
-                'required',
-                'string',
-                'max:64',
-                'regex:/^[0-9a-z]+$/',
-            ],
+            'command' => ['required', Rule::in($providers->keys())],
+            'name' => ['required', 'string', 'max:120'],
+            'model' => ['required', 'string', 'max:64'],
+            'effort' => ['required', 'string', 'max:16'],
+            'token_digest' => ['required', 'regex:/^[0-9a-f]{64}$/'],
+            'account' => ['nullable', 'string', 'max:64'],
+            'start' => ['required', 'string', 'max:64', 'regex:/^[0-9a-z]+$/'],
         ];
     }
 
@@ -126,7 +99,12 @@ final class StartTerminalSessionRequest extends TerminalRequest
         $model = $this->string('model')->toString();
         $effort = $this->string('effort')->toString();
 
-        return TerminalAgentData::from(['name' => $name, 'driver' => $driver, 'model' => $model, 'effort' => $effort]);
+        return TerminalAgentData::from([
+            'name' => $name,
+            'driver' => $driver,
+            'model' => $model,
+            'effort' => $effort,
+        ]);
     }
 
     /**

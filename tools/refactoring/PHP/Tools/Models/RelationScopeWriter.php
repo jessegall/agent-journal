@@ -46,9 +46,7 @@ final class RelationScopeWriter extends RefactorTool
     /**
      * The words of the files that can hold such a relation.
      */
-    private const array MENTIONS = [
-        '->where(',
-    ];
+    private const array MENTIONS = ['->where('];
 
     /**
      * Names a model or its query builder has already, which a scope cannot take.
@@ -88,9 +86,7 @@ final class RelationScopeWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->writeScopes(...),
-        ];
+        return [$this->writeScopes(...)];
     }
 
     /**
@@ -292,12 +288,8 @@ final class RelationScopeWriter extends RefactorTool
             'flags' => Modifiers::PROTECTED,
             'params' => $parameters,
             'returnType' => new Identifier('void'),
-            'stmts' => [
-                $body,
-            ],
-            'attrGroups' => [
-                new AttributeGroup([new Attribute(new Name('Scope'))]),
-            ],
+            'stmts' => [$body],
+            'attrGroups' => [new AttributeGroup([new Attribute(new Name('Scope'))])],
         ]);
 
         $method->setDocComment(new Doc("/**\n     * {$summary}\n     *\n     * @param  Builder<self>  \$query\n     */"));

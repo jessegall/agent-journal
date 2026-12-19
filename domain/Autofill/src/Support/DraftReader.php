@@ -52,7 +52,12 @@ final readonly class DraftReader implements DialogDraftReader
         $linkLabel = __('autofill.drafting_off.link_label');
         $link = PageLinkData::of($linkLabel, route('accounts.index'), false);
 
-        return new Some(DraftingOffData::from(['text' => __('autofill.drafting_off.text'), 'link' => $link]));
+        $reason = DraftingOffData::from([
+            'text' => __('autofill.drafting_off.text'),
+            'link' => $link,
+        ]);
+
+        return new Some($reason);
     }
 
     /**

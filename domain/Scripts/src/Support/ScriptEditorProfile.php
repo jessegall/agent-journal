@@ -28,14 +28,8 @@ final readonly class ScriptEditorProfile
             'name' => __('scripts.script_editor_profile.values.name'),
             'brief' => __('scripts.script_editor_profile.brief'),
             'access' => [
-                'tools' => [
-                    ToolType::Read,
-                ],
-                'journalTools' => [
-                    'scripts_read',
-                    'scripts_update',
-                    'script_test_runs_create',
-                ],
+                'tools' => [ToolType::Read],
+                'journalTools' => ['scripts_read', 'scripts_update', 'script_test_runs_create'],
             ],
         ];
     }

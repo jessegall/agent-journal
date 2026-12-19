@@ -28,18 +28,12 @@ final class OptionTernaryReader
     /**
      * The classes of an Option that holds a value.
      */
-    private const array SOME_CLASSES = [
-        Some::class,
-        PhpOption\Some::class,
-    ];
+    private const array SOME_CLASSES = [Some::class, PhpOption\Some::class];
 
     /**
      * The classes of an empty Option.
      */
-    private const array NONE_CLASSES = [
-        None::class,
-        PhpOption\None::class,
-    ];
+    private const array NONE_CLASSES = [None::class, PhpOption\None::class];
 
     /**
      * Whether one branch of the ternary is a Some of a value and the other a None. A condition that checks the type of

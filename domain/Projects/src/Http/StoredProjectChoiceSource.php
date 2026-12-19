@@ -53,10 +53,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
         $readyChoices = array_map($this->choiceOf(?, $actor), $projects);
         $localChoices = array_map(self::localChoiceOf(...), $localProjects);
 
-        $choices = [
-            ...$readyChoices,
-            ...$localChoices,
-        ];
+        $choices = [...$readyChoices, ...$localChoices];
 
         usort($choices, self::usableFirst(...));
 
@@ -124,7 +121,10 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
      */
     private static function locationOfProject(Project $project): ProjectLocationData
     {
-        return ProjectLocationData::from(['label' => $project->name, 'href' => $project->address()]);
+        return ProjectLocationData::from([
+            'label' => $project->name,
+            'href' => $project->address(),
+        ]);
     }
 
     /**
@@ -304,13 +304,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
         $firstHasGit = $first->remoteAddress()->isDefined();
         $secondHasGit = $second->remoteAddress()->isDefined();
 
-        return [
-            ! $firstHasGit,
-            $first->name,
-        ] <=> [
-            ! $secondHasGit,
-            $second->name,
-        ];
+        return [! $firstHasGit, $first->name] <=> [! $secondHasGit, $second->name];
     }
 
     /**

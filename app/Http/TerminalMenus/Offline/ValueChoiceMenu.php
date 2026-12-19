@@ -53,11 +53,7 @@ abstract class ValueChoiceMenu extends TerminalMenu
         $values = $this->choiceValues();
         $choices = array_map($this->choiceOf(...), array_keys($values), array_values($values));
 
-        return [
-            $this->header(),
-            $this->listOf($choices),
-            Menu::choiceKeys(),
-        ];
+        return [$this->header(), $this->listOf($choices), Menu::choiceKeys()];
     }
 
     /**

@@ -33,8 +33,9 @@ final class DockForm
         $url = ReaderActionAddress::withoutRecord(CreateDockItemCommand::class, ['record' => $record]);
         $label = __('chat.dock_form.label');
         $firstChat = $chats[0]->value;
-        $fields = [CreationFieldData::choice('inbox', __('chat.dock_form.chat_label'), $chats, Option::fromValue($firstChat))];
 
-        return CreationFormData::of(self::DIALOG, $label, $fields, $label, $url);
+        $chat = CreationFieldData::choice('inbox', __('chat.dock_form.chat_label'), $chats, Option::fromValue($firstChat));
+
+        return CreationFormData::of(self::DIALOG, $label, [$chat], $label, $url);
     }
 }

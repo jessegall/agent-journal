@@ -39,9 +39,7 @@ final class InstallerScreensTest extends EngineTestCase
     public static function scenarios(): iterable
     {
         foreach (InstallerScenarioGenerator::scenarios() as $name => $scenario) {
-            yield $name => [
-                $scenario,
-            ];
+            yield $name => [$scenario];
         }
     }
 

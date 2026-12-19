@@ -34,9 +34,7 @@ final readonly class ConstructorValidationValidator extends CodeValidator
     #[Override]
     public function codeFiles(): array
     {
-        return [
-            base_path('tests/Architecture/Validators/CodeStyle/ConstructorThrowScan.php'),
-        ];
+        return [base_path('tests/Architecture/Validators/CodeStyle/ConstructorThrowScan.php')];
     }
 
     #[Override]

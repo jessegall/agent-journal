@@ -37,10 +37,7 @@ final readonly class DockerImportValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('app/Agents'),
-            base_path('app/Sessions'),
-        ];
+        return [base_path('app/Agents'), base_path('app/Sessions')];
     }
 
     #[Override]

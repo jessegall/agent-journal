@@ -307,15 +307,10 @@ final class LexingCursor extends SourceCursor
         $this->noteHereDocumentDelimiter($previous, $token);
 
         if ($this->startsWaitingBodies($token)) {
-            return [
-                $token,
-                ...$this->lexer->readBodies($this),
-            ];
+            return [$token, ...$this->lexer->readBodies($this)];
         }
 
-        return [
-            $token,
-        ];
+        return [$token];
     }
 
     /**

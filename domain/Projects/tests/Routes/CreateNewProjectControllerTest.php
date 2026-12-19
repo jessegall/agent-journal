@@ -28,7 +28,10 @@ final class CreateNewProjectControllerTest extends EngineTestCase
 
         $next = route('projects.add.connected', absolute: false);
 
-        $this->post(route('projects.new.store'), ['name' => 'Garden planner', 'next' => $next])->assertRedirect($next);
+        $this->post(route('projects.new.store'), [
+            'name' => 'Garden planner',
+            'next' => $next,
+        ])->assertRedirect($next);
 
         $project = Project::query()->newestNumberFirst()->option()->get();
 

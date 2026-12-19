@@ -46,11 +46,7 @@ final readonly class RawSqlScan extends CodeValidator
     /**
      * The connection calls that run the SQL text they are given, on any receiver.
      */
-    private const array STATEMENT_CALLS = [
-        'statement',
-        'unprepared',
-        'raw',
-    ];
+    private const array STATEMENT_CALLS = ['statement', 'unprepared', 'raw'];
 
     /**
      * The DB facade's calls that run SQL; a builder's select, insert, update and delete take no SQL.
@@ -197,7 +193,9 @@ final readonly class RawSqlScan extends CodeValidator
 
             public function test_sql_written_by_hand_is_found_and_a_builder_query_is_not(): void
             {
-                $found = CodeValidatorRegistry::findingsInFolders(RawSqlScan::class, [base_path('tests/Fixtures/RawSql')]);
+                $found = CodeValidatorRegistry::findingsInFolders(RawSqlScan::class, [
+                    base_path('tests/Fixtures/RawSql'),
+                ]);
 
                 $this->assertSame([16, 22, 23, 24, 25], array_values($found)[0]);
             }

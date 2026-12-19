@@ -100,7 +100,10 @@ final readonly class ImageResolver implements PageResolver
         $steps = ImageStepsData::from([
             'count' => $count,
             'done' => $done,
-            'line' => __('toolkits.image.step', ['step' => min($count, $done + 1), 'count' => $count]),
+            'line' => __('toolkits.image.step', [
+                'step' => min($count, $done + 1),
+                'count' => $count,
+            ]),
         ]);
 
         return Option::fromValue($steps)->filter($image->isBuilding(...));
@@ -162,7 +165,11 @@ final readonly class ImageResolver implements PageResolver
             'actions' => $actions,
         ]);
 
-        return PageActionSetData::from(['primary' => Optional::create(), 'secondary' => [], 'menu' => $menu]);
+        return PageActionSetData::from([
+            'primary' => Optional::create(),
+            'secondary' => [],
+            'menu' => $menu,
+        ]);
     }
 
     /**

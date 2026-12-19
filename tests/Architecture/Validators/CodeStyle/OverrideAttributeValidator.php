@@ -51,10 +51,7 @@ final readonly class OverrideAttributeValidator extends CodeValidator
     {
         $unmarked = [];
 
-        foreach ([
-            Class_::class,
-            Enum_::class,
-        ] as $type) {
+        foreach ([Class_::class, Enum_::class] as $type) {
             foreach (NodeIndex::findInstanceOf($file->statements, $type) as $class) {
                 $ancestors = self::ancestorsOf($class);
 
@@ -247,9 +244,7 @@ final readonly class OverrideAttributeValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'an override without the attribute is found, in an anonymous class and an enum too',
-                        [
-                            self::FIXTURE,
-                        ],
+                        [self::FIXTURE],
                         [
                             self::FIXTURE.":19\tcount()",
                             self::FIXTURE.":50\tcount()",

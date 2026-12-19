@@ -177,9 +177,7 @@ return [
     |
     */
 
-    'turns' => [
-        'most' => (int) env('JOURNAL_TURN_WORKERS', 6),
-    ],
+    'turns' => ['most' => (int) env('JOURNAL_TURN_WORKERS', 6)],
 
     /*
      * The owner's sign-in the database seeder makes for a development journal; the setup page makes it otherwise.
@@ -188,9 +186,7 @@ return [
     | The connection the shell's calibrated segment shapes are read from: their own database, or in tests the test
     | database itself.
     */
-    'shell' => [
-        'connection' => env('SHELL_DB_CONNECTION', 'shell'),
-    ],
+    'shell' => ['connection' => env('SHELL_DB_CONNECTION', 'shell')],
 
     /*
     | An actor counts as offline once it gave no sign (a page request, a hook call, a tool call) for this many minutes;
@@ -210,13 +206,9 @@ return [
     |
     */
 
-    'publishing' => [
-        'root' => env('JOURNAL_PUBLISHING_ROOT', '/srv/journal/session-skills'),
-    ],
+    'publishing' => ['root' => env('JOURNAL_PUBLISHING_ROOT', '/srv/journal/session-skills')],
 
-    'request_log' => [
-        'entries_limit' => 500,
-    ],
+    'request_log' => ['entries_limit' => 500],
 
     'uploads' => [
         'root' => env('JOURNAL_UPLOADS_ROOT', '/srv/journal/uploads'),

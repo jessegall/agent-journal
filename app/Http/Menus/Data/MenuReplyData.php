@@ -56,10 +56,7 @@ final class MenuReplyData extends JournalData
             $withPage = $withPage->withGroup($group);
         }
 
-        $forms = [
-            ...$this->menu->get()->forms,
-            ...$page->forms,
-        ];
+        $forms = [...$this->menu->get()->forms, ...$page->forms];
 
         $menu = MenuData::forSubject($this->menu->get()->key, $this->menu->get()->subject, $withPage->groups, $forms);
 

@@ -102,7 +102,11 @@ final class CloneRepositoryTest extends EngineTestCase
 
         $this->runJob($import);
 
-        $this->assertDatabaseHas('repository_imports', ['id' => $import->id, 'status' => 'cloned']);
+        $this->assertDatabaseHas('repository_imports', [
+            'id' => $import->id,
+            'status' => 'cloned',
+        ]);
+
         $this->assertCount(1, $this->domain(ProjectsApi::class)->all());
     }
 
@@ -155,7 +159,11 @@ final class CloneRepositoryTest extends EngineTestCase
         $this->runJob($import);
 
         $this->assertSame([], $this->docker->startedContainers);
-        $this->assertDatabaseHas('repository_imports', ['id' => $import->id, 'status' => 'waiting']);
+
+        $this->assertDatabaseHas('repository_imports', [
+            'id' => $import->id,
+            'status' => 'waiting',
+        ]);
     }
 
     public function test_an_import_whose_volume_could_not_be_made_fails_with_why(): void
@@ -175,7 +183,12 @@ final class CloneRepositoryTest extends EngineTestCase
         $this->runJob($import);
 
         $this->assertSame([], $this->docker->startedContainers);
-        $this->assertDatabaseHas('repository_imports', ['id' => $import->id, 'status' => 'failed', 'note' => $reason]);
+
+        $this->assertDatabaseHas('repository_imports', [
+            'id' => $import->id,
+            'status' => 'failed',
+            'note' => $reason,
+        ]);
     }
 
     public function test_an_import_the_queue_gave_up_on_fails_and_ends_the_work_of_filling(): void
@@ -228,7 +241,11 @@ final class CloneRepositoryTest extends EngineTestCase
 
         $this->assertCount(2, $volumes);
         $this->assertSame($volumes[1]->location, $this->docker->startedContainers[0]->mounts[0]->source->get());
-        $this->assertDatabaseHas('repository_imports', ['id' => $again->id, 'status' => 'cloned']);
+
+        $this->assertDatabaseHas('repository_imports', [
+            'id' => $again->id,
+            'status' => 'cloned',
+        ]);
     }
 
     public function test_the_container_is_named_after_its_attempt_mounts_the_volume_and_holds_no_login(): void
@@ -257,7 +274,12 @@ final class CloneRepositoryTest extends EngineTestCase
 
         $this->assertSame([], $this->docker->startedContainers);
         $this->assertSame(["journal-clone-{$import->id}-1"], $this->removedNames());
-        $this->assertDatabaseHas('repository_imports', ['id' => $import->id, 'status' => 'cloned', 'attempt' => 1]);
+
+        $this->assertDatabaseHas('repository_imports', [
+            'id' => $import->id,
+            'status' => 'cloned',
+            'attempt' => 1,
+        ]);
     }
 
     public function test_an_attempt_whose_container_is_gone_is_followed_by_a_second_attempt(): void
@@ -451,10 +473,7 @@ final class CloneRepositoryTest extends EngineTestCase
 
         Process::run(['git', 'clone', '--quiet', '--bare', $work, "{$host}/{$repository}.git"])->throw();
 
-        return [
-            "file://{$host}",
-            $commit,
-        ];
+        return ["file://{$host}", $commit];
     }
 
     /**

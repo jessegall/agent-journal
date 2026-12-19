@@ -27,12 +27,8 @@ final class ObserveNativeSubagentTest extends EngineTestCase
     public static function programs(): array
     {
         return [
-            'Claude Code' => [
-                'claude',
-            ],
-            'Codex' => [
-                'codex',
-            ],
+            'Claude Code' => ['claude'],
+            'Codex' => ['codex'],
         ];
     }
 

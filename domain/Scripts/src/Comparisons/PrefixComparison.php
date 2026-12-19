@@ -16,10 +16,7 @@ final readonly class PrefixComparison implements ScriptComparison
     #[Override]
     public static function words(): array
     {
-        return [
-            'STARTS',
-            'WITH',
-        ];
+        return ['STARTS', 'WITH'];
     }
 
     #[Override]

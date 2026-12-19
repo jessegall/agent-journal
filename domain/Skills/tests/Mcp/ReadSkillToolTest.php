@@ -32,7 +32,10 @@ final class ReadSkillToolTest extends EngineTestCase
 
         JournalServer::tool(ReadSkillTool::class, ['skill' => $skill->id])->assertHasNoErrors()->assertSee(self::BODY);
 
-        $this->assertDatabaseHas('skill_readers', ['skill_id' => $skill->id, 'actor_id' => $actor->getKey()]);
+        $this->assertDatabaseHas('skill_readers', [
+            'skill_id' => $skill->id,
+            'actor_id' => $actor->getKey(),
+        ]);
     }
 
     public function test_an_agent_reads_the_body_of_the_version_it_has_in_use(): void

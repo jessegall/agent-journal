@@ -43,9 +43,7 @@ final class MemoryMarksStateTest extends EngineTestCase
         $requestedAgain = $this->hook(
             $agent,
             'UserPromptSubmit',
-            [
-                'journal_context_percent' => 56,
-            ],
+            ['journal_context_percent' => 56],
         )->context->getOrElse('');
 
         $held = $this->hook($agent, 'Stop')->decision;
@@ -79,9 +77,7 @@ final class MemoryMarksStateTest extends EngineTestCase
         $secondResponse = $this->hook(
             $agent,
             'UserPromptSubmit',
-            [
-                'journal_context_percent' => 55,
-            ],
+            ['journal_context_percent' => 55],
         )->context->getOrElse('');
 
         $this->assertStringContainsString(self::SAMPLE_55_FULL, $secondResponse);

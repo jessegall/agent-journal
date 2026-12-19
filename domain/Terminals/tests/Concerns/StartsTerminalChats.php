@@ -72,7 +72,12 @@ trait StartsTerminalChats
 
         $project = $this->domain(ProjectsApi::class)->create(name: 'Journal', folder: new Some('/projects/journal'));
 
-        $data = TerminalAgentData::from(['name' => 'Grace', 'driver' => $driver, 'model' => $model, 'effort' => 'low']);
+        $data = TerminalAgentData::from([
+            'name' => 'Grace',
+            'driver' => $driver,
+            'model' => $model,
+            'effort' => 'low',
+        ]);
 
         $chat = CreateTerminalChatData::from(['startCode' => $startCode]);
         $tokenHash = DriverRun::hashOf($token);

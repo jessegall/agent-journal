@@ -30,14 +30,6 @@ trait HasNextAddress
      */
     protected static function nextAddressRules(): array
     {
-        return [
-            self::NEXT => [
-                'required',
-                'string',
-                'starts_with:/',
-                'not_regex:#^//#',
-                'max:1000',
-            ],
-        ];
+        return [self::NEXT => ['required', 'string', 'starts_with:/', 'not_regex:#^//#', 'max:1000']];
     }
 }

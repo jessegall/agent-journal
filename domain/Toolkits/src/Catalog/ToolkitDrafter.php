@@ -163,9 +163,7 @@ final readonly class ToolkitDrafter
                     'key' => $stepKey,
                     'version' => 1,
                 ],
-                'programs' => [
-                    $program->command => $program->command,
-                ],
+                'programs' => [$program->command => $program->command],
                 'arguments' => $program->argumentList(),
                 'group' => $name,
             ]);

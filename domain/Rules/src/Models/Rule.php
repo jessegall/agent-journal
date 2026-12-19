@@ -82,9 +82,7 @@ final class Rule extends RootModel implements ActionableRecord, AddressedRecord,
      *
      * @var array<string, mixed>
      */
-    protected $attributes = [
-        'status' => RuleStatus::Proposed,
-    ];
+    protected $attributes = ['status' => RuleStatus::Proposed];
 
     /**
      * {@inheritDoc}
@@ -92,9 +90,7 @@ final class Rule extends RootModel implements ActionableRecord, AddressedRecord,
     #[Override]
     protected function casts(): array
     {
-        return [
-            'status' => RuleStatus::class,
-        ];
+        return ['status' => RuleStatus::class];
     }
 
     // ----------[ Constructors ]----------
@@ -184,7 +180,10 @@ final class Rule extends RootModel implements ActionableRecord, AddressedRecord,
      */
     public function toContextLine(): ContextLine
     {
-        return new ContextLine(__('rules.to_context_line.text', ['number' => $this->number, 'text' => $this->text]));
+        return new ContextLine(__('rules.to_context_line.text', [
+            'number' => $this->number,
+            'text' => $this->text,
+        ]));
     }
 
     /**

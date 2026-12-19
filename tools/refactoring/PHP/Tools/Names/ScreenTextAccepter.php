@@ -41,9 +41,7 @@ final class ScreenTextAccepter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->recordTexts(...),
-        ];
+        return [$this->recordTexts(...)];
     }
 
     /**

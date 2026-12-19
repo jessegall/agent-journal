@@ -35,10 +35,7 @@ final class RequiredCoreDomainWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->requireCoreDomains(...),
-            $this->dropCoreMarks(...),
-        ];
+        return [$this->requireCoreDomains(...), $this->dropCoreMarks(...)];
     }
 
     /**
@@ -210,9 +207,7 @@ final class RequiredCoreDomainWriter extends RefactorTool
                     new ToolFixtureCase(
                         'A core domain under optional moves to required, and its marks on classes go.',
                         new RequiredCoreDomainWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/OptionalCoreDomains/LanternsDomain.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/OptionalCoreDomains/LanternsDomain.php'],
                     ),
                 ];
             }

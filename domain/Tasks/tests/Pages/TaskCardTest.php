@@ -24,11 +24,7 @@ final class TaskCardTest extends EngineTestCase
     {
         $this->actor();
 
-        $references = [
-            $this->reference('Fix the socket'),
-            $this->reference('Notes'),
-            $this->reference('Ship the fix'),
-        ];
+        $references = [$this->reference('Fix the socket'), $this->reference('Notes'), $this->reference('Ship the fix')];
 
         DB::enableQueryLog();
 

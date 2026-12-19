@@ -66,22 +66,15 @@ final readonly class TasksDomain implements ActionMarkProvider, Domain, MenuExte
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [
-                AgentsDomain::class,
-                ActorsDomain::class,
-            ],
-            optional: [
-                ChatDomain::class,
-            ],
+            required: [AgentsDomain::class, ActorsDomain::class],
+            optional: [ChatDomain::class],
         );
     }
 
     #[Override]
     public function menuExtensions(): array
     {
-        return [
-            AgentTasksMenuExtension::class,
-        ];
+        return [AgentTasksMenuExtension::class];
     }
 
     #[Override]
@@ -106,9 +99,7 @@ final readonly class TasksDomain implements ActionMarkProvider, Domain, MenuExte
     {
         $line = new MarkPreview(__('tasks.mark.request'), Icon::Todos);
 
-        return [
-            new ActionDefinition('tasks', MarkStep::Request, $line, isDefault: true),
-        ];
+        return [new ActionDefinition('tasks', MarkStep::Request, $line, isDefault: true)];
     }
 
     #[Override]
@@ -156,9 +147,7 @@ final readonly class TasksDomain implements ActionMarkProvider, Domain, MenuExte
     #[Override]
     public function recordTypes(): array
     {
-        return [
-            'task' => Task::class,
-        ];
+        return ['task' => Task::class];
     }
 
     #[Override]
@@ -176,9 +165,7 @@ final readonly class TasksDomain implements ActionMarkProvider, Domain, MenuExte
     #[Override]
     public function states(): array
     {
-        return [
-            TasksRootState::class,
-        ];
+        return [TasksRootState::class];
     }
 
     #[Override]
@@ -190,24 +177,18 @@ final readonly class TasksDomain implements ActionMarkProvider, Domain, MenuExte
     #[Override]
     public function recordCards(): array
     {
-        return [
-            TaskCard::class,
-        ];
+        return [TaskCard::class];
     }
 
     #[Override]
     public function scriptTriggers(): array
     {
-        return [
-            TaskCreatedTrigger::class,
-        ];
+        return [TaskCreatedTrigger::class];
     }
 
     #[Override]
     public function scriptEnums(): array
     {
-        return [
-            StatusEnum::class,
-        ];
+        return [StatusEnum::class];
     }
 }

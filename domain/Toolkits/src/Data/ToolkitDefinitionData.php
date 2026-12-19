@@ -37,10 +37,7 @@ final class ToolkitDefinitionData extends JournalData implements EntryDefinition
         $toolkits = array_map(EntryLink::toolkit(...), $this->includes);
         $tools = array_map(EntryLink::tool(...), $this->tools);
 
-        return [
-            ...$toolkits,
-            ...$tools,
-        ];
+        return [...$toolkits, ...$tools];
     }
 
     #[Override]

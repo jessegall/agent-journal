@@ -38,13 +38,7 @@ final class TimeTextReader
     /**
      * The casts that make a column a date or time.
      */
-    private const array TIME_CASTS = [
-        'datetime',
-        'immutable_datetime',
-        'date',
-        'immutable_date',
-        'timestamp',
-    ];
+    private const array TIME_CASTS = ['datetime', 'immutable_datetime', 'date', 'immutable_date', 'timestamp'];
 
     /**
      * Each assignment of a time's text to a time column of the model, with the call that makes the text.
@@ -68,10 +62,7 @@ final class TimeTextReader
                 && in_array($value->name->toString(), self::TEXT_CALLS, true);
 
             if ($isText && (isset($columns[$column]) || str_ends_with($column, '_at'))) {
-                $found[] = [
-                    $assign,
-                    $value,
-                ];
+                $found[] = [$assign, $value];
             }
         }
 

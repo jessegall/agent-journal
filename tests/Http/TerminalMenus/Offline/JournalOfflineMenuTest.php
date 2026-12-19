@@ -34,10 +34,7 @@ final class JournalOfflineMenuTest extends EngineTestCase
         $keys = $this->app->make(JournalOfflineMenu::class)->toMenuResponse()->sections[3];
 
         $this->assertSame(
-            [
-                new TryAgain()->selection(),
-                new Quit()->selection(),
-            ],
+            [new TryAgain()->selection(), new Quit()->selection()],
             array_map(static fn ($key): array => $key->onSelect, $keys->keys),
         );
     }

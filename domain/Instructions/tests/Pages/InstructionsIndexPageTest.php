@@ -59,10 +59,7 @@ final class InstructionsIndexPageTest extends EngineTestCase
                 ->where('preview.agentId', $grace->getKey())
                 ->where('preview.agents', fn (
                     Collection $agents,
-                ): bool => $agents->pluck('label')->sort()->values()->all() === [
-                    'Ada',
-                    'Grace',
-                ])
+                ): bool => $agents->pluck('label')->sort()->values()->all() === ['Ada', 'Grace'])
                 ->where('preview.pieces.0.key', 'access')
                 ->where('preview.pieces.0.label', 'Access')
                 ->where('preview.pieces.0.source', __('core.instructions.section.journal'))));

@@ -53,7 +53,13 @@ class ListPageItemData extends JournalData implements Contextual
      */
     public static function of(string $key, string $label, Icon $icon, string $href): static
     {
-        return static::from(['key' => $key, 'label' => $label, 'line' => null, 'href' => $href, 'icon' => $icon]);
+        return static::from([
+            'key' => $key,
+            'label' => $label,
+            'line' => null,
+            'href' => $href,
+            'icon' => $icon,
+        ]);
     }
 
     /**
@@ -61,7 +67,12 @@ class ListPageItemData extends JournalData implements Contextual
      */
     public static function withoutAddress(string $key, string $label, Icon $icon): static
     {
-        return static::from(['key' => $key, 'label' => $label, 'line' => null, 'icon' => $icon]);
+        return static::from([
+            'key' => $key,
+            'label' => $label,
+            'line' => null,
+            'icon' => $icon,
+        ]);
     }
 
     /**
@@ -101,7 +112,10 @@ class ListPageItemData extends JournalData implements Contextual
      */
     public function withMark(string $mark, string $label): static
     {
-        return clone ($this, ['mark' => new Some($mark), 'markLabel' => new Some($label)]);
+        return clone ($this, [
+            'mark' => new Some($mark),
+            'markLabel' => new Some($label),
+        ]);
     }
 
     /**

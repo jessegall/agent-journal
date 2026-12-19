@@ -21,11 +21,7 @@ final class CreateFirstUserTest extends EngineTestCase
 
         $stored = User::query()->findOrFail($user->getKey());
 
-        $this->assertSame([
-            'Ada',
-            'Lovelace',
-            'ada@example.com',
-        ], [
+        $this->assertSame(['Ada', 'Lovelace', 'ada@example.com'], [
             $stored->first_name,
             $stored->last_name,
             $stored->email,

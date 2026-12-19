@@ -29,9 +29,7 @@ final readonly class ChosenToolkitCondition
                     where manifest->'chosen' @> jsonb_build_array(entry->'reference') and entry->>'name' ilike ?
                 )
                 SQL,
-            [
-                "%{$words}%",
-            ],
+            ["%{$words}%"],
         );
     }
 }

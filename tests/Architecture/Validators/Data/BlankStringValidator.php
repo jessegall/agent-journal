@@ -48,9 +48,7 @@ final readonly class BlankStringValidator extends CodeValidator
     #[Override]
     public function codeFiles(): array
     {
-        return [
-            base_path('tests/Architecture/Support/BlankStringReader.php'),
-        ];
+        return [base_path('tests/Architecture/Support/BlankStringReader.php')];
     }
 
     /**
@@ -110,21 +108,12 @@ final readonly class BlankStringValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a blank default of a parameter, a promoted property, a property and a constant is found',
-                        [
-                            'tests/Fixtures/BlankStrings/Defaults.php',
-                        ],
-                        [
-                            "12\tconstant",
-                            "14\tproperty default",
-                            "17\tproperty default",
-                            "20\tparameter default",
-                        ],
+                        ['tests/Fixtures/BlankStrings/Defaults.php'],
+                        ["12\tconstant", "14\tproperty default", "17\tproperty default", "20\tparameter default"],
                     ),
                     new FixtureCase(
                         'a blank string assigned, put in an array, compared, joined, passed, returned or given as a fallback is found by its place',
-                        [
-                            'tests/Fixtures/BlankStrings/Places.php',
-                        ],
+                        ['tests/Fixtures/BlankStrings/Places.php'],
                         [
                             "14\tassignment",
                             "16\tarray item",
@@ -156,22 +145,13 @@ final readonly class BlankStringValidator extends CodeValidator
                     ),
                     new FixtureCase(
                         'the tool makes a private method\'s blank default an Option and drops the glue of implode, leaving nothing',
-                        [
-                            'tests/Fixtures/BlankStrings/Labels.php',
-                        ],
-                        [
-                            "17\tparameter default",
-                            "19\tcomparison",
-                            "28\timplode glue",
-                            "33\targument",
-                        ],
+                        ['tests/Fixtures/BlankStrings/Labels.php'],
+                        ["17\tparameter default", "19\tcomparison", "28\timplode glue", "33\targument"],
                         [],
                     ),
                     new FixtureCase(
                         'the tool makes a removal Str::remove, a looked-up local and a returned text Options, and asks an Option in place of its blank text, leaving nothing',
-                        [
-                            'tests/Fixtures/BlankStrings/Tags.php',
-                        ],
+                        ['tests/Fixtures/BlankStrings/Tags.php'],
                         [
                             "25\targument",
                             "30\tfallback",

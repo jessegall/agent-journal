@@ -45,10 +45,7 @@ final class ValidateChangesStateTest extends EngineTestCase
 
         $withoutRequirements = $this->stop();
 
-        $this->assertSame([
-            HookDecision::Neutral,
-            HookDecision::Neutral,
-        ], [
+        $this->assertSame([HookDecision::Neutral, HookDecision::Neutral], [
             $withoutRequirements->decision,
             $withoutChanges->decision,
         ]);
@@ -111,10 +108,7 @@ final class ValidateChangesStateTest extends EngineTestCase
 
         $afterTheWait = $this->stop();
 
-        $this->assertSame([
-            HookDecision::Deny,
-            HookDecision::Allow,
-        ], [
+        $this->assertSame([HookDecision::Deny, HookDecision::Allow], [
             $afterTheChange->decision,
             $afterTheWait->decision,
         ]);

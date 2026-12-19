@@ -47,7 +47,12 @@ final class RecordProgramImageTest extends EngineTestCase
         $statuses = ProgramImage::query()->pluck('status', 'private_tag')->map->value->all();
 
         $this->assertSame($first->id, $second->id);
-        $this->assertSame(['journal-image-1' => 'published', 'journal-image-2' => 'retired'], $statuses);
+
+        $this->assertSame([
+            'journal-image-1' => 'published',
+            'journal-image-2' => 'retired',
+        ], $statuses);
+
         $this->assertRaisedTimes(ProgramImagePublished::class, 1);
         $this->assertRaisedTimes(ProgramImageRetired::class, 1);
     }
@@ -117,10 +122,7 @@ final class RecordProgramImageTest extends EngineTestCase
             'platform' => 'linux/arm64',
             'imageDigest' => 'sha256:d9e8',
             'proofDigest' => 'proof',
-            'programs' => [
-                'rg',
-                'fd',
-            ],
+            'programs' => ['rg', 'fd'],
         ]);
 
         $this->recordSession($this->actor(), StreamJsonDriver::class, 'session-one', new Some($receipt));

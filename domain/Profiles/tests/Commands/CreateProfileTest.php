@@ -91,7 +91,10 @@ final class CreateProfileTest extends EngineTestCase
         ];
 
         foreach ($mistakes as $field => $value) {
-            $data = CreateProfileData::from([...$values, $field => $value]);
+            $data = CreateProfileData::from([
+                ...$values,
+                $field => $value,
+            ]);
 
             try {
                 $this->dispatch(new CreateProfileCommand($data));
@@ -109,20 +112,13 @@ final class CreateProfileTest extends EngineTestCase
     {
         $this->actor();
 
-        foreach ([
-            '/etc',
-            'docs/../../other',
-        ] as $folder) {
+        foreach (['/etc', 'docs/../../other'] as $folder) {
             $data = CreateProfileData::from([
                 'name' => 'Worker',
                 'program' => 'claude',
                 'model' => 'sonnet',
                 'brief' => '',
-                'access' => [
-                    'folders' => [
-                        $folder,
-                    ],
-                ],
+                'access' => ['folders' => [$folder]],
             ]);
 
             $this->assertThrows(fn () => $this->dispatch(new CreateProfileCommand($data)), ValidationException::class);
@@ -156,7 +152,10 @@ final class CreateProfileTest extends EngineTestCase
             $requirement,
         ]), ValidationException::class);
 
-        $profile = $this->createWithRequirements([['name' => 'Words', 'command' => 'grep -c "a|b && c" notes.md']]);
+        $profile = $this->createWithRequirements([[
+            'name' => 'Words',
+            'command' => 'grep -c "a|b && c" notes.md',
+        ]]);
 
         $this->assertSame('Words', $profile->requirements[0]->name);
     }

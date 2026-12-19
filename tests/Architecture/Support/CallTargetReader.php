@@ -37,19 +37,13 @@ final class CallTargetReader
 
         foreach (NodeIndex::findInstanceOf($class, New_::class) as $new) {
             if ($new->class instanceof Name) {
-                $found[] = [
-                    self::classOf($new->class, $className).'::'.self::CONSTRUCTOR,
-                    $new,
-                ];
+                $found[] = [self::classOf($new->class, $className).'::'.self::CONSTRUCTOR, $new];
             }
         }
 
         foreach (NodeIndex::findInstanceOf($class, StaticCall::class) as $call) {
             if ($call->class instanceof Name && $call->name instanceof Identifier) {
-                $found[] = [
-                    self::classOf($call->class, $className).'::'.$call->name->toLowerString(),
-                    $call,
-                ];
+                $found[] = [self::classOf($call->class, $className).'::'.$call->name->toLowerString(), $call];
             }
         }
 
@@ -57,10 +51,7 @@ final class CallTargetReader
             $isInstanceCall = $call->var instanceof Variable && $call->var->name === 'this';
 
             if ($isInstanceCall && $call->name instanceof Identifier) {
-                $found[] = [
-                    $className.'::'.$call->name->toLowerString(),
-                    $call,
-                ];
+                $found[] = [$className.'::'.$call->name->toLowerString(), $call];
             }
         }
 

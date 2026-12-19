@@ -139,11 +139,17 @@ final class SecretStorageTest extends EngineTestCase
 
         $reference = $sealed->json('reference');
 
-        $this->postJson('credentials/open', ['reference' => $reference, 'owner' => self::OWNER])
+        $this->postJson('credentials/open', [
+            'reference' => $reference,
+            'owner' => self::OWNER,
+        ])
             ->assertOk()
             ->assertJson(['secret' => self::FAKE_SECRET]);
 
-        $this->postJson('credentials/open', ['reference' => $reference, 'owner' => 'actor-two|github'])
+        $this->postJson('credentials/open', [
+            'reference' => $reference,
+            'owner' => 'actor-two|github',
+        ])
             ->assertStatus(422)
             ->assertHeader(CredentialServiceClient::REFUSAL_HEADER, CredentialServiceClient::UNREADABLE);
 
@@ -180,7 +186,9 @@ final class SecretStorageTest extends EngineTestCase
     public function test_the_client_reports_a_refused_open_and_an_unreached_container(): void
     {
         Http::fake([
-            'credentials/open' => Http::response(null, 422, [CredentialServiceClient::REFUSAL_HEADER => CredentialServiceClient::UNREADABLE]),
+            'credentials/open' => Http::response(null, 422, [
+                CredentialServiceClient::REFUSAL_HEADER => CredentialServiceClient::UNREADABLE,
+            ]),
             'credentials/erase' => fn () => throw new ConnectionException('no socket'),
         ]);
 

@@ -30,7 +30,10 @@ final class UpdateMessageToolTest extends EngineTestCase
         ])
             ->assertHasNoErrors();
 
-        $this->assertDatabaseHas('messages', ['id' => $message->id, 'body' => 'Changed']);
+        $this->assertDatabaseHas('messages', [
+            'id' => $message->id,
+            'body' => 'Changed',
+        ]);
     }
 
     /**
@@ -46,9 +49,6 @@ final class UpdateMessageToolTest extends EngineTestCase
             fn () => $this->domain(InboxesApi::class)->createMessage($inbox->id, body: 'Hello'),
         );
 
-        return [
-            $inbox,
-            $message,
-        ];
+        return [$inbox, $message];
     }
 }

@@ -36,10 +36,7 @@ final class CommentMenuExtensionTest extends EngineTestCase
         $menuGroups = $this->groupsOf("document:{$document->id}");
         $readerGroups = $this->get("/documents/{$document->id}")->inertiaProps('reader.menu.groups');
 
-        foreach ([
-            $menuGroups,
-            $readerGroups,
-        ] as $groups) {
+        foreach ([$menuGroups, $readerGroups] as $groups) {
             $leading = array_find($groups, static fn (array $group): bool => $group['key'] === MenuGroupData::LEADING);
             $dialogs = array_column(array_column(array_column($leading['items'], 'action'), 'page'), 'dialog');
 
@@ -60,7 +57,10 @@ final class CommentMenuExtensionTest extends EngineTestCase
 
         $this->from('/documents')->post($form->url, ['text' => self::COMMENT])->assertRedirect('/documents');
 
-        $this->assertDatabaseHas('comments', ['record' => $subject, 'text' => self::COMMENT]);
+        $this->assertDatabaseHas('comments', [
+            'record' => $subject,
+            'text' => self::COMMENT,
+        ]);
     }
 
     public function test_a_comment_offers_no_comment_on_itself(): void

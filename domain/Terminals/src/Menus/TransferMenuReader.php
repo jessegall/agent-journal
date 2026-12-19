@@ -115,10 +115,7 @@ final readonly class TransferMenuReader
             TransferStep::Choosing => self::choosingStepsOf($transfer, $includesHistory),
             TransferStep::Moving => [Menu::spinner('moving', __('terminals.menus.transfer.moving'))],
             TransferStep::Completed => [self::noticeOf($transfer->step)],
-            TransferStep::Failed => [
-                self::noticeOf($transfer->step),
-                self::againList(),
-            ],
+            TransferStep::Failed => [self::noticeOf($transfer->step), self::againList()],
         };
     }
 
@@ -135,10 +132,7 @@ final readonly class TransferMenuReader
         $unsupportedNotices = self::unsupportedNoticesOf($view->unsupported);
 
         if ($view->choices === []) {
-            return [
-                self::nothingNoticeOf($transfer->direction),
-                ...$unsupportedNotices,
-            ];
+            return [self::nothingNoticeOf($transfer->direction), ...$unsupportedNotices];
         }
 
         $address = route('terminals.menus.transfer-choose', $transfer->transferId, false);
@@ -174,9 +168,7 @@ final readonly class TransferMenuReader
             implode(', ', $unsupported),
         );
 
-        return [
-            Menu::notice($notice, MenuRole::Warning),
-        ];
+        return [Menu::notice($notice, MenuRole::Warning)];
     }
 
     /**
@@ -195,9 +187,7 @@ final readonly class TransferMenuReader
 
         $historyItem = self::historyItemOf($includesHistory, $address);
 
-        return [
-            Menu::list('more', [$historyItem]),
-        ];
+        return [Menu::list('more', [$historyItem])];
     }
 
     /**
@@ -293,9 +283,7 @@ final readonly class TransferMenuReader
             TransferDirection::Get => trans_choice('terminals.menus.transfer.move.get', $count),
         };
 
-        return [
-            Menu::button('move', $label)->onSelect(new RunTransfer()),
-        ];
+        return [Menu::button('move', $label)->onSelect(new RunTransfer())];
     }
 
     /**

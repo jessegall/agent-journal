@@ -137,10 +137,7 @@ final class ChatNewPage extends PageObject implements Screen
     {
         $actor = $this->current->actor();
 
-        return [
-            ...$this->projectChoices->choicesFor($actor),
-            ...$this->setupOptions->projectListChoices(),
-        ];
+        return [...$this->projectChoices->choicesFor($actor), ...$this->setupOptions->projectListChoices()];
     }
 
     /**
@@ -273,10 +270,7 @@ final class ChatNewPage extends PageObject implements Screen
             $openable,
         );
 
-        return [
-            self::chatNameOf($placeholder, $taken),
-            ...array_values($projectNames),
-        ];
+        return [self::chatNameOf($placeholder, $taken), ...array_values($projectNames)];
     }
 
     /**
@@ -319,7 +313,11 @@ final class ChatNewPage extends PageObject implements Screen
 
         $note = self::takenNoteOf($base, $name);
 
-        return NewChatNameData::from(['project' => $project, 'name' => $name, 'note' => $note]);
+        return NewChatNameData::from([
+            'project' => $project,
+            'name' => $name,
+            'note' => $note,
+        ]);
     }
 
     /**

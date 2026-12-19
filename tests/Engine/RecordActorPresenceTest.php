@@ -21,7 +21,11 @@ final class RecordActorPresenceTest extends EngineTestCase
 
         $this->dispatch(new RecordActorPresenceCommand($actorId));
 
-        $this->assertDatabaseHas('actor_presences', ['actor_id' => $actorId, 'is_online' => true]);
+        $this->assertDatabaseHas('actor_presences', [
+            'actor_id' => $actorId,
+            'is_online' => true,
+        ]);
+
         $this->assertRaised(ActorPresenceUpdated::class, fn (ActorPresenceUpdated $updated): bool => $updated->actorId === $actorId && $updated->isOnline);
     }
 

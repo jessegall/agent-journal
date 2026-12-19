@@ -92,13 +92,8 @@ final readonly class StateQuestionValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'an answer on the object alone and one with given values are found; one on given values alone and a single condition are not',
-                        [
-                            'tests/Fixtures/StateQuestions',
-                        ],
-                        [
-                            "20\tLamp::label \$isBright",
-                            "27\tLamp::matches \$isSame",
-                        ],
+                        ['tests/Fixtures/StateQuestions'],
+                        ["20\tLamp::label \$isBright", "27\tLamp::matches \$isSame"],
                         [],
                     ),
                 ];

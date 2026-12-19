@@ -69,63 +69,22 @@ enum CodeLanguage: string
     public function extensions(): array
     {
         return match ($this) {
-            self::Php => [
-                'php',
-            ],
-            self::JavaScript => [
-                'js',
-                'mjs',
-                'cjs',
-                'jsx',
-            ],
-            self::TypeScript => [
-                'ts',
-                'tsx',
-            ],
-            self::Vue => [
-                'vue',
-            ],
-            self::Python => [
-                'py',
-            ],
-            self::Shell => [
-                'sh',
-                'bash',
-                'zsh',
-            ],
-            self::Ruby => [
-                'rb',
-            ],
-            self::Go => [
-                'go',
-            ],
-            self::Rust => [
-                'rs',
-            ],
-            self::Java => [
-                'java',
-            ],
-            self::Css => [
-                'css',
-                'scss',
-            ],
-            self::Html => [
-                'html',
-                'htm',
-            ],
-            self::Sql => [
-                'sql',
-            ],
-            self::Json => [
-                'json',
-            ],
-            self::Yaml => [
-                'yaml',
-                'yml',
-            ],
-            self::Xml => [
-                'xml',
-            ],
+            self::Php => ['php'],
+            self::JavaScript => ['js', 'mjs', 'cjs', 'jsx'],
+            self::TypeScript => ['ts', 'tsx'],
+            self::Vue => ['vue'],
+            self::Python => ['py'],
+            self::Shell => ['sh', 'bash', 'zsh'],
+            self::Ruby => ['rb'],
+            self::Go => ['go'],
+            self::Rust => ['rs'],
+            self::Java => ['java'],
+            self::Css => ['css', 'scss'],
+            self::Html => ['html', 'htm'],
+            self::Sql => ['sql'],
+            self::Json => ['json'],
+            self::Yaml => ['yaml', 'yml'],
+            self::Xml => ['xml'],
         };
     }
 

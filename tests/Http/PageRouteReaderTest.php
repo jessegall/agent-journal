@@ -19,13 +19,7 @@ final class PageRouteReaderTest extends EngineTestCase
     {
         $route = $this->domain(PageRouteReader::class)->routeOf(BoardShowPage::class);
 
-        $this->assertSame([
-            '/boards/{board}',
-            'boards.show',
-            [
-                'guest',
-            ],
-        ], [
+        $this->assertSame(['/boards/{board}', 'boards.show', ['guest']], [
             $route->path,
             $route->name,
             $route->middleware,
@@ -36,13 +30,7 @@ final class PageRouteReaderTest extends EngineTestCase
     {
         $route = $this->domain(PageRouteReader::class)->routeOf(BoardNotesScreen::class);
 
-        $this->assertSame([
-            '/boards/{board}/notes',
-            'board.notes',
-            [
-                'guest',
-            ],
-        ], [
+        $this->assertSame(['/boards/{board}/notes', 'board.notes', ['guest']], [
             $route->path,
             $route->name,
             $route->middleware,

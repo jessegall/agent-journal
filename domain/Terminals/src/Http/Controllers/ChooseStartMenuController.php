@@ -77,7 +77,10 @@ final readonly class ChooseStartMenuController
         $resolved = $this->reader->resolved($project, $selection);
         $values = $this->reader->valuesOf($project, $resolved);
 
-        return StartChatActionData::from(['action' => 'start', 'values' => $values]);
+        return StartChatActionData::from([
+            'action' => 'start',
+            'values' => $values,
+        ]);
     }
 
     /**

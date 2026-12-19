@@ -21,8 +21,6 @@ final readonly class WorkspaceScope extends RecipientScope
     #[Override]
     public function recipients(): array
     {
-        return [
-            'Workspace',
-        ];
+        return ['Workspace'];
     }
 }

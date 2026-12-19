@@ -20,19 +20,9 @@ final class ReconnectTerminalChatRequest extends TerminalChatRequest
     public function rules(): array
     {
         return [
-            'secret' => [
-                'required',
-                'regex:/^[0-9a-f]{64}$/',
-            ],
-            'version' => [
-                'required',
-                'integer',
-                'min:1',
-            ],
-            'token_digest' => [
-                'required',
-                'regex:/^[0-9a-f]{64}$/',
-            ],
+            'secret' => ['required', 'regex:/^[0-9a-f]{64}$/'],
+            'version' => ['required', 'integer', 'min:1'],
+            'token_digest' => ['required', 'regex:/^[0-9a-f]{64}$/'],
         ];
     }
 

@@ -60,9 +60,7 @@ final readonly class WholeCodebaseReadValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('tools/refactoring/PHP'),
-        ];
+        return [base_path('tools/refactoring/PHP')];
     }
 
     /**
@@ -83,10 +81,7 @@ final readonly class WholeCodebaseReadValidator extends CodeValidator
                     continue;
                 }
 
-                $methodTrees = [
-                    ...$trees,
-                    ...self::treeParametersOf($method),
-                ];
+                $methodTrees = [...$trees, ...self::treeParametersOf($method)];
 
                 $methodName = "{$class->namespacedName}::{$method->name}";
 
@@ -315,9 +310,7 @@ final readonly class WholeCodebaseReadValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a read of every file and a second read by the same words are found; reads by words and a marked step are not',
-                        [
-                            'tests/Fixtures/WholeCodebaseReads/ReadingTool.php',
-                        ],
+                        ['tests/Fixtures/WholeCodebaseReads/ReadingTool.php'],
                         [
                             "tests/Fixtures/WholeCodebaseReads/ReadingTool.php:16\tTests\\Fixtures\\WholeCodebaseReads\\ReadingTool::readsEverything reads every file of the codebase",
                             "tests/Fixtures/WholeCodebaseReads/ReadingTool.php:20\tTests\\Fixtures\\WholeCodebaseReads\\ReadingTool::readsEverything reads every file of the codebase",

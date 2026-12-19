@@ -40,9 +40,7 @@ final class LocalInliner extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->inlineLocals(...),
-        ];
+        return [$this->inlineLocals(...)];
     }
 
     /**
@@ -152,9 +150,7 @@ final class LocalInliner extends RefactorTool
                     new ToolFixtureCase(
                         'The value is written where it is handed on.',
                         new LocalInliner(),
-                        [
-                            'tests/Fixtures/RefactorTools/InlineLocals/Shelf.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/InlineLocals/Shelf.php'],
                     ),
                 ];
             }

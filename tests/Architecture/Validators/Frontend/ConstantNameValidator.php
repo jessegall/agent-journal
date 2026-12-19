@@ -43,18 +43,13 @@ final readonly class ConstantNameValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.vue',
-        ];
+        return ['*.vue'];
     }
 
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('resources/js'),
-            base_path('domain'),
-        ];
+        return [base_path('resources/js'), base_path('domain')];
     }
 
     #[Override]
@@ -98,12 +93,8 @@ final readonly class ConstantNameValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a constant in small letters is found, one in capitals and a value that can change are fine',
-                        [
-                            'tests/Fixtures/ConstantNames/NoteLimit.vue',
-                        ],
-                        [
-                            'tests/Fixtures/ConstantNames/NoteLimit.vue: lineLimit becomes LINE_LIMIT',
-                        ],
+                        ['tests/Fixtures/ConstantNames/NoteLimit.vue'],
+                        ['tests/Fixtures/ConstantNames/NoteLimit.vue: lineLimit becomes LINE_LIMIT'],
                     ),
                 ];
             }

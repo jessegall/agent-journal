@@ -72,11 +72,7 @@ final class ProfileToolkitChoiceSourceTest extends EngineTestCase
 
     public function test_an_agent_starts_on_the_checked_image_of_its_profile_with_the_names_that_passed(): void
     {
-        $this->docker()->containerExitCodes = [
-            0,
-            0,
-            127,
-        ];
+        $this->docker()->containerExitCodes = [0, 0, 127];
 
         $this->saveKits($this->profile, 0, ['both-kit@1']);
 

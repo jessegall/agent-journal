@@ -57,7 +57,10 @@ final class AddFolderProjectPageTest extends EngineTestCase
         $home = $this->shareHomeFolder();
         $next = route('projects.add.connected', absolute: false);
 
-        $this->post(route('setup.connect.folder.store'), ['folder' => $home.'/code/site', 'next' => $next])
+        $this->post(route('setup.connect.folder.store'), [
+            'folder' => $home.'/code/site',
+            'next' => $next,
+        ])
             ->assertRedirect(route('projects.add.connected'));
 
         $this->assertSame('site', Project::query()->firstOrFail()->name);

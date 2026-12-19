@@ -27,10 +27,7 @@ final readonly class WordReader implements TokenReader
     /**
      * The words that look like a name and are a value.
      */
-    private const array NAMED_VALUES = [
-        'true',
-        'false',
-    ];
+    private const array NAMED_VALUES = ['true', 'false'];
 
     /**
      * {@inheritDoc}

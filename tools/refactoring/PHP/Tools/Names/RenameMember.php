@@ -49,10 +49,7 @@ final class RenameMember extends RefactorTool implements ArgumentReceiver
             if (str_starts_with($line, 'with=')) {
                 $named = explode(',', substr($line, 5));
 
-                $with = [
-                    ...$with,
-                    ...array_map(self::className(...), $named),
-                ];
+                $with = [...$with, ...array_map(self::className(...), $named)];
             } elseif (str_contains($line, ' ')) {
                 $segments = explode(' ', $line);
 
@@ -75,9 +72,7 @@ final class RenameMember extends RefactorTool implements ArgumentReceiver
     #[Override]
     protected function steps(): array
     {
-        return [
-            new RenameMembersStep($this->renames, $this->with, dirname(__DIR__, 5)),
-        ];
+        return [new RenameMembersStep($this->renames, $this->with, dirname(__DIR__, 5))];
     }
 
     /**
@@ -139,12 +134,7 @@ final class RenameMember extends RefactorTool implements ArgumentReceiver
                     new ToolFixtureCase(
                         'a column is renamed in its model\'s default, cast, scope and doc comments and wherever it is read; another class\'s property of the name stays',
                         new RenameMember([
-                            [
-                                'property',
-                                'Tests\\Fixtures\\RefactorTools\\RenameColumns\\Parcel',
-                                'state',
-                                'status',
-                            ],
+                            ['property', 'Tests\\Fixtures\\RefactorTools\\RenameColumns\\Parcel', 'state', 'status'],
                         ], []),
                         [
                             self::COLUMN_FIXTURES.'/Depot.php',

@@ -46,10 +46,7 @@ final class RelationReadMover extends RefactorTool
     /**
      * The relation types that hold one record, whose API finds it without a scope.
      */
-    private const array ONE_TYPES = [
-        'HasOne',
-        'MorphOne',
-    ];
+    private const array ONE_TYPES = ['HasOne', 'MorphOne'];
 
     // ----------[ Steps ]----------
 
@@ -59,11 +56,7 @@ final class RelationReadMover extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->renameOnlyReads(...),
-            $this->moveReads(...),
-            UnusedImportDropper::class,
-        ];
+        return [$this->renameOnlyReads(...), $this->moveReads(...), UnusedImportDropper::class];
     }
 
     /**
@@ -100,12 +93,7 @@ final class RelationReadMover extends RefactorTool
             $name = $method->name->toString();
 
             if ($read !== null && $read !== $name) {
-                $renames[] = [
-                    'method',
-                    $owner,
-                    $name,
-                    $read,
-                ];
+                $renames[] = ['method', $owner, $name, $read];
             }
         }
 
@@ -147,10 +135,7 @@ final class RelationReadMover extends RefactorTool
         foreach ($tree->files(['extends']) as $file) {
             foreach ($file->nodesOf(Class_::class) as $class) {
                 if (ModelReadValidator::isModel($class)) {
-                    yield [
-                        $file,
-                        $class,
-                    ];
+                    yield [$file, $class];
                 }
             }
         }
@@ -383,9 +368,7 @@ final class RelationReadMover extends RefactorTool
             'flags' => Modifiers::PUBLIC,
             'params' => array_map(static fn (Param $parameter): Param => clone $parameter, $parameters),
             'returnType' => $base->returnType,
-            'stmts' => [
-                new Return_($read->var),
-            ],
+            'stmts' => [new Return_($read->var)],
         ]);
 
         $added->setDocComment(new Doc($this->commentOf($method, $base, $relation, $read, $parameters)));
@@ -420,9 +403,7 @@ final class RelationReadMover extends RefactorTool
             $tags[] = trim($returned[0]);
         }
 
-        $written = [
-            self::commentLineOf("The records of {$base->name->toString()}() that {$scopes} keeps."),
-        ];
+        $written = [self::commentLineOf("The records of {$base->name->toString()}() that {$scopes} keeps.")];
 
         if ($tags !== []) {
             $written[] = '     *';
@@ -466,10 +447,7 @@ final class RelationReadMover extends RefactorTool
                     new ToolFixtureCase(
                         'A chain before a read becomes a relation; a closure, a local and a finder of the model stay.',
                         new RelationReadMover(),
-                        [
-                            self::FOLDER.'/Shelf.php',
-                            self::FOLDER.'/ShelfReader.php',
-                        ],
+                        [self::FOLDER.'/Shelf.php', self::FOLDER.'/ShelfReader.php'],
                     ),
                 ];
             }

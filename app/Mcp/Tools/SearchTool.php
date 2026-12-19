@@ -79,9 +79,7 @@ final class SearchTool extends JournalTool implements LabelledTool, SummarizedTo
     #[Override]
     public function schema(JsonSchema $schema): array
     {
-        return [
-            'words' => $schema->string()->description(__('core.mcp.tools.search.words.description'))->required(),
-        ];
+        return ['words' => $schema->string()->description(__('core.mcp.tools.search.words.description'))->required()];
     }
 
     /**

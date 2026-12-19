@@ -22,18 +22,12 @@ final readonly class GatewayProgramsImageValidator extends CodeValidator
     /**
      * The targets.
      */
-    private const array TARGETS = [
-        'app',
-        'development',
-    ];
+    private const array TARGETS = ['app', 'development'];
 
     /**
      * The programs.
      */
-    private const array PROGRAMS = [
-        '/opt/sharing/bin/tunler',
-        '/opt/sharing/bin/ngrok',
-    ];
+    private const array PROGRAMS = ['/opt/sharing/bin/tunler', '/opt/sharing/bin/ngrok'];
 
     /**
      * The stage.
@@ -62,10 +56,7 @@ final readonly class GatewayProgramsImageValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            'Dockerfile',
-            '*.Dockerfile',
-        ];
+        return ['Dockerfile', '*.Dockerfile'];
     }
 
     /**
@@ -74,9 +65,7 @@ final readonly class GatewayProgramsImageValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('.docker/app/Dockerfile'),
-        ];
+        return [base_path('.docker/app/Dockerfile')];
     }
 
     /**

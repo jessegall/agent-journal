@@ -105,10 +105,7 @@ final readonly class WrappedTextKeyScan extends CodeValidator
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
             public function test_no_render_wraps_a_bare_key(): void
             {
-                $folders = [
-                    base_path('app'),
-                    ...DomainFileReader::domainCode(),
-                ];
+                $folders = [base_path('app'), ...DomainFileReader::domainCode()];
 
                 $this->assertNoResults($this->faultsIn($folders));
             }

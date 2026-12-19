@@ -77,10 +77,7 @@ final class RecordAgentSessionTest extends EngineTestCase
     {
         $this->actor();
 
-        foreach ([
-            RecordAgentSessionCommand::class,
-            CreateDriverRunCommand::class,
-        ] as $command) {
+        foreach ([RecordAgentSessionCommand::class, CreateDriverRunCommand::class] as $command) {
             $this->withExceptionHandling()->post(ReaderActionAddress::of($command, 'nothing'))->assertNotFound();
         }
     }

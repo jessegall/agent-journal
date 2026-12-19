@@ -27,13 +27,7 @@ final class DispatchAgentData extends JournalData
     /**
      * The arguments the tool takes; any other is refused, so a caller never names a parent, project or folder.
      */
-    private const array ARGUMENTS = [
-        'profile',
-        'name',
-        'work',
-        'workspaceMode',
-        'requestKey',
-    ];
+    private const array ARGUMENTS = ['profile', 'name', 'work', 'workspaceMode', 'requestKey'];
 
     public function __construct(
         #[Trimmed]

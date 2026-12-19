@@ -44,9 +44,7 @@ abstract class SettingsPageLayout extends PageObject implements Screen
      *
      * @var array<string, SettingGroup>
      */
-    public const array JOURNAL_SECTIONS = [
-        'settings' => SettingGroup::System,
-    ];
+    public const array JOURNAL_SECTIONS = ['settings' => SettingGroup::System];
 
     /**
      * The sections that show what the journal is doing, in the order they show, by the name of their page's route.
@@ -255,7 +253,10 @@ abstract class SettingsPageLayout extends PageObject implements Screen
         $diagnosticLinks = $this->sectionLinksOf(self::DIAGNOSTIC_SECTIONS);
 
         return [
-            SectionLinkGroupData::from(['label' => __('core.pages.settings.groups.journal'), 'links' => $journalLinks]),
+            SectionLinkGroupData::from([
+                'label' => __('core.pages.settings.groups.journal'),
+                'links' => $journalLinks,
+            ]),
             SectionLinkGroupData::from([
                 'label' => __('core.pages.settings.groups.domains'),
                 'links' => $domainLinks->values()->all(),

@@ -160,10 +160,7 @@ final readonly class OptionImportValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'the library\'s Option, Some and None imported are found; the engine\'s are not',
-                        [
-                            'tests/Fixtures/OptionImports/Lamp.php',
-                            'tests/Fixtures/OptionImports/Shade.php',
-                        ],
+                        ['tests/Fixtures/OptionImports/Lamp.php', 'tests/Fixtures/OptionImports/Shade.php'],
                         [
                             "7\tPhpOption\\None",
                             "8\tPhpOption\\Option",

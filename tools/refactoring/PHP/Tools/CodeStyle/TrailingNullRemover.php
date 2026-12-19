@@ -40,10 +40,7 @@ final class TrailingNullRemover extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->defaultNullables(...),
-            $this->dropCallerNulls(...),
-        ];
+        return [$this->defaultNullables(...), $this->dropCallerNulls(...)];
     }
 
     /**
@@ -265,10 +262,7 @@ final class TrailingNullRemover extends RefactorTool
             return null;
         }
 
-        return [
-            $class->namespacedName->toString(),
-            $method,
-        ];
+        return [$class->namespacedName->toString(), $method];
     }
 
     /**
@@ -294,16 +288,10 @@ final class TrailingNullRemover extends RefactorTool
                 return null;
             }
 
-            return [
-                $class,
-                $method,
-            ];
+            return [$class, $method];
         }
 
-        return [
-            CodebaseTree::resolvedNameOf($name),
-            $method,
-        ];
+        return [CodebaseTree::resolvedNameOf($name), $method];
     }
 
     /**
@@ -438,9 +426,7 @@ final class TrailingNullRemover extends RefactorTool
                     new ToolFixtureCase(
                         'The last nullable parameter gets its default, then the nulls callers passed at the end go',
                         new TrailingNullRemover(),
-                        [
-                            'tests/Fixtures/RefactorTools/Lamp.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/Lamp.php'],
                     ),
                 ];
             }

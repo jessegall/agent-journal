@@ -16,6 +16,9 @@ final class MemoryRefused extends DomainRefusal
      */
     public static function ended(int $number, string $status): self
     {
-        return new self('memory.ended', __('memory.refused.ended', ['number' => $number, 'status' => $status]));
+        return new self('memory.ended', __('memory.refused.ended', [
+            'number' => $number,
+            'status' => $status,
+        ]));
     }
 }

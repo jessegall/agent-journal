@@ -84,7 +84,11 @@ final class InstructionComposerTest extends EngineTestCase
         );
 
         $checkout = Project::query()->findOrFail($project->id)->getCheckout($created->id);
-        $confirmData = PreparedCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
+
+        $confirmData = PreparedCheckoutData::from([
+            'commit' => str_repeat('a', 40),
+            'branch' => 'main',
+        ]);
 
         $this->confirmCheckout($checkout, $confirmData);
 

@@ -33,10 +33,7 @@ final class DomainCommandRegistrar extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->listCommands(...),
-            UnusedImportDropper::class,
-        ];
+        return [$this->listCommands(...), UnusedImportDropper::class];
     }
 
     /**
@@ -113,9 +110,7 @@ final class DomainCommandRegistrar extends RefactorTool
                     new ToolFixtureCase(
                         'A domain lists its commands instead of their handlers.',
                         new DomainCommandRegistrar(),
-                        [
-                            'tests/Fixtures/RefactorTools/DomainCommands/ShelvesDomain.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/DomainCommands/ShelvesDomain.php'],
                     ),
                 ];
             }

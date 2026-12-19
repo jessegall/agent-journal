@@ -43,10 +43,7 @@ final class EnvironmentVariableBag extends JournalDto
      */
     public function withVariable(EnvironmentVariable $variable): self
     {
-        $variables = [
-            ...$this->without($variable->name),
-            $variable,
-        ];
+        $variables = [...$this->without($variable->name), $variable];
 
         return new self(...$variables);
     }

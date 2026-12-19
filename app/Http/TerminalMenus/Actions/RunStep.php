@@ -23,9 +23,7 @@ abstract readonly class RunStep extends ItemAction
     #[Override]
     public function values(): array
     {
-        return [
-            'step' => $this->step(),
-        ];
+        return ['step' => $this->step()];
     }
 
     /**

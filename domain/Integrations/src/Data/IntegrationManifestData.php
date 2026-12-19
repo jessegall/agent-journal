@@ -68,13 +68,7 @@ final class IntegrationManifestData extends JournalData
      */
     public function connectionHash(): string
     {
-        $scope = [
-            $this->version,
-            $this->key,
-            $this->host,
-            $this->signIn->toArray(),
-            $this->pages->connect->value,
-        ];
+        $scope = [$this->version, $this->key, $this->host, $this->signIn->toArray(), $this->pages->connect->value];
 
         $json = json_encode($scope, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
 

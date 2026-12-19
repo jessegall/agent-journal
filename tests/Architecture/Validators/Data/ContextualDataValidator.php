@@ -97,9 +97,7 @@ final readonly class ContextualDataValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a class with the mark that is not Contextual is found, and a Contextual one is left',
-                        [
-                            'tests/Fixtures/ContextualData',
-                        ],
+                        ['tests/Fixtures/ContextualData'],
                         [
                             'Tests\Fixtures\ContextualData\LooseNoteData has a contextMenu property but does not implement Contextual',
                         ],

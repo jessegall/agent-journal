@@ -41,12 +41,7 @@ final readonly class TerminalMenuComponentValidator extends CodeValidator
     /**
      * What a script writes when it draws on the terminal itself: an escape sequence or the terminal's own drawing tool.
      */
-    private const array DRAWING_MARKS = [
-        '\033[',
-        '\e[',
-        ' tput ',
-        '(tput ',
-    ];
+    private const array DRAWING_MARKS = ['\033[', '\e[', ' tput ', '(tput '];
 
     /**
      * The folder of the menu library, the one place that draws on the terminal.
@@ -70,10 +65,7 @@ final readonly class TerminalMenuComponentValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.json',
-            '*.sh',
-        ];
+        return ['*.json', '*.sh'];
     }
 
     /**
@@ -82,11 +74,7 @@ final readonly class TerminalMenuComponentValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('installer'),
-            base_path('resources/terminal'),
-            base_path('install.sh'),
-        ];
+        return [base_path('installer'), base_path('resources/terminal'), base_path('install.sh')];
     }
 
     /**
@@ -178,9 +166,7 @@ final readonly class TerminalMenuComponentValidator extends CodeValidator
 
         foreach (self::DRAWING_MARKS as $mark) {
             if (str_contains($code, $mark)) {
-                return [
-                    "{$path}:draws on the terminal itself; show a screen through the menu library",
-                ];
+                return ["{$path}:draws on the terminal itself; show a screen through the menu library"];
             }
         }
 
@@ -208,37 +194,24 @@ final readonly class TerminalMenuComponentValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a screen with a section the library does not draw fails',
-                        [
-                            "{$folder}/menus/bad.json",
-                        ],
-                        [
-                            "{$folder}/menus/bad.json:the section banner is no part of the menu library",
-                        ],
+                        ["{$folder}/menus/bad.json"],
+                        ["{$folder}/menus/bad.json:the section banner is no part of the menu library"],
                     ),
                     new FixtureCase(
                         'a screen whose key line does not list Esc fails',
-                        [
-                            "{$folder}/menus/no-escape.json",
-                        ],
-                        [
-                            "{$folder}/menus/no-escape.json:the screen does not show that Esc leaves it",
-                        ],
+                        ["{$folder}/menus/no-escape.json"],
+                        ["{$folder}/menus/no-escape.json:the screen does not show that Esc leaves it"],
                     ),
                     new FixtureCase(
                         'a script that draws on the terminal itself fails',
-                        [
-                            "{$folder}/scripts/bad.sh",
-                        ],
+                        ["{$folder}/scripts/bad.sh"],
                         [
                             "{$folder}/scripts/bad.sh:draws on the terminal itself; show a screen through the menu library",
                         ],
                     ),
                     new FixtureCase(
                         'a screen of library parts and a script that shows it through the library pass',
-                        [
-                            "{$folder}/menus/good.json",
-                            "{$folder}/scripts/good.sh",
-                        ],
+                        ["{$folder}/menus/good.json", "{$folder}/scripts/good.sh"],
                         [],
                     ),
                 ];

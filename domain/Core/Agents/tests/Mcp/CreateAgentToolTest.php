@@ -28,7 +28,10 @@ final class CreateAgentToolTest extends EngineTestCase
             'effort' => 'low',
         ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('agents', ['actor_id' => $participant->id, 'name' => 'Ada']);
+        $this->assertDatabaseHas('agents', [
+            'actor_id' => $participant->id,
+            'name' => 'Ada',
+        ]);
     }
 
     public function test_the_driver_is_one_of_the_keys_every_driver_declares(): void

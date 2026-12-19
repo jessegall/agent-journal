@@ -196,9 +196,7 @@ final readonly class RecordCommandCopyValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a command for one kind of record beside the generic one is found; a command of another verb is kept',
-                        [
-                            'tests/Fixtures/RecordCommandCopyValidator',
-                        ],
+                        ['tests/Fixtures/RecordCommandCopyValidator'],
                         [
                             "tests/Fixtures/RecordCommandCopyValidator/Commands/ShelveBook/ShelveBookCommand.php:9\tShelveBookCommand repeats ShelveRecordCommand",
                         ],

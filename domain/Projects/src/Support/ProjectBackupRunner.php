@@ -102,9 +102,7 @@ final readonly class ProjectBackupRunner
                 $backup,
                 $key,
                 new EnvironmentVariableBag()->with('SOURCE', self::SOURCE_FOLDER),
-                [
-                    $sourceMount,
-                ],
+                [$sourceMount],
             );
         } finally {
             $this->docker->removeVolume($removal);

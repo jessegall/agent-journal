@@ -182,11 +182,7 @@ final readonly class TernaryWorkScan extends CodeValidator
                 $actual = array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found);
 
                 $this->assertSame(
-                    [
-                        'InboxService:16',
-                        'InboxService:21',
-                        'InboxService:35',
-                    ],
+                    ['InboxService:16', 'InboxService:21', 'InboxService:35'],
                     $actual,
                 );
             }

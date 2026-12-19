@@ -49,10 +49,7 @@ final readonly class SyntaxReader
         $values = [];
 
         foreach ($pieces as $piece) {
-            $values = [
-                ...$values,
-                ...$this->valuesOf($piece, $cursor),
-            ];
+            $values = [...$values, ...$this->valuesOf($piece, $cursor)];
         }
 
         return $values;
@@ -68,34 +65,20 @@ final readonly class SyntaxReader
     private function valuesOf(SyntaxPiece $piece, ParseCursor $cursor): array
     {
         return match ($piece->type) {
-            SyntaxPieceType::Text => [
-                $piece->name => $this->text($cursor),
-            ],
-            SyntaxPieceType::Value => [
-                $piece->name => $this->value($cursor),
-            ],
+            SyntaxPieceType::Text => [$piece->name => $this->text($cursor)],
+            SyntaxPieceType::Value => [$piece->name => $this->value($cursor)],
             SyntaxPieceType::Condition => $this->condition($piece, $cursor),
             SyntaxPieceType::Name => [
                 $piece->name => $cursor->expectName(__('scripts.language.grammar.parsers.syntax_reader.takes_name')),
             ],
-            SyntaxPieceType::Arguments => [
-                $piece->name => $this->arguments($cursor),
-            ],
-            SyntaxPieceType::Else => [
-                $piece->name => $this->otherwise($cursor),
-            ],
-            SyntaxPieceType::NewName => [
-                $piece->name => $this->newName($cursor),
-            ],
+            SyntaxPieceType::Arguments => [$piece->name => $this->arguments($cursor)],
+            SyntaxPieceType::Else => [$piece->name => $this->otherwise($cursor)],
+            SyntaxPieceType::NewName => [$piece->name => $this->newName($cursor)],
             SyntaxPieceType::AssignedValue => [
                 $piece->name => $this->valueAfter($cursor, '=', self::ASSIGNED_VALUE_REASON),
             ],
-            SyntaxPieceType::Choice => [
-                $piece->name => $this->choice($piece, $cursor),
-            ],
-            SyntaxPieceType::Alias => [
-                $piece->name => $this->alias($cursor),
-            ],
+            SyntaxPieceType::Choice => [$piece->name => $this->choice($piece, $cursor)],
+            SyntaxPieceType::Alias => [$piece->name => $this->alias($cursor)],
             SyntaxPieceType::List => [
                 $piece->name => $this->valueAfter($cursor, ScriptGrammarWord::In->value, self::LIST_REASON),
             ],
@@ -208,9 +191,7 @@ final readonly class SyntaxReader
     {
         $position = $cursor->here();
 
-        return [
-            ArgumentNode::of(ArgumentNode::UNNAMED, $this->value($cursor), $position),
-        ];
+        return [ArgumentNode::of(ArgumentNode::UNNAMED, $this->value($cursor), $position)];
     }
 
     /**
@@ -292,7 +273,9 @@ final readonly class SyntaxReader
         $chosen = array_find($piece->choices, $cursor->isAtWords(...));
 
         if ($chosen === null) {
-            $cursor->refuse(__('scripts.language.grammar.parsers.syntax_reader.takes_choice', ['choices' => implode(', ', $piece->choices)]));
+            $cursor->refuse(__('scripts.language.grammar.parsers.syntax_reader.takes_choice', [
+                'choices' => implode(', ', $piece->choices),
+            ]));
         }
 
         $cursor->expectWords($chosen);

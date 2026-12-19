@@ -107,10 +107,6 @@ final class TransferPreviewData extends JournalData
 
         $unsupported = array_map(static fn (string $path): string => "unsupported\t{$path}", $this->unsupported);
 
-        return [
-            ...$sending,
-            ...$getting,
-            ...$unsupported,
-        ];
+        return [...$sending, ...$getting, ...$unsupported];
     }
 }

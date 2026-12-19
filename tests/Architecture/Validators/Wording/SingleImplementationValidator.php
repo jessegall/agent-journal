@@ -267,63 +267,49 @@ final readonly class SingleImplementationValidator extends CodeValidator
                         [
                             'type' => 'class',
                             'name' => 'Tests\Fixtures\SingleImplementations\DatabaseClock',
-                            'implements' => [
-                                'Tests\Fixtures\SingleImplementations\Contracts\Clock',
-                            ],
+                            'implements' => ['Tests\Fixtures\SingleImplementations\Contracts\Clock'],
                             'isAbstract' => false,
                             'line' => 12,
                         ],
                         [
                             'type' => 'class',
                             'name' => 'Tests\Fixtures\SingleImplementations\FileStore',
-                            'implements' => [
-                                'Tests\Fixtures\SingleImplementations\Contracts\Store',
-                            ],
+                            'implements' => ['Tests\Fixtures\SingleImplementations\Contracts\Store'],
                             'isAbstract' => false,
                             'line' => 12,
                         ],
                         [
                             'type' => 'class',
                             'name' => 'Tests\Fixtures\SingleImplementations\Mailer',
-                            'implements' => [
-                                'Tests\Fixtures\SingleImplementations\Contracts\Mailer',
-                            ],
+                            'implements' => ['Tests\Fixtures\SingleImplementations\Contracts\Mailer'],
                             'isAbstract' => false,
                             'line' => 12,
                         ],
                         [
                             'type' => 'class',
                             'name' => 'Tests\Fixtures\SingleImplementations\MemoryStore',
-                            'implements' => [
-                                'Tests\Fixtures\SingleImplementations\Contracts\Store',
-                            ],
+                            'implements' => ['Tests\Fixtures\SingleImplementations\Contracts\Store'],
                             'isAbstract' => false,
                             'line' => 12,
                         ],
                         [
                             'type' => 'class',
                             'name' => 'Tests\Fixtures\SingleImplementations\Module\TaskLedger',
-                            'implements' => [
-                                'Tests\Fixtures\SingleImplementations\Core\Contracts\Ledger',
-                            ],
+                            'implements' => ['Tests\Fixtures\SingleImplementations\Core\Contracts\Ledger'],
                             'isAbstract' => false,
                             'line' => 12,
                         ],
                         [
                             'type' => 'class',
                             'name' => 'Tests\Fixtures\SingleImplementations\Notebook',
-                            'implements' => [
-                                'Tests\Fixtures\SingleImplementations\Contracts\NoteReader',
-                            ],
+                            'implements' => ['Tests\Fixtures\SingleImplementations\Contracts\NoteReader'],
                             'isAbstract' => false,
                             'line' => 12,
                         ],
                         [
                             'type' => 'class',
                             'name' => 'Tests\Fixtures\SingleImplementations\TrimInputMiddleware',
-                            'implements' => [
-                                'Tests\Fixtures\SingleImplementations\Contracts\RequestMiddleware',
-                            ],
+                            'implements' => ['Tests\Fixtures\SingleImplementations\Contracts\RequestMiddleware'],
                             'isAbstract' => false,
                             'line' => 12,
                         ],

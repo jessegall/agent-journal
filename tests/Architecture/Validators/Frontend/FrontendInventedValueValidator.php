@@ -75,10 +75,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.ts',
-            '*.vue',
-        ];
+        return ['*.ts', '*.vue'];
     }
 
     /**
@@ -87,10 +84,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path(self::SHELL),
-            ...self::pathsMatching(base_path('domain/*/resources/js')),
-        ];
+        return [base_path(self::SHELL), ...self::pathsMatching(base_path('domain/*/resources/js'))];
     }
 
     /**
@@ -107,10 +101,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
 
         foreach (ScriptBlockReader::scriptsOf($file) as [$script, $base]) {
             foreach (self::faultsIn($script) as [$offset, $fault]) {
-                $faults[] = [
-                    $base + $offset,
-                    $fault,
-                ];
+                $faults[] = [$base + $offset, $fault];
             }
         }
 
@@ -247,10 +238,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
      */
     private static function typeParameters(string $bare): array
     {
-        $headers = [
-            '~function\s*\*?\s*[\w$]*\s*<([^()]*?)>\s*\(~',
-            '~=\s*(?:async\s*)?<([^()=]*?)>\s*\(~',
-        ];
+        $headers = ['~function\s*\*?\s*[\w$]*\s*<([^()]*?)>\s*\(~', '~=\s*(?:async\s*)?<([^()=]*?)>\s*\(~'];
 
         $names = [];
 
@@ -341,9 +329,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
                 return [];
             }
 
-            return [
-                $binding,
-            ];
+            return [$binding];
         }
 
         $names = [];
@@ -353,10 +339,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
             $bound = self::regexReplace('~\s*=(?![=>]).*$~s', '', $segment);
             $bound = self::regexMatch('~^[^:]+:\s*(.+)$~s', $bound, $renamed) === 1 ? $renamed[1] : $bound;
 
-            $names = [
-                ...$names,
-                ...self::namesBound($bound),
-            ];
+            $names = [...$names, ...self::namesBound($bound)];
         }
 
         return $names;
@@ -413,10 +396,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
                 && self::isFromServer($found[1][$index][0], $known, $offset);
 
             if ($isLeft) {
-                $faults[] = [
-                    $offset,
-                    self::EMPTY_LITERAL,
-                ];
+                $faults[] = [$offset, self::EMPTY_LITERAL];
             }
         }
 
@@ -455,10 +435,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
                 && self::buildsGenerated($literal, intdiv(strlen($declared[3][$index][0]), 2));
 
             if ($isGenerated) {
-                $faults[] = [
-                    $declared[1][$index][1],
-                    self::GENERATED_LITERAL,
-                ];
+                $faults[] = [$declared[1][$index][1], self::GENERATED_LITERAL];
             }
         }
 
@@ -477,10 +454,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
                 );
 
             if ($isGenerated) {
-                $faults[] = [
-                    $start,
-                    self::GENERATED_LITERAL,
-                ];
+                $faults[] = [$start, self::GENERATED_LITERAL];
             }
         }
 
@@ -516,10 +490,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
                 && (in_array($casts[1][$index][0], $parameters, true) || $isUnknown);
 
             if ($isCast) {
-                $faults[] = [
-                    $location,
-                    self::CAST,
-                ];
+                $faults[] = [$location, self::CAST];
             }
         }
 
@@ -604,7 +575,11 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
             public function test_empty_literals_constructed_values_and_casts_are_reported(): void
             {
                 $fixture = 'tests/Fixtures/FrontendInventedValues/Facts.ts';
-                $facts = CodeValidatorRegistry::findingsByFile(FrontendInventedValueValidator::class, [base_path($fixture)]);
+
+                $facts = CodeValidatorRegistry::findingsByFile(FrontendInventedValueValidator::class, [
+                    base_path($fixture),
+                ]);
+
                 $findings = str_replace(base_path().'/', '', self::faultLines($facts));
 
                 $expected = array_map(fn (int $line) => "{$fixture}:{$line}", range(4, 10));

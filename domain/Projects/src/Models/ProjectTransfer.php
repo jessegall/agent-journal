@@ -188,10 +188,7 @@ final class ProjectTransfer extends ChildModel
         $remaining = array_diff($this->chosenPaths(), [$data->path]);
         $others = array_values($remaining);
 
-        $chosen = $data->isChosen ? [
-            ...$others,
-            $data->path,
-        ] : $others;
+        $chosen = $data->isChosen ? [...$others, $data->path] : $others;
 
         $this->assertAnyChosen($chosen);
 

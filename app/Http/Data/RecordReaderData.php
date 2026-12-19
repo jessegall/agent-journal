@@ -118,7 +118,10 @@ class RecordReaderData extends JournalData implements Contextual
      */
     public function withContextMenu(Option|string $mark, MenuData $menu): static
     {
-        return clone ($this, ['contextMenu' => Option::ensure($mark), 'menu' => new Some($menu)]);
+        return clone ($this, [
+            'contextMenu' => Option::ensure($mark),
+            'menu' => new Some($menu),
+        ]);
     }
 
     /**
@@ -134,7 +137,10 @@ class RecordReaderData extends JournalData implements Contextual
      */
     public function withField(string $label, string $value): static
     {
-        $field = ReaderFieldData::from(['label' => $label, 'value' => $value]);
+        $field = ReaderFieldData::from([
+            'label' => $label,
+            'value' => $value,
+        ]);
 
         return $this->withAppended('fields', $field);
     }
@@ -155,7 +161,11 @@ class RecordReaderData extends JournalData implements Contextual
      */
     public function withCopyableField(string $label, string $value): static
     {
-        $field = ReaderFieldData::from(['label' => $label, 'value' => $value, 'isCopyable' => true]);
+        $field = ReaderFieldData::from([
+            'label' => $label,
+            'value' => $value,
+            'isCopyable' => true,
+        ]);
 
         return $this->withAppended('fields', $field);
     }
@@ -201,7 +211,10 @@ class RecordReaderData extends JournalData implements Contextual
     {
         $html = SafeMarkdown::htmlOf($markdown);
 
-        return clone ($this, ['bodyHtml' => $html, 'bodyMarkdown' => new Some($markdown)]);
+        return clone ($this, [
+            'bodyHtml' => $html,
+            'bodyMarkdown' => new Some($markdown),
+        ]);
     }
 
     /**
@@ -242,7 +255,10 @@ class RecordReaderData extends JournalData implements Contextual
             return $this;
         }
 
-        return clone ($this, ['outline' => ReaderOutlineData::from(['title' => $title, 'entries' => $entries])]);
+        return clone ($this, ['outline' => ReaderOutlineData::from([
+            'title' => $title,
+            'entries' => $entries,
+        ])]);
     }
 
     /**
@@ -266,7 +282,10 @@ class RecordReaderData extends JournalData implements Contextual
      */
     public function withSection(string $title, array $lines): static
     {
-        $section = ReaderSectionData::from(['title' => $title, 'lines' => $lines]);
+        $section = ReaderSectionData::from([
+            'title' => $title,
+            'lines' => $lines,
+        ]);
 
         return $this->withAppended('sections', $section);
     }
@@ -308,7 +327,10 @@ class RecordReaderData extends JournalData implements Contextual
      */
     public function withFactSection(string $title, array $lines): static
     {
-        $section = ReaderSectionData::from(['title' => $title, 'lines' => $lines]);
+        $section = ReaderSectionData::from([
+            'title' => $title,
+            'lines' => $lines,
+        ]);
 
         return $this->withAppended('factSections', $section);
     }
@@ -323,9 +345,7 @@ class RecordReaderData extends JournalData implements Contextual
      */
     public function withTotalFactSection(string $title, array $lines, int $total): static
     {
-        $section = ReaderSectionData::from(['title' => $title, 'lines' => $lines, 'count' => $total]);
-
-        return $this->withAppended('factSections', $section);
+        return $this->withAppended('factSections', ReaderSectionData::withTotal($title, $lines, $total));
     }
 
     /**

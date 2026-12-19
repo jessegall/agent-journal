@@ -56,7 +56,10 @@ final readonly class InstallerRoute
     {
         $override = new RouteOverride($screen->key, $move->key);
 
-        return clone ($this, ['overrides' => [...$this->overrides, $override], 'stopsAtNextScreen' => true]);
+        return clone ($this, [
+            'overrides' => [...$this->overrides, $override],
+            'stopsAtNextScreen' => true,
+        ]);
     }
 
     /**
@@ -64,10 +67,7 @@ final readonly class InstallerRoute
      */
     public function name(): string
     {
-        $segments = [
-            $this->world->value,
-            ...array_map(self::nameOf(...), $this->overrides),
-        ];
+        $segments = [$this->world->value, ...array_map(self::nameOf(...), $this->overrides)];
 
         if ($this->heldCall !== null) {
             $segments[] = "holding docker {$this->heldCall}";

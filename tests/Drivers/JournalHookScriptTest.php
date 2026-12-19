@@ -38,7 +38,10 @@ final class JournalHookScriptTest extends EngineTestCase
 
     public function test_a_refusal_without_output_prints_only_its_reason_and_exits_with_its_code(): void
     {
-        $result = $this->relay(['stderr' => self::REASON, 'exitCode' => 2], 'PreToolUse');
+        $result = $this->relay([
+            'stderr' => self::REASON,
+            'exitCode' => 2,
+        ], 'PreToolUse');
 
         $this->assertSame(2, $result->exitCode());
         $this->assertSame('', $result->output());
@@ -47,7 +50,10 @@ final class JournalHookScriptTest extends EngineTestCase
 
     public function test_context_without_errors_is_printed_and_exits_with_zero(): void
     {
-        $result = $this->relay(['stdout' => self::CONTEXT, 'exitCode' => 0], 'UserPromptSubmit');
+        $result = $this->relay([
+            'stdout' => self::CONTEXT,
+            'exitCode' => 0,
+        ], 'UserPromptSubmit');
 
         $this->assertSame(0, $result->exitCode());
         $this->assertSame(self::CONTEXT, $result->output());
@@ -65,7 +71,10 @@ final class JournalHookScriptTest extends EngineTestCase
 
     public function test_a_reply_whose_text_is_no_string_fails_the_hook(): void
     {
-        $result = $this->relay(['stdout' => 5, 'exitCode' => 0], 'UserPromptSubmit');
+        $result = $this->relay([
+            'stdout' => 5,
+            'exitCode' => 0,
+        ], 'UserPromptSubmit');
 
         $this->assertSame(1, $result->exitCode());
         $this->assertStringContainsString('unreadable', $result->errorOutput());
@@ -91,7 +100,10 @@ final class JournalHookScriptTest extends EngineTestCase
 
         File::put("{$folder}/origin", $journal->address()."\n");
 
-        $result = Process::env(['JOURNAL_ORIGIN_FILE' => "{$folder}/origin", 'JOURNAL_TOKEN' => 'token'])
+        $result = Process::env([
+            'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
+            'JOURNAL_TOKEN' => 'token',
+        ])
             ->input('{}')
             ->run(['sh', base_path('app/Drivers/resources/journal-hook.sh'), 'claude', $hookType]);
 

@@ -16,13 +16,7 @@ final class RequestTerminalChatContinuationRequest extends TerminalChatRequest
      */
     public function rules(): array
     {
-        return [
-            'machine' => [
-                'required',
-                'string',
-                'max:200',
-            ],
-        ];
+        return ['machine' => ['required', 'string', 'max:200']];
     }
 
     /**

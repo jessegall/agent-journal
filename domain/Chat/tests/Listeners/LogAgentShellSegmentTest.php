@@ -62,10 +62,7 @@ final class LogAgentShellSegmentTest extends EngineTestCase
         $this->owner = $this->actor();
         $this->agent = $this->newActor();
 
-        $members = [
-            $this->owner,
-            $this->agent,
-        ];
+        $members = [$this->owner, $this->agent];
 
         $this->chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: $members)->id;
     }
@@ -110,7 +107,10 @@ final class LogAgentShellSegmentTest extends EngineTestCase
     {
         Event::fake([ChatAgentActivityShown::class]);
 
-        $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => 'ls'])];
+        $segments = [WrappedSegmentData::from([
+            'id' => self::SEGMENT,
+            'text' => 'ls',
+        ])];
 
         $this->dispatch(new RecordShellSegmentsCommand($this->agent->getKey(), 'toolu_unknown', 'ls', 'ls', $segments));
 
@@ -137,7 +137,11 @@ final class LogAgentShellSegmentTest extends EngineTestCase
         );
 
         $request = $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
-        $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => $command])];
+
+        $segments = [WrappedSegmentData::from([
+            'id' => self::SEGMENT,
+            'text' => $command,
+        ])];
 
         $this->dispatch(
             new RecordShellSegmentsCommand($this->agent->getKey(), $request->id, $command, $command, $segments),

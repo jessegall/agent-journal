@@ -36,11 +36,7 @@ final class TerminalChatsMenuTest extends EngineTestCase
     {
         $screen = new TerminalChatsMenu('Journal', [])->toMenuResponse();
 
-        $labels = [
-            new Move()->label(),
-            new GoOn()->label(),
-            new GoBack()->label(),
-        ];
+        $labels = [new Move()->label(), new GoOn()->label(), new GoBack()->label()];
 
         $this->assertSame($labels, array_column($screen->sections[3]->keys, 'label'));
     }

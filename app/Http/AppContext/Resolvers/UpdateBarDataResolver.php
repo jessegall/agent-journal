@@ -101,7 +101,10 @@ final readonly class UpdateBarDataResolver implements PageResolver
 
         $step = $status->step->get()->progressive();
 
-        return __('core.pages.settings.update_bar.headline.failed', ['commit' => $commit, 'step' => $step]);
+        return __('core.pages.settings.update_bar.headline.failed', [
+            'commit' => $commit,
+            'step' => $step,
+        ]);
     }
 
     /**

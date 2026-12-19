@@ -21,21 +21,12 @@ final readonly class NullComparisonReader
     /**
      * The conditions.
      */
-    private const array CONDITIONS = [
-        'v-if',
-        'v-else-if',
-    ];
+    private const array CONDITIONS = ['v-if', 'v-else-if'];
 
     /**
      * The counted.
      */
-    private const array COUNTED = [
-        'number',
-        'boolean',
-        'bigint',
-        'true',
-        'false',
-    ];
+    private const array COUNTED = ['number', 'boolean', 'bigint', 'true', 'false'];
 
     public function __construct(private ScriptTypeReader $types) {}
 
@@ -74,10 +65,7 @@ final readonly class NullComparisonReader
             }
         }
 
-        $inner = [
-            ...$scope,
-            ...$template->namesGivenBy($element, $scope),
-        ];
+        $inner = [...$scope, ...$template->namesGivenBy($element, $scope)];
 
         foreach ($element->elements() as $child) {
             array_push($found, ...$this->comparisonsUnder($child, $file, $script, $template, $inner));

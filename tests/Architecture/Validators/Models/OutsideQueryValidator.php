@@ -161,19 +161,11 @@ final readonly class OutsideQueryValidator extends CodeValidator
 
             $name = $trait->namespacedName->toString();
 
-            $facts[] = [
-                'traitTraits',
-                $name,
-                self::traitsOf($trait),
-            ];
+            $facts[] = ['traitTraits', $name, self::traitsOf($trait)];
 
             foreach ($trait->getMethods() as $method) {
                 if (ScopeMethodReader::isMarkedScope($method)) {
-                    $facts[] = [
-                        'traitScope',
-                        $name,
-                        $method->name->toString(),
-                    ];
+                    $facts[] = ['traitScope', $name, $method->name->toString()];
                 }
             }
         }
@@ -185,32 +177,17 @@ final readonly class OutsideQueryValidator extends CodeValidator
 
             $model = $class->namespacedName->toString();
 
-            $facts[] = [
-                'modelTraits',
-                $model,
-                self::traitsOf($class),
-            ];
+            $facts[] = ['modelTraits', $model, self::traitsOf($class)];
 
-            $facts[] = [
-                'parent',
-                $model,
-                $class->extends?->toString() ?? '',
-            ];
+            $facts[] = ['parent', $model, $class->extends?->toString() ?? ''];
 
             foreach ($class->getMethods() as $method) {
                 if (ScopeMethodReader::isMarkedScope($method)) {
-                    $facts[] = [
-                        'scope',
-                        $model,
-                        $method->name->toString(),
-                    ];
+                    $facts[] = ['scope', $model, $method->name->toString()];
                 }
 
                 if (self::isRelation($method)) {
-                    $facts[] = [
-                        'relation',
-                        $method->name->toString(),
-                    ];
+                    $facts[] = ['relation', $method->name->toString()];
                 }
             }
         }
@@ -303,17 +280,10 @@ final readonly class OutsideQueryValidator extends CodeValidator
         }
 
         foreach (array_keys($modelTraits) as $model) {
-            $scopes[$model] = [
-                ...$scopes[$model],
-                ...self::inheritedScopes($model, $parents, $scopes),
-            ];
+            $scopes[$model] = [...$scopes[$model], ...self::inheritedScopes($model, $parents, $scopes)];
         }
 
-        return [
-            $scopes,
-            $relations,
-            $modelTraits,
-        ];
+        return [$scopes, $relations, $modelTraits];
     }
 
     /**
@@ -366,14 +336,7 @@ final readonly class OutsideQueryValidator extends CodeValidator
             default => null,
         };
 
-        return [
-            'chain',
-            $last->getStartLine(),
-            $writer,
-            $model,
-            $names[0] ?? null,
-            $names,
-        ];
+        return ['chain', $last->getStartLine(), $writer, $model, $names[0] ?? null, $names];
     }
 
     /**
@@ -551,71 +514,27 @@ final readonly class OutsideQueryValidator extends CodeValidator
             {
                 return [
                     new FixtureCase('no query filters or orders outside its model', ['tests/Fixtures/OutsideQueries'], [
-                        [
-                            'modelTraits',
-                            'Tests\Fixtures\OutsideQueries\Note',
-                            [],
-                        ],
-                        [
-                            'parent',
-                            'Tests\Fixtures\OutsideQueries\Note',
-                            'Illuminate\Database\Eloquent\Model',
-                        ],
-                        [
-                            'scope',
-                            'Tests\Fixtures\OutsideQueries\Note',
-                            'byAuthor',
-                        ],
-                        [
-                            'scope',
-                            'Tests\Fixtures\OutsideQueries\Note',
-                            'newestFirst',
-                        ],
+                        ['modelTraits', 'Tests\Fixtures\OutsideQueries\Note', []],
+                        ['parent', 'Tests\Fixtures\OutsideQueries\Note', 'Illuminate\Database\Eloquent\Model'],
+                        ['scope', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor'],
+                        ['scope', 'Tests\Fixtures\OutsideQueries\Note', 'newestFirst'],
                         [
                             'chain',
                             25,
                             'Tests\Fixtures\OutsideQueries\Note',
                             'self',
                             'where',
-                            [
-                                'where',
-                                'latest',
-                                'limit',
-                                'get',
-                                'all',
-                            ],
+                            ['where', 'latest', 'limit', 'get', 'all'],
                         ],
-                        [
-                            'chain',
-                            36,
-                            'Tests\Fixtures\OutsideQueries\Note',
-                            null,
-                            'where',
-                            [
-                                'where',
-                            ],
-                        ],
-                        [
-                            'chain',
-                            45,
-                            'Tests\Fixtures\OutsideQueries\Note',
-                            null,
-                            'latest',
-                            [
-                                'latest',
-                            ],
-                        ],
+                        ['chain', 36, 'Tests\Fixtures\OutsideQueries\Note', null, 'where', ['where']],
+                        ['chain', 45, 'Tests\Fixtures\OutsideQueries\Note', null, 'latest', ['latest']],
                         [
                             'chain',
                             15,
                             'Tests\Fixtures\OutsideQueries\NoteReader',
                             'Tests\Fixtures\OutsideQueries\Note',
                             'byAuthor',
-                            [
-                                'byAuthor',
-                                'newestFirst',
-                                'first',
-                            ],
+                            ['byAuthor', 'newestFirst', 'first'],
                         ],
                         [
                             'chain',
@@ -623,11 +542,7 @@ final readonly class OutsideQueryValidator extends CodeValidator
                             'Tests\Fixtures\OutsideQueries\NoteReader',
                             'Tests\Fixtures\OutsideQueries\Note',
                             'whereKey',
-                            [
-                                'whereKey',
-                                'lockForUpdate',
-                                'firstOrFail',
-                            ],
+                            ['whereKey', 'lockForUpdate', 'firstOrFail'],
                         ],
                         [
                             'chain',
@@ -635,10 +550,7 @@ final readonly class OutsideQueryValidator extends CodeValidator
                             'Tests\Fixtures\OutsideQueries\NoteReader',
                             'Tests\Fixtures\OutsideQueries\Note',
                             'where',
-                            [
-                                'where',
-                                'first',
-                            ],
+                            ['where', 'first'],
                         ],
                         [
                             'chain',
@@ -646,11 +558,7 @@ final readonly class OutsideQueryValidator extends CodeValidator
                             'Tests\Fixtures\OutsideQueries\NoteReader',
                             'Tests\Fixtures\OutsideQueries\Note',
                             'byAuthor',
-                            [
-                                'byAuthor',
-                                'orderBy',
-                                'first',
-                            ],
+                            ['byAuthor', 'orderBy', 'first'],
                         ],
                         [
                             'chain',
@@ -658,80 +566,31 @@ final readonly class OutsideQueryValidator extends CodeValidator
                             'Tests\Fixtures\OutsideQueries\NoteReader',
                             'Tests\Fixtures\OutsideQueries\Note',
                             'byAuthor',
-                            [
-                                'byAuthor',
-                                'latest',
-                                'take',
-                                'first',
-                            ],
+                            ['byAuthor', 'latest', 'take', 'first'],
                         ],
                     ]),
                     new FixtureCase('a raw filter or order from outside is listed and scopes key reads and the models are not', ['tests/Fixtures/OutsideQueries'], [
-                        [
-                            'modelTraits',
-                            'Tests\Fixtures\OutsideQueries\Note',
-                            [],
-                        ],
-                        [
-                            'parent',
-                            'Tests\Fixtures\OutsideQueries\Note',
-                            'Illuminate\Database\Eloquent\Model',
-                        ],
-                        [
-                            'scope',
-                            'Tests\Fixtures\OutsideQueries\Note',
-                            'byAuthor',
-                        ],
-                        [
-                            'scope',
-                            'Tests\Fixtures\OutsideQueries\Note',
-                            'newestFirst',
-                        ],
+                        ['modelTraits', 'Tests\Fixtures\OutsideQueries\Note', []],
+                        ['parent', 'Tests\Fixtures\OutsideQueries\Note', 'Illuminate\Database\Eloquent\Model'],
+                        ['scope', 'Tests\Fixtures\OutsideQueries\Note', 'byAuthor'],
+                        ['scope', 'Tests\Fixtures\OutsideQueries\Note', 'newestFirst'],
                         [
                             'chain',
                             25,
                             'Tests\Fixtures\OutsideQueries\Note',
                             'self',
                             'where',
-                            [
-                                'where',
-                                'latest',
-                                'limit',
-                                'get',
-                                'all',
-                            ],
+                            ['where', 'latest', 'limit', 'get', 'all'],
                         ],
-                        [
-                            'chain',
-                            36,
-                            'Tests\Fixtures\OutsideQueries\Note',
-                            null,
-                            'where',
-                            [
-                                'where',
-                            ],
-                        ],
-                        [
-                            'chain',
-                            45,
-                            'Tests\Fixtures\OutsideQueries\Note',
-                            null,
-                            'latest',
-                            [
-                                'latest',
-                            ],
-                        ],
+                        ['chain', 36, 'Tests\Fixtures\OutsideQueries\Note', null, 'where', ['where']],
+                        ['chain', 45, 'Tests\Fixtures\OutsideQueries\Note', null, 'latest', ['latest']],
                         [
                             'chain',
                             15,
                             'Tests\Fixtures\OutsideQueries\NoteReader',
                             'Tests\Fixtures\OutsideQueries\Note',
                             'byAuthor',
-                            [
-                                'byAuthor',
-                                'newestFirst',
-                                'first',
-                            ],
+                            ['byAuthor', 'newestFirst', 'first'],
                         ],
                         [
                             'chain',
@@ -739,11 +598,7 @@ final readonly class OutsideQueryValidator extends CodeValidator
                             'Tests\Fixtures\OutsideQueries\NoteReader',
                             'Tests\Fixtures\OutsideQueries\Note',
                             'whereKey',
-                            [
-                                'whereKey',
-                                'lockForUpdate',
-                                'firstOrFail',
-                            ],
+                            ['whereKey', 'lockForUpdate', 'firstOrFail'],
                         ],
                         [
                             'chain',
@@ -751,10 +606,7 @@ final readonly class OutsideQueryValidator extends CodeValidator
                             'Tests\Fixtures\OutsideQueries\NoteReader',
                             'Tests\Fixtures\OutsideQueries\Note',
                             'where',
-                            [
-                                'where',
-                                'first',
-                            ],
+                            ['where', 'first'],
                         ],
                         [
                             'chain',
@@ -762,11 +614,7 @@ final readonly class OutsideQueryValidator extends CodeValidator
                             'Tests\Fixtures\OutsideQueries\NoteReader',
                             'Tests\Fixtures\OutsideQueries\Note',
                             'byAuthor',
-                            [
-                                'byAuthor',
-                                'orderBy',
-                                'first',
-                            ],
+                            ['byAuthor', 'orderBy', 'first'],
                         ],
                         [
                             'chain',
@@ -774,12 +622,7 @@ final readonly class OutsideQueryValidator extends CodeValidator
                             'Tests\Fixtures\OutsideQueries\NoteReader',
                             'Tests\Fixtures\OutsideQueries\Note',
                             'byAuthor',
-                            [
-                                'byAuthor',
-                                'latest',
-                                'take',
-                                'first',
-                            ],
+                            ['byAuthor', 'latest', 'take', 'first'],
                         ],
                     ]),
                 ];

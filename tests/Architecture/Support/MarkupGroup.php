@@ -22,10 +22,7 @@ final readonly class MarkupGroup
      */
     public function __construct(array $pieces, public MarkupLikeness $likeness)
     {
-        usort($pieces, static fn (MarkupPiece $one, MarkupPiece $other): int => [
-            $one->path,
-            $one->start(),
-        ] <=> [
+        usort($pieces, static fn (MarkupPiece $one, MarkupPiece $other): int => [$one->path, $one->start()] <=> [
             $other->path,
             $other->start(),
         ]);
@@ -46,19 +43,9 @@ final readonly class MarkupGroup
      */
     public static function compare(self $one, self $other): int
     {
-        $first = [
-            -$one->size(),
-            $one->likeness->rank(),
-            -count($one->pieces),
-            $one->pieces[0]->location(),
-        ];
+        $first = [-$one->size(), $one->likeness->rank(), -count($one->pieces), $one->pieces[0]->location()];
 
-        $second = [
-            -$other->size(),
-            $other->likeness->rank(),
-            -count($other->pieces),
-            $other->pieces[0]->location(),
-        ];
+        $second = [-$other->size(), $other->likeness->rank(), -count($other->pieces), $other->pieces[0]->location()];
 
         return $first <=> $second;
     }

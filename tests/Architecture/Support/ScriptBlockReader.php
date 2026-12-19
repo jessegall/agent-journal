@@ -25,12 +25,7 @@ final readonly class ScriptBlockReader
     public static function scriptsOf(ParsedFile $file): array
     {
         if (! str_ends_with($file->path, '.vue')) {
-            return [
-                [
-                    $file->code,
-                    0,
-                ],
-            ];
+            return [[$file->code, 0]];
         }
 
         preg_match_all(self::SCRIPT_BLOCK, $file->code, $blocks, PREG_OFFSET_CAPTURE);
@@ -46,9 +41,6 @@ final readonly class ScriptBlockReader
      */
     private static function scriptOf(array $block): array
     {
-        return [
-            (string) $block[0],
-            (int) $block[1],
-        ];
+        return [(string) $block[0], (int) $block[1]];
     }
 }

@@ -31,7 +31,10 @@ final readonly class MarkSeal
      */
     public function sealed(MarkBinding $binding, array $payload): string
     {
-        $mark = SealedMarkData::from(['binding' => $binding->toList(), 'payload' => $payload]);
+        $mark = SealedMarkData::from([
+            'binding' => $binding->toList(),
+            'payload' => $payload,
+        ]);
 
         return $this->encrypter->encryptString($mark->toJson(JSON_THROW_ON_ERROR));
     }

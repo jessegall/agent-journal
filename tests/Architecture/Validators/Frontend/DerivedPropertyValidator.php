@@ -59,9 +59,7 @@ final readonly class DerivedPropertyValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.vue',
-        ];
+        return ['*.vue'];
     }
 
     /**
@@ -70,10 +68,7 @@ final readonly class DerivedPropertyValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('resources/js'),
-            base_path('domain'),
-        ];
+        return [base_path('resources/js'), base_path('domain')];
     }
 
     /**
@@ -167,12 +162,8 @@ final readonly class DerivedPropertyValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a value made of what the child gets too is found, one made of something else is fine',
-                        [
-                            'tests/Fixtures/DerivedProperties/NotePage.vue',
-                        ],
-                        [
-                            'tests/Fixtures/DerivedProperties/NotePage.vue:20: NoteText can work out isLong from note',
-                        ],
+                        ['tests/Fixtures/DerivedProperties/NotePage.vue'],
+                        ['tests/Fixtures/DerivedProperties/NotePage.vue:20: NoteText can work out isLong from note'],
                     ),
                 ];
             }

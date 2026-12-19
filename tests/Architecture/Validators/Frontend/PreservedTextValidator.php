@@ -47,18 +47,13 @@ final readonly class PreservedTextValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.vue',
-        ];
+        return ['*.vue'];
     }
 
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('resources/js'),
-            base_path('domain'),
-        ];
+        return [base_path('resources/js'), base_path('domain')];
     }
 
     #[Override]
@@ -103,12 +98,8 @@ final readonly class PreservedTextValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a value between the tags is found, one given with v-text and one in an ordinary element are fine',
-                        [
-                            'tests/Fixtures/PreservedText/NoteText.vue',
-                        ],
-                        [
-                            'tests/Fixtures/PreservedText/NoteText.vue:9',
-                        ],
+                        ['tests/Fixtures/PreservedText/NoteText.vue'],
+                        ['tests/Fixtures/PreservedText/NoteText.vue:9'],
                     ),
                 ];
             }

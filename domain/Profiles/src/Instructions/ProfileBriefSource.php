@@ -29,9 +29,7 @@ final readonly class ProfileBriefSource implements InstructionSource
         $briefs = Profile::query()->forAgent($actor->getKey())->option()->flatMap(self::briefOf(...));
 
         foreach ($briefs as $brief) {
-            return [
-                $brief,
-            ];
+            return [$brief];
         }
 
         return [];

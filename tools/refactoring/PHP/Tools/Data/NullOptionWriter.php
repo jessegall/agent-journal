@@ -82,10 +82,7 @@ final class NullOptionWriter extends RefactorTool
     /**
      * The types a nullable type may join that one Option does not stand for.
      */
-    private const array JOINED_TYPES = [
-        'Option',
-        'Optional',
-    ];
+    private const array JOINED_TYPES = ['Option', 'Optional'];
 
     /**
      * The places that fill the parameters of each constructor.
@@ -261,10 +258,7 @@ final class NullOptionWriter extends RefactorTool
     {
         self::assertPlain($method->method->returnType);
 
-        $family = [
-            $method,
-            ...$this->implementationsOf($method),
-        ];
+        $family = [$method, ...$this->implementationsOf($method)];
 
         $givenValues = [];
         $reads = [];
@@ -272,15 +266,9 @@ final class NullOptionWriter extends RefactorTool
         foreach ($family as $member) {
             $this->assertFollowed($member);
 
-            $givenValues = [
-                ...$givenValues,
-                ...self::returnsOf($member),
-            ];
+            $givenValues = [...$givenValues, ...self::returnsOf($member)];
 
-            $reads = [
-                ...$reads,
-                ...$this->readsOfResult($member),
-            ];
+            $reads = [...$reads, ...$this->readsOfResult($member)];
         }
 
         foreach ($family as $member) {
@@ -352,10 +340,7 @@ final class NullOptionWriter extends RefactorTool
             static fn (Return_ $return): bool => TreeMethod::functionOf($return) === $method->method,
         );
 
-        return array_map(static fn (Return_ $return): array => [
-            $method->file,
-            $return,
-        ], $returns);
+        return array_map(static fn (Return_ $return): array => [$method->file, $return], $returns);
     }
 
     /**
@@ -419,16 +404,10 @@ final class NullOptionWriter extends RefactorTool
         $variable = new TreeVariable($parameter->class, $parameter->method, $parameter->parameter);
         $reads = new VariableReadFinder($variable)->reads();
 
-        $found = array_map(static fn (Expr $read): array => [
-            $parameter->file,
-            $read,
-        ], $reads);
+        $found = array_map(static fn (Expr $read): array => [$parameter->file, $read], $reads);
 
         if ($parameter->isPromoted()) {
-            $found = [
-                ...$found,
-                ...$this->flow->typedReadsOf($parameter),
-            ];
+            $found = [...$found, ...$this->flow->typedReadsOf($parameter)];
 
             $this->listUntypedReads($parameter);
         }
@@ -510,10 +489,7 @@ final class NullOptionWriter extends RefactorTool
             }
 
             if ($argument !== null) {
-                $found[] = [
-                    $file,
-                    $argument,
-                ];
+                $found[] = [$file, $argument];
             }
         }
 

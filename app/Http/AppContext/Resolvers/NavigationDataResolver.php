@@ -57,10 +57,7 @@ final readonly class NavigationDataResolver implements PageResolver
         $entries = [];
 
         foreach ($this->domains->domains() as $domain) {
-            $entries = [
-                ...$entries,
-                ...$domain->navigation()->entries,
-            ];
+            $entries = [...$entries, ...$domain->navigation()->entries];
         }
 
         usort($entries, self::compareEntries(...));
@@ -73,32 +70,30 @@ final readonly class NavigationDataResolver implements PageResolver
             'label' => __('core.app_context.navigation.navigation_of.label.journal'),
         ])];
 
-        foreach ([
-            ...$entries,
-            $appPages,
-        ] as $entry) {
+        foreach ([...$entries, $appPages] as $entry) {
             if ($entry instanceof NavigationGroup) {
-                $groups[] = NavigationGroupData::from(['key' => $entry->key, 'label' => $entry->label]);
+                $groups[] = NavigationGroupData::from([
+                    'key' => $entry->key,
+                    'label' => $entry->label,
+                ]);
 
-                $items = [
-                    ...$items,
-                    ...$this->itemsOf($entry->items, $entry->key),
-                ];
+                $items = [...$items, ...$this->itemsOf($entry->items, $entry->key)];
 
                 continue;
             }
 
             $section = $entry instanceof NavigationItem ? $entry->section->value : self::GROUP;
 
-            $items = [
-                ...$items,
-                ...$this->itemsOf([$entry], $section),
-            ];
+            $items = [...$items, ...$this->itemsOf([$entry], $section)];
         }
 
         $current = $this->currentKeysOf($items, $request);
 
-        return NavigationData::from(['items' => $items, 'groups' => $groups, 'current' => $current]);
+        return NavigationData::from([
+            'items' => $items,
+            'groups' => $groups,
+            'current' => $current,
+        ]);
     }
 
     /**
@@ -118,16 +113,10 @@ final readonly class NavigationDataResolver implements PageResolver
     private static function positionOf(NavigationEntry $entry): array
     {
         if ($entry instanceof NavigationItem) {
-            return [
-                $entry->section->order(),
-                $entry->position,
-            ];
+            return [$entry->section->order(), $entry->position];
         }
 
-        return [
-            PHP_INT_MAX,
-            0,
-        ];
+        return [PHP_INT_MAX, 0];
     }
 
     /**
@@ -177,7 +166,10 @@ final readonly class NavigationDataResolver implements PageResolver
     {
         $path = '/'.trim($request->path(), '/');
 
-        return $this->longestPrefixKeys($items, $path, [], ['length' => -1, 'keys' => []])['keys'];
+        return $this->longestPrefixKeys($items, $path, [], [
+            'length' => -1,
+            'keys' => [],
+        ])['keys'];
     }
 
     /**
@@ -192,10 +184,7 @@ final readonly class NavigationDataResolver implements PageResolver
     private function longestPrefixKeys(array $items, string $path, array $parents, array $best): array
     {
         foreach ($items as $item) {
-            $keys = [
-                ...$parents,
-                $item->key,
-            ];
+            $keys = [...$parents, $item->key];
 
             $address = rtrim((string) $item->url, '/');
 

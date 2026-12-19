@@ -19,10 +19,18 @@ final class CreateTaskLogToolTest extends EngineTestCase
     {
         $task = $this->task();
 
-        JournalServer::tool(CreateTaskLogTool::class, ['task' => $task->id, 'text' => 'Started.', 'important' => true])
+        JournalServer::tool(CreateTaskLogTool::class, [
+            'task' => $task->id,
+            'text' => 'Started.',
+            'important' => true,
+        ])
             ->assertHasNoErrors();
 
-        $this->assertDatabaseHas('task_logs', ['task_id' => $task->id, 'text' => 'Started.', 'is_important' => true]);
+        $this->assertDatabaseHas('task_logs', [
+            'task_id' => $task->id,
+            'text' => 'Started.',
+            'is_important' => true,
+        ]);
     }
 
     private function task(): TaskResource

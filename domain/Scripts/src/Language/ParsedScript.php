@@ -82,10 +82,7 @@ final readonly class ParsedScript
      */
     public function items(): array
     {
-        $items = [
-            ...$this->lines,
-            ...$this->handlers,
-        ];
+        $items = [...$this->lines, ...$this->handlers];
 
         usort($items, static fn (ScriptNode $first, ScriptNode $second): int => $first->line <=> $second->line);
 

@@ -115,10 +115,7 @@ final readonly class SafeMarkdown
             $between[] = $node;
         }
 
-        return [
-            ...$blocks,
-            ...self::htmlBlockOf($renderer, $between),
-        ];
+        return [...$blocks, ...self::htmlBlockOf($renderer, $between)];
     }
 
     /**
@@ -134,9 +131,7 @@ final readonly class SafeMarkdown
             return [];
         }
 
-        return [
-            new MarkdownBlock(Option::fromValue((string) $renderer->renderNodes($nodes))),
-        ];
+        return [new MarkdownBlock(Option::fromValue((string) $renderer->renderNodes($nodes)))];
     }
 
     /**

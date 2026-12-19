@@ -366,8 +366,13 @@ final readonly class PureValidatorValidator extends CodeValidator
 
             public function test_every_way_around_the_parsed_file_is_found_and_a_pure_validator_passes(): void
             {
-                $impure = CodeValidatorRegistry::findings(PureValidatorValidator::class, [base_path(self::FIXTURES.'/ImpureValidator.php')]);
-                $pure = CodeValidatorRegistry::findings(PureValidatorValidator::class, [base_path(self::FIXTURES.'/PureValidator.php')]);
+                $impure = CodeValidatorRegistry::findings(PureValidatorValidator::class, [
+                    base_path(self::FIXTURES.'/ImpureValidator.php'),
+                ]);
+
+                $pure = CodeValidatorRegistry::findings(PureValidatorValidator::class, [
+                    base_path(self::FIXTURES.'/PureValidator.php'),
+                ]);
 
                 $actual = array_map(self::faultOf(...), $impure);
 
@@ -390,8 +395,13 @@ final readonly class PureValidatorValidator extends CodeValidator
 
             public function test_a_refactor_tool_that_goes_round_the_shared_tree_is_found_and_a_pure_one_passes(): void
             {
-                $impure = CodeValidatorRegistry::findings(PureValidatorValidator::class, [base_path(self::FIXTURES.'/ImpureRefactorTool.php')]);
-                $pure = CodeValidatorRegistry::findings(PureValidatorValidator::class, [base_path(self::FIXTURES.'/PureRefactorTool.php')]);
+                $impure = CodeValidatorRegistry::findings(PureValidatorValidator::class, [
+                    base_path(self::FIXTURES.'/ImpureRefactorTool.php'),
+                ]);
+
+                $pure = CodeValidatorRegistry::findings(PureValidatorValidator::class, [
+                    base_path(self::FIXTURES.'/PureRefactorTool.php'),
+                ]);
 
                 $actual = array_map(self::faultOf(...), $impure);
 

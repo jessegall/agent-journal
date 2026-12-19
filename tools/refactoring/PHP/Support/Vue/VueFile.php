@@ -59,10 +59,7 @@ final class VueFile
     public static function located(string $absolute): array
     {
         if (preg_match(self::LOCATION, $absolute, $match) === 1) {
-            return [
-                $match[1],
-                $match[2],
-            ];
+            return [$match[1], $match[2]];
         }
 
         return [];

@@ -71,10 +71,7 @@ final class ForEachNode extends ScriptNode
         $statementUses = array_map(static fn (ScriptNode $statement): array => $statement->uses(), $this->children);
         $childUses = array_merge(...$statementUses);
 
-        return [
-            $this->type,
-            ...$childUses,
-        ];
+        return [$this->type, ...$childUses];
     }
 
     #[Override]
@@ -94,7 +91,9 @@ final class ForEachNode extends ScriptNode
 
         foreach ($this->list->typeIn($validation) as $type) {
             if ($type->isNot(ScriptType::List)) {
-                $validation->refuse($this->line, __('scripts.nodes.for_each_node.takes_list', ['type' => $type->label()]));
+                $validation->refuse($this->line, __('scripts.nodes.for_each_node.takes_list', [
+                    'type' => $type->label(),
+                ]));
             }
         }
 

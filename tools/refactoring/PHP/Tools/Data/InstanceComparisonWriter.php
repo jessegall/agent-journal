@@ -52,9 +52,7 @@ final class InstanceComparisonWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->writeComparisons(...),
-        ];
+        return [$this->writeComparisons(...)];
     }
 
     /**
@@ -136,16 +134,10 @@ final class InstanceComparisonWriter extends RefactorTool
 
         $equals = new ClassMethod('equals', [
             'flags' => Class_::MODIFIER_PUBLIC,
-            'params' => [
-                new Param($other, null, new Name('InstanceComparator')),
-            ],
+            'params' => [new Param($other, null, new Name('InstanceComparator'))],
             'returnType' => new Identifier('bool'),
-            'stmts' => [
-                new Return_($result),
-            ],
-            'attrGroups' => [
-                new AttributeGroup([new Attribute(new Name('Override'))]),
-            ],
+            'stmts' => [new Return_($result)],
+            'attrGroups' => [new AttributeGroup([new Attribute(new Name('Override'))])],
         ]);
 
         $equals->setDocComment(new Doc("/**\n     * {@inheritDoc}\n     */"));

@@ -39,7 +39,11 @@ final class SubagentStateTest extends EngineTestCase
     public function test_a_turn_in_the_assignment_inbox_starts_with_the_brief(): void
     {
         [, $child, $inboxId] = $this->assignedFamily();
-        $brief = __('agents.states.subagent.brief', ['inbox' => $inboxId, 'number' => 1]);
+
+        $brief = __('agents.states.subagent.brief', [
+            'inbox' => $inboxId,
+            'number' => 1,
+        ]);
 
         $this->openRun($child, $inboxId);
 
@@ -49,7 +53,11 @@ final class SubagentStateTest extends EngineTestCase
     public function test_a_turn_about_another_subject_gets_no_brief(): void
     {
         [, $child, $inboxId] = $this->assignedFamily();
-        $brief = __('agents.states.subagent.brief', ['inbox' => $inboxId, 'number' => 1]);
+
+        $brief = __('agents.states.subagent.brief', [
+            'inbox' => $inboxId,
+            'number' => 1,
+        ]);
 
         $this->openRun($child, '8');
 
@@ -60,7 +68,11 @@ final class SubagentStateTest extends EngineTestCase
     {
         [$parent, $child, $inboxId] = $this->assignedFamily();
         $followUpId = $this->asActor($parent, fn (): string => $this->write($inboxId, 'Also read the tests.'));
-        $followUp = __('agents.states.subagent.brief', ['inbox' => $inboxId, 'number' => 2]);
+
+        $followUp = __('agents.states.subagent.brief', [
+            'inbox' => $inboxId,
+            'number' => 2,
+        ]);
 
         $this->openRun($child, $inboxId);
 

@@ -31,10 +31,7 @@ final readonly class TransactionSqlScan extends CodeValidator
      * The lock of an agent's turn, which is no part of a transaction, and the lock by name a transaction holds until it
      * commits.
      */
-    private const array LOCK_FILES = [
-        'app/Engine/Sessions/TurnLock.php',
-        'app/Engine/Domains/TransactionLock.php',
-    ];
+    private const array LOCK_FILES = ['app/Engine/Sessions/TurnLock.php', 'app/Engine/Domains/TransactionLock.php'];
 
     // ----------[ Rule ]----------
 
@@ -118,7 +115,10 @@ final readonly class TransactionSqlScan extends CodeValidator
                         'tests/Fixtures/Bus/Bypass/OpensTransaction.php',
                         'tests/Fixtures/Bus/Bypass/SetsTransactionLimit.php',
                         'tests/Fixtures/Bus/Bypass',
-                    ], [['line' => 15, 'words' => 'SET LOCAL, lock_timeout']]),
+                    ], [[
+                        'line' => 15,
+                        'words' => 'SET LOCAL, lock_timeout',
+                    ]]),
                 ];
             }
         };

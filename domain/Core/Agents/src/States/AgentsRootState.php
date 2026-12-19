@@ -80,9 +80,7 @@ final class AgentsRootState extends ActorState
     {
         if ($event->actorId === $this->actorId) {
             $values = [
-                'heldNotices' => [
-                    $event->source => $event->text,
-                ],
+                'heldNotices' => [$event->source => $event->text],
                 'heldInboxIds' => self::heldInboxIdsOf($event),
             ];
 
@@ -102,11 +100,7 @@ final class AgentsRootState extends ActorState
         if ($event->writerId === $this->actorId) {
             $text = __('agents.states.root.reply_dropped', ['number' => $event->messageNumber]);
 
-            $values = [
-                'heldNotices' => [
-                    "reply-dropped:{$event->messageId}" => $text,
-                ],
-            ];
+            $values = ['heldNotices' => ["reply-dropped:{$event->messageId}" => $text]];
 
             yield $this->states->build(HeldNoticesState::class, $values, $this->actorId);
         }

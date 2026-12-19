@@ -264,12 +264,7 @@ final readonly class NestedCallScan extends CodeValidator
                 $actual = array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found);
 
                 $this->assertSame(
-                    [
-                        'PackageService:16',
-                        'PackageService:21',
-                        'PackageService:26',
-                        'PackageService:31',
-                    ],
+                    ['PackageService:16', 'PackageService:21', 'PackageService:26', 'PackageService:31'],
                     $actual,
                 );
             }

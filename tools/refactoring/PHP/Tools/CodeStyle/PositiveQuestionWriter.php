@@ -41,9 +41,7 @@ final class PositiveQuestionWriter extends RefactorTool
     /**
      * The words of the files that can hold such a method.
      */
-    private const array MENTIONS = [
-        'return !',
-    ];
+    private const array MENTIONS = ['return !'];
 
     /**
      * The start of a doc comment's summary that the tool writes anew from the positive name.
@@ -53,10 +51,7 @@ final class PositiveQuestionWriter extends RefactorTool
     /**
      * The receivers by which a class calls its own static method.
      */
-    private const array PROJECT_CLASSES = [
-        'self',
-        'static',
-    ];
+    private const array PROJECT_CLASSES = ['self', 'static'];
 
     // ----------[ Steps ]----------
 
@@ -66,9 +61,7 @@ final class PositiveQuestionWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->writeQuestions(...),
-        ];
+        return [$this->writeQuestions(...)];
     }
 
     /**
@@ -321,9 +314,7 @@ final class PositiveQuestionWriter extends RefactorTool
                     new ToolFixtureCase(
                         'a private negative question takes its positive name and its calls are turned around; a public one, a taken name, a callable and a call on another object stay',
                         new PositiveQuestionWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/PositiveQuestions/Lamp.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/PositiveQuestions/Lamp.php'],
                     ),
                 ];
             }

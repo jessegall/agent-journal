@@ -54,9 +54,7 @@ final class DeleteActionWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->addDeleteActions(...),
-        ];
+        return [$this->addDeleteActions(...)];
     }
 
     /**
@@ -134,15 +132,9 @@ final class DeleteActionWriter extends RefactorTool
         $file->import(self::ACTIONS);
         $file->import($data);
 
-        $model->implements = [
-            new Name(ClassNameText::shortName(self::CONTRACT)),
-            ...$model->implements,
-        ];
+        $model->implements = [new Name(ClassNameText::shortName(self::CONTRACT)), ...$model->implements];
 
-        $model->stmts = [
-            ...$model->stmts,
-            self::recordActionsMethod($short),
-        ];
+        $model->stmts = [...$model->stmts, self::recordActionsMethod($short)];
 
         $file->markChanged();
     }
@@ -157,9 +149,7 @@ final class DeleteActionWriter extends RefactorTool
         $method = new ClassMethod(new Identifier('recordActions'), [
             'flags' => Modifiers::PUBLIC,
             'returnType' => new Name(ClassNameText::shortName(self::ACTIONS)),
-            'stmts' => [
-                new Return_($call),
-            ],
+            'stmts' => [new Return_($call)],
         ]);
 
         $words = Str::lower(Str::headline($short));

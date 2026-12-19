@@ -32,9 +32,7 @@ final class ParameterTagWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->addParameterTags(...),
-        ];
+        return [$this->addParameterTags(...)];
     }
 
     /**
@@ -108,9 +106,7 @@ final class ParameterTagWriter extends RefactorTool
                     new ToolFixtureCase(
                         'Each parameter a tagged doc comment leaves out gets its line from its type, in order.',
                         new ParameterTagWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/ParameterTags/Crate.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/ParameterTags/Crate.php'],
                     ),
                 ];
             }

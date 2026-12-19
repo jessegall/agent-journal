@@ -44,10 +44,7 @@ final readonly class HandWrittenScreenValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.json',
-            '*.php',
-        ];
+        return ['*.json', '*.php'];
     }
 
     /**
@@ -76,9 +73,7 @@ final readonly class HandWrittenScreenValidator extends CodeValidator
             if (self::isScreen($file->code)) {
                 return [
                     [
-                        'screens' => [
-                            $path,
-                        ],
+                        'screens' => [$path],
                         'written' => [],
                     ],
                 ];
@@ -115,15 +110,9 @@ final readonly class HandWrittenScreenValidator extends CodeValidator
 
         foreach ($facts as $found) {
             foreach ($found as $fact) {
-                $screens = [
-                    ...$screens,
-                    ...$fact['screens'],
-                ];
+                $screens = [...$screens, ...$fact['screens']];
 
-                $written = [
-                    ...$written,
-                    ...$fact['written'],
-                ];
+                $written = [...$written, ...$fact['written']];
             }
         }
 
@@ -201,9 +190,7 @@ final readonly class HandWrittenScreenValidator extends CodeValidator
                             self::FOLDER.'/menus/settings.json',
                             self::FOLDER.'/WrittenMenu.php',
                         ],
-                        [
-                            self::FOLDER.'/menus/by-hand.json',
-                        ],
+                        [self::FOLDER.'/menus/by-hand.json'],
                     ),
                 ];
             }

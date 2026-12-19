@@ -40,7 +40,11 @@ final class ReaderLineData extends JournalData
      */
     public static function linkingTo(string $text, string $line, string $href): self
     {
-        return self::from(['text' => $text, 'line' => $line, 'href' => $href]);
+        return self::from([
+            'text' => $text,
+            'line' => $line,
+            'href' => $href,
+        ]);
     }
 
     /**
@@ -48,7 +52,10 @@ final class ReaderLineData extends JournalData
      */
     public static function withLineUnder(string $text, string $line): self
     {
-        return self::from(['text' => $text, 'line' => $line]);
+        return self::from([
+            'text' => $text,
+            'line' => $line,
+        ]);
     }
 
     /**
@@ -56,7 +63,10 @@ final class ReaderLineData extends JournalData
      */
     public static function fromFolderEntry(FolderEntry $entry): self
     {
-        return self::from(['text' => $entry->name, 'note' => Number::fileSize($entry->bytes)]);
+        return self::from([
+            'text' => $entry->name,
+            'note' => Number::fileSize($entry->bytes),
+        ]);
     }
 
     /**
@@ -64,7 +74,11 @@ final class ReaderLineData extends JournalData
      */
     public static function withLineAndAction(string $text, string $line, PageActionData $action): self
     {
-        return self::from(['text' => $text, 'line' => $line, 'action' => $action]);
+        return self::from([
+            'text' => $text,
+            'line' => $line,
+            'action' => $action,
+        ]);
     }
 
     /**
@@ -72,7 +86,10 @@ final class ReaderLineData extends JournalData
      */
     public static function ofAction(string $text, PageActionData $action): self
     {
-        return self::from(['text' => $text, 'action' => $action]);
+        return self::from([
+            'text' => $text,
+            'action' => $action,
+        ]);
     }
 
     /**

@@ -65,15 +65,9 @@ final class HeldNoticesState extends ActorState
     public function combine(ActorState $incoming): void
     {
         if ($incoming instanceof self) {
-            $this->heldNotices = [
-                ...$this->heldNotices,
-                ...$incoming->heldNotices,
-            ];
+            $this->heldNotices = [...$this->heldNotices, ...$incoming->heldNotices];
 
-            $this->heldInboxIds = [
-                ...$this->heldInboxIds,
-                ...$incoming->heldInboxIds,
-            ];
+            $this->heldInboxIds = [...$this->heldInboxIds, ...$incoming->heldInboxIds];
 
             $this->wakeSentAt = new None();
         }
@@ -142,9 +136,7 @@ final class HeldNoticesState extends ActorState
 
         $this->wakeSentAt = new Some(CarbonImmutable::now()->toIso8601String());
 
-        return [
-            new ContextLine(JournalPrompt::of(__('agents.states.held_notices.wake'))),
-        ];
+        return [new ContextLine(JournalPrompt::of(__('agents.states.held_notices.wake')))];
     }
 
     // ----------[ Events ]----------

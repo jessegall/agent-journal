@@ -124,10 +124,7 @@ final class ToolkitImage extends JournalDto
         $names = [];
 
         foreach ($this->stack as $toolkit) {
-            $names = [
-                ...$names,
-                ...$this->tree->commandsUnder($toolkit),
-            ];
+            $names = [...$names, ...$this->tree->commandsUnder($toolkit)];
         }
 
         $commands = array_unique($names);
@@ -166,7 +163,10 @@ final class ToolkitImage extends JournalDto
     {
         $status = $this->status();
 
-        return ReaderStateData::from(['label' => $status->label(), 'tone' => $status->tone()]);
+        return ReaderStateData::from([
+            'label' => $status->label(),
+            'tone' => $status->tone(),
+        ]);
     }
 
     /**

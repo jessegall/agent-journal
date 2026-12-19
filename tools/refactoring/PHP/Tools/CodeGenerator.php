@@ -51,10 +51,7 @@ abstract class CodeGenerator extends RefactorTool
             }
         }
 
-        foreach ([
-            ...$tree->files(['Generated']),
-            ...$tree->generatedFiles(),
-        ] as $file) {
+        foreach ([...$tree->files(['Generated']), ...$tree->generatedFiles()] as $file) {
             if (! isset($files[$file->path]) && self::keyOf($file) === static::key()) {
                 $file->delete();
             }

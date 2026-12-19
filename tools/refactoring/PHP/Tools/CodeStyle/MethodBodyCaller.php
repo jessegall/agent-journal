@@ -36,9 +36,7 @@ final class MethodBodyCaller extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->callMethods(...),
-        ];
+        return [$this->callMethods(...)];
     }
 
     /**
@@ -112,9 +110,7 @@ final class MethodBodyCaller extends RefactorTool
                     new ToolFixtureCase(
                         'statements that repeat a method of the class become its call',
                         new MethodBodyCaller(),
-                        [
-                            'tests/Fixtures/RefactorTools/MethodBodyCalls/Shelf.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/MethodBodyCalls/Shelf.php'],
                     ),
                 ];
             }

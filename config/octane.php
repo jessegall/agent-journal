@@ -67,10 +67,7 @@ return [
     */
 
     'listeners' => [
-        WorkerStarting::class => [
-            EnsureUploadedFilesAreValid::class,
-            EnsureUploadedFilesCanBeMoved::class,
-        ],
+        WorkerStarting::class => [EnsureUploadedFilesAreValid::class, EnsureUploadedFilesCanBeMoved::class],
 
         RequestReceived::class => [
             ...Octane::prepareApplicationForNextOperation(),
@@ -115,14 +112,9 @@ return [
             // ReleaseFreedMemory::class,
         ],
 
-        WorkerErrorOccurred::class => [
-            ReportException::class,
-            StopWorkerIfNecessary::class,
-        ],
+        WorkerErrorOccurred::class => [ReportException::class, StopWorkerIfNecessary::class],
 
-        WorkerStopping::class => [
-            CloseMonologHandlers::class,
-        ],
+        WorkerStopping::class => [CloseMonologHandlers::class],
     ],
 
     /*
@@ -136,10 +128,7 @@ return [
     |
     */
 
-    'warm' => [
-        ...Octane::defaultServicesToWarm(),
-        ClassificationRuleSet::class,
-    ],
+    'warm' => [...Octane::defaultServicesToWarm(), ClassificationRuleSet::class],
 
     'flush' => [
         //

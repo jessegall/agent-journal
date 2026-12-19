@@ -57,10 +57,7 @@ final class SubagentResultState extends ActorState
     public function combine(ActorState $incoming): void
     {
         if ($incoming instanceof self) {
-            $this->replies = [
-                ...$this->replies,
-                ...$incoming->replies,
-            ];
+            $this->replies = [...$this->replies, ...$incoming->replies];
         }
     }
 
@@ -184,7 +181,10 @@ final class SubagentResultState extends ActorState
         ];
 
         foreach ($child as $agent) {
-            return __('agents.states.subagent_results.answer', ['name' => $agent->familyLabel(), ...$values]);
+            return __('agents.states.subagent_results.answer', [
+                'name' => $agent->familyLabel(),
+                ...$values,
+            ]);
         }
 
         return __('agents.states.subagent_results.unnamed_answer', $values);

@@ -110,21 +110,13 @@ final readonly class DeadCodeValidator extends CodeValidator
                 $isFrameworkMethod = in_array($name, ['handle', 'boot', 'register', 'rules'], true);
 
                 if (! str_starts_with($name, '__') && ! $isFrameworkMethod && ! $isDomainApi) {
-                    $declarations[] = [
-                        $method->getStartLine(),
-                        $type,
-                        $name,
-                    ];
+                    $declarations[] = [$method->getStartLine(), $type, $name];
                 }
             }
         }
 
         foreach (NodeIndex::findInstanceOf($statements, Function_::class) as $function) {
-            $declarations[] = [
-                $function->getStartLine(),
-                '',
-                $function->name->toString(),
-            ];
+            $declarations[] = [$function->getStartLine(), '', $function->name->toString()];
         }
 
         $members = self::membersIn($file->code);
@@ -284,10 +276,7 @@ final readonly class DeadCodeValidator extends CodeValidator
 
             foreach ($call->getArgs() as $argument) {
                 if ($argument->value instanceof Closure) {
-                    $prefixes[] = [
-                        $argument->value,
-                        self::groupPrefix($call, $groups),
-                    ];
+                    $prefixes[] = [$argument->value, self::groupPrefix($call, $groups)];
                 }
             }
         }

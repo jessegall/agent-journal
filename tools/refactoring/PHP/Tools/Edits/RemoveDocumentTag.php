@@ -57,9 +57,7 @@ final class RemoveDocumentTag extends RefactorTool implements ArgumentReceiver
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->removeTags(...),
-        ];
+        return [$this->removeTags(...)];
     }
 
     /**
@@ -83,11 +81,7 @@ final class RemoveDocumentTag extends RefactorTool implements ArgumentReceiver
             krsort($replacements);
 
             foreach ($replacements as $start => [$end, $text]) {
-                $pieces = [
-                    substr($code, 0, $start),
-                    ...$text,
-                    substr($code, $end + 1),
-                ];
+                $pieces = [substr($code, 0, $start), ...$text, substr($code, $end + 1)];
 
                 $code = implode($pieces);
             }
@@ -125,10 +119,7 @@ final class RemoveDocumentTag extends RefactorTool implements ArgumentReceiver
             $isEmpty = preg_match('/^\/\*\*\s*\*\/$/', $stripped) === 1;
             $end = $document->getEndFilePos();
 
-            $replacements[$document->getStartFilePos()] = $isEmpty ? [
-                $end + 1,
-                new None(),
-            ] : [
+            $replacements[$document->getStartFilePos()] = $isEmpty ? [$end + 1, new None()] : [
                 $end,
                 new Some($stripped),
             ];
@@ -157,9 +148,7 @@ final class RemoveDocumentTag extends RefactorTool implements ArgumentReceiver
                     new ToolFixtureCase(
                         'the tag goes, and a comment left empty goes whole',
                         RemoveDocumentTag::fromArguments(['@deprecated']),
-                        [
-                            'tests/Fixtures/RefactorTools/RemoveDocTag/Shelf.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/RemoveDocTag/Shelf.php'],
                     ),
                 ];
             }

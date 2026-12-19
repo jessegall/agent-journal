@@ -31,7 +31,11 @@ final class DomainSwitchRefused extends DomainRefusal
     public static function busy(string $label, array $runningWork): self
     {
         $work = implode(', ', $runningWork);
-        $message = __('core.engine.domain_switches.refused.busy', ['label' => $label, 'work' => $work]);
+
+        $message = __('core.engine.domain_switches.refused.busy', [
+            'label' => $label,
+            'work' => $work,
+        ]);
 
         return new self('domain_switch.busy', $message);
     }

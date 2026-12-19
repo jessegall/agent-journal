@@ -37,17 +37,11 @@ final readonly class TemplateScope
             $isSlot = str_starts_with($attribute->name, '#') || str_starts_with($attribute->name, 'v-slot');
 
             if ($isSlot) {
-                $names = [
-                    ...$names,
-                    ...array_fill_keys(self::namesIn((string) $attribute->value), null),
-                ];
+                $names = [...$names, ...array_fill_keys(self::namesIn((string) $attribute->value), null)];
             }
 
             if ($attribute->name === 'v-for' && preg_match(self::ITEM, (string) $attribute->value, $match) === 1) {
-                $names = [
-                    ...$names,
-                    ...$this->itemNames(self::namesIn($match[1]), $match[2], $scope),
-                ];
+                $names = [...$names, ...$this->itemNames(self::namesIn($match[1]), $match[2], $scope)];
             }
         }
 

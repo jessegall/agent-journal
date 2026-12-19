@@ -52,34 +52,19 @@ final class LineWrapperTest extends EngineTestCase
     public static function lines(): array
     {
         return [
-            'one program' => [
-                'ls -la',
-                'journal-segment <id> ls -la',
-            ],
+            'one program' => ['ls -la', 'journal-segment <id> ls -la'],
             'a pipeline' => [
                 'cat notes.md | grep TODO',
                 'journal-segment <id> cat notes.md | journal-segment <id> grep TODO',
             ],
-            'a chain' => [
-                'npm ci && npm test',
-                'journal-segment <id> npm ci && journal-segment <id> npm test',
-            ],
-            'assignments stay before the wrapper' => [
-                'FOO=1 BAR=2 make',
-                'FOO=1 BAR=2 journal-segment <id> make',
-            ],
-            'a built-in that changes the shell stays as it is' => [
-                'cd src && ls',
-                'cd src && journal-segment <id> ls',
-            ],
+            'a chain' => ['npm ci && npm test', 'journal-segment <id> npm ci && journal-segment <id> npm test'],
+            'assignments stay before the wrapper' => ['FOO=1 BAR=2 make', 'FOO=1 BAR=2 journal-segment <id> make'],
+            'a built-in that changes the shell stays as it is' => ['cd src && ls', 'cd src && journal-segment <id> ls'],
             'export and source stay as they are' => [
                 'export A=1; source env.sh; env',
                 'export A=1; source env.sh; journal-segment <id> env',
             ],
-            'redirects stay where they are' => [
-                'make > build.log 2>&1',
-                'journal-segment <id> make > build.log 2>&1',
-            ],
+            'redirects stay where they are' => ['make > build.log 2>&1', 'journal-segment <id> make > build.log 2>&1'],
             'a subshell and a group' => [
                 '(cd a && make) && { echo done; }',
                 '(cd a && journal-segment <id> make) && { journal-segment <id> echo done; }',
@@ -92,14 +77,8 @@ final class LineWrapperTest extends EngineTestCase
                 'nohup make > build.log 2>&1 &',
                 'journal-segment --detach <id> nohup make > build.log 2>&1 &',
             ],
-            'a segment of only assignments stays as it is' => [
-                'A=1',
-                'A=1',
-            ],
-            'a program that is not written out stays as it is' => [
-                '$TOOL --version',
-                '$TOOL --version',
-            ],
+            'a segment of only assignments stays as it is' => ['A=1', 'A=1'],
+            'a program that is not written out stays as it is' => ['$TOOL --version', '$TOOL --version'],
             'a here document keeps its body' => [
                 "cat <<'EOF'\nhello\nEOF",
                 "journal-segment <id> cat <<'EOF'\nhello\nEOF",

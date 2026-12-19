@@ -49,7 +49,10 @@ final class WorkingFolderReaderTest extends EngineTestCase
         $actor = $this->actor();
         $checkout = $this->checkoutOf(FolderMode::ProjectFolder);
 
-        $data = PreparedCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
+        $data = PreparedCheckoutData::from([
+            'commit' => str_repeat('a', 40),
+            'branch' => 'main',
+        ]);
 
         $this->confirmCheckout($checkout, $data);
 
@@ -67,7 +70,10 @@ final class WorkingFolderReaderTest extends EngineTestCase
 
         $this->linkProject($checkout->project);
 
-        $data = PreparedCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
+        $data = PreparedCheckoutData::from([
+            'commit' => str_repeat('a', 40),
+            'branch' => 'main',
+        ]);
 
         $this->confirmCheckout($checkout, $data);
 
@@ -94,7 +100,11 @@ final class WorkingFolderReaderTest extends EngineTestCase
     {
         $actor = $this->actor();
         $checkout = $this->checkoutOf(FolderMode::ProjectFolder);
-        $confirmData = PreparedCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
+
+        $confirmData = PreparedCheckoutData::from([
+            'commit' => str_repeat('a', 40),
+            'branch' => 'main',
+        ]);
 
         $this->confirmCheckout($checkout, $confirmData);
 

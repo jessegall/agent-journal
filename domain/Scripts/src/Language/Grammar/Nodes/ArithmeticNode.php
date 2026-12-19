@@ -60,10 +60,7 @@ abstract class ArithmeticNode extends OperandNode
     #[Override]
     final public function validateWith(ScriptValidation $validation): void
     {
-        foreach ([
-            $this->left,
-            $this->right,
-        ] as $operand) {
+        foreach ([$this->left, $this->right] as $operand) {
             $operand->validateWith($validation);
 
             foreach ($operand->typeIn($validation) as $type) {
@@ -78,7 +75,9 @@ abstract class ArithmeticNode extends OperandNode
     private function validateNumber(ScriptValidation $validation, ScriptType $type): void
     {
         if ($type->isNot(ScriptType::Number)) {
-            $validation->refuse($this->position->line, __('scripts.language.grammar.nodes.arithmetic.takes_numbers', ['type' => $type->label()]));
+            $validation->refuse($this->position->line, __('scripts.language.grammar.nodes.arithmetic.takes_numbers', [
+                'type' => $type->label(),
+            ]));
         }
     }
 

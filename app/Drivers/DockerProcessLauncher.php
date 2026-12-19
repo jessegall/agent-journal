@@ -75,14 +75,7 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
     #[Override]
     public function start(ProcessStartOptions $start): bool
     {
-        $command = [
-            'setsid',
-            '--wait',
-            self::PROGRAM,
-            $start->processId,
-            self::FOLDER_IN_CONTAINER,
-            $start->command,
-        ];
+        $command = ['setsid', '--wait', self::PROGRAM, $start->processId, self::FOLDER_IN_CONTAINER, $start->command];
 
         $environment = new EnvironmentVariableBag()->with(DriverStartOptions::TOKEN_VARIABLE, $start->token);
         $exec = ExecStart::inContainerFolder($command, $environment);
@@ -105,11 +98,7 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
     #[Override]
     public function stop(string $actorId, string $processId): void
     {
-        $command = [
-            self::STOP_PROGRAM,
-            $processId,
-            self::FOLDER_IN_CONTAINER,
-        ];
+        $command = [self::STOP_PROGRAM, $processId, self::FOLDER_IN_CONTAINER];
 
         $this->run($actorId, ExecStart::inContainerFolder($command, new EnvironmentVariableBag()));
     }

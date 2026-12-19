@@ -64,18 +64,9 @@ final class TerminalSession
         $sized = "stty rows {$height} cols {$width}; exec {$command}";
 
         $started = proc_open(['script', '-q', '-e', '-c', $sized, '/dev/null'], [
-            [
-                'pipe',
-                'r',
-            ],
-            [
-                'pipe',
-                'w',
-            ],
-            [
-                'pipe',
-                'w',
-            ],
+            ['pipe', 'r'],
+            ['pipe', 'w'],
+            ['pipe', 'w'],
         ], $pipes, null, $environment + ['TERM' => 'xterm-256color']);
 
         if ($started === false) {

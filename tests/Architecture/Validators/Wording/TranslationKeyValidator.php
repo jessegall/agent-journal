@@ -106,12 +106,7 @@ final readonly class TranslationKeyValidator extends CodeValidator
     /**
      * The owners whose texts come with Laravel.
      */
-    private const array LARAVEL_OWNERS = [
-        'auth',
-        'pagination',
-        'passwords',
-        'validation',
-    ];
+    private const array LARAVEL_OWNERS = ['auth', 'pagination', 'passwords', 'validation'];
 
     // ----------[ Rule ]----------
 
@@ -130,12 +125,7 @@ final readonly class TranslationKeyValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.php',
-            '*.vue',
-            '*.ts',
-            '*.sh',
-        ];
+        return ['*.php', '*.vue', '*.ts', '*.sh'];
     }
 
     /**
@@ -472,9 +462,7 @@ final readonly class TranslationKeyValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a key without a text and a text without a use are found',
-                        [
-                            'tests/Fixtures/TranslationKeys',
-                        ],
+                        ['tests/Fixtures/TranslationKeys'],
                         [
                             'tests/Fixtures/TranslationKeys/Notes.php:16: notes.missing stands in no language file',
                             'tests/Fixtures/TranslationKeys/NotesScreen.php:31: notes.screen.gone stands in no language file',

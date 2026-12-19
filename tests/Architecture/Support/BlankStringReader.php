@@ -34,20 +34,12 @@ final class BlankStringReader
     /**
      * The folders of the project whose code holds no blank string.
      */
-    public const array FOLDERS = [
-        'app',
-        'domain',
-        'tools',
-    ];
+    public const array FOLDERS = ['app', 'domain', 'tools'];
 
     /**
      * The folders inside them whose files may hold one: tests, language files and config.
      */
-    private const array LEFT_FOLDERS = [
-        '/tests/',
-        '/lang/',
-        '/config/',
-    ];
+    private const array LEFT_FOLDERS = ['/tests/', '/lang/', '/config/'];
 
     /**
      * The folder of the fixtures, whose files are judged as code wherever they stand.
@@ -57,10 +49,7 @@ final class BlankStringReader
     /**
      * The functions whose first argument is the glue between the pieces they join.
      */
-    private const array JOINS = [
-        'implode',
-        'join',
-    ];
+    private const array JOINS = ['implode', 'join'];
 
     /**
      * The place a literal stands in, by the kind of the node that holds it, for the places one kind says.

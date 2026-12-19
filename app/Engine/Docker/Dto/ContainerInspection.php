@@ -61,10 +61,7 @@ final class ContainerInspection extends JournalDto
                 throw MountReportInvalid::ambiguousTarget($target);
             }
 
-            $found[$target] = [
-                ...$mount,
-                ...$this->subpathOf($target),
-            ];
+            $found[$target] = [...$mount, ...$this->subpathOf($target)];
         }
 
         return array_values($found);

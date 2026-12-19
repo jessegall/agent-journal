@@ -36,14 +36,7 @@ final readonly class InstallerScreen
     /**
      * The action types a user takes to go on, best first, when a screen offers several.
      */
-    private const array FORWARD = [
-        'go_on',
-        'start',
-        'try_again',
-        'run_step',
-        'set_value',
-        'choose',
-    ];
+    private const array FORWARD = ['go_on', 'start', 'try_again', 'run_step', 'set_value', 'choose'];
 
     /**
      * @param  string  $key
@@ -77,10 +70,7 @@ final readonly class InstallerScreen
         return new self(
             basename($path, '.json'),
             self::textsOf($sections),
-            [
-                ...$itemMoves,
-                ...self::keyMovesOf($screen, $itemMoves),
-            ],
+            [...$itemMoves, ...self::keyMovesOf($screen, $itemMoves)],
             self::fieldsOf($sections),
             self::hasSection($sections, 'progress'),
             self::saysDone($sections),
@@ -208,10 +198,7 @@ final readonly class InstallerScreen
     private static function sectionTextsOf(array $section): array
     {
         return match ($section['type']) {
-            'header' => [
-                $section['title'] ?? null,
-                $section['line'] ?? null,
-            ],
+            'header' => [$section['title'] ?? null, $section['line'] ?? null],
             'text' => $section['lines'] ?? [],
             'list' => self::itemTextsOf($section['items'] ?? []),
             'confirm' => [
@@ -219,10 +206,7 @@ final readonly class InstallerScreen
                 $section['consequence'] ?? null,
                 ...self::itemTextsOf($section['items'] ?? []),
             ],
-            'notice' => [
-                $section['notice']['title'] ?? null,
-                $section['notice']['text'] ?? null,
-            ],
+            'notice' => [$section['notice']['title'] ?? null, $section['notice']['text'] ?? null],
             'field' => [$section['field']['label'] ?? null],
             'progress' => [$section['label'] ?? null],
             'steps' => array_column($section['steps'] ?? [], 'label'),
@@ -296,10 +280,7 @@ final readonly class InstallerScreen
                 $action = $item['onSelect']['type'] ?? null;
 
                 if (is_string($action)) {
-                    $presses = [
-                        ...array_fill(0, $position, 'down'),
-                        'enter',
-                    ];
+                    $presses = [...array_fill(0, $position, 'down'), 'enter'];
 
                     $moves[] = new ScreenMove('item:'.$item['key'], $item['label'] ?? $item['key'], $presses, $action);
                 }
@@ -408,7 +389,10 @@ final readonly class InstallerScreen
      */
     private static function actionOfMove(ScreenMove $move): string
     {
-        return (string) json_encode(['type' => $move->action, 'values' => []]);
+        return (string) json_encode([
+            'type' => $move->action,
+            'values' => [],
+        ]);
     }
 
     /**

@@ -124,10 +124,7 @@ final readonly class ImportExpander
     {
         $path = ImportPath::resolve($target, $walk->currentFolder());
 
-        $chain = [
-            ...$walk->chain,
-            $target,
-        ];
+        $chain = [...$walk->chain, $target];
 
         $path->assertReadable($chain, $walk->chain, $walk->format->privateFiles);
 

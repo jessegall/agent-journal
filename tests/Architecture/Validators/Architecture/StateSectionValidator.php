@@ -74,9 +74,7 @@ final readonly class StateSectionValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a hook among the internals and an event handler above the hooks are found',
-                        [
-                            'tests/Fixtures/StateSections/ShelfState.php',
-                        ],
+                        ['tests/Fixtures/StateSections/ShelfState.php'],
                         [
                             "35\tonToolRequested() stands below a later section",
                             "46\tonStopRequested() belongs in Hooks",

@@ -52,9 +52,7 @@ final class DeletedProjectsPage extends ListPageLayout
     #[Override]
     protected function resultReloadSignals(): array
     {
-        return [
-            ProjectLeftoverEvent::class,
-        ];
+        return [ProjectLeftoverEvent::class];
     }
 
     /**

@@ -83,9 +83,7 @@ final class InstallStepData extends JournalData implements EntryDefinition
 
         return self::from([
             'requires' => [],
-            'platforms' => [
-                $platform,
-            ],
+            'platforms' => [$platform],
             'source' => StepSource::Archive,
             'recipeDigest' => ToolkitDigest::of($inputs),
             'inputs' => $inputs,
@@ -129,7 +127,10 @@ final class InstallStepData extends JournalData implements EntryDefinition
         $fromFolder = self::PROGRAMS_FOLDER."/{$fromKey}/";
         $toFolder = self::PROGRAMS_FOLDER."/{$toKey}/";
 
-        return self::from([...$this->toArray(), 'inputs' => $this->inputsMoved($fromFolder, $toFolder)]);
+        return self::from([
+            ...$this->toArray(),
+            'inputs' => $this->inputsMoved($fromFolder, $toFolder),
+        ]);
     }
 
     /**

@@ -117,11 +117,7 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
         $facts = [];
 
         foreach (NodeIndex::findInstanceOf($statements, Class_::class) as $class) {
-            $facts = [
-                ...$facts,
-                ...self::commandFactsOf($class),
-                ...self::handlerFactsOf($class),
-            ];
+            $facts = [...$facts, ...self::commandFactsOf($class), ...self::handlerFactsOf($class)];
         }
 
         return $facts;
@@ -325,10 +321,7 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
 
         $flag = $handsOut ? '1' : '0';
 
-        return [
-            "handler\t{$command}\t{$flag}",
-            ...$facts,
-        ];
+        return ["handler\t{$command}\t{$flag}", ...$facts];
     }
 
     /**
@@ -407,9 +400,7 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'an actor id the handler never uses, and a command that uses the actor without the interface, are found',
-                        [
-                            'tests/Fixtures/UnusedCommandProperties',
-                        ],
+                        ['tests/Fixtures/UnusedCommandProperties'],
                         [
                             'LabelShelfCommand implements AuthenticatedCommand',
                             'StockShelfCommand::$authenticatedActorId',

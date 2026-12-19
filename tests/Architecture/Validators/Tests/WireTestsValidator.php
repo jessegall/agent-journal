@@ -59,17 +59,13 @@ final readonly class WireTestsValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*',
-        ];
+        return ['*'];
     }
 
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('tests'),
-        ];
+        return [base_path('tests')];
     }
 
     #[Override]

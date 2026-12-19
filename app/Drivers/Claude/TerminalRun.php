@@ -25,15 +25,9 @@ final class TerminalRun extends InteractiveRun
         if ($this->sessionId->isEmpty()) {
             $this->sessionId = Some::create($this->start->newSessionId);
 
-            return [
-                ...ClaudeProgram::opening($this->start, $this->sessionId()),
-                $prompt,
-            ];
+            return [...ClaudeProgram::opening($this->start, $this->sessionId()), $prompt];
         }
 
-        return [
-            ...ClaudeProgram::resuming($this->start, $this->sessionId()),
-            $prompt,
-        ];
+        return [...ClaudeProgram::resuming($this->start, $this->sessionId()), $prompt];
     }
 }

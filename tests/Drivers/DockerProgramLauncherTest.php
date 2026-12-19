@@ -108,14 +108,10 @@ final class DockerProgramLauncherTest extends EngineTestCase
             new ProgramStartOptions(
                 $this->actorId,
                 'claude',
-                [
-                    '--print',
-                ],
+                ['--print'],
                 '/projects/scratch',
                 accountId: None::create(),
-                mounts: [
-                    $chatFiles,
-                ],
+                mounts: [$chatFiles],
             ),
         );
 
@@ -130,9 +126,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $claude = new ProgramStartOptions(
             $this->actorId,
             'claude',
-            [
-                '--print',
-            ],
+            ['--print'],
             '/projects/atlas',
             accountId: None::create(),
         );
@@ -140,9 +134,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $codex = new ProgramStartOptions(
             $this->newActor()->getKey(),
             'codex',
-            [
-                'exec',
-            ],
+            ['exec'],
             '/projects/atlas',
             accountId: None::create(),
         );
@@ -189,9 +181,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
             new ProgramStartOptions(
                 $this->actorId,
                 'claude',
-                [
-                    '--print',
-                ],
+                ['--print'],
                 '/projects/atlas',
                 accountId: None::create(),
             ),
@@ -211,9 +201,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
             new ProgramStartOptions(
                 $this->actorId,
                 'claude',
-                [
-                    '--print',
-                ],
+                ['--print'],
                 '/projects/scratch',
                 accountId: None::create(),
             ),
@@ -236,9 +224,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $scratchStart = new ProgramStartOptions(
             $actor->getKey(),
             'claude',
-            [
-                '--print',
-            ],
+            ['--print'],
             '/projects/scratch',
             accountId: None::create(),
         );
@@ -252,16 +238,17 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $processes->shouldReceive('refusalFor')->andReturn(None::create());
         $processes->shouldReceive('start')->andReturnTrue();
 
-        $data = CreateBackgroundProcessData::from(['name' => 'server', 'command' => 'npm start']);
+        $data = CreateBackgroundProcessData::from([
+            'name' => 'server',
+            'command' => 'npm start',
+        ]);
 
         $this->dispatch(new CreateBackgroundProcessCommand($data));
 
         $siteStart = new ProgramStartOptions(
             $actor->getKey(),
             'claude',
-            [
-                '--print',
-            ],
+            ['--print'],
             '/projects/site',
             accountId: None::create(),
         );
@@ -281,9 +268,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
             new ProgramStartOptions(
                 $this->actorId,
                 'claude',
-                [
-                    '--print',
-                ],
+                ['--print'],
                 '/projects/scratch',
                 accountId: None::create(),
             ),
@@ -304,9 +289,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $start = new ProgramStartOptions(
             $this->actorId,
             'claude',
-            [
-                '--print',
-            ],
+            ['--print'],
             '/projects/scratch',
             accountId: None::create(),
         );
@@ -333,9 +316,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
             new ProgramStartOptions(
                 $this->actorId,
                 'claude',
-                [
-                    '--print',
-                ],
+                ['--print'],
                 '/projects/scratch',
                 accountId: None::create(),
             ),
@@ -373,9 +354,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
             new ProgramStartOptions(
                 $this->actorId,
                 'claude',
-                [
-                    '--print',
-                ],
+                ['--print'],
                 '/projects/scratch',
                 accountId: None::create(),
             ),
@@ -401,10 +380,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $docker->startContainer(new ContainerStart(
             image: 'journal-agent-claude',
             name: new AgentContainer($this->actorId)->name(),
-            command: [
-                'sleep',
-                'infinity',
-            ],
+            command: ['sleep', 'infinity'],
         ));
 
         File::put("{$shared}/scratch.tar.packing", 'packed');
@@ -413,9 +389,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
             new ProgramStartOptions(
                 $this->actorId,
                 'claude',
-                [
-                    '--print',
-                ],
+                ['--print'],
                 '/projects/scratch',
                 accountId: None::create(),
             ),
@@ -456,9 +430,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
             new ProgramStartOptions(
                 $this->actorId,
                 'claude',
-                [
-                    '--print',
-                ],
+                ['--print'],
                 '/projects/scratch',
                 accountId: None::create(),
             ),
@@ -504,9 +476,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $start = new ProgramStartOptions(
             $this->actorId,
             'claude',
-            [
-                '--print',
-            ],
+            ['--print'],
             '/projects/scratch',
             accountId: None::create(),
         );
@@ -526,9 +496,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $start = new ProgramStartOptions(
             $this->actorId,
             'claude',
-            [
-                '--print',
-            ],
+            ['--print'],
             '/projects/scratch',
             accountId: None::create(),
         );
@@ -553,9 +521,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
             'platform' => 'linux/arm64',
             'imageDigest' => $imageDigest,
             'proofDigest' => 'proof-1',
-            'programs' => [
-                'rg',
-            ],
+            'programs' => ['rg'],
         ]);
     }
 

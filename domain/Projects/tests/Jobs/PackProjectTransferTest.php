@@ -55,9 +55,7 @@ final class PackProjectTransferTest extends EngineTestCase
 
         $data = ApplyProjectTransferData::from([
             'machineListDigest' => ListedFolder::fromPrinted(self::MACHINE_LIST)->digest,
-            'paths' => [
-                'README',
-            ],
+            'paths' => ['README'],
         ]);
 
         Bus::fake([PackProjectTransfer::class]);

@@ -62,9 +62,7 @@ final class ScriptStorePageTest extends EngineTestCase
                 ReaderActionAddress::of(
                     DeleteScriptStoreValuesCommand::class,
                     $script->id,
-                    [
-                        'notice' => __('scripts.store_panel.cleared'),
-                    ],
+                    ['notice' => __('scripts.store_panel.cleared')],
                 ),
             )
             ->where('store.clear.isDangerous', true)
@@ -75,9 +73,7 @@ final class ScriptStorePageTest extends EngineTestCase
                 ReaderActionAddress::of(
                     DeleteScriptStoreValueCommand::class,
                     $shared->id,
-                    [
-                        'notice' => __('scripts.store_panel.shared_cleared'),
-                    ],
+                    ['notice' => __('scripts.store_panel.shared_cleared')],
                 ),
             )
             ->where('store.items.2.clear.isDangerous', true)
@@ -121,9 +117,7 @@ final class ScriptStorePageTest extends EngineTestCase
         $address = ReaderActionAddress::of(
             DeleteScriptStoreValueCommand::class,
             $shared->id,
-            [
-                'notice' => __('scripts.store_panel.shared_cleared'),
-            ],
+            ['notice' => __('scripts.store_panel.shared_cleared')],
         );
 
         $this->post($address)->assertRedirect();
@@ -161,9 +155,7 @@ final class ScriptStorePageTest extends EngineTestCase
     {
         return SetScriptStoreValueData::from([
             'name' => $name,
-            'value' => [
-                'value' => $value,
-            ],
+            'value' => ['value' => $value],
         ]);
     }
 }

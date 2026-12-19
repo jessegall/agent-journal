@@ -35,9 +35,7 @@ final class AffectedTestPickerTest extends EngineTestCase
     {
         return [
             'a class reaches its tests and the tests of its users, three rings out' => [
-                [
-                    'app/Services/PriceCalculator.php',
-                ],
+                ['app/Services/PriceCalculator.php'],
                 [
                     'tests/Feature/InvoiceControllerTest.php',
                     'tests/Unit/InvoiceServiceTest.php',
@@ -45,105 +43,48 @@ final class AffectedTestPickerTest extends EngineTestCase
                 ],
             ],
             'a changed config value reaches the tests of the code reading it' => [
-                [
-                    AffectedTestPicker::CONFIG.'billing.tax.rate',
-                ],
-                [
-                    'tests/Unit/TaxRateTest.php',
-                ],
+                [AffectedTestPicker::CONFIG.'billing.tax.rate'],
+                ['tests/Unit/TaxRateTest.php'],
             ],
             'a changed config key reaches the code reading a key inside it' => [
-                [
-                    AffectedTestPicker::CONFIG.'billing.tax',
-                ],
-                [
-                    'tests/Unit/TaxRateTest.php',
-                ],
+                [AffectedTestPicker::CONFIG.'billing.tax'],
+                ['tests/Unit/TaxRateTest.php'],
             ],
             'a config key read through the attribute reaches its tests' => [
-                [
-                    AffectedTestPicker::CONFIG.'mail.from',
-                ],
-                [
-                    'tests/Unit/ReceiptSenderTest.php',
-                ],
+                [AffectedTestPicker::CONFIG.'mail.from'],
+                ['tests/Unit/ReceiptSenderTest.php'],
             ],
-            'a config key nothing reads picks nothing' => [
-                [
-                    AffectedTestPicker::CONFIG.'billing.currency',
-                ],
-                [],
-            ],
+            'a config key nothing reads picks nothing' => [[AffectedTestPicker::CONFIG.'billing.currency'], []],
             'an implementation reaches the tests of the interface it is bound to' => [
-                [
-                    'app/Services/SmtpMailer.php',
-                ],
-                [
-                    'tests/Unit/MailerTest.php',
-                ],
+                ['app/Services/SmtpMailer.php'],
+                ['tests/Unit/MailerTest.php'],
             ],
             'a listener reaches the tests of the event it handles' => [
-                [
-                    'app/Listeners/SendReceipt.php',
-                ],
-                [
-                    'tests/Unit/InvoicePaidTest.php',
-                ],
+                ['app/Listeners/SendReceipt.php'],
+                ['tests/Unit/InvoicePaidTest.php'],
             ],
             'a route file reaches the tests that ask for its route names' => [
-                [
-                    'routes/web.php',
-                ],
-                [
-                    'tests/Feature/InvoiceRoutesTest.php',
-                ],
+                ['routes/web.php'],
+                ['tests/Feature/InvoiceRoutesTest.php'],
             ],
             'a migration reaches the tests of the model of its table' => [
-                [
-                    'database/migrations/2026_01_01_000000_create_invoices_table.php',
-                ],
-                [
-                    'tests/Unit/InvoiceModelTest.php',
-                ],
+                ['database/migrations/2026_01_01_000000_create_invoices_table.php'],
+                ['tests/Unit/InvoiceModelTest.php'],
             ],
             'a page reaches the tests that ask for the route its attribute names' => [
-                [
-                    'app/Http/Pages/LedgerPage.php',
-                ],
-                [
-                    'tests/Feature/LedgerRouteTest.php',
-                ],
+                ['app/Http/Pages/LedgerPage.php'],
+                ['tests/Feature/LedgerRouteTest.php'],
             ],
             'a migration reaches the tests of a model that names its table by attribute' => [
-                [
-                    'database/migrations/2026_01_02_000000_add_note_to_ledger_lines_table.php',
-                ],
-                [
-                    'tests/Unit/LedgerLineTest.php',
-                ],
+                ['database/migrations/2026_01_02_000000_add_note_to_ledger_lines_table.php'],
+                ['tests/Unit/LedgerLineTest.php'],
             ],
             'a moved class reaches the tests that still name it by its old path' => [
-                [
-                    'app/Services/Pricing/LegacyRate.php',
-                ],
-                [
-                    'tests/Unit/LegacyRateTest.php',
-                ],
+                ['app/Services/Pricing/LegacyRate.php'],
+                ['tests/Unit/LegacyRateTest.php'],
             ],
-            'a changed test picks itself' => [
-                [
-                    'tests/Unit/MailerTest.php',
-                ],
-                [
-                    'tests/Unit/MailerTest.php',
-                ],
-            ],
-            'a file outside the code picks nothing' => [
-                [
-                    'README.md',
-                ],
-                [],
-            ],
+            'a changed test picks itself' => [['tests/Unit/MailerTest.php'], ['tests/Unit/MailerTest.php']],
+            'a file outside the code picks nothing' => [['README.md'], []],
         ];
     }
 
@@ -193,26 +134,18 @@ final class AffectedTestPickerTest extends EngineTestCase
         $byFile = [];
 
         foreach ($selection->tests as $test) {
-            $byFile[$test->file] = [
-                $test->class,
-                $test->methods,
-                $test->step,
-            ];
+            $byFile[$test->file] = [$test->class, $test->methods, $test->step];
         }
 
         self::assertSame([
             'Tests\Unit\PriceCalculatorTest',
-            [
-                'test_total',
-            ],
+            ['test_total'],
             1,
         ], $byFile['tests/Unit/PriceCalculatorTest.php']);
 
         self::assertSame([
             'Tests\Feature\InvoiceControllerTest',
-            [
-                'test_index',
-            ],
+            ['test_index'],
             3,
         ], $byFile['tests/Feature/InvoiceControllerTest.php']);
     }
@@ -239,10 +172,7 @@ final class AffectedTestPickerTest extends EngineTestCase
         $from = [];
 
         foreach ($selection->trailToTests() as $step) {
-            $from[$step->file] = [
-                $step->step,
-                $step->from,
-            ];
+            $from[$step->file] = [$step->step, $step->from];
         }
 
         self::assertSame([0, []], $from['app/Services/PriceCalculator.php']);
@@ -302,9 +232,7 @@ final class AffectedTestPickerTest extends EngineTestCase
                 'rate' => 21,
                 'name' => 'VAT',
             ],
-            'currencies' => [
-                'EUR',
-            ],
+            'currencies' => ['EUR'],
             'gone' => true,
         ];
 
@@ -313,10 +241,7 @@ final class AffectedTestPickerTest extends EngineTestCase
                 'rate' => 9,
                 'name' => 'VAT',
             ],
-            'currencies' => [
-                'EUR',
-                'USD',
-            ],
+            'currencies' => ['EUR', 'USD'],
             'new' => 1,
         ];
 

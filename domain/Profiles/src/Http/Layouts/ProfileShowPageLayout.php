@@ -95,10 +95,7 @@ abstract class ProfileShowPageLayout extends ProfilesPageLayout
     #[Override]
     final protected function dialogs(): array
     {
-        return [
-            InstructionPreviewData::pageDialog(),
-            $this->reviewDialog(),
-        ];
+        return [InstructionPreviewData::pageDialog(), $this->reviewDialog()];
     }
 
     /**
@@ -121,9 +118,7 @@ abstract class ProfileShowPageLayout extends ProfilesPageLayout
             ProfilePanelPageLayout::class,
             'profile',
             __('profiles.panel_of.label'),
-            [
-                'profile' => $this->request->recordId(),
-            ],
+            ['profile' => $this->request->recordId()],
             'profiles.show',
             $this->openPanelPage(),
         );

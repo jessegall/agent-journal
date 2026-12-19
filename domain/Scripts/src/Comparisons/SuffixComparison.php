@@ -16,10 +16,7 @@ final readonly class SuffixComparison implements ScriptComparison
     #[Override]
     public static function words(): array
     {
-        return [
-            'ENDS',
-            'WITH',
-        ];
+        return ['ENDS', 'WITH'];
     }
 
     #[Override]

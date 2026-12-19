@@ -90,12 +90,8 @@ final readonly class ClearRunValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'three clears in a row are found; two are not',
-                        [
-                            'tests/Fixtures/ClearRuns',
-                        ],
-                        [
-                            '21',
-                        ],
+                        ['tests/Fixtures/ClearRuns'],
+                        ['21'],
                         [],
                     ),
                 ];

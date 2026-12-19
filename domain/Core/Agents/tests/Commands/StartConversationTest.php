@@ -50,10 +50,7 @@ final class StartConversationTest extends EngineTestCase
                 __('agents.model.agent.default_local_name', ['number' => $localAgent->number]),
                 __('agents.model.agent.default_name', ['number' => $heldAgent->number]),
             ],
-            [
-                $localAgent->name,
-                $heldAgent->name,
-            ],
+            [$localAgent->name, $heldAgent->name],
         );
 
         $this->assertTrue($this->domain(AgentsApi::class)->isLocal($localAgent->id));

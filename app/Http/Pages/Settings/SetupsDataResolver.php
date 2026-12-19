@@ -81,10 +81,18 @@ final readonly class SetupsDataResolver implements PageResolver
 
         return match ($run->status) {
             SetupRunStatus::NotStarted => __('core.pages.settings.setups_index.line_of.not_started'),
-            SetupRunStatus::Completed => __('core.pages.settings.setups_index.line_of.completed_on', ['changed_on' => self::changedOn($run)]),
-            SetupRunStatus::Skipped => __('core.pages.settings.setups_index.line_of.skipped_on', ['changed_on' => self::changedOn($run)]),
-            SetupRunStatus::InProgress => __('core.pages.settings.setups_index.line_of.in_progress', ['progress' => $progress]),
-            SetupRunStatus::Restarted => __('core.pages.settings.setups_index.line_of.restarted', ['last_completed' => $lastCompleted->getOrElse($progress)]),
+            SetupRunStatus::Completed => __('core.pages.settings.setups_index.line_of.completed_on', [
+                'changed_on' => self::changedOn($run),
+            ]),
+            SetupRunStatus::Skipped => __('core.pages.settings.setups_index.line_of.skipped_on', [
+                'changed_on' => self::changedOn($run),
+            ]),
+            SetupRunStatus::InProgress => __('core.pages.settings.setups_index.line_of.in_progress', [
+                'progress' => $progress,
+            ]),
+            SetupRunStatus::Restarted => __('core.pages.settings.setups_index.line_of.restarted', [
+                'last_completed' => $lastCompleted->getOrElse($progress),
+            ]),
         };
     }
 

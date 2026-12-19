@@ -148,11 +148,7 @@ final readonly class PageSelectionValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.php',
-            '*.vue',
-            '*.ts',
-        ];
+        return ['*.php', '*.vue', '*.ts'];
     }
 
     /**
@@ -215,16 +211,10 @@ final readonly class PageSelectionValidator extends CodeValidator
             $declared = [...$shared];
 
             foreach ($pages as $page) {
-                $declared = [
-                    ...$declared,
-                    ...self::propsOf($page['name'], $classes),
-                ];
+                $declared = [...$declared, ...self::propsOf($page['name'], $classes)];
             }
 
-            $findings = [
-                ...$findings,
-                ...$this->selectionFindings($selection, $declared, $classes, $reads),
-            ];
+            $findings = [...$findings, ...$this->selectionFindings($selection, $declared, $classes, $reads)];
         }
 
         $findings = array_values(array_unique($findings));
@@ -324,10 +314,7 @@ final readonly class PageSelectionValidator extends CodeValidator
 
         foreach ($classes as $name => $class) {
             if ($class['isShared'] ?? false) {
-                $shared = [
-                    ...$shared,
-                    ...self::propsOf($name, $classes),
-                ];
+                $shared = [...$shared, ...self::propsOf($name, $classes)];
             }
         }
 
@@ -587,9 +574,7 @@ final readonly class PageSelectionValidator extends CodeValidator
 
         return array_values(array_map(static fn (array $match): array => [
             'trigger' => 'useProp',
-            'keys' => [
-                $match[1][0],
-            ],
+            'keys' => [$match[1][0]],
             'offset' => $match[0][1],
             'length' => strlen($match[0][0]),
         ], $matches));
@@ -743,10 +728,7 @@ final readonly class PageSelectionValidator extends CodeValidator
             foreach ($class['traits'] as $trait) {
                 $traitProps = isset($classes[$trait]) ? $classes[$trait]['props'] : [];
 
-                $declared = [
-                    ...$traitProps,
-                    ...$declared,
-                ];
+                $declared = [...$traitProps, ...$declared];
             }
 
             foreach ($declared as $propertyName) {
@@ -820,10 +802,7 @@ final readonly class PageSelectionValidator extends CodeValidator
                 $found[] = "{$at}".self::DOTTED_OBJECT.": {$key} builds {$root}";
             }
 
-            $found = [
-                ...$found,
-                ...self::siblingFindings($at, $root, $declared, $classes),
-            ];
+            $found = [...$found, ...self::siblingFindings($at, $root, $declared, $classes)];
 
             if ($this->isExcess($selection, $root, $reads)) {
                 $found[] = "{$at}".self::EXCESS_SELECTION.": {$root}";
@@ -876,10 +855,7 @@ final readonly class PageSelectionValidator extends CodeValidator
 
         foreach ($direct as $name) {
             if (isset($classes[$name]) && self::isResolver($name)) {
-                $nested = [
-                    ...$nested,
-                    ...$classes[$name]['uses'],
-                ];
+                $nested = [...$nested, ...$classes[$name]['uses']];
             }
         }
 
@@ -938,18 +914,14 @@ final readonly class PageSelectionValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a dotted key into a prop built whole is found, a root of its own is not',
-                        [
-                            self::FIXTURES.'/DottedObject',
-                        ],
+                        [self::FIXTURES.'/DottedObject'],
                         [
                             "{$dotted}/LayoutItems.vue:7\tdotted selection builds its whole root: layout.items builds layout",
                         ],
                     ),
                     new FixtureCase(
                         'a selection of a prop no page sends is found, whatever form it takes',
-                        [
-                            self::FIXTURES.'/UnknownKey',
-                        ],
+                        [self::FIXTURES.'/UnknownKey'],
                         [
                             "{$unknown}/Index.vue:16\tunknown key: no page declares mysteryDeferred",
                             "{$unknown}/Index.vue:19\tunknown key: no page declares mysteryVisible",
@@ -959,9 +931,7 @@ final readonly class PageSelectionValidator extends CodeValidator
                     ),
                     new FixtureCase(
                         'a prop loaded beside others that no file of its page reads is found',
-                        [
-                            self::FIXTURES.'/ExcessSelection',
-                        ],
+                        [self::FIXTURES.'/ExcessSelection'],
                         [
                             "{$excess}/Dialog.vue:7\tselection loads a prop no file of its pages reads: githubAccount",
                             "{$excess}/Dialog.vue:7\tselection loads a prop no file of its pages reads: latestImport",
@@ -969,12 +939,8 @@ final readonly class PageSelectionValidator extends CodeValidator
                     ),
                     new FixtureCase(
                         'a resolver that builds a sibling prop is found, one that builds nothing else is not',
-                        [
-                            self::FIXTURES.'/SiblingRead',
-                        ],
-                        [
-                            "{$sibling}/Index.vue:5\tselected resolver also builds a sibling: unreadCount builds members",
-                        ],
+                        [self::FIXTURES.'/SiblingRead'],
+                        ["{$sibling}/Index.vue:5\tselected resolver also builds a sibling: unreadCount builds members"],
                     ),
                 ];
             }

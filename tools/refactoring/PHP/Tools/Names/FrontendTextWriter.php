@@ -30,9 +30,7 @@ final class FrontendTextWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->writeTexts(...),
-        ];
+        return [$this->writeTexts(...)];
     }
 
     /**
@@ -102,7 +100,10 @@ final class FrontendTextWriter extends RefactorTool
         {
             public function test_only_the_texts_of_the_browser_are_written_by_their_whole_key(): void
             {
-                $language = new LanguageFile(['frontend.card.close' => 'Close', 'pages.index.title' => 'Notes']);
+                $language = new LanguageFile([
+                    'frontend.card.close' => 'Close',
+                    'pages.index.title' => 'Notes',
+                ]);
 
                 $this->assertSame(['notes.frontend.card.close' => 'Close'], FrontendTextWriter::frontendTextsOf('notes', $language));
             }

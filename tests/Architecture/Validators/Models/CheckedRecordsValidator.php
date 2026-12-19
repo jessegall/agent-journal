@@ -61,9 +61,7 @@ final readonly class CheckedRecordsValidator extends CodeValidator
     #[Override]
     public function codeFiles(): array
     {
-        return [
-            base_path('tests/Architecture/Support/HandedReadReader.php'),
-        ];
+        return [base_path('tests/Architecture/Support/HandedReadReader.php')];
     }
 
     /**
@@ -80,10 +78,7 @@ final readonly class CheckedRecordsValidator extends CodeValidator
             $name = $class->namespacedName?->toString() ?? '';
 
             if ($name !== '' && ParsedFile::extendsType($name, CommandHandler::class)) {
-                $faults = [
-                    ...$faults,
-                    ...self::handedReadsOf($class, $relative),
-                ];
+                $faults = [...$faults, ...self::handedReadsOf($class, $relative)];
             }
 
             if ($name === '' || ! ParsedFile::extendsType($name, Model::class)) {
@@ -92,10 +87,7 @@ final readonly class CheckedRecordsValidator extends CodeValidator
 
             foreach ($class->getMethods() as $method) {
                 if ($method->isPublic() && $method->name->toString() !== '__construct') {
-                    $faults = [
-                        ...$faults,
-                        ...self::faultsOf($class, $method, $relative, $imports),
-                    ];
+                    $faults = [...$faults, ...self::faultsOf($class, $method, $relative, $imports)];
                 }
             }
         }
@@ -398,10 +390,7 @@ final readonly class CheckedRecordsValidator extends CodeValidator
         $names = [];
 
         foreach (NodeIndex::find($statements, self::refusals(...)) as $node) {
-            $names = [
-                ...$names,
-                ...self::conditionNodesOf($node),
-            ];
+            $names = [...$names, ...self::conditionNodesOf($node)];
         }
 
         return $names;
@@ -436,9 +425,7 @@ final readonly class CheckedRecordsValidator extends CodeValidator
         }
 
         if ($node instanceof If_ || $node instanceof ElseIf_ || $node instanceof Ternary) {
-            return [
-                $node->cond,
-            ];
+            return [$node->cond];
         }
 
         return [];
@@ -471,9 +458,7 @@ final readonly class CheckedRecordsValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a list a model only checks, or a list a handler reads with a query to hand in, is found; a list it stores, attaches, a report from outside or a list the command names is kept',
-                        [
-                            'tests/Fixtures/CheckedRecordsValidator',
-                        ],
+                        ['tests/Fixtures/CheckedRecordsValidator'],
                         [
                             "tests/Fixtures/CheckedRecordsValidator/Lock.php:11\tLock::create takes heldLocks only to check it",
                             "tests/Fixtures/CheckedRecordsValidator/Lock.php:32\tLock::extend takes others only to check it",
@@ -482,9 +467,7 @@ final readonly class CheckedRecordsValidator extends CodeValidator
                     ),
                     new FixtureCase(
                         'a record or an Option a handler reads with a query or a scope and hands to its model is found and moved into the model when the model method is handed what the read takes; a read by ids, or one handed to another class, is kept',
-                        [
-                            'tests/Fixtures/HandedReads',
-                        ],
+                        ['tests/Fixtures/HandedReads'],
                         [
                             "tests/Fixtures/HandedReads/MarkHandler.php:13\tMarkHandler::handle reads newer with a query to hand it in",
                             "tests/Fixtures/HandedReads/MarkHandler.php:22\tMarkHandler::handle reads previous with a query to hand it in",

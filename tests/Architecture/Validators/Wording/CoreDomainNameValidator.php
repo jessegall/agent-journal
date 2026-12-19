@@ -62,11 +62,7 @@ final readonly class CoreDomainNameValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.php',
-            '*.ts',
-            '*.vue',
-        ];
+        return ['*.php', '*.ts', '*.vue'];
     }
 
     /**
@@ -75,11 +71,7 @@ final readonly class CoreDomainNameValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('app'),
-            base_path('resources/js'),
-            ...self::domainCode(),
-        ];
+        return [base_path('app'), base_path('resources/js'), ...self::domainCode()];
     }
 
     /**
@@ -89,11 +81,7 @@ final readonly class CoreDomainNameValidator extends CodeValidator
     public function collect(ParsedFile $file): array
     {
         if (self::regexMatch(self::DOMAIN_CLASS, $file->path, $found) === 1) {
-            return [
-                [
-                    'domain' => $found[1],
-                ],
-            ];
+            return [['domain' => $found[1]]];
         }
 
         if (! self::isCore($file->path)) {
@@ -102,10 +90,7 @@ final readonly class CoreDomainNameValidator extends CodeValidator
 
         $relative = ltrim(Str::after($file->path, base_path()), '/');
 
-        return [
-            ...self::shellFileOf($file->path, $relative),
-            ...self::namesIn($file, $relative),
-        ];
+        return [...self::shellFileOf($file->path, $relative), ...self::namesIn($file, $relative)];
     }
 
     /**
@@ -228,9 +213,7 @@ final readonly class CoreDomainNameValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a folder, a header, a value of the app context and a shell file of a domain are found; its word in a sentence or a label is not',
-                        [
-                            'tests/Fixtures/CoreDomainNames',
-                        ],
+                        ['tests/Fixtures/CoreDomainNames'],
                         [
                             "tests/Fixtures/CoreDomainNames/app/AppContextData.php:9\t\$shelves",
                             "tests/Fixtures/CoreDomainNames/app/FolderReader.php:19\tshelves/",

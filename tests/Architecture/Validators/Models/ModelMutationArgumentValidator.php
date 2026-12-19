@@ -30,13 +30,7 @@ final readonly class ModelMutationArgumentValidator extends CodeValidator
     /**
      * The calls that change the record they are made on.
      */
-    private const array CHANGE_CALLS = [
-        'save',
-        'delete',
-        'raise',
-        'fillFromData',
-        'changeState',
-    ];
+    private const array CHANGE_CALLS = ['save', 'delete', 'raise', 'fillFromData', 'changeState'];
 
     // ----------[ Rule ]----------
 
@@ -154,13 +148,8 @@ final readonly class ModelMutationArgumentValidator extends CodeValidator
                     new FixtureCase(
                         'a change taking an id, by name or as an Option it writes into an id column, is found; a model, a '
                             .'loose value and a read are kept',
-                        [
-                            'tests/Fixtures/ModelMutationArgumentValidator',
-                        ],
-                        [
-                            "12\tLamp::moveTo takes the id roomId",
-                            "40\tLamp::hang takes hook as hook_id",
-                        ],
+                        ['tests/Fixtures/ModelMutationArgumentValidator'],
+                        ["12\tLamp::moveTo takes the id roomId", "40\tLamp::hang takes hook as hook_id"],
                     ),
                 ];
             }

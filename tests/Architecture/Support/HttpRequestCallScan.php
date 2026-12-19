@@ -23,32 +23,17 @@ final readonly class HttpRequestCallScan
     /**
      * The verbs.
      */
-    private const array VERBS = [
-        'get',
-        'post',
-        'put',
-        'patch',
-        'delete',
-        'head',
-    ];
+    private const array VERBS = ['get', 'post', 'put', 'patch', 'delete', 'head'];
 
     /**
      * The body verbs.
      */
-    private const array BODY_VERBS = [
-        'post',
-        'put',
-        'patch',
-        'delete',
-    ];
+    private const array BODY_VERBS = ['post', 'put', 'patch', 'delete'];
 
     /**
      * The client types.
      */
-    private const array CLIENT_TYPES = [
-        'Factory',
-        'PendingRequest',
-    ];
+    private const array CLIENT_TYPES = ['Factory', 'PendingRequest'];
 
     /**
      * @param  ClassLike  $class

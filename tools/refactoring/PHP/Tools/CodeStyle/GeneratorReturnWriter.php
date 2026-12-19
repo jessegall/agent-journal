@@ -30,9 +30,7 @@ final class GeneratorReturnWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->typeGenerators(...),
-        ];
+        return [$this->typeGenerators(...)];
     }
 
     /**
@@ -98,9 +96,7 @@ final class GeneratorReturnWriter extends RefactorTool
                     new ToolFixtureCase(
                         'A method that yields returns Generator.',
                         new GeneratorReturnWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/GeneratorReturns/Shelf.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/GeneratorReturns/Shelf.php'],
                     ),
                 ];
             }

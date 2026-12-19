@@ -99,18 +99,14 @@ final readonly class ModelCreateDefaultValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'fixed values set in create are found, also beside declared defaults; a given value and an enum case are not',
-                        [
-                            'tests/Fixtures/ModelCreateDefaultValidator',
-                        ],
+                        ['tests/Fixtures/ModelCreateDefaultValidator'],
                         [
                             "28\tCrate sets count in create",
                             "29\tCrate sets size in create",
                             "21\tShelf sets note in create",
                             "22\tShelf sets isLocked in create",
                         ],
-                        [
-                            "29\tCrate sets size in create",
-                        ],
+                        ["29\tCrate sets size in create"],
                     ),
                 ];
             }

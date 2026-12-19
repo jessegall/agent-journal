@@ -63,7 +63,10 @@ final readonly class FileReaderDataResolver implements PageResolver
         $name = $this->names->nameOf($upload->actorId);
         $time = $upload->createdAt->isoFormat(__('chat.files.reader.uploaded_at_format'));
 
-        return __('chat.files.reader.uploaded_by_value', ['name' => $name, 'time' => $time]);
+        return __('chat.files.reader.uploaded_by_value', [
+            'name' => $name,
+            'time' => $time,
+        ]);
     }
 
     /**

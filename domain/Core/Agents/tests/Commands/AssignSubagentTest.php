@@ -103,11 +103,7 @@ final class AssignSubagentTest extends EngineTestCase
     {
         $accountId = $this->codexAccount('Agents');
 
-        return [
-            $this->agentOn($accountId),
-            $this->agentOn($accountId),
-            $this->agentOn($accountId),
-        ];
+        return [$this->agentOn($accountId), $this->agentOn($accountId), $this->agentOn($accountId)];
     }
 
     /**

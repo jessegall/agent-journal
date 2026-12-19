@@ -43,9 +43,7 @@ final class DomainSwitch extends RootModel
      *
      * @var array<string, mixed>
      */
-    protected $attributes = [
-        'is_on' => true,
-    ];
+    protected $attributes = ['is_on' => true];
 
     /**
      * @return array<string, string>
@@ -53,9 +51,7 @@ final class DomainSwitch extends RootModel
     #[Override]
     protected function casts(): array
     {
-        return [
-            'is_on' => 'boolean',
-        ];
+        return ['is_on' => 'boolean'];
     }
 
     // ----------[ Constructors ]----------

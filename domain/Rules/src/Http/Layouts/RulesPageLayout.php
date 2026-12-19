@@ -79,9 +79,7 @@ abstract class RulesPageLayout extends ListPageLayout
         $title = __('rules.creation_forms.title');
         $submit = __('rules.creation_forms.submit');
 
-        return [
-            CreationFormData::forCommand(CreateRuleCommand::class, 'rules.create', $title, $fields, $submit),
-        ];
+        return [CreationFormData::forCommand(CreateRuleCommand::class, 'rules.create', $title, $fields, $submit)];
     }
 
     /**

@@ -81,20 +81,14 @@ final readonly class ProjectDockerDaemonLauncher
         $start = new ContainerStart(
             image: self::IMAGE,
             name: $folder->daemonName(),
-            command: [
-                'dockerd',
-                '--host=unix://'.self::SOCKET_FOLDER.'/docker.sock',
-                '--group=0',
-            ],
+            command: ['dockerd', '--host=unix://'.self::SOCKET_FOLDER.'/docker.sock', '--group=0'],
             mounts: [
                 Mount::writable($folder->socket(), self::SOCKET_FOLDER),
                 Mount::writable($folder->dataVolume(), self::DATA_FOLDER),
                 Mount::mask(self::ROOTFUL_DATA_FOLDER),
                 ...$projectMounts,
             ],
-            labels: [
-                self::WRITER_LABEL => $writerId,
-            ],
+            labels: [self::WRITER_LABEL => $writerId],
         );
 
         $this->docker->startContainer($start->asDockerDaemonOn($writerId));

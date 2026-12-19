@@ -35,12 +35,12 @@ final class CreateChatMarkToolTest extends EngineTestCase
     {
         $chat = $this->chat();
 
-        foreach ([
-            'record',
-            'stopped',
-            'using',
-        ] as $type) {
-            JournalServer::tool(CreateChatMarkTool::class, ['inbox' => $chat->id, 'type' => $type, 'subject' => 'Bash'])
+        foreach (['record', 'stopped', 'using'] as $type) {
+            JournalServer::tool(CreateChatMarkTool::class, [
+                'inbox' => $chat->id,
+                'type' => $type,
+                'subject' => 'Bash',
+            ])
                 ->assertHasErrors();
         }
 

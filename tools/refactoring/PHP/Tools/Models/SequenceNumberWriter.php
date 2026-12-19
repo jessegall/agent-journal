@@ -47,10 +47,7 @@ final class SequenceNumberWriter extends RefactorTool
     /**
      * The words of the files that can number a column by hand.
      */
-    private const array MENTIONS = [
-        'NumberAllocator::',
-        "->max('",
-    ];
+    private const array MENTIONS = ['NumberAllocator::', "->max('"];
 
     /**
      * The relation type whose records a number counts among.
@@ -70,10 +67,7 @@ final class SequenceNumberWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->writeAttributes(...),
-            UnusedImportDropper::class,
-        ];
+        return [$this->writeAttributes(...), UnusedImportDropper::class];
     }
 
     /**
@@ -298,17 +292,12 @@ final class SequenceNumberWriter extends RefactorTool
             return;
         }
 
-        $arguments = [
-            new Arg(new String_($column)),
-        ];
+        $arguments = [new Arg(new String_($column))];
 
         $short = ClassNameText::shortName(SequenceNumber::class);
         $name = new Name($short, ['resolvedName' => new FullyQualified(SequenceNumber::class)]);
 
-        $class->attrGroups = [
-            ...$class->attrGroups,
-            new AttributeGroup([new Attribute($name, $arguments)]),
-        ];
+        $class->attrGroups = [...$class->attrGroups, new AttributeGroup([new Attribute($name, $arguments)])];
 
         $file->import(SequenceNumber::class);
     }

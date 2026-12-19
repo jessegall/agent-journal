@@ -86,13 +86,7 @@ final readonly class CopiedFunctionValidator extends CodeValidator
     /**
      * Generated and test folders, which are not written by hand.
      */
-    private const array SKIPPED = [
-        '/generated/',
-        '/actions/',
-        '/routes/',
-        '/testing/',
-        '.test.ts',
-    ];
+    private const array SKIPPED = ['/generated/', '/actions/', '/routes/', '/testing/', '.test.ts'];
 
     // ----------[ Rule ]----------
 
@@ -111,10 +105,7 @@ final readonly class CopiedFunctionValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.ts',
-            '*.vue',
-        ];
+        return ['*.ts', '*.vue'];
     }
 
     /**
@@ -123,10 +114,7 @@ final readonly class CopiedFunctionValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('resources/js'),
-            base_path('domain'),
-        ];
+        return [base_path('resources/js'), base_path('domain')];
     }
 
     /**

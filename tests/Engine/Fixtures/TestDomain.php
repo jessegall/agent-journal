@@ -93,9 +93,7 @@ final readonly class TestDomain implements Domain, RunSubjectResolverProvider
     #[Override]
     public function recordTypes(): array
     {
-        return [
-            'box' => Box::class,
-        ];
+        return ['box' => Box::class];
     }
 
     #[Override]
@@ -140,8 +138,6 @@ final readonly class TestDomain implements Domain, RunSubjectResolverProvider
     #[Override]
     public function runSubjectResolvers(): array
     {
-        return [
-            BoxRunSubjectResolver::class,
-        ];
+        return [BoxRunSubjectResolver::class];
     }
 }

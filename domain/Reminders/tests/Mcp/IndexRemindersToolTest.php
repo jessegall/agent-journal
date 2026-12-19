@@ -18,10 +18,7 @@ final class IndexRemindersToolTest extends EngineTestCase
     {
         $this->actor();
 
-        foreach ([
-            'Release',
-            'Callback',
-        ] as $title) {
+        foreach (['Release', 'Callback'] as $title) {
             $this->domain(RemindersApi::class)->create(
                 title: $title,
                 dueAt: CarbonImmutable::parse('2026-12-24T09:00:00+00:00'),

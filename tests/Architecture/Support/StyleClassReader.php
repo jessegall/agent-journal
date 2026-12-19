@@ -65,10 +65,7 @@ final readonly class StyleClassReader
     {
         $bound = $element->attribute(':class')->value ?? $element->attribute('v-bind:class')->value ?? '';
 
-        $classes = [
-            ...self::fixedClassesOf($element),
-            ...self::split(self::boundWords($bound)),
-        ];
+        $classes = [...self::fixedClassesOf($element), ...self::split(self::boundWords($bound))];
 
         sort($classes);
 

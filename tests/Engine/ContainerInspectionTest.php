@@ -86,9 +86,7 @@ final class ContainerInspectionTest extends EngineTestCase
             ],
             'Config' => [
                 'Image' => 'sha256:wanted',
-                'Cmd' => [
-                    'sleep',
-                ],
+                'Cmd' => ['sleep'],
                 'WorkingDir' => '',
                 'Labels' => $labels,
             ],

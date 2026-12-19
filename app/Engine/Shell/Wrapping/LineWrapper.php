@@ -146,9 +146,7 @@ final readonly class LineWrapper
      */
     private function prefixOf(CommandSegment $segment, WrappedSegmentData $wrapped): string
     {
-        $words = [
-            self::WRAPPER,
-        ];
+        $words = [self::WRAPPER];
 
         if ($segment->join->is(Join::Background)) {
             $words[] = self::DETACH_OPTION;

@@ -477,7 +477,10 @@ final readonly class IntegrationClient
             ->acceptJson()
             ->connectTimeout(self::CONNECT_SECONDS_LIMIT)
             ->timeout(self::SECONDS_LIMIT)
-            ->withOptions(['decode_content' => true, 'progress' => $limit]);
+            ->withOptions([
+                'decode_content' => true,
+                'progress' => $limit,
+            ]);
     }
 
     /**

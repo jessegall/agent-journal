@@ -49,11 +49,7 @@ final readonly class ConstructorParameterRemover
 
                         $file->markChanged();
 
-                        $removed[] = [
-                            $file,
-                            $class,
-                            $parameter,
-                        ];
+                        $removed[] = [$file, $class, $parameter];
                     }
                 }
             }

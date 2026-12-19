@@ -66,10 +66,7 @@ final readonly class MenuActionParityValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.php',
-            self::TABLE_FILE,
-        ];
+        return ['*.php', self::TABLE_FILE];
     }
 
     /**
@@ -324,9 +321,7 @@ final readonly class MenuActionParityValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'an action without its executor, an executor without its action and one that takes another type are found',
-                        [
-                            'tests/Fixtures/MenuActionParity',
-                        ],
+                        ['tests/Fixtures/MenuActionParity'],
                         [
                             'notes.pin: PinNoteMenuActionData (tests/Fixtures/MenuActionParity/Domain/Notes/PinNoteMenuActionData.php) has no executor in the menuActions.ts of its owner',
                             'notes.share: the executor in tests/Fixtures/MenuActionParity/Domain/Notes/resources/js/menuActions.ts takes ArchiveNoteMenuActionData, not ShareNoteMenuActionData',

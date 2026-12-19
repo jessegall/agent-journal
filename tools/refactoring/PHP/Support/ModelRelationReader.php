@@ -27,12 +27,7 @@ final class ModelRelationReader
     /**
      * The relation kinds read.
      */
-    public const array TYPES = [
-        'belongsTo',
-        'hasMany',
-        'hasOne',
-        'belongsToMany',
-    ];
+    public const array TYPES = ['belongsTo', 'hasMany', 'hasOne', 'belongsToMany'];
 
     /**
      * Each plain relation of the class: [method, kind, related class, string arguments after the class as written, by

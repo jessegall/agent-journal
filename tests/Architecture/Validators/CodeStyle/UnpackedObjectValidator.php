@@ -322,12 +322,8 @@ final readonly class UnpackedObjectValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a private method handed properties of one object by every call is found',
-                        [
-                            'tests/Fixtures/UnpackedObjects/NoteWriter.php',
-                        ],
-                        [
-                            "25\tlineOf() takes properties of one object",
-                        ],
+                        ['tests/Fixtures/UnpackedObjects/NoteWriter.php'],
+                        ["25\tlineOf() takes properties of one object"],
                     ),
                 ];
             }

@@ -42,7 +42,10 @@ final class OpenScriptChatControllerTest extends EngineTestCase
         $chat = $this->domain(InboxesApi::class)->forActor($actor)->sole();
 
         $this->get(route('scripts.chat', $script->id))
-            ->assertRedirect(route('scripts.chat.show', ['script' => $script->id, 'inbox' => $chat->id]));
+            ->assertRedirect(route('scripts.chat.show', [
+                'script' => $script->id,
+                'inbox' => $chat->id,
+            ]));
 
         $this->actor();
 

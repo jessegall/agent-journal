@@ -28,10 +28,7 @@ final class StartLocalProjectRequest extends FormRequest
     {
         return [
             ...self::nextAddressRules(),
-            self::STARTS_CHAT => [
-                'sometimes',
-                'boolean',
-            ],
+            self::STARTS_CHAT => ['sometimes', 'boolean'],
         ];
     }
 

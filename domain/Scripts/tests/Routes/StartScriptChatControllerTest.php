@@ -43,14 +43,20 @@ final class StartScriptChatControllerTest extends EngineTestCase
 
         $chat = $this->domain(InboxesApi::class)->forActor($actor)->sole();
 
-        $response->assertRedirect(route('scripts.chat.show', ['script' => $script->id, 'inbox' => $chat->id]));
+        $response->assertRedirect(route('scripts.chat.show', [
+            'script' => $script->id,
+            'inbox' => $chat->id,
+        ]));
+
         $this->assertContains(self::MESSAGE, array_map(static fn (MessageResource $message): string => $message->body, $this->messagesIn($chat->id)));
 
         $links = $this->app->make(LinkReader::class)->of(RecordReference::to(Script::class, $script->id));
 
         $this->assertSame([$chat->id], $links->where('source_id', $chat->id)->pluck('source_id')->all());
 
-        $agentIds = array_values(array_diff($this->domain(InboxesApi::class)->memberIdsOf($chat->id), [$actor->getKey()]));
+        $agentIds = array_values(array_diff($this->domain(InboxesApi::class)->memberIdsOf($chat->id), [
+            $actor->getKey(),
+        ]));
 
         $profile = $this->domain(ProfilesApi::class)->forAgent($agentIds[0])->get();
         $agent = Agent::query()->forActorIds([$agentIds[0]])->sole();
@@ -59,16 +65,8 @@ final class StartScriptChatControllerTest extends EngineTestCase
         $this->assertSame(new CodexAccountProvider()->everydayModel()->key(), $profile->model);
 
         $this->assertSame(
-            [
-                $agent->driver::provider(),
-                $agent->model->key(),
-                $agent->effort->key(),
-            ],
-            [
-                $profile->program::class,
-                $profile->model,
-                $profile->effort,
-            ],
+            [$agent->driver::provider(), $agent->model->key(), $agent->effort->key()],
+            [$profile->program::class, $profile->model, $profile->effort],
         );
     }
 

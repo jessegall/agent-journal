@@ -42,20 +42,12 @@ final readonly class StaticFactoryScan extends CodeValidator
      * The Reflector's static answers that make no Reflector, so a class the container builds asks them of the
      * Reflector itself: whether a name loads, what keeps it from loading and what it stands below.
      */
-    private const array NOT_FACTORIES = [
-        'exists',
-        'isStrictSubtype',
-        'matchesType',
-        'missingTypeOf',
-    ];
+    private const array NOT_FACTORIES = ['exists', 'isStrictSubtype', 'matchesType', 'missingTypeOf'];
 
     /**
      * The types a class is handed by whoever makes it, never by the container: a closure and a query.
      */
-    private const array HANDED_TYPES = [
-        'Closure',
-        'Builder',
-    ];
+    private const array HANDED_TYPES = ['Closure', 'Builder'];
 
     // ----------[ Rule ]----------
 
@@ -304,10 +296,7 @@ final readonly class StaticFactoryScan extends CodeValidator
              */
             private function findings(string $reason): array
             {
-                $folders = [
-                    app_path(),
-                    ...DomainFileReader::domainCode(),
-                ];
+                $folders = [app_path(), ...DomainFileReader::domainCode()];
 
                 $lines = [];
 

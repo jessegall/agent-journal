@@ -34,10 +34,7 @@ final readonly class TriedCase
         $refusals = array_merge(...array_map(self::reasonsOf(...), $responses));
         $lines = array_column(self::ofType(ContextLine::class, $values), 'text');
 
-        $outputs = [
-            ...$lines,
-            ...$refusals,
-        ];
+        $outputs = [...$lines, ...$refusals];
 
         $outcome = $this->outcomeOf($responses);
 

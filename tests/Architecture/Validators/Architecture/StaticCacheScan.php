@@ -166,11 +166,7 @@ final readonly class StaticCacheScan extends CodeValidator
                 $actual = array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found);
 
                 $this->assertSame(
-                    [
-                        'ReportBookcase:23',
-                        'ReportBookcase:25',
-                        'ReportBookcase:27',
-                    ],
+                    ['ReportBookcase:23', 'ReportBookcase:25', 'ReportBookcase:27'],
                     $actual,
                 );
             }

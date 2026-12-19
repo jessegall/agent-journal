@@ -56,11 +56,7 @@ final class ConstructorOrderReader
             $sorted = self::sorted($setUp['statements'], $setUp['record']);
 
             if ($sorted !== null && $sorted !== $setUp['statements']) {
-                $found[] = [
-                    $method,
-                    $setUp['statements'],
-                    $sorted,
-                ];
+                $found[] = [$method, $setUp['statements'], $sorted];
             }
         }
 
@@ -121,17 +117,10 @@ final class ConstructorOrderReader
                 return null;
             }
 
-            $ranked[] = [
-                self::ORDER[$type],
-                $index,
-                $statement,
-            ];
+            $ranked[] = [self::ORDER[$type], $index, $statement];
         }
 
-        usort($ranked, static fn (array $first, array $second): int => [
-            $first[0],
-            $first[1],
-        ] <=> [
+        usort($ranked, static fn (array $first, array $second): int => [$first[0], $first[1]] <=> [
             $second[0],
             $second[1],
         ]);

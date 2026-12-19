@@ -23,8 +23,6 @@ final class DeleteTaskTool extends CommandTool
     #[Override]
     public function schema(JsonSchema $schema): array
     {
-        return [
-            'task' => $schema->string()->description(__('tasks.mcp.tools.delete.task.description'))->required(),
-        ];
+        return ['task' => $schema->string()->description(__('tasks.mcp.tools.delete.task.description'))->required()];
     }
 }

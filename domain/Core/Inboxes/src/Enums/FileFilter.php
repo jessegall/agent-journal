@@ -26,17 +26,7 @@ enum FileFilter: string implements ListFilter
     /**
      * The extensions of the files read as documents.
      */
-    private const array DOCUMENT_EXTENSIONS = [
-        'md',
-        'markdown',
-        'txt',
-        'pdf',
-        'doc',
-        'docx',
-        'odt',
-        'rtf',
-        'csv',
-    ];
+    private const array DOCUMENT_EXTENSIONS = ['md', 'markdown', 'txt', 'pdf', 'doc', 'docx', 'odt', 'rtf', 'csv'];
 
     /**
      * {@inheritDoc}
@@ -75,16 +65,8 @@ enum FileFilter: string implements ListFilter
      */
     private static function remainingScopes(): array
     {
-        $extensions = [
-            ...self::DOCUMENT_EXTENSIONS,
-            ...CodeLanguage::extensionsOfAll(),
-        ];
+        $extensions = [...self::DOCUMENT_EXTENSIONS, ...CodeLanguage::extensionsOfAll()];
 
-        return [
-            'withoutTypes' => [
-                FilePreviewType::IMAGE_MIME_PREFIX,
-                $extensions,
-            ],
-        ];
+        return ['withoutTypes' => [FilePreviewType::IMAGE_MIME_PREFIX, $extensions]];
     }
 }

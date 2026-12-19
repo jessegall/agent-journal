@@ -13,12 +13,7 @@ final readonly class ScreenMove
     /**
      * The action types that end the installer or step back out of a screen.
      */
-    private const array LEAVING = [
-        'quit',
-        'go_back',
-        'close',
-        'cancel',
-    ];
+    private const array LEAVING = ['quit', 'go_back', 'close', 'cancel'];
 
     /**
      * The action types that go on, back or out, which every screen shares.

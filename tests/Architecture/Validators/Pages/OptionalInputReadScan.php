@@ -36,20 +36,12 @@ final readonly class OptionalInputReadScan extends CodeValidator
     /**
      * The presence validations.
      */
-    private const array PRESENCE_VALIDATIONS = [
-        'filled',
-        'has',
-    ];
+    private const array PRESENCE_VALIDATIONS = ['filled', 'has'];
 
     /**
      * The input reads.
      */
-    private const array INPUT_READS = [
-        'string',
-        'input',
-        'query',
-        'str',
-    ];
+    private const array INPUT_READS = ['string', 'input', 'query', 'str'];
 
     /**
      * The fault.
@@ -150,10 +142,7 @@ final readonly class OptionalInputReadScan extends CodeValidator
             return false;
         }
 
-        $sides = [
-            $condition->left,
-            $condition->right,
-        ];
+        $sides = [$condition->left, $condition->right];
 
         $hasEmptyString = array_any($sides, self::isEmptyString(...));
         $readSide = array_values(array_filter($sides, fn (Node $side) => ! self::isEmptyString($side)))[0] ?? null;
@@ -272,10 +261,7 @@ final readonly class OptionalInputReadScan extends CodeValidator
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
             public function test_no_request_reads_an_optional_field_by_hand(): void
             {
-                $folders = [
-                    base_path('app'),
-                    ...DomainFileReader::domainCode(),
-                ];
+                $folders = [base_path('app'), ...DomainFileReader::domainCode()];
 
                 $this->assertNoResults($this->faultsIn($folders), 'Read each through ParsesOptionalInput: ');
             }

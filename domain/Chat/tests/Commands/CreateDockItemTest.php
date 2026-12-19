@@ -50,9 +50,7 @@ final class CreateDockItemTest extends EngineTestCase
 
         $this->dispatch(new UpdateDockItemCommand($inboxId, $pinned->id, UpdateDockItemData::from([
             'version' => 1,
-            'state' => [
-                'isPinned' => true,
-            ],
+            'state' => ['isPinned' => true],
         ])));
 
         $this->travel(1)->seconds();
@@ -75,9 +73,7 @@ final class CreateDockItemTest extends EngineTestCase
 
             $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
                 'version' => 1,
-                'state' => [
-                    'isPinned' => true,
-                ],
+                'state' => ['isPinned' => true],
             ])));
         }
 
@@ -109,7 +105,9 @@ final class CreateDockItemTest extends EngineTestCase
         $question = $this->question();
         $record = RecordReference::to(Question::class, $question->id)->toText();
 
-        $docked = $this->dispatch(new CreateDockItemCommand($chat->id, CreateDockItemData::from(['record' => $record])));
+        $docked = $this->dispatch(new CreateDockItemCommand($chat->id, CreateDockItemData::from([
+            'record' => $record,
+        ])));
 
         $this->assertTrue($this->storedDockItem($docked->id)->is_waiting);
     }

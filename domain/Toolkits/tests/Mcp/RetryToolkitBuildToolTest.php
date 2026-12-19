@@ -59,6 +59,8 @@ final class RetryToolkitBuildToolTest extends EngineTestCase
 
         $build = $this->buildsOf(['demo-kit@1'])->sole();
 
-        JournalServer::tool(RetryToolkitBuildTool::class, ['build' => $build->id])->assertHasErrors([ToolkitRefused::buildReady()->getMessage()]);
+        JournalServer::tool(RetryToolkitBuildTool::class, ['build' => $build->id])->assertHasErrors([
+            ToolkitRefused::buildReady()->getMessage(),
+        ]);
     }
 }

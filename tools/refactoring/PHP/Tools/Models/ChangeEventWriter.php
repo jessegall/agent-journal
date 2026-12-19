@@ -36,10 +36,7 @@ final class ChangeEventWriter extends RefactorTool implements ArgumentReceiver
     /**
      * The methods that change the record as a whole, whose event is the general one.
      */
-    private const array GENERAL_CHANGES = [
-        'updateWith',
-        'create',
-    ];
+    private const array GENERAL_CHANGES = ['updateWith', 'create'];
 
     /**
      * @param  array<string, string>  $events  the event of each change, by "<Model>::<method>"
@@ -73,9 +70,7 @@ final class ChangeEventWriter extends RefactorTool implements ArgumentReceiver
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->raiseChangeEvents(...),
-        ];
+        return [$this->raiseChangeEvents(...)];
     }
 
     /**

@@ -31,8 +31,6 @@ final readonly class OpenPage extends ItemAction
     #[Override]
     public function values(): array
     {
-        return [
-            'address' => $this->address,
-        ];
+        return ['address' => $this->address];
     }
 }

@@ -159,12 +159,6 @@ final class ChildScreenRegistry
      */
     private static function byPosition(string $first, string $second): int
     {
-        return [
-            $first::position(),
-            $first::key(),
-        ] <=> [
-            $second::position(),
-            $second::key(),
-        ];
+        return [$first::position(), $first::key()] <=> [$second::position(), $second::key()];
     }
 }

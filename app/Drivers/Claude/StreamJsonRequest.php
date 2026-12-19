@@ -24,9 +24,7 @@ final class StreamJsonRequest
         return [
             'type' => 'control_request',
             'request_id' => self::INITIALIZE,
-            'request' => [
-                'subtype' => self::INITIALIZE,
-            ],
+            'request' => ['subtype' => self::INITIALIZE],
         ];
     }
 

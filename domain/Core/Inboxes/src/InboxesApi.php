@@ -678,7 +678,10 @@ final readonly class InboxesApi implements DomainApi
      */
     public function createMessage(string $inboxId, string $body, array $files = []): MessageResource
     {
-        $data = CreateMessageData::from(['body' => $body, 'files' => $files]);
+        $data = CreateMessageData::from([
+            'body' => $body,
+            'files' => $files,
+        ]);
 
         return $this->commands->dispatch(new CreateMessageCommand($inboxId, $data));
     }
@@ -699,7 +702,10 @@ final readonly class InboxesApi implements DomainApi
         array $files = [],
         Option $repliesToMessageId = new None(),
     ): MessageResource {
-        $data = CreateMessageData::from(['body' => $body, 'files' => $files]);
+        $data = CreateMessageData::from([
+            'body' => $body,
+            'files' => $files,
+        ]);
 
         return $this->commands->dispatch(new CreateMessageCommand($inboxId, $data, $repliesToMessageId));
     }
@@ -721,10 +727,15 @@ final readonly class InboxesApi implements DomainApi
         array $files = [],
         Option $repliesToMessageId = new None(),
     ): MessageResource {
+        $data = CreateMessageData::from([
+            'body' => $body,
+            'files' => $files,
+        ]);
+
         $command = new WriteTurnReplyCommand(
             $inboxId,
             $origin->runId,
-            CreateMessageData::from(['body' => $body, 'files' => $files]),
+            $data,
             false,
             $repliesToMessageId,
         );
@@ -754,10 +765,15 @@ final readonly class InboxesApi implements DomainApi
         array $files = [],
         Option $closingHookId = new None(),
     ): Option {
+        $data = CreateMessageData::from([
+            'body' => $body,
+            'files' => $files,
+        ]);
+
         $command = new WriteTurnReplyCommand(
             $inboxId,
             $origin->runId,
-            CreateMessageData::from(['body' => $body, 'files' => $files]),
+            $data,
             $requiresQuestion,
             None::create(),
             Some::create($turnId),

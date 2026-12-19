@@ -22,7 +22,11 @@ final class IntegrationListPageTest extends EngineTestCase
         $this->fakeGithub();
 
         $account = $this->readyAccount($this->actor());
-        $address = route('integrations.list', ['integration' => $account->id, 'tool' => 'repositories']);
+
+        $address = route('integrations.list', [
+            'integration' => $account->id,
+            'tool' => 'repositories',
+        ]);
 
         $this->get(route('integrations.show', $account->id))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.sections.0.lines.0.href', $address));
@@ -42,7 +46,10 @@ final class IntegrationListPageTest extends EngineTestCase
 
         Http::fake();
 
-        $this->get(route('integrations.list', ['integration' => $account->id, 'tool' => 'repositories']))
+        $this->get(route('integrations.list', [
+            'integration' => $account->id,
+            'tool' => 'repositories',
+        ]))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->where('reader.facts.0', __('integrations.not_ready.approval_needed')));
 

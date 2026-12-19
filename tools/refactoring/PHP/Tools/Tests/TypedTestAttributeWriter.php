@@ -37,10 +37,7 @@ final class TypedTestAttributeWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->writeTypedAttributes(...),
-            UnusedImportDropper::class,
-        ];
+        return [$this->writeTypedAttributes(...), UnusedImportDropper::class];
     }
 
     /**
@@ -48,10 +45,7 @@ final class TypedTestAttributeWriter extends RefactorTool
      */
     private function writeTypedAttributes(CodebaseTree $tree): void
     {
-        $mentions = [
-            'Tests(',
-            'EngineTest(',
-        ];
+        $mentions = ['Tests(', 'EngineTest('];
 
         foreach ($tree->nodesOf(Class_::class, $mentions) as [$file, $class]) {
             foreach ($class->attrGroups as $group) {

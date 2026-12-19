@@ -41,10 +41,7 @@ final readonly class GuessedStatusValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('app/Http'),
-            ...self::domainFolders('src/Http'),
-        ];
+        return [base_path('app/Http'), ...self::domainFolders('src/Http')];
     }
 
     /**
@@ -95,9 +92,7 @@ final readonly class GuessedStatusValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a method and a local that join two sources to choose a label are found; one fact read, a filter, a source with a given value and a value only handed on are not',
-                        [
-                            'tests/Fixtures/GuessedStatuses',
-                        ],
+                        ['tests/Fixtures/GuessedStatuses'],
                         [
                             "91\tLampBarResolver::isGlowing joins lamps, power",
                             "34\tLampBarResolver::shortLabel \$isHidden joins lamps, shades",

@@ -134,7 +134,9 @@ final class ToolkitResolverTest extends EngineTestCase
     public function test_steps_that_share_no_platform_are_refused(): void
     {
         $source = $this->searchCatalogue()->step('rg-files@1', [], ['linux/amd64'])
-            ->kit('web@1', ['jq@1'], ['search@1'])->tool('jq@1', 'jq-files@1', ['jq'])->step('jq-files@1', [], ['linux/arm64']);
+            ->kit('web@1', ['jq@1'], ['search@1'])->tool('jq@1', 'jq-files@1', ['jq'])->step('jq-files@1', [], [
+                'linux/arm64',
+            ]);
 
         $this->assertRefused($source, 'toolkit.platforms', '', 'web@1');
     }
@@ -167,7 +169,11 @@ final class ToolkitResolverTest extends EngineTestCase
 
     public function test_a_definition_reads_back_the_same_after_a_jsonb_round_trip(): void
     {
-        $entry = $this->searchCatalogue()->entries([EntryReferenceData::from(['key' => 'rg', 'version' => 1])])['rg@1'];
+        $entry = $this->searchCatalogue()->entries([EntryReferenceData::from([
+            'key' => 'rg',
+            'version' => 1,
+        ])])['rg@1'];
+
         $stored = json_encode($entry->definition->stored(), JSON_THROW_ON_ERROR);
         $item = DB::selectOne('select ?::jsonb as definition', [$stored]);
         $reloaded = EntryDefinitionData::from(json_decode($item->definition, true, flags: JSON_THROW_ON_ERROR));
@@ -228,6 +234,9 @@ final class ToolkitResolverTest extends EngineTestCase
     {
         [$key, $version] = explode('@', $pin);
 
-        return EntryReferenceData::from(['key' => $key, 'version' => (int) $version]);
+        return EntryReferenceData::from([
+            'key' => $key,
+            'version' => (int) $version,
+        ]);
     }
 }

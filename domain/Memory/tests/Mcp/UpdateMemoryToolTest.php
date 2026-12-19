@@ -25,7 +25,10 @@ final class UpdateMemoryToolTest extends EngineTestCase
             'text' => self::SAMPLE_RUN_ONLY_THE,
         ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('memories', ['id' => $memory->id, 'text' => self::SAMPLE_RUN_ONLY_THE]);
+        $this->assertDatabaseHas('memories', [
+            'id' => $memory->id,
+            'text' => self::SAMPLE_RUN_ONLY_THE,
+        ]);
     }
 
     private function memory(): MemoryResource

@@ -51,9 +51,7 @@ final class KeyedDtoWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->buildWithNew(...),
-        ];
+        return [$this->buildWithNew(...)];
     }
 
     /**

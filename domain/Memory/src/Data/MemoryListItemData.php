@@ -21,7 +21,11 @@ final class MemoryListItemData extends ListPageItemData
     {
         $href = route('memories.show', $memory->id);
         $standing = self::standingOf($memory);
-        $line = __('memory.list_item.from_memory.line', ['number' => $memory->number, 'standing' => $standing]);
+
+        $line = __('memory.list_item.from_memory.line', [
+            'number' => $memory->number,
+            'standing' => $standing,
+        ]);
 
         return self::of($memory->id, $memory->text, Icon::Bulb, $href)->withLine($line);
     }

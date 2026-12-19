@@ -83,7 +83,10 @@ final class InboxShowPageTest extends EngineTestCase
 
         $this->from(route('inboxes.show', $inbox->id))->post($address, ['body' => self::GREETING])->assertRedirect();
 
-        $this->assertDatabaseHas('messages', ['inbox_id' => $inbox->id, 'body' => self::GREETING]);
+        $this->assertDatabaseHas('messages', [
+            'inbox_id' => $inbox->id,
+            'body' => self::GREETING,
+        ]);
     }
 
     public function test_the_rename_form_gives_the_inbox_the_name_it_sends(): void

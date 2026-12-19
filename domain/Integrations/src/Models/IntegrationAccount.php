@@ -152,9 +152,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
      *
      * @var array<string, mixed>
      */
-    protected $attributes = [
-        'status' => IntegrationAccountStatus::Waiting,
-    ];
+    protected $attributes = ['status' => IntegrationAccountStatus::Waiting];
 
     /**
      * @return array<string, mixed>
@@ -458,7 +456,10 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         ];
 
         foreach ($this->login as $login) {
-            return __('integrations.account.title_with_login', [...$values, 'login' => $login]);
+            return __('integrations.account.title_with_login', [
+                ...$values,
+                'login' => $login,
+            ]);
         }
 
         return __('integrations.account.title', $values);
@@ -493,7 +494,11 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
 
         foreach ($service->pages->lists as $key) {
             $tool = $service->tool($key);
-            $href = route('integrations.list', ['integration' => $this->id, 'tool' => $key]);
+
+            $href = route('integrations.list', [
+                'integration' => $this->id,
+                'tool' => $key,
+            ]);
 
             $lines[] = ReaderLineData::linkingTo($tool->label(), $tool->purpose, $href);
         }
@@ -791,7 +796,10 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
      */
     private static function lineOf(RepositoryImport $import): ReaderLineData
     {
-        return ReaderLineData::from(['text' => $import->repository, 'note' => $import->status->value]);
+        return ReaderLineData::from([
+            'text' => $import->repository,
+            'note' => $import->status->value,
+        ]);
     }
 
     /**

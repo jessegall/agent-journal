@@ -39,10 +39,7 @@ final class UpdateToolkitToolTest extends EngineTestCase
         JournalServer::tool(UpdateToolkitTool::class, [
             'toolkit' => 'mine',
             'version' => 1,
-            'contents' => [
-                'extra',
-                'demo-kit',
-            ],
+            'contents' => ['extra', 'demo-kit'],
         ])
             ->assertHasNoErrors();
 
@@ -51,7 +48,11 @@ final class UpdateToolkitToolTest extends EngineTestCase
         $this->assertSame(2, $toolkit->version);
         $this->assertCount(2, $toolkit->frozen()->linkedPins());
 
-        JournalServer::tool(UpdateToolkitTool::class, ['toolkit' => 'mine', 'version' => 1, 'contents' => ['extra']])
+        JournalServer::tool(UpdateToolkitTool::class, [
+            'toolkit' => 'mine',
+            'version' => 1,
+            'contents' => ['extra'],
+        ])
             ->assertHasErrors([ToolkitRefused::stale()->getMessage()]);
     }
 
@@ -60,9 +61,7 @@ final class UpdateToolkitToolTest extends EngineTestCase
         JournalServer::tool(UpdateToolkitTool::class, [
             'toolkit' => 'demo-kit',
             'version' => 1,
-            'contents' => [
-                'extra',
-            ],
+            'contents' => ['extra'],
         ])
             ->assertHasErrors([ToolkitRefused::shipped()->getMessage()]);
     }

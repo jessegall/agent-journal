@@ -37,9 +37,7 @@ final class OneValueMethodWriter extends RefactorTool
     /**
      * The words of the files that can hold such a build.
      */
-    private const array MENTIONS = [
-        '::from([',
-    ];
+    private const array MENTIONS = ['::from(['];
 
     // ----------[ Steps ]----------
 
@@ -49,9 +47,7 @@ final class OneValueMethodWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->writeMakers(...),
-        ];
+        return [$this->writeMakers(...)];
     }
 
     /**
@@ -75,9 +71,7 @@ final class OneValueMethodWriter extends RefactorTool
                     self::addMethod($tree, $class, $build);
                 }
 
-                $build->call->args = [
-                    new Arg($build->value),
-                ];
+                $build->call->args = [new Arg($build->value)];
 
                 $file->markChanged();
             }
@@ -96,13 +90,9 @@ final class OneValueMethodWriter extends RefactorTool
 
         $method = new ClassMethod(new Identifier($build->methodName()), [
             'flags' => Modifiers::PUBLIC | Modifiers::STATIC,
-            'params' => [
-                new Param($parameter, type: new Name($short)),
-            ],
+            'params' => [new Param($parameter, type: new Name($short))],
             'returnType' => new Identifier('self'),
-            'stmts' => [
-                $body,
-            ],
+            'stmts' => [$body],
         ]);
 
         $method->setDocComment(new Doc("/**\n     * The value with only its {$build->key} given.\n     */"));

@@ -62,9 +62,7 @@ final class DeleteScriptStoreValuesTest extends EngineTestCase
     {
         return SetScriptStoreValueData::from([
             'name' => $name,
-            'value' => [
-                'value' => 1,
-            ],
+            'value' => ['value' => 1],
         ]);
     }
 }

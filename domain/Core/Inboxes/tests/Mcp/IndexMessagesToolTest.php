@@ -27,11 +27,17 @@ final class IndexMessagesToolTest extends EngineTestCase
 
         $inboxes->createMessage($inbox->id, body: 'Mine');
 
-        JournalServer::tool(IndexMessagesTool::class, ['inbox' => $inbox->id, 'page_size' => 1])
+        JournalServer::tool(IndexMessagesTool::class, [
+            'inbox' => $inbox->id,
+            'page_size' => 1,
+        ])
             ->assertSee(['"body":"Waiting"', '"total":2'])
             ->assertDontSee('"body":"Mine"');
 
-        JournalServer::tool(IndexMessagesTool::class, ['inbox' => $inbox->id, 'filter' => 'replies'])
+        JournalServer::tool(IndexMessagesTool::class, [
+            'inbox' => $inbox->id,
+            'filter' => 'replies',
+        ])
             ->assertSee('"total":0');
     }
 

@@ -28,7 +28,10 @@ final class CancelFolderAccessTest extends EngineTestCase
         $exports = $this->exportsFolder();
         $project = $this->projectIn('');
 
-        $this->dispatch(new RequestFolderAccessCommand($project->id, RequestFolderAccessData::from(['folder' => '/srv/work/atlas'])));
+        $this->dispatch(new RequestFolderAccessCommand($project->id, RequestFolderAccessData::from([
+            'folder' => '/srv/work/atlas',
+        ])));
+
         $this->dispatch(new CancelFolderAccessCommand($project->id, $project->allStorages()->sole()->id));
 
         $this->assertSame(0, $project->countStorages());
@@ -42,7 +45,9 @@ final class CancelFolderAccessTest extends EngineTestCase
         $exports = $this->exportsFolder();
         $project = $this->projectIn('');
 
-        $this->dispatch(new RequestFolderAccessCommand($project->id, RequestFolderAccessData::from(['folder' => '/srv/work/atlas'])));
+        $this->dispatch(new RequestFolderAccessCommand($project->id, RequestFolderAccessData::from([
+            'folder' => '/srv/work/atlas',
+        ])));
 
         $storage = $project->allStorages()->sole();
 

@@ -119,9 +119,7 @@ final class ChatMark extends RootModel
      *
      * @var list<string>
      */
-    protected $hidden = [
-        'snapshot',
-    ];
+    protected $hidden = ['snapshot'];
 
     /**
      * {@inheritDoc}

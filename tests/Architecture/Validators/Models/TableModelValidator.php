@@ -106,20 +106,14 @@ final readonly class TableModelValidator extends CodeValidator
 
         $facts = [];
 
-        foreach ([
-            ...$created[1],
-            ...$renamed[2],
-        ] as $table) {
+        foreach ([...$created[1], ...$renamed[2]] as $table) {
             $facts[] = [
                 'kind' => 'created',
                 'value' => $table,
             ];
         }
 
-        foreach ([
-            ...$renamed[1],
-            ...$dropped[1],
-        ] as $table) {
+        foreach ([...$renamed[1], ...$dropped[1]] as $table) {
             $facts[] = [
                 'kind' => 'gone',
                 'value' => $table,
@@ -155,12 +149,7 @@ final readonly class TableModelValidator extends CodeValidator
             /**
              * Columns every table may carry besides the references that make it a pivot.
              */
-            private const array PIVOT_BOOKKEEPING_COLUMNS = [
-                'id',
-                'created_at',
-                'updated_at',
-                'position',
-            ];
+            private const array PIVOT_BOOKKEEPING_COLUMNS = ['id', 'created_at', 'updated_at', 'position'];
 
             public function test_every_migrated_table_has_a_model(): void
             {

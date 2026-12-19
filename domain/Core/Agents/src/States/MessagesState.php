@@ -125,9 +125,7 @@ final class MessagesState extends ActorState
     {
         return $this->states->build(TurnMessagesState::class, [
             'inboxId' => $event->inboxId,
-            'numbers' => [
-                $event->messageId => $event->number,
-            ],
+            'numbers' => [$event->messageId => $event->number],
         ], $this->actorId);
     }
 
@@ -138,9 +136,7 @@ final class MessagesState extends ActorState
     {
         return $this->states->build(SubagentResultState::class, [
             'subject' => $assignment->subject,
-            'replies' => [
-                $event->messageId => $event->inboxId,
-            ],
+            'replies' => [$event->messageId => $event->inboxId],
         ], $this->actorId);
     }
 

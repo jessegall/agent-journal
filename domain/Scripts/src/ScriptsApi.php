@@ -66,7 +66,10 @@ final readonly class ScriptsApi implements DomainApi
      */
     public function create(string $name, string $source): ScriptResource
     {
-        $data = CreateScriptData::from(['name' => $name, 'source' => $source]);
+        $data = CreateScriptData::from([
+            'name' => $name,
+            'source' => $source,
+        ]);
 
         return $this->commands->dispatch(new CreateScriptCommand(None::create(), $data));
     }
@@ -79,7 +82,10 @@ final readonly class ScriptsApi implements DomainApi
         string|Optional $name = new Optional(),
         string|Optional $source = new Optional(),
     ): ScriptResource {
-        $data = UpdateScriptData::from(['name' => $name, 'source' => $source]);
+        $data = UpdateScriptData::from([
+            'name' => $name,
+            'source' => $source,
+        ]);
 
         return $this->commands->dispatch(new UpdateScriptCommand($scriptId, None::create(), $data));
     }

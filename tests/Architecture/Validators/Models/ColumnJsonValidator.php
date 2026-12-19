@@ -232,10 +232,7 @@ final readonly class ColumnJsonValidator extends CodeValidator
                 $actual = array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found);
 
                 $this->assertSame(
-                    [
-                        'Receipt:22',
-                        'ReceiptLinesCast:23',
-                    ],
+                    ['Receipt:22', 'ReceiptLinesCast:23'],
                     $actual,
                 );
             }

@@ -61,8 +61,6 @@ final class TaskReaderData extends RecordReaderData
      */
     private static function linesOf(Option $text = new None()): array
     {
-        return [
-            ...$text->map(static fn (string $line): ReaderLineData => ReaderLineData::from(['text' => $line])),
-        ];
+        return [...$text->map(static fn (string $line): ReaderLineData => ReaderLineData::from(['text' => $line]))];
     }
 }

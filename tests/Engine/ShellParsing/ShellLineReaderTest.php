@@ -67,9 +67,7 @@ final class ShellLineReaderTest extends EngineTestCase
     private function expectationOf(array $expected): array
     {
         if ($expected['outcome'] !== LineOutcome::Complete->value) {
-            return [
-                'outcome' => $expected['outcome'],
-            ];
+            return ['outcome' => $expected['outcome']];
         }
 
         $segments = array_map($this->spanPair(...), $expected['segments']);
@@ -91,9 +89,7 @@ final class ShellLineReaderTest extends EngineTestCase
     private function resultOf(ShellLine $line): array
     {
         if ($line->outcome->isNot(LineOutcome::Complete)) {
-            return [
-                'outcome' => $line->outcome->value,
-            ];
+            return ['outcome' => $line->outcome->value];
         }
 
         $segments = array_map($this->segmentPair(...), $line->segments);
@@ -114,10 +110,7 @@ final class ShellLineReaderTest extends EngineTestCase
      */
     private function spanPair(array $span): array
     {
-        return [
-            $span['start'],
-            $span['end'],
-        ];
+        return [$span['start'], $span['end']];
     }
 
     /**
@@ -128,9 +121,6 @@ final class ShellLineReaderTest extends EngineTestCase
      */
     private function segmentPair(CommandSegment $segment): array
     {
-        return [
-            $segment->span->start,
-            $segment->span->end,
-        ];
+        return [$segment->span->start, $segment->span->end];
     }
 }

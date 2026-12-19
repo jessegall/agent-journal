@@ -49,9 +49,7 @@ final readonly class AssignmentClassifier
         $changesProgram = in_array($name, self::CONTEXT_VARIABLES, true) || str_starts_with($name, 'BASH_FUNC_');
 
         if ($changesProgram) {
-            return [
-                UnresolvedReason::UnresolvedExecutable,
-            ];
+            return [UnresolvedReason::UnresolvedExecutable];
         }
 
         return [];

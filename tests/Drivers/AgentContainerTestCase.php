@@ -72,7 +72,10 @@ abstract class AgentContainerTestCase extends EngineTestCase
      */
     protected function startProcess(string $command = 'npm test'): ProcessResource
     {
-        $data = CreateBackgroundProcessData::from(['name' => 'tests', 'command' => $command]);
+        $data = CreateBackgroundProcessData::from([
+            'name' => 'tests',
+            'command' => $command,
+        ]);
 
         return $this->dispatch(new CreateBackgroundProcessCommand($data));
     }

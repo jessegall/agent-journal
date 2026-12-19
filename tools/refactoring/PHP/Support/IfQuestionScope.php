@@ -222,7 +222,9 @@ final readonly class IfQuestionScope
         }
 
         return match (true) {
-            $value instanceof Expr\New_ && $value->class instanceof Name => new Standard()->prettyPrint([$value->class]),
+            $value instanceof Expr\New_ && $value->class instanceof Name => new Standard()->prettyPrint([
+                $value->class,
+            ]),
             $value instanceof Expr\Array_ || $value instanceof Expr\Cast\Array_ => 'array',
             $value instanceof Node\Scalar\String_ || $value instanceof Expr\Cast\String_ => 'string',
             $value instanceof Node\Scalar\Int_ || $value instanceof Expr\Cast\Int_ => 'int',
@@ -317,10 +319,7 @@ final readonly class IfQuestionScope
             $name = $token[0];
 
             if ($name === 'static' || $name === 'self') {
-                $pieces = [
-                    '\\',
-                    ...$receiver,
-                ];
+                $pieces = ['\\', ...$receiver];
 
                 return implode($pieces);
             }

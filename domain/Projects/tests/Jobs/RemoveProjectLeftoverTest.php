@@ -84,13 +84,12 @@ final class RemoveProjectLeftoverTest extends EngineTestCase
         Bus::fake([RemoveProjectLeftover::class]);
 
         $agreed = StorageContentsData::combined([StorageContentsData::fromPrinted('fingerprint of-nothing')])->fingerprint;
-        $deleted = $this->dispatch(new DeleteProjectCommand($project->id, DeleteProjectData::from(['agreedDigest' => $agreed])));
 
-        return [
-            $deleted->id,
-            $copy->location,
-            $docker,
-        ];
+        $deleted = $this->dispatch(new DeleteProjectCommand($project->id, DeleteProjectData::from([
+            'agreedDigest' => $agreed,
+        ])));
+
+        return [$deleted->id, $copy->location, $docker];
     }
 
     /**

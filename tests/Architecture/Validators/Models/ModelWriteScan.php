@@ -131,32 +131,17 @@ final readonly class ModelWriteScan extends CodeValidator
     /**
      * The inserts.
      */
-    private const array INSERTS = [
-        'insert',
-        'insertOrIgnore',
-        'insertGetId',
-        'insertUsing',
-        'upsert',
-    ];
+    private const array INSERTS = ['insert', 'insertOrIgnore', 'insertGetId', 'insertUsing', 'upsert'];
 
     /**
      * The finds or creates.
      */
-    private const array FINDS_OR_CREATES = [
-        'firstOrCreate',
-        'updateOrCreate',
-        'updateOrInsert',
-    ];
+    private const array FINDS_OR_CREATES = ['firstOrCreate', 'updateOrCreate', 'updateOrInsert'];
 
     /**
      * The dispatch functions.
      */
-    private const array DISPATCH_FUNCTIONS = [
-        'dispatch',
-        'dispatch_sync',
-        'event',
-        'broadcast',
-    ];
+    private const array DISPATCH_FUNCTIONS = ['dispatch', 'dispatch_sync', 'event', 'broadcast'];
 
     /**
      * The file functions.
@@ -193,10 +178,7 @@ final readonly class ModelWriteScan extends CodeValidator
     /**
      * The dynamic functions.
      */
-    private const array DYNAMIC_FUNCTIONS = [
-        'call_user_func',
-        'call_user_func_array',
-    ];
+    private const array DYNAMIC_FUNCTIONS = ['call_user_func', 'call_user_func_array'];
 
     /**
      * The facades whose calls dispatch or write outside the row, and what each does.
@@ -356,10 +338,7 @@ final readonly class ModelWriteScan extends CodeValidator
             && $call->name instanceof Node\Identifier;
 
         if ($isNamed) {
-            return [
-                $call->class->toString(),
-                $call->name->toString(),
-            ];
+            return [$call->class->toString(), $call->name->toString()];
         }
 
         return null;
@@ -530,15 +509,11 @@ final readonly class ModelWriteScan extends CodeValidator
         $method = self::methodNameOf($call);
 
         if ($method === null) {
-            return [
-                'calls a method by a dynamic name',
-            ];
+            return ['calls a method by a dynamic name'];
         }
 
         if ($method === 'make' && $this->takesWritingService($call)) {
-            return [
-                'takes a writing service from the container',
-            ];
+            return ['takes a writing service from the container'];
         }
 
         if (! in_array($method, self::WRITES, true)) {
@@ -571,9 +546,7 @@ final readonly class ModelWriteScan extends CodeValidator
     private function selfRecordWrites(string $method, MethodReceiverReader $context): array
     {
         if ($context->records && in_array($method, self::QUIET_WRITES, true)) {
-            return [
-                'writes quietly, where the capture cannot see it',
-            ];
+            return ['writes quietly, where the capture cannot see it'];
         }
 
         $staysOnSameRecord = in_array($method, self::SELF_RECORD_WRITES, true) || $method === 'create';
@@ -582,9 +555,7 @@ final readonly class ModelWriteScan extends CodeValidator
             return [];
         }
 
-        return [
-            'writes through a relation',
-        ];
+        return ['writes through a relation'];
     }
 
     /**
@@ -619,9 +590,7 @@ final readonly class ModelWriteScan extends CodeValidator
         $named = self::staticCallOf($call);
 
         if ($named === null) {
-            return [
-                'calls a method by a dynamic name',
-            ];
+            return ['calls a method by a dynamic name'];
         }
 
         [$class, $method] = $named;
@@ -670,9 +639,7 @@ final readonly class ModelWriteScan extends CodeValidator
         }
 
         if (! $call->name instanceof Node\Name) {
-            return [
-                'calls an unknown callable',
-            ];
+            return ['calls an unknown callable'];
         }
 
         $function = $call->name->toLowerString();
@@ -697,9 +664,7 @@ final readonly class ModelWriteScan extends CodeValidator
         $class = $call->class instanceof Node\Name ? $call->class->toString() : null;
 
         if (in_array($class, self::PROCESS_CLASSES, true)) {
-            return [
-                'starts a process',
-            ];
+            return ['starts a process'];
         }
 
         return [];
@@ -867,9 +832,7 @@ final readonly class ModelWriteScan extends CodeValidator
                             'name' => 'Account',
                             'isTrait' => false,
                             'records' => false,
-                            'traits' => [
-                                'App\Deprecated\Models\Support\Concerns\BuildsJournalQueries',
-                            ],
+                            'traits' => ['App\Deprecated\Models\Support\Concerns\BuildsJournalQueries'],
                             'touchesOwnersAt' => null,
                             'methods' => [
                                 [
@@ -878,9 +841,7 @@ final readonly class ModelWriteScan extends CodeValidator
                                     'writesSelfRecord' => false,
                                     'writes' => [],
                                     'calls' => [],
-                                    'selfCalls' => [
-                                        'locked',
-                                    ],
+                                    'selfCalls' => ['locked'],
                                 ],
                                 [
                                     'name' => 'endSignInAgain',
@@ -888,9 +849,7 @@ final readonly class ModelWriteScan extends CodeValidator
                                     'writesSelfRecord' => true,
                                     'writes' => [],
                                     'calls' => [],
-                                    'selfCalls' => [
-                                        'save',
-                                    ],
+                                    'selfCalls' => ['save'],
                                 ],
                             ],
                         ],
@@ -921,9 +880,7 @@ final readonly class ModelWriteScan extends CodeValidator
                                             'evidence' => '\Tests\Fixtures\ModelWrites\Models\Accounts\Account::lockedForJournal($this->validator->account_id)',
                                         ],
                                     ],
-                                    'selfCalls' => [
-                                        'save',
-                                    ],
+                                    'selfCalls' => ['save'],
                                 ],
                             ],
                         ],
@@ -947,9 +904,7 @@ final readonly class ModelWriteScan extends CodeValidator
                                         ],
                                     ],
                                     'calls' => [],
-                                    'selfCalls' => [
-                                        'query',
-                                    ],
+                                    'selfCalls' => ['query'],
                                 ],
                             ],
                         ],
@@ -984,9 +939,7 @@ final readonly class ModelWriteScan extends CodeValidator
                                     'writesSelfRecord' => true,
                                     'writes' => [],
                                     'calls' => [],
-                                    'selfCalls' => [
-                                        'query',
-                                    ],
+                                    'selfCalls' => ['query'],
                                 ],
                                 [
                                     'name' => 'createThroughMethod',
@@ -994,9 +947,7 @@ final readonly class ModelWriteScan extends CodeValidator
                                     'writesSelfRecord' => true,
                                     'writes' => [],
                                     'calls' => [],
-                                    'selfCalls' => [
-                                        'draft',
-                                    ],
+                                    'selfCalls' => ['draft'],
                                 ],
                                 [
                                     'name' => 'rename',
@@ -1004,9 +955,7 @@ final readonly class ModelWriteScan extends CodeValidator
                                     'writesSelfRecord' => true,
                                     'writes' => [],
                                     'calls' => [],
-                                    'selfCalls' => [
-                                        'save',
-                                    ],
+                                    'selfCalls' => ['save'],
                                 ],
                                 [
                                     'name' => 'renameThroughAlias',
@@ -1014,9 +963,7 @@ final readonly class ModelWriteScan extends CodeValidator
                                     'writesSelfRecord' => true,
                                     'writes' => [],
                                     'calls' => [],
-                                    'selfCalls' => [
-                                        'save',
-                                    ],
+                                    'selfCalls' => ['save'],
                                 ],
                                 [
                                     'name' => 'fillAndSave',
@@ -1024,10 +971,7 @@ final readonly class ModelWriteScan extends CodeValidator
                                     'writesSelfRecord' => true,
                                     'writes' => [],
                                     'calls' => [],
-                                    'selfCalls' => [
-                                        'save',
-                                        'fill',
-                                    ],
+                                    'selfCalls' => ['save', 'fill'],
                                 ],
                                 [
                                     'name' => 'countVisit',
@@ -1035,9 +979,7 @@ final readonly class ModelWriteScan extends CodeValidator
                                     'writesSelfRecord' => true,
                                     'writes' => [],
                                     'calls' => [],
-                                    'selfCalls' => [
-                                        'increment',
-                                    ],
+                                    'selfCalls' => ['increment'],
                                 ],
                                 [
                                     'name' => 'forget',
@@ -1045,9 +987,7 @@ final readonly class ModelWriteScan extends CodeValidator
                                     'writesSelfRecord' => true,
                                     'writes' => [],
                                     'calls' => [],
-                                    'selfCalls' => [
-                                        'delete',
-                                    ],
+                                    'selfCalls' => ['delete'],
                                 ],
                                 [
                                     'name' => 'draft',
@@ -1064,9 +1004,7 @@ final readonly class ModelWriteScan extends CodeValidator
                             'name' => 'RecordingWriter',
                             'isTrait' => false,
                             'records' => true,
-                            'traits' => [
-                                'App\Deprecated\Records\Concerns\RaisesEvents',
-                            ],
+                            'traits' => ['App\Deprecated\Records\Concerns\RaisesEvents'],
                             'touchesOwnersAt' => null,
                             'methods' => [
                                 [
@@ -1075,9 +1013,7 @@ final readonly class ModelWriteScan extends CodeValidator
                                     'writesSelfRecord' => true,
                                     'writes' => [],
                                     'calls' => [],
-                                    'selfCalls' => [
-                                        'save',
-                                    ],
+                                    'selfCalls' => ['save'],
                                 ],
                                 [
                                     'name' => 'renameQuietly',
@@ -1091,9 +1027,7 @@ final readonly class ModelWriteScan extends CodeValidator
                                         ],
                                     ],
                                     'calls' => [],
-                                    'selfCalls' => [
-                                        'saveQuietly',
-                                    ],
+                                    'selfCalls' => ['saveQuietly'],
                                 ],
                                 [
                                     'name' => 'countVisit',
@@ -1107,9 +1041,7 @@ final readonly class ModelWriteScan extends CodeValidator
                                         ],
                                     ],
                                     'calls' => [],
-                                    'selfCalls' => [
-                                        'increment',
-                                    ],
+                                    'selfCalls' => ['increment'],
                                 ],
                                 [
                                     'name' => 'insertOnce',
@@ -1123,9 +1055,7 @@ final readonly class ModelWriteScan extends CodeValidator
                                         ],
                                     ],
                                     'calls' => [],
-                                    'selfCalls' => [
-                                        'query',
-                                    ],
+                                    'selfCalls' => ['query'],
                                 ],
                             ],
                         ],
@@ -1134,9 +1064,7 @@ final readonly class ModelWriteScan extends CodeValidator
                             'name' => 'ForeignWriter',
                             'isTrait' => false,
                             'records' => false,
-                            'traits' => [
-                                'Tests\Fixtures\ModelWrites\Models\Concerns\PrunesEveryRecord',
-                            ],
+                            'traits' => ['Tests\Fixtures\ModelWrites\Models\Concerns\PrunesEveryRecord'],
                             'touchesOwnersAt' => null,
                             'methods' => [
                                 [
@@ -1151,9 +1079,7 @@ final readonly class ModelWriteScan extends CodeValidator
                                         ],
                                     ],
                                     'calls' => [],
-                                    'selfCalls' => [
-                                        'query',
-                                    ],
+                                    'selfCalls' => ['query'],
                                 ],
                                 [
                                     'name' => 'closeChildren',
@@ -1167,9 +1093,7 @@ final readonly class ModelWriteScan extends CodeValidator
                                         ],
                                     ],
                                     'calls' => [],
-                                    'selfCalls' => [
-                                        'children',
-                                    ],
+                                    'selfCalls' => ['children'],
                                 ],
                                 [
                                     'name' => 'tag',
@@ -1183,9 +1107,7 @@ final readonly class ModelWriteScan extends CodeValidator
                                         ],
                                     ],
                                     'calls' => [],
-                                    'selfCalls' => [
-                                        'tags',
-                                    ],
+                                    'selfCalls' => ['tags'],
                                 ],
                                 [
                                     'name' => 'forgetClosed',
@@ -1199,9 +1121,7 @@ final readonly class ModelWriteScan extends CodeValidator
                                         ],
                                     ],
                                     'calls' => [],
-                                    'selfCalls' => [
-                                        'query',
-                                    ],
+                                    'selfCalls' => ['query'],
                                 ],
                                 [
                                     'name' => 'logDirectly',
@@ -1306,9 +1226,7 @@ final readonly class ModelWriteScan extends CodeValidator
                                     'writesSelfRecord' => false,
                                     'writes' => [],
                                     'calls' => [],
-                                    'selfCalls' => [
-                                        'runExport',
-                                    ],
+                                    'selfCalls' => ['runExport'],
                                 ],
                                 [
                                     'name' => 'children',
@@ -1316,9 +1234,7 @@ final readonly class ModelWriteScan extends CodeValidator
                                     'writesSelfRecord' => false,
                                     'writes' => [],
                                     'calls' => [],
-                                    'selfCalls' => [
-                                        'hasMany',
-                                    ],
+                                    'selfCalls' => ['hasMany'],
                                 ],
                                 [
                                     'name' => 'tags',
@@ -1326,9 +1242,7 @@ final readonly class ModelWriteScan extends CodeValidator
                                     'writesSelfRecord' => false,
                                     'writes' => [],
                                     'calls' => [],
-                                    'selfCalls' => [
-                                        'belongsToMany',
-                                    ],
+                                    'selfCalls' => ['belongsToMany'],
                                 ],
                                 [
                                     'name' => 'runExport',

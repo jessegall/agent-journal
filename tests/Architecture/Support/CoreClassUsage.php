@@ -18,17 +18,9 @@ final readonly class CoreClassUsage
     {
         $core = DomainFileReader::in([$this->root.'/app']);
 
-        $roots = [
-            $this->root.'/routes',
-            $this->root.'/bootstrap',
-            $this->root.'/config',
-            $this->root.'/database',
-        ];
+        $roots = [$this->root.'/routes', $this->root.'/bootstrap', $this->root.'/config', $this->root.'/database'];
 
-        $coreFiles = [
-            ...$core,
-            ...DomainFileReader::in(array_values(array_filter($roots, is_dir(...)))),
-        ];
+        $coreFiles = [...$core, ...DomainFileReader::in(array_values(array_filter($roots, is_dir(...))))];
 
         $domainFiles = DomainFileReader::in([
             ...DomainFileReader::foldersMatching($this->root.'/domain/*/src'),

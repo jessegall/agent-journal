@@ -38,6 +38,9 @@ final readonly class StartScriptChatController
             $request->files(),
         );
 
-        return $this->redirect->route('scripts.chat.show', ['script' => $script->id, 'inbox' => $chatId]);
+        return $this->redirect->route('scripts.chat.show', [
+            'script' => $script->id,
+            'inbox' => $chatId,
+        ]);
     }
 }

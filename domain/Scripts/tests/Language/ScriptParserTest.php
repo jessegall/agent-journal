@@ -252,21 +252,11 @@ final class ScriptParserTest extends EngineTestCase
     public function test_blank_lines_say_what_belongs_together(): void
     {
         $cases = [
-            "USE Journal.Agents.Hooks\n\nUSE Journal.Actors.Scope\n\nON StopRequested AS hook\nEND" => [
-                3,
-            ],
-            "USE Journal.Agents.Hooks\nON StopRequested AS hook\nEND" => [
-                2,
-            ],
-            "USE Journal.Agents.Hooks\n\nON StopRequested AS hook\nEND\nON PromptSubmitted AS hook\nEND" => [
-                5,
-            ],
-            "USE Journal.Agents.Hooks\n\nON StopRequested AS hook\nEND\n\n\nON PromptSubmitted AS hook\nEND" => [
-                7,
-            ],
-            "USE Journal.Agents.Hooks\n\nON StopRequested AS hook\nEND\n\nUSE Journal.Actors.Scope" => [
-                6,
-            ],
+            "USE Journal.Agents.Hooks\n\nUSE Journal.Actors.Scope\n\nON StopRequested AS hook\nEND" => [3],
+            "USE Journal.Agents.Hooks\nON StopRequested AS hook\nEND" => [2],
+            "USE Journal.Agents.Hooks\n\nON StopRequested AS hook\nEND\nON PromptSubmitted AS hook\nEND" => [5],
+            "USE Journal.Agents.Hooks\n\nON StopRequested AS hook\nEND\n\n\nON PromptSubmitted AS hook\nEND" => [7],
+            "USE Journal.Agents.Hooks\n\nON StopRequested AS hook\nEND\n\nUSE Journal.Actors.Scope" => [6],
             "USE Journal.Agents.Hooks\n\nON StopRequested AS hook\nEND\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent" => [
                 6,
             ],
@@ -293,18 +283,10 @@ final class ScriptParserTest extends EngineTestCase
         $cases = [
             '  DISPATCH Journal.Inboxes.Commands.ReadMessage event.messageId' => [],
             '  DISPATCH Journal.Inboxes.Commands.CreateMessage(inboxId: event.inboxId, body: "x")' => [],
-            '  DISPATCH Journal.Inboxes.Commands.CreateMessage(inboxId: event.inboxId)' => [
-                4,
-            ],
-            '  DISPATCH Journal.Inboxes.Commands.CreateMessage(inboxId: event.number, body: "x")' => [
-                4,
-            ],
-            '  DISPATCH Journal.Inboxes.Commands.CreateMessage(inboxId: event.inboxId, body: "x", title: "y")' => [
-                4,
-            ],
-            '  DISPATCH Journal.Tasks.Commands.CreateTask(title: "x")' => [
-                4,
-            ],
+            '  DISPATCH Journal.Inboxes.Commands.CreateMessage(inboxId: event.inboxId)' => [4],
+            '  DISPATCH Journal.Inboxes.Commands.CreateMessage(inboxId: event.number, body: "x")' => [4],
+            '  DISPATCH Journal.Inboxes.Commands.CreateMessage(inboxId: event.inboxId, body: "x", title: "y")' => [4],
+            '  DISPATCH Journal.Tasks.Commands.CreateTask(title: "x")' => [4],
         ];
 
         foreach ($cases as $line => $lines) {
@@ -327,7 +309,10 @@ final class ScriptParserTest extends EngineTestCase
     {
         $source = "GLOBAL SCOPE Journal.Actors.Scope.Nobody\n\nON Journal.Agents.Hooks.StopRequested AS hook\nEND";
         $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));
-        $expected = __('scripts.language.script_name_resolver.problem_with.unknown_scope', ['name' => 'Journal.Actors.Scope.Nobody']);
+
+        $expected = __('scripts.language.script_name_resolver.problem_with.unknown_scope', [
+            'name' => 'Journal.Actors.Scope.Nobody',
+        ]);
 
         $this->assertSame([$expected], array_column($problems, 'reason'));
     }
@@ -449,8 +434,6 @@ final class ScriptParserTest extends EngineTestCase
     #[Override]
     protected function extraDomains(): array
     {
-        return [
-            EchoWordsDomain::class,
-        ];
+        return [EchoWordsDomain::class];
     }
 }

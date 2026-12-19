@@ -48,7 +48,10 @@ final class FadeMemoriesTest extends EngineTestCase
 
         $this->dispatch(new FadeMemoriesCommand($actor->getKey()));
 
-        $this->assertDatabaseHas('memories', ['id' => $different->id, 'weight' => 4]);
+        $this->assertDatabaseHas('memories', [
+            'id' => $different->id,
+            'weight' => 4,
+        ]);
     }
 
     private function memory(Actor $actor, int $weight): MemoryResource

@@ -25,10 +25,7 @@ final class LinkConfirmMenuTest extends EngineTestCase
         $keys = $this->app->make(LinkConfirmMenu::class)->toMenuResponse()->sections[4];
 
         $this->assertSame(
-            [
-                new GoOn()->selection(),
-                new Cancel()->selection(),
-            ],
+            [new GoOn()->selection(), new Cancel()->selection()],
             array_map(static fn ($key): array => $key->onSelect, $keys->keys),
         );
     }

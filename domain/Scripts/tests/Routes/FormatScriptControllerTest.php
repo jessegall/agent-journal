@@ -28,6 +28,9 @@ final class FormatScriptControllerTest extends EngineTestCase
             ->post("/scripts/{$script->id}/format", ['text' => $typed])
             ->assertInertiaFlash('scriptText', ScriptFormatter::format($typed));
 
-        $this->assertDatabaseHas('scripts', ['id' => $script->id, 'source' => $script->source]);
+        $this->assertDatabaseHas('scripts', [
+            'id' => $script->id,
+            'source' => $script->source,
+        ]);
     }
 }

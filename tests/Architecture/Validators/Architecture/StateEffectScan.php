@@ -234,10 +234,7 @@ final readonly class StateEffectScan extends CodeValidator
             /**
              * Where the states live: Core's areas and every domain's code.
              */
-            private const array STATE_FOLDERS = [
-                'app',
-                'domain/*/src',
-            ];
+            private const array STATE_FOLDERS = ['app', 'domain/*/src'];
 
             /**
              * The fixtures.

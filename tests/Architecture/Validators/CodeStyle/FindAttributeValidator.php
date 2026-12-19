@@ -115,12 +115,8 @@ final readonly class FindAttributeValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'attributes(X)->first() is found; attributes(X) alone and findAttribute(X) are not',
-                        [
-                            'tests/Fixtures/FindAttribute',
-                        ],
-                        [
-                            "11\tattributes(...)->first()",
-                        ],
+                        ['tests/Fixtures/FindAttribute'],
+                        ["11\tattributes(...)->first()"],
                         leftAfterTool: [],
                     ),
                 ];

@@ -60,9 +60,7 @@ final class BoxValidationState extends ActorState
     #[Override]
     public function behaviours(): array
     {
-        return [
-            new DeniesStop(self::STOP_REFUSAL),
-        ];
+        return [new DeniesStop(self::STOP_REFUSAL)];
     }
 
     /**

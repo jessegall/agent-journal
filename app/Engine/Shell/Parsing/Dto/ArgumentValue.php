@@ -71,9 +71,7 @@ final class ArgumentValue extends JournalDto
     public function substitutions(): array
     {
         if ($this->type->isSubstitution()) {
-            return [
-                $this,
-            ];
+            return [$this];
         }
 
         return Argument::substitutionsOf($this->values);

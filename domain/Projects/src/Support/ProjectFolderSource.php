@@ -156,9 +156,7 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
 
         $name = ConnectionFolderResolver::nameOf($this->urls->to('/'));
 
-        return [
-            Mount::mask(self::FOLDER.'/.journal/'.$name),
-        ];
+        return [Mount::mask(self::FOLDER.'/.journal/'.$name)];
     }
 
     /**

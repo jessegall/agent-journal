@@ -17,10 +17,7 @@ final class IndexRulesToolTest extends EngineTestCase
     {
         $this->actor();
 
-        foreach ([
-            'Speed',
-            'Plainness',
-        ] as $text) {
+        foreach (['Speed', 'Plainness'] as $text) {
             $this->domain(RulesApi::class)->create(text: $text);
         }
 

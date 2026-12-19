@@ -53,11 +53,7 @@ final class Resolution
     /**
      * Command names of the journal and the shell in every agent's image, which no tool may offer beside the programs'.
      */
-    private const array RESERVED_PROGRAMS = [
-        'env',
-        'journal',
-        'sh',
-    ];
+    private const array RESERVED_PROGRAMS = ['env', 'journal', 'sh'];
 
     /**
      * @var array<string, int>

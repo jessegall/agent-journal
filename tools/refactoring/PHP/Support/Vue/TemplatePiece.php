@@ -82,10 +82,7 @@ final readonly class TemplatePiece
         $elements = $this->nodes[0]->withDescendants();
 
         foreach (array_slice($this->nodes, 1) as $node) {
-            $elements = [
-                ...$elements,
-                ...$node->withDescendants(),
-            ];
+            $elements = [...$elements, ...$node->withDescendants()];
         }
 
         return $elements;

@@ -65,7 +65,10 @@ final readonly class RulesApi implements DomainApi
         string|Optional $text = new Optional(),
         RuleStatus|Optional $status = new Optional(),
     ): RuleResource {
-        $data = UpdateRuleData::from(['text' => $text, 'status' => $status]);
+        $data = UpdateRuleData::from([
+            'text' => $text,
+            'status' => $status,
+        ]);
 
         return $this->commands->dispatch(new UpdateRuleCommand($ruleId, $data));
     }

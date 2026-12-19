@@ -40,11 +40,6 @@ final readonly class CommandParser
      */
     private function typeParsers(): array
     {
-        return [
-            $this->subshells,
-            $this->groups,
-            $this->unsupportedConstructs,
-            $this->simpleCommands,
-        ];
+        return [$this->subshells, $this->groups, $this->unsupportedConstructs, $this->simpleCommands];
     }
 }

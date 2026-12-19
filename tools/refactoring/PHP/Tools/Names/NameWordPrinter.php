@@ -70,9 +70,7 @@ final class NameWordPrinter extends RefactorTool implements ArgumentReceiver
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->printWords(...),
-        ];
+        return [$this->printWords(...)];
     }
 
     /**

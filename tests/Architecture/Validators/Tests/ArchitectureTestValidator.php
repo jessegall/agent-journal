@@ -91,9 +91,7 @@ final readonly class ArchitectureTestValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*Test.php',
-        ];
+        return ['*Test.php'];
     }
 
     /**
@@ -102,9 +100,7 @@ final readonly class ArchitectureTestValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('tests/Architecture'),
-        ];
+        return [base_path('tests/Architecture')];
     }
 
     /**

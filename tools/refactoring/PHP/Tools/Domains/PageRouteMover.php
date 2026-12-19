@@ -57,11 +57,7 @@ final class PageRouteMover extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->movePageRoutes(...),
-            UnusedImportDropper::class,
-            $this->dropEmptyFiles(...),
-        ];
+        return [$this->movePageRoutes(...), UnusedImportDropper::class, $this->dropEmptyFiles(...)];
     }
 
     /**
@@ -194,10 +190,7 @@ final class PageRouteMover extends RefactorTool
         $routeName = $calls['name'][0]->value;
         $nameValue = $routeName instanceof String_ ? new String_($routeName->value) : $routeName;
 
-        $arguments = [
-            new Arg(new String_($address->value)),
-            new Arg($nameValue),
-        ];
+        $arguments = [new Arg(new String_($address->value)), new Arg($nameValue)];
 
         if (isset($calls['middleware'])) {
             $arguments[] = new Arg(self::middlewareList($file, $calls['middleware'][0]->value));
@@ -300,12 +293,8 @@ final class PageRouteMover extends RefactorTool
         $method = new ClassMethod('screens', [
             'flags' => Class_::MODIFIER_PUBLIC,
             'returnType' => new Identifier('array'),
-            'stmts' => [
-                new Return_(new Array_([], ['kind' => Array_::KIND_SHORT])),
-            ],
-            'attrGroups' => [
-                new AttributeGroup([new Attribute(new Name('Override'))]),
-            ],
+            'stmts' => [new Return_(new Array_([], ['kind' => Array_::KIND_SHORT]))],
+            'attrGroups' => [new AttributeGroup([new Attribute(new Name('Override'))])],
         ]);
 
         $file->import(ScreenProvider::class);

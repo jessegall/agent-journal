@@ -45,7 +45,9 @@ final class VolumeRemovalTest extends EngineTestCase
 
     public function test_a_volume_that_is_gone_counts_as_deleted(): void
     {
-        Http::fake(['docker/volumes/journal-01ja' => Http::response('{"message":"get journal-01ja: no such volume"}', 404)]);
+        Http::fake([
+            'docker/volumes/journal-01ja' => Http::response('{"message":"get journal-01ja: no such volume"}', 404),
+        ]);
 
         $this->app->make(DockerService::class)->removeVolume($this->removalOf('2026-12-09T09:24:16Z'));
 

@@ -28,10 +28,7 @@ final readonly class ReleaseValidatorReader
         $problems = [];
 
         foreach ($this->domains->classesOf(ReleaseValidatorProvider::class, self::validatorsOf(...)) as $validator) {
-            $problems = [
-                ...$problems,
-                ...$this->validatorOf($validator)->problems(),
-            ];
+            $problems = [...$problems, ...$this->validatorOf($validator)->problems()];
         }
 
         return $problems;

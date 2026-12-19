@@ -93,9 +93,7 @@ final class SkillsRootStateTest extends EngineTestCase
         $agent = $this->agent();
 
         ActorFrame::query()->forActor($agent->getKey())->forTypes(['skills.root'])->update(['data' => json_encode([
-            'requiredSkillIds' => [
-                '01JSKILLAAAAAAAAAAAAAAAAAA',
-            ],
+            'requiredSkillIds' => ['01JSKILLAAAAAAAAAAAAAAAAAA'],
             'readSkillIds' => [],
             'toolUses' => 3,
         ])]);
@@ -114,9 +112,7 @@ final class SkillsRootStateTest extends EngineTestCase
     {
         $call = new HookCall(
             'SessionStart',
-            [
-                'source' => 'startup',
-            ],
+            ['source' => 'startup'],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),

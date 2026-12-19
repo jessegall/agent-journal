@@ -66,10 +66,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
     /**
      * The properties a moved test may read on itself beside its own: what the validator test case gives it.
      */
-    private const array CASE_PROPERTIES = [
-        'validator',
-        'app',
-    ];
+    private const array CASE_PROPERTIES = ['validator', 'app'];
 
     /**
      * The tests that move, by the validator each moves into.
@@ -101,10 +98,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->pickTests(...),
-            $this->layOutValidators(...),
-        ];
+        return [$this->pickTests(...), $this->layOutValidators(...)];
     }
 
     /**
@@ -383,13 +377,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
         $withFixtures = $testsText->map($this->withFixturesInside(?, $owner, $fixturesText));
         $tail = $withFixtures->flatMap(self::section(self::TESTS_DIVIDER, ?));
 
-        $laidOut = [
-            self::withImports($kept['before'], $imports),
-            rtrim($kept['body']),
-            "\n",
-            ...$tail,
-            $kept['after'],
-        ];
+        $laidOut = [self::withImports($kept['before'], $imports), rtrim($kept['body']), "\n", ...$tail, $kept['after']];
 
         $file->rewriteText(implode($laidOut));
 
@@ -510,11 +498,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
      */
     private function dividers(): array
     {
-        return [
-            self::FIXTURES_DIVIDER,
-            self::TESTS_DIVIDER,
-            $this->home()->bodyDivider,
-        ];
+        return [self::FIXTURES_DIVIDER, self::TESTS_DIVIDER, $this->home()->bodyDivider];
     }
 
     /**
@@ -631,10 +615,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
             }
         }
 
-        foreach ([
-            'setUpBeforeClass',
-            'tearDownAfterClass',
-        ] as $hook) {
+        foreach (['setUpBeforeClass', 'tearDownAfterClass'] as $hook) {
             if (in_array($hook, $methods, true)) {
                 throw TestMoveRefused::needsTestCase("{$hook}()");
             }
@@ -700,10 +681,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
         $isHook = in_array($member, ['setUp', 'tearDown'], true);
 
         if ($isOnClass && $node->class->toLowerString() === 'parent' && ! $isHook) {
-            $called = [
-                'parent::',
-                ...Option::fromValue($member),
-            ];
+            $called = ['parent::', ...Option::fromValue($member)];
 
             throw TestMoveRefused::needsTestCase(implode($called));
         }
@@ -970,10 +948,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
      */
     private static function importLineOf(string $class, string $short, bool $isFunction): string
     {
-        $pieces = [
-            $isFunction ? 'use function ' : 'use ',
-            $class,
-        ];
+        $pieces = [$isFunction ? 'use function ' : 'use ', $class];
 
         if ($short !== ClassNameText::shortName($class)) {
             $pieces[] = " as {$short}";

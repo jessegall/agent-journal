@@ -41,25 +41,12 @@ final class ShellScript
     /**
      * The different languages.
      */
-    private const array DIFFERENT_LANGUAGES = [
-        'python3 -c',
-        'python -c',
-        'php -r',
-        'node -e',
-        'perl -e',
-    ];
+    private const array DIFFERENT_LANGUAGES = ['python3 -c', 'python -c', 'php -r', 'node -e', 'perl -e'];
 
     /**
      * The sentence words.
      */
-    private const array SENTENCE_WORDS = [
-        'the',
-        'a',
-        'an',
-        'its',
-        'that',
-        'which',
-    ];
+    private const array SENTENCE_WORDS = ['the', 'a', 'an', 'its', 'that', 'which'];
 
     /**
      * The comment line limit.
@@ -314,10 +301,7 @@ PATTERN;
                 if (preg_match('/^\s*local\s+(.*)$/', $line, $declared) === 1) {
                     preg_match_all('/(?:^|\s)('.self::NAME.')(?==|\s|$)/', $declared[1], $found);
 
-                    $local = [
-                        ...$local,
-                        ...$found[1],
-                    ];
+                    $local = [...$local, ...$found[1]];
 
                     continue;
                 }
@@ -384,16 +368,10 @@ PATTERN;
         preg_match_all('/'.self::STATEMENT_START.'(?:local\s+|readonly\s+)?('.self::NAME.')='.self::NOT_A_COMMAND_SETTING.'/', $line, $assigned);
         preg_match_all('/\bfor\s+('.self::NAME.')\b/', $line, $looped);
 
-        $names = [
-            ...$assigned[1],
-            ...$looped[1],
-        ];
+        $names = [...$assigned[1], ...$looped[1]];
 
         if (preg_match('/\bread\s+(?:-[a-z]+\s+)*((?:'.self::NAME.'\s*)+);?\s*(?:do)?$/', $line, $read) === 1) {
-            $names = [
-                ...$names,
-                ...preg_split('/\s+/', trim($read[1])) ?: [],
-            ];
+            $names = [...$names, ...preg_split('/\s+/', trim($read[1])) ?: []];
         }
 
         return array_values(array_unique(array_diff($names, ['do', 'IFS'])));
@@ -456,9 +434,7 @@ PATTERN;
     private static function filesUnder(string $path): array
     {
         if (is_file($path)) {
-            return [
-                $path,
-            ];
+            return [$path];
         }
 
         if (! is_dir($path)) {
@@ -472,10 +448,7 @@ PATTERN;
                 continue;
             }
 
-            $files = [
-                ...$files,
-                ...self::filesUnder("{$path}/{$entry}"),
-            ];
+            $files = [...$files, ...self::filesUnder("{$path}/{$entry}")];
         }
 
         return $files;

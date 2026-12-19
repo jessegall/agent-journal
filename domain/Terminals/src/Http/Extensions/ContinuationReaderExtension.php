@@ -44,9 +44,7 @@ final readonly class ContinuationReaderExtension implements ReaderExtension
     public function reloadSignals(RecordReference $record): array
     {
         if ($record->isOf(Project::class)) {
-            return [
-                TerminalChatEvent::class,
-            ];
+            return [TerminalChatEvent::class];
         }
 
         return [];
@@ -69,10 +67,7 @@ final readonly class ContinuationReaderExtension implements ReaderExtension
         foreach ($chats as $chat) {
             $name = $agents[$chat->agent_actor_id]->name;
 
-            $lines = [
-                ...$lines,
-                ...$this->linesOf($chat, $name),
-            ];
+            $lines = [...$lines, ...$this->linesOf($chat, $name)];
         }
 
         return $reader->withSection(__('terminals.continuation.section'), $lines);
@@ -103,7 +98,10 @@ final readonly class ContinuationReaderExtension implements ReaderExtension
      */
     private function lineOf(TerminalChat $chat, string $name, string $code, string $machine): ReaderLineData
     {
-        $text = __('terminals.continuation.line', ['chat' => $name, 'machine' => $machine]);
+        $text = __('terminals.continuation.line', [
+            'chat' => $name,
+            'machine' => $machine,
+        ]);
 
         $note = __('terminals.continuation.code', ['code' => $code]);
         $label = __('terminals.continuation.allow');

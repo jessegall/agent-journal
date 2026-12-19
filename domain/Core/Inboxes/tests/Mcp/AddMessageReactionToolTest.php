@@ -29,6 +29,9 @@ final class AddMessageReactionToolTest extends EngineTestCase
 
         JournalServer::tool(AddMessageReactionTool::class, $arguments)->assertHasNoErrors();
 
-        $this->assertDatabaseHas('message_reactions', ['message_id' => $message->id, 'reaction' => '👍']);
+        $this->assertDatabaseHas('message_reactions', [
+            'message_id' => $message->id,
+            'reaction' => '👍',
+        ]);
     }
 }

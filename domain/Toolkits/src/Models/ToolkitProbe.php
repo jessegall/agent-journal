@@ -155,9 +155,7 @@ final class ToolkitProbe extends ChildModel
      */
     public function problemText(): string
     {
-        $pieces = [
-            $this->alias,
-        ];
+        $pieces = [$this->alias];
 
         foreach ($this->tail as $tail) {
             $pieces[] = $tail;

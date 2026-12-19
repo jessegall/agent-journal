@@ -244,9 +244,7 @@ final readonly class WrappedOptionValueValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a wrap set on an Option column or put in a Data input is found; one returned or set on a plain column is not',
-                        [
-                            'tests/Fixtures/WrappedOptionValues',
-                        ],
+                        ['tests/Fixtures/WrappedOptionValues'],
                         [
                             "25\tlabel is given a wrapped value",
                             "26\tclosed_at is given a wrapped value",

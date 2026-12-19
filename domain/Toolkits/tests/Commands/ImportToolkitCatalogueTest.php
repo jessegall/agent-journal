@@ -50,7 +50,11 @@ final class ImportToolkitCatalogueTest extends EngineTestCase
     {
         $this->dispatch(new ImportToolkitCatalogueCommand());
 
-        $reference = EntryReferenceData::from(['key' => 'web-development', 'version' => 1]);
+        $reference = EntryReferenceData::from([
+            'key' => 'web-development',
+            'version' => 1,
+        ]);
+
         $source = $this->app->make(CatalogueEntrySource::class);
         $manifest = $this->app->make(ToolkitResolver::class)->resolve([$reference], $source->entries(...));
         $keys = $manifest->keys();

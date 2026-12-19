@@ -53,9 +53,7 @@ trait HasPublicationReview
     #[Override]
     final protected function pendingActionReloadSignals(): array
     {
-        return [
-            PublicationEvent::class,
-        ];
+        return [PublicationEvent::class];
     }
 
     /**

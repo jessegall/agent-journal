@@ -47,7 +47,10 @@ final class UpdateRepositoryImportData extends JournalData
      */
     public static function failed(string $note): self
     {
-        return self::from(['status' => RepositoryImportStatus::Failed, 'note' => $note]);
+        return self::from([
+            'status' => RepositoryImportStatus::Failed,
+            'note' => $note,
+        ]);
     }
 
     /**
@@ -55,6 +58,9 @@ final class UpdateRepositoryImportData extends JournalData
      */
     public static function fromImportDestination(ImportDestination $destination): self
     {
-        return self::from(['status' => RepositoryImportStatus::Failed, 'note' => $destination->outcome]);
+        return self::from([
+            'status' => RepositoryImportStatus::Failed,
+            'note' => $destination->outcome,
+        ]);
     }
 }

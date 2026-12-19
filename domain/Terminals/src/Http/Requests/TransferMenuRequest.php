@@ -22,15 +22,8 @@ final class TransferMenuRequest extends TerminalRequest
     public function rules(): array
     {
         return [
-            'button' => [
-                'nullable',
-                'string',
-                'max:200',
-            ],
-            'values' => [
-                'nullable',
-                'array',
-            ],
+            'button' => ['nullable', 'string', 'max:200'],
+            'values' => ['nullable', 'array'],
         ];
     }
 

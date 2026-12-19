@@ -76,10 +76,7 @@ final readonly class ImageInstructionValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            'Dockerfile',
-            '*.sh',
-        ];
+        return ['Dockerfile', '*.sh'];
     }
 
     /**
@@ -218,10 +215,7 @@ final readonly class ImageInstructionValidator extends CodeValidator
                 foreach ($this->app->make(AccountProviderRegistry::class)->all() as $provider) {
                     $format = $provider->instructionFiles();
 
-                    foreach ([
-                        ...$format->files,
-                        ...$format->privateFiles,
-                    ] as $name) {
+                    foreach ([...$format->files, ...$format->privateFiles] as $name) {
                         $line = "COPY {$name} /home/agent/";
 
                         $this->assertMatchesRegularExpression(ImageInstructionValidator::INSTRUCTION_COPY, $line);
@@ -239,11 +233,7 @@ final readonly class ImageInstructionValidator extends CodeValidator
                 $codex = '.docker/drivers/codex/Dockerfile:9:';
 
                 $this->assertSame(
-                    [
-                        true,
-                        false,
-                        false,
-                    ],
+                    [true, false, false],
                     [
                         ImageInstructionValidator::isDriverFolderCopy($codex.'COPY --chmod=0444 hooks.json config.toml /etc/codex/'),
                         ImageInstructionValidator::isDriverFolderCopy($codex.'COPY ../claude-code/settings.json /etc/codex/'),
@@ -257,11 +247,7 @@ final readonly class ImageInstructionValidator extends CodeValidator
                 $dockerfile = '.docker/app/Dockerfile:39:';
 
                 $this->assertSame(
-                    [
-                        true,
-                        false,
-                        false,
-                    ],
+                    [true, false, false],
                     [
                         ImageInstructionValidator::isPhpSettingsCopy($dockerfile.'COPY .docker/app/php/opcache.ini $PHP_INI_DIR/conf.d/journal.ini'),
                         ImageInstructionValidator::isPhpSettingsCopy($dockerfile.'COPY .docker/app/php/../../agent/settings.json /etc/'),

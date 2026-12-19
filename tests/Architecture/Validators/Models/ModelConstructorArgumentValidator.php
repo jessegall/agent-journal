@@ -64,10 +64,7 @@ final readonly class ModelConstructorArgumentValidator extends CodeValidator
 
             foreach ($class->getMethods() as $method) {
                 if (self::isStaticConstructor($method)) {
-                    $facts = [
-                        ...$facts,
-                        ...self::factsOf($class, $method, $relative),
-                    ];
+                    $facts = [...$facts, ...self::factsOf($class, $method, $relative)];
                 }
             }
         }
@@ -203,9 +200,7 @@ final readonly class ModelConstructorArgumentValidator extends CodeValidator
                         'a static constructor taking ids, by name, as an Option it writes into an id column or as a value it '
                             .'compares with one, or its Data before a model, is found; models, an Option of one mapped to its id '
                             .'and the Data last are kept, and so is a method that is no constructor',
-                        [
-                            'tests/Fixtures/ModelConstructorArgumentValidator',
-                        ],
+                        ['tests/Fixtures/ModelConstructorArgumentValidator'],
                         [
                             "tests/Fixtures/ModelConstructorArgumentValidator/Lamp.php:12\tLamp::create takes ownerId after its Data",
                             "tests/Fixtures/ModelConstructorArgumentValidator/Lamp.php:12\tLamp::create takes roomId after its Data",

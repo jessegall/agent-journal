@@ -68,10 +68,7 @@ final readonly class GivenDataValidator extends CodeValidator
         $faults = [];
 
         foreach (GivenDataReader::methodsIn($file->statements) as ['method' => $method, 'variable' => $variable, 'data' => $data]) {
-            $faults = [
-                ...$faults,
-                ...self::faultsOf($method, $variable),
-            ];
+            $faults = [...$faults, ...self::faultsOf($method, $variable)];
 
             $late = GivenDataReader::lateCallIn($method);
 
@@ -149,10 +146,7 @@ final readonly class GivenDataValidator extends CodeValidator
     {
         $sources = match (true) {
             $node instanceof Cast => [$node->expr],
-            $node instanceof Concat => [
-                $node->left,
-                $node->right,
-            ],
+            $node instanceof Concat => [$node->left, $node->right],
             $node instanceof FuncCall => array_column($node->args, 'value'),
             default => [],
         };
@@ -199,9 +193,7 @@ final readonly class GivenDataValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'plain sets are found and become one call',
-                        [
-                            'tests/Fixtures/GivenData/Shelf.php',
-                        ],
+                        ['tests/Fixtures/GivenData/Shelf.php'],
                         [
                             "14\tcreate sets every value of \$data by hand",
                             "27\tasks whether \$data->title was left out",
@@ -212,40 +204,24 @@ final readonly class GivenDataValidator extends CodeValidator
                     ),
                     new FixtureCase(
                         'the sets of every value are found, beside values worked out, and become one call; a set of only some values is fine',
-                        [
-                            'tests/Fixtures/GivenData/Ledger.php',
-                        ],
-                        [
-                            "13\tcreate sets every value of \$data by hand",
-                        ],
+                        ['tests/Fixtures/GivenData/Ledger.php'],
+                        ["13\tcreate sets every value of \$data by hand"],
                         leftAfterTool: [],
                     ),
                     new FixtureCase(
                         'a call after other columns moves up, but not over a default the Data can replace',
-                        [
-                            'tests/Fixtures/GivenData/Bookcase.php',
-                        ],
+                        ['tests/Fixtures/GivenData/Bookcase.php'],
                         [
                             "18\tcreate sets columns before fillFromData",
                             "28\tcreateNamed sets columns before fillFromData",
                         ],
-                        leftAfterTool: [
-                            "28\tcreateNamed sets columns before fillFromData",
-                        ],
+                        leftAfterTool: ["28\tcreateNamed sets columns before fillFromData"],
                     ),
                     new FixtureCase(
                         'a change by hand and an assert of one value stay',
-                        [
-                            'tests/Fixtures/GivenData/Drawer.php',
-                        ],
-                        [
-                            "16\tchanges \$data->title by hand",
-                            "17\tasserts \$data->note by itself",
-                        ],
-                        leftAfterTool: [
-                            "16\tchanges \$data->title by hand",
-                            "17\tasserts \$data->note by itself",
-                        ],
+                        ['tests/Fixtures/GivenData/Drawer.php'],
+                        ["16\tchanges \$data->title by hand", "17\tasserts \$data->note by itself"],
+                        leftAfterTool: ["16\tchanges \$data->title by hand", "17\tasserts \$data->note by itself"],
                     ),
                 ];
             }

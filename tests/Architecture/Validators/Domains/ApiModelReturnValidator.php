@@ -139,9 +139,7 @@ final readonly class ApiModelReturnValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'an API method giving back a model, an Option, a list or a page of them is found, and one giving back a resource or a private one is not',
-                        [
-                            'tests/Fixtures/ApiModelReturns',
-                        ],
+                        ['tests/Fixtures/ApiModelReturns'],
                         [
                             "22\tLampsApi::find\tLamp",
                             "32\tLampsApi::all\tLamp",

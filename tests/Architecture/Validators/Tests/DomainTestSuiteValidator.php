@@ -30,9 +30,7 @@ final readonly class DomainTestSuiteValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            'phpunit.xml',
-        ];
+        return ['phpunit.xml'];
     }
 
     /**
@@ -41,9 +39,7 @@ final readonly class DomainTestSuiteValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('phpunit.xml'),
-        ];
+        return [base_path('phpunit.xml')];
     }
 
     /**

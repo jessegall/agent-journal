@@ -34,9 +34,7 @@ final class DomainTestSuiteWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->writeSuites(...),
-        ];
+        return [$this->writeSuites(...)];
     }
 
     /**

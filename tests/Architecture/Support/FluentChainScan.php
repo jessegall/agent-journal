@@ -25,10 +25,7 @@ final readonly class FluentChainScan
     /**
      * Action words that carry a subject's word as the scope action word of that subject itself.
      */
-    private const array SCOPE_VERBS = [
-        'runTestHost',
-        'testHost',
-    ];
+    private const array SCOPE_VERBS = ['runTestHost', 'testHost'];
 
     /**
      * @param  list<class-string>  $classes

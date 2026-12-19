@@ -134,9 +134,7 @@ final readonly class SingleEventValidator extends CodeValidator
                     new FixtureCase(
                         'a change that raises two events, also through another method of the record, or one per pass of a loop, is found; one event per path, a loop '
                             .'that returns and a raise on each passed record are not',
-                        [
-                            'tests/Fixtures/SingleEvents',
-                        ],
+                        ['tests/Fixtures/SingleEvents'],
                         [
                             "tests/Fixtures/SingleEvents/Lamp.php:28\tLamp::light raises 2 events",
                             "tests/Fixtures/SingleEvents/Lamp.php:60\tLamp::lightUp raises 2 events",

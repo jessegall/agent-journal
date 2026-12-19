@@ -199,10 +199,7 @@ final readonly class PublicationReviewReader
      */
     private static function digestEntryOf(PublishedFileData $file): array
     {
-        return [
-            $file->destination,
-            $file->digest,
-        ];
+        return [$file->destination, $file->digest];
     }
 
     /**

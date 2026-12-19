@@ -81,9 +81,6 @@ final class ChatSubagentsPageTest extends EngineTestCase
 
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor, $hostActor]);
 
-        return [
-            $chat->id,
-            $this->startChatRun($hostActor, $chat->id),
-        ];
+        return [$chat->id, $this->startChatRun($hostActor, $chat->id)];
     }
 }

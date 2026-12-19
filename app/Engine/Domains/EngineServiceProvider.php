@@ -110,31 +110,14 @@ final class EngineServiceProvider extends ServiceProvider
      * @var array<class-string, list<class-string>>
      */
     private const array ENGINE_LISTENERS = [
-        HookCalled::class => [
-            RecordShellCall::class,
-        ],
-        DriverRunStarted::class => [
-            RecordRunStartSign::class,
-        ],
-        FileChangesRecorded::class => [
-            PublishChange::class,
-            CompareChange::class,
-        ],
-        SettingUpdated::class => [
-            WriteUpdateSwitch::class,
-        ],
-        Looping::class => [
-            RecordWorkerHeartbeat::class,
-        ],
-        ShellSegmentStopped::class => [
-            FinishBackgroundProcess::class,
-        ],
-        AgentContainerStopped::class => [
-            StopProcessesOfContainer::class,
-        ],
-        ToolRefused::class => [
-            RecordRefusedToolCall::class,
-        ],
+        HookCalled::class => [RecordShellCall::class],
+        DriverRunStarted::class => [RecordRunStartSign::class],
+        FileChangesRecorded::class => [PublishChange::class, CompareChange::class],
+        SettingUpdated::class => [WriteUpdateSwitch::class],
+        Looping::class => [RecordWorkerHeartbeat::class],
+        ShellSegmentStopped::class => [FinishBackgroundProcess::class],
+        AgentContainerStopped::class => [StopProcessesOfContainer::class],
+        ToolRefused::class => [RecordRefusedToolCall::class],
     ];
 
     /**
@@ -196,10 +179,7 @@ final class EngineServiceProvider extends ServiceProvider
         $recordTypes = [];
 
         foreach ($domains->domains() as $domain) {
-            $recordTypes = [
-                ...$recordTypes,
-                ...$domain->recordTypes(),
-            ];
+            $recordTypes = [...$recordTypes, ...$domain->recordTypes()];
         }
 
         return $recordTypes;
@@ -289,10 +269,7 @@ final class EngineServiceProvider extends ServiceProvider
             Route::middleware(['web', 'auth'])->group($routes);
         }
 
-        $pagePaths = [
-            ...config('inertia.pages.paths'),
-            self::pagesOf($domain),
-        ];
+        $pagePaths = [...config('inertia.pages.paths'), self::pagesOf($domain)];
 
         config(['inertia.pages.paths' => $pagePaths]);
 

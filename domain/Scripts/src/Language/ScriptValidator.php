@@ -54,11 +54,7 @@ final class ScriptValidator implements ScriptValidation
     /**
      * The values of the actor a handler runs for.
      */
-    private const array ACTOR_VALUES = [
-        'id',
-        'name',
-        'type',
-    ];
+    private const array ACTOR_VALUES = ['id', 'name', 'type'];
 
     /**
      * @var list<ScriptSyntaxError>
@@ -76,9 +72,7 @@ final class ScriptValidator implements ScriptValidation
      *
      * @var list<list<string>>
      */
-    private array $actorTypeFrames = [
-        [],
-    ];
+    private array $actorTypeFrames = [[]];
 
     /**
      * Whether the handler being validated runs before a command, which it may refuse.
@@ -111,9 +105,7 @@ final class ScriptValidator implements ScriptValidation
      *
      * @var list<array<string, Option<ScriptType>>>
      */
-    private array $frames = [
-        [],
-    ];
+    private array $frames = [[]];
 
     /**
      * The stores of the script, with the type of their first value, by the name the script calls them.
@@ -161,11 +153,7 @@ final class ScriptValidator implements ScriptValidation
 
         $validator->validateScript($script);
 
-        $problems = [
-            ...$script->mistakes,
-            ...new ScriptLayoutValidator($script)->problems(),
-            ...$validator->problems,
-        ];
+        $problems = [...$script->mistakes, ...new ScriptLayoutValidator($script)->problems(), ...$validator->problems];
 
         usort(
             $problems,
@@ -221,7 +209,10 @@ final class ScriptValidator implements ScriptValidation
         $valueName = implode('.', $value);
 
         foreach (array_slice($fields, 0, 1) as $field) {
-            $reason = __('scripts.language.validator.field.no_field', ['value' => $valueName, 'name' => $field]);
+            $reason = __('scripts.language.validator.field.no_field', [
+                'value' => $valueName,
+                'name' => $field,
+            ]);
 
             $this->refuse($line, $reason);
         }
@@ -650,9 +641,7 @@ final class ScriptValidator implements ScriptValidation
         $trigger = $handler->trigger->get();
         $scopeTypes = $script->scopeNameOf($handler)->flatMap($this->typesOfScope(...))->getOrElse([]);
 
-        $this->actorTypeFrames = [
-            self::sharedTypes($scopeTypes, $trigger->trigger->recipients()),
-        ];
+        $this->actorTypeFrames = [self::sharedTypes($scopeTypes, $trigger->trigger->recipients())];
 
         $this->valuesName = new Some($handler->valuesName);
         $this->isBeforeCommand = Reflector::isStrictSubtype(self::sourceNameOf($trigger), Command::class);
@@ -984,7 +973,10 @@ final class ScriptValidator implements ScriptValidation
     {
         $isWrongType = $type->filter(static fn (ScriptType $given): bool => $given->isNot($storeType))->isDefined();
 
-        $reason = __('scripts.language.validator.store_type', ['name' => $name, 'type' => $storeType->label()]);
+        $reason = __('scripts.language.validator.store_type', [
+            'name' => $name,
+            'type' => $storeType->label(),
+        ]);
 
         if ($isWrongType) {
             $this->refuse($line, $reason);
@@ -1000,7 +992,10 @@ final class ScriptValidator implements ScriptValidation
         $declared = Option::fromValue($this->storeWords[$name] ?? null);
         $isDeclaredSo = $declared->filter(static fn (string $found): bool => $found === $words)->isDefined();
 
-        $reason = __('scripts.language.validator.clear_unknown_store', ['store' => $words, 'name' => $name]);
+        $reason = __('scripts.language.validator.clear_unknown_store', [
+            'store' => $words,
+            'name' => $name,
+        ]);
 
         if (! $isDeclaredSo) {
             $this->refuse($line, $reason);
@@ -1014,13 +1009,19 @@ final class ScriptValidator implements ScriptValidation
     public function validateNewName(string $words, string $name, int $line): void
     {
         if (array_key_exists($name, $this->stores)) {
-            $this->refuse($line, __('scripts.language.validator.name_of_store', ['name' => $name, 'words' => $words]));
+            $this->refuse($line, __('scripts.language.validator.name_of_store', [
+                'name' => $name,
+                'words' => $words,
+            ]));
 
             return;
         }
 
         if ($this->isDefinedName($name)) {
-            $this->refuse($line, __('scripts.language.validator.name_taken', ['name' => $name, 'words' => $words]));
+            $this->refuse($line, __('scripts.language.validator.name_taken', [
+                'name' => $name,
+                'words' => $words,
+            ]));
         }
     }
 

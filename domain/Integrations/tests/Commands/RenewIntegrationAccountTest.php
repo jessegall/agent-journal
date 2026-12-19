@@ -48,8 +48,16 @@ final class RenewIntegrationAccountTest extends EngineTestCase
     public function test_a_token_of_another_account_is_refused_and_sealed_nowhere(): void
     {
         $secrets = $this->fakeSecrets();
-        $owner = Http::response(['id' => 4242, 'login' => self::FAKE_LOGIN]);
-        $someoneElse = Http::response(['id' => 9999, 'login' => 'someone-else']);
+
+        $owner = Http::response([
+            'id' => 4242,
+            'login' => self::FAKE_LOGIN,
+        ]);
+
+        $someoneElse = Http::response([
+            'id' => 9999,
+            'login' => 'someone-else',
+        ]);
 
         Http::fake(['api.github.com/user' => Http::sequence([$owner, $someoneElse])]);
 

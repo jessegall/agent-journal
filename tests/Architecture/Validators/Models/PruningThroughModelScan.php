@@ -105,8 +105,12 @@ final readonly class PruningThroughModelScan extends CodeValidator
             public function fixtures(): array
             {
                 return [
-                    new FixtureCase('a retention class that deletes is found and a prunable model is not', ['tests/Fixtures/PruningThroughModels'], ['NoteRetention']),
-                    new FixtureCase('records are pruned only through their model', ['tests/Fixtures/PruningThroughModels'], ['NoteRetention']),
+                    new FixtureCase('a retention class that deletes is found and a prunable model is not', ['tests/Fixtures/PruningThroughModels'], [
+                        'NoteRetention',
+                    ]),
+                    new FixtureCase('records are pruned only through their model', ['tests/Fixtures/PruningThroughModels'], [
+                        'NoteRetention',
+                    ]),
                 ];
             }
 

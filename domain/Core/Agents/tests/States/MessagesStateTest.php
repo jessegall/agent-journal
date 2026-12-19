@@ -393,14 +393,7 @@ final class MessagesStateTest extends EngineTestCase
         $first = $inboxes->createMessage($inbox->id, body: 'Hello');
         $second = $inboxes->createMessage($inbox->id, body: self::QUESTION);
 
-        return [
-            $agent,
-            $inbox->id,
-            [
-                $first->id,
-                $second->id,
-            ],
-        ];
+        return [$agent, $inbox->id, [$first->id, $second->id]];
     }
 
     public function test_an_agent_replying_a_reply_gets_the_replied_message_as_a_quote(): void
@@ -471,7 +464,10 @@ final class MessagesStateTest extends EngineTestCase
      */
     private static function presented(string $inboxId, int $number, string $text): string
     {
-        $origin = __('agents.messages.text.origin', ['inbox' => strtoupper($inboxId), 'number' => $number]);
+        $origin = __('agents.messages.text.origin', [
+            'inbox' => strtoupper($inboxId),
+            'number' => $number,
+        ]);
 
         return $origin."\n\n".$text;
     }

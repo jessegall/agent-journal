@@ -28,8 +28,6 @@ final readonly class ChooseServer extends ItemAction
     #[Override]
     public function values(): array
     {
-        return [
-            'server' => $this->server,
-        ];
+        return ['server' => $this->server];
     }
 }

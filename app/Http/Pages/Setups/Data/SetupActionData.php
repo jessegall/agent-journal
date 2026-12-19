@@ -47,7 +47,10 @@ final class SetupActionData extends JournalData
      */
     public static function skip(Setup $setup): self
     {
-        $href = route('setups.update', ['setup' => $setup->key, 'change' => SetupRunChange::Skip]);
+        $href = route('setups.update', [
+            'setup' => $setup->key,
+            'change' => SetupRunChange::Skip,
+        ]);
 
         return new self(__('core.pages.setups.action.skip.label'), Option::fromValue($href));
     }

@@ -48,10 +48,7 @@ final readonly class DomainListValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            ...self::domainCode(),
-            base_path('config/journal.php'),
-        ];
+        return [...self::domainCode(), base_path('config/journal.php')];
     }
 
     /**
@@ -61,10 +58,7 @@ final readonly class DomainListValidator extends CodeValidator
     public function collect(ParsedFile $file): array
     {
         if (str_ends_with($file->path, '/journal.php')) {
-            return array_map(static fn (string $class): array => [
-                'listed',
-                $class,
-            ], self::classesNamedIn($file));
+            return array_map(static fn (string $class): array => ['listed', $class], self::classesNamedIn($file));
         }
 
         $facts = [];
@@ -73,10 +67,7 @@ final readonly class DomainListValidator extends CodeValidator
             $name = $class->namespacedName?->toString() ?? '';
 
             if (DomainDependencyReader::isDomain($class)) {
-                $facts[] = [
-                    self::implementsCoreDomain($class) ? 'core' : 'domain',
-                    $name,
-                ];
+                $facts[] = [self::implementsCoreDomain($class) ? 'core' : 'domain', $name];
             }
         }
 
@@ -212,9 +203,7 @@ final readonly class DomainListValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a domain left out of the list, a core domain in it and a core domain without its marker are found',
-                        [
-                            'tests/Fixtures/DomainList',
-                        ],
+                        ['tests/Fixtures/DomainList'],
                         [
                             "BarnsDomain\tis in domain/Core and does not implement CoreDomain",
                             "FencesDomain\timplements CoreDomain outside domain/Core",

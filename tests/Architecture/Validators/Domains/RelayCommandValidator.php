@@ -143,12 +143,8 @@ final readonly class RelayCommandValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a handler that only sends commands is found; one that changes a model or sends a job is not',
-                        [
-                            'tests/Fixtures/RelayCommands',
-                        ],
-                        [
-                            "17\tShelveBooksHandler only sends other commands",
-                        ],
+                        ['tests/Fixtures/RelayCommands'],
+                        ["17\tShelveBooksHandler only sends other commands"],
                     ),
                 ];
             }

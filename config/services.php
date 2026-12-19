@@ -16,17 +16,11 @@ return [
     |
     */
 
-    'github' => [
-        'client_id' => env('GITHUB_OAUTH_CLIENT_ID', ''),
-    ],
+    'github' => ['client_id' => env('GITHUB_OAUTH_CLIENT_ID', '')],
 
-    'postmark' => [
-        'key' => env('POSTMARK_API_KEY'),
-    ],
+    'postmark' => ['key' => env('POSTMARK_API_KEY')],
 
-    'resend' => [
-        'key' => env('RESEND_API_KEY'),
-    ],
+    'resend' => ['key' => env('RESEND_API_KEY')],
 
     'ses' => [
         'key' => env('AWS_ACCESS_KEY_ID'),

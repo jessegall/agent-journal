@@ -55,7 +55,10 @@ final class ChatTerminalPageTest extends EngineTestCase
     {
         [$chatId, $runId] = $this->chatWithRun();
 
-        $this->finishTool($runId, 'toolu-1', ['command' => 'ls'], ['stdout' => "a.txt\n", 'stderr' => '']);
+        $this->finishTool($runId, 'toolu-1', ['command' => 'ls'], [
+            'stdout' => "a.txt\n",
+            'stderr' => '',
+        ]);
 
         $call = new HookCall(
             'PreToolUse',
@@ -113,9 +116,6 @@ final class ChatTerminalPageTest extends EngineTestCase
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
 
-        return [
-            $chat->id,
-            $this->startChatRun($actor, $chat->id),
-        ];
+        return [$chat->id, $this->startChatRun($actor, $chat->id)];
     }
 }

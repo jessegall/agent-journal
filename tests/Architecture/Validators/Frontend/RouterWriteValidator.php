@@ -41,10 +41,7 @@ final readonly class RouterWriteValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.vue',
-            '*.ts',
-        ];
+        return ['*.vue', '*.ts'];
     }
 
     /**
@@ -53,9 +50,7 @@ final readonly class RouterWriteValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('domain'),
-        ];
+        return [base_path('domain')];
     }
 
     /**

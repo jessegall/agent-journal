@@ -25,22 +25,12 @@ final class ApiOrFailReader
     /**
      * The names of refusals that only say a record is missing.
      */
-    private const array MISSING_NAMES = [
-        'missing',
-        'gone',
-        'notFound',
-        'unknown',
-        'unavailable',
-    ];
+    private const array MISSING_NAMES = ['missing', 'gone', 'notFound', 'unknown', 'unavailable'];
 
     /**
      * The endings of refusal names that only say a record is missing.
      */
-    private const array MISSING_ENDINGS = [
-        'Missing',
-        'Gone',
-        'Unavailable',
-    ];
+    private const array MISSING_ENDINGS = ['Missing', 'Gone', 'Unavailable'];
 
     /**
      * Each such read in the class.

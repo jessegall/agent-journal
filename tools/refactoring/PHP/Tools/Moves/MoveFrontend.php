@@ -26,18 +26,12 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
     /**
      * The frontend folders.
      */
-    private const array FRONTEND_FOLDERS = [
-        'resources/js',
-        'domain',
-    ];
+    private const array FRONTEND_FOLDERS = ['resources/js', 'domain'];
 
     /**
      * The patterns.
      */
-    private const array PATTERNS = [
-        '*.vue',
-        '*.ts',
-    ];
+    private const array PATTERNS = ['*.vue', '*.ts'];
 
     /**
      * The extension a TypeScript import leaves out, such as @/echo for resources/js/echo.ts.
@@ -87,9 +81,7 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->moveFiles(...),
-        ];
+        return [$this->moveFiles(...)];
     }
 
     /**

@@ -69,9 +69,7 @@ final class ProjectLeftover extends RootModel
      *
      * @var array<string, mixed>
      */
-    protected $attributes = [
-        'is_cleaned' => false,
-    ];
+    protected $attributes = ['is_cleaned' => false];
 
     /**
      * @column folder_grants list<string>

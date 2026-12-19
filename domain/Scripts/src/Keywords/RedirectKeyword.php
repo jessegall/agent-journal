@@ -30,9 +30,7 @@ final readonly class RedirectKeyword implements ScriptKeyword
     #[Override]
     public function recipients(): array
     {
-        return [
-            UserActorType::class,
-        ];
+        return [UserActorType::class];
     }
 
     #[Override]

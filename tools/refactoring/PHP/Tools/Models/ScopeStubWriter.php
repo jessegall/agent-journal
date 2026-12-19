@@ -57,9 +57,7 @@ final class ScopeStubWriter extends CodeGenerator
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->writeGenerated(...),
-        ];
+        return [$this->writeGenerated(...)];
     }
 
     /**
@@ -88,9 +86,7 @@ final class ScopeStubWriter extends CodeGenerator
 
         $path = $tree->root().'/'.self::STUB_FILE;
 
-        return [
-            $path => self::fileOf($scopes),
-        ];
+        return [$path => self::fileOf($scopes)];
     }
 
     /**

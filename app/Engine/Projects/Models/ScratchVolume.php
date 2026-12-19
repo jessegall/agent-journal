@@ -47,9 +47,7 @@ final class ScratchVolume extends RootModel
      *
      * @var array<string, mixed>
      */
-    protected $attributes = [
-        'format' => StorageFormat::CURRENT,
-    ];
+    protected $attributes = ['format' => StorageFormat::CURRENT];
 
     // ----------[ Constructors ]----------
 

@@ -103,7 +103,10 @@ final class ToolkitEntryReaderData extends RecordReaderData
         }
 
         $noImages = $tree->isInBase($frozen) ? 'toolkits.reader.images_base' : 'toolkits.reader.images_none';
-        $withoutImages = $described->withSection(__('toolkits.reader.images'), [ReaderLineData::from(['text' => __($noImages)])]);
+
+        $withoutImages = $described->withSection(__('toolkits.reader.images'), [
+            ReaderLineData::from(['text' => __($noImages)]),
+        ]);
 
         return self::withInstaller($withoutImages, $tree->stepKeysUnder($frozen));
     }

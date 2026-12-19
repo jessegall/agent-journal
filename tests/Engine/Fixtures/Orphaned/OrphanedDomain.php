@@ -17,9 +17,7 @@ final readonly class OrphanedDomain extends CircleTestDomain
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            optional: [
-                'Tests\\Engine\\Fixtures\\Deleted\\DeletedDomain',
-            ],
+            optional: ['Tests\\Engine\\Fixtures\\Deleted\\DeletedDomain'],
         );
     }
 }

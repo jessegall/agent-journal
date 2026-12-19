@@ -158,10 +158,7 @@ final class StartSelection extends JournalDto
             $values['git'] = 'yes';
         }
 
-        return [
-            ...$values,
-            ...$this->tabValues(),
-        ];
+        return [...$values, ...$this->tabValues()];
     }
 
     /**

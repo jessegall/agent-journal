@@ -52,15 +52,14 @@ final readonly class CompileScriptHandler extends CommandHandler
      */
     private function noticeTo(CompileScriptCommand $command, Script $script): Generator
     {
-        $text = __('scripts.missing.notice', ['name' => $script->name, 'words' => implode(', ', $script->missing)]);
+        $text = __('scripts.missing.notice', [
+            'name' => $script->name,
+            'words' => implode(', ', $script->missing),
+        ]);
 
         $occurrenceKey = 'missing:'.$command->scriptId.':'.implode(',', $script->missing);
 
-        $objects = [
-            'actor' => [
-                'id' => $script->actor_id,
-            ],
-        ];
+        $objects = ['actor' => ['id' => $script->actor_id]];
 
         $names = ScriptNameResolver::ofRegistry($this->registry);
         $scriptDelivery = ScriptDelivery::forOccurrence($occurrenceKey)->forScript($script->name);

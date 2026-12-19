@@ -51,12 +51,7 @@ final readonly class OptionalDomainValidator extends CodeValidator
     /**
      * The questions.
      */
-    private const array QUESTIONS = [
-        'class_exists',
-        'interface_exists',
-        'trait_exists',
-        'method_exists',
-    ];
+    private const array QUESTIONS = ['class_exists', 'interface_exists', 'trait_exists', 'method_exists'];
 
     // ----------[ Rule ]----------
 
@@ -75,9 +70,7 @@ final readonly class OptionalDomainValidator extends CodeValidator
     #[Override]
     public function codeFiles(): array
     {
-        return [
-            base_path('tests/Architecture/Support/DomainDependencyReader.php'),
-        ];
+        return [base_path('tests/Architecture/Support/DomainDependencyReader.php')];
     }
 
     /**
@@ -86,10 +79,7 @@ final readonly class OptionalDomainValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            ...self::domainFolders('src'),
-            ...self::domainFolders('routes'),
-        ];
+        return [...self::domainFolders('src'), ...self::domainFolders('routes')];
     }
 
     /**
@@ -102,9 +92,7 @@ final readonly class OptionalDomainValidator extends CodeValidator
         $classes = NodeIndex::findInstanceOf($file->statements, ClassLike::class);
 
         if ($classes === []) {
-            return [
-                self::factOf($path, null, $file->statements),
-            ];
+            return [self::factOf($path, null, $file->statements)];
         }
 
         return array_map(static fn (ClassLike $class): array => self::factOf($path, $class, [$class]), $classes);
@@ -174,9 +162,7 @@ final readonly class OptionalDomainValidator extends CodeValidator
                     static fn (ClassConstFetch $fetch): bool => $fetch->name instanceof Identifier && $fetch->name->toString() !== 'class',
                 )),
             ]),
-            'questions' => [
-                ...self::questionLinesIn($nodes),
-            ],
+            'questions' => [...self::questionLinesIn($nodes)],
         ];
     }
 
@@ -330,9 +316,7 @@ final readonly class OptionalDomainValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a wrong mark, an unmarked use, a read in a route file and a question are found, a marked part and a yielded one are fine',
-                        [
-                            'tests/Fixtures/OptionalDomains',
-                        ],
+                        ['tests/Fixtures/OptionalDomains'],
                         [
                             'tests/Fixtures/OptionalDomains/Domains.php:24: marked for FieldsDomain, which its domain does not name as optional',
                             'tests/Fixtures/OptionalDomains/Domains.php:40: uses ZebraStallPage, which needs an optional domain',

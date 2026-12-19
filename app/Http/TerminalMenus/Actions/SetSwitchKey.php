@@ -28,8 +28,6 @@ final readonly class SetSwitchKey extends ItemAction
     #[Override]
     public function values(): array
     {
-        return [
-            'key' => $this->key,
-        ];
+        return ['key' => $this->key];
     }
 }

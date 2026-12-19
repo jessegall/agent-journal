@@ -55,28 +55,14 @@ final readonly class TestHome
         return new self(
             'tests/Machinery/Architecture',
             'Tests\\Machinery\\Architecture',
-            [
-                'Tests\\Architecture\\TestCase',
-            ],
-            [
-                'Tests\\Architecture\\Validators',
-                'Tests\\Architecture\\Support',
-            ],
-            [
-                'tests/Architecture/Validators',
-                'tests/Architecture/Support',
-            ],
+            ['Tests\\Architecture\\TestCase'],
+            ['Tests\\Architecture\\Validators', 'Tests\\Architecture\\Support'],
+            ['tests/Architecture/Validators', 'tests/Architecture/Support'],
             'tests/Architecture/Engine/CodeValidatorRegistry.php',
-            [
-                'VALIDATORS',
-                'FACT_SCANS',
-            ],
+            ['VALIDATORS', 'FACT_SCANS'],
             'Tests\Architecture\Engine\CodeValidatorTestCase',
             false,
-            [
-                'Validator',
-                'Scan',
-            ],
+            ['Validator', 'Scan'],
             false,
             '    // ----------[ Rule ]----------',
             'Tests\Architecture\Engine\CodeValidator',
@@ -92,24 +78,14 @@ final readonly class TestHome
         return new self(
             'tests/Unit/Tools',
             'Tests\\Unit\\Tools',
-            [
-                'PHPUnit\\Framework\\TestCase',
-            ],
-            [
-                'Tools\\Refactoring\\PHP\\Tools',
-            ],
-            [
-                'tools/refactoring/PHP/Tools',
-            ],
+            ['PHPUnit\\Framework\\TestCase'],
+            ['Tools\\Refactoring\\PHP\\Tools'],
+            ['tools/refactoring/PHP/Tools'],
             'tools/refactoring/PHP/Support/RefactorTools.php',
-            [
-                'ALL',
-            ],
+            ['ALL'],
             'Tests\\Architecture\\Engine\\RefactorToolTestCase',
             true,
-            [
-                'Tool',
-            ],
+            ['Tool'],
             true,
             '    // ----------[ Steps ]----------',
             'Tools\\Refactoring\\PHP\\Support\\RefactorTool',

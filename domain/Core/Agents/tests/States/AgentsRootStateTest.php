@@ -31,12 +31,11 @@ final class AgentsRootStateTest extends EngineTestCase
     {
         $actorId = $this->agentActor()->getKey();
 
-        foreach ([
-            'agents.shell_line',
-            'agents.messages',
-            'agents.published_text',
-        ] as $type) {
-            $this->assertDatabaseHas('actor_frames', ['actor_id' => $actorId, 'type' => $type]);
+        foreach (['agents.shell_line', 'agents.messages', 'agents.published_text'] as $type) {
+            $this->assertDatabaseHas('actor_frames', [
+                'actor_id' => $actorId,
+                'type' => $type,
+            ]);
         }
     }
 
@@ -48,9 +47,7 @@ final class AgentsRootStateTest extends EngineTestCase
         ActorFrame::query()->forActor($actorId)->forTypes(['agents.published_text'])->delete();
 
         ActorFrame::query()->forActor($actorId)->forTypes(['agents.root'])->update(['data' => json_encode([
-            'heldNotices' => [
-                'message:7' => $notice,
-            ],
+            'heldNotices' => ['message:7' => $notice],
             'heldInboxIds' => [],
             'isHeldWorkAnnounced' => false,
             'isStopRequested' => false,
@@ -58,9 +55,7 @@ final class AgentsRootStateTest extends EngineTestCase
         ])]);
 
         ActorFrame::query()->forActor($actorId)->forTypes(['agents.shell_line'])->update(['data' => json_encode([
-            'unclassified' => [
-                'zork' => 'zork --fast',
-            ],
+            'unclassified' => ['zork' => 'zork --fast'],
             'toolUses' => 2,
             'unannounced' => [],
         ])]);

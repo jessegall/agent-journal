@@ -55,9 +55,7 @@ final readonly class PageCommandInput implements CommandInput
         $recordId = Option::fromValue($chosen)->getOrCall($this->addressedId(...));
 
         if ($parameter->isArray()) {
-            return [
-                $recordId,
-            ];
+            return [$recordId];
         }
 
         return $recordId;

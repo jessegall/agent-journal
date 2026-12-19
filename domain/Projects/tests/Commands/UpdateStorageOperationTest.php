@@ -48,7 +48,12 @@ final class UpdateStorageOperationTest extends EngineTestCase
         $this->recordWork($project->id, $operationId, StorageOperationStatus::Done, StorageStepResultData::nothing(), 2);
 
         $this->assertNotRaised(StorageOperationUpdated::class);
-        $this->assertDatabaseHas('storage_operations', ['id' => $operationId, 'status' => 'done', 'progress' => 2]);
+
+        $this->assertDatabaseHas('storage_operations', [
+            'id' => $operationId,
+            'status' => 'done',
+            'progress' => 2,
+        ]);
     }
 
     public function test_work_that_ended_otherwise_is_refused(): void
@@ -86,7 +91,11 @@ final class UpdateStorageOperationTest extends EngineTestCase
         $this->confirmCheckout($checkout, self::prepared());
 
         $this->assertSame(ProjectCheckoutStatus::Preparing, $checkout->fresh()->status);
-        $this->assertDatabaseHas('storage_operations', ['id' => $checkout->operation_id, 'status' => 'done']);
+
+        $this->assertDatabaseHas('storage_operations', [
+            'id' => $checkout->operation_id,
+            'status' => 'done',
+        ]);
     }
 
     public function test_a_backup_keeps_where_it_lies_and_how_its_restore_went(): void
@@ -95,7 +104,12 @@ final class UpdateStorageOperationTest extends EngineTestCase
 
         $project = $this->readyProject();
         $fault = __('projects.project_backup_report.restore_damaged');
-        $tested = TestedRestoreData::from(['isRestoreTested' => false, 'restoreFault' => $fault]);
+
+        $tested = TestedRestoreData::from([
+            'isRestoreTested' => false,
+            'restoreFault' => $fault,
+        ]);
+
         $backup = $this->writtenBackup($project, $this->fakeSecrets(), StorageStepResultData::ofTestedRestore($tested));
 
         $this->assertSame("{$backup->id}.tar.age", $backup->location->get());
@@ -109,7 +123,10 @@ final class UpdateStorageOperationTest extends EngineTestCase
      */
     private static function prepared(): PreparedCheckoutData
     {
-        return PreparedCheckoutData::from(['commit' => self::COMMIT, 'branch' => 'main']);
+        return PreparedCheckoutData::from([
+            'commit' => self::COMMIT,
+            'branch' => 'main',
+        ]);
     }
 
     /**
@@ -146,10 +163,7 @@ final class UpdateStorageOperationTest extends EngineTestCase
 
         $this->dispatch(new CreateProjectStorageCommand($project->id));
 
-        return [
-            $project,
-            $project->allOperations()->sole()->id,
-        ];
+        return [$project, $project->allOperations()->sole()->id];
     }
 
     /**

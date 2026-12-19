@@ -50,21 +50,14 @@ final readonly class ModelSectionValidator extends CodeValidator
         $counts = $this->callCounts($file->code);
 
         if ($counts !== []) {
-            $facts[] = [
-                'calls',
-                $counts,
-            ];
+            $facts[] = ['calls', $counts];
         }
 
         foreach (ModelClassReader::in($file) as $model) {
             foreach (ModelSectionReader::faultsOf($file->code, $model) as $fault) {
                 [$line, $text] = explode("\t", $fault, 2);
 
-                $facts[] = [
-                    'fault',
-                    (int) $line,
-                    $text,
-                ];
+                $facts[] = ['fault', (int) $line, $text];
             }
 
             $name = $model->name?->toString() ?? '';
@@ -72,29 +65,15 @@ final readonly class ModelSectionValidator extends CodeValidator
             $writers = ModelSectionReader::publicWritersOf($file->code, $model);
 
             if ($writers !== []) {
-                $facts[] = [
-                    'writers',
-                    $writers,
-                ];
+                $facts[] = ['writers', $writers];
             }
 
             foreach (ModelSectionReader::mutationsWritingNothingOf($file->code, $model) as [$line, $method, $calls]) {
-                $facts[] = [
-                    'mutation',
-                    $line,
-                    $method,
-                    $calls,
-                ];
+                $facts[] = ['mutation', $line, $method, $calls];
             }
 
             foreach (ModelSectionReader::builderCandidates($file->code, $model) as [$line, $builder, $constructor]) {
-                $facts[] = [
-                    'builder',
-                    $line,
-                    $name,
-                    $builder,
-                    $constructor,
-                ];
+                $facts[] = ['builder', $line, $name, $builder, $constructor];
             }
         }
 
@@ -274,86 +253,31 @@ final readonly class ModelSectionValidator extends CodeValidator
             {
                 return [
                     new FixtureCase('an accessor outside accessors and a plain method inside it are flagged', ['tests/Fixtures/ModelSections/AccessorOutsideAccessorSection.php'], [
-                        [
-                            'calls',
-                            [
-                                'Attribute::get' => 1,
-                            ],
-                        ],
-                        [
-                            'fault',
-                            17,
-                            'method isDone is no accessor, so it does not belong in Accessors',
-                        ],
-                        [
-                            'fault',
-                            27,
-                            'accessor progress sits in Getters, not in Accessors',
-                        ],
+                        ['calls', ['Attribute::get' => 1]],
+                        ['fault', 17, 'method isDone is no accessor, so it does not belong in Accessors'],
+                        ['fault', 27, 'accessor progress sits in Getters, not in Accessors'],
                     ]),
                     new FixtureCase('misplaced predicates transformers and calculations are flagged', ['tests/Fixtures/ModelSections/RepliesInTheWrongSection.php'], [
-                        [
-                            'fault',
-                            17,
-                            'method label answers no yes or no, so it does not belong in Predicates',
-                        ],
-                        [
-                            'fault',
-                            24,
-                            'method isOpen gives no value, so it does not belong in Getters',
-                        ],
+                        ['fault', 17, 'method label answers no yes or no, so it does not belong in Predicates'],
+                        ['fault', 24, 'method isOpen gives no value, so it does not belong in Getters'],
                     ]),
                     new FixtureCase('a yes-or-no answer among the mutations belongs in Predicates', ['tests/Fixtures/ModelSections/PredicateAmongMutations.php'], [
-                        [
-                            'fault',
-                            16,
-                            'method isWaiting belongs in Predicates, not in Mutations',
-                        ],
-                        [
-                            'writers',
-                            [
-                                'close',
-                            ],
-                        ],
-                        [
-                            'mutation',
-                            16,
-                            'isWaiting',
-                            [
-                                'getAttribute',
-                            ],
-                        ],
+                        ['fault', 16, 'method isWaiting belongs in Predicates, not in Mutations'],
+                        ['writers', ['close']],
+                        ['mutation', 16, 'isWaiting', ['getAttribute']],
                     ]),
                     new FixtureCase('an assert outside asserts and a plain method inside it are flagged', ['tests/Fixtures/ModelSections/AssertOutsideAssertSection.php'], [
-                        [
-                            'fault',
-                            17,
-                            'method isOpen is no assert method, so it does not belong in Asserts',
-                        ],
-                        [
-                            'fault',
-                            24,
-                            'assert method assertOpen sits in Internals, not in Asserts',
-                        ],
+                        ['fault', 17, 'method isOpen is no assert method, so it does not belong in Asserts'],
+                        ['fault', 24, 'assert method assertOpen sits in Internals, not in Asserts'],
                     ]),
-                    new FixtureCase('a builder one constructor uses is flagged', ['tests/Fixtures/ModelSections/ConstructorsNamedOtherwise.php'], [[
-                        'builder',
-                        32,
-                        'ConstructorsNamedOtherwise',
-                        'draft',
-                        'open',
-                    ]]),
-                    new FixtureCase('a batch constructor that gives no ids is flagged', ['tests/Fixtures/ModelSections/BatchNamedCreate.php'], [[
-                        'fault',
-                        19,
-                        'batch constructor create returns the ids of the rows it wrote, as an array',
-                    ]]),
+                    new FixtureCase('a builder one constructor uses is flagged', ['tests/Fixtures/ModelSections/ConstructorsNamedOtherwise.php'], [
+                        ['builder', 32, 'ConstructorsNamedOtherwise', 'draft', 'open'],
+                    ]),
+                    new FixtureCase('a batch constructor that gives no ids is flagged', ['tests/Fixtures/ModelSections/BatchNamedCreate.php'], [
+                        ['fault', 19, 'batch constructor create returns the ids of the rows it wrote, as an array'],
+                    ]),
                     new FixtureCase('an assert judging a read and an assert after the work are flagged', ['tests/Fixtures/ModelSections/AssertThatJudgesRead.php'], [
-                        [
-                            'fault',
-                            34,
-                            'method reopen calls an assert after its work: call each assert first',
-                        ],
+                        ['fault', 34, 'method reopen calls an assert after its work: call each assert first'],
                         [
                             'fault',
                             41,
@@ -364,30 +288,12 @@ final readonly class ModelSectionValidator extends CodeValidator
                             63,
                             'assert assertFound takes the nullable $record: an assert guards a precondition, so read the row with firstOr or findOr instead',
                         ],
-                        [
-                            'mutation',
-                            20,
-                            'close',
-                            [
-                                'assertOpen',
-                                'saveAndAssert',
-                            ],
-                        ],
-                        [
-                            'mutation',
-                            31,
-                            'reopen',
-                            [
-                                'assertOpen',
-                            ],
-                        ],
+                        ['mutation', 20, 'close', ['assertOpen', 'saveAndAssert']],
+                        ['mutation', 31, 'reopen', ['assertOpen']],
                     ]),
-                    new FixtureCase('an accessor in accessors is clean', ['tests/Fixtures/ModelSections/AccessorInAccessorSection.php'], [[
-                        'calls',
-                        [
-                            'Attribute::get' => 1,
-                        ],
-                    ]]),
+                    new FixtureCase('an accessor in accessors is clean', ['tests/Fixtures/ModelSections/AccessorInAccessorSection.php'], [
+                        ['calls', ['Attribute::get' => 1]],
+                    ]),
                 ];
             }
 

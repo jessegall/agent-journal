@@ -23,8 +23,6 @@ final class DeletePlanTool extends CommandTool
     #[Override]
     public function schema(JsonSchema $schema): array
     {
-        return [
-            'plan' => $schema->string()->description(__('plans.mcp.tools.delete.plan.description'))->required(),
-        ];
+        return ['plan' => $schema->string()->description(__('plans.mcp.tools.delete.plan.description'))->required()];
     }
 }

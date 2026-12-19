@@ -67,6 +67,9 @@ final readonly class ShowProjectLinkScriptController
 
         $script = $this->views->file(dirname(__DIR__, 3).'/'.self::SCRIPT_VIEW_PATH, $data)->render();
 
-        return new Response($script, 200, ['Content-Type' => 'text/plain', 'Cache-Control' => 'no-store']);
+        return new Response($script, 200, [
+            'Content-Type' => 'text/plain',
+            'Cache-Control' => 'no-store',
+        ]);
     }
 }

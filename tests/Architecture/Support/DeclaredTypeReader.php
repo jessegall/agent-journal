@@ -61,17 +61,16 @@ final readonly class DeclaredTypeReader
             $expression instanceof Expr\New_ && $expression->class instanceof Name => [$expression->class->toString()],
             $expression instanceof Expr\ClassConstFetch && $expression->class instanceof Name
                 && $expression->name instanceof Identifier
-                && $expression->name->toString() === 'class' => [
-                    $expression->class->toString(),
-                    'string',
-                ],
+                && $expression->name->toString() === 'class' => [$expression->class->toString(), 'string'],
             $expression instanceof Expr\Variable && is_string($expression->name) => $this->variableTypes($expression, $depth),
             $expression instanceof Expr\PropertyFetch => $this->propertyTypes($expression, $depth),
             $expression instanceof Expr\MethodCall, $expression instanceof Expr\NullsafeMethodCall => $this->replyTypes(
                 $expression,
                 $depth,
             ),
-            $expression instanceof Expr\StaticCall && $expression->class instanceof Name => [$expression->class->toString()],
+            $expression instanceof Expr\StaticCall && $expression->class instanceof Name => [
+                $expression->class->toString(),
+            ],
             default => [],
         };
     }
@@ -136,9 +135,7 @@ final readonly class DeclaredTypeReader
         foreach ($function->getParams() as $parameter) {
             if ($parameter->var instanceof Expr\Variable && $parameter->var->name === $variable->name) {
                 if ($parameter->type === null) {
-                    return [
-                        'mixed',
-                    ];
+                    return ['mixed'];
                 }
 
                 return self::namesIn($parameter->type);
@@ -245,9 +242,7 @@ final readonly class DeclaredTypeReader
             ) === 1;
 
             if ($isNativeTag) {
-                return [
-                    $found[1],
-                ];
+                return [$found[1]];
             }
 
             if ($declared->returnType === null) {

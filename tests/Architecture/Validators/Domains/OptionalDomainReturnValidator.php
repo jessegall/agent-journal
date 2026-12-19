@@ -143,12 +143,8 @@ final readonly class OptionalDomainReturnValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a class for an optional domain whose handle returns a value is found',
-                        [
-                            self::FIXTURE,
-                        ],
-                        [
-                            self::FIXTURE.":18\tCountShelf::handle()",
-                        ],
+                        [self::FIXTURE],
+                        [self::FIXTURE.":18\tCountShelf::handle()"],
                     ),
                 ];
             }

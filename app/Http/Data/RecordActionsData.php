@@ -84,7 +84,9 @@ class RecordActionsData extends JournalData
      */
     public function withDelete(string $command, string $recordId, string $confirm, string $notice): static
     {
-        return clone ($this, ['delete' => Option::fromValue(PageActionData::deleteThrough($command, $recordId, $confirm, $notice))]);
+        return clone ($this, [
+            'delete' => Option::fromValue(PageActionData::deleteThrough($command, $recordId, $confirm, $notice)),
+        ]);
     }
 
     /**

@@ -47,20 +47,12 @@ final readonly class HandBuiltValueValidator extends CodeValidator
     /**
      * The bases of the values that never leave the server, which are built with new.
      */
-    private const array DTO_BASES = [
-        'App\\Engine\\Data\\JournalDto',
-        'Spatie\\LaravelData\\Dto',
-    ];
+    private const array DTO_BASES = ['App\\Engine\\Data\\JournalDto', 'Spatie\\LaravelData\\Dto'];
 
     /**
      * The attributes that make ::from() treat a value otherwise than the constructor does.
      */
-    private const array TRANSFORMING_ATTRIBUTES = [
-        'WithCast',
-        'WithCastAndTransformer',
-        'MapInputName',
-        'MapName',
-    ];
+    private const array TRANSFORMING_ATTRIBUTES = ['WithCast', 'WithCastAndTransformer', 'MapInputName', 'MapName'];
 
     // ----------[ Rule ]----------
 
@@ -81,10 +73,7 @@ final readonly class HandBuiltValueValidator extends CodeValidator
     {
         $path = ProjectNameReader::projectPath($file->path, base_path());
 
-        return [
-            ...self::classFactsIn($file->statements),
-            ...self::newFactsIn($file->statements, $path),
-        ];
+        return [...self::classFactsIn($file->statements), ...self::newFactsIn($file->statements, $path)];
     }
 
     /**
@@ -397,9 +386,7 @@ final readonly class HandBuiltValueValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a value class built with new outside its class is found',
-                        [
-                            'tests/Fixtures/HandBuiltValues',
-                        ],
+                        ['tests/Fixtures/HandBuiltValues'],
                         [
                             "tests/Fixtures/HandBuiltValues/Labels.php:56\tnew Tests\\Fixtures\\HandBuiltValues\\LabelData(...) instead of ::from()",
                             "tests/Fixtures/HandBuiltValues/Labels.php:57\tnew Tests\\Fixtures\\HandBuiltValues\\LabelData(...) instead of ::from()",

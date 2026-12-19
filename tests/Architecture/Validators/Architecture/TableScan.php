@@ -41,13 +41,7 @@ final readonly class TableScan extends CodeValidator
     /**
      * The query table methods.
      */
-    private const array QUERY_TABLE_METHODS = [
-        'from',
-        'join',
-        'leftJoin',
-        'rightJoin',
-        'crossJoin',
-    ];
+    private const array QUERY_TABLE_METHODS = ['from', 'join', 'leftJoin', 'rightJoin', 'crossJoin'];
 
     /**
      * The schema types.
@@ -214,16 +208,12 @@ final readonly class TableScan extends CodeValidator
         $column = $call->var instanceof MethodCall ? self::argument($call->var, 0) : null;
 
         if (! $column instanceof String_) {
-            return [
-                new TableUse($file->path, $call->getStartLine(), self::code($call), TableType::NotWritten),
-            ];
+            return [new TableUse($file->path, $call->getStartLine(), self::code($call), TableType::NotWritten)];
         }
 
         $table = Str::of($column->value)->beforeLast('_id')->plural()->toString();
 
-        return [
-            new TableUse($file->path, $call->getStartLine(), $table, TableType::ForeignKey),
-        ];
+        return [new TableUse($file->path, $call->getStartLine(), $table, TableType::ForeignKey)];
     }
 
     /** A Data class's factory()->...->from() builds a Data object; it reads no table. */
@@ -249,9 +239,7 @@ final readonly class TableScan extends CodeValidator
     private static function pivotTable(ParsedFile $file, MethodCall $call, int $position): array
     {
         if (self::argument($call, $position) === null) {
-            return [
-                new TableUse($file->path, $call->getStartLine(), self::code($call), TableType::PivotNotWritten),
-            ];
+            return [new TableUse($file->path, $call->getStartLine(), self::code($call), TableType::PivotNotWritten)];
         }
 
         return self::tableArgument($file, $call, $position, TableType::Pivot);
@@ -277,14 +265,10 @@ final readonly class TableScan extends CodeValidator
         }
 
         if (! $table instanceof String_) {
-            return [
-                new TableUse($file->path, $call->getStartLine(), self::code($table), TableType::NotWritten),
-            ];
+            return [new TableUse($file->path, $call->getStartLine(), self::code($table), TableType::NotWritten)];
         }
 
-        return [
-            new TableUse($file->path, $call->getStartLine(), self::withoutAlias($table->value), $type),
-        ];
+        return [new TableUse($file->path, $call->getStartLine(), self::withoutAlias($table->value), $type)];
     }
 
     /**

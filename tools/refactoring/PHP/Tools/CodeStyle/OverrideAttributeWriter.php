@@ -30,9 +30,7 @@ final class OverrideAttributeWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->markOverrides(...),
-        ];
+        return [$this->markOverrides(...)];
     }
 
     /**
@@ -44,19 +42,13 @@ final class OverrideAttributeWriter extends RefactorTool
             $unmarked = [];
 
             foreach ($file->nodesOf(ClassLike::class) as $class) {
-                $unmarked = [
-                    ...$unmarked,
-                    ...OverrideAttributeValidator::unmarkedOverridesOf($class),
-                ];
+                $unmarked = [...$unmarked, ...OverrideAttributeValidator::unmarkedOverridesOf($class)];
             }
 
             foreach ($unmarked as $method) {
                 $attribute = new AttributeGroup([new Attribute(new Name('Override'))]);
 
-                $method->attrGroups = [
-                    $attribute,
-                    ...$method->attrGroups,
-                ];
+                $method->attrGroups = [$attribute, ...$method->attrGroups];
             }
 
             if ($unmarked !== []) {
@@ -87,9 +79,7 @@ final class OverrideAttributeWriter extends RefactorTool
                     new ToolFixtureCase(
                         'A method that overrides another gains #[Override].',
                         new OverrideAttributeWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/OverrideAttributes/Shelf.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/OverrideAttributes/Shelf.php'],
                     ),
                 ];
             }

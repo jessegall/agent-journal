@@ -36,7 +36,9 @@ final class UpdateBarDataResolverTest extends EngineTestCase
 
         $this->get(route('accounts.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('updateBar.status', UpdateBarStatus::Working->value)
-            ->where('updateBar.headline', __('core.pages.settings.update_bar.headline.working', ['commit' => '2222222']))
+            ->where('updateBar.headline', __('core.pages.settings.update_bar.headline.working', [
+                'commit' => '2222222',
+            ]))
             ->where('updateBar.detail', __('core.pages.settings.update_bar.detail.install'))
             ->where('updateBar.stepNumber', 2)
             ->where('updateBar.steps', ['build', 'install', 'restart'])

@@ -109,7 +109,10 @@ final readonly class HookCall
             $shellCall = $shellCall->map(static fn (ShellCall $shell): ShellCall => $shell->withToolCallId($hookId));
         }
 
-        return clone ($this, ['hookId' => new Some($hookId), 'shellCall' => $shellCall]);
+        return clone ($this, [
+            'hookId' => new Some($hookId),
+            'shellCall' => $shellCall,
+        ]);
     }
 
     /**

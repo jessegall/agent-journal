@@ -39,9 +39,7 @@ final readonly class RelationHasValidator extends CodeValidator
     #[Override]
     public function codeFiles(): array
     {
-        return [
-            base_path('tests/Architecture/Support/RelationFindReader.php'),
-        ];
+        return [base_path('tests/Architecture/Support/RelationFindReader.php')];
     }
 
     /**
@@ -154,9 +152,7 @@ final readonly class RelationHasValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a find read only asked whether it holds a record is found, one whose record is used or that has no has read is not',
-                        [
-                            'tests/Fixtures/RelationHasReads',
-                        ],
+                        ['tests/Fixtures/RelationHasReads'],
                         [
                             "tests/Fixtures/RelationHasReads/Shelf.php:19\tfindLentBook() read only to ask hasLentBook()",
                             "tests/Fixtures/RelationHasReads/Shelf.php:25\tfindLentBook() read only to ask hasLentBook()",

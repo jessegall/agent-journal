@@ -71,10 +71,7 @@ final readonly class StreamJsonDriver implements Driver
             ->map(ClaudeProgram::resuming($start, ?))
             ->getOrCall(static fn (): array => ClaudeProgram::opening($start, $start->newSessionId));
 
-        return [
-            ...self::ARGUMENTS,
-            ...$session,
-        ];
+        return [...self::ARGUMENTS, ...$session];
     }
 
     /**

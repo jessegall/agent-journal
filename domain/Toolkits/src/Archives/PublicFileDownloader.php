@@ -112,11 +112,7 @@ final readonly class PublicFileDownloader
         try {
             return $this->http->toPublicLink($link)
                 ->timeout(self::SECONDS_LIMIT)
-                ->withOptions([
-                    'curl' => [
-                        CURLOPT_MAXFILESIZE => self::BYTES_LIMIT,
-                    ],
-                ])
+                ->withOptions(['curl' => [CURLOPT_MAXFILESIZE => self::BYTES_LIMIT]])
                 ->sink($path)
                 ->get($link->url);
         } catch (ConnectionException $failed) {

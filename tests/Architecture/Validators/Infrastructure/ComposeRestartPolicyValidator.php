@@ -48,10 +48,7 @@ final readonly class ComposeRestartPolicyValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            'compose.yaml',
-            'compose.override.yaml',
-        ];
+        return ['compose.yaml', 'compose.override.yaml'];
     }
 
     /**
@@ -60,10 +57,7 @@ final readonly class ComposeRestartPolicyValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('compose.yaml'),
-            base_path('compose.override.yaml'),
-        ];
+        return [base_path('compose.yaml'), base_path('compose.override.yaml')];
     }
 
     /**
@@ -127,11 +121,7 @@ final readonly class ComposeRestartPolicyValidator extends CodeValidator
     {
         [$file, $name, $hasPolicy] = explode("\t", $service);
 
-        return [
-            $file,
-            $name,
-            $hasPolicy,
-        ];
+        return [$file, $name, $hasPolicy];
     }
 
     /**

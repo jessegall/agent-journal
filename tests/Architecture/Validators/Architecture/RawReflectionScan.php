@@ -243,10 +243,7 @@ final readonly class RawReflectionScan extends CodeValidator
                 fn (string $name) => self::finding($node, "a class extending {$name}", self::INSTANTIATION_HINT),
                 self::natives(array_map(
                     fn (Name $name) => $name->toString(),
-                    [
-                        ...($node->extends === null ? [] : [$node->extends]),
-                        ...$node->implements,
-                    ],
+                    [...($node->extends === null ? [] : [$node->extends]), ...$node->implements],
                 )),
             ),
             default => [],
@@ -266,9 +263,7 @@ final readonly class RawReflectionScan extends CodeValidator
         $function = strtolower(ltrim($node->name->toString(), '\\'));
 
         if (isset(self::TYPE_FUNCTIONS[$function])) {
-            return [
-                self::finding($node, "{$function}()", self::TYPE_FUNCTIONS[$function]),
-            ];
+            return [self::finding($node, "{$function}()", self::TYPE_FUNCTIONS[$function])];
         }
 
         return [];
@@ -315,9 +310,7 @@ final readonly class RawReflectionScan extends CodeValidator
         if ($natives !== []) {
             $hint = self::WRAPPER_METHODS[strtolower($method)] ?? self::METHOD_HINT;
 
-            return [
-                self::finding($node, implode('|', $natives)."::{$method}()", $hint),
-            ];
+            return [self::finding($node, implode('|', $natives)."::{$method}()", $hint)];
         }
 
         // Only a receiver the code declares mixed, or leaves untyped, is unknown; one the reader cannot follow is not.
@@ -468,29 +461,15 @@ Use a Reflector or the answer it gives.'], ['line' => 21, 'message' => 'new Refl
 Use Reflector::of($target), or reflect() of the Reflects trait.'], ['line' => 26, 'message' => 'ReflectionClass::getName()
 Use the Reflector answer for it; add that answer to the wrapper when it has none.'], ['line' => 32, 'message' => 'ReflectionClass type
 Use a Reflector or the answer it gives.']]), new FixtureCase('a wrapper file uses native reflection and keeps it out of its public signature', ['tests/Fixtures/RawReflection/RawReflectionWrapper.php'], [['line' => 32, 'message' => 'ReflectionClass in a public signature
-Use a private native handle and a public answer that names no native reflector.']], configuredValidator: new RawReflectionScan(['tests/Fixtures/RawReflection/RawReflectionWrapper.php']))];
+Use a private native handle and a public answer that names no native reflector.']], configuredValidator: new RawReflectionScan([
+                    'tests/Fixtures/RawReflection/RawReflectionWrapper.php',
+                ]))];
             }
 
             public function test_native_reflection_is_found_by_its_resolved_name_and_its_receivers_declared_type(): void
             {
                 $this->assertSame(
-                    [
-                        18,
-                        23,
-                        28,
-                        33,
-                        34,
-                        38,
-                        40,
-                        45,
-                        52,
-                        57,
-                        65,
-                        70,
-                        71,
-                        72,
-                        73,
-                    ],
+                    [18, 23, 28, 33, 34, 38, 40, 45, 52, 57, 65, 70, 71, 72, 73],
                     $this->findings(new RawReflectionScan(), 'RawReflectionUse.php'),
                 );
             }
@@ -530,11 +509,7 @@ Use a private native handle and a public answer that names no native reflector.'
             /** @return list<string> */
             private static function projectPaths(): array
             {
-                $roots = [
-                    app_path(),
-                    base_path('tests'),
-                    ...DomainFileReader::domainCode(),
-                ];
+                $roots = [app_path(), base_path('tests'), ...DomainFileReader::domainCode()];
 
                 $domainTests = DomainFileReader::domainFolders('tests');
                 $paths = DomainFileReader::in([...$roots, ...$domainTests]);

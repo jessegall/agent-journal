@@ -145,9 +145,7 @@ final class NodeIndex
     private static function topsOf(Node|array $nodes): array
     {
         if ($nodes instanceof Node) {
-            return [
-                $nodes,
-            ];
+            return [$nodes];
         }
 
         return array_values(array_filter($nodes, self::isNode(...)));

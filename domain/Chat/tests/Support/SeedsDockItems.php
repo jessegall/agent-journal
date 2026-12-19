@@ -112,7 +112,11 @@ trait SeedsDockItems
         $run = $this->workInRun($actor, $chatId);
         $call = ShellCall::requested($toolCallId, 'make');
         $process = $this->runShellCommand($run->id, $call);
-        $data = CreateChatMarkData::from(['type' => ChatMarkType::Using, 'subject' => 'Bash']);
+
+        $data = CreateChatMarkData::from([
+            'type' => ChatMarkType::Using,
+            'subject' => 'Bash',
+        ]);
 
         $this->dispatch(
             new CreateChatMarkCommand($chatId, $data, new Some($run->id), new Some($process->tool_call_id)),

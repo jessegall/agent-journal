@@ -34,11 +34,7 @@ final readonly class IdPropertyRuleValidator extends CodeValidator
     /**
      * The rules.
      */
-    private const array RULES = [
-        Ulid::class,
-        Uuid::class,
-        ExternalId::class,
-    ];
+    private const array RULES = [Ulid::class, Uuid::class, ExternalId::class];
 
     // ----------[ Rule ]----------
 

@@ -92,11 +92,7 @@ abstract class AccountsPageLayout extends ListPageLayout
     #[Override]
     final protected function resultReloadSignals(): array
     {
-        return [
-            AccountEvent::class,
-            AccountLoginEvent::class,
-            DriverRunEvent::class,
-        ];
+        return [AccountEvent::class, AccountLoginEvent::class, DriverRunEvent::class];
     }
 
     /**
@@ -174,9 +170,7 @@ abstract class AccountsPageLayout extends ListPageLayout
     #[Override]
     final protected function dialogs(): array
     {
-        return [
-            AddAccountDialogData::pageDialog(),
-        ];
+        return [AddAccountDialogData::pageDialog()];
     }
 
     /**

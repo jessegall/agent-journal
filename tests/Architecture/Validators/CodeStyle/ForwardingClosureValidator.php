@@ -86,13 +86,8 @@ final readonly class ForwardingClosureValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a closure that only passes its parameters on is found; one that changes, repeats or calls on one is not',
-                        [
-                            'tests/Fixtures/ForwardingClosures',
-                        ],
-                        [
-                            '21',
-                            '30',
-                        ],
+                        ['tests/Fixtures/ForwardingClosures'],
+                        ['21', '30'],
                         [],
                     ),
                 ];

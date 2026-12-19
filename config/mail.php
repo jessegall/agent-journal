@@ -38,7 +38,6 @@ return [
     */
 
     'mailers' => [
-
         'smtp' => [
             'transport' => 'smtp',
             'scheme' => env('MAIL_SCHEME'),
@@ -53,51 +52,28 @@ return [
                 parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST),
             ),
         ],
-
-        'ses' => [
-            'transport' => 'ses',
-        ],
-
-        'postmark' => [
-            'transport' => 'postmark',
-        ],
-
-        'resend' => [
-            'transport' => 'resend',
-        ],
-
+        'ses' => ['transport' => 'ses'],
+        'postmark' => ['transport' => 'postmark'],
+        'resend' => ['transport' => 'resend'],
         'sendmail' => [
             'transport' => 'sendmail',
             'path' => env('MAIL_SENDMAIL_PATH', '/usr/sbin/sendmail -bs -i'),
         ],
-
         'log' => [
             'transport' => 'log',
             'channel' => env('MAIL_LOG_CHANNEL'),
         ],
-
-        'array' => [
-            'transport' => 'array',
-        ],
-
+        'array' => ['transport' => 'array'],
         'failover' => [
             'transport' => 'failover',
-            'mailers' => [
-                'smtp',
-                'log',
-            ],
+            'mailers' => ['smtp', 'log'],
             'retry_after' => 60,
         ],
-
         'roundrobin' => [
             'transport' => 'roundrobin',
-            'mailers' => [
-                'ses',
-                'postmark',
-            ],
+            'mailers' => ['ses', 'postmark'],
             'retry_after' => 60,
         ],
-
     ],
 
     /*

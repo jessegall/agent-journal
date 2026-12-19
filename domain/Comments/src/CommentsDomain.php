@@ -62,11 +62,7 @@ final readonly class CommentsDomain implements ActionMarkProvider, Domain, MenuE
     #[Override]
     public function commands(): array
     {
-        return [
-            CreateCommentCommand::class,
-            UpdateCommentCommand::class,
-            DeleteCommentCommand::class,
-        ];
+        return [CreateCommentCommand::class, UpdateCommentCommand::class, DeleteCommentCommand::class];
     }
 
     #[Override]
@@ -74,20 +70,13 @@ final readonly class CommentsDomain implements ActionMarkProvider, Domain, MenuE
     {
         $line = new MarkPreview(__('comments.mark.request'), Icon::Reply);
 
-        return [
-            new ActionDefinition('comments', MarkStep::Request, $line, isDefault: true),
-        ];
+        return [new ActionDefinition('comments', MarkStep::Request, $line, isDefault: true)];
     }
 
     #[Override]
     public function tools(): array
     {
-        return [
-            IndexCommentsTool::class,
-            CreateCommentTool::class,
-            UpdateCommentTool::class,
-            DeleteCommentTool::class,
-        ];
+        return [IndexCommentsTool::class, CreateCommentTool::class, UpdateCommentTool::class, DeleteCommentTool::class];
     }
 
     #[Override]
@@ -111,18 +100,13 @@ final readonly class CommentsDomain implements ActionMarkProvider, Domain, MenuE
     #[Override]
     public function screens(): array
     {
-        return [
-            CommentsIndexPage::class,
-            CommentShowPage::class,
-        ];
+        return [CommentsIndexPage::class, CommentShowPage::class];
     }
 
     #[Override]
     public function recordTypes(): array
     {
-        return [
-            'comment' => Comment::class,
-        ];
+        return ['comment' => Comment::class];
     }
 
     #[Override]
@@ -152,16 +136,12 @@ final readonly class CommentsDomain implements ActionMarkProvider, Domain, MenuE
     #[Override]
     public function readerExtensions(): array
     {
-        return [
-            CommentsReaderExtension::class,
-        ];
+        return [CommentsReaderExtension::class];
     }
 
     #[Override]
     public function menuExtensions(): array
     {
-        return [
-            CommentMenuExtension::class,
-        ];
+        return [CommentMenuExtension::class];
     }
 }

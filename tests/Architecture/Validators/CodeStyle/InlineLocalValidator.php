@@ -69,12 +69,7 @@ final readonly class InlineLocalValidator extends CodeValidator
     /**
      * The comparison methods.
      */
-    private const array COMPARISON_METHODS = [
-        'is',
-        'isNot',
-        'isOneOf',
-        'isNotOneOf',
-    ];
+    private const array COMPARISON_METHODS = ['is', 'isNot', 'isOneOf', 'isNotOneOf'];
 
     /**
      * {@inheritDoc}
@@ -518,9 +513,7 @@ final readonly class InlineLocalValidator extends CodeValidator
                     new FixtureCase(
                         'a local the next return or yield hands on, and an enum comparison the next condition joins, is found; '
                             .'a call with plain arguments the next call over several lines takes as an argument is found too; one passed as a plain argument, used twice, not handed on next, a call that works something out or another value is not',
-                        [
-                            'tests/Fixtures/InlineLocals',
-                        ],
+                        ['tests/Fixtures/InlineLocals'],
                         [
                             "13\t\$labels",
                             "23\t\$titles",

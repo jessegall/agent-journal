@@ -713,10 +713,7 @@ final class ToolkitBuild extends RootModel
 
         foreach ($entries as $entry) {
             if ($entry->hasType(EntryType::Step) && ! $entry->installsFiles()) {
-                $commands = [
-                    ...$commands,
-                    ...array_keys($entry->stepExports()),
-                ];
+                $commands = [...$commands, ...array_keys($entry->stepExports())];
             }
         }
 

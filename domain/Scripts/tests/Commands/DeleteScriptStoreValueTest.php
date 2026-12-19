@@ -20,9 +20,7 @@ final class DeleteScriptStoreValueTest extends EngineTestCase
 
         $data = SetScriptStoreValueData::from([
             'name' => 'reviews',
-            'value' => [
-                'value' => 3,
-            ],
+            'value' => ['value' => 3],
         ]);
 
         $storeValue = $this->dispatch(new SetScriptStoreValueCommand(None::create(), None::create(), None::create(), $data));

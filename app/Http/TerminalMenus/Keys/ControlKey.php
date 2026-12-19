@@ -16,9 +16,7 @@ final readonly class ControlKey extends MenuKey
     #[Override]
     public function input(): array
     {
-        return [
-            'ctrl+'.strtolower($this->letter),
-        ];
+        return ['ctrl+'.strtolower($this->letter)];
     }
 
     #[Override]

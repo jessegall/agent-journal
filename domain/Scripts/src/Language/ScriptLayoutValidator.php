@@ -61,10 +61,7 @@ final readonly class ScriptLayoutValidator
         foreach ($items as $index => $item) {
             $next = Option::fromValue($items[$index + 1] ?? null);
 
-            $problems = [
-                ...$problems,
-                ...$this->problemsBetween($item, $next),
-            ];
+            $problems = [...$problems, ...$this->problemsBetween($item, $next)];
         }
 
         $fix = ScriptFix::format($this->script->text);
@@ -113,9 +110,7 @@ final readonly class ScriptLayoutValidator
             return [];
         }
 
-        return [
-            ScriptSyntaxError::at($scope->line, __('scripts.language.script_layout_validator.local_scope')),
-        ];
+        return [ScriptSyntaxError::at($scope->line, __('scripts.language.script_layout_validator.local_scope'))];
     }
 
     /**
@@ -138,9 +133,7 @@ final readonly class ScriptLayoutValidator
         $isUseTooLate = $next instanceof UseNode && ! $item instanceof UseNode;
 
         if ($isUseTooLate) {
-            return [
-                ScriptSyntaxError::at($next->line, __('scripts.language.script_layout_validator.uses_on_top')),
-            ];
+            return [ScriptSyntaxError::at($next->line, __('scripts.language.script_layout_validator.uses_on_top'))];
         }
 
         $isGlobalScopeTooLate = $next instanceof GlobalScopeNode && self::sectionOf($item) > self::GLOBAL_SCOPE;
@@ -176,9 +169,7 @@ final readonly class ScriptLayoutValidator
             ? __('scripts.language.script_layout_validator.no_blank_among_uses')
             : __('scripts.language.script_layout_validator.one_blank_between_parts');
 
-        return [
-            ScriptSyntaxError::at($next->line, $reason),
-        ];
+        return [ScriptSyntaxError::at($next->line, $reason)];
     }
 
     /**

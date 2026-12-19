@@ -69,9 +69,6 @@ final class InstallGuideMenu extends ChoiceListMenu
     #[Override]
     protected function choices(): array
     {
-        return [
-            $this->item('go_on')->onSelect(new GoOn()),
-            $this->item('close')->onSelect(new Close()),
-        ];
+        return [$this->item('go_on')->onSelect(new GoOn()), $this->item('close')->onSelect(new Close())];
     }
 }

@@ -27,7 +27,10 @@ final class RemovePlanTaskToolTest extends EngineTestCase
 
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $task->id));
 
-        JournalServer::tool(RemovePlanTaskTool::class, ['plan' => $plan->id, 'task' => $task->id])->assertHasNoErrors();
+        JournalServer::tool(RemovePlanTaskTool::class, [
+            'plan' => $plan->id,
+            'task' => $task->id,
+        ])->assertHasNoErrors();
 
         $this->assertDatabaseCount('plan_phase_tasks', 0);
     }

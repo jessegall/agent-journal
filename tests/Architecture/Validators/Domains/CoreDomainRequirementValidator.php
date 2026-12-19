@@ -101,12 +101,8 @@ final readonly class CoreDomainRequirementValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a core domain requiring a domain outside core is found, and one requiring core is not',
-                        [
-                            'tests/Fixtures/CoreDomainRequirements/Domains.php',
-                        ],
-                        [
-                            "17\tStablesDomain requires ZebrasDomain",
-                        ],
+                        ['tests/Fixtures/CoreDomainRequirements/Domains.php'],
+                        ["17\tStablesDomain requires ZebrasDomain"],
                     ),
                 ];
             }

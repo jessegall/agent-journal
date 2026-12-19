@@ -56,7 +56,9 @@ final class VerifyToolkitArchiveTest extends EngineTestCase
 
     public function test_a_program_for_another_processor_is_refused(): void
     {
-        $archive = $this->checkedArchive($this->servedArchive($this->zipOf(['duckdb' => $this->program('linux/amd64')])));
+        $archive = $this->checkedArchive($this->servedArchive($this->zipOf([
+            'duckdb' => $this->program('linux/amd64'),
+        ])));
 
         $this->assertSame(ArchiveRefused::architecture('duckdb', 'linux/arm64')->getMessage(), $archive->problem->get());
     }

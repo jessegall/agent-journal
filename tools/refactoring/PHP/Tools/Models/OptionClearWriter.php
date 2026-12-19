@@ -32,9 +32,7 @@ final class OptionClearWriter extends RefactorTool
     /**
      * The words of the files that can hold such a write.
      */
-    private const array MENTIONS = [
-        '= null;',
-    ];
+    private const array MENTIONS = ['= null;'];
 
     // ----------[ Steps ]----------
 
@@ -44,10 +42,7 @@ final class OptionClearWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->clearColumns(...),
-            $this->castClearedColumns(...),
-        ];
+        return [$this->clearColumns(...), $this->castClearedColumns(...)];
     }
 
     /**
@@ -158,9 +153,7 @@ final class OptionClearWriter extends RefactorTool
                     new ToolFixtureCase(
                         'null written to an Option column becomes clear()',
                         new OptionClearWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/OptionClears/Link.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/OptionClears/Link.php'],
                     ),
                 ];
             }

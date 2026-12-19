@@ -32,8 +32,15 @@ final class ToolsPageTest extends EngineTestCase
 
     public function test_each_tool_shows_the_install_step_it_comes_from_and_how_many_toolkits_hold_it(): void
     {
-        $ripgrepLine = __('toolkits.list.tool_line', ['step' => 'Search tools', 'commands' => 'rg']);
-        $pythonLine = __('toolkits.list.tool_line', ['step' => 'Python runtime', 'commands' => 'python, python3']);
+        $ripgrepLine = __('toolkits.list.tool_line', [
+            'step' => 'Search tools',
+            'commands' => 'rg',
+        ]);
+
+        $pythonLine = __('toolkits.list.tool_line', [
+            'step' => 'Python runtime',
+            'commands' => 'python, python3',
+        ]);
 
         $this->get(route('toolkits.tools'))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
@@ -78,16 +85,15 @@ final class ToolsPageTest extends EngineTestCase
             'contents' => [],
             'tool' => [
                 'step' => 'python-runtime',
-                'commands' => [
-                    'py3' => 'python3',
-                ],
-                'arguments' => [
-                    '--version',
-                ],
+                'commands' => ['py3' => 'python3'],
+                'arguments' => ['--version'],
             ],
         ])->assertInertiaFlash('notice', __('toolkits.resource.created_notice', ['name' => 'Python 3']));
 
-        $line = __('toolkits.list.tool_line', ['step' => 'Python runtime', 'commands' => 'py3']);
+        $line = __('toolkits.list.tool_line', [
+            'step' => 'Python runtime',
+            'commands' => 'py3',
+        ]);
 
         $this->get(route('toolkits.tools', ['search' => 'Python 3']))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 1)

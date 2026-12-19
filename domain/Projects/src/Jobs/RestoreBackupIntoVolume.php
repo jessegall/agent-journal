@@ -32,9 +32,7 @@ final class RestoreBackupIntoVolume extends StorageJob
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->restoreBackup(...),
-        ];
+        return [$this->restoreBackup(...)];
     }
 
     /**

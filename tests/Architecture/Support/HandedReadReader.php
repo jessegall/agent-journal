@@ -27,32 +27,17 @@ final class HandedReadReader
     /**
      * The calls that end a query in a list of records.
      */
-    private const array LIST_READS = [
-        'get',
-        'all',
-        'values',
-    ];
+    private const array LIST_READS = ['get', 'all', 'values'];
 
     /**
      * The calls that end a query in one record or an Option of one.
      */
-    private const array ONE_READS = [
-        'first',
-        'firstOrFail',
-        'sole',
-        'option',
-    ];
+    private const array ONE_READS = ['first', 'firstOrFail', 'sole', 'option'];
 
     /**
      * The calls that find records by their ids: those are the records a command names, which a model may take.
      */
-    private const array ID_READS = [
-        'find',
-        'findOrFail',
-        'findMany',
-        'findOr',
-        'whereKey',
-    ];
+    private const array ID_READS = ['find', 'findOrFail', 'findMany', 'findOr', 'whereKey'];
 
     /**
      * The method that starts every query of a model.

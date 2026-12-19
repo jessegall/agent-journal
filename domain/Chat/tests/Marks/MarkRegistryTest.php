@@ -92,7 +92,11 @@ final class MarkRegistryTest extends EngineTestCase
 
     public function test_a_mark_from_before_marks_kept_their_source_opens_with_its_public_facts(): void
     {
-        $data = CreateChatMarkData::from(['type' => ChatMarkType::Using, 'subject' => 'Bash']);
+        $data = CreateChatMarkData::from([
+            'type' => ChatMarkType::Using,
+            'subject' => 'Bash',
+        ]);
+
         $written = $this->dispatch(new CreateChatMarkCommand($this->chatId, $data));
 
         $dialog = $this->app->make(MarkRegistry::class)->read(ChatMark::query()->findOrFail($written->id));

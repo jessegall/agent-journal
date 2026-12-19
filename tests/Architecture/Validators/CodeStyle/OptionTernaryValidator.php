@@ -91,13 +91,8 @@ final readonly class OptionTernaryValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a ternary between a Some and a None is found in either order, any other ternary passes',
-                        [
-                            'tests/Fixtures/OptionTernaries/Desk.php',
-                        ],
-                        [
-                            "23\ta ternary between a Some and a None",
-                            "33\ta ternary between a Some and a None",
-                        ],
+                        ['tests/Fixtures/OptionTernaries/Desk.php'],
+                        ["23\ta ternary between a Some and a None", "33\ta ternary between a Some and a None"],
                     ),
                 ];
             }

@@ -78,22 +78,14 @@ final readonly class JournalReferenceScan
         }
 
         if (str_ends_with($path, '.md')) {
-            return [
-                [
-                    1,
-                    $source,
-                ],
-            ];
+            return [[1, $source]];
         }
 
         $comments = [];
 
         foreach (explode("\n", $source) as $index => $line) {
             if (preg_match(self::LINE_COMMENT, $line, $match) === 1) {
-                $comments[] = [
-                    $index + 1,
-                    $match[0],
-                ];
+                $comments[] = [$index + 1, $match[0]];
             }
         }
 
@@ -112,10 +104,7 @@ final readonly class JournalReferenceScan
 
         foreach (token_get_all($source) as $token) {
             if (is_array($token) && in_array($token[0], self::PHP_TEXT_TOKENS, true)) {
-                $texts[] = [
-                    $token[2],
-                    $token[1],
-                ];
+                $texts[] = [$token[2], $token[1]];
             }
         }
 

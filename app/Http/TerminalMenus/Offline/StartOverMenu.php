@@ -39,9 +39,6 @@ final class StartOverMenu extends InstallDeletionMenu
     #[Override]
     protected function choices(): array
     {
-        return [
-            $this->item('keep')->onSelect(new Cancel()),
-            $this->item('delete')->onSelect(new GoOn()),
-        ];
+        return [$this->item('keep')->onSelect(new Cancel()), $this->item('delete')->onSelect(new GoOn())];
     }
 }

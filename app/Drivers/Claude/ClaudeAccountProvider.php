@@ -66,11 +66,7 @@ final readonly class ClaudeAccountProvider extends AccountProvider
     #[Override]
     public function drivers(): array
     {
-        return [
-            StreamJsonDriver::class,
-            PrintDriver::class,
-            TerminalDriver::class,
-        ];
+        return [StreamJsonDriver::class, PrintDriver::class, TerminalDriver::class];
     }
 
     /**
@@ -128,9 +124,7 @@ final readonly class ClaudeAccountProvider extends AccountProvider
     #[Override]
     public function sharedTerminalFiles(): array
     {
-        return [
-            'claude-context-usage.jq' => 'context-usage.jq',
-        ];
+        return ['claude-context-usage.jq' => 'context-usage.jq'];
     }
 
     /**
@@ -249,11 +243,7 @@ final readonly class ClaudeAccountProvider extends AccountProvider
 
         $login = "script -qfec 'stty cols 1000; claude setup-token' /dev/null < {$input}";
 
-        return [
-            'sh',
-            '-c',
-            "mkfifo {$input}; { {$feed}; } > {$input} & {$login}",
-        ];
+        return ['sh', '-c', "mkfifo {$input}; { {$feed}; } > {$input} & {$login}"];
     }
 
     /**
@@ -314,9 +304,7 @@ final readonly class ClaudeAccountProvider extends AccountProvider
     #[Override]
     public function skillFolders(): array
     {
-        return [
-            '.claude/skills',
-        ];
+        return ['.claude/skills'];
     }
 
     /**
@@ -326,17 +314,12 @@ final readonly class ClaudeAccountProvider extends AccountProvider
     public function instructionFiles(): InstructionFileFormat
     {
         return new InstructionFileFormat(
-            files: [
-                'CLAUDE.md',
-                '.claude/CLAUDE.md',
-            ],
+            files: ['CLAUDE.md', '.claude/CLAUDE.md'],
             readsEveryFile: true,
             importPrefix: Option::fromValue('@'),
             importDepth: 4,
             maxBytes: new None(),
-            privateFiles: [
-                'CLAUDE.local.md',
-            ],
+            privateFiles: ['CLAUDE.local.md'],
         );
     }
 
@@ -350,9 +333,7 @@ final readonly class ClaudeAccountProvider extends AccountProvider
             'claudeAiOauth' => [
                 'accessToken' => $secret,
                 'refreshToken' => null,
-                'scopes' => [
-                    'user:inference',
-                ],
+                'scopes' => ['user:inference'],
             ],
         ], JSON_THROW_ON_ERROR);
     }

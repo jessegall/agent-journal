@@ -23,10 +23,7 @@ final class ComparisonNode extends ConditionNode
     /**
      * The field that holds the scope that names the actor's type.
      */
-    private const array ACTOR_TYPE = [
-        'actor',
-        'type',
-    ];
+    private const array ACTOR_TYPE = ['actor', 'type'];
 
     /**
      * The comparison that checks for one value.
@@ -63,9 +60,7 @@ final class ComparisonNode extends ConditionNode
     #[Override]
     public function uses(): array
     {
-        return [
-            $this->comparisonWords,
-        ];
+        return [$this->comparisonWords];
     }
 
     /**

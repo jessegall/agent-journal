@@ -80,9 +80,7 @@ final class UserInstruction extends RootModel implements ActionableRecord, Downl
      *
      * @var array<string, mixed>
      */
-    protected $attributes = [
-        'is_enabled' => true,
-    ];
+    protected $attributes = ['is_enabled' => true];
 
     /**
      * {@inheritDoc}

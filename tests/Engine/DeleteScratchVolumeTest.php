@@ -119,8 +119,16 @@ final class DeleteScratchVolumeTest extends EngineTestCase
 
         File::deleteDirectory($folder);
 
-        $this->assertSame([self::NOTES => 6, 'reports' => 4], array_column($first->entries, 'bytes', 'name'));
-        $this->assertSame([self::NOTES => 6, 'reports' => 5], array_column($second->entries, 'bytes', 'name'));
+        $this->assertSame([
+            self::NOTES => 6,
+            'reports' => 4,
+        ], array_column($first->entries, 'bytes', 'name'));
+
+        $this->assertSame([
+            self::NOTES => 6,
+            'reports' => 5,
+        ], array_column($second->entries, 'bytes', 'name'));
+
         $this->assertNotSame($first->digest, $second->digest);
     }
 
@@ -146,7 +154,11 @@ final class DeleteScratchVolumeTest extends EngineTestCase
     private function contentsPrintedFor(string $folder): FolderSnapshot
     {
         $script = base_path('app/Drivers/resources/checkout-files/checkout-files.sh');
-        $printed = Process::env(['CHECKOUT' => $folder, 'MODE' => 'contents'])->run(['sh', $script])->throw()->output();
+
+        $printed = Process::env([
+            'CHECKOUT' => $folder,
+            'MODE' => 'contents',
+        ])->run(['sh', $script])->throw()->output();
 
         return CheckoutFileOutput::fromPrinted($printed)->folderSnapshot();
     }

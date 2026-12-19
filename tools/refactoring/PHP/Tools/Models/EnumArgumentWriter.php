@@ -35,9 +35,7 @@ final class EnumArgumentWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->writeCases(...),
-        ];
+        return [$this->writeCases(...)];
     }
 
     /**

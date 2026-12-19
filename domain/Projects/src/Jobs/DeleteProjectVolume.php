@@ -27,10 +27,7 @@ final class DeleteProjectVolume extends StorageJob
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->waitForWriters(...),
-            $this->deleteAgreedVolume(...),
-        ];
+        return [$this->waitForWriters(...), $this->deleteAgreedVolume(...)];
     }
 
     /**

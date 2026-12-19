@@ -38,10 +38,7 @@ final class RequireNode extends ScriptNode
     #[Override]
     public function uses(): array
     {
-        return [
-            $this->type,
-            ...$this->condition->uses(),
-        ];
+        return [$this->type, ...$this->condition->uses()];
     }
 
     #[Override]

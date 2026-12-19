@@ -75,7 +75,9 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
         } catch (Throwable $failure) {
             report($failure);
 
-            yield StateResponse::deny(__('scripts.states.scripts_root_state.broken_guard', ['reason' => $failure->getMessage()]));
+            yield StateResponse::deny(__('scripts.states.scripts_root_state.broken_guard', [
+                'reason' => $failure->getMessage(),
+            ]));
         }
     }
 

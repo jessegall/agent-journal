@@ -33,7 +33,12 @@ final class DocumentCardData extends RecordCardData
     public static function fromDocument(Document $document): self
     {
         $badgeLabel = __('documents.card.from_document.revision', ['number' => (int) $document->revisions_count]);
-        $badge = ReaderStateData::from(['label' => $badgeLabel, 'tone' => $document->status->tone()]);
+
+        $badge = ReaderStateData::from([
+            'label' => $badgeLabel,
+            'tone' => $document->status->tone(),
+        ]);
+
         $status = $document->status->isEnded() ? RecordCardStatus::Ended : RecordCardStatus::Open;
 
         return new self(

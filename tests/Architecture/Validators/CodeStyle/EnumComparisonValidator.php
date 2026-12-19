@@ -264,9 +264,7 @@ final readonly class EnumComparisonValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'an enum without ComparesSelf and its cases compared with ===, !== or in_array are found; is() and a constant are kept',
-                        [
-                            'tests/Fixtures/EnumComparisonValidator',
-                        ],
+                        ['tests/Fixtures/EnumComparisonValidator'],
                         [
                             "tests/Fixtures/EnumComparisonValidator/Lamp.php:13\ta case of Tests\\Fixtures\\EnumComparisonValidator\\Shade is compared without is(), isNot(), isOneOf() or isNotOneOf()",
                             "tests/Fixtures/EnumComparisonValidator/Lamp.php:14\ta case of Tests\\Fixtures\\EnumComparisonValidator\\Shade is compared without is(), isNot(), isOneOf() or isNotOneOf()",

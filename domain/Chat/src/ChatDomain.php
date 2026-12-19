@@ -117,12 +117,7 @@ final readonly class ChatDomain implements ActionMarkProvider, ContextMenuProvid
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [
-                InboxesDomain::class,
-                AgentsDomain::class,
-                ActorsDomain::class,
-                ProfilesDomain::class,
-            ],
+            required: [InboxesDomain::class, AgentsDomain::class, ActorsDomain::class, ProfilesDomain::class],
         );
     }
 
@@ -202,50 +197,23 @@ final readonly class ChatDomain implements ActionMarkProvider, ContextMenuProvid
     #[Override]
     public function tools(): array
     {
-        return [
-            CreateDockItemTool::class,
-            UndockItemTool::class,
-            CreateChatMarkTool::class,
-            DeleteChatMarkTool::class,
-        ];
+        return [CreateDockItemTool::class, UndockItemTool::class, CreateChatMarkTool::class, DeleteChatMarkTool::class];
     }
 
     #[Override]
     public function listeners(): array
     {
         return [
-            HookCalled::class => [
-                MarkToolUse::class,
-                LogAgentToolCall::class,
-            ],
-            DriverRunStarted::class => [
-                ClearAgentActivity::class,
-            ],
-            ShellSegmentStarted::class => [
-                LogAgentShellSegment::class,
-            ],
-            AgentWaitEvent::class => [
-            ],
-            SessionReplyPrepared::class => [
-                MarkSessionCompaction::class,
-                MarkSessionStart::class,
-            ],
-            ToolRefused::class => [
-                MarkToolRefusal::class,
-            ],
-            DriverRunStopRequested::class => [
-                MarkStoppedRun::class,
-            ],
-            TurnReplyWritten::class => [
-                MarkTurnDone::class,
-            ],
-            ProcessCreated::class => [
-                MarkProcessOfChat::class,
-                DockProcessOfChat::class,
-            ],
-            ProcessFinished::class => [
-                ExpireEndedProcessDock::class,
-            ],
+            HookCalled::class => [MarkToolUse::class, LogAgentToolCall::class],
+            DriverRunStarted::class => [ClearAgentActivity::class],
+            ShellSegmentStarted::class => [LogAgentShellSegment::class],
+            AgentWaitEvent::class => [],
+            SessionReplyPrepared::class => [MarkSessionCompaction::class, MarkSessionStart::class],
+            ToolRefused::class => [MarkToolRefusal::class],
+            DriverRunStopRequested::class => [MarkStoppedRun::class],
+            TurnReplyWritten::class => [MarkTurnDone::class],
+            ProcessCreated::class => [MarkProcessOfChat::class, DockProcessOfChat::class],
+            ProcessFinished::class => [ExpireEndedProcessDock::class],
         ];
     }
 
@@ -258,17 +226,13 @@ final readonly class ChatDomain implements ActionMarkProvider, ContextMenuProvid
     #[Override]
     public function routes(): array
     {
-        return [
-            dirname(__DIR__).'/routes/web.php',
-        ];
+        return [dirname(__DIR__).'/routes/web.php'];
     }
 
     #[Override]
     public function recordTypes(): array
     {
-        return [
-            'command' => Process::class,
-        ];
+        return ['command' => Process::class];
     }
 
     #[Override]
@@ -327,26 +291,19 @@ final readonly class ChatDomain implements ActionMarkProvider, ContextMenuProvid
     #[Override]
     public function instructionSources(): array
     {
-        return [
-            ChatInstructionSource::class,
-        ];
+        return [ChatInstructionSource::class];
     }
 
     #[Override]
     public function menuExtensions(): array
     {
-        return [
-            AgentChatMenuExtension::class,
-            DockMenuExtension::class,
-        ];
+        return [AgentChatMenuExtension::class, DockMenuExtension::class];
     }
 
     #[Override]
     public function landingWays(): array
     {
-        return [
-            NewChatLandingWay::class,
-        ];
+        return [NewChatLandingWay::class];
     }
 
     #[Override]
@@ -368,24 +325,18 @@ final readonly class ChatDomain implements ActionMarkProvider, ContextMenuProvid
     #[Override]
     public function recordCards(): array
     {
-        return [
-            CommandCard::class,
-        ];
+        return [CommandCard::class];
     }
 
     #[Override]
     public function sharedProps(): array
     {
-        return [
-            FloatingDockItemsPropsData::from([]),
-        ];
+        return [FloatingDockItemsPropsData::from([])];
     }
 
     #[Override]
     public function scriptPages(): array
     {
-        return [
-            ChatScriptPage::class,
-        ];
+        return [ChatScriptPage::class];
     }
 }

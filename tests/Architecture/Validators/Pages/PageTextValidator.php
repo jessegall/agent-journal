@@ -49,9 +49,7 @@ final readonly class PageTextValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.vue',
-        ];
+        return ['*.vue'];
     }
 
     /**
@@ -60,10 +58,7 @@ final readonly class PageTextValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('resources/js'),
-            base_path('domain'),
-        ];
+        return [base_path('resources/js'), base_path('domain')];
     }
 
     /**
@@ -185,10 +180,7 @@ final readonly class PageTextValidator extends CodeValidator
         $line = substr_count(substr($source, 0, $offset + $leading), "\n") + 1;
 
         if (self::isReadable($text)) {
-            return [
-                trim(self::regexReplace('/\s+/', ' ', $text)),
-                $line,
-            ];
+            return [trim(self::regexReplace('/\s+/', ' ', $text)), $line];
         }
 
         return null;
@@ -227,10 +219,7 @@ final readonly class PageTextValidator extends CodeValidator
                 $actual = array_map(strtok(?, ' '), $faults);
 
                 $this->assertSame(
-                    [
-                        'domain/Notes/resources/js/pages/notes/Index.vue:7',
-                        'resources/js/layouts/CardLayout.vue:2',
-                    ],
+                    ['domain/Notes/resources/js/pages/notes/Index.vue:7', 'resources/js/layouts/CardLayout.vue:2'],
                     $actual,
                 );
             }
@@ -239,10 +228,7 @@ final readonly class PageTextValidator extends CodeValidator
             {
                 $root = base_path();
 
-                $folders = [
-                    $root.'/resources/js',
-                    ...DomainFileReader::pathsMatching($root.'/domain/*/resources/js'),
-                ];
+                $folders = [$root.'/resources/js', ...DomainFileReader::pathsMatching($root.'/domain/*/resources/js')];
 
                 $this->assertSame([], $this->faultsIn($root, $folders));
             }

@@ -109,11 +109,7 @@ final class SimpleCommandDraft
      */
     public function substitutions(): array
     {
-        $arguments = [
-            ...$this->assignments,
-            ...$this->arguments,
-            ...$this->redirectArguments(),
-        ];
+        $arguments = [...$this->assignments, ...$this->arguments, ...$this->redirectArguments()];
 
         $substitutions = [];
 

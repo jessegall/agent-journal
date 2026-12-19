@@ -74,7 +74,10 @@ final class ScriptVocabularyData extends JournalData
      */
     private static function keywordOf(ScriptKeyword $keyword): ScriptWordData
     {
-        return ScriptWordData::from(['words' => $keyword::words(), 'help' => $keyword->help()]);
+        return ScriptWordData::from([
+            'words' => $keyword::words(),
+            'help' => $keyword->help(),
+        ]);
     }
 
     /**
@@ -82,7 +85,10 @@ final class ScriptVocabularyData extends JournalData
      */
     private static function comparisonOf(ScriptCondition $condition): ScriptWordData
     {
-        return ScriptWordData::from(['words' => implode(' ', $condition::words()), 'help' => $condition->help()]);
+        return ScriptWordData::from([
+            'words' => implode(' ', $condition::words()),
+            'help' => $condition->help(),
+        ]);
     }
 
     /**

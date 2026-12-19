@@ -28,20 +28,12 @@ final readonly class EagerSharedRead
     /**
      * The page parent endings.
      */
-    private const array PAGE_PARENT_ENDINGS = [
-        'Page',
-        'Layout',
-        'PageObject',
-        'Middleware',
-    ];
+    private const array PAGE_PARENT_ENDINGS = ['Page', 'Layout', 'PageObject', 'Middleware'];
 
     /**
      * The eager methods.
      */
-    private const array EAGER_METHODS = [
-        '__construct',
-        'share',
-    ];
+    private const array EAGER_METHODS = ['__construct', 'share'];
 
     /**
      * The builder terminals.
@@ -107,24 +99,12 @@ final readonly class EagerSharedRead
     /**
      * The not models.
      */
-    private const array NOT_MODELS = [
-        'Arr',
-        'Str',
-        'Collection',
-        'Cache',
-        'Config',
-        'Inertia',
-        'Session',
-        'Carbon',
-    ];
+    private const array NOT_MODELS = ['Arr', 'Str', 'Collection', 'Cache', 'Config', 'Inertia', 'Session', 'Carbon'];
 
     /**
      * The role endings.
      */
-    private const array ROLE_ENDINGS = [
-        'Resolver',
-        'Reader',
-    ];
+    private const array ROLE_ENDINGS = ['Resolver', 'Reader'];
 
     /**
      * @param  array<Node>  $statements

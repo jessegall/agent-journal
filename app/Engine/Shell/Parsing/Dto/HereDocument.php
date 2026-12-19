@@ -37,6 +37,9 @@ final class HereDocument extends JournalDto
      */
     public function withBody(SourceSpan $body, Option $bodyArgument): self
     {
-        return clone ($this, ['body' => Option::fromValue($body), 'bodyArgument' => $bodyArgument]);
+        return clone ($this, [
+            'body' => Option::fromValue($body),
+            'bodyArgument' => $bodyArgument,
+        ]);
     }
 }

@@ -54,11 +54,7 @@ final class CallArgumentAdder extends RefactorTool implements ArgumentReceiver, 
                 throw new RuntimeException("{$match[3]} is no expression");
             }
 
-            $parsed[] = [
-                $match[1],
-                $match[2],
-                $value,
-            ];
+            $parsed[] = [$match[1], $match[2], $value];
         }
 
         return new self($parsed);
@@ -70,9 +66,7 @@ final class CallArgumentAdder extends RefactorTool implements ArgumentReceiver, 
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->addArguments(...),
-        ];
+        return [$this->addArguments(...)];
     }
 
     /**
@@ -163,9 +157,7 @@ final class CallArgumentAdder extends RefactorTool implements ArgumentReceiver, 
                         CallArgumentAdder::fromArguments([
                             'Tests\\Fixtures\\RefactorTools\\AddCallArguments\\Shelf::label=\'oak\'',
                         ]),
-                        [
-                            'tests/Fixtures/RefactorTools/AddCallArguments/Library.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/AddCallArguments/Library.php'],
                     ),
                 ];
             }

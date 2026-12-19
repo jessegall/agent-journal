@@ -46,10 +46,7 @@ final class MethodRemover extends RefactorTool implements ArgumentReceiver, Fail
             if (str_contains($named, '::')) {
                 [$class, $method] = explode('::', ltrim($named, '\\'), 2);
 
-                $methods[] = [
-                    $class,
-                    $method,
-                ];
+                $methods[] = [$class, $method];
             }
         }
 
@@ -62,10 +59,7 @@ final class MethodRemover extends RefactorTool implements ArgumentReceiver, Fail
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->removeMethods(...),
-            UnusedImportDropper::class,
-        ];
+        return [$this->removeMethods(...), UnusedImportDropper::class];
     }
 
     /**
@@ -109,11 +103,7 @@ final class MethodRemover extends RefactorTool implements ArgumentReceiver, Fail
 
         $declared = $tree->codeOf($file->path);
 
-        foreach ([
-            "self::{$method}(",
-            "static::{$method}(",
-            "\$this->{$method}(",
-        ] as $call) {
+        foreach (["self::{$method}(", "static::{$method}(", "\$this->{$method}("] as $call) {
             if ($declared->filter(str_contains(?, $call))->isDefined()) {
                 return true;
             }
@@ -161,9 +151,7 @@ final class MethodRemover extends RefactorTool implements ArgumentReceiver, Fail
                             'Tests\\Fixtures\\RefactorTools\\RemoveMethods\\Shelf::unused',
                             'Tests\\Fixtures\\RefactorTools\\RemoveMethods\\Shelf::called',
                         ]),
-                        [
-                            'tests/Fixtures/RefactorTools/RemoveMethods/Shelf.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/RemoveMethods/Shelf.php'],
                     ),
                 ];
             }

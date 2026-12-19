@@ -34,10 +34,7 @@ final class ModelAccessorReader
         .'\$this->\w+\(\)->(where|get|first|sole|count|exists|pluck|latest|oldest|orderBy|find)\w*\(/';
 
     /** The static answers of a model that name it and read no row: its stored actor type and its link type. */
-    public const array NAMING_STATICS = [
-        'storedType',
-        'linkType',
-    ];
+    public const array NAMING_STATICS = ['storedType', 'linkType'];
 
     /**
      * Whether the method reads rows: itself, through a static method of another model, or through a method of its own

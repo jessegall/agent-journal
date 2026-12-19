@@ -31,10 +31,7 @@ final readonly class DeliverEventToStateStack
      */
     public function handle(BusMessage $event): void
     {
-        $listeners = [
-            ...$this->types->stateNamesListeningTo($event::class),
-            ...$this->anyEventNamesWaitingFor($event),
-        ];
+        $listeners = [...$this->types->stateNamesListeningTo($event::class), ...$this->anyEventNamesWaitingFor($event)];
 
         if ($listeners === []) {
             return;

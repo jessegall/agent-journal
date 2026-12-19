@@ -235,10 +235,7 @@ final class DomainRegistry implements Contracts\DomainRegistry
      */
     public function classes(): array
     {
-        return [
-            ...$this->coreClasses(),
-            ...$this->classes,
-        ];
+        return [...$this->coreClasses(), ...$this->classes];
     }
 
     /**
@@ -485,10 +482,7 @@ final class DomainRegistry implements Contracts\DomainRegistry
         foreach ($domains as $domain) {
             $dependencies = $domain->dependencies();
 
-            $requirementsByClass[$domain::class] = [
-                ...$dependencies->required,
-                ...$dependencies->optional,
-            ];
+            $requirementsByClass[$domain::class] = [...$dependencies->required, ...$dependencies->optional];
         }
 
         foreach (array_keys($requirementsByClass) as $class) {

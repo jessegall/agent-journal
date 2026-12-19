@@ -46,10 +46,7 @@ final readonly class RelationScopeNameScan extends CodeValidator
         $found = [];
 
         foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
-            $found = [
-                ...$found,
-                ...self::namedForRelationIn($class),
-            ];
+            $found = [...$found, ...self::namedForRelationIn($class)];
         }
 
         return $found;
@@ -104,8 +101,12 @@ final readonly class RelationScopeNameScan extends CodeValidator
             public function fixtures(): array
             {
                 return [
-                    new FixtureCase('a scope named for a relationship is found and one named for a column is not', ['tests/Fixtures/RelationScopeNames'], ['Note::withLines']),
-                    new FixtureCase('no model scope is named for its relationship', ['tests/Fixtures/RelationScopeNames'], ['Note::withLines']),
+                    new FixtureCase('a scope named for a relationship is found and one named for a column is not', ['tests/Fixtures/RelationScopeNames'], [
+                        'Note::withLines',
+                    ]),
+                    new FixtureCase('no model scope is named for its relationship', ['tests/Fixtures/RelationScopeNames'], [
+                        'Note::withLines',
+                    ]),
                 ];
             }
 

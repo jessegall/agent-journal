@@ -48,13 +48,7 @@ enum ScriptSection: string
     /**
      * What sets a component up: what it is given, what it emits and the constants it uses.
      */
-    private const array SET_UP = [
-        self::Props,
-        self::Options,
-        self::Emits,
-        self::Models,
-        self::Constants,
-    ];
+    private const array SET_UP = [self::Props, self::Options, self::Emits, self::Models, self::Constants];
 
     /**
      * The section a statement belongs in; one that only runs something belongs to the life of the component.

@@ -114,10 +114,7 @@ final readonly class FrontendNamesValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.ts',
-            '*.vue',
-        ];
+        return ['*.ts', '*.vue'];
     }
 
     /**
@@ -126,10 +123,7 @@ final readonly class FrontendNamesValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('resources/js'),
-            ...self::domainFolders('resources/js'),
-        ];
+        return [base_path('resources/js'), ...self::domainFolders('resources/js')];
     }
 
     /**
@@ -138,10 +132,7 @@ final readonly class FrontendNamesValidator extends CodeValidator
     #[Override]
     public function codeFiles(): array
     {
-        return [
-            __DIR__.'/../Support/DeclaredName.php',
-            __DIR__.'/../Support/NameWordSplitter.php',
-        ];
+        return [__DIR__.'/../Support/DeclaredName.php', __DIR__.'/../Support/NameWordSplitter.php'];
     }
 
     /**
@@ -314,12 +305,7 @@ final readonly class FrontendNamesValidator extends CodeValidator
 
             foreach (self::declarators($clean, $matches, $from) as [$at, $names]) {
                 foreach ($names as $name) {
-                    $found[] = [
-                        $at,
-                        'variable',
-                        $name,
-                        $isExported,
-                    ];
+                    $found[] = [$at, 'variable', $name, $isExported];
                 }
             }
 
@@ -327,36 +313,16 @@ final readonly class FrontendNamesValidator extends CodeValidator
         }
 
         $typed = [
-            2 => [
-                'function',
-                3,
-            ],
-            4 => [
-                'class',
-                5,
-            ],
-            6 => [
-                'type',
-                7,
-            ],
-            8 => [
-                'type',
-                9,
-            ],
-            10 => [
-                'enum',
-                11,
-            ],
+            2 => ['function', 3],
+            4 => ['class', 5],
+            6 => ['type', 7],
+            8 => ['type', 9],
+            10 => ['enum', 11],
         ];
 
         foreach ($typed as $group => [$type, $nameGroup]) {
             if (isset($declaration[$group]) && $declaration[$group][0] !== '') {
-                $found[] = [
-                    $start,
-                    $type,
-                    $declaration[$nameGroup][0],
-                    $isExported,
-                ];
+                $found[] = [$start, $type, $declaration[$nameGroup][0], $isExported];
             }
         }
     }
@@ -383,11 +349,7 @@ final readonly class FrontendNamesValidator extends CodeValidator
         }
 
         if (self::isInside($regions, $start)) {
-            $inner[] = [
-                $start,
-                'function',
-                $declaration[3][0],
-            ];
+            $inner[] = [$start, 'function', $declaration[3][0]];
         }
     }
 
@@ -408,11 +370,7 @@ final readonly class FrontendNamesValidator extends CodeValidator
 
             foreach (self::declarators($clean, $matches, $at + strlen($keyword)) as [$start, $names]) {
                 foreach ($names as $name) {
-                    $inner[] = [
-                        $start,
-                        'variable',
-                        $name,
-                    ];
+                    $inner[] = [$start, 'variable', $name];
                 }
             }
         }
@@ -421,11 +379,7 @@ final readonly class FrontendNamesValidator extends CodeValidator
 
         foreach ($catches as $catch) {
             if (self::isInside($regions, $catch[0][1])) {
-                $inner[] = [
-                    (int) $catch[1][1],
-                    'variable',
-                    (string) $catch[1][0],
-                ];
+                $inner[] = [(int) $catch[1][1], 'variable', (string) $catch[1][0]];
             }
         }
     }
@@ -464,18 +418,11 @@ final readonly class FrontendNamesValidator extends CodeValidator
         }
 
         foreach (self::parametersIn($clean, $open, $close) as [$at, $name]) {
-            $inner[] = [
-                $at,
-                'parameter',
-                $name,
-            ];
+            $inner[] = [$at, 'parameter', $name];
         }
 
         if ($header['body'] !== null) {
-            $regions[] = [
-                $header['body'],
-                $matches[$header['body']] ?? strlen($clean),
-            ];
+            $regions[] = [$header['body'], $matches[$header['body']] ?? strlen($clean)];
         }
     }
 
@@ -496,19 +443,12 @@ final readonly class FrontendNamesValidator extends CodeValidator
                 continue;
             }
 
-            $inner[] = [
-                $at,
-                'parameter',
-                (string) $arrow[1][0],
-            ];
+            $inner[] = [$at, 'parameter', (string) $arrow[1][0]];
 
             $after = self::skipSpace($clean, $arrow[0][1] + strlen($arrow[0][0]));
 
             if (($clean[$after] ?? '') === '{') {
-                $regions[] = [
-                    $after,
-                    $matches[$after] ?? strlen($clean),
-                ];
+                $regions[] = [$after, $matches[$after] ?? strlen($clean)];
             }
         }
     }
@@ -738,10 +678,7 @@ final readonly class FrontendNamesValidator extends CodeValidator
             }
 
             foreach (self::boundNames($rest) as $name) {
-                $found[] = [
-                    $start,
-                    $name,
-                ];
+                $found[] = [$start, $name];
             }
         }
 
@@ -765,9 +702,7 @@ final readonly class FrontendNamesValidator extends CodeValidator
         }
 
         if (self::regexMatch('/^[\w$]+/', $text, $word) === 1) {
-            return [
-                $word[0],
-            ];
+            return [$word[0]];
         }
 
         return [];
@@ -855,19 +790,13 @@ final readonly class FrontendNamesValidator extends CodeValidator
             } elseif ($angles && $c === '>' && $angle > 0 && ($text[$i - 1] ?? '') !== '=') {
                 $angle--;
             } elseif ($c === ',' && $depth === 0 && $angle === 0) {
-                $pieces[] = [
-                    substr($text, $from, $i - $from),
-                    $base + $from,
-                ];
+                $pieces[] = [substr($text, $from, $i - $from), $base + $from];
 
                 $from = $i + 1;
             }
         }
 
-        $pieces[] = [
-            substr($text, $from),
-            $base + $from,
-        ];
+        $pieces[] = [substr($text, $from), $base + $from];
 
         return $pieces;
     }
@@ -951,10 +880,7 @@ final readonly class FrontendNamesValidator extends CodeValidator
                 break;
             }
 
-            $found[] = [
-                $start,
-                $names,
-            ];
+            $found[] = [$start, $names];
 
             $i = self::declaratorEnd($clean, $matches, $i);
 
@@ -1144,10 +1070,7 @@ final readonly class FrontendNamesValidator extends CodeValidator
             }
         }
 
-        return [
-            $matches,
-            $depths,
-        ];
+        return [$matches, $depths];
     }
 
     /**

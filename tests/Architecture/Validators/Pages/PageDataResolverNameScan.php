@@ -101,8 +101,12 @@ final readonly class PageDataResolverNameScan extends CodeValidator
             public function fixtures(): array
             {
                 return [
-                    new FixtureCase('a page data resolver named without data is found and one named for data is not', ['tests/Fixtures/PageDataResolverNames'], ['Tests\Fixtures\PageDataResolverNames\ProjectsResolver']),
-                    new FixtureCase('every page data resolver is named for data', ['tests/Fixtures/PageDataResolverNames'], ['Tests\Fixtures\PageDataResolverNames\ProjectsResolver']),
+                    new FixtureCase('a page data resolver named without data is found and one named for data is not', ['tests/Fixtures/PageDataResolverNames'], [
+                        'Tests\Fixtures\PageDataResolverNames\ProjectsResolver',
+                    ]),
+                    new FixtureCase('every page data resolver is named for data', ['tests/Fixtures/PageDataResolverNames'], [
+                        'Tests\Fixtures\PageDataResolverNames\ProjectsResolver',
+                    ]),
                 ];
             }
 

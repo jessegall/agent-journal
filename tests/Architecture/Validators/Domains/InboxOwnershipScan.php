@@ -89,10 +89,7 @@ final readonly class InboxOwnershipScan extends CodeValidator
 
             public function test_inboxes_do_not_name_an_owner_or_an_actors_default(): void
             {
-                $folders = [
-                    base_path('domain/Core/Inboxes/src/Models'),
-                    base_path('domain/Core/Inboxes/src/Commands'),
-                ];
+                $folders = [base_path('domain/Core/Inboxes/src/Models'), base_path('domain/Core/Inboxes/src/Commands')];
 
                 $found = [];
 
@@ -112,12 +109,7 @@ final readonly class InboxOwnershipScan extends CodeValidator
                 $actual = CodeValidatorRegistry::findingsByFile(InboxOwnershipScan::class, [$fixture]);
 
                 $this->assertSame(
-                    [
-                        $fixture => [
-                            9,
-                            11,
-                        ],
-                    ],
+                    [$fixture => [9, 11]],
                     $actual,
                 );
             }

@@ -21,10 +21,7 @@ final class FixedValueReader
     /**
      * The functions that look a text up by its key.
      */
-    private const array TRANSLATORS = [
-        '__',
-        'trans',
-    ];
+    private const array TRANSLATORS = ['__', 'trans'];
 
     /**
      * Whether the value is one fixed choice.

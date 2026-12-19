@@ -24,11 +24,7 @@ final class JournalReferenceRemover extends RefactorTool
     /**
      * The folders.
      */
-    private const array FOLDERS = [
-        '.ai/guidelines',
-        'resources/skills',
-        'domain',
-    ];
+    private const array FOLDERS = ['.ai/guidelines', 'resources/skills', 'domain'];
 
     /**
      * The bracket.
@@ -53,9 +49,7 @@ final class JournalReferenceRemover extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->removeReferences(...),
-        ];
+        return [$this->removeReferences(...)];
     }
 
     /**

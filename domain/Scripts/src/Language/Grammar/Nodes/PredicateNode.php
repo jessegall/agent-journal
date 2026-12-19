@@ -46,9 +46,7 @@ final class PredicateNode extends ConditionNode
     #[Override]
     public function uses(): array
     {
-        return [
-            $this->predicateWords,
-        ];
+        return [$this->predicateWords];
     }
 
     /**

@@ -32,9 +32,7 @@ final class LongStringSplitter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->splitStrings(...),
-        ];
+        return [$this->splitStrings(...)];
     }
 
     /**
@@ -162,9 +160,7 @@ final class LongStringSplitter extends RefactorTool
                     new ToolFixtureCase(
                         'A literal past the limit is split at a space, a short line stays.',
                         new LongStringSplitter(),
-                        [
-                            'tests/Fixtures/RefactorTools/SplitLongStrings/Banner.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/SplitLongStrings/Banner.php'],
                     ),
                 ];
             }

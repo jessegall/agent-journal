@@ -26,7 +26,11 @@ final class RecordFileChangesTest extends EngineTestCase
     {
         $actorId = $this->actor()->getKey();
         $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('token'), StreamJsonDriver::class, workingFolder: None::create()));
-        $entries = [FileChangeEntryData::from(['type' => FileChangeEntryData::ADDED, 'text' => 'new line'])];
+
+        $entries = [FileChangeEntryData::from([
+            'type' => FileChangeEntryData::ADDED,
+            'text' => 'new line',
+        ])];
 
         $changes = [
             new FileChangeData('notes.md', FileChangeType::Update, 1, 0, $entries),

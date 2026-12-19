@@ -16,7 +16,9 @@ final class CommentRefused extends DomainRefusal
      */
     public static function replyOnSecondRecord(int $number): self
     {
-        return new self('comment.reply_on_other_record', __('comments.refused.reply_on_other_record', ['number' => $number]));
+        return new self('comment.reply_on_other_record', __('comments.refused.reply_on_other_record', [
+            'number' => $number,
+        ]));
     }
 
     /**

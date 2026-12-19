@@ -15,10 +15,7 @@ final readonly class StyledPiece
     /**
      * The elements another part's content comes in.
      */
-    private const array OUTLETS = [
-        'slot',
-        'component',
-    ];
+    private const array OUTLETS = ['slot', 'component'];
 
     /**
      * @param  MarkupPiece  $piece
@@ -44,10 +41,7 @@ final readonly class StyledPiece
         foreach ($piece->elements as $element) {
             $frame = $frames[$element['tag']] ?? null;
 
-            $classes = [
-                ...$frame['classes'] ?? [],
-                ...$element['classes'],
-            ];
+            $classes = [...$frame['classes'] ?? [], ...$element['classes']];
 
             $elements[] = [
                 ...$element,

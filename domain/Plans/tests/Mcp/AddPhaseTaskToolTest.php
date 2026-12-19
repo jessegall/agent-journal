@@ -24,10 +24,17 @@ final class AddPhaseTaskToolTest extends EngineTestCase
         $phase = $this->phaseOf($plan);
         $task = $this->task();
 
-        JournalServer::tool(AddPhaseTaskTool::class, ['plan' => $plan->id, 'phase' => $phase->id, 'task' => $task->id])
+        JournalServer::tool(AddPhaseTaskTool::class, [
+            'plan' => $plan->id,
+            'phase' => $phase->id,
+            'task' => $task->id,
+        ])
             ->assertHasNoErrors();
 
-        $this->assertDatabaseHas('plan_phase_tasks', ['phase_id' => $phase->id, 'task_id' => $task->id]);
+        $this->assertDatabaseHas('plan_phase_tasks', [
+            'phase_id' => $phase->id,
+            'task_id' => $task->id,
+        ]);
     }
 
     private function plan(): PlanResource
@@ -61,6 +68,9 @@ final class AddPhaseTaskToolTest extends EngineTestCase
             'task' => $task->number,
         ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('plan_phase_tasks', ['phase_id' => $phase->id, 'task_id' => $task->id]);
+        $this->assertDatabaseHas('plan_phase_tasks', [
+            'phase_id' => $phase->id,
+            'task_id' => $task->id,
+        ]);
     }
 }

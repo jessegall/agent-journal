@@ -26,6 +26,9 @@ final class TaggedReplyBody extends JournalDto
      */
     public function followedBy(string $piece): self
     {
-        return clone ($this, ['body' => $this->body.$piece, 'written' => $this->written.$piece]);
+        return clone ($this, [
+            'body' => $this->body.$piece,
+            'written' => $this->written.$piece,
+        ]);
     }
 }

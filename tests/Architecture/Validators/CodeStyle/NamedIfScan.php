@@ -204,10 +204,7 @@ final readonly class NamedIfScan extends CodeValidator
             #[TimeLimit(seconds: 60, reason: 'A cold cache reads PHP source across app and every installed domain.')]
             public function test_no_if_condition_joins_more_than_two_questions(): void
             {
-                $folders = [
-                    base_path('app'),
-                    ...DomainFileReader::domainCode(),
-                ];
+                $folders = [base_path('app'), ...DomainFileReader::domainCode()];
 
                 $findings = CodeValidatorRegistry::findingsInFolders(NamedIfScan::class, $folders);
                 $faults = [];

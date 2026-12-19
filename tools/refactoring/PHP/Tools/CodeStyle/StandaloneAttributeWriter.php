@@ -26,9 +26,7 @@ final class StandaloneAttributeWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->breakAttributeLines(...),
-        ];
+        return [$this->breakAttributeLines(...)];
     }
 
     /**
@@ -75,9 +73,7 @@ final class StandaloneAttributeWriter extends RefactorTool
                     new ToolFixtureCase(
                         'each attribute of a property or promoted parameter stands on its own line',
                         new StandaloneAttributeWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/StandaloneAttributes/Card.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/StandaloneAttributes/Card.php'],
                     ),
                 ];
             }

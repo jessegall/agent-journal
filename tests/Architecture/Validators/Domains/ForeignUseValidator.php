@@ -140,10 +140,7 @@ final readonly class ForeignUseValidator extends CodeValidator
 
         foreach (array_merge([], ...array_values($facts)) as $fact) {
             if ($fact['type'] === 'children') {
-                $children[$fact['domain']] = [
-                    ...$children[$fact['domain']] ?? [],
-                    ...$fact['names'],
-                ];
+                $children[$fact['domain']] = [...$children[$fact['domain']] ?? [], ...$fact['names']];
             }
 
             if ($fact['type'] === 'requires') {
@@ -499,16 +496,10 @@ final readonly class ForeignUseValidator extends CodeValidator
     private static function pathOf(string $class): array
     {
         if (self::regexMatch(self::DOMAIN_CLASS, $class, $matches) === 1) {
-            return [
-                $matches[1],
-                $matches[2],
-            ];
+            return [$matches[1], $matches[2]];
         }
 
-        return [
-            '',
-            '',
-        ];
+        return ['', ''];
     }
 
     /**
@@ -547,9 +538,7 @@ final readonly class ForeignUseValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a helper, a status, a command, a relation to a domain not required and a read below a record, also through a method of the record, a nullable record and a request\'s record, are found, and so is any read of a request but its id; the API, an event, a value, a record\'s own column, a relation to a required domain and a command a state yields are not',
-                        [
-                            'tests/Fixtures/ForeignUses',
-                        ],
+                        ['tests/Fixtures/ForeignUses'],
                         [
                             "16\tShades relates its records to Lamps's Lamp, a domain it does not require",
                             "22\tShades uses Lamps's Support\\WattReader",

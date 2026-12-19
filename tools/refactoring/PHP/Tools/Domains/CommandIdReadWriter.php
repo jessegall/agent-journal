@@ -43,10 +43,7 @@ final class CommandIdReadWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->readIdsFromCommands(...),
-            UnusedImportDropper::class,
-        ];
+        return [$this->readIdsFromCommands(...), UnusedImportDropper::class];
     }
 
     /**

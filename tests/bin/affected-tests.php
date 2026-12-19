@@ -84,10 +84,7 @@ if ($files === []) {
     $base = $since ?? ($isWorktree ? ($git('merge-base HEAD '.escapeshellarg(baseBranchOf($git)))[0] ?? null) : null);
 
     $files = $base === null
-        ? [
-            ...$git('diff --name-only --no-renames HEAD'),
-            ...$git('ls-files --others --exclude-standard'),
-        ]
+        ? [...$git('diff --name-only --no-renames HEAD'), ...$git('ls-files --others --exclude-standard')]
         : [
             ...$git('diff --name-only --no-renames '.escapeshellarg($base)),
             ...$git('ls-files --others --exclude-standard'),
@@ -189,10 +186,7 @@ function withChangedPackages(array $files, string $root, string $base): array
         $was = requiredConstraintsOf(committedTextOf($root, $base, 'composer.json'));
         $now = requiredConstraintsOf((string) @file_get_contents($root.'/composer.json'));
 
-        $packages = [
-            ...$packages,
-            ...PackageChange::namesBetween($was, $now),
-        ];
+        $packages = [...$packages, ...PackageChange::namesBetween($was, $now)];
     }
 
     return [
@@ -219,10 +213,7 @@ function withChangedConfig(array $files, string $root, string $base): array
         $after = configValuesOf((string) @file_get_contents("{$root}/{$file}"));
         $changed = ConfigChange::keysBetween($name, $before ?? [], $after ?? []);
 
-        $keys = [
-            ...$keys,
-            ...($before === null || $after === null ? [$name] : $changed),
-        ];
+        $keys = [...$keys, ...($before === null || $after === null ? [$name] : $changed)];
     }
 
     return [
@@ -282,10 +273,7 @@ function requiredConstraintsOf(string $json): array
 {
     $decoded = json_decode($json, true);
 
-    return [
-        ...(array) ($decoded['require'] ?? []),
-        ...(array) ($decoded['require-dev'] ?? []),
-    ];
+    return [...(array) ($decoded['require'] ?? []), ...(array) ($decoded['require-dev'] ?? [])];
 }
 
 /**
@@ -298,10 +286,7 @@ function lockedVersionsOf(string $lock): array
     $decoded = json_decode($lock, true);
     $versions = [];
 
-    foreach ([
-        ...$decoded['packages'] ?? [],
-        ...$decoded['packages-dev'] ?? [],
-    ] as $package) {
+    foreach ([...$decoded['packages'] ?? [], ...$decoded['packages-dev'] ?? []] as $package) {
         $versions[(string) ($package['name'] ?? '')] = (string) ($package['version'] ?? '');
     }
 

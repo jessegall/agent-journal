@@ -199,9 +199,7 @@ final readonly class NullableTypeValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a nullable parameter, property and result are found; an Option and an overriding method are not',
-                        [
-                            'tests/Fixtures/NullableTypes',
-                        ],
+                        ['tests/Fixtures/NullableTypes'],
                         [
                             "18\tproperty \$colour may be null",
                             "28\tthe result of nameOf() may be null",

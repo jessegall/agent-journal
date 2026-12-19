@@ -19,7 +19,12 @@ final class TaskListItemData extends ListPageItemData
     public static function fromTask(Task $task): ListPageItemData
     {
         $href = route('tasks.show', $task->id);
-        $label = __('tasks.list_item.from_task.label', ['number' => $task->number, 'title' => $task->title]);
+
+        $label = __('tasks.list_item.from_task.label', [
+            'number' => $task->number,
+            'title' => $task->title,
+        ]);
+
         $standing = $task->status->label();
 
         return self::of($task->id, $label, Icon::Todos, $href)->withLine($standing);

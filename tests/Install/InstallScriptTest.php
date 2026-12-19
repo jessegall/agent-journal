@@ -278,7 +278,10 @@ final class InstallScriptTest extends EngineTestCase
 
         $this->writeOldInstallation($docker);
 
-        $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort(), 'JOURNAL_REPLACE' => 'yes']);
+        $run = $this->install($docker, [
+            'APP_PORT' => (string) $this->freePort(),
+            'JOURNAL_REPLACE' => 'yes',
+        ]);
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertContains(self::SAMPLE_COMPOSE_DOWN_VOLUMES, $docker->calls());
@@ -313,7 +316,12 @@ final class InstallScriptTest extends EngineTestCase
         $host = gethostbyname(gethostname());
         $port = (string) $this->freePort();
 
-        $run = $this->install($docker, ['APP_PORT' => $port, 'JOURNAL_HOST' => $host, 'JOURNAL_SYSTEM_BRIDGE' => 'on']);
+        $run = $this->install($docker, [
+            'APP_PORT' => $port,
+            'JOURNAL_HOST' => $host,
+            'JOURNAL_SYSTEM_BRIDGE' => 'on',
+        ]);
+
         $settings = (string) file_get_contents($this->folder($docker).'/.env');
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
@@ -386,7 +394,10 @@ final class InstallScriptTest extends EngineTestCase
     {
         $docker = $this->installedDocker();
 
-        $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort(), 'JOURNAL_HOST' => '203.0.113.9']);
+        $run = $this->install($docker, [
+            'APP_PORT' => (string) $this->freePort(),
+            'JOURNAL_HOST' => '203.0.113.9',
+        ]);
 
         $this->assertSame(1, $run->exitCode);
         $this->assertStringContainsString('203.0.113.9', $run->errorOutput);
@@ -403,7 +414,10 @@ final class InstallScriptTest extends EngineTestCase
         file_put_contents("{$folder}/compose.yaml", "services: {}\n");
         file_put_contents("{$folder}/.env", "COMPOSE_PROJECT_NAME=shop\n");
 
-        $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort(), 'JOURNAL_REPLACE' => 'yes']);
+        $run = $this->install($docker, [
+            'APP_PORT' => (string) $this->freePort(),
+            'JOURNAL_REPLACE' => 'yes',
+        ]);
 
         $this->assertSame(1, $run->exitCode);
         $this->assertFileExists("{$folder}/.env");
@@ -419,7 +433,10 @@ final class InstallScriptTest extends EngineTestCase
 
         $this->writeOldInstallation($docker);
 
-        $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort(), 'JOURNAL_REPLACE' => 'yes']);
+        $run = $this->install($docker, [
+            'APP_PORT' => (string) $this->freePort(),
+            'JOURNAL_REPLACE' => 'yes',
+        ]);
 
         $this->assertFalse($run->hasSucceeded());
         $this->assertStringContainsString('journal-journal_agent-docker-data', $run->errorOutput);
@@ -681,7 +698,10 @@ final class InstallScriptTest extends EngineTestCase
     {
         $docker = $this->installedDocker();
 
-        $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort(), 'JOURNAL_SYSTEM_BRIDGE' => 'on']);
+        $run = $this->install($docker, [
+            'APP_PORT' => (string) $this->freePort(),
+            'JOURNAL_SYSTEM_BRIDGE' => 'on',
+        ]);
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
 

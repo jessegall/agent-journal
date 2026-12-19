@@ -81,10 +81,7 @@ final class ReplyToMessageTest extends EngineTestCase
         $inbox = $inboxes->create(label: 'Talk', members: [$user, $agentActor]);
         $message = $inboxes->createMessage($inbox->id, body: 'Run the tests');
 
-        foreach ([
-            12,
-            39,
-        ] as $attempt) {
+        foreach ([12, 39] as $attempt) {
             $this->app->call([new ReplyToMessage($agentActor->getKey(), $inbox->id, $message->id, $attempt), 'handle']);
         }
 
@@ -112,9 +109,7 @@ final class ReplyToMessageTest extends EngineTestCase
         $inboxes->createMessage($inbox->id, body: 'Run the tests');
 
         $this->assertSame(
-            [
-                ProjectRefused::emptyRepository()->getMessage(),
-            ],
+            [ProjectRefused::emptyRepository()->getMessage()],
             $this->bodiesWrittenBy($inbox->id, $agentActor->getKey()),
         );
     }

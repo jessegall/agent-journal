@@ -57,7 +57,10 @@ final class FirstAccountDraftData extends JournalData
         $first = new Some($firstName);
         $last = new Some($lastName);
 
-        return clone ($this, ['firstName' => $first, 'lastName' => $last]);
+        return clone ($this, [
+            'firstName' => $first,
+            'lastName' => $last,
+        ]);
     }
 
     /**

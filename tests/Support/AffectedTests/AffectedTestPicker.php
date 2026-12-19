@@ -24,13 +24,7 @@ final readonly class AffectedTestPicker
     /**
      * The folders whose PHP files are read.
      */
-    private const array CODE_FOLDERS = [
-        'app',
-        'domain',
-        'database',
-        'routes',
-        'tests',
-    ];
+    private const array CODE_FOLDERS = ['app', 'domain', 'database', 'routes', 'tests'];
 
     /**
      * The test files every affected run takes whole, since they judge the build and the code base itself.
@@ -40,11 +34,7 @@ final readonly class AffectedTestPicker
     /**
      * The test folders an affected run leaves to their own jobs.
      */
-    private const array SEPARATE_RUN_FOLDERS = [
-        'tests/Architecture/',
-        'tests/Fixtures/',
-        'tests/Recordings/',
-    ];
+    private const array SEPARATE_RUN_FOLDERS = ['tests/Architecture/', 'tests/Fixtures/', 'tests/Recordings/'];
 
     /**
      * The prefix of a changed file entry that names a Composer package whose locked version changed.
@@ -107,10 +97,7 @@ final readonly class AffectedTestPicker
             $step++;
             $users = array_values(array_diff($index->usersOf($classes), $reached));
 
-            $reached = [
-                ...$reached,
-                ...$users,
-            ];
+            $reached = [...$reached, ...$users];
 
             foreach ($users as $user) {
                 $via = array_values(array_filter($classes, fn (string $name): bool => in_array($user, $index->usersOf([$name]), true)));
@@ -125,10 +112,7 @@ final readonly class AffectedTestPicker
                 }
             }
 
-            $ranked = [
-                ...$ranked,
-                ...$this->rankedAmong($users, $step, $classes, $tests),
-            ];
+            $ranked = [...$ranked, ...$this->rankedAmong($users, $step, $classes, $tests)];
 
             $classes = $index->classesReachedThrough($users);
         }
@@ -174,10 +158,7 @@ final readonly class AffectedTestPicker
         $lock = is_file($this->root.'/composer.lock') ? json_decode((string) file_get_contents($this->root.'/composer.lock'), true) : [];
         $namespaces = [];
 
-        foreach ([
-            ...$lock['packages'] ?? [],
-            ...$lock['packages-dev'] ?? [],
-        ] as $package) {
+        foreach ([...$lock['packages'] ?? [], ...$lock['packages-dev'] ?? []] as $package) {
             if (in_array($package['name'] ?? '', $packages, true)) {
                 $namespaces = [
                     ...$namespaces,
@@ -278,14 +259,8 @@ final readonly class AffectedTestPicker
             }
         }
 
-        usort($ranked, fn (RankedTest $first, RankedTest $second): int => [
-            $second->connections,
-            $first->file,
-        ]
-            <=> [
-                $first->connections,
-                $second->file,
-            ]);
+        usort($ranked, fn (RankedTest $first, RankedTest $second): int => [$second->connections, $first->file]
+            <=> [$first->connections, $second->file]);
 
         return $ranked;
     }

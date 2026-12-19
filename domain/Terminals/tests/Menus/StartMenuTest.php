@@ -23,7 +23,12 @@ final class StartMenuTest extends EngineTestCase
 
         $this->assertSame('start', $screen->key);
         $this->assertSame('Journal', $screen->title);
-        $this->assertSame(['program' => 'claude', 'name' => 'Work'], $screen->values);
+
+        $this->assertSame([
+            'program' => 'claude',
+            'name' => 'Work',
+        ], $screen->values);
+
         $this->assertSame(['header', 'list', 'field', 'button', 'keys'], array_column($screen->sections, 'type'));
         $this->assertSame(['program'], array_column($screen->sections[1]->items, 'key'));
         $this->assertSame('name', $screen->sections[2]->field->name);
@@ -71,20 +76,14 @@ final class StartMenuTest extends EngineTestCase
         return new StartSettings(
             journalName: 'Journal',
             projectName: 'Project',
-            choiceItems: [
-                TerminalMenuItemData::withoutAddress('program', 'Program', Icon::Terminal),
-            ],
-            keys: [
-                new GoBack(),
-            ],
+            choiceItems: [TerminalMenuItemData::withoutAddress('program', 'Program', Icon::Terminal)],
+            keys: [new GoBack()],
             notices: [],
             values: [
                 'program' => 'claude',
                 'name' => 'Work',
             ],
-            refreshValues: [
-                'program' => 'claude',
-            ],
+            refreshValues: ['program' => 'claude'],
         );
     }
 }

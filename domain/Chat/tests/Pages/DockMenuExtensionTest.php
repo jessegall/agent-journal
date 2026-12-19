@@ -73,7 +73,10 @@ final class DockMenuExtensionTest extends EngineTestCase
             ->assertRedirect('/tasks')
             ->assertInertiaFlash('notice', $notice);
 
-        $this->assertDatabaseHas('chat_dock_items', ['inbox_id' => $chatId, 'record' => $record]);
+        $this->assertDatabaseHas('chat_dock_items', [
+            'inbox_id' => $chatId,
+            'record' => $record,
+        ]);
     }
 
     /**

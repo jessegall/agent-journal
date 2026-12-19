@@ -48,12 +48,7 @@ final readonly class OptionComparisonValidator extends CodeValidator
     /**
      * The assertions that compare two values.
      */
-    private const array COMPARING_ASSERTIONS = [
-        'assertEquals',
-        'assertSame',
-        'assertNotEquals',
-        'assertNotSame',
-    ];
+    private const array COMPARING_ASSERTIONS = ['assertEquals', 'assertSame', 'assertNotEquals', 'assertNotSame'];
 
     // ----------[ Rule ]----------
 
@@ -204,9 +199,7 @@ final readonly class OptionComparisonValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'an Option compared with an operator or an assertion is found; asking it is not',
-                        [
-                            'tests/Fixtures/OptionComparisons/Lamp.php',
-                        ],
+                        ['tests/Fixtures/OptionComparisons/Lamp.php'],
                         [
                             "18\tan Option compared with ===",
                             "23\tan Option compared with !==",

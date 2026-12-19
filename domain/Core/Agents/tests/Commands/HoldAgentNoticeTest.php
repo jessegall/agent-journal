@@ -19,7 +19,10 @@ final class HoldAgentNoticeTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $data = HoldAgentNoticeData::from(['source' => 'message:01JA', 'text' => 'Read your messages.']);
+        $data = HoldAgentNoticeData::from([
+            'source' => 'message:01JA',
+            'text' => 'Read your messages.',
+        ]);
 
         $this->dispatch(new HoldAgentNoticeCommand($actorId, $data));
 

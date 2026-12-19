@@ -83,9 +83,7 @@ final class AgentImageResolverTest extends EngineTestCase
     #[Override]
     protected function extraDomains(): array
     {
-        return [
-            ImageSourcesDomain::class,
-        ];
+        return [ImageSourcesDomain::class];
     }
 
     /**
@@ -129,9 +127,7 @@ final class AgentImageResolverTest extends EngineTestCase
             'platform' => 'linux/arm64',
             'imageDigest' => "sha256:{$selection}",
             'proofDigest' => 'proof',
-            'programs' => [
-                'rg',
-            ],
+            'programs' => ['rg'],
         ]);
     }
 }

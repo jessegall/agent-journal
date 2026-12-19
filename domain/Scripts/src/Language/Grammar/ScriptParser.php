@@ -99,15 +99,9 @@ final readonly class ScriptParser
 
         while (! $cursor->isAtEnd()) {
             if ($cursor->isAt(OnKeyword::words())) {
-                $handlers = [
-                    ...$handlers,
-                    ...$this->handlerOrMistake($cursor),
-                ];
+                $handlers = [...$handlers, ...$this->handlerOrMistake($cursor)];
             } else {
-                $lines = [
-                    ...$lines,
-                    ...$this->lineOrMistake($cursor),
-                ];
+                $lines = [...$lines, ...$this->lineOrMistake($cursor)];
             }
 
             $cursor->skipLineBreaks();
@@ -138,9 +132,7 @@ final readonly class ScriptParser
     private function handlerOrMistake(ParseCursor $cursor): array
     {
         try {
-            return [
-                $this->handlers->parse($cursor),
-            ];
+            return [$this->handlers->parse($cursor)];
         } catch (ScriptSyntaxError $mistake) {
             $cursor->keepMistake($mistake);
 
@@ -163,9 +155,7 @@ final readonly class ScriptParser
     private function lineOrMistake(ParseCursor $cursor): array
     {
         try {
-            return [
-                $this->statements->parseTopLevel($cursor),
-            ];
+            return [$this->statements->parseTopLevel($cursor)];
         } catch (ScriptSyntaxError $mistake) {
             $cursor->keepMistake($mistake);
 

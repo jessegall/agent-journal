@@ -57,11 +57,7 @@ final readonly class HookMethodNameScan extends CodeValidator
             $className = $type->namespacedName?->toString() ?? '';
 
             foreach ($type->getMethods() as $method) {
-                $found = [
-                    ...$found,
-                    ...self::takenInputOf($method),
-                    ...self::namedByInput($method, $className),
-                ];
+                $found = [...$found, ...self::takenInputOf($method), ...self::namedByInput($method, $className)];
             }
         }
 
@@ -118,19 +114,13 @@ final readonly class HookMethodNameScan extends CodeValidator
 
         foreach (NodeIndex::findInstanceOf($method->stmts ?? [], Return_::class) as $return) {
             if ($method->name->toString() === 'methodName' && $return->expr instanceof String_) {
-                $names[] = [
-                    $return->getStartLine(),
-                    $return->expr->value,
-                ];
+                $names[] = [$return->getStartLine(), $return->expr->value];
             }
         }
 
         foreach (NodeIndex::findInstanceOf($method->stmts ?? [], MethodCall::class) as $call) {
             if ($method->name->toString() === 'answerBy' && $call->name instanceof Identifier) {
-                $names[] = [
-                    $call->getStartLine(),
-                    $call->name->toString(),
-                ];
+                $names[] = [$call->getStartLine(), $call->name->toString()];
             }
         }
 
@@ -196,9 +186,7 @@ final readonly class HookMethodNameScan extends CodeValidator
             public function test_a_hook_method_named_otherwise_is_found(): void
             {
                 $this->assertSame(
-                    [
-                        self::FIXTURES.'/MisnamedState.php:17:onCompaction:onContextCompacted',
-                    ],
+                    [self::FIXTURES.'/MisnamedState.php:17:onCompaction:onContextCompacted'],
                     $this->misnamedIn([base_path(self::FIXTURES)]),
                 );
             }

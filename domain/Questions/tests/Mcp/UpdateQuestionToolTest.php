@@ -25,7 +25,10 @@ final class UpdateQuestionToolTest extends EngineTestCase
             'context' => self::CONTEXT,
         ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('questions', ['id' => $question->id, 'context' => self::CONTEXT]);
+        $this->assertDatabaseHas('questions', [
+            'id' => $question->id,
+            'context' => self::CONTEXT,
+        ]);
     }
 
     private function question(): QuestionResource

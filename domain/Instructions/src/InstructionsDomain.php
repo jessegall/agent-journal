@@ -60,10 +60,7 @@ final readonly class InstructionsDomain implements ActionMarkProvider, Domain, I
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [
-                ActorsDomain::class,
-                AgentsDomain::class,
-            ],
+            required: [ActorsDomain::class, AgentsDomain::class],
         );
     }
 
@@ -88,19 +85,13 @@ final readonly class InstructionsDomain implements ActionMarkProvider, Domain, I
     {
         $line = new MarkPreview(__('instructions.mark.request'), Icon::Journal);
 
-        return [
-            new ActionDefinition('instructions', MarkStep::Request, $line, isDefault: true),
-        ];
+        return [new ActionDefinition('instructions', MarkStep::Request, $line, isDefault: true)];
     }
 
     #[Override]
     public function tools(): array
     {
-        return [
-            CreateUserInstructionTool::class,
-            UpdateUserInstructionTool::class,
-            DeleteUserInstructionTool::class,
-        ];
+        return [CreateUserInstructionTool::class, UpdateUserInstructionTool::class, DeleteUserInstructionTool::class];
     }
 
     #[Override]
@@ -118,27 +109,19 @@ final readonly class InstructionsDomain implements ActionMarkProvider, Domain, I
     #[Override]
     public function routes(): array
     {
-        return [
-            dirname(__DIR__).'/routes/web.php',
-        ];
+        return [dirname(__DIR__).'/routes/web.php'];
     }
 
     #[Override]
     public function screens(): array
     {
-        return [
-            InstructionsIndexPage::class,
-            InstructionShowPage::class,
-            ShippedInstructionShowPage::class,
-        ];
+        return [InstructionsIndexPage::class, InstructionShowPage::class, ShippedInstructionShowPage::class];
     }
 
     #[Override]
     public function recordTypes(): array
     {
-        return [
-            'instruction' => UserInstruction::class,
-        ];
+        return ['instruction' => UserInstruction::class];
     }
 
     #[Override]
@@ -177,18 +160,12 @@ final readonly class InstructionsDomain implements ActionMarkProvider, Domain, I
     #[Override]
     public function instructionSources(): array
     {
-        return [
-            UserInstructionSource::class,
-        ];
+        return [UserInstructionSource::class];
     }
 
     #[Override]
     public function publishedChangeEvents(): array
     {
-        return [
-            UserInstructionCreated::class,
-            UserInstructionUpdated::class,
-            UserInstructionDeleted::class,
-        ];
+        return [UserInstructionCreated::class, UserInstructionUpdated::class, UserInstructionDeleted::class];
     }
 }

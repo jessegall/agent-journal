@@ -25,12 +25,7 @@ final readonly class WaitingTestValidator extends CodeValidator
     /**
      * The waits.
      */
-    private const array WAITS = [
-        'sleep',
-        'usleep',
-        'time_nanosleep',
-        'time_sleep_until',
-    ];
+    private const array WAITS = ['sleep', 'usleep', 'time_nanosleep', 'time_sleep_until'];
 
     // ----------[ Rule ]----------
 
@@ -49,9 +44,7 @@ final readonly class WaitingTestValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*Test.php',
-        ];
+        return ['*Test.php'];
     }
 
     /**
@@ -60,10 +53,7 @@ final readonly class WaitingTestValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('tests'),
-            base_path('domain'),
-        ];
+        return [base_path('tests'), base_path('domain')];
     }
 
     /**
@@ -121,7 +111,9 @@ final readonly class WaitingTestValidator extends CodeValidator
             public function fixtures(): array
             {
                 return [
-                    new FixtureCase('a test that sleeps is caught and one that waits on a pipe passes', ['tests/Fixtures/WaitingTests'], ["13\tusleep"]),
+                    new FixtureCase('a test that sleeps is caught and one that waits on a pipe passes', ['tests/Fixtures/WaitingTests'], [
+                        "13\tusleep",
+                    ]),
                 ];
             }
         };

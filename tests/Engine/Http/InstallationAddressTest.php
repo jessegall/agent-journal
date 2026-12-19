@@ -16,14 +16,18 @@ final class InstallationAddressTest extends EngineTestCase
     {
         $address = new InstallationAddress('https://journal.example.com');
 
-        $this->assertSame('https://journal.example.com/integrations/abc', $address->route('integrations.show', ['integration' => 'abc']));
+        $this->assertSame('https://journal.example.com/integrations/abc', $address->route('integrations.show', [
+            'integration' => 'abc',
+        ]));
     }
 
     public function test_plain_http_is_allowed_only_on_this_machine(): void
     {
         $local = new InstallationAddress('http://localhost:54700');
 
-        $this->assertSame('http://localhost:54700/integrations/abc', $local->route('integrations.show', ['integration' => 'abc']));
+        $this->assertSame('http://localhost:54700/integrations/abc', $local->route('integrations.show', [
+            'integration' => 'abc',
+        ]));
 
         foreach ([
             'http://journal.example.com',

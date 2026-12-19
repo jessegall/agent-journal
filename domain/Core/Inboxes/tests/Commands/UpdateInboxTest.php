@@ -24,7 +24,11 @@ final class UpdateInboxTest extends EngineTestCase
 
         $this->dispatch(new UpdateInboxCommand($inbox->id, UpdateInboxData::from(['label' => 'Renamed'])));
 
-        $this->assertDatabaseHas('inboxes', ['id' => $inbox->id, 'label' => 'Renamed']);
+        $this->assertDatabaseHas('inboxes', [
+            'id' => $inbox->id,
+            'label' => 'Renamed',
+        ]);
+
         $this->assertRaised(InboxUpdated::class);
     }
 }

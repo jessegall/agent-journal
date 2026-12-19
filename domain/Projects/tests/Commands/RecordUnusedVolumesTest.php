@@ -17,11 +17,19 @@ final class RecordUnusedVolumesTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->record(['journal-a' => VolumeFault::NotRecorded, 'journal-b' => VolumeFault::NotRecorded]);
+        $this->record([
+            'journal-a' => VolumeFault::NotRecorded,
+            'journal-b' => VolumeFault::NotRecorded,
+        ]);
+
         $this->record(['journal-b' => VolumeFault::WrongLabels]);
 
         $this->assertDatabaseCount('unused_volumes', 1);
-        $this->assertDatabaseHas('unused_volumes', ['name' => 'journal-b', 'fault' => 'other-labels']);
+
+        $this->assertDatabaseHas('unused_volumes', [
+            'name' => 'journal-b',
+            'fault' => 'other-labels',
+        ]);
     }
 
     /**

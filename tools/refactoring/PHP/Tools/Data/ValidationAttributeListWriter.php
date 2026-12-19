@@ -26,9 +26,7 @@ final class ValidationAttributeListWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->regroupAttributes(...),
-        ];
+        return [$this->regroupAttributes(...)];
     }
 
     /**
@@ -69,9 +67,7 @@ final class ValidationAttributeListWriter extends RefactorTool
                     new ToolFixtureCase(
                         'the validation attributes of a property stand in one list and every other attribute outside it',
                         new ValidationAttributeListWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/ValidationAttributeLists/ProfileData.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/ValidationAttributeLists/ProfileData.php'],
                     ),
                 ];
             }

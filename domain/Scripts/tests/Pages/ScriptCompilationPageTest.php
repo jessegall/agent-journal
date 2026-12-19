@@ -115,8 +115,6 @@ final class ScriptCompilationPageTest extends EngineTestCase
     #[Override]
     protected function extraDomains(): array
     {
-        return [
-            EchoWordsDomain::class,
-        ];
+        return [EchoWordsDomain::class];
     }
 }

@@ -244,10 +244,7 @@ final class ValueFlowTracer
     {
         $this->valueCalls ??= $this->valueCallsIn();
 
-        return [
-            ...$this->calls->callsOf($method->target()),
-            ...$this->valueCalls[$method->target()] ?? [],
-        ];
+        return [...$this->calls->callsOf($method->target()), ...$this->valueCalls[$method->target()] ?? []];
     }
 
     /**
@@ -308,10 +305,7 @@ final class ValueFlowTracer
             $isSameClass = TreeMethod::classOf($read) === $property->class && $read->var instanceof Variable && $read->var->name === 'this';
 
             if (! $isSameClass && $isWanted($this->valueTypes->typeOf($read->var))) {
-                $reads[] = [
-                    $file,
-                    $read,
-                ];
+                $reads[] = [$file, $read];
             }
         }
 
@@ -354,10 +348,7 @@ final class ValueFlowTracer
             $isFill = $call->name instanceof Identifier && $call->name->toString() === self::FILL_METHOD;
 
             if ($isFill && ! $call->isFirstClassCallable() && $call->args !== [] && ($this->isFollowedFile)($file)) {
-                $calls[] = [
-                    $file,
-                    $call,
-                ];
+                $calls[] = [$file, $call];
             }
         }
 
@@ -435,10 +426,7 @@ final class ValueFlowTracer
             return null;
         }
 
-        $family = [
-            $className,
-            ...$this->types->ancestorsOf($className),
-        ];
+        $family = [$className, ...$this->types->ancestorsOf($className)];
 
         foreach ($family as $declaringName) {
             foreach ($this->tree->classDeclaration($declaringName)?->getMethods() ?? [] as $method) {
@@ -485,10 +473,7 @@ final class ValueFlowTracer
             $methodTakingValue = $call->isPartialFunctionApplication() ? null : $this->typedMethodOf($call);
 
             if ($methodTakingValue !== null) {
-                $calls[$methodTakingValue->target()][] = [
-                    $file,
-                    $call,
-                ];
+                $calls[$methodTakingValue->target()][] = [$file, $call];
             }
         }
 
@@ -571,10 +556,7 @@ final class ValueFlowTracer
         }
 
         if (($this->joinsChain)($property)) {
-            $this->properties[] = [
-                $file,
-                $property,
-            ];
+            $this->properties[] = [$file, $property];
         }
 
         return true;
@@ -625,10 +607,7 @@ final class ValueFlowTracer
 
         foreach ($fetches as [$file, $fetch]) {
             if ($fetch->name instanceof Identifier && ($this->isFollowedFile)($file)) {
-                $reads[$fetch->name->toString()][] = [
-                    $file,
-                    $fetch,
-                ];
+                $reads[$fetch->name->toString()][] = [$file, $fetch];
             }
         }
 

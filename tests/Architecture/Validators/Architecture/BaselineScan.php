@@ -79,7 +79,10 @@ final readonly class BaselineScan extends CodeValidator
                     new FixtureCase('a string that names a baseline is found and another string is not', [
                         'tests/Fixtures/Baselines/BaselineReadingValidator.php',
                         'tests/Fixtures/Baselines',
-                    ], [['line' => 12, 'text' => 'tests/Architecture/Support/fixture-baseline.json']]),
+                    ], [[
+                        'line' => 12,
+                        'text' => 'tests/Architecture/Support/fixture-baseline.json',
+                    ]]),
                 ];
             }
 
@@ -91,9 +94,7 @@ final readonly class BaselineScan extends CodeValidator
             public function test_a_string_that_names_a_baseline_is_found_and_another_string_is_not(): void
             {
                 $this->assertSame(
-                    [
-                        'tests/Fixtures/Baselines/BaselineReadingValidator.php:12',
-                    ],
+                    ['tests/Fixtures/Baselines/BaselineReadingValidator.php:12'],
                     self::baselinesIn([base_path(self::FIXTURES)]),
                 );
             }

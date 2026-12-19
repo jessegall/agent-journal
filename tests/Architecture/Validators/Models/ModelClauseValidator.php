@@ -186,8 +186,12 @@ final readonly class ModelClauseValidator extends CodeValidator
             public function fixtures(): array
             {
                 return [
-                    new FixtureCase('every model writes its clauses only in scopes and relations', ['tests/Fixtures/ModelClauses/WhereOutsideAScope.php'], ['20	method hasOpenOnes writes where by hand; name it as a scope']),
-                    new FixtureCase('a clause outside a scope is listed and the scope is not', ['tests/Fixtures/ModelClauses/WhereOutsideAScope.php'], ['20	method hasOpenOnes writes where by hand; name it as a scope']),
+                    new FixtureCase('every model writes its clauses only in scopes and relations', ['tests/Fixtures/ModelClauses/WhereOutsideAScope.php'], [
+                        '20	method hasOpenOnes writes where by hand; name it as a scope',
+                    ]),
+                    new FixtureCase('a clause outside a scope is listed and the scope is not', ['tests/Fixtures/ModelClauses/WhereOutsideAScope.php'], [
+                        '20	method hasOpenOnes writes where by hand; name it as a scope',
+                    ]),
                 ];
             }
 

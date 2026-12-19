@@ -32,7 +32,11 @@ final class CreateHiddenProfileTest extends EngineTestCase
         $second = $this->hiddenProfile(self::BRIEF);
 
         $this->assertSame($first->id, $second->id);
-        $this->assertDatabaseHas('profiles', ['key' => self::KEY, 'brief' => self::BRIEF]);
+
+        $this->assertDatabaseHas('profiles', [
+            'key' => self::KEY,
+            'brief' => self::BRIEF,
+        ]);
     }
 
     public function test_no_list_page_search_or_read_gives_it(): void

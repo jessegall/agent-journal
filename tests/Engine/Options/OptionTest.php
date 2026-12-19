@@ -160,9 +160,7 @@ final class OptionTest extends EngineTestCase
             #[Override]
             protected function casts(): array
             {
-                return [
-                    'note' => ClearableOption::class,
-                ];
+                return ['note' => ClearableOption::class];
             }
         };
     }

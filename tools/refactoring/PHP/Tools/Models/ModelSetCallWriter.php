@@ -40,9 +40,7 @@ final class ModelSetCallWriter extends RefactorTool
     /**
      * The words of the files that can hold such a call.
      */
-    private const array MENTIONS = [
-        '->assign',
-    ];
+    private const array MENTIONS = ['->assign'];
 
     /**
      * Every call of a saving setter in the methods of the class, assign<Link>(...) on any record.
@@ -65,9 +63,7 @@ final class ModelSetCallWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->writeSetCalls(...),
-        ];
+        return [$this->writeSetCalls(...)];
     }
 
     /**
@@ -186,9 +182,7 @@ final class ModelSetCallWriter extends RefactorTool
                     new ToolFixtureCase(
                         'a saving setter becomes the setter and a save, or the setter alone where a save follows',
                         new ModelSetCallWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/ModelSetCalls/Lamp.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/ModelSetCalls/Lamp.php'],
                     ),
                 ];
             }

@@ -43,11 +43,7 @@ final class JoinedCastReader
             $isJoined = $colon instanceof String_ && $colon->value === ':' && isset(self::NAMED_BY[$castName]);
 
             if ($isJoined && $join->right instanceof ClassConstFetch) {
-                $casts[] = [
-                    $join,
-                    $castName,
-                    $join->right,
-                ];
+                $casts[] = [$join, $castName, $join->right];
             }
         }
 

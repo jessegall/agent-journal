@@ -80,10 +80,7 @@ abstract class InstructionsPageLayout extends ListPageLayout
     #[Override]
     final protected function dialogs(): array
     {
-        return [
-            InstructionPreviewData::pageDialog(),
-            $this->reviewDialog(),
-        ];
+        return [InstructionPreviewData::pageDialog(), $this->reviewDialog()];
     }
 
     #[Override]
@@ -91,10 +88,7 @@ abstract class InstructionsPageLayout extends ListPageLayout
     {
         $address = ReaderActionAddress::withoutRecord(CreateUserInstructionCommand::class);
 
-        return [
-            InstructionFormFactory::create($address),
-            InstructionFormFactory::upload(route('instructions.upload')),
-        ];
+        return [InstructionFormFactory::create($address), InstructionFormFactory::upload(route('instructions.upload'))];
     }
 
     #[Override]

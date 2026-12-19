@@ -77,10 +77,7 @@ final class ComparePublicationTest extends EngineTestCase
 
         $digest = $this->publish($actorId, $mode);
 
-        return [
-            $actorId,
-            $digest,
-        ];
+        return [$actorId, $digest];
     }
 
     /**

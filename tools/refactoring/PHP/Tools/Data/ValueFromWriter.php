@@ -37,9 +37,7 @@ final class ValueFromWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->buildWithFrom(...),
-        ];
+        return [$this->buildWithFrom(...)];
     }
 
     /**
@@ -86,7 +84,9 @@ final class ValueFromWriter extends RefactorTool
                     continue;
                 }
 
-                NodeReplacer::replace($new, new StaticCall(clone $new->class, 'from', [new Arg(new Array_($items, ['kind' => Array_::KIND_SHORT]))]));
+                NodeReplacer::replace($new, new StaticCall(clone $new->class, 'from', [
+                    new Arg(new Array_($items, ['kind' => Array_::KIND_SHORT])),
+                ]));
 
                 $file->markChanged();
             }
@@ -141,9 +141,7 @@ final class ValueFromWriter extends RefactorTool
                     new ToolFixtureCase(
                         'new XData(...) outside its class becomes XData::from([...]) keyed by the constructor',
                         new ValueFromWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/HandBuiltValues/Labels.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/HandBuiltValues/Labels.php'],
                     ),
                 ];
             }

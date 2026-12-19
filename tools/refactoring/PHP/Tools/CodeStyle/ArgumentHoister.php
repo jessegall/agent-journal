@@ -166,9 +166,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->hoist(...),
-        ];
+        return [$this->hoist(...)];
     }
 
     /**
@@ -209,16 +207,10 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
             $function = $statement === null ? null : self::functionOf($statement);
 
             [$reason, $previous] = $statement === null || $function === null
-                ? [
-                    'not in a statement of a function',
-                    [],
-                ]
+                ? ['not in a statement of a function', []]
                 : self::unsafeReason($argument, $statement);
 
-            $arguments = [
-                ...$previous,
-                $argument,
-            ];
+            $arguments = [...$previous, $argument];
 
             $names = $reason === null ? self::namesFor($arguments, $function, [], $this->selectedFor($file)) : null;
 
@@ -344,10 +336,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
             $reason = self::locationReason($node);
 
             if ($reason !== null) {
-                return [
-                    $reason,
-                    [],
-                ];
+                return [$reason, []];
             }
 
             $level = [];
@@ -358,10 +347,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
                 }
 
                 if (! $previous instanceof Arg) {
-                    return [
-                        'after something that may act',
-                        [],
-                    ];
+                    return ['after something that may act', []];
                 }
 
                 $level[] = $previous;
@@ -374,10 +360,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
         }
 
         // The outer arguments run before the inner ones, so they move first.
-        return [
-            null,
-            array_merge(...array_reverse($previousLevels)),
-        ];
+        return [null, array_merge(...array_reverse($previousLevels))];
     }
 
     /**
@@ -409,36 +392,19 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
     {
         if ($node instanceof Expr\Assign) {
             if ($child === $node->expr && ! self::isPure($node->var)) {
-                return [
-                    $node->var,
-                ];
+                return [$node->var];
             }
 
             return [];
         }
 
         $pieces = match (true) {
-            $node instanceof MethodCall => [
-                $node->var,
-                ...$node->args,
-            ],
-            $node instanceof StaticCall => [
-                $node->class,
-                ...$node->args,
-            ],
-            $node instanceof FuncCall => [
-                $node->name,
-                ...$node->args,
-            ],
-            $node instanceof New_ => [
-                $node->class,
-                ...$node->args,
-            ],
+            $node instanceof MethodCall => [$node->var, ...$node->args],
+            $node instanceof StaticCall => [$node->class, ...$node->args],
+            $node instanceof FuncCall => [$node->name, ...$node->args],
+            $node instanceof New_ => [$node->class, ...$node->args],
             $node instanceof Expr\Array_ => $node->items,
-            $node instanceof Expr\BinaryOp => [
-                $node->left,
-                $node->right,
-            ],
+            $node instanceof Expr\BinaryOp => [$node->left, $node->right],
             default => [],
         };
 
@@ -519,19 +485,12 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
      */
     private static function nameFor(Arg $argument, CallLike $call, FunctionLike $function, array $taken): string|null
     {
-        $used = [
-            ...self::variablesOf($function),
-            ...($taken[spl_object_id($function)] ?? []),
-        ];
+        $used = [...self::variablesOf($function), ...($taken[spl_object_id($function)] ?? [])];
 
         $parameterName = self::parameterNameOf($argument, $call);
         $keyName = self::keyNameOf($argument->value);
 
-        foreach ([
-            $parameterName,
-            $keyName,
-            self::valueNameOf($argument->value),
-        ] as $candidate) {
+        foreach ([$parameterName, $keyName, self::valueNameOf($argument->value)] as $candidate) {
             $isVague = $candidate !== $keyName && in_array($candidate, self::VAGUE_NAMES, true);
 
             if ($candidate !== null && ! $isVague && ! isset($used[$candidate])) {
@@ -938,9 +897,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
                     new ToolFixtureCase(
                         'a built string argument moves into a variable named after its parameter, one with no good name and a plain call stay',
                         new ArgumentHoister(),
-                        [
-                            'tests/Fixtures/RefactorTools/HoistArguments/Labels.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/HoistArguments/Labels.php'],
                     ),
                 ];
             }

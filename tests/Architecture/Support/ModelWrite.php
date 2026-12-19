@@ -53,10 +53,7 @@ final readonly class ModelWrite
      */
     public function location(): array
     {
-        return [
-            $this->path,
-            $this->line,
-        ];
+        return [$this->path, $this->line];
     }
 
     /**

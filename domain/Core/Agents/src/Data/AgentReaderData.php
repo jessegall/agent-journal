@@ -116,9 +116,7 @@ final class AgentReaderData extends RecordReaderData
     {
         $scratch = ScratchVolume::query()->forActorId($agent->actor_id)->option();
 
-        return [
-            ...$scratch->map(self::scratchFolderLineOf(...)),
-        ];
+        return [...$scratch->map(self::scratchFolderLineOf(...))];
     }
 
     /**
@@ -168,10 +166,17 @@ final class AgentReaderData extends RecordReaderData
             $action = PageActionData::ofCommand($key, UpdateAgentCommand::class, $agentId, [$setting => $key]);
             $isCurrent = $key === $current->key();
 
-            $choices[] = ReaderChoiceData::from(['label' => $key, 'action' => $action, 'isCurrent' => $isCurrent]);
+            $choices[] = ReaderChoiceData::from([
+                'label' => $key,
+                'action' => $action,
+                'isCurrent' => $isCurrent,
+            ]);
         }
 
-        return ReaderSettingData::from(['title' => $title, 'choices' => $choices]);
+        return ReaderSettingData::from([
+            'title' => $title,
+            'choices' => $choices,
+        ]);
     }
 
     /**
@@ -205,9 +210,7 @@ final class AgentReaderData extends RecordReaderData
             __('agents.reader.resume'),
             ResumeTurnDeliveryCommand::class,
             $delivery->id,
-            [
-                'version' => $delivery->version,
-            ],
+            ['version' => $delivery->version],
         );
 
         return ReaderLineData::withAction($label, $reason, $action);
@@ -224,10 +227,7 @@ final class AgentReaderData extends RecordReaderData
         $programs = $session->program_image->flatMap(self::programsOf(...));
         $lastUsed = __('agents.reader.session_used', ['time' => $session->updated_at?->since()]);
 
-        $pieces = [
-            ...$programs,
-            $lastUsed,
-        ];
+        $pieces = [...$programs, $lastUsed];
 
         $note = implode(' ', $pieces);
 

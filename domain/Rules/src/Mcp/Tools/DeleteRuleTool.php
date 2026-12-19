@@ -23,8 +23,6 @@ final class DeleteRuleTool extends CommandTool
     #[Override]
     public function schema(JsonSchema $schema): array
     {
-        return [
-            'rule' => $schema->string()->description(__('rules.mcp.tools.delete.rule.description'))->required(),
-        ];
+        return ['rule' => $schema->string()->description(__('rules.mcp.tools.delete.rule.description'))->required()];
     }
 }

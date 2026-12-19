@@ -26,9 +26,7 @@ final class DeclaredNameReader
     /**
      * The properties a vendor reads by name, though no type of it declares them.
      */
-    private const array VENDOR_PROPERTIES = [
-        '$withoutObjectCaching',
-    ];
+    private const array VENDOR_PROPERTIES = ['$withoutObjectCaching'];
 
     /**
      * The names one PHP file declares, and the parents of the classes in it that use each trait, which a trait's method
@@ -263,11 +261,7 @@ final class DeclaredNameReader
                 $constant->name->toString(),
                 'thing',
             ], array_values($member->consts)),
-            $member instanceof EnumCase => [[
-                'case',
-                $member->name->toString(),
-                'thing',
-            ]],
+            $member instanceof EnumCase => [['case', $member->name->toString(), 'thing']],
             default => [],
         };
     }
@@ -302,10 +296,7 @@ final class DeclaredNameReader
     private static function parentsOf(ClassLike $type): array
     {
         $parents = match (true) {
-            $type instanceof Class_ => [
-                ...($type->extends === null ? [] : [$type->extends]),
-                ...$type->implements,
-            ],
+            $type instanceof Class_ => [...($type->extends === null ? [] : [$type->extends]), ...$type->implements],
             $type instanceof Interface_ => $type->extends,
             $type instanceof Enum_ => $type->implements,
             default => [],

@@ -86,13 +86,9 @@ return [
             'async' => (bool) env('MERCURE_ASYNC', false),
         ],
 
-        'log' => [
-            'driver' => 'log',
-        ],
+        'log' => ['driver' => 'log'],
 
-        'null' => [
-            'driver' => 'null',
-        ],
+        'null' => ['driver' => 'null'],
 
     ],
 

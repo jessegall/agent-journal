@@ -27,9 +27,7 @@ final class HandlerCommandFirst extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->moveCommandFirst(...),
-        ];
+        return [$this->moveCommandFirst(...)];
     }
 
     /**
@@ -48,10 +46,7 @@ final class HandlerCommandFirst extends RefactorTool
                 $position = HandlerCommandFirstValidator::commandPositionIn($class, $handle) ?? 0;
                 $command = array_splice($handle->params, $position, 1);
 
-                $handle->params = [
-                    ...$command,
-                    ...$handle->params,
-                ];
+                $handle->params = [...$command, ...$handle->params];
 
                 $file->markChanged();
             }
@@ -78,9 +73,7 @@ final class HandlerCommandFirst extends RefactorTool
                     new ToolFixtureCase(
                         'The handled command is taken first.',
                         new HandlerCommandFirst(),
-                        [
-                            'tests/Fixtures/RefactorTools/HandlerCommandFirst/ShelfHandlers.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/HandlerCommandFirst/ShelfHandlers.php'],
                     ),
                 ];
             }

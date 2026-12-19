@@ -24,12 +24,7 @@ final class HookProtocolTest extends EngineTestCase
         $hooks = new HookProtocol();
         $events = [];
 
-        foreach ([
-            'startup',
-            'resume',
-            'compact',
-            'clear',
-        ] as $source) {
+        foreach (['startup', 'resume', 'compact', 'clear'] as $source) {
             $events[$source] = $hooks->callOf([
                 'hook_event_name' => 'SessionStart',
                 'source' => $source,
@@ -47,7 +42,11 @@ final class HookProtocolTest extends EngineTestCase
     public function test_a_finished_tools_context_lines_go_to_the_hooks_json_output(): void
     {
         $hooks = new HookProtocol();
-        $call = $hooks->callOf(['hook_event_name' => 'PostToolUse', 'tool_name' => 'Bash'], None::create());
+
+        $call = $hooks->callOf([
+            'hook_event_name' => 'PostToolUse',
+            'tool_name' => 'Bash',
+        ], None::create());
 
         $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Neutral, context: new Some(self::SAMPLE_CLASSIFY_IT)));
 
@@ -61,12 +60,7 @@ final class HookProtocolTest extends EngineTestCase
         $hooks = new HookProtocol();
         $types = [];
 
-        foreach ([
-            'apply_patch',
-            'Bash',
-            'mcp__journal__memory_weigh',
-            'web_search',
-        ] as $toolName) {
+        foreach (['apply_patch', 'Bash', 'mcp__journal__memory_weigh', 'web_search'] as $toolName) {
             $types[$toolName] = $hooks->callOf([
                 'hook_event_name' => 'PreToolUse',
                 'tool_name' => $toolName,
@@ -101,9 +95,7 @@ final class HookProtocolTest extends EngineTestCase
             'hook_event_name' => 'PreToolUse',
             'cwd' => '/work/app',
             'tool_name' => 'apply_patch',
-            'tool_input' => [
-                'command' => $patch,
-            ],
+            'tool_input' => ['command' => $patch],
         ];
 
         $call = new HookProtocol()->callOf($payload, new Some('/work/app'));
@@ -116,9 +108,7 @@ final class HookProtocolTest extends EngineTestCase
         $facts = new HookProtocol()->toolUseOf([
             'hook_event_name' => 'PostToolUse',
             'tool_use_id' => 'call_1',
-            'tool_input' => [
-                'command' => 'ls',
-            ],
+            'tool_input' => ['command' => 'ls'],
             'tool_response' => "a.txt\n",
         ]);
 

@@ -362,10 +362,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $agentContext = $this->dispatch(new ListenHookCommand($agent->getKey(), $call))->context->getOrElse('');
 
-        $authorLine = str_replace([
-            '{event.number}',
-            '{event.title}',
-        ], [
+        $authorLine = str_replace(['{event.number}', '{event.title}'], [
             (string) $task->number,
             $task->title,
         ], self::AUTHOR_LINE);
@@ -448,11 +445,30 @@ final class ScriptsRootStateTest extends EngineTestCase
         $user = $this->actor();
         $agent = $this->agentActor();
 
-        $this->assertDatabaseHas('actor_frames', ['actor_id' => $user->getKey(), 'type' => 'scripts.root']);
-        $this->assertDatabaseMissing('actor_frames', ['actor_id' => $user->getKey(), 'type' => 'agents.messages']);
-        $this->assertDatabaseMissing('actor_frames', ['actor_id' => $user->getKey(), 'type' => 'tasks.root']);
-        $this->assertDatabaseHas('actor_frames', ['actor_id' => $agent->getKey(), 'type' => 'scripts.root']);
-        $this->assertDatabaseHas('actor_frames', ['actor_id' => $agent->getKey(), 'type' => 'agents.messages']);
+        $this->assertDatabaseHas('actor_frames', [
+            'actor_id' => $user->getKey(),
+            'type' => 'scripts.root',
+        ]);
+
+        $this->assertDatabaseMissing('actor_frames', [
+            'actor_id' => $user->getKey(),
+            'type' => 'agents.messages',
+        ]);
+
+        $this->assertDatabaseMissing('actor_frames', [
+            'actor_id' => $user->getKey(),
+            'type' => 'tasks.root',
+        ]);
+
+        $this->assertDatabaseHas('actor_frames', [
+            'actor_id' => $agent->getKey(),
+            'type' => 'scripts.root',
+        ]);
+
+        $this->assertDatabaseHas('actor_frames', [
+            'actor_id' => $agent->getKey(),
+            'type' => 'agents.messages',
+        ]);
     }
 
     public function test_new_review_clears_the_count_of_that_agent_while_another_agent_keeps_its_count(): void
@@ -469,9 +485,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $newCall = new HookCall(
             'UserPromptSubmit',
-            [
-                'prompt' => 'new review',
-            ],
+            ['prompt' => 'new review'],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),
@@ -483,7 +497,11 @@ final class ScriptsRootStateTest extends EngineTestCase
         $cleared = $this->dispatch(new ListenHookCommand($first->getKey(), $newCall));
 
         $this->assertStringContainsString('stops=0', $cleared->context->getOrElse(''));
-        $this->assertDatabaseMissing('script_store_values', ['actor_id' => $first->getKey(), 'name' => 'stops']);
+
+        $this->assertDatabaseMissing('script_store_values', [
+            'actor_id' => $first->getKey(),
+            'name' => 'stops',
+        ]);
 
         $this->assertDatabaseHas('script_store_values', [
             'actor_id' => $second->getKey(),
@@ -599,9 +617,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $promptCall = new HookCall(
             'UserPromptSubmit',
-            [
-                'prompt' => 'a review please',
-            ],
+            ['prompt' => 'a review please'],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),
@@ -623,7 +639,11 @@ final class ScriptsRootStateTest extends EngineTestCase
             $this->dispatch(new ListenHookCommand($agent->getKey(), $startCall))->context->getOrElse(''),
         );
 
-        $this->assertDatabaseHas('script_store_values', ['script_id' => null, 'actor_id' => null, 'name' => 'reviews']);
+        $this->assertDatabaseHas('script_store_values', [
+            'script_id' => null,
+            'actor_id' => null,
+            'name' => 'reviews',
+        ]);
     }
 
     public function test_a_message_in_a_chat_the_agent_is_not_in_runs_nothing(): void
@@ -659,9 +679,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $call = new HookCall(
             'UserPromptSubmit',
-            [
-                'prompt' => 'go',
-            ],
+            ['prompt' => 'go'],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),
@@ -683,9 +701,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $call = new HookCall(
             'UserPromptSubmit',
-            [
-                'prompt' => 'review',
-            ],
+            ['prompt' => 'review'],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),
@@ -707,9 +723,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $call = new HookCall(
             'UserPromptSubmit',
-            [
-                'prompt' => 'review',
-            ],
+            ['prompt' => 'review'],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),
@@ -731,9 +745,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $call = new HookCall(
             'UserPromptSubmit',
-            [
-                'prompt' => 'review',
-            ],
+            ['prompt' => 'review'],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),
@@ -758,9 +770,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $call = new HookCall(
             'UserPromptSubmit',
-            [
-                'prompt' => 'go',
-            ],
+            ['prompt' => 'go'],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),

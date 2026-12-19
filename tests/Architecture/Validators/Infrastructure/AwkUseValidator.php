@@ -42,11 +42,7 @@ PATTERN;
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.sh',
-            '*.awk',
-            'pre-commit',
-        ];
+        return ['*.sh', '*.awk', 'pre-commit'];
     }
 
     /**
@@ -79,9 +75,7 @@ PATTERN;
         $path = substr($file->path, strlen(base_path()) + 1);
 
         if (str_ends_with($file->path, '.awk')) {
-            return [
-                "{$path}:an awk program; write it in sh or jq",
-            ];
+            return ["{$path}:an awk program; write it in sh or jq"];
         }
 
         $faults = [];
@@ -126,9 +120,7 @@ PATTERN;
                 return [
                     new FixtureCase(
                         'a script that runs awk fails on each line that calls it',
-                        [
-                            $bad,
-                        ],
+                        [$bad],
                         [
                             "{$bad}:line 5: runs awk; write it in sh or jq",
                             "{$bad}:line 9: runs awk; write it in sh or jq",
@@ -136,12 +128,8 @@ PATTERN;
                     ),
                     new FixtureCase(
                         'an awk program in a file of its own fails',
-                        [
-                            $program,
-                        ],
-                        [
-                            "{$program}:an awk program; write it in sh or jq",
-                        ],
+                        [$program],
+                        ["{$program}:an awk program; write it in sh or jq"],
                     ),
                     new FixtureCase('awk named in a comment or a quoted text passes', ['tests/Fixtures/AwkUseValidator/good.sh'], []),
                 ];

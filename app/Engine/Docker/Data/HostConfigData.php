@@ -33,10 +33,7 @@ final class HostConfigData extends JournalData
      * The protections a rootless Docker daemon lifts inside its own user namespace to make its containers; with them it
      * also gets its /proc without masked or read-only paths, as it mounts a fresh one for each container it starts.
      */
-    private const array DOCKER_DAEMON_SECURITY = [
-        'seccomp=unconfined',
-        'apparmor=unconfined',
-    ];
+    private const array DOCKER_DAEMON_SECURITY = ['seccomp=unconfined', 'apparmor=unconfined'];
 
     /**
      * A log of at most one file of one megabyte, for a container whose output is only read once.
@@ -134,15 +131,11 @@ final class HostConfigData extends JournalData
     private static function networkOf(ContainerStart $start): array
     {
         if ($start->networkOf->isDefined()) {
-            return [
-                'networkMode' => "container:{$start->networkOf->get()}",
-            ];
+            return ['networkMode' => "container:{$start->networkOf->get()}"];
         }
 
         if ($start->isOffline) {
-            return [
-                'networkMode' => self::NO_NETWORK,
-            ];
+            return ['networkMode' => self::NO_NETWORK];
         }
 
         return [];
@@ -161,9 +154,7 @@ final class HostConfigData extends JournalData
         }
 
         return [
-            'devices' => [
-                self::TUN_DEVICE,
-            ],
+            'devices' => [self::TUN_DEVICE],
             'securityOptions' => self::DOCKER_DAEMON_SECURITY,
             'maskedPaths' => [],
             'readOnlyPaths' => [],

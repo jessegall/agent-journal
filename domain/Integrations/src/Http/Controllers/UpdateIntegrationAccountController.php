@@ -29,7 +29,10 @@ final readonly class UpdateIntegrationAccountController
             ->filter(self::allowsCommandLine(...))
             ->getOrThrow(IntegrationAccountRefused::codeRefused());
 
-        $data = UpdateIntegrationAccountData::from(['code' => $request->code(), 'token' => $request->token()]);
+        $data = UpdateIntegrationAccountData::from([
+            'code' => $request->code(),
+            'token' => $request->token(),
+        ]);
 
         $this->commands->dispatch(new UpdateIntegrationAccountCommand($account->id, $data));
 

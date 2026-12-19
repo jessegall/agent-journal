@@ -164,16 +164,17 @@ final class PublishRepositoryTest extends EngineTestCase
 
         $account = $this->connectedAccount($actor);
         $project = $this->publishableProject();
-        $data = CreateRepositoryPublicationData::from(['name' => $name, 'visibility' => RepositoryVisibility::Private]);
+
+        $data = CreateRepositoryPublicationData::from([
+            'name' => $name,
+            'visibility' => RepositoryVisibility::Private,
+        ]);
 
         Queue::fake([PublishRepository::class]);
 
         $created = $this->dispatch(new CreateRepositoryPublicationCommand($account->id, $project->id, $data));
 
-        return [
-            $project,
-            RepositoryPublication::query()->findOrFail($created->id),
-        ];
+        return [$project, RepositoryPublication::query()->findOrFail($created->id)];
     }
 
     /**

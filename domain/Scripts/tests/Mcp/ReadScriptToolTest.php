@@ -52,8 +52,6 @@ final class ReadScriptToolTest extends EngineTestCase
     #[Override]
     protected function extraDomains(): array
     {
-        return [
-            EchoWordsDomain::class,
-        ];
+        return [EchoWordsDomain::class];
     }
 }

@@ -52,14 +52,7 @@ final readonly class ScriptWordValidator extends CodeValidator
     /**
      * The types of value a script reads as they are.
      */
-    private const array READABLE_TYPES = [
-        'string',
-        'int',
-        'float',
-        'bool',
-        'array',
-        Option::class,
-    ];
+    private const array READABLE_TYPES = ['string', 'int', 'float', 'bool', 'array', Option::class];
 
     // ----------[ Rule ]----------
 
@@ -78,10 +71,7 @@ final readonly class ScriptWordValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('app'),
-            ...self::domainCode(),
-        ];
+        return [base_path('app'), ...self::domainCode()];
     }
 
     /**
@@ -93,10 +83,7 @@ final readonly class ScriptWordValidator extends CodeValidator
         $facts = [];
 
         foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
-            $facts = [
-                ...$facts,
-                ...self::factsOfClass($file, $class),
-            ];
+            $facts = [...$facts, ...self::factsOfClass($file, $class)];
         }
 
         return $facts;
@@ -150,10 +137,7 @@ final readonly class ScriptWordValidator extends CodeValidator
         $facts = self::textsOf($class, $name, $where);
 
         foreach ($reflector->get()->interfaces() as $interface) {
-            $facts = [
-                ...$facts,
-                ...self::factsOfInterface($file, $class, $name, $interface->name()),
-            ];
+            $facts = [...$facts, ...self::factsOfInterface($file, $class, $name, $interface->name())];
         }
 
         return $facts;
@@ -187,17 +171,9 @@ final readonly class ScriptWordValidator extends CodeValidator
         $filled = self::fact('filled', $name, $interface, $name);
 
         return match ($interface) {
-            ScriptKeyword::class => [
-                $filled,
-                ...self::wordsOf($class, $name),
-            ],
-            ScriptTrigger::class => [
-                $filled,
-                ...self::valueFaultsOf($file, $class, $name),
-            ],
-            default => [
-                $filled,
-            ],
+            ScriptKeyword::class => [$filled, ...self::wordsOf($class, $name)],
+            ScriptTrigger::class => [$filled, ...self::valueFaultsOf($file, $class, $name)],
+            default => [$filled],
         };
     }
 
@@ -304,10 +280,7 @@ final readonly class ScriptWordValidator extends CodeValidator
             $properties = $file->reflectorOf($values)->map(static fn ($reflector): array => $reflector->properties())->getOrElse([]);
 
             foreach ($properties as $property) {
-                $faults = [
-                    ...$faults,
-                    ...self::faultsOfValue($file, $values, $property, $name),
-                ];
+                $faults = [...$faults, ...self::faultsOfValue($file, $values, $property, $name)];
             }
         }
 
@@ -546,9 +519,7 @@ final readonly class ScriptWordValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a keyword no domain names, one two domains name, a word written outside its keyword and values a script cannot read are found',
-                        [
-                            'tests/Fixtures/ScriptWords',
-                        ],
+                        ['tests/Fixtures/ScriptWords'],
                         [
                             'Tests\\Fixtures\\ScriptWords\\LooseKeyword fills ScriptKeyword, but no domain names it: name it in the provider method of its domain class',
                             'Tests\\Fixtures\\ScriptWords\\SharedKeyword is named by Tests\\Fixtures\\ScriptWords\\GardenDomain and Tests\\Fixtures\\ScriptWords\\OrchardDomain: name it in one domain class',

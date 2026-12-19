@@ -19,8 +19,15 @@ final class CreateMessageToolTest extends EngineTestCase
     {
         $inbox = $this->inboxWith($this->actor());
 
-        JournalServer::tool(CreateMessageTool::class, ['inbox' => $inbox->id, 'body' => 'Hello'])->assertHasNoErrors();
+        JournalServer::tool(CreateMessageTool::class, [
+            'inbox' => $inbox->id,
+            'body' => 'Hello',
+        ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('messages', ['inbox_id' => $inbox->id, 'body' => 'Hello', 'number' => 1]);
+        $this->assertDatabaseHas('messages', [
+            'inbox_id' => $inbox->id,
+            'body' => 'Hello',
+            'number' => 1,
+        ]);
     }
 }

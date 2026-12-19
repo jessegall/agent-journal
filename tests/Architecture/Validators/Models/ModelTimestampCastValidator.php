@@ -26,10 +26,7 @@ final readonly class ModelTimestampCastValidator extends CodeValidator
     /**
      * The timestamp columns.
      */
-    private const array TIMESTAMP_COLUMNS = [
-        'created_at',
-        'updated_at',
-    ];
+    private const array TIMESTAMP_COLUMNS = ['created_at', 'updated_at'];
 
     // ----------[ Rule ]----------
 
@@ -96,10 +93,7 @@ final readonly class ModelTimestampCastValidator extends CodeValidator
 
         foreach ($class->getMethods() as $method) {
             if ($method->name->toString() === 'casts') {
-                $arrays = [
-                    ...$arrays,
-                    ...NodeIndex::findInstanceOf($method, Array_::class),
-                ];
+                $arrays = [...$arrays, ...NodeIndex::findInstanceOf($method, Array_::class)];
             }
         }
 
@@ -133,9 +127,7 @@ final readonly class ModelTimestampCastValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'created_at in casts() and updated_at in $casts are found',
-                        [
-                            'tests/Fixtures/ModelTimestampCastValidator/Bad',
-                        ],
+                        ['tests/Fixtures/ModelTimestampCastValidator/Bad'],
                         [
                             "14\tTests\\Fixtures\\ModelTimestampCastValidator\\Bad\\Models\\Moon casts created_at",
                             "19\tTests\\Fixtures\\ModelTimestampCastValidator\\Bad\\Models\\Moon casts updated_at",

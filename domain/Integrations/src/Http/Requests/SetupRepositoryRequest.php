@@ -18,14 +18,7 @@ class SetupRepositoryRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'repository' => [
-                'required',
-                'string',
-                'max:200',
-                'regex:/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/',
-            ],
-        ];
+        return ['repository' => ['required', 'string', 'max:200', 'regex:/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/']];
     }
 
     /**

@@ -19,8 +19,14 @@ final class UpdateInboxToolTest extends EngineTestCase
     {
         $inbox = $this->inboxWith($this->actor());
 
-        JournalServer::tool(UpdateInboxTool::class, ['inbox' => $inbox->id, 'label' => 'Renamed'])->assertHasNoErrors();
+        JournalServer::tool(UpdateInboxTool::class, [
+            'inbox' => $inbox->id,
+            'label' => 'Renamed',
+        ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('inboxes', ['id' => $inbox->id, 'label' => 'Renamed']);
+        $this->assertDatabaseHas('inboxes', [
+            'id' => $inbox->id,
+            'label' => 'Renamed',
+        ]);
     }
 }

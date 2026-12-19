@@ -207,9 +207,7 @@ final readonly class HandedPieceValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a value of the Data, the id of a record and an id of the command are found; whole ones, an id that is looked up and a call on a reader are not',
-                        [
-                            'tests/Fixtures/HandedPieces',
-                        ],
+                        ['tests/Fixtures/HandedPieces'],
                         [
                             "19\tMoveBookHandler hands \$data->row to moveBook",
                             "19\tMoveBookHandler hands \$actor->getKey to moveBook",

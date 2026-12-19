@@ -72,9 +72,7 @@ final readonly class ToolkitsDomain implements ActionMarkProvider, AgentImageSou
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [
-                ActorsDomain::class,
-            ],
+            required: [ActorsDomain::class],
         );
     }
 
@@ -107,26 +105,19 @@ final readonly class ToolkitsDomain implements ActionMarkProvider, AgentImageSou
     #[Override]
     public function scheduledJobs(): array
     {
-        return [
-            new ScheduledJob(ToolkitCatalogueRefresh::class, 1),
-            new ScheduledJob(ToolkitBuildRecovery::class, 1),
-        ];
+        return [new ScheduledJob(ToolkitCatalogueRefresh::class, 1), new ScheduledJob(ToolkitBuildRecovery::class, 1)];
     }
 
     #[Override]
     public function agentImageSources(): array
     {
-        return [
-            ToolkitImageSource::class,
-        ];
+        return [ToolkitImageSource::class];
     }
 
     #[Override]
     public function runningWorkSources(): array
     {
-        return [
-            RunningToolkitWork::class,
-        ];
+        return [RunningToolkitWork::class];
     }
 
     #[Override]
@@ -134,9 +125,7 @@ final readonly class ToolkitsDomain implements ActionMarkProvider, AgentImageSou
     {
         $line = new MarkPreview(__('toolkits.mark.request'), Icon::Toolbox);
 
-        return [
-            new ActionDefinition('toolkits', MarkStep::Request, $line, isDefault: true),
-        ];
+        return [new ActionDefinition('toolkits', MarkStep::Request, $line, isDefault: true)];
     }
 
     #[Override]
@@ -173,20 +162,13 @@ final readonly class ToolkitsDomain implements ActionMarkProvider, AgentImageSou
     #[Override]
     public function screens(): array
     {
-        return [
-            ToolkitsIndexPage::class,
-            ToolsPage::class,
-            ToolShowPage::class,
-            ToolkitEntryShowPage::class,
-        ];
+        return [ToolkitsIndexPage::class, ToolsPage::class, ToolShowPage::class, ToolkitEntryShowPage::class];
     }
 
     #[Override]
     public function recordTypes(): array
     {
-        return [
-            'toolkit' => ToolkitEntry::class,
-        ];
+        return ['toolkit' => ToolkitEntry::class];
     }
 
     #[Override]

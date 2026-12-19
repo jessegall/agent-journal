@@ -37,11 +37,7 @@ final readonly class RefactorToolValidator extends CodeValidator
     /**
      * The calls only the runner makes: a tool's or step's change reaches the files through them alone.
      */
-    private const array RUNNER_CALLS = [
-        'commit',
-        'writeAll',
-        'run',
-    ];
+    private const array RUNNER_CALLS = ['commit', 'writeAll', 'run'];
 
     /**
      * The classes only the runner builds.
@@ -54,11 +50,7 @@ final readonly class RefactorToolValidator extends CodeValidator
     /**
      * The runner classes.
      */
-    private const array RUNNER_CLASSES = [
-        CodebaseTree::class,
-        Committer::class,
-        Refactorer::class,
-    ];
+    private const array RUNNER_CLASSES = [CodebaseTree::class, Committer::class, Refactorer::class];
 
     // ----------[ Rule ]----------
 
@@ -79,9 +71,7 @@ final readonly class RefactorToolValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            $this->rootOf().'/tools/refactoring',
-        ];
+        return [$this->rootOf().'/tools/refactoring'];
     }
 
     /**
@@ -296,7 +286,9 @@ final readonly class RefactorToolValidator extends CodeValidator
 
             public function test_the_refactoring_tools_keep_their_framework(): void
             {
-                $findings = CodeValidatorRegistry::findingsInFolders(RefactorToolValidator::class, [base_path('tools/refactoring')]);
+                $findings = CodeValidatorRegistry::findingsInFolders(RefactorToolValidator::class, [
+                    base_path('tools/refactoring'),
+                ]);
 
                 $this->assertNoResults(array_merge([], ...array_values($findings)));
             }

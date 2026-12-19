@@ -42,9 +42,7 @@ final readonly class BoxLabelsDomain implements ActorNameSourceProvider, Domain
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [
-                TestDomain::class,
-            ],
+            required: [TestDomain::class],
         );
     }
 

@@ -85,9 +85,7 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->accepted === [] ? $this->printPlan(...) : $this->applyPlan(...),
-        ];
+        return [$this->accepted === [] ? $this->printPlan(...) : $this->applyPlan(...)];
     }
 
     /**
@@ -170,12 +168,7 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
 
         $key = $scope->class->namespacedName?->toString().'|'.strtolower($name);
 
-        $definition = [
-            $entry['condition'],
-            $entry['negated'],
-            $scope->isStatic,
-            $scope->parameters,
-        ];
+        $definition = [$entry['condition'], $entry['negated'], $scope->isStatic, $scope->parameters];
 
         $previous = $names[$key] ?? null;
 
@@ -212,15 +205,9 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
         $found = [];
 
         foreach ($tree->files($mentioning) as $file) {
-            foreach ([
-                ...$file->nodesOf(Stmt\If_::class),
-                ...$file->nodesOf(Stmt\ElseIf_::class),
-            ] as $statement) {
+            foreach ([...$file->nodesOf(Stmt\If_::class), ...$file->nodesOf(Stmt\ElseIf_::class)] as $statement) {
                 if (! NamedIfScan::isShortQuestion($statement->cond)) {
-                    $found[] = [
-                        $file,
-                        $statement->cond,
-                    ];
+                    $found[] = [$file, $statement->cond];
                 }
             }
         }
@@ -316,15 +303,10 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
             'flags' => $flags,
             'params' => $parameters,
             'returnType' => new Identifier('bool'),
-            'stmts' => [
-                new Return_($result),
-            ],
+            'stmts' => [new Return_($result)],
         ]);
 
-        $tags = [
-            ...$parameterTags,
-            ...IfQuestionAssertion::for($question, $inverse),
-        ];
+        $tags = [...$parameterTags, ...IfQuestionAssertion::for($question, $inverse)];
 
         if ($tags !== []) {
             $method->setDocComment(new Doc("/**\n * ".implode("\n * ", $tags)."\n */"));
@@ -398,21 +380,7 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
     private static function returnsBoolean(Expr $expression): bool
     {
         if ($expression instanceof BinaryOp) {
-            $sigils = [
-                '===',
-                '!==',
-                '==',
-                '!=',
-                '<',
-                '>',
-                '<=',
-                '>=',
-                '&&',
-                '||',
-                'and',
-                'or',
-                'xor',
-            ];
+            $sigils = ['===', '!==', '==', '!=', '<', '>', '<=', '>=', '&&', '||', 'and', 'or', 'xor'];
 
             return in_array($expression->getOperatorSigil(), $sigils, true);
         }

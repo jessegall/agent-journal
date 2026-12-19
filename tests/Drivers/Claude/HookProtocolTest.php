@@ -27,23 +27,40 @@ final class HookProtocolTest extends EngineTestCase
     public function test_a_refused_tool_ends_with_two_and_its_reason(): void
     {
         $hooks = new HookProtocol();
-        $call = $hooks->callOf(['hook_event_name' => 'PreToolUse', 'tool_name' => 'Bash'], None::create());
+
+        $call = $hooks->callOf([
+            'hook_event_name' => 'PreToolUse',
+            'tool_name' => 'Bash',
+        ], None::create());
 
         $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Deny, Some::create(self::SAMPLE_NO_SHELL_HERE)));
 
-        $this->assertSame(['stderr' => self::SAMPLE_NO_SHELL_HERE, 'exitCode' => 2], $reply);
+        $this->assertSame([
+            'stderr' => self::SAMPLE_NO_SHELL_HERE,
+            'exitCode' => 2,
+        ], $reply);
     }
 
     public function test_a_stop_ends_the_turn_with_its_reason(): void
     {
         $hooks = new HookProtocol();
-        $call = $hooks->callOf(['hook_event_name' => 'PreToolUse', 'tool_name' => 'Bash'], None::create());
+
+        $call = $hooks->callOf([
+            'hook_event_name' => 'PreToolUse',
+            'tool_name' => 'Bash',
+        ], None::create());
 
         $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Stop, Some::create(self::SAMPLE_NO_SHELL_HERE)));
 
-        $stop = json_encode(['continue' => false, 'stopReason' => self::SAMPLE_NO_SHELL_HERE]);
+        $stop = json_encode([
+            'continue' => false,
+            'stopReason' => self::SAMPLE_NO_SHELL_HERE,
+        ]);
 
-        $this->assertSame(['stdout' => $stop, 'exitCode' => 0], $reply);
+        $this->assertSame([
+            'stdout' => $stop,
+            'exitCode' => 0,
+        ], $reply);
     }
 
     public function test_a_rewritten_shell_line_replaces_the_command_of_the_tool_input(): void
@@ -78,7 +95,11 @@ final class HookProtocolTest extends EngineTestCase
     public function test_a_tool_requests_context_lines_go_to_the_hooks_json_output(): void
     {
         $hooks = new HookProtocol();
-        $call = $hooks->callOf(['hook_event_name' => 'PreToolUse', 'tool_name' => 'Bash'], None::create());
+
+        $call = $hooks->callOf([
+            'hook_event_name' => 'PreToolUse',
+            'tool_name' => 'Bash',
+        ], None::create());
 
         $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Neutral, context: new Some(self::SAMPLE_READ_THE_NOTE)));
 
@@ -91,7 +112,11 @@ final class HookProtocolTest extends EngineTestCase
     public function test_a_finished_tools_context_lines_go_to_the_hooks_json_output(): void
     {
         $hooks = new HookProtocol();
-        $call = $hooks->callOf(['hook_event_name' => 'PostToolUse', 'tool_name' => 'Bash'], None::create());
+
+        $call = $hooks->callOf([
+            'hook_event_name' => 'PostToolUse',
+            'tool_name' => 'Bash',
+        ], None::create());
 
         $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Neutral, context: new Some(self::SAMPLE_READ_THE_NOTE)));
 
@@ -110,7 +135,10 @@ final class HookProtocolTest extends EngineTestCase
 
         $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Neutral, context: new Some(self::SAMPLE_READ_THE_NOTE)));
 
-        $this->assertSame(['exitCode' => 0, 'stdout' => self::SAMPLE_READ_THE_NOTE], $reply);
+        $this->assertSame([
+            'exitCode' => 0,
+            'stdout' => self::SAMPLE_READ_THE_NOTE,
+        ], $reply);
     }
 
     public function test_each_tool_says_what_it_does_as_recorded_from_claude(): void
@@ -151,21 +179,11 @@ final class HookProtocolTest extends EngineTestCase
         $targets = [];
 
         foreach ([
-            'Edit' => [
-                'file_path' => '/work/app/docs/notes.md',
-            ],
-            'Write' => [
-                'file_path' => 'notes.md',
-            ],
-            'MultiEdit' => [
-                'file_path' => '/work/app/docs/../src/Task.php',
-            ],
-            'NotebookEdit' => [
-                'notebook_path' => '/work/application/plan.ipynb',
-            ],
-            'Read' => [
-                'file_path' => '/work/app/docs/notes.md',
-            ],
+            'Edit' => ['file_path' => '/work/app/docs/notes.md'],
+            'Write' => ['file_path' => 'notes.md'],
+            'MultiEdit' => ['file_path' => '/work/app/docs/../src/Task.php'],
+            'NotebookEdit' => ['notebook_path' => '/work/application/plan.ipynb'],
+            'Read' => ['file_path' => '/work/app/docs/notes.md'],
         ] as $toolName => $input) {
             $payload = [
                 'hook_event_name' => 'PreToolUse',
@@ -178,18 +196,10 @@ final class HookProtocolTest extends EngineTestCase
         }
 
         $this->assertSame([
-            'Edit' => [
-                'docs/notes.md',
-            ],
-            'Write' => [
-                'docs/notes.md',
-            ],
-            'MultiEdit' => [
-                'src/Task.php',
-            ],
-            'NotebookEdit' => [
-                '/work/application/plan.ipynb',
-            ],
+            'Edit' => ['docs/notes.md'],
+            'Write' => ['docs/notes.md'],
+            'MultiEdit' => ['src/Task.php'],
+            'NotebookEdit' => ['/work/application/plan.ipynb'],
             'Read' => [],
         ], $targets);
     }
@@ -199,9 +209,7 @@ final class HookProtocolTest extends EngineTestCase
         $facts = new HookProtocol()->toolUseOf([
             'hook_event_name' => 'PostToolUse',
             'tool_use_id' => 'toolu_1',
-            'tool_input' => [
-                'command' => 'ls',
-            ],
+            'tool_input' => ['command' => 'ls'],
             'tool_response' => [
                 'stdout' => "a.txt\n",
                 'stderr' => 'late',
@@ -218,7 +226,11 @@ final class HookProtocolTest extends EngineTestCase
     {
         $hooks = new HookProtocol();
         $unknown = $hooks->toolUseOf(['tool_response' => ['matches' => 3]]);
-        $silent = $hooks->toolUseOf(['tool_response' => ['stdout' => '', 'stderr' => '']]);
+
+        $silent = $hooks->toolUseOf(['tool_response' => [
+            'stdout' => '',
+            'stderr' => '',
+        ]]);
 
         $this->assertSame(['matches' => 3], json_decode($unknown->printed->get(), true));
         $this->assertTrue($silent->printed->isEmpty());

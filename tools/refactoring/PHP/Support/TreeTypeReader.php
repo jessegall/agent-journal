@@ -77,10 +77,7 @@ final class TreeTypeReader
     public static function bindsVariable(Node $node, string $name): bool
     {
         $targets = match (true) {
-            $node instanceof Stmt\Foreach_ => [
-                $node->keyVar,
-                $node->valueVar,
-            ],
+            $node instanceof Stmt\Foreach_ => [$node->keyVar, $node->valueVar],
             $node instanceof Expr\AssignRef, $node instanceof Expr\AssignOp => [$node->var],
             $node instanceof Expr\Assign && ! $node->var instanceof Expr\Variable => [$node->var],
             $node instanceof Stmt\Catch_ => [$node->var],
@@ -221,10 +218,7 @@ final class TreeTypeReader
      */
     public static function joinedTypeOf(Expr $first, Expr $second, Stmt\Class_|Stmt\Trait_|Stmt\Enum_ $class): string|null
     {
-        $types = [
-            self::valueTypeOf($first, $class),
-            self::valueTypeOf($second, $class),
-        ];
+        $types = [self::valueTypeOf($first, $class), self::valueTypeOf($second, $class)];
 
         if (in_array(null, $types, true)) {
             return null;
@@ -241,10 +235,7 @@ final class TreeTypeReader
         $segments = match (true) {
             $type instanceof Identifier => [$type->name],
             $type instanceof Name => [self::classNameOf($type, $class)],
-            $type instanceof Node\NullableType => [
-                self::declaredTypeOf($type->type, $class),
-                'null',
-            ],
+            $type instanceof Node\NullableType => [self::declaredTypeOf($type->type, $class), 'null'],
             $type instanceof Node\UnionType => array_map(self::declaredTypeOf(?, $class), $type->types),
             default => [null],
         };
@@ -281,10 +272,7 @@ final class TreeTypeReader
         $pieces = array_values(array_unique(array_merge(...array_map(explode('|', ?), $types))));
         $withoutNull = array_values(array_diff($pieces, ['null']));
 
-        return implode('|', in_array('null', $pieces, true) ? [
-            ...$withoutNull,
-            'null',
-        ] : $withoutNull);
+        return implode('|', in_array('null', $pieces, true) ? [...$withoutNull, 'null'] : $withoutNull);
     }
 
     /**

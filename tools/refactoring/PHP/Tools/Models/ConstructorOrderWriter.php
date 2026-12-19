@@ -21,10 +21,7 @@ final class ConstructorOrderWriter extends RefactorTool
     /**
      * The words of the files that can hold such a constructor.
      */
-    private const array MENTIONS = [
-        'new self()',
-        'new static()',
-    ];
+    private const array MENTIONS = ['new self()', 'new static()'];
 
     // ----------[ Steps ]----------
 
@@ -34,9 +31,7 @@ final class ConstructorOrderWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->orderConstructors(...),
-        ];
+        return [$this->orderConstructors(...)];
     }
 
     /**
@@ -80,9 +75,7 @@ final class ConstructorOrderWriter extends RefactorTool
                     new ToolFixtureCase(
                         'a constructor set up out of order is put in order',
                         new ConstructorOrderWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/ConstructorOrders/Lamp.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/ConstructorOrders/Lamp.php'],
                     ),
                 ];
             }

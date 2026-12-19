@@ -64,9 +64,7 @@ final class RemoveAttribute extends RefactorTool implements ArgumentReceiver
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->removeAttributes(...),
-        ];
+        return [$this->removeAttributes(...)];
     }
 
     /**
@@ -161,10 +159,10 @@ final class RemoveAttribute extends RefactorTool implements ArgumentReceiver
                 return [
                     new ToolFixtureCase(
                         'the attribute and its import go, and the other attribute stays',
-                        RemoveAttribute::fromArguments(['Tests\\Fixtures\\RefactorTools\\RemoveAttribute\\Support\\Marked']),
-                        [
-                            'tests/Fixtures/RefactorTools/RemoveAttribute/Shelf.php',
-                        ],
+                        RemoveAttribute::fromArguments([
+                            'Tests\\Fixtures\\RefactorTools\\RemoveAttribute\\Support\\Marked',
+                        ]),
+                        ['tests/Fixtures/RefactorTools/RemoveAttribute/Shelf.php'],
                     ),
                 ];
             }

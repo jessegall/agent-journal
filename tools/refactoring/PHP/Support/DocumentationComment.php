@@ -77,7 +77,11 @@ final class DocumentationComment
             return $varComment;
         }
 
-        $config = new ParserConfig(['lines' => true, 'indexes' => true]);
+        $config = new ParserConfig([
+            'lines' => true,
+            'indexes' => true,
+        ]);
+
         $tokens = new TokenIterator(new Lexer($config)->tokenize($comment->get()));
         $constants = new ConstExprParser($config);
         $original = new PhpDocParser($config, new TypeParser($config, $constants), $constants)->parse($tokens);
@@ -108,7 +112,11 @@ final class DocumentationComment
             return new Printer()->print(new PhpDocNode([$tag]));
         }
 
-        $config = new ParserConfig(['lines' => true, 'indexes' => true]);
+        $config = new ParserConfig([
+            'lines' => true,
+            'indexes' => true,
+        ]);
+
         $tokens = new TokenIterator(new Lexer($config)->tokenize($comment->get()));
         $constants = new ConstExprParser($config);
         $original = new PhpDocParser($config, new TypeParser($config, $constants), $constants)->parse($tokens);
@@ -128,10 +136,7 @@ final class DocumentationComment
             $last->text .= PHP_EOL;
         }
 
-        $changed->children = [
-            ...$kept,
-            $tag,
-        ];
+        $changed->children = [...$kept, $tag];
 
         return new Printer()->printFormatPreserving($changed, $original, $tokens);
     }
@@ -145,7 +150,11 @@ final class DocumentationComment
      */
     public static function withTypeNames(string $comment, Closure $map): string
     {
-        $config = new ParserConfig(['lines' => true, 'indexes' => true]);
+        $config = new ParserConfig([
+            'lines' => true,
+            'indexes' => true,
+        ]);
+
         $tokens = new TokenIterator(new Lexer($config)->tokenize($comment));
         $constants = new ConstExprParser($config);
         $original = new PhpDocParser($config, new TypeParser($config, $constants), $constants)->parse($tokens);
@@ -399,7 +408,11 @@ final class DocumentationComment
      */
     public static function withoutReturn(string $comment): string|null
     {
-        $config = new ParserConfig(['lines' => true, 'indexes' => true]);
+        $config = new ParserConfig([
+            'lines' => true,
+            'indexes' => true,
+        ]);
+
         $tokens = new TokenIterator(new Lexer($config)->tokenize($comment));
         $constants = new ConstExprParser($config);
         $original = new PhpDocParser($config, new TypeParser($config, $constants), $constants)->parse($tokens);
@@ -454,7 +467,11 @@ final class DocumentationComment
      */
     public static function withGeneratorReturn(string $comment, array $yielded, string $returned): string
     {
-        $config = new ParserConfig(['lines' => true, 'indexes' => true]);
+        $config = new ParserConfig([
+            'lines' => true,
+            'indexes' => true,
+        ]);
+
         $tokens = new TokenIterator(new Lexer($config)->tokenize($comment));
         $constants = new ConstExprParser($config);
         $original = new PhpDocParser($config, new TypeParser($config, $constants), $constants)->parse($tokens);

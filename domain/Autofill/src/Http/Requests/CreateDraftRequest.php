@@ -20,30 +20,11 @@ final class CreateDraftRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'dialog' => [
-                'required',
-                'string',
-                'max:120',
-            ],
-            'sentence' => [
-                'required',
-                'string',
-                'max:2000',
-            ],
-            'fields' => [
-                'required',
-                'array',
-            ],
-            'fields.*.name' => [
-                'required',
-                'string',
-                'max:64',
-            ],
-            'fields.*.label' => [
-                'required',
-                'string',
-                'max:120',
-            ],
+            'dialog' => ['required', 'string', 'max:120'],
+            'sentence' => ['required', 'string', 'max:2000'],
+            'fields' => ['required', 'array'],
+            'fields.*.name' => ['required', 'string', 'max:64'],
+            'fields.*.label' => ['required', 'string', 'max:120'],
         ];
     }
 

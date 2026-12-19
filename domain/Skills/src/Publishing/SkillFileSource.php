@@ -161,7 +161,10 @@ final readonly class SkillFileSource implements AgentFileSource
      */
     private static function textOf(Skill $skill): string
     {
-        $frontMatter = Yaml::dump(['name' => $skill->folder_name, 'description' => $skill->description]);
+        $frontMatter = Yaml::dump([
+            'name' => $skill->folder_name,
+            'description' => $skill->description,
+        ]);
 
         return self::FRONT_MATTER_MARK.$frontMatter.self::FRONT_MATTER_MARK."\n{$skill->body}";
     }

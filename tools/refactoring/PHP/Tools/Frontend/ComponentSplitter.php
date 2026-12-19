@@ -70,9 +70,7 @@ final class ComponentSplitter extends RefactorTool implements ArgumentReceiver
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->replaceUses(...),
-        ];
+        return [$this->replaceUses(...)];
     }
 
     /**
@@ -121,7 +119,9 @@ final class ComponentSplitter extends RefactorTool implements ArgumentReceiver
         }
 
         if ($edits !== []) {
-            $files->write($file->path, VueFileRewriter::rewritten($file, $edits, array_values($paths), [$this->component]));
+            $files->write($file->path, VueFileRewriter::rewritten($file, $edits, array_values($paths), [
+                $this->component,
+            ]));
         }
     }
 
@@ -187,9 +187,7 @@ final class ComponentSplitter extends RefactorTool implements ArgumentReceiver
                             'good' => 'resources/js/components/feedback/GoodMark.vue',
                             'default' => 'resources/js/components/feedback/QuietMark.vue',
                         ]),
-                        [
-                            'tests/Fixtures/RefactorTools/SplitComponent/resources/js/components/list/MarkList.vue',
-                        ],
+                        ['tests/Fixtures/RefactorTools/SplitComponent/resources/js/components/list/MarkList.vue'],
                     ),
                 ];
             }

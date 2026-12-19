@@ -53,7 +53,11 @@ final readonly class AgentRecipient implements ScriptRecipient
         $occurrenceKey = $delivery->occurrenceKey->get();
         $source = 'script_notice:'.$occurrenceKey.':'.hash('sha256', $text);
         $actorId = (string) $run->valueAt(['actor', 'id']);
-        $data = HoldAgentNoticeData::from(['source' => $source, 'text' => $text]);
+
+        $data = HoldAgentNoticeData::from([
+            'source' => $source,
+            'text' => $text,
+        ]);
 
         return new HoldAgentNoticeCommand($actorId, $data);
     }

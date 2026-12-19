@@ -32,7 +32,11 @@ final class ScriptChatPageTest extends EngineTestCase
         $this->post(route('scripts.chat.store', $script->id), ['body' => 'Hello']);
 
         $chat = $this->domain(InboxesApi::class)->forActor($actor)->sole();
-        $uri = route('scripts.chat.show', ['script' => $script->id, 'inbox' => $chat->id]);
+
+        $uri = route('scripts.chat.show', [
+            'script' => $script->id,
+            'inbox' => $chat->id,
+        ]);
 
         $this->get($uri)->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
@@ -63,7 +67,10 @@ final class ScriptChatPageTest extends EngineTestCase
         $chat = $this->domain(InboxesApi::class)->forActor($actor)->sole();
 
         $this->withExceptionHandling()
-            ->get(route('scripts.chat.show', ['script' => $second->id, 'inbox' => $chat->id]))
+            ->get(route('scripts.chat.show', [
+                'script' => $second->id,
+                'inbox' => $chat->id,
+            ]))
             ->assertNotFound();
     }
 }

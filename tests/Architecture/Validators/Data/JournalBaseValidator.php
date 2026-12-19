@@ -98,10 +98,7 @@ final readonly class JournalBaseValidator extends CodeValidator
             $isBase = in_array($class->namespacedName?->toString(), self::BASES, true);
 
             if ($base !== null && isset(self::BASES[$base]) && ! $isBase) {
-                $found[] = [
-                    $class,
-                    substr(strrchr($base, '\\') ?: $base, 1),
-                ];
+                $found[] = [$class, substr(strrchr($base, '\\') ?: $base, 1)];
             }
         }
 
@@ -127,9 +124,7 @@ final readonly class JournalBaseValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a class on Spatie\'s Data, Dto or Resource is found, one on the journal\'s base passes',
-                        [
-                            'tests/Fixtures/JournalBases/Shelf.php',
-                        ],
+                        ['tests/Fixtures/JournalBases/Shelf.php'],
                         [
                             "15\tShelfData extends Spatie's Data",
                             "23\tShelfInput extends Spatie's Dto",

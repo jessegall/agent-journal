@@ -79,7 +79,10 @@ final readonly class ConnectedAccountsResolver implements PageResolver
         $renameUrl = ReaderActionAddress::of(UpdateAccountCommand::class, $account->id);
 
         return [
-            ConnectedAccountData::from(['label' => $account->label, 'renameUrl' => $renameUrl]),
+            ConnectedAccountData::from([
+                'label' => $account->label,
+                'renameUrl' => $renameUrl,
+            ]),
         ];
     }
 }

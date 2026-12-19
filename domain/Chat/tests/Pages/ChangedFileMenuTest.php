@@ -79,10 +79,7 @@ final class ChangedFileMenuTest extends EngineTestCase
 
         $changeId = $this->get(route('chats.file-edits', ['inbox' => $chat->id]))->inertiaProps('items.0.key');
 
-        return [
-            $chat->id,
-            $changeId,
-        ];
+        return [$chat->id, $changeId];
     }
 
     /**

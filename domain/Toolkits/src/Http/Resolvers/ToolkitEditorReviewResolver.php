@@ -68,9 +68,15 @@ final readonly class ToolkitEditorReviewResolver implements PageResolver
         try {
             $preview = $this->previewOf($name, $pins);
 
-            return ToolkitEditorReviewData::from([...$values, 'preview' => $preview]);
+            return ToolkitEditorReviewData::from([
+                ...$values,
+                'preview' => $preview,
+            ]);
         } catch (ToolkitRefused $refused) {
-            return ToolkitEditorReviewData::from([...$values, 'problem' => $refused->getMessage()]);
+            return ToolkitEditorReviewData::from([
+                ...$values,
+                'problem' => $refused->getMessage(),
+            ]);
         }
     }
 
@@ -86,13 +92,21 @@ final readonly class ToolkitEditorReviewResolver implements PageResolver
     private function previewOf(string $name, array $pins): string
     {
         if (! $this->request->isEdit()) {
-            $creation = CreateToolkitEntryData::from(['name' => $name, 'contents' => $pins]);
+            $creation = CreateToolkitEntryData::from([
+                'name' => $name,
+                'contents' => $pins,
+            ]);
 
             return $this->reviewer->creation($this->drafter->creationOf($creation))->fingerprint;
         }
 
         $toolkit = $this->request->toolkit()->getOrThrow(ToolkitRefused::missing([], $name))->asResource();
-        $change = UpdateToolkitEntryData::from(['version' => $toolkit->version, 'name' => $name, 'contents' => $pins]);
+
+        $change = UpdateToolkitEntryData::from([
+            'version' => $toolkit->version,
+            'name' => $name,
+            'contents' => $pins,
+        ]);
 
         return $this->reviewer->change($toolkit, $this->drafter->changeOf($toolkit, $change))->fingerprint;
     }
@@ -109,10 +123,7 @@ final readonly class ToolkitEditorReviewResolver implements PageResolver
         $names = [];
 
         foreach (array_intersect_key($tree->entries, array_flip($pins)) as $entry) {
-            $names = [
-                ...$names,
-                ...$tree->commandsUnder($entry),
-            ];
+            $names = [...$names, ...$tree->commandsUnder($entry)];
         }
 
         return array_values(array_unique($names));

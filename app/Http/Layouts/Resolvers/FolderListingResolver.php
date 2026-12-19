@@ -35,9 +35,16 @@ final readonly class FolderListingResolver implements PageResolver
         $path = $this->requestedPath();
 
         try {
-            return FolderListingData::from(['path' => $path, 'folders' => $this->bridge->foldersIn($path)]);
+            return FolderListingData::from([
+                'path' => $path,
+                'folders' => $this->bridge->foldersIn($path),
+            ]);
         } catch (FolderRefused|SystemBridgeUnreachable $refusal) {
-            return FolderListingData::from(['path' => $path, 'folders' => [], 'failure' => $refusal->getMessage()]);
+            return FolderListingData::from([
+                'path' => $path,
+                'folders' => [],
+                'failure' => $refusal->getMessage(),
+            ]);
         }
     }
 

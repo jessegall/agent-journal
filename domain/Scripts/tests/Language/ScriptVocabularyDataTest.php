@@ -32,9 +32,7 @@ final class ScriptVocabularyDataTest extends EngineTestCase
             'situation' => 'an urgent issue',
             'expected' => 'output',
             'actorType' => 'Workspace',
-            'values' => [
-                'title' => 'Login fails',
-            ],
+            'values' => ['title' => 'Login fails'],
         ]);
 
         $results = $this->domain(ScriptTester::class)->resultsOf(CompiledScriptData::ofSource(self::USE_CASE), [$case]);
@@ -66,8 +64,6 @@ final class ScriptVocabularyDataTest extends EngineTestCase
     #[Override]
     protected function extraDomains(): array
     {
-        return [
-            WorkspaceWordsDomain::class,
-        ];
+        return [WorkspaceWordsDomain::class];
     }
 }

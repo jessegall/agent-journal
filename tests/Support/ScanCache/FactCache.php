@@ -113,10 +113,7 @@ final class FactCache
 
         if (! self::isShared()) {
             foreach ($values as $hash => $fields) {
-                self::$memory[$hash] = [
-                    ...self::$memory[$hash] ?? [],
-                    ...$fields,
-                ];
+                self::$memory[$hash] = [...self::$memory[$hash] ?? [], ...$fields];
             }
 
             return;

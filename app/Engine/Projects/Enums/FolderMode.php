@@ -25,10 +25,7 @@ enum FolderMode: string
      */
     public static function chosen(): array
     {
-        return [
-            self::ProjectFolder,
-            self::SeparateCopy,
-        ];
+        return [self::ProjectFolder, self::SeparateCopy];
     }
 
     /**

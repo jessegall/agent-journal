@@ -22,9 +22,6 @@ final readonly class SameNameDomain extends CircleTestDomain
     #[Override]
     public function commands(): array
     {
-        return [
-            Left\CountShelvesCommand::class,
-            Right\CountShelvesCommand::class,
-        ];
+        return [Left\CountShelvesCommand::class, Right\CountShelvesCommand::class];
     }
 }

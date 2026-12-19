@@ -33,7 +33,10 @@ final class StartChoiceMenuTest extends EngineTestCase
     {
         $screen = $this->menu()->toMenuResponse();
 
-        $this->assertSame(['program' => 'claude', 'item' => 'program'], $screen->values);
+        $this->assertSame([
+            'program' => 'claude',
+            'item' => 'program',
+        ], $screen->values);
     }
 
     public function test_the_screen_shows_the_keys_it_was_given(): void
@@ -58,12 +61,8 @@ final class StartChoiceMenuTest extends EngineTestCase
                 TerminalMenuItemData::withoutAddress('codex', 'Codex', Icon::Terminal),
             ],
             'hint',
-            [
-                new GoBack(),
-            ],
-            [
-                'program' => 'claude',
-            ],
+            [new GoBack()],
+            ['program' => 'claude'],
         );
     }
 }

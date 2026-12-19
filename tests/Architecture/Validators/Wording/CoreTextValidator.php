@@ -70,9 +70,7 @@ final readonly class CoreTextValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('app'),
-        ];
+        return [base_path('app')];
     }
 
     /**
@@ -176,9 +174,7 @@ final readonly class CoreTextValidator extends CodeValidator
                         }
             
                         TEXT,
-                        [
-                            2,
-                        ],
+                        [2],
                     ],
                     'a bound interface' => [
                         CoreTextValidator::BINDS_INTERFACE,
@@ -188,9 +184,7 @@ final readonly class CoreTextValidator extends CodeValidator
                         interface SeatReader {}
             
                         TEXT,
-                        [
-                            2,
-                        ],
+                        [2],
                     ],
                     'a domain import' => [
                         CoreTextValidator::NAMES_DOMAIN,
@@ -199,9 +193,7 @@ final readonly class CoreTextValidator extends CodeValidator
                         use Domain\Chat\ChatDomain;
             
                         TEXT,
-                        [
-                            2,
-                        ],
+                        [2],
                     ],
                 ];
             }

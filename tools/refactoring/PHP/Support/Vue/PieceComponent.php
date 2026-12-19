@@ -169,7 +169,9 @@ final readonly class PieceComponent
         $types = [
             ...array_values($this->draft->values),
             ...array_values($this->draft->models),
-            ...array_merge(...array_map(static fn (PieceListener $listener): array => $listener->types, array_values($this->draft->events())), ...[[]]),
+            ...array_merge(...array_map(static fn (PieceListener $listener): array => $listener->types, array_values($this->draft->events())), ...[
+                [],
+            ]),
         ];
 
         $file = $this->draft->piece->file;

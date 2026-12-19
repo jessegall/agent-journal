@@ -64,10 +64,7 @@ final class EnumComparisonWriter extends RefactorTool implements ArgumentReceive
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->useTrait(...),
-            $this->compareCases(...),
-        ];
+        return [$this->useTrait(...), $this->compareCases(...)];
     }
 
     /**

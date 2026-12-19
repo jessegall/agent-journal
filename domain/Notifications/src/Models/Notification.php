@@ -82,9 +82,7 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
      *
      * @var array<string, mixed>
      */
-    protected $attributes = [
-        'status' => NotificationStatus::Unread,
-    ];
+    protected $attributes = ['status' => NotificationStatus::Unread];
 
     /**
      * {@inheritDoc}
@@ -92,9 +90,7 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
     #[Override]
     protected function casts(): array
     {
-        return [
-            'status' => NotificationStatus::class,
-        ];
+        return ['status' => NotificationStatus::class];
     }
 
     // ----------[ Constructors ]----------

@@ -76,7 +76,11 @@ final class AccountsSetupPageTest extends EngineTestCase
         $user = $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
         $first = $this->startedBy($user);
         $second = $this->startedBy($user);
-        $challenge = LoginChallengeData::from(['url' => self::DEVICE_PAGE, 'code' => self::DEVICE_CODE]);
+
+        $challenge = LoginChallengeData::from([
+            'url' => self::DEVICE_PAGE,
+            'code' => self::DEVICE_CODE,
+        ]);
 
         $this->dispatch(new ShowAccountLoginChallengeCommand($first->id, $challenge));
 

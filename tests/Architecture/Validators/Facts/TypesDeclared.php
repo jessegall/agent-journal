@@ -1655,7 +1655,9 @@ final readonly class TypesDeclared extends CodeValidator
 
                 require_once base_path($folder.'/ExamplePayloads.php');
 
-                $pairs = array_map(fn (array $pair) => array_map(class_basename(...), $pair), $this->overlaps([base_path($folder)]));
+                $pairs = array_map(fn (array $pair) => array_map(class_basename(...), $pair), $this->overlaps([
+                    base_path($folder),
+                ]));
 
                 $this->assertSame([['FirstPayload', 'SecondPayload'], ['EntryResource', 'EntryPreview']], $pairs);
             }
@@ -1707,10 +1709,7 @@ final readonly class TypesDeclared extends CodeValidator
                         if ($overlap >= self::SHARED_FIELD_MINIMUM
                             || self::sharesResource($first, $second, $overlap, $resources, $fields)
                             || self::sharesResource($second, $first, $overlap, $resources, $fields)) {
-                            $findings[] = [
-                                $first,
-                                $second,
-                            ];
+                            $findings[] = [$first, $second];
                         }
                     }
                 }

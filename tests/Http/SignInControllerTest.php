@@ -29,7 +29,11 @@ final class SignInControllerTest extends EngineTestCase
     {
         $user = $this->user();
 
-        $this->post('/login', ['email' => 'ada@example.com', 'password' => 'secret-words'])->assertRedirect('/');
+        $this->post('/login', [
+            'email' => 'ada@example.com',
+            'password' => 'secret-words',
+        ])->assertRedirect('/');
+
         $this->post('/logout');
 
         $this->actingAs($user)->get('/inboxes');
@@ -59,7 +63,10 @@ final class SignInControllerTest extends EngineTestCase
         $this->user();
 
         $this->assertThrows(
-            fn () => $this->post('/login', ['email' => 'ada@example.com', 'password' => 'wrong']),
+            fn () => $this->post('/login', [
+                'email' => 'ada@example.com',
+                'password' => 'wrong',
+            ]),
             ValidationException::class,
         );
 

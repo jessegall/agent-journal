@@ -56,10 +56,7 @@ final class EnvironmentBagWriter extends RefactorTool
     /**
      * The nodes the call index reads.
      */
-    private const array INDEXED_NODES = [
-        ClassLike::class,
-        ...MethodCallIndex::CALL_SITES,
-    ];
+    private const array INDEXED_NODES = [ClassLike::class, ...MethodCallIndex::CALL_SITES];
 
     /**
      * Each method with an environment bag parameter, retyped or typed so already, with the place of that parameter.

@@ -180,9 +180,7 @@ final class ContractTypeWriter extends RefactorTool implements ArgumentReceiver
                     new ToolFixtureCase(
                         'A contract with a name of its own takes the place of the class as a type, also where the class is made.',
                         new ContractTypeWriter('Tests\Fixtures\RefactorTools\ContractTypes\Shelf', 'Tests\Fixtures\RefactorTools\ContractTypes\Contracts\BookHolder'),
-                        [
-                            'tests/Fixtures/RefactorTools/ContractTypes/Opener.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/ContractTypes/Opener.php'],
                     ),
                 ];
             }

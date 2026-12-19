@@ -44,14 +44,7 @@ final class NameGrammar
     /**
      * The words that make "to" and an action word a noun phrase of their own: how to fix, what to answer.
      */
-    public const array INTERROGATIVE_WORDS = [
-        'how',
-        'what',
-        'when',
-        'where',
-        'which',
-        'whom',
-    ];
+    public const array INTERROGATIVE_WORDS = ['how', 'what', 'when', 'where', 'which', 'whom'];
 
     /**
      * The verbs that notify someone of something: their object is a happening, named as an event is.
@@ -74,15 +67,7 @@ final class NameGrammar
     /**
      * The role suffixes.
      */
-    public const array ROLE_SUFFIXES = [
-        'command',
-        'handler',
-        'controller',
-        'request',
-        'job',
-        'listener',
-        'pipeline',
-    ];
+    public const array ROLE_SUFFIXES = ['command', 'handler', 'controller', 'request', 'job', 'listener', 'pipeline'];
 
     /**
      * The irregular participles.
@@ -218,10 +203,7 @@ final class NameGrammar
     {
         $forbiddenInProse = self::wordsForbiddenInProse($forbiddenWordsFile);
 
-        $forbidden = [
-            ...$forbiddenInProse,
-            ...self::wordsWithReasons($forbiddenWordsFile, 'name:'),
-        ];
+        $forbidden = [...$forbiddenInProse, ...self::wordsWithReasons($forbiddenWordsFile, 'name:')];
 
         $allowedFolders = self::allowedWordFolders($forbiddenWordsFile);
         $betterVerbs = self::betterVerbs($forbiddenWordsFile);
@@ -553,14 +535,7 @@ final class NameGrammar
 
         $first = $declared->firstWord();
 
-        $stateWords = [
-            'shown',
-            'chosen',
-            'asked',
-            'open',
-            'own',
-            'selected',
-        ];
+        $stateWords = ['shown', 'chosen', 'asked', 'open', 'own', 'selected'];
 
         if (in_array($first, $stateWords, true)) {
             return "a resolver is named for the value it resolves, not for a state of the page ({$first})";
@@ -588,10 +563,7 @@ final class NameGrammar
 
         $words = $declared->words();
 
-        [$verb, $participle] = [
-            $words[0] ?? '',
-            $words[1] ?? '',
-        ];
+        [$verb, $participle] = [$words[0] ?? '', $words[1] ?? ''];
 
         if (! isset($verbs[$verb]) || ! self::isParticiple($participle, $verbs)) {
             return null;
@@ -658,12 +630,7 @@ final class NameGrammar
      */
     private static function isParticiple(string $word, array $verbs): bool
     {
-        $stems = [
-            substr($word, 0, -2),
-            substr($word, 0, -1),
-            substr($word, 0, -3),
-            preg_replace('/ied$/', 'y', $word),
-        ];
+        $stems = [substr($word, 0, -2), substr($word, 0, -1), substr($word, 0, -3), preg_replace('/ied$/', 'y', $word)];
 
         $isRegular = str_ends_with($word, 'ed') && array_any($stems, fn (string|null $stem = null) => $stem !== null && $stem !== '' && isset($verbs[$stem]));
 
@@ -777,10 +744,7 @@ final class NameGrammar
     private static function getterFault(DeclaredName $declared): string|null
     {
         // getKey is Laravel's word for a model's key, which the Actor contract keeps.
-        if ($declared->words() === [
-            'get',
-            'key',
-        ]) {
+        if ($declared->words() === ['get', 'key']) {
             return null;
         }
 

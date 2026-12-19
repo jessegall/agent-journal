@@ -95,7 +95,10 @@ final readonly class ForwardingConstantScan extends CodeValidator
                     new FixtureCase('a constant that repeats another class constant is found', [
                         'tests/Fixtures/ForwardingConstants/DemoController.php',
                         'tests/Fixtures/ForwardingConstants',
-                    ], [['line' => 12, 'name' => 'PAGE']]),
+                    ], [[
+                        'line' => 12,
+                        'name' => 'PAGE',
+                    ]]),
                 ];
             }
 
@@ -117,9 +120,7 @@ final readonly class ForwardingConstantScan extends CodeValidator
             public function test_a_constant_that_repeats_another_class_constant_is_found(): void
             {
                 $this->assertSame(
-                    [
-                        $this->findingOf('tests/Fixtures/ForwardingConstants/DemoController.php', 12, 'PAGE'),
-                    ],
+                    [$this->findingOf('tests/Fixtures/ForwardingConstants/DemoController.php', 12, 'PAGE')],
                     $this->forwardingConstantsIn([self::FIXTURES]),
                 );
             }

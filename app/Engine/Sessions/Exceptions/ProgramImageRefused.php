@@ -17,7 +17,9 @@ final class ProgramImageRefused extends DomainRefusal
      */
     public static function notOwner(string $tag): self
     {
-        return new self('program_image.not_owner', __('core.engine.sessions.program_image_refused.not_owner', ['tag' => $tag]));
+        return new self('program_image.not_owner', __('core.engine.sessions.program_image_refused.not_owner', [
+            'tag' => $tag,
+        ]));
     }
 
     /**
@@ -25,7 +27,9 @@ final class ProgramImageRefused extends DomainRefusal
      */
     public static function expired(string $tag): self
     {
-        return new self('program_image.expired', __('core.engine.sessions.program_image_refused.expired', ['tag' => $tag]));
+        return new self('program_image.expired', __('core.engine.sessions.program_image_refused.expired', [
+            'tag' => $tag,
+        ]));
     }
 
     /**
@@ -41,6 +45,8 @@ final class ProgramImageRefused extends DomainRefusal
      */
     public static function missing(string $tag): self
     {
-        return new self('program_image.missing', __('core.engine.sessions.program_image_refused.missing', ['tag' => $tag]));
+        return new self('program_image.missing', __('core.engine.sessions.program_image_refused.missing', [
+            'tag' => $tag,
+        ]));
     }
 }

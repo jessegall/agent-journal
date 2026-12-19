@@ -29,7 +29,11 @@ final class UpdateMessageTest extends EngineTestCase
             new UpdateMessageCommand($inbox->id, $message->id, UpdateMessageData::from(['body' => 'Final'])),
         );
 
-        $this->assertDatabaseHas('messages', ['id' => $message->id, 'body' => 'Final']);
+        $this->assertDatabaseHas('messages', [
+            'id' => $message->id,
+            'body' => 'Final',
+        ]);
+
         $this->assertRaised(MessageUpdated::class);
     }
 
@@ -41,8 +45,12 @@ final class UpdateMessageTest extends EngineTestCase
         $command = new UpdateMessageCommand($inbox->id, $message->id, UpdateMessageData::from(['body' => 'Theirs']));
 
         $this->actor();
+
         $this->dispatch($command);
 
-        $this->assertDatabaseHas('messages', ['id' => $message->id, 'body' => 'Theirs']);
+        $this->assertDatabaseHas('messages', [
+            'id' => $message->id,
+            'body' => 'Theirs',
+        ]);
     }
 }

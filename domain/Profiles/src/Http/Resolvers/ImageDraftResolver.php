@@ -54,7 +54,10 @@ final readonly class ImageDraftResolver implements PageResolver
         ];
 
         if ($image->clashLine()->isDefined()) {
-            return ImageDraftData::from([...$values, 'problem' => $image->clashLine()]);
+            return ImageDraftData::from([
+                ...$values,
+                'problem' => $image->clashLine(),
+            ]);
         }
 
         return $this->reviewed($values, $profile, $pins, $found);
@@ -101,9 +104,15 @@ final readonly class ImageDraftResolver implements PageResolver
         try {
             $preview = $this->reviewer->review($profile->asResource(), $save)->fingerprint;
 
-            return ImageDraftData::from([...$values, 'preview' => $preview]);
+            return ImageDraftData::from([
+                ...$values,
+                'preview' => $preview,
+            ]);
         } catch (DomainRefusal $refused) {
-            return ImageDraftData::from([...$values, 'problem' => $refused->getMessage()]);
+            return ImageDraftData::from([
+                ...$values,
+                'problem' => $refused->getMessage(),
+            ]);
         }
     }
 }

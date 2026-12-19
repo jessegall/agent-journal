@@ -169,7 +169,12 @@ final class SaveToolkitSelectionTest extends EngineTestCase
             brief: 'Merge the work.',
         );
 
-        $data = SaveToolkitSelectionData::from(['version' => 0, 'mode' => 'save', 'chosen' => [], 'preview' => '']);
+        $data = SaveToolkitSelectionData::from([
+            'version' => 0,
+            'mode' => 'save',
+            'chosen' => [],
+            'preview' => '',
+        ]);
 
         $this->assertThrows(
             fn () => $this->dispatch(new SaveToolkitSelectionCommand($hidden->id, $data)),
@@ -219,7 +224,10 @@ final class SaveToolkitSelectionTest extends EngineTestCase
         $data = SaveToolkitSelectionData::from($fields);
         $review = $this->app->make(SelectionReviewer::class)->review($this->worker, $data);
 
-        return SaveToolkitSelectionData::from([...$fields, 'preview' => $review->fingerprint]);
+        return SaveToolkitSelectionData::from([
+            ...$fields,
+            'preview' => $review->fingerprint,
+        ]);
     }
 
     /**
@@ -258,7 +266,11 @@ final class SaveToolkitSelectionTest extends EngineTestCase
     {
         $kit = $this->entryWithKey('my-kit');
 
-        $data = UpdateToolkitEntryData::from(['version' => 1, 'name' => 'My kit', 'contents' => ['rg@1', 'search@1']]);
+        $data = UpdateToolkitEntryData::from([
+            'version' => 1,
+            'name' => 'My kit',
+            'contents' => ['rg@1', 'search@1'],
+        ]);
 
         $this->dispatch(new UpdateToolkitEntryCommand($kit->id, $data));
     }

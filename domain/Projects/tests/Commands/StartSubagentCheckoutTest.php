@@ -143,7 +143,10 @@ final class StartSubagentCheckoutTest extends EngineTestCase
         $child = $this->childActor();
         $inboxId = $this->assignmentInbox($child);
 
-        $this->dispatch(new UpdateProjectCommand($checkout->project_id, UpdateProjectData::from(['folder' => '/projects/moved'])));
+        $this->dispatch(new UpdateProjectCommand($checkout->project_id, UpdateProjectData::from([
+            'folder' => '/projects/moved',
+        ])));
+
         $this->recordReady($checkout->storage()->firstOrFail());
 
         $this->expectExceptionObject(ProjectRefused::noCheckout());

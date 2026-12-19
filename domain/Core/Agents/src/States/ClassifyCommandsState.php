@@ -56,9 +56,7 @@ final class ClassifyCommandsState extends ActorState implements ToolUseCounter
     {
         $limit = $this->settings->numberOf(ShellLineState::TOOL_USES_BEFORE_CLASSIFYING);
 
-        return [
-            new ToolUseCountdown($this, $limit, $this->refusal()),
-        ];
+        return [new ToolUseCountdown($this, $limit, $this->refusal())];
     }
 
     /**
@@ -72,10 +70,7 @@ final class ClassifyCommandsState extends ActorState implements ToolUseCounter
 
             $this->unclassified += $newShapes;
 
-            $this->unannounced = [
-                ...$this->unannounced,
-                ...array_values($newShapes),
-            ];
+            $this->unannounced = [...$this->unannounced, ...array_values($newShapes)];
         }
     }
 
@@ -165,7 +160,10 @@ final class ClassifyCommandsState extends ActorState implements ToolUseCounter
         $tool = LearnShellClassificationTool::NAME;
         $commands = implode(', ', array_map(self::quoted(...), array_values($this->unclassified)));
 
-        return __('agents.states.classify_commands.refusal', ['tool' => $tool, 'commands' => $commands]);
+        return __('agents.states.classify_commands.refusal', [
+            'tool' => $tool,
+            'commands' => $commands,
+        ]);
     }
 
     /**

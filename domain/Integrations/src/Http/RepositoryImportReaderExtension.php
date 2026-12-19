@@ -48,9 +48,7 @@ final readonly class RepositoryImportReaderExtension implements ReaderExtension
     public function reloadSignals(RecordReference $record): array
     {
         if ($record->isOf(Project::class)) {
-            return [
-                RepositoryImportEvent::class,
-            ];
+            return [RepositoryImportEvent::class];
         }
 
         return [];

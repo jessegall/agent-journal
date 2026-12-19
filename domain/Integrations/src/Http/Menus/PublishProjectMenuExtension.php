@@ -82,9 +82,7 @@ final readonly class PublishProjectMenuExtension implements MenuExtension
 
         $url = ReaderActionAddress::withoutRecord(
             CreateRepositoryPublicationCommand::class,
-            [
-                'project' => $project->id,
-            ],
+            ['project' => $project->id],
         );
 
         $accountOptions = array_map(self::accountOptionOf(...), $accounts);
@@ -146,7 +144,10 @@ final readonly class PublishProjectMenuExtension implements MenuExtension
      */
     private static function accountOptionOf(IntegrationAccount $account): CreationOptionData
     {
-        return CreationOptionData::from(['value' => $account->id, 'label' => $account->title()]);
+        return CreationOptionData::from([
+            'value' => $account->id,
+            'label' => $account->title(),
+        ]);
     }
 
     /**
@@ -154,7 +155,10 @@ final readonly class PublishProjectMenuExtension implements MenuExtension
      */
     private static function visibilityOptionOf(RepositoryVisibility $visibility): CreationOptionData
     {
-        return CreationOptionData::from(['value' => $visibility->value, 'label' => $visibility->label()]);
+        return CreationOptionData::from([
+            'value' => $visibility->value,
+            'label' => $visibility->label(),
+        ]);
     }
 
     /**

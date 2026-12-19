@@ -25,56 +25,17 @@ trait ParsesScreenChoice
     protected static function choiceRules(array $screens): array
     {
         return [
-            'version' => [
-                'required',
-                Rule::in(['1']),
-            ],
-            'screen' => [
-                'required',
-                Rule::in($screens),
-            ],
-            'button' => [
-                'required',
-                'string',
-                'max:200',
-            ],
-            'values' => [
-                'required',
-                'array',
-            ],
-            'values.revision' => [
-                'required',
-                'string',
-            ],
-            'values.item' => [
-                'nullable',
-                Rule::in(StartMenuReader::CHOSEN_ITEMS),
-            ],
-            'values.*' => [
-                'nullable',
-                'string',
-                'max:200',
-            ],
-            'values.program' => [
-                'nullable',
-                'string',
-                'max:200',
-            ],
-            'values.account' => [
-                'nullable',
-                'string',
-                'max:200',
-            ],
-            'values.model' => [
-                'nullable',
-                'string',
-                'max:200',
-            ],
-            'values.effort' => [
-                'nullable',
-                'string',
-                'max:200',
-            ],
+            'version' => ['required', Rule::in(['1'])],
+            'screen' => ['required', Rule::in($screens)],
+            'button' => ['required', 'string', 'max:200'],
+            'values' => ['required', 'array'],
+            'values.revision' => ['required', 'string'],
+            'values.item' => ['nullable', Rule::in(StartMenuReader::CHOSEN_ITEMS)],
+            'values.*' => ['nullable', 'string', 'max:200'],
+            'values.program' => ['nullable', 'string', 'max:200'],
+            'values.account' => ['nullable', 'string', 'max:200'],
+            'values.model' => ['nullable', 'string', 'max:200'],
+            'values.effort' => ['nullable', 'string', 'max:200'],
         ];
     }
 

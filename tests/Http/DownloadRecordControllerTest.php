@@ -20,7 +20,10 @@ final class DownloadRecordControllerTest extends EngineTestCase
     {
         $instruction = $this->instruction();
 
-        $response = $this->get(route('records.download', ['type' => 'instruction', 'id' => $instruction->id]));
+        $response = $this->get(route('records.download', [
+            'type' => 'instruction',
+            'id' => $instruction->id,
+        ]));
 
         $response->assertOk();
         $this->assertStringContainsString('tone.md', (string) $response->headers->get('Content-Disposition'));
@@ -37,7 +40,10 @@ final class DownloadRecordControllerTest extends EngineTestCase
             body: new Some('Changelog'),
         );
 
-        $response = $this->get(route('records.download', ['type' => 'document', 'id' => $document->id]));
+        $response = $this->get(route('records.download', [
+            'type' => 'document',
+            'id' => $document->id,
+        ]));
 
         $response->assertOk();
         $this->assertStringContainsString('release-notes.md', (string) $response->headers->get('Content-Disposition'));

@@ -33,11 +33,7 @@ final class UpdateAgentTest extends EngineTestCase
 
         $updated = $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::from(['name' => 'Grace'])));
 
-        $this->assertSame([
-            $agent->number,
-            $agent->actorId,
-            'Grace',
-        ], [
+        $this->assertSame([$agent->number, $agent->actorId, 'Grace'], [
             $updated->number,
             $updated->actorId,
             $updated->name,
@@ -71,7 +67,11 @@ final class UpdateAgentTest extends EngineTestCase
     public function test_the_model_and_effort_change_for_the_next_run(): void
     {
         $agent = $this->agent();
-        $data = UpdateAgentData::from(['model' => 'opus', 'effort' => 'high']);
+
+        $data = UpdateAgentData::from([
+            'model' => 'opus',
+            'effort' => 'high',
+        ]);
 
         $this->dispatch(new UpdateAgentCommand($agent->id, $data));
 
@@ -97,7 +97,11 @@ final class UpdateAgentTest extends EngineTestCase
         $command = new UpdateAgentCommand($agent->id, UpdateAgentData::from(['name' => '']));
 
         $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
-        $this->assertDatabaseHas('agents', ['id' => $agent->id, 'name' => 'Ada']);
+
+        $this->assertDatabaseHas('agents', [
+            'id' => $agent->id,
+            'name' => 'Ada',
+        ]);
     }
 
     private function agent(): AgentResource

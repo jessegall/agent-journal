@@ -38,12 +38,7 @@ final readonly class ScriptShapeValidator extends CodeValidator
     /**
      * The left out.
      */
-    private const array LEFT_OUT = [
-        'generated',
-        'actions',
-        'routes',
-        'node_modules',
-    ];
+    private const array LEFT_OUT = ['generated', 'actions', 'routes', 'node_modules'];
 
     /**
      * The keywords.
@@ -92,17 +87,7 @@ final readonly class ScriptShapeValidator extends CodeValidator
     /**
      * The block after.
      */
-    private const array BLOCK_AFTER = [
-        ')',
-        '=>',
-        ';',
-        '{',
-        '}',
-        'else',
-        'try',
-        'finally',
-        'do',
-    ];
+    private const array BLOCK_AFTER = [')', '=>', ';', '{', '}', 'else', 'try', 'finally', 'do'];
 
     /**
      * The starts again.
@@ -202,10 +187,7 @@ final readonly class ScriptShapeValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.vue',
-            'use*.ts',
-        ];
+        return ['*.vue', 'use*.ts'];
     }
 
     /**
@@ -214,10 +196,7 @@ final readonly class ScriptShapeValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path(self::SHELL),
-            ...self::pathsMatching(base_path('domain/*/resources/js')),
-        ];
+        return [base_path(self::SHELL), ...self::pathsMatching(base_path('domain/*/resources/js'))];
     }
 
     /**
@@ -316,17 +295,11 @@ final readonly class ScriptShapeValidator extends CodeValidator
         $tokens = self::tokensOf($script);
         $pairs = self::pairsOf($tokens);
 
-        $ranges = [[
-            0,
-            count($tokens),
-        ]];
+        $ranges = [[0, count($tokens)]];
 
         foreach ($pairs as $open => $close) {
             if (self::opensBlock($tokens, $open)) {
-                $ranges[] = [
-                    $open + 1,
-                    $close,
-                ];
+                $ranges[] = [$open + 1, $close];
             }
         }
 
@@ -467,11 +440,7 @@ final readonly class ScriptShapeValidator extends CodeValidator
         $words = [];
 
         foreach ($statements as [$begin, $end]) {
-            $words = [
-                ...$words,
-                ...array_column(array_slice($tokens, $begin, $end - $begin), 'word'),
-                '|',
-            ];
+            $words = [...$words, ...array_column(array_slice($tokens, $begin, $end - $begin), 'word'), '|'];
         }
 
         if (count($words) < self::MIN_TOKENS) {
@@ -514,20 +483,14 @@ final readonly class ScriptShapeValidator extends CodeValidator
             }
 
             if (self::endsAt($tokens, $location, $closesBlock)) {
-                $statements[] = [
-                    $start,
-                    $location,
-                ];
+                $statements[] = [$start, $location];
 
                 $start = $location;
             }
         }
 
         if ($start < $to) {
-            $statements[] = [
-                $start,
-                $to,
-            ];
+            $statements[] = [$start, $to];
         }
 
         return $statements;
@@ -599,10 +562,12 @@ final readonly class ScriptShapeValidator extends CodeValidator
             public function fixtures(): array
             {
                 return [
-                    new FixtureCase('matching statement shapes are found after identifiers change', ['tests/Fixtures/SharedScriptLogic'], [[
-                        'tests/Fixtures/SharedScriptLogic'.'/FirstPanel.vue:3',
-                        'tests/Fixtures/SharedScriptLogic'.'/SecondPanel.vue:3',
-                    ]]),
+                    new FixtureCase('matching statement shapes are found after identifiers change', ['tests/Fixtures/SharedScriptLogic'], [
+                        [
+                            'tests/Fixtures/SharedScriptLogic'.'/FirstPanel.vue:3',
+                            'tests/Fixtures/SharedScriptLogic'.'/SecondPanel.vue:3',
+                        ],
+                    ]),
                 ];
             }
         };

@@ -44,10 +44,7 @@ final class StartSettings extends JournalDto
     public function withNotice(string $name, MenuNoticeData $notice): self
     {
         return clone ($this, [
-            'notices' => [
-                $notice,
-                ...$this->notices,
-            ],
+            'notices' => [$notice, ...$this->notices],
             'refreshValues' => [
                 ...$this->refreshValues,
                 'notice' => $name,

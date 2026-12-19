@@ -24,9 +24,16 @@ final class UpdatePlanToolTest extends EngineTestCase
     {
         $plan = $this->plan();
 
-        JournalServer::tool(UpdatePlanTool::class, ['plan' => $plan->id, 'status' => 'started'])->assertHasNoErrors();
+        JournalServer::tool(UpdatePlanTool::class, [
+            'plan' => $plan->id,
+            'status' => 'started',
+        ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('plans', ['id' => $plan->id, 'status' => 'started', 'title' => self::SAMPLE_SHIP_IT]);
+        $this->assertDatabaseHas('plans', [
+            'id' => $plan->id,
+            'status' => 'started',
+            'title' => self::SAMPLE_SHIP_IT,
+        ]);
     }
 
     private function plan(): PlanResource

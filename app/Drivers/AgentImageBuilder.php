@@ -227,9 +227,7 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
 
         ksort($exports);
 
-        $steps = [
-            'mkdir -p /opt/exports',
-        ];
+        $steps = ['mkdir -p /opt/exports'];
 
         foreach ($exports as $alias => $absolute) {
             $steps[] = "ln -s {$absolute} /opt/exports/{$alias}";
@@ -237,11 +235,7 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
 
         $links = implode(" \\\n && ", $steps);
 
-        return [
-            "USER root\n",
-            "RUN {$links}\n",
-            "ENV PATH=\$PATH:/opt/exports\n",
-        ];
+        return ["USER root\n", "RUN {$links}\n", "ENV PATH=\$PATH:/opt/exports\n"];
     }
 
     /**
@@ -471,11 +465,7 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
 
         $lockTexts = $this->locks->texts($providerFolder, $platform);
 
-        $contents = [
-            ...$baseFiles,
-            ...$localFiles,
-            ...$lockTexts,
-        ];
+        $contents = [...$baseFiles, ...$localFiles, ...$lockTexts];
 
         $dockerfile = $this->dockerfileFor($base, $providerFolder);
 

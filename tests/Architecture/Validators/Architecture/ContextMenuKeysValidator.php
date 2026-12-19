@@ -56,11 +56,7 @@ final readonly class ContextMenuKeysValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.php',
-            '*.ts',
-            '*.vue',
-        ];
+        return ['*.php', '*.ts', '*.vue'];
     }
 
     /**
@@ -219,9 +215,7 @@ final readonly class ContextMenuKeysValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a key no menu declares is found, a declared one is left, and a key two menus share is found',
-                        [
-                            'tests/Fixtures/ContextMenuKeys',
-                        ],
+                        ['tests/Fixtures/ContextMenuKeys'],
                         [
                             'tests/Fixtures/ContextMenuKeys/NoteLine.vue binds notes.entyr, which no context menu declares',
                             'notes.entry is the key of two context menus',

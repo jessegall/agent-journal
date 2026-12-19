@@ -35,7 +35,9 @@ final readonly class TransactionLock
      */
     public function tryAcquire(): bool
     {
-        $result = $this->database->selectOne('select pg_try_advisory_xact_lock(hashtextextended(?, 0)) as granted', [$this->name]);
+        $result = $this->database->selectOne('select pg_try_advisory_xact_lock(hashtextextended(?, 0)) as granted', [
+            $this->name,
+        ]);
 
         return (bool) $result->granted;
     }

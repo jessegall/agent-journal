@@ -14,7 +14,10 @@ final class SaveSetupNameControllerTest extends EngineTestCase
 {
     public function test_the_name_is_kept_for_the_next_step(): void
     {
-        $this->post('/setup/name', ['first_name' => 'Ada', 'last_name' => 'Lovelace'])->assertRedirect('/setup/email');
+        $this->post('/setup/name', [
+            'first_name' => 'Ada',
+            'last_name' => 'Lovelace',
+        ])->assertRedirect('/setup/email');
 
         $this->get('/setup/name')->assertInertia(fn (AssertableInertia $page) => $page->where('firstName', 'Ada')->where('lastName', 'Lovelace'));
     }

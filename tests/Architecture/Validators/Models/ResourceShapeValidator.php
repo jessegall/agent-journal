@@ -341,9 +341,7 @@ final readonly class ResourceShapeValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a Resource that leaves out a column or a relation, holds what is no column, relation or question of its model, puts an id below another value, gives an Option a default or is not marked generated is found; a hidden column is not asked for',
-                        [
-                            'tests/Fixtures/ResourceShapes',
-                        ],
+                        ['tests/Fixtures/ResourceShapes'],
                         [
                             "BulbResource\tholds no #[RelatedResourceOf(Lamp)] Option \$lamp",
                             "BulbResource\tan id stands below another value",

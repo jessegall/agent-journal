@@ -34,7 +34,10 @@ final readonly class ToolkitPositionResolver implements PageResolver
         $tree = new CatalogueEntrySource()->treeOf([$entry]);
 
         if ($entry->type->isNot(EntryType::Toolkit) || $tree->isInBase($entry->frozen())) {
-            return ToolkitPositionData::from(['block' => Optional::create(), 'images' => []]);
+            return ToolkitPositionData::from([
+                'block' => Optional::create(),
+                'images' => [],
+            ]);
         }
 
         $images = [];
@@ -43,6 +46,9 @@ final readonly class ToolkitPositionResolver implements PageResolver
             $images[] = ImageChoiceData::of($holder, $entry->key);
         }
 
-        return ToolkitPositionData::from(['block' => ImageBlockData::ofEntry($entry, $tree), 'images' => $images]);
+        return ToolkitPositionData::from([
+            'block' => ImageBlockData::ofEntry($entry, $tree),
+            'images' => $images,
+        ]);
     }
 }

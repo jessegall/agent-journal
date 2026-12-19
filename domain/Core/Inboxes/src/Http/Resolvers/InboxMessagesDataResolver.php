@@ -62,7 +62,11 @@ final readonly class InboxMessagesDataResolver implements PageResolver
     private static function lineOf(Message $message, array $authorNames): ReaderLineData
     {
         $author = Option::fromArraysValue($authorNames, $message->actor_id)->getOrElse($message->actor_id);
-        $note = __('inboxes.inbox_messages.line_note', ['author' => $author, 'number' => $message->number]);
+
+        $note = __('inboxes.inbox_messages.line_note', [
+            'author' => $author,
+            'number' => $message->number,
+        ]);
 
         return ReaderLineData::withNote($message->body, $note);
     }

@@ -54,7 +54,10 @@ final class DeleteChatMarkTest extends EngineTestCase
 
     private function mark(string $chatId, ChatMarkType $type): ChatMarkResource
     {
-        $data = CreateChatMarkData::from(['type' => $type, 'subject' => 'Reading']);
+        $data = CreateChatMarkData::from([
+            'type' => $type,
+            'subject' => 'Reading',
+        ]);
 
         return $this->dispatch(new CreateChatMarkCommand($chatId, $data));
     }

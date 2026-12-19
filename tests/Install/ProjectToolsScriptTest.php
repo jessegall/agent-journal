@@ -56,10 +56,7 @@ final class ProjectToolsScriptTest extends EngineTestCase
 
         Process::run(['sh', base_path(self::HISTORY_FOLDERS_SCRIPT), $root])->throw();
 
-        $environment = [
-            ...self::toolsEnvironment($root),
-            ...self::gitWithoutLog($root),
-        ];
+        $environment = [...self::toolsEnvironment($root), ...self::gitWithoutLog($root)];
 
         $result = Process::env($environment)->run(['sh', base_path(self::SCRIPT), 'send', 'transfer1', '--history']);
 

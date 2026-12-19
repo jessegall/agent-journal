@@ -64,9 +64,7 @@ final class AppServerRequest
      */
     public static function initialized(): array
     {
-        return [
-            'method' => 'initialized',
-        ];
+        return ['method' => 'initialized'];
     }
 
     /**
@@ -92,7 +90,10 @@ final class AppServerRequest
      */
     public static function resumeThread(string $threadId): array
     {
-        return self::request(self::THREAD_ID, 'thread/resume', ['threadId' => $threadId, ...self::POLICY]);
+        return self::request(self::THREAD_ID, 'thread/resume', [
+            'threadId' => $threadId,
+            ...self::POLICY,
+        ]);
     }
 
     /**
@@ -109,7 +110,10 @@ final class AppServerRequest
             'text' => $prompt,
         ]];
 
-        return self::request(self::TURN_ID, 'turn/start', ['threadId' => $threadId, 'input' => $input]);
+        return self::request(self::TURN_ID, 'turn/start', [
+            'threadId' => $threadId,
+            'input' => $input,
+        ]);
     }
 
     /**

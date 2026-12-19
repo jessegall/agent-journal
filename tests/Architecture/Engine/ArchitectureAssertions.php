@@ -107,10 +107,7 @@ trait ArchitectureAssertions
         $absolute = array_map(base_path(...), $paths);
         $named = array_values(array_filter($absolute, is_file(...)));
 
-        $files = [
-            ...$named,
-            ...DomainFileReader::matching($absolute, $rule->fileNames()),
-        ];
+        $files = [...$named, ...DomainFileReader::matching($absolute, $rule->fileNames())];
 
         $tree = new CodebaseTree(array_values(array_filter($files, self::isPhp(...))));
 
@@ -217,10 +214,7 @@ trait ArchitectureAssertions
         $absolute = array_map(base_path(...), $paths);
         $files = array_values(array_filter($absolute, is_file(...)));
 
-        return [
-            ...$files,
-            ...DomainFileReader::in($absolute),
-        ];
+        return [...$files, ...DomainFileReader::in($absolute)];
     }
 
     /**

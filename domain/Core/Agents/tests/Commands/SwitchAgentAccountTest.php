@@ -48,11 +48,7 @@ final class SwitchAgentAccountTest extends EngineTestCase
 
         $switched = $this->dispatch(new SwitchAgentAccountCommand($agent->id, $accountId, self::luna()));
 
-        $this->assertSame([
-            $agent->actorId,
-            $agent->name,
-            $agent->number,
-        ], [
+        $this->assertSame([$agent->actorId, $agent->name, $agent->number], [
             $switched->actorId,
             $switched->name,
             $switched->number,
@@ -73,11 +69,20 @@ final class SwitchAgentAccountTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->claudeAgent();
-        $data = SwitchAgentAccountData::from(['model' => 'haiku', 'effort' => 'low']);
+
+        $data = SwitchAgentAccountData::from([
+            'model' => 'haiku',
+            'effort' => 'low',
+        ]);
+
         $command = new SwitchAgentAccountCommand($agent->id, $this->codexAccount('Work'), $data);
 
         $this->assertThrows(fn () => $this->dispatch($command), DriverSettingRefused::class);
-        $this->assertDatabaseHas('agents', ['id' => $agent->id, 'driver' => StreamJsonDriver::key()]);
+
+        $this->assertDatabaseHas('agents', [
+            'id' => $agent->id,
+            'driver' => StreamJsonDriver::key(),
+        ]);
     }
 
     public function test_an_agent_in_a_terminal_is_refused_an_account_it_cannot_work_on_there(): void
@@ -88,7 +93,11 @@ final class SwitchAgentAccountTest extends EngineTestCase
         $command = new SwitchAgentAccountCommand($agent->id, $this->codexAccount('Work'), self::luna());
 
         $this->assertThrows(fn () => $this->dispatch($command), AgentRefused::class);
-        $this->assertDatabaseHas('agents', ['id' => $agent->id, 'driver' => TerminalDriver::key()]);
+
+        $this->assertDatabaseHas('agents', [
+            'id' => $agent->id,
+            'driver' => TerminalDriver::key(),
+        ]);
     }
 
     public function test_a_native_child_is_refused_another_account(): void
@@ -106,7 +115,12 @@ final class SwitchAgentAccountTest extends EngineTestCase
 
         $agent = $this->terminalAgent();
         $accountId = $this->codexAccount('Work');
-        $data = SwitchAgentAccountData::from(['model' => 'gpt-6-luna', 'effort' => 'low', 'isHandover' => true]);
+
+        $data = SwitchAgentAccountData::from([
+            'model' => 'gpt-6-luna',
+            'effort' => 'low',
+            'isHandover' => true,
+        ]);
 
         $this->dispatch(new SwitchAgentAccountCommand($agent->id, $accountId, $data));
 
@@ -130,7 +144,10 @@ final class SwitchAgentAccountTest extends EngineTestCase
             'effort' => 'low',
         ])->assertRedirect('/agents');
 
-        $this->assertDatabaseHas('agents', ['id' => $agent->id, 'account_id' => $accountId]);
+        $this->assertDatabaseHas('agents', [
+            'id' => $agent->id,
+            'account_id' => $accountId,
+        ]);
     }
 
     public function test_the_new_program_gets_the_chat_once_and_the_old_one_only_what_came_after(): void
@@ -200,7 +217,10 @@ final class SwitchAgentAccountTest extends EngineTestCase
      */
     private static function luna(): SwitchAgentAccountData
     {
-        return SwitchAgentAccountData::from(['model' => 'gpt-6-luna', 'effort' => 'low']);
+        return SwitchAgentAccountData::from([
+            'model' => 'gpt-6-luna',
+            'effort' => 'low',
+        ]);
     }
 
     /**

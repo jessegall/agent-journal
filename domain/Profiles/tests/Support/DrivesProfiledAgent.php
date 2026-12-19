@@ -96,7 +96,11 @@ trait DrivesProfiledAgent
      */
     private function runCommand(string $command, int $exitCode, Actor|null $actor = null): void
     {
-        $segment = WrappedSegmentData::from(['id' => (string) Str::ulid(), 'text' => $command]);
+        $segment = WrappedSegmentData::from([
+            'id' => (string) Str::ulid(),
+            'text' => $command,
+        ]);
+
         $runner = $actor ?? $this->agent;
 
         $this->app->make(ShellSegmentCache::class)->register($runner->getKey(), (string) Str::ulid(), [$segment]);

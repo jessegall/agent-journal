@@ -34,10 +34,7 @@ final class TextKeyWriter extends RefactorTool
     /**
      * The folders that hold frontend files.
      */
-    private const array FRONTEND_FOLDERS = [
-        'resources/js',
-        'domain',
-    ];
+    private const array FRONTEND_FOLDERS = ['resources/js', 'domain'];
 
     /**
      * The import of what looks a text up in the frontend.
@@ -47,12 +44,7 @@ final class TextKeyWriter extends RefactorTool
     /**
      * How many first words of a text go into a key that another text has too, one after the other until they differ.
      */
-    private const array WORD_COUNTS = [
-        3,
-        6,
-        12,
-        24,
-    ];
+    private const array WORD_COUNTS = [3, 6, 12, 24];
 
     // ----------[ Steps ]----------
 
@@ -62,9 +54,7 @@ final class TextKeyWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->moveTexts(...),
-        ];
+        return [$this->moveTexts(...)];
     }
 
     /**

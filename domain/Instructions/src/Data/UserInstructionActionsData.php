@@ -22,7 +22,10 @@ final class UserInstructionActionsData extends RecordActionsData
      */
     public static function fromUserInstruction(UserInstruction $instruction): self
     {
-        $address = ReaderActionAddress::of(UpdateUserInstructionCommand::class, $instruction->id, ['notice' => __('instructions.actions.saved')]);
+        $address = ReaderActionAddress::of(UpdateUserInstructionCommand::class, $instruction->id, [
+            'notice' => __('instructions.actions.saved'),
+        ]);
+
         $edit = InstructionFormFactory::edit($address, $instruction->name, $instruction->body);
         $switch = self::switchOf($instruction);
 

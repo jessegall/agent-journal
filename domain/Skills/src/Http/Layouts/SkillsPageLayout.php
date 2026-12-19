@@ -70,9 +70,7 @@ abstract class SkillsPageLayout extends ListPageLayout
     #[Override]
     final protected function dialogs(): array
     {
-        return [
-            $this->reviewDialog(),
-        ];
+        return [$this->reviewDialog()];
     }
 
     #[Override]
@@ -80,9 +78,7 @@ abstract class SkillsPageLayout extends ListPageLayout
     {
         $address = ReaderActionAddress::withoutRecord(CreateSkillCommand::class);
 
-        return [
-            SkillFormFactory::create($address),
-        ];
+        return [SkillFormFactory::create($address)];
     }
 
     #[Override]

@@ -33,7 +33,10 @@ final class AddGithubTokenPageTest extends EngineTestCase
             ->where('token.tokenLabel', __('integrations.pages.setups.github_token.token_label'))
             ->where('repositoriesHref', $next));
 
-        $this->post(route('setup.connect.github.account.store'), ['token' => 'a-pasted-fake-token', 'next' => $next])
+        $this->post(route('setup.connect.github.account.store'), [
+            'token' => 'a-pasted-fake-token',
+            'next' => $next,
+        ])
             ->assertRedirect(route('projects.add.github.repositories'));
     }
 }

@@ -18,19 +18,12 @@ final readonly class VueTree
     /**
      * The folders.
      */
-    private const array FOLDERS = [
-        'resources/js',
-        'domain',
-    ];
+    private const array FOLDERS = ['resources/js', 'domain'];
 
     /**
      * The parts of a path of code a generator writes.
      */
-    private const array GENERATED = [
-        '/generated/',
-        '/actions/',
-        '/routes/',
-    ];
+    private const array GENERATED = ['/generated/', '/actions/', '/routes/'];
 
     /**
      * @param  CodebaseTree  $tree

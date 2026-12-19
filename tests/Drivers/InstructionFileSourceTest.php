@@ -146,7 +146,10 @@ final class InstructionFileSourceTest extends EngineTestCase
      */
     private function piece(string $body): string
     {
-        $data = CreateUserInstructionData::from(['name' => 'Piece', 'body' => $body]);
+        $data = CreateUserInstructionData::from([
+            'name' => 'Piece',
+            'body' => $body,
+        ]);
 
         return $this->dispatch(new CreateUserInstructionCommand($data))->id;
     }

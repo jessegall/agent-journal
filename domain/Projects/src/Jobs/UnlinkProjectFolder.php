@@ -24,10 +24,7 @@ final class UnlinkProjectFolder extends StorageJob
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->requestRemoval(...),
-            $this->awaitRemoval(...),
-        ];
+        return [$this->requestRemoval(...), $this->awaitRemoval(...)];
     }
 
     /**

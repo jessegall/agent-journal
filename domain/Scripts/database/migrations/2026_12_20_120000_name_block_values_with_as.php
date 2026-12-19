@@ -26,31 +26,51 @@ return new class extends Migration
             $names[$trigger->name()] = $trigger->valuesName();
         }
 
-        foreach (DB::table('script_revisions')->select(['id', 'source', 'compiled'])->get() as $revision) {
-            DB::table('script_revisions')->where('id', $revision->id)->update([
-                'source' => $this->namedSource((string) $revision->source, $names),
-                'compiled' => $this->namedCompiled($revision->compiled, $names),
-            ]);
-        }
+        DB::table('script_revisions')->get(['id', 'source', 'compiled'])->each(fn (stdClass $revision) => $this->nameRevision($revision, $names));
 
-        foreach (DB::table('scripts')->select(['id', 'source'])->get() as $script) {
-            DB::table('scripts')->where('id', $script->id)->update(['source' => $this->namedSource((string) $script->source, $names)]);
-        }
+        DB::table('scripts')->get(['id', 'source'])->each(fn (stdClass $script) => $this->nameScript($script, $names));
     }
 
     /**
-     * The source with AS and the old name after every ON line that has none.
+     * Writes the names in the source and the compiled script of the revision.
      *
-     * @param  string  $source
+     * @param  stdClass  $revision
+     * @param  array<string, string>  $names
+     * @return void
+     */
+    private function nameRevision(stdClass $revision, array $names): void
+    {
+        DB::table('script_revisions')->where('id', $revision->id)->update([
+            'source' => $this->namedSource($revision, $names),
+            'compiled' => $this->namedCompiled($revision->compiled, $names),
+        ]);
+    }
+
+    /**
+     * Writes the names in the source of the script.
+     *
+     * @param  stdClass  $script
+     * @param  array<string, string>  $names
+     * @return void
+     */
+    private function nameScript(stdClass $script, array $names): void
+    {
+        DB::table('scripts')->where('id', $script->id)->update(['source' => $this->namedSource($script, $names)]);
+    }
+
+    /**
+     * The source of the script with AS and the old name after every ON line that has none.
+     *
+     * @param  stdClass  $script
      * @param  array<string, string>  $names
      * @return string
      */
-    private function namedSource(string $source, array $names): string
+    private function namedSource(stdClass $script, array $names): string
     {
         return (string) preg_replace_callback(
             '/^(\s*ON\s+)([A-Za-z_][A-Za-z0-9_]*)(\s*)$/m',
             static fn (array $match): string => "{$match[1]}{$match[2]} AS ".($names[$match[2]] ?? 'event'),
-            $source,
+            (string) $script->source,
         );
     }
 

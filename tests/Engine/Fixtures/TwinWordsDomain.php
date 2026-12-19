@@ -22,9 +22,6 @@ final readonly class TwinWordsDomain extends CircleTestDomain implements ScriptK
     #[Override]
     public function scriptKeywords(): array
     {
-        return [
-            EchoKeyword::class,
-            SecondEchoKeyword::class,
-        ];
+        return [EchoKeyword::class, SecondEchoKeyword::class];
     }
 }

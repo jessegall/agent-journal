@@ -108,10 +108,7 @@ final class BuildStep extends JournalDto
         $printed = array_map(self::printed(...), $trace->texts);
         $failed = array_map(self::failed(...), $trace->errors);
 
-        return [
-            ...$printed,
-            ...$failed,
-        ];
+        return [...$printed, ...$failed];
     }
 
     /**

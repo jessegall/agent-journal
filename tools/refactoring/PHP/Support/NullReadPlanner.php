@@ -36,10 +36,7 @@ final readonly class NullReadPlanner
     /**
      * The makers of an Option that take the value it holds.
      */
-    private const array OPTION_METHODS = [
-        'fromValue',
-        'ensure',
-    ];
+    private const array OPTION_METHODS = ['fromValue', 'ensure'];
 
     /**
      * What takes the place of the read, or of the expression around it.

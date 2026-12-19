@@ -40,12 +40,7 @@ final readonly class ImportAliasValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            ...parent::paths(),
-            base_path('tests'),
-            base_path('tools'),
-            ...self::domainFolders('tests'),
-        ];
+        return [...parent::paths(), base_path('tests'), base_path('tools'), ...self::domainFolders('tests')];
     }
 
     /**
@@ -54,9 +49,7 @@ final readonly class ImportAliasValidator extends CodeValidator
     #[Override]
     public function codeFiles(): array
     {
-        return [
-            base_path('tests/Architecture/Support/ImportAliasReader.php'),
-        ];
+        return [base_path('tests/Architecture/Support/ImportAliasReader.php')];
     }
 
     /**
@@ -116,9 +109,7 @@ final readonly class ImportAliasValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'an aliased import is found, a plain one is not',
-                        [
-                            'tests/Fixtures/ImportAliases/Aliased.php',
-                        ],
+                        ['tests/Fixtures/ImportAliases/Aliased.php'],
                         [
                             "8\tBaseDispatcher as Illuminate\\Contracts\\Bus\\Dispatcher",
                             "9\tEventDispatcher as Illuminate\\Contracts\\Events\\Dispatcher",

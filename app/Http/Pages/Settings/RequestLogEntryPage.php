@@ -97,9 +97,7 @@ final class RequestLogEntryPage extends RequestLogPageLayout implements PanelScr
     #[Override]
     protected function panelTabs(): array
     {
-        return [
-            ChildScreenTabData::ofPage(self::class, ['entry' => $this->request->recordId()]),
-        ];
+        return [ChildScreenTabData::ofPage(self::class, ['entry' => $this->request->recordId()])];
     }
 
     /**

@@ -44,9 +44,7 @@ final class LinkSetterWriter extends RefactorTool
     /**
      * The words of the files the facts come from: every model.
      */
-    private const array MENTIONS = [
-        '\\Models',
-    ];
+    private const array MENTIONS = ['\\Models'];
 
     /**
      * The start of a setter that links without saving.
@@ -66,9 +64,7 @@ final class LinkSetterWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->writeSetters(...),
-        ];
+        return [$this->writeSetters(...)];
     }
 
     /**

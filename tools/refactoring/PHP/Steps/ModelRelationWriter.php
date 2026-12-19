@@ -57,10 +57,7 @@ final readonly class ModelRelationWriter implements RefactorStep
             $code = $this->withMethods($read->get(), $this->methods[$path] ?? []);
             $code = self::withTraits($code, $this->traits[$path] ?? []);
 
-            $names = [
-                ...$this->imports[$path] ?? [],
-                ...$this->traits[$path] ?? [],
-            ];
+            $names = [...$this->imports[$path] ?? [], ...$this->traits[$path] ?? []];
 
             foreach ($names as $class) {
                 $code = self::withImport($code, $class);
@@ -152,10 +149,7 @@ final readonly class ModelRelationWriter implements RefactorStep
         $lines = implode("\n", array_map(static fn (string $use): string => "    {$use}", $uses))."\n";
         $blockLength = $block->map(strlen(...))->getOrElse(0);
 
-        $pieces = [
-            substr($code, 0, $classStart),
-            $lines,
-        ];
+        $pieces = [substr($code, 0, $classStart), $lines];
 
         if ($block->isEmpty()) {
             $pieces[] = "\n";

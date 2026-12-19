@@ -56,10 +56,7 @@ final readonly class TrailingNullScan extends CodeValidator
     #[Override]
     public function collect(ParsedFile $file): array
     {
-        return [
-            ...$this->declarationsIn($file),
-            ...$this->callsIn($file),
-        ];
+        return [...$this->declarationsIn($file), ...$this->callsIn($file)];
     }
 
     /** @return list<NullFinding> */
@@ -662,10 +659,7 @@ final readonly class TrailingNullScan extends CodeValidator
             #[TimeLimit(seconds: 20, reason: 'It scans PHP source across app and every installed domain.')]
             public function test_trailing_nullable_parameters_default_to_null_and_callers_omit_trailing_nulls(): void
             {
-                $folders = [
-                    base_path('app'),
-                    ...DomainFileReader::domainCode(),
-                ];
+                $folders = [base_path('app'), ...DomainFileReader::domainCode()];
 
                 $findings = CodeValidatorRegistry::findingsInFolders(TrailingNullScan::class, $folders);
 
@@ -684,7 +678,10 @@ final readonly class TrailingNullScan extends CodeValidator
 
             public function test_the_tool_leaves_only_the_calls_no_edit_can_drop(): void
             {
-                $found = self::findingsAfterTool(new TrailingNullRemover(), TrailingNullScan::class, ['tests/Fixtures/TrailingNulls']);
+                $found = self::findingsAfterTool(new TrailingNullRemover(), TrailingNullScan::class, [
+                    'tests/Fixtures/TrailingNulls',
+                ]);
+
                 $editable = array_filter($found, static fn (array $finding) => TrailingNullEdit::editFor($finding) !== null);
 
                 $this->assertSame([], array_values($editable));

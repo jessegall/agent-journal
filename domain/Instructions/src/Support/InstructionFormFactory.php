@@ -87,7 +87,10 @@ final class InstructionFormFactory
         $descriptions = Container::getInstance()->make(InstructionComposer::class)->placeholderDescriptions();
 
         foreach ($descriptions as $key => $description) {
-            $options[] = CreationOptionData::from(['value' => $key, 'label' => $description]);
+            $options[] = CreationOptionData::from([
+                'value' => $key,
+                'label' => $description,
+            ]);
         }
 
         return $options;

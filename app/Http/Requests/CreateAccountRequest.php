@@ -24,15 +24,8 @@ final class CreateAccountRequest extends FormRequest
     public function rules(AccountProviderRegistry $providers): array
     {
         return [
-            'provider' => [
-                'required',
-                Rule::in($providers->keys()),
-            ],
-            'secret' => [
-                'required',
-                'string',
-                'max:4000',
-            ],
+            'provider' => ['required', Rule::in($providers->keys())],
+            'secret' => ['required', 'string', 'max:4000'],
         ];
     }
 

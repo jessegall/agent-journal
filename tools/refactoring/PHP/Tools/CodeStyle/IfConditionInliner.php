@@ -38,9 +38,7 @@ final class IfConditionInliner extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->fold(...),
-        ];
+        return [$this->fold(...)];
     }
 
     /**
@@ -280,9 +278,7 @@ final class IfConditionInliner extends RefactorTool
                     new ToolFixtureCase(
                         'a variable read once by the if below it folds into it, also negated, while a variable read again and a joined condition stay',
                         new IfConditionInliner(),
-                        [
-                            'tests/Fixtures/RefactorTools/InlineIfConditions/Gate.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/InlineIfConditions/Gate.php'],
                     ),
                 ];
             }

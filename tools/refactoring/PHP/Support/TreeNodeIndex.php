@@ -65,10 +65,7 @@ final readonly class TreeNodeIndex
             $typesByClass[$node::class] ??= array_values(array_filter($types, self::isOfType($node, ?)));
 
             foreach ($typesByClass[$node::class] as $type) {
-                $nodes[$type][] = [
-                    $file,
-                    $node,
-                ];
+                $nodes[$type][] = [$file, $node];
             }
 
             foreach ($node->getSubNodeNames() as $name) {

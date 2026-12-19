@@ -70,9 +70,7 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->nameTernaries(...),
-        ];
+        return [$this->nameTernaries(...)];
     }
 
     /**
@@ -332,10 +330,7 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
             'flags' => $flags,
             'params' => $parameters,
             'returnType' => new Identifier($returnNative),
-            'stmts' => [
-                new Stmt\If_($condition, ['stmts' => [new Stmt\Return_($plain)]]),
-                new Stmt\Return_($work),
-            ],
+            'stmts' => [new Stmt\If_($condition, ['stmts' => [new Stmt\Return_($plain)]]), new Stmt\Return_($work)],
         ]);
 
         if ($tags !== []) {
@@ -404,9 +399,7 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
                     new ToolFixtureCase(
                         'A ternary assigned to a variable becomes a method named for it, and a ternary on another line stays.',
                         TernaryNamer::fromArguments(['tests/Fixtures/RefactorTools/NameTernaries/Greeter.php:14']),
-                        [
-                            'tests/Fixtures/RefactorTools/NameTernaries/Greeter.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/NameTernaries/Greeter.php'],
                     ),
                     new ToolFixtureCase(
                         'A short ternary and a ternary with nothing to name it by stay as written.',
@@ -414,16 +407,14 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
                             'tests/Fixtures/RefactorTools/NameTernaries/Keeper.php:14',
                             'tests/Fixtures/RefactorTools/NameTernaries/Keeper.php:21',
                         ]),
-                        [
-                            'tests/Fixtures/RefactorTools/NameTernaries/Keeper.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/NameTernaries/Keeper.php'],
                     ),
                     new ToolFixtureCase(
                         'A name given with the line names a ternary that has none.',
-                        TernaryNamer::fromArguments(['tests/Fixtures/RefactorTools/NameTernaries/Shouter.php:14 greeting']),
-                        [
-                            'tests/Fixtures/RefactorTools/NameTernaries/Shouter.php',
-                        ],
+                        TernaryNamer::fromArguments([
+                            'tests/Fixtures/RefactorTools/NameTernaries/Shouter.php:14 greeting',
+                        ]),
+                        ['tests/Fixtures/RefactorTools/NameTernaries/Shouter.php'],
                     ),
                 ];
             }

@@ -43,9 +43,7 @@ final class AvailableProgram extends JournalDto
             self::DRIVER,
             $name,
             "/usr/local/bin/{$name}",
-            [
-                '--version',
-            ],
+            ['--version'],
             true,
             false,
         );

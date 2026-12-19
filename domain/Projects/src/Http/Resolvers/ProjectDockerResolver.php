@@ -26,11 +26,7 @@ final readonly class ProjectDockerResolver implements PageResolver
     /**
      * What the switch changes on the page, read again once it ran: this dialog, the reader and the list's menus.
      */
-    private const array CHANGED_PROPS = [
-        'projectDocker',
-        'reader',
-        'results',
-    ];
+    private const array CHANGED_PROPS = ['projectDocker', 'reader', 'results'];
 
     public function __construct(
         private ProjectRequest $request,
@@ -52,7 +48,10 @@ final readonly class ProjectDockerResolver implements PageResolver
         return ProjectDockerData::from([
             'note' => __('projects.docker.note'),
             'diskLabel' => __('projects.docker.disk'),
-            'disk' => __('projects.docker.disk_space', ['free' => $free, 'total' => $total]),
+            'disk' => __('projects.docker.disk_space', [
+                'free' => $free,
+                'total' => $total,
+            ]),
             'folders' => $folders,
             'emptyNotice' => self::emptyNoticeOf($project),
             'switchAction' => ProjectActionsData::dockerSwitchOf($project)->reading(self::CHANGED_PROPS),

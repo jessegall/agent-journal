@@ -27,11 +27,7 @@ final readonly class HandBuiltRequestScan extends CodeValidator
     /**
      * The socket openers.
      */
-    private const array SOCKET_OPENERS = [
-        'stream_socket_client',
-        'fsockopen',
-        'pfsockopen',
-    ];
+    private const array SOCKET_OPENERS = ['stream_socket_client', 'fsockopen', 'pfsockopen'];
 
     /**
      * The request line.

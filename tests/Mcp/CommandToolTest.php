@@ -30,7 +30,10 @@ final class CommandToolTest extends EngineTestCase
             'status' => TaskStatus::Started->value,
         ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('tasks', ['id' => $task->id, 'status' => TaskStatus::Started]);
+        $this->assertDatabaseHas('tasks', [
+            'id' => $task->id,
+            'status' => TaskStatus::Started,
+        ]);
     }
 
     public function test_a_value_the_data_refuses_comes_back_with_its_name(): void
@@ -46,7 +49,10 @@ final class CommandToolTest extends EngineTestCase
             'title' => $title,
         ])->assertHasErrors(['title']);
 
-        JournalServer::tool(UpdateTaskTool::class, ['task' => $task->id, 'title' => ' '])->assertHasErrors(['title']);
+        JournalServer::tool(UpdateTaskTool::class, [
+            'task' => $task->id,
+            'title' => ' ',
+        ])->assertHasErrors(['title']);
     }
 
     public function test_a_call_without_an_argument_the_command_needs_is_refused(): void
@@ -64,17 +70,17 @@ final class CommandToolTest extends EngineTestCase
 
         JournalServer::tool(IndexTasksTool::class, [])->assertSee("\"task\":{$task->number}");
 
-        foreach ([
-            $task->number,
-            (string) $task->number,
-        ] as $number) {
+        foreach ([$task->number, (string) $task->number] as $number) {
             JournalServer::tool(UpdateTaskTool::class, [
                 'task' => $number,
                 'title' => "Named {$number}",
             ])->assertHasNoErrors();
         }
 
-        $this->assertDatabaseHas('tasks', ['id' => $task->id, 'title' => "Named {$task->number}"]);
+        $this->assertDatabaseHas('tasks', [
+            'id' => $task->id,
+            'title' => "Named {$task->number}",
+        ]);
     }
 
     public function test_a_number_no_record_has_is_refused_by_its_type_and_number(): void

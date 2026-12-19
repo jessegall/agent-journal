@@ -116,13 +116,8 @@ final readonly class ForScopeNameValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a scope and an API read named of are found; ones named for and a getter ending in of are not',
-                        [
-                            'tests/Fixtures/ScopeForNames',
-                        ],
-                        [
-                            "24\tShelf::ofRoom",
-                            "17\tShelvesApi::ofRoom",
-                        ],
+                        ['tests/Fixtures/ScopeForNames'],
+                        ["24\tShelf::ofRoom", "17\tShelvesApi::ofRoom"],
                     ),
                 ];
             }

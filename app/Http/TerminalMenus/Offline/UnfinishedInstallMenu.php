@@ -32,10 +32,7 @@ final class UnfinishedInstallMenu extends InstallChoiceMenu
     #[Override]
     protected function lines(): array
     {
-        return [
-            '{state.existing_folder}',
-            $this->text('kept'),
-        ];
+        return ['{state.existing_folder}', $this->text('kept')];
     }
 
     /**

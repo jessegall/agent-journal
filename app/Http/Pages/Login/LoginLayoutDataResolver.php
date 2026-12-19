@@ -24,9 +24,7 @@ final readonly class LoginLayoutDataResolver implements PageResolver
         return SetupStepLayoutData::from([
             'title' => __('core.pages.login.title'),
             'line' => __('core.pages.login.line'),
-            'primary' => [
-                'label' => __('core.pages.login.primary_label'),
-            ],
+            'primary' => ['label' => __('core.pages.login.primary_label')],
             'options' => [],
             'isCentred' => false,
             'isWide' => false,

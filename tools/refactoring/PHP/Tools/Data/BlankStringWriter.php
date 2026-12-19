@@ -102,10 +102,7 @@ final class BlankStringWriter extends RefactorTool
     /**
      * The words of the files that can hold a blank string.
      */
-    private const array MENTIONS = [
-        "''",
-        '""',
-    ];
+    private const array MENTIONS = ["''", '""'];
 
     /**
      * The type of a text parameter.
@@ -269,20 +266,13 @@ final class BlankStringWriter extends RefactorTool
 
         $this->parameterMethods = array_values(array_filter($methods, self::takesText(...)));
 
-        $indexed = [
-            ...$defaults,
-            ...array_values($followed),
-            ...$this->parameterMethods,
-        ];
+        $indexed = [...$defaults, ...array_values($followed), ...$this->parameterMethods];
 
         $this->calls = MethodCallIndex::of($tree, $indexed, $this->nodes);
         $this->validator = new FollowedMethodValidator($tree, $this->types, $this->calls);
         $this->flow = new ValueFlowTracer($tree, $this->types, $this->calls, $this->nodes, $this->parameterMethods, self::isTextOrOption(...), self::isPlainText(...), $this->isJudgedFile(...));
 
-        $origins = [
-            ...$defaults,
-            ...$this->passedBlanksOf($defaults),
-        ];
+        $origins = [...$defaults, ...$this->passedBlanksOf($defaults)];
 
         foreach ($origins as $origin) {
             $this->writeOption($origin);
@@ -696,11 +686,7 @@ final class BlankStringWriter extends RefactorTool
         $replacements = $finder->replacements();
         $foreignReplacements = $default->isPromoted() ? $this->foreignReadReplacementsOf($default, $finder) : [];
 
-        return [
-            $default,
-            $replacements,
-            $foreignReplacements,
-        ];
+        return [$default, $replacements, $foreignReplacements];
     }
 
     /**
@@ -1072,10 +1058,7 @@ final class BlankStringWriter extends RefactorTool
             self::writeOptionReturnType($method);
         }
 
-        $edits = [
-            ...$plan->returns,
-            ...$plan->reads,
-        ];
+        $edits = [...$plan->returns, ...$plan->reads];
 
         foreach ($edits as $edit) {
             self::replace($edit->file, $edit->replacement);
@@ -1557,9 +1540,7 @@ final class BlankStringWriter extends RefactorTool
             foreach ($file->findInstances(New_::class, self::isBlankResponse(...)) as $response) {
                 $status = $response->getArgs()[1]->value;
 
-                $response->args = [
-                    new Arg($status, name: new Identifier('status')),
-                ];
+                $response->args = [new Arg($status, name: new Identifier('status'))];
 
                 $file->markChanged();
             }
@@ -1608,10 +1589,7 @@ final class BlankStringWriter extends RefactorTool
         $function = $replace->name;
         $arguments = $replace->getArgs();
 
-        $removeArguments = [
-            $arguments[0],
-            $arguments[2],
-        ];
+        $removeArguments = [$arguments[0], $arguments[2]];
 
         if (! self::REPLACE_FUNCTIONS[$function->toLowerString()]) {
             $removeArguments[] = new Arg(new ConstFetch(new Name('false')));
@@ -1650,9 +1628,7 @@ final class BlankStringWriter extends RefactorTool
     {
         $call = $glue->getAttribute('parent')->getAttribute('parent');
 
-        $call->args = [
-            $call->args[1],
-        ];
+        $call->args = [$call->args[1]];
 
         $file->markChanged();
     }
@@ -1752,9 +1728,7 @@ final class BlankStringWriter extends RefactorTool
                 || $scope instanceof ArrowFunction || $scope instanceof ClassLike;
 
             if ($isScope) {
-                return [
-                    $scope,
-                ];
+                return [$scope];
             }
 
             $scope = $scope->getAttribute('parent');
@@ -1799,9 +1773,7 @@ final class BlankStringWriter extends RefactorTool
                     new ToolFixtureCase(
                         'a private text, a private promoted property and a final static method become Options with their reads and calls, and implode loses its blank glue',
                         new BlankStringWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/BlankStrings/Shelf.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/BlankStrings/Shelf.php'],
                     ),
                     new ToolFixtureCase(
                         'a text read outside a check, one a call gives as a variable, a public method of a class that may be extended, an accumulator, a property and a #[Present] text of a value class are left, and a value class text nothing reads becomes an Option',
@@ -1814,37 +1786,27 @@ final class BlankStringWriter extends RefactorTool
                     new ToolFixtureCase(
                         'a match on a text that becomes an Option asks the Option for each value, and a missing text reaches the default arm',
                         new BlankStringWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/BlankStrings/Switchboard.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/BlankStrings/Switchboard.php'],
                     ),
                     new ToolFixtureCase(
                         'str_replace and str_ireplace with a blank replacement become Str::remove, and one with another replacement or a count is left',
                         new BlankStringWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/BlankStrings/Label.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/BlankStrings/Label.php'],
                     ),
                     new ToolFixtureCase(
                         'a local given a looked-up text, or the text of an Option, with a blank fallback keeps the Option, and getOrElse compared with a blank string asks the Option; a local read outside a check and a fallback after a property are left',
                         new BlankStringWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/BlankStrings/Drawer.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/BlankStrings/Drawer.php'],
                     ),
                     new ToolFixtureCase(
                         'a private method and a final static method that return a blank string return an Option, with a method that hands it back and the comparisons and locals that read it; one read as a text is left',
                         new BlankStringWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/BlankStrings/Ledger.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/BlankStrings/Ledger.php'],
                     ),
                     new ToolFixtureCase(
                         'an Option of a value whose empty value is a blank string is an Option of a text, and a response leaves its blank body out',
                         new BlankStringWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/BlankStrings/Gate.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/BlankStrings/Gate.php'],
                     ),
                 ];
             }

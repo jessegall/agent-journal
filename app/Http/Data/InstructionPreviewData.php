@@ -105,7 +105,11 @@ final class InstructionPreviewData extends JournalData
      */
     public function withAgent(string $agentId, array $agents, Option $tooLongNote): self
     {
-        return clone ($this, ['agentId' => new Some($agentId), 'agents' => $agents, 'tooLongNote' => $tooLongNote]);
+        return clone ($this, [
+            'agentId' => new Some($agentId),
+            'agents' => $agents,
+            'tooLongNote' => $tooLongNote,
+        ]);
     }
 
     /**

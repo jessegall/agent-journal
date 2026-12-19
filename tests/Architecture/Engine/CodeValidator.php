@@ -30,9 +30,7 @@ abstract readonly class CodeValidator implements CodeDependentScan, FileScan
      */
     public function fileNames(): array
     {
-        return [
-            '*.php',
-        ];
+        return ['*.php'];
     }
 
     /**
@@ -42,10 +40,7 @@ abstract readonly class CodeValidator implements CodeDependentScan, FileScan
      */
     public function paths(): array
     {
-        return [
-            base_path('app'),
-            ...self::domainCode(),
-        ];
+        return [base_path('app'), ...self::domainCode()];
     }
 
     /**
@@ -79,12 +74,7 @@ abstract readonly class CodeValidator implements CodeDependentScan, FileScan
     {
         $tests = array_filter(self::pathsMatching('tests/*'), static fn (string $path): bool => basename(rtrim($path, '/')) !== 'Fixtures');
 
-        return [
-            base_path('app'),
-            ...self::domainCode(),
-            ...array_values($tests),
-            ...self::domainFolders('tests'),
-        ];
+        return [base_path('app'), ...self::domainCode(), ...array_values($tests), ...self::domainFolders('tests')];
     }
 
     /**

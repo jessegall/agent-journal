@@ -98,7 +98,10 @@ final readonly class TasksApi implements DomainApi
      */
     public function create(string $title, Option $brief = new None()): TaskResource
     {
-        $data = CreateTaskData::from(['title' => $title, 'brief' => $brief]);
+        $data = CreateTaskData::from([
+            'title' => $title,
+            'brief' => $brief,
+        ]);
 
         return $this->commands->dispatch(new CreateTaskCommand($data));
     }
@@ -138,7 +141,10 @@ final readonly class TasksApi implements DomainApi
      */
     public function createLog(string $taskId, string $text, bool $isImportant = false): TaskLogResource
     {
-        $data = CreateTaskLogData::from(['text' => $text, 'isImportant' => $isImportant]);
+        $data = CreateTaskLogData::from([
+            'text' => $text,
+            'isImportant' => $isImportant,
+        ]);
 
         return $this->commands->dispatch(new CreateTaskLogCommand($taskId, $data));
     }

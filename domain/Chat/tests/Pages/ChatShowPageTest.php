@@ -71,7 +71,10 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->travel(1)->seconds();
 
-        $data = CreateChatMarkData::from(['type' => ChatMarkType::Working, 'subject' => 'Reading']);
+        $data = CreateChatMarkData::from([
+            'type' => ChatMarkType::Working,
+            'subject' => 'Reading',
+        ]);
 
         $this->dispatch(new CreateChatMarkCommand($chat->id, $data));
         $this->travel(1)->seconds();
@@ -134,7 +137,10 @@ final class ChatShowPageTest extends EngineTestCase
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
 
-        $data = CreateChatMarkData::from(['type' => ChatMarkType::Activity, 'subject' => 'Saved']);
+        $data = CreateChatMarkData::from([
+            'type' => ChatMarkType::Activity,
+            'subject' => 'Saved',
+        ]);
 
         $this->dispatch(new CreateChatMarkCommand($chat->id, $data));
 
@@ -189,10 +195,20 @@ final class ChatShowPageTest extends EngineTestCase
 
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor, $participant]);
 
-        $segments = [WrappedSegmentData::from(['id' => '01JSEGMENTAAAAAAAAAAAAAAAA', 'text' => 'npm test'])];
-        $data = StartAgentWaitData::from(['command' => 'npm test', 'title' => 'the test suite']);
+        $segments = [WrappedSegmentData::from([
+            'id' => '01JSEGMENTAAAAAAAAAAAAAAAA',
+            'text' => 'npm test',
+        ])];
 
-        $startedData = RecordShellSegmentSignalData::from(['signal' => ShellSegmentSignal::Started, 'at' => 1.0]);
+        $data = StartAgentWaitData::from([
+            'command' => 'npm test',
+            'title' => 'the test suite',
+        ]);
+
+        $startedData = RecordShellSegmentSignalData::from([
+            'signal' => ShellSegmentSignal::Started,
+            'at' => 1.0,
+        ]);
 
         $this->dispatch(
             new RecordShellSegmentsCommand($participant->getKey(), 'toolu_1', 'npm test', 'npm test', $segments),
@@ -535,7 +551,11 @@ final class ChatShowPageTest extends EngineTestCase
 
         $third = $inboxes->create(label: 'Third', members: [$actor]);
 
-        $this->post(route('chats.move', $third->id), ['after' => null, 'before' => $first->id])->assertRedirect();
+        $this->post(route('chats.move', $third->id), [
+            'after' => null,
+            'before' => $first->id,
+        ])->assertRedirect();
+
         $this->post("/chats/{$second->id}/read");
 
         $this->get("/chats/{$first->id}")->assertInertia(fn (AssertableInertia $page) => $page
@@ -607,13 +627,11 @@ final class ChatShowPageTest extends EngineTestCase
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
 
-        foreach ([
-            'mcp__journal__memories_create',
-            'mcp__journal__search',
-            'Bash',
-            'Frobnicate',
-        ] as $tool) {
-            $data = CreateChatMarkData::from(['type' => ChatMarkType::Using, 'subject' => $tool]);
+        foreach (['mcp__journal__memories_create', 'mcp__journal__search', 'Bash', 'Frobnicate'] as $tool) {
+            $data = CreateChatMarkData::from([
+                'type' => ChatMarkType::Using,
+                'subject' => $tool,
+            ]);
 
             $this->dispatch(new CreateChatMarkCommand($chat->id, $data));
         }
@@ -633,7 +651,10 @@ final class ChatShowPageTest extends EngineTestCase
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
 
         $segments = [
-            WrappedSegmentData::from(['id' => '01JSEGMENTAAAAAAAAAAAAAAAA', 'text' => 'npm ci']),
+            WrappedSegmentData::from([
+                'id' => '01JSEGMENTAAAAAAAAAAAAAAAA',
+                'text' => 'npm ci',
+            ]),
         ];
 
         $workChat = $this->domain(InboxesApi::class)->create(label: 'Work', members: [$actor]);
@@ -660,7 +681,11 @@ final class ChatShowPageTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $chat = $inboxes->create(label: 'Talk', members: [$actor]);
         $other = $inboxes->create(label: 'Other', members: [$actor]);
-        $data = CreateChatMarkData::from(['type' => ChatMarkType::Using, 'subject' => 'Bash']);
+
+        $data = CreateChatMarkData::from([
+            'type' => ChatMarkType::Using,
+            'subject' => 'Bash',
+        ]);
 
         $mark = $this->dispatch(new CreateChatMarkCommand($chat->id, $data));
         $foreign = $this->dispatch(new CreateChatMarkCommand($other->id, $data));
@@ -827,9 +852,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $call = new HookCall(
             'PreToolUse',
-            [
-                'journal_context_percent' => 42,
-            ],
+            ['journal_context_percent' => 42],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),
@@ -877,10 +900,7 @@ final class ChatShowPageTest extends EngineTestCase
             effort: 'low',
         );
 
-        $members = [
-            $this->actor(),
-            $participant,
-        ];
+        $members = [$this->actor(), $participant];
 
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: $members);
 

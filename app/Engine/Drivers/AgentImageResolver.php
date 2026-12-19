@@ -113,10 +113,7 @@ final readonly class AgentImageResolver
         $protected = [];
 
         foreach ($this->sources() as $source) {
-            $protected = [
-                ...$protected,
-                ...$source->protectedImages($digests),
-            ];
+            $protected = [...$protected, ...$source->protectedImages($digests)];
         }
 
         return $protected;

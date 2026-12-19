@@ -34,9 +34,7 @@ final class NamespaceImporter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->rewriteAliases(...),
-        ];
+        return [$this->rewriteAliases(...)];
     }
 
     /**
@@ -74,10 +72,7 @@ final class NamespaceImporter extends RefactorTool
         $imported = NamespacePrefix::importedNamespaceOf($parent, $words);
         $alias = (string) $item->alias;
 
-        $pieces = [
-            ...$words,
-            $item->name->getLast(),
-        ];
+        $pieces = [...$words, $item->name->getLast()];
 
         $written = implode('\\', $pieces);
 

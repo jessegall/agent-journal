@@ -48,6 +48,11 @@ final class CreateAgentData extends JournalData
      */
     public static function of(string|Optional $name, string $driver, string $model, string $effort): self
     {
-        return self::from(['name' => $name, 'driver' => $driver, 'model' => $model, 'effort' => $effort]);
+        return self::from([
+            'name' => $name,
+            'driver' => $driver,
+            'model' => $model,
+            'effort' => $effort,
+        ]);
     }
 }

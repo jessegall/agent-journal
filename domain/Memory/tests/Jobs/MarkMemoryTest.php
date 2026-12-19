@@ -55,10 +55,7 @@ final class MarkMemoryTest extends EngineTestCase
         $this->user = $this->actor();
         $this->agent = $this->newActor();
 
-        $members = [
-            $this->user,
-            $this->agent,
-        ];
+        $members = [$this->user, $this->agent];
 
         $this->chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: $members)->id;
     }
@@ -105,11 +102,7 @@ final class MarkMemoryTest extends EngineTestCase
     {
         $this->enterChatRun($this->startChatRun($this->agent, $this->chatId));
 
-        $memories = [
-            $this->saveMemory('First'),
-            $this->saveMemory('Second'),
-            $this->saveMemory('Third'),
-        ];
+        $memories = [$this->saveMemory('First'), $this->saveMemory('Second'), $this->saveMemory('Third')];
 
         $ids = array_map(static fn (MemoryResource $memory): string => $memory->id, $memories);
 
@@ -163,7 +156,10 @@ final class MarkMemoryTest extends EngineTestCase
      */
     private function saveMemory(string $text): MemoryResource
     {
-        $data = CreateMemoryData::from(['text' => $text, 'weight' => 5]);
+        $data = CreateMemoryData::from([
+            'text' => $text,
+            'weight' => 5,
+        ]);
 
         return $this->asActor($this->agent, fn (): MemoryResource => $this->dispatch(new CreateMemoryCommand($data)));
     }

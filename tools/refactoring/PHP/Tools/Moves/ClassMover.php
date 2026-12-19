@@ -74,10 +74,7 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->moveClasses(...),
-            UnusedImportDropper::class,
-        ];
+        return [$this->moveClasses(...), UnusedImportDropper::class];
     }
 
     /**
@@ -89,10 +86,7 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
         $moves = [];
 
         foreach ($this->moves as $old => $new) {
-            $moves = [
-                ...$moves,
-                ...self::expanded($tree, $old, $new),
-            ];
+            $moves = [...$moves, ...self::expanded($tree, $old, $new)];
         }
 
         new MoveClassesStep($moves, $this->root)($tree);
@@ -109,9 +103,7 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
     private static function expanded(CodebaseTree $tree, string $old, string $new): array
     {
         if (! str_ends_with($old, self::EVERY_CLASS)) {
-            return [
-                $old => $new,
-            ];
+            return [$old => $new];
         }
 
         $from = substr($old, 0, -1);

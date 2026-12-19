@@ -71,6 +71,9 @@ final class TaskResource extends JournalResource implements ActionNotice, Create
     #[Override]
     public function actionNotice(): string
     {
-        return __('tasks.resource.action_notice', ['number' => $this->number, 'label' => $this->status->label()]);
+        return __('tasks.resource.action_notice', [
+            'number' => $this->number,
+            'label' => $this->status->label(),
+        ]);
     }
 }

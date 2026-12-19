@@ -228,16 +228,12 @@ final class IfQuestionAssertion
     private static function assertion(Expr $subject, string $type): array
     {
         if ($subject instanceof Expr\Variable && is_string($subject->name) && $subject->name !== 'this') {
-            return [
-                '$'.$subject->name => $type,
-            ];
+            return ['$'.$subject->name => $type];
         }
 
         if ($subject instanceof Expr\PropertyFetch && $subject->var instanceof Expr\Variable
             && $subject->var->name === 'this' && $subject->name instanceof Identifier) {
-            return [
-                '$this->'.$subject->name->name => $type,
-            ];
+            return ['$this->'.$subject->name->name => $type];
         }
 
         return [];

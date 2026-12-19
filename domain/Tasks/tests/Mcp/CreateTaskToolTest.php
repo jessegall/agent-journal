@@ -23,6 +23,9 @@ final class CreateTaskToolTest extends EngineTestCase
             'brief' => 'It drops.',
         ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('tasks', ['title' => self::SAMPLE_FIX_THE_SOCKET, 'status' => 'open']);
+        $this->assertDatabaseHas('tasks', [
+            'title' => self::SAMPLE_FIX_THE_SOCKET,
+            'status' => 'open',
+        ]);
     }
 }

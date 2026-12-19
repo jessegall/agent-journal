@@ -16,54 +16,18 @@ final class ScriptLexerTest extends EngineTestCase
     public function test_each_word_text_symbol_and_line_break_is_a_token(): void
     {
         $this->assertSame([
-            [
-                'Name',
-                'IF',
-            ],
-            [
-                'Name',
-                'hook.tool',
-            ],
-            [
-                'Symbol',
-                '>=',
-            ],
-            [
-                'Text',
-                '"a,(b"',
-            ],
-            [
-                'Name',
-                'AND',
-            ],
-            [
-                'Symbol',
-                '(',
-            ],
-            [
-                'Word',
-                '1.5',
-            ],
-            [
-                'Symbol',
-                '<',
-            ],
-            [
-                'Word',
-                'true',
-            ],
-            [
-                'Symbol',
-                ')',
-            ],
-            [
-                'LineBreak',
-                "\n",
-            ],
-            [
-                'Name',
-                'END',
-            ],
+            ['Name', 'IF'],
+            ['Name', 'hook.tool'],
+            ['Symbol', '>='],
+            ['Text', '"a,(b"'],
+            ['Name', 'AND'],
+            ['Symbol', '('],
+            ['Word', '1.5'],
+            ['Symbol', '<'],
+            ['Word', 'true'],
+            ['Symbol', ')'],
+            ['LineBreak', "\n"],
+            ['Name', 'END'],
         ], $this->tokensOf("IF hook.tool >= \"a,(b\" AND (1.5 < true)\nEND"));
     }
 
@@ -112,9 +76,6 @@ final class ScriptLexerTest extends EngineTestCase
     {
         $tokens = new ScriptLexer()->lex(new ScriptSource($text));
 
-        return array_map(static fn (ScriptToken $token): array => [
-            $token->type->name,
-            $token->text,
-        ], $tokens);
+        return array_map(static fn (ScriptToken $token): array => [$token->type->name, $token->text], $tokens);
     }
 }

@@ -33,20 +33,13 @@ final readonly class ReturnedCallLayoutValidator extends CodeValidator
     #[Override]
     public function codeFiles(): array
     {
-        return [
-            base_path('tests/Architecture/Support/ReturnedCallLayout.php'),
-        ];
+        return [base_path('tests/Architecture/Support/ReturnedCallLayout.php')];
     }
 
     #[Override]
     public function paths(): array
     {
-        return [
-            ...parent::paths(),
-            base_path('tests'),
-            base_path('tools'),
-            ...self::domainFolders('tests'),
-        ];
+        return [...parent::paths(), base_path('tests'), base_path('tools'), ...self::domainFolders('tests')];
     }
 
     #[Override]

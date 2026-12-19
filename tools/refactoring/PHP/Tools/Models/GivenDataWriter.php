@@ -39,11 +39,7 @@ final class GivenDataWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->setWholeData(...),
-            $this->moveCallsUp(...),
-            UnusedImportDropper::class,
-        ];
+        return [$this->setWholeData(...), $this->moveCallsUp(...), UnusedImportDropper::class];
     }
 
     /**
@@ -159,23 +155,17 @@ final class GivenDataWriter extends RefactorTool
                     new ToolFixtureCase(
                         'The plain sets of a whole Data become one fillFromData.',
                         new GivenDataWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/GivenData/Shelf.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/GivenData/Shelf.php'],
                     ),
                     new ToolFixtureCase(
                         'A fillFromData after other columns moves before them, but not over a default.',
                         new GivenDataWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/GivenData/Bookcase.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/GivenData/Bookcase.php'],
                     ),
                     new ToolFixtureCase(
                         'A value set by hand beside a value worked out becomes one fillFromData before them; a set of only some values stays.',
                         new GivenDataWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/GivenData/Ledger.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/GivenData/Ledger.php'],
                     ),
                 ];
             }

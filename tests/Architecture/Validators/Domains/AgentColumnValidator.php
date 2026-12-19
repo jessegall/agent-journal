@@ -57,9 +57,7 @@ final readonly class AgentColumnValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('domain'),
-        ];
+        return [base_path('domain')];
     }
 
     /**

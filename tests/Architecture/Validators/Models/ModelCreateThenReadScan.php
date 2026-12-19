@@ -160,7 +160,9 @@ final readonly class ModelCreateThenReadScan extends CodeValidator
             public function fixtures(): array
             {
                 return [
-                    new FixtureCase('it finds the discarded creation before reading the same model', ['tests/Fixtures/ModelCreateThenRead/TrackWriter.php'], ['13:'.class_basename(Track::class)]),
+                    new FixtureCase('it finds the discarded creation before reading the same model', ['tests/Fixtures/ModelCreateThenRead/TrackWriter.php'], [
+                        '13:'.class_basename(Track::class),
+                    ]),
                 ];
             }
         };

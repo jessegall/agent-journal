@@ -25,6 +25,10 @@ final class MoveAgentsToAccountTest extends EngineTestCase
         $moved = $this->dispatch(new MoveAgentsToAccountCommand($nextId));
 
         $this->assertCount(0, $moved);
-        $this->assertDatabaseHas('agents', ['id' => $agent->id, 'account_id' => $accountId]);
+
+        $this->assertDatabaseHas('agents', [
+            'id' => $agent->id,
+            'account_id' => $accountId,
+        ]);
     }
 }

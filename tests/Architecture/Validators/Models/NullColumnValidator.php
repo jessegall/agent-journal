@@ -92,13 +92,8 @@ final readonly class NullColumnValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'null written to an Option column is found; null written to a plain column is not',
-                        [
-                            'tests/Fixtures/NullColumns',
-                        ],
-                        [
-                            "18\tfolder",
-                            "19\tremote",
-                        ],
+                        ['tests/Fixtures/NullColumns'],
+                        ["18\tfolder", "19\tremote"],
                         [],
                     ),
                 ];

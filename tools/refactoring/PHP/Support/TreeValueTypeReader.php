@@ -49,10 +49,7 @@ final class TreeValueTypeReader
     /**
      * The types a declaration writes for the class it stands in.
      */
-    private const array SELF_CLASS_TYPES = [
-        'self',
-        'static',
-    ];
+    private const array SELF_CLASS_TYPES = ['self', 'static'];
 
     /**
      * The methods of an Option or a collection that give back the same kind of values they are called on.
@@ -82,36 +79,17 @@ final class TreeValueTypeReader
     /**
      * The methods of an Option or a collection that give back one of the values it holds.
      */
-    private const array UNWRAPPING_METHODS = [
-        'get',
-        'getOrThrow',
-        'first',
-        'last',
-    ];
+    private const array UNWRAPPING_METHODS = ['get', 'getOrThrow', 'first', 'last'];
 
     /**
      * The PHP functions that give back one of the values of the array they are handed first.
      */
-    private const array UNWRAPPING_FUNCTIONS = [
-        'end',
-        'reset',
-        'current',
-        'array_pop',
-        'array_shift',
-    ];
+    private const array UNWRAPPING_FUNCTIONS = ['end', 'reset', 'current', 'array_pop', 'array_shift'];
 
     /**
      * The types PHP has itself, which a doc comment writes without an import.
      */
-    private const array PHP_TYPES = [
-        'string',
-        'int',
-        'float',
-        'bool',
-        'array',
-        'mixed',
-        'object',
-    ];
+    private const array PHP_TYPES = ['string', 'int', 'float', 'bool', 'array', 'mixed', 'object'];
 
     /**
      * What each vendor's calls give back.
@@ -159,11 +137,7 @@ final class TreeValueTypeReader
         private readonly CodebaseTree $tree,
         private readonly TypeFamilyIndex $types,
     ) {
-        $this->bridges = [
-            new ContainerTypeBridge(),
-            new DataTypeBridge(),
-            new EloquentTypeBridge(),
-        ];
+        $this->bridges = [new ContainerTypeBridge(), new DataTypeBridge(), new EloquentTypeBridge()];
     }
 
     /**
@@ -606,9 +580,7 @@ final class TreeValueTypeReader
 
         if ($target instanceof Variable) {
             if (is_string($target->name)) {
-                return [
-                    $target->name,
-                ];
+                return [$target->name];
             }
 
             return [];
@@ -858,10 +830,7 @@ final class TreeValueTypeReader
      */
     private function familyOf(string $className): array
     {
-        return [
-            $className,
-            ...$this->types->ancestorsOf($className),
-        ];
+        return [$className, ...$this->types->ancestorsOf($className)];
     }
 
     /**

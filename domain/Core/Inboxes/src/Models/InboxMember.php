@@ -54,9 +54,7 @@ final class InboxMember extends ChildModel
     /**
      * @var array<string, mixed>
      */
-    protected $attributes = [
-        'is_hidden' => false,
-    ];
+    protected $attributes = ['is_hidden' => false];
 
     /**
      * {@inheritDoc}

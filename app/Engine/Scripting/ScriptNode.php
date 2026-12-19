@@ -71,9 +71,7 @@ abstract class ScriptNode extends JournalData implements PropertyMorphableData
      */
     public function uses(): array
     {
-        return [
-            $this->type,
-        ];
+        return [$this->type];
     }
 
     /**

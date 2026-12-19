@@ -154,10 +154,7 @@ final readonly class RecordTypeNameValidator extends CodeValidator
             ...NodeIndex::findInstanceOf($class, InterpolatedStringPart::class),
         ] as $text) {
             if (self::regexMatch(self::NAME_BEFORE_COLON, $text->value, $found) === 1) {
-                $written[] = [
-                    $found[1],
-                    $text->getStartLine(),
-                ];
+                $written[] = [$found[1], $text->getStartLine()];
             }
         }
 
@@ -166,10 +163,7 @@ final readonly class RecordTypeNameValidator extends CodeValidator
                 $isType = self::regexMatch(self::TYPE_CONSTANT, $item->name->toString()) === 1;
 
                 if ($isType && $item->value instanceof String_) {
-                    $written[] = [
-                        $item->value->value,
-                        $item->getStartLine(),
-                    ];
+                    $written[] = [$item->value->value, $item->getStartLine()];
                 }
             }
         }
@@ -179,10 +173,7 @@ final readonly class RecordTypeNameValidator extends CodeValidator
             $first = $isReference ? ($creation->getArgs()[0]->value ?? null) : null;
 
             if ($first instanceof String_) {
-                $written[] = [
-                    $first->value,
-                    $first->getStartLine(),
-                ];
+                $written[] = [$first->value, $first->getStartLine()];
             }
         }
 
@@ -208,9 +199,7 @@ final readonly class RecordTypeNameValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a name before a colon, in a constant and given to a reference are found; the registration, a word no domain registers and a reference by class are not',
-                        [
-                            'tests/Fixtures/RecordTypeNames',
-                        ],
+                        ['tests/Fixtures/RecordTypeNames'],
                         [
                             "tests/Fixtures/RecordTypeNames/ShelfLock.php:36\tshelf",
                             "tests/Fixtures/RecordTypeNames/ShelfLock.php:31\tshelf",

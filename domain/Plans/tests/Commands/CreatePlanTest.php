@@ -25,7 +25,10 @@ final class CreatePlanTest extends EngineTestCase
             'brief' => 'Release 6.',
         ])));
 
-        $second = $this->dispatch(new CreatePlanCommand(CreatePlanData::from(['title' => 'Then rest', 'brief' => ''])));
+        $second = $this->dispatch(new CreatePlanCommand(CreatePlanData::from([
+            'title' => 'Then rest',
+            'brief' => '',
+        ])));
 
         $this->assertSame([PlanStatus::Draft, $first->number + 1], [$first->status, $second->number]);
         $this->assertRaised(PlanCreated::class);

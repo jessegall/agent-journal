@@ -27,8 +27,16 @@ final class PublishAgentFilesTest extends EngineTestCase
 
         $this->dispatch(new PublishAgentFilesCommand([$actorId, $neverStarted]));
 
-        $this->assertDatabaseHas('agent_publications', ['actor_id' => $actorId, 'requested_number' => 1]);
-        $this->assertDatabaseHas('agent_publications', ['actor_id' => $neverStarted, 'requested_number' => 1]);
+        $this->assertDatabaseHas('agent_publications', [
+            'actor_id' => $actorId,
+            'requested_number' => 1,
+        ]);
+
+        $this->assertDatabaseHas('agent_publications', [
+            'actor_id' => $neverStarted,
+            'requested_number' => 1,
+        ]);
+
         Bus::assertDispatched(InstallAgentPublication::class, static fn (InstallAgentPublication $job): bool => $job->actorId === $actorId && $job->requestNumber === 1);
         Bus::assertDispatchedTimes(InstallAgentPublication::class, 2);
     }

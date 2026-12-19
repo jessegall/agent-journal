@@ -24,7 +24,10 @@ final class RecordRunStartSignTest extends EngineTestCase
 
         $this->startRun($actorId, StreamJsonDriver::class, 'first');
 
-        $this->assertDatabaseHas('actor_presences', ['actor_id' => $actorId, 'is_online' => true]);
+        $this->assertDatabaseHas('actor_presences', [
+            'actor_id' => $actorId,
+            'is_online' => true,
+        ]);
     }
 
     public function test_a_run_on_the_users_machine_waits_for_its_own_sign(): void

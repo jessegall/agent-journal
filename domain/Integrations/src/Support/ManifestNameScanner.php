@@ -134,10 +134,7 @@ final class ManifestNameScanner
             throw ManifestRefused::at($name, ManifestProblem::RepeatedName);
         }
 
-        return [
-            ...$names,
-            $name,
-        ];
+        return [...$names, $name];
     }
 
     /**

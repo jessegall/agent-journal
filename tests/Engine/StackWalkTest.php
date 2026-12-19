@@ -148,17 +148,13 @@ final class StackWalkTest extends TestDomainTestCase
 
         $tags = ActorFrame::query()->forTypes(['boxes.tag'])->get()->mapWithKeys(self::stockedOf(...))->sortKeys()->all();
 
-        $this->assertSame(['tag:blue' => 1, 'tag:red' => 2], $tags);
+        $this->assertSame([
+            'tag:blue' => 1,
+            'tag:red' => 2,
+        ], $tags);
 
         $this->assertSame(
-            [
-                'boxes.check',
-                'boxes.note',
-                'boxes.packing',
-                'boxes.tag',
-                'boxes.tag',
-                'boxes.root',
-            ],
+            ['boxes.check', 'boxes.note', 'boxes.packing', 'boxes.tag', 'boxes.tag', 'boxes.root'],
             $this->walkedTypes(),
         );
     }
@@ -228,9 +224,7 @@ final class StackWalkTest extends TestDomainTestCase
      */
     private static function stockedOf(ActorFrame $frame): array
     {
-        return [
-            $frame->data['tag'] => $frame->data['stocked'],
-        ];
+        return [$frame->data['tag'] => $frame->data['stocked']];
     }
 
     /**

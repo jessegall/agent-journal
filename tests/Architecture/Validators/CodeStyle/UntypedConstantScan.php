@@ -85,7 +85,10 @@ final readonly class UntypedConstantScan extends CodeValidator
                     new FixtureCase('a constant without its type is found', [
                         'tests/Fixtures/ClassConstants/UntypedLimit.php',
                         'tests/Fixtures/ClassConstants',
-                    ], [['line' => 14, 'name' => 'UNTYPED']]),
+                    ], [[
+                        'line' => 14,
+                        'name' => 'UNTYPED',
+                    ]]),
                 ];
             }
 
@@ -116,9 +119,7 @@ final readonly class UntypedConstantScan extends CodeValidator
             public function test_a_constant_without_its_type_is_found(): void
             {
                 $this->assertSame(
-                    [
-                        'tests/Fixtures/ClassConstants/UntypedLimit.php:14',
-                    ],
+                    ['tests/Fixtures/ClassConstants/UntypedLimit.php:14'],
                     self::locationsOf($this->untypedConstantsIn([self::FIXTURES])),
                 );
             }

@@ -28,9 +28,7 @@ final readonly class ScriptText
      */
     public static function split(string $code, string $separators): array
     {
-        $sections = [
-            [],
-        ];
+        $sections = [[]];
 
         $depth = 0;
 

@@ -64,9 +64,7 @@ final readonly class RequiredDomainUseValidator extends CodeValidator
     #[Override]
     public function codeFiles(): array
     {
-        return [
-            base_path('tests/Architecture/Support/DomainDependencyReader.php'),
-        ];
+        return [base_path('tests/Architecture/Support/DomainDependencyReader.php')];
     }
 
     /**
@@ -292,21 +290,13 @@ final readonly class RequiredDomainUseValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a domain only a page, its controller and a state using its API use is found, one a model uses is not',
-                        [
-                            'tests/Fixtures/RequiredDomainUse/Domains.php',
-                        ],
-                        [
-                            'Zebras requires StablesDomain, which only StallPage, StallController, GrazingState use',
-                        ],
+                        ['tests/Fixtures/RequiredDomainUse/Domains.php'],
+                        ['Zebras requires StablesDomain, which only StallPage, StallController, GrazingState use'],
                     ),
                     new FixtureCase(
                         'a helper only a state uses is an extra, a root state never is',
-                        [
-                            'tests/Fixtures/RequiredDomainUse/HelpersAndRoots.php',
-                        ],
-                        [
-                            'Ponies requires BarnsDomain, which only StableNotice, TrottingState use',
-                        ],
+                        ['tests/Fixtures/RequiredDomainUse/HelpersAndRoots.php'],
+                        ['Ponies requires BarnsDomain, which only StableNotice, TrottingState use'],
                     ),
                 ];
             }

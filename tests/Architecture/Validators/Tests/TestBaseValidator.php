@@ -46,12 +46,7 @@ final readonly class TestBaseValidator extends CodeValidator
     /**
      * The mock methods.
      */
-    private const array MOCK_METHODS = [
-        'mock',
-        'partialMock',
-        'spy',
-        'createMock',
-    ];
+    private const array MOCK_METHODS = ['mock', 'partialMock', 'spy', 'createMock'];
 
     // ----------[ Rule ]----------
 
@@ -70,9 +65,7 @@ final readonly class TestBaseValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*Test.php',
-        ];
+        return ['*Test.php'];
     }
 
     /**
@@ -81,10 +74,7 @@ final readonly class TestBaseValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('tests'),
-            base_path('domain'),
-        ];
+        return [base_path('tests'), base_path('domain')];
     }
 
     /**
@@ -178,9 +168,7 @@ final readonly class TestBaseValidator extends CodeValidator
 
         foreach (self::MOCKED_TYPES as $prefix) {
             if (str_starts_with($type, $prefix)) {
-                return [
-                    $type,
-                ];
+                return [$type];
             }
         }
 

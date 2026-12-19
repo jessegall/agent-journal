@@ -32,9 +32,6 @@ final class ExternalId extends CustomValidationAttribute
     #[Override]
     public function getRules(ValidationPath $path): array
     {
-        return [
-            'string',
-            'max:'.self::LENGTH_LIMIT,
-        ];
+        return ['string', 'max:'.self::LENGTH_LIMIT];
     }
 }

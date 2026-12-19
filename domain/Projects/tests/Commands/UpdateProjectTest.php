@@ -65,7 +65,11 @@ final class UpdateProjectTest extends EngineTestCase
     {
         $project = $this->project();
         $before = Project::query()->findOrFail($project->id)->getFolderStorage();
-        $data = UpdateProjectData::from(['name' => self::SAMPLE_AGENT_JOURNAL_6, 'folder' => self::NEW_FOLDER]);
+
+        $data = UpdateProjectData::from([
+            'name' => self::SAMPLE_AGENT_JOURNAL_6,
+            'folder' => self::NEW_FOLDER,
+        ]);
 
         config(['journal.projects.host_folders' => false]);
 

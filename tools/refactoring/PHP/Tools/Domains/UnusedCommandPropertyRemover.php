@@ -39,10 +39,7 @@ final class UnusedCommandPropertyRemover extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->keepUsedProperties(...),
-            UnusedImportDropper::class,
-        ];
+        return [$this->keepUsedProperties(...), UnusedImportDropper::class];
     }
 
     /**
@@ -149,9 +146,7 @@ final class UnusedCommandPropertyRemover extends RefactorTool
                     new ToolFixtureCase(
                         'A command keeps only what its handler uses.',
                         new UnusedCommandPropertyRemover(),
-                        [
-                            'tests/Fixtures/RefactorTools/UnusedCommandProperties/Shelves.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/UnusedCommandProperties/Shelves.php'],
                     ),
                 ];
             }

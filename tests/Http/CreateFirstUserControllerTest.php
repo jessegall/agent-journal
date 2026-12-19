@@ -22,7 +22,11 @@ final class CreateFirstUserControllerTest extends EngineTestCase
 
     public function test_the_password_creates_the_first_user_from_the_draft_and_signs_them_in(): void
     {
-        $this->post('/setup/name', ['first_name' => 'Ada', 'last_name' => 'Lovelace']);
+        $this->post('/setup/name', [
+            'first_name' => 'Ada',
+            'last_name' => 'Lovelace',
+        ]);
+
         $this->post('/setup/email', ['email' => 'ada@example.com']);
 
         $this->post('/setup', ['password' => self::STRONG_PASSWORD])->assertRedirect('/setup/security');

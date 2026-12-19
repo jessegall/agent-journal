@@ -86,7 +86,11 @@ final class RecordSetupProgressTest extends EngineTestCase
      */
     private function change(SetupRunChange $change, int $stage): SetupRun
     {
-        $data = RecordSetupProgressData::from(['change' => $change, 'stage' => $stage]);
+        $data = RecordSetupProgressData::from([
+            'change' => $change,
+            'stage' => $stage,
+        ]);
+
         $run = $this->dispatch(new RecordSetupProgressCommand(self::SETUP, $data));
 
         return SetupRun::query()->findOrFail($run->id);

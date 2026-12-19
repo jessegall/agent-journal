@@ -135,9 +135,7 @@ final readonly class RelationIdsValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'records plucked to ids, handed to idsOf or asked their keys are found; titles and an ids read are not',
-                        [
-                            'tests/Fixtures/RelationIds',
-                        ],
+                        ['tests/Fixtures/RelationIds'],
                         [
                             "13\tgetLentBooks() read only for its ids",
                             "18\tallBooks() read only for its ids",

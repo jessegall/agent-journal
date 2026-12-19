@@ -183,12 +183,8 @@ final readonly class ContainerTagScan extends CodeValidator
             public function test_a_core_constant_and_a_tag_core_collects_are_listed(): void
             {
                 $faults = $this->faultsIn(
-                    [
-                        base_path('tests/Fixtures/ContainerTags/Core'),
-                    ],
-                    [
-                        base_path('tests/Fixtures/ContainerTags/Domain'),
-                    ],
+                    [base_path('tests/Fixtures/ContainerTags/Core')],
+                    [base_path('tests/Fixtures/ContainerTags/Domain')],
                 );
 
                 $locations = array_map(fn (string $fault) => explode("\t", $fault)[0], $faults);

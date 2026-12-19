@@ -42,10 +42,7 @@ final class ProfileRootStateTest extends EngineTestCase
 
         $withoutLimits = $this->request('Edit', ToolType::Write, ['src/Task.php']);
 
-        $this->assertSame([
-            HookDecision::Neutral,
-            HookDecision::Neutral,
-        ], [
+        $this->assertSame([HookDecision::Neutral, HookDecision::Neutral], [
             $withoutProfile->decision,
             $withoutLimits->decision,
         ]);
@@ -68,11 +65,7 @@ final class ProfileRootStateTest extends EngineTestCase
 
         $decisions = array_map(
             fn (string $name): HookDecision => $this->request("mcp__journal__{$name}", ToolType::Journal)->decision,
-            [
-                'scripts_update',
-                'messages_create',
-                'tasks_create',
-            ],
+            ['scripts_update', 'messages_create', 'tasks_create'],
         );
 
         $this->assertSame([HookDecision::Neutral, HookDecision::Neutral, HookDecision::Deny], $decisions);
@@ -80,7 +73,10 @@ final class ProfileRootStateTest extends EngineTestCase
 
     public function test_starting_a_process_counts_as_the_shell(): void
     {
-        $this->limitTo(['tools' => ['read'], 'journalTools' => ['processes_start']]);
+        $this->limitTo([
+            'tools' => ['read'],
+            'journalTools' => ['processes_start'],
+        ]);
 
         $this->assertSame(HookDecision::Deny, $this->request('mcp__journal__processes_start', ToolType::Journal)->decision);
     }
@@ -99,13 +95,11 @@ final class ProfileRootStateTest extends EngineTestCase
 
     public function test_a_changed_profile_counts_from_the_next_tool(): void
     {
-        $profileId = $this->limitTo(['tools' => ['read']]);
         $before = $this->request('Bash', ToolType::Shell);
 
-        $this->dispatch(new UpdateProfileCommand($profileId, UpdateProfileData::from(['access' => ['tools' => [
-            'read',
-            'shell',
-        ]]])));
+        $this->dispatch(new UpdateProfileCommand($this->limitTo(['tools' => ['read']]), UpdateProfileData::from([
+            'access' => ['tools' => ['read', 'shell']],
+        ])));
 
         $after = $this->request('Bash', ToolType::Shell);
 

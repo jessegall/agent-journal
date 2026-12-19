@@ -80,7 +80,12 @@ final class UnusedFilesPageTest extends EngineTestCase
         Bus::fake([RemoveProjectLeftover::class]);
 
         $deleted = $this->dispatch(new DeleteProjectCommand($project->id, DeleteProjectData::from([])));
-        $named = __('projects.pages.unused_files.leftover', ['name' => $project->name, 'number' => $project->number]);
+
+        $named = __('projects.pages.unused_files.leftover', [
+            'name' => $project->name,
+            'number' => $project->number,
+        ]);
+
         $note = __('projects.pages.unused_files.leftovers', ['projects' => $named]);
 
         $this->get(route('projects.unused-files'))->assertInertia(static fn (AssertableInertia $page) => $page
@@ -137,10 +142,7 @@ final class UnusedFilesPageTest extends EngineTestCase
 
         $project = $this->projectIn('');
 
-        $volumes = [
-            $this->volumeStorage($project),
-            $this->volumeStorage($project),
-        ];
+        $volumes = [$this->volumeStorage($project), $this->volumeStorage($project)];
 
         $data = RecordUnusedVolumesData::from(['volumes' => array_map(self::leftVolumeOf(...), $volumes)]);
 
@@ -148,7 +150,10 @@ final class UnusedFilesPageTest extends EngineTestCase
 
         DB::enableQueryLog();
 
-        $label = __('projects.unknown_volume.label', ['project' => $project->name, 'files' => $volumes[0]->label()]);
+        $label = __('projects.unknown_volume.label', [
+            'project' => $project->name,
+            'files' => $volumes[0]->label(),
+        ]);
 
         $this->get(route('projects.unused-files'))->assertInertia(static fn (AssertableInertia $page) => $page
             ->where('results.items.0.label', $label)
@@ -190,7 +195,10 @@ final class UnusedFilesPageTest extends EngineTestCase
 
         $dialog = "agents.files.{$scratch->id}";
 
-        $address = route('projects.unused-files', ['filter' => 'lost', 'record' => $scratch->id]);
+        $address = route('projects.unused-files', [
+            'filter' => 'lost',
+            'record' => $scratch->id,
+        ]);
 
         $this->get($address)->assertInertia(static fn (AssertableInertia $page) => $page
             ->where('results.items.0.label', __('projects.unknown_volume.agent_label', ['name' => 'Ada']))

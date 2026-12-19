@@ -52,11 +52,7 @@ final readonly class CodeReadScan extends CodeValidator
      * The classes that parse or tokenize one file: a scan when they run file after file, unless they read code
      * written in the test itself.
      */
-    private const array FILE_PARSING_CLASSES = [
-        'PhpToken',
-        ParsedFile::class,
-        ParsedTreeCache::class,
-    ];
+    private const array FILE_PARSING_CLASSES = ['PhpToken', ParsedFile::class, ParsedTreeCache::class];
 
     /**
      * The parsed file's static questions, which read no file or read each file once a process for every rule.
@@ -74,10 +70,7 @@ final readonly class CodeReadScan extends CodeValidator
     /**
      * The interfaces of a scan ScanCache runs on a file whose findings it does not keep yet.
      */
-    private const array SCAN_INTERFACES = [
-        FileScan::class,
-        DependentFileScan::class,
-    ];
+    private const array SCAN_INTERFACES = [FileScan::class, DependentFileScan::class];
 
     // ----------[ Rule ]----------
 

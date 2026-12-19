@@ -55,9 +55,7 @@ abstract class ProfilesPageLayout extends ListPageLayout
     #[Override]
     final protected function creationForms(): array
     {
-        return [
-            ProfileForm::forNew(),
-        ];
+        return [ProfileForm::forNew()];
     }
 
     #[Override]

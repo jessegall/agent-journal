@@ -49,10 +49,7 @@ final readonly class BuildableValueValidator extends CodeValidator
     /**
      * The attributes that make ::from() read a value under another name than its property.
      */
-    private const array NAME_MAPPERS = [
-        'MapInputName',
-        'MapName',
-    ];
+    private const array NAME_MAPPERS = ['MapInputName', 'MapName'];
 
     /**
      * {@inheritDoc}
@@ -302,9 +299,7 @@ final readonly class BuildableValueValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a large build of an unmarked class and one past a builder are found, a small build passes',
-                        [
-                            'tests/Fixtures/BuildableValues',
-                        ],
+                        ['tests/Fixtures/BuildableValues'],
                         [
                             "tests/Fixtures/BuildableValues/Shelf.php:17\tTests\\Fixtures\\BuildableValues\\BookData built with 10 values and is not #[Buildable]",
                             "tests/Fixtures/BuildableValues/Shelf.php:36\tTests\\Fixtures\\BuildableValues\\CoverData built with 10 values not through its builder()",

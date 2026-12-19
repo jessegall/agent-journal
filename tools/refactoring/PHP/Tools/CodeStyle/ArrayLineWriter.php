@@ -27,9 +27,7 @@ final class ArrayLineWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->layOutArrays(...),
-        ];
+        return [$this->layOutArrays(...)];
     }
 
     /**
@@ -75,11 +73,9 @@ final class ArrayLineWriter extends RefactorTool
             {
                 return [
                     new ToolFixtureCase(
-                        'returned arrays open at every level, a cramped array splits and a fitting argument joins',
+                        'an array with keys opens at every level, a list of values joins its line, and one that is too long opens',
                         new ArrayLineWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/ArrayLines/Lists.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/ArrayLines/Lists.php'],
                     ),
                 ];
             }

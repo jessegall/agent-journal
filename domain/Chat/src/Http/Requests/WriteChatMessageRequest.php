@@ -25,24 +25,10 @@ final class WriteChatMessageRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'body' => [
-                'required_without:files',
-                'nullable',
-                'string',
-            ],
-            'repliesToMessageId' => [
-                'nullable',
-                'string',
-                'size:26',
-            ],
-            'files' => [
-                'array',
-                'max:10',
-            ],
-            'files.*' => [
-                'file',
-                'max:20480',
-            ],
+            'body' => ['required_without:files', 'nullable', 'string'],
+            'repliesToMessageId' => ['nullable', 'string', 'size:26'],
+            'files' => ['array', 'max:10'],
+            'files.*' => ['file', 'max:20480'],
         ];
     }
 

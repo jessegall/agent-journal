@@ -22,10 +22,18 @@ final class CreatePhaseToolTest extends EngineTestCase
     {
         $plan = $this->plan();
 
-        JournalServer::tool(CreatePhaseTool::class, ['plan' => $plan->id, 'title' => 'Build', 'goal' => 'It runs.'])
+        JournalServer::tool(CreatePhaseTool::class, [
+            'plan' => $plan->id,
+            'title' => 'Build',
+            'goal' => 'It runs.',
+        ])
             ->assertHasNoErrors();
 
-        $this->assertDatabaseHas('plan_phases', ['plan_id' => $plan->id, 'title' => 'Build', 'position' => 1]);
+        $this->assertDatabaseHas('plan_phases', [
+            'plan_id' => $plan->id,
+            'title' => 'Build',
+            'position' => 1,
+        ]);
     }
 
     private function plan(): PlanResource

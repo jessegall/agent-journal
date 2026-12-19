@@ -26,9 +26,7 @@ final class UndockItemTest extends EngineTestCase
 
         $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
             'version' => 1,
-            'state' => [
-                'isPinned' => true,
-            ],
+            'state' => ['isPinned' => true],
         ])));
 
         $this->dispatch(new UndockItemCommand($inboxId, $item->id, UndockItemData::from([
@@ -49,9 +47,7 @@ final class UndockItemTest extends EngineTestCase
 
         $this->dispatch(new UpdateDockItemCommand($inboxId, $pinned->id, UpdateDockItemData::from([
             'version' => 1,
-            'state' => [
-                'isPinned' => true,
-            ],
+            'state' => ['isPinned' => true],
         ])));
 
         $closingPinned = fn () => $this->dispatch(new UndockItemCommand($inboxId, $pinned->id, UndockItemData::from([
@@ -75,9 +71,7 @@ final class UndockItemTest extends EngineTestCase
 
         $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
             'version' => 1,
-            'state' => [
-                'isPinned' => true,
-            ],
+            'state' => ['isPinned' => true],
         ])));
 
         $this->dispatch(new UndockItemCommand($inboxId, $item->id, UndockItemData::from([

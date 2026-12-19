@@ -87,9 +87,9 @@ final class ClosingWordsStateTest extends EngineTestCase
 
         ActorFrame::query()->forActor($chat->agent_actor_id)->forTypes(['terminals.closing_words'])->delete();
 
-        ActorFrame::query()->forActor($chat->agent_actor_id)->forTypes(['terminals.root'])->update(['data' => json_encode([
-            'lastWrittenWords' => self::SAMPLE_CLOSING_WORDS,
-        ])]);
+        ActorFrame::query()->forActor($chat->agent_actor_id)->forTypes(['terminals.root'])->update([
+            'data' => json_encode(['lastWrittenWords' => self::SAMPLE_CLOSING_WORDS]),
+        ]);
 
         $migration = require base_path('domain/Terminals/database/migrations/2026_12_24_140000_split_terminal_frames.php');
 

@@ -66,9 +66,7 @@ final readonly class ScriptLanguageGuide
             return [];
         }
 
-        return [
-            $heading."\n".implode("\n", $lines),
-        ];
+        return [$heading."\n".implode("\n", $lines)];
     }
 
     /**

@@ -128,10 +128,7 @@ final class CodebaseTree
         $folders = array_values(array_filter($paths, is_dir(...)));
         $namedFiles = array_values(array_filter($paths, is_file(...)));
 
-        $files = [
-            ...DomainFileReader::in($folders),
-            ...$namedFiles,
-        ];
+        $files = [...DomainFileReader::in($folders), ...$namedFiles];
 
         $current = array_filter($files, self::isCurrentCode(...));
         $namesFixtures = array_filter($chosen, static fn (string $path): bool => str_contains("/{$path}/", self::FIXTURES)) !== [];
@@ -225,10 +222,7 @@ final class CodebaseTree
         foreach ($this->files($mentioning, $holds) as $file) {
             foreach ($this->finder->findInstanceOf($file->statements, $class) as $node) {
                 if ($where === null || $where($node)) {
-                    yield [
-                        $file,
-                        $node,
-                    ];
+                    yield [$file, $node];
                 }
             }
         }

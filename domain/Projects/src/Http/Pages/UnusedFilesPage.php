@@ -185,9 +185,7 @@ final class UnusedFilesPage extends ListPageLayout
     #[Override]
     protected function pendingActionReloadSignals(): array
     {
-        return [
-            VolumeEvent::class,
-        ];
+        return [VolumeEvent::class];
     }
 
     /**

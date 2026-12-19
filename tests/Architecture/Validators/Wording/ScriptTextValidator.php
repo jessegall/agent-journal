@@ -52,9 +52,7 @@ final readonly class ScriptTextValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.sh',
-        ];
+        return ['*.sh'];
     }
 
     /**
@@ -199,19 +197,12 @@ final readonly class ScriptTextValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a script that writes a sentence itself fails',
-                        [
-                            "{$folder}/bad.sh",
-                        ],
-                        [
-                            "{$folder}/bad.sh:5",
-                            "{$folder}/bad.sh:9",
-                        ],
+                        ["{$folder}/bad.sh"],
+                        ["{$folder}/bad.sh:5", "{$folder}/bad.sh:9"],
                     ),
                     new FixtureCase(
                         'a script that looks its texts up, with code and comments in quotes, passes',
-                        [
-                            "{$folder}/good.sh",
-                        ],
+                        ["{$folder}/good.sh"],
                         [],
                     ),
                 ];

@@ -32,9 +32,7 @@ final class LooseValueMover extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->moveLooseValues(...),
-        ];
+        return [$this->moveLooseValues(...)];
     }
 
     /**
@@ -89,10 +87,7 @@ final class LooseValueMover extends RefactorTool
 
         ArgumentReorderer::reorder($method->method, $order, $sites);
 
-        foreach ([
-            $method->file,
-            ...array_column($found, 0),
-        ] as $file) {
+        foreach ([$method->file, ...array_column($found, 0)] as $file) {
             $file->markChanged();
         }
     }

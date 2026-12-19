@@ -88,12 +88,8 @@ final readonly class TimeTextValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a time column given a text is found; one given a time and a text column are not',
-                        [
-                            'tests/Fixtures/TimeTexts',
-                        ],
-                        [
-                            '17',
-                        ],
+                        ['tests/Fixtures/TimeTexts'],
+                        ['17'],
                         [],
                     ),
                 ];

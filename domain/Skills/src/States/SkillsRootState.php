@@ -54,9 +54,7 @@ final class SkillsRootState extends ActorState
         }
 
         if ($skills->isNotEmpty()) {
-            $values = [
-                'unreadIds' => $skills->modelKeys(),
-            ];
+            $values = ['unreadIds' => $skills->modelKeys()];
 
             yield $this->states->build(ReadSkillsState::class, $values, $this->actorId);
         }

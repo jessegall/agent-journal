@@ -85,9 +85,7 @@ final readonly class InboxesDomain implements ActionMarkProvider, CoreDomain, Sc
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [
-                ActorsDomain::class,
-            ],
+            required: [ActorsDomain::class],
         );
     }
 
@@ -131,9 +129,7 @@ final readonly class InboxesDomain implements ActionMarkProvider, CoreDomain, Sc
     {
         $line = new MarkPreview(__('inboxes.mark.request'), Icon::Speech);
 
-        return [
-            new ActionDefinition('inboxes', MarkStep::Request, $line, isDefault: true),
-        ];
+        return [new ActionDefinition('inboxes', MarkStep::Request, $line, isDefault: true)];
     }
 
     #[Override]
@@ -179,18 +175,13 @@ final readonly class InboxesDomain implements ActionMarkProvider, CoreDomain, Sc
     #[Override]
     public function screens(): array
     {
-        return [
-            InboxesIndexPage::class,
-            InboxShowPage::class,
-        ];
+        return [InboxesIndexPage::class, InboxShowPage::class];
     }
 
     #[Override]
     public function recordTypes(): array
     {
-        return [
-            'inbox' => Inbox::class,
-        ];
+        return ['inbox' => Inbox::class];
     }
 
     #[Override]
@@ -220,19 +211,12 @@ final readonly class InboxesDomain implements ActionMarkProvider, CoreDomain, Sc
     #[Override]
     public function scriptCommands(): array
     {
-        return [
-            CreateMessageDispatch::class,
-            ReadMessageDispatch::class,
-        ];
+        return [CreateMessageDispatch::class, ReadMessageDispatch::class];
     }
 
     #[Override]
     public function scriptTriggers(): array
     {
-        return [
-            MessageCreatedTrigger::class,
-            MessageReadTrigger::class,
-            CreateMessageRequestedTrigger::class,
-        ];
+        return [MessageCreatedTrigger::class, MessageReadTrigger::class, CreateMessageRequestedTrigger::class];
     }
 }

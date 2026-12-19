@@ -28,10 +28,7 @@ final class IdRelationWriter extends RefactorTool
     /**
      * The words of the files the facts come from: a migration's constraints and every model, also one that holds no id.
      */
-    private const array MENTIONS = [
-        'Schema::',
-        '\\Models',
-    ];
+    private const array MENTIONS = ['Schema::', '\\Models'];
 
     // ----------[ Steps ]----------
 
@@ -41,9 +38,7 @@ final class IdRelationWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->writeRelations(...),
-        ];
+        return [$this->writeRelations(...)];
     }
 
     /**

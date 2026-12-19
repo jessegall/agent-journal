@@ -92,12 +92,8 @@ final readonly class ApiOrFailValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'an API read refused only as missing is found; one refused in the caller\'s own words is not',
-                        [
-                            'tests/Fixtures/ApiOrFails',
-                        ],
-                        [
-                            "16\tLampsApi::forRoomOrFail",
-                        ],
+                        ['tests/Fixtures/ApiOrFails'],
+                        ["16\tLampsApi::forRoomOrFail"],
                         [],
                     ),
                 ];

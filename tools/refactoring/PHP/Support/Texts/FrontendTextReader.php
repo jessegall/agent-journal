@@ -142,18 +142,11 @@ final class FrontendTextReader
         $label = '/\b(?:'.$keys.')\s*:\s*(["`\'])((?:(?!\1)[^\n])+)\1/';
         $argument = '/(?<=\(|, )(["\'])([A-Z][a-z]+)\1(?=, [\[{])/';
 
-        $template = [
-            (int) strpos($code, '<template>'),
-            (int) strrpos($code, '</template>'),
-        ];
+        $template = [(int) strpos($code, '<template>'), (int) strrpos($code, '</template>')];
 
         $texts = [];
 
-        foreach ([
-            $sentence,
-            $label,
-            $argument,
-        ] as $pattern) {
+        foreach ([$sentence, $label, $argument] as $pattern) {
             preg_match_all($pattern, $readable, $found, PREG_OFFSET_CAPTURE);
 
             foreach ($found[2] as [$written, $offset]) {
@@ -206,12 +199,7 @@ final class FrontendTextReader
             return [];
         }
 
-        return [
-            $offset => [
-                $words,
-                new FrontendTextPosition($start, $length, $quote, $arguments, $before, $after),
-            ],
-        ];
+        return [$offset => [$words, new FrontendTextPosition($start, $length, $quote, $arguments, $before, $after)]];
     }
 
     /**

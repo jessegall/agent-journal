@@ -57,10 +57,7 @@ final readonly class TerminalBundle
         }
 
         foreach ($this->providers->all() as $provider) {
-            $sources = [
-                ...$sources,
-                ...$this->pathsOf($provider),
-            ];
+            $sources = [...$sources, ...$this->pathsOf($provider)];
         }
 
         ksort($sources);

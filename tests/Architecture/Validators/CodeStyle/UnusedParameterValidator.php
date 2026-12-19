@@ -278,13 +278,8 @@ final readonly class UnusedParameterValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a parameter a method never reads is found, and a promoted one or one an interface asks for is not',
-                        [
-                            'tests/Fixtures/UnusedParameters',
-                        ],
-                        [
-                            "18\tShelfCounter::labelOf \$width",
-                            "12\tShelfLabel::labelOf \$width",
-                        ],
+                        ['tests/Fixtures/UnusedParameters'],
+                        ["18\tShelfCounter::labelOf \$width", "12\tShelfLabel::labelOf \$width"],
                     ),
                 ];
             }

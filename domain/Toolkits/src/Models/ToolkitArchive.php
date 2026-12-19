@@ -57,9 +57,7 @@ final class ToolkitArchive extends RootModel
      *
      * @var array<string, mixed>
      */
-    protected $attributes = [
-        'status' => ArchiveStatus::Checking,
-    ];
+    protected $attributes = ['status' => ArchiveStatus::Checking];
 
     /**
      * @column status \Domain\Toolkits\Enums\ArchiveStatus

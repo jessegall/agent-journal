@@ -42,11 +42,7 @@ final class BackUpProjectStorage extends StorageJob
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->waitForWriters(...),
-            $this->writeBackup(...),
-            $this->testRestore(...),
-        ];
+        return [$this->waitForWriters(...), $this->writeBackup(...), $this->testRestore(...)];
     }
 
     /**

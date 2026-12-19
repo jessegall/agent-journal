@@ -115,13 +115,8 @@ final readonly class ConstantDocumentationValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a documented class with a bare constant is found, a class with no doc comment at all is not',
-                        [
-                            'tests/Fixtures/ConstantDocBlocks/Lamps.php',
-                        ],
-                        [
-                            "16\tSTATUS_FILE",
-                            "31\tWATTS",
-                        ],
+                        ['tests/Fixtures/ConstantDocBlocks/Lamps.php'],
+                        ["16\tSTATUS_FILE", "31\tWATTS"],
                     ),
                 ];
             }

@@ -378,7 +378,9 @@ final readonly class SingleUseIfConditionScan extends CodeValidator
 
             public function test_the_tool_leaves_the_fixture_with_nothing_to_find(): void
             {
-                $found = self::findingsAfterTool(new IfConditionInliner(), SingleUseIfConditionScan::class, [self::FIXTURE]);
+                $found = self::findingsAfterTool(new IfConditionInliner(), SingleUseIfConditionScan::class, [
+                    self::FIXTURE,
+                ]);
 
                 $this->assertSame([], $found);
             }

@@ -24,18 +24,12 @@ final readonly class ContainerTypeBridge implements TypeBridge
     /**
      * The container's methods that give the object of the class they are named.
      */
-    private const array MAKE_METHODS = [
-        'make',
-        'makeWith',
-    ];
+    private const array MAKE_METHODS = ['make', 'makeWith'];
 
     /**
      * The functions that give the object of the class they are named.
      */
-    private const array MAKE_FUNCTIONS = [
-        'app',
-        'resolve',
-    ];
+    private const array MAKE_FUNCTIONS = ['app', 'resolve'];
 
     /**
      * The constant that names a class.

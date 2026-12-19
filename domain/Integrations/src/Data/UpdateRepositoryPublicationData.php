@@ -34,7 +34,10 @@ final class UpdateRepositoryPublicationData extends JournalData
      */
     public static function made(string $repository): self
     {
-        return self::from(['status' => RepositoryPublicationStatus::Pushing, 'repository' => $repository]);
+        return self::from([
+            'status' => RepositoryPublicationStatus::Pushing,
+            'repository' => $repository,
+        ]);
     }
 
     /**
@@ -50,6 +53,9 @@ final class UpdateRepositoryPublicationData extends JournalData
      */
     public static function failed(string $note): self
     {
-        return self::from(['status' => RepositoryPublicationStatus::Failed, 'note' => $note]);
+        return self::from([
+            'status' => RepositoryPublicationStatus::Failed,
+            'note' => $note,
+        ]);
     }
 }

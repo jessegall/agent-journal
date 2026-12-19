@@ -48,9 +48,7 @@ final class TraitAdder extends RefactorTool implements ArgumentReceiver
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->addTrait(...),
-        ];
+        return [$this->addTrait(...)];
     }
 
     /**

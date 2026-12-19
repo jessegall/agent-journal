@@ -28,7 +28,10 @@ final class AddProfileAgentToolTest extends EngineTestCase
             'actor' => $agent->getKey(),
         ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('agent_profiles', ['profile_id' => $profile->id, 'actor_id' => $agent->getKey()]);
+        $this->assertDatabaseHas('agent_profiles', [
+            'profile_id' => $profile->id,
+            'actor_id' => $agent->getKey(),
+        ]);
     }
 
     public function test_a_hidden_profile_is_refused(): void

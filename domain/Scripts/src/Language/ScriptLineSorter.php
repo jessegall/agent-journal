@@ -40,22 +40,10 @@ final class ScriptLineSorter
     public function add(ScriptPiece $piece): void
     {
         match ($piece->type) {
-            ScriptPieceType::Import => $this->imports = [
-                ...$this->imports,
-                ...$piece->lines,
-            ],
-            ScriptPieceType::GlobalScope => $this->globalScopes = [
-                ...$this->globalScopes,
-                ...$piece->lines,
-            ],
-            ScriptPieceType::Store => $this->stores = [
-                ...$this->stores,
-                ...$piece->lines,
-            ],
-            ScriptPieceType::LocalScope => $this->localScope = [
-                ...$this->localScope,
-                ...$piece->lines,
-            ],
+            ScriptPieceType::Import => $this->imports = [...$this->imports, ...$piece->lines],
+            ScriptPieceType::GlobalScope => $this->globalScopes = [...$this->globalScopes, ...$piece->lines],
+            ScriptPieceType::Store => $this->stores = [...$this->stores, ...$piece->lines],
+            ScriptPieceType::LocalScope => $this->localScope = [...$this->localScope, ...$piece->lines],
             ScriptPieceType::Block, ScriptPieceType::Other => $this->addBlock($piece->lines),
         };
     }
@@ -86,10 +74,7 @@ final class ScriptLineSorter
      */
     private function addBlock(array $lines): void
     {
-        $this->blocks[] = [
-            ...$this->localScope,
-            ...$lines,
-        ];
+        $this->blocks[] = [...$this->localScope, ...$lines];
 
         $this->localScope = [];
     }

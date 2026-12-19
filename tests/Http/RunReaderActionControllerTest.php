@@ -168,7 +168,10 @@ final class RunReaderActionControllerTest extends EngineTestCase
 
         $this->post($address, ['text' => 'Seen.']);
 
-        $this->assertDatabaseHas('comments', ['record' => $record, 'text' => 'Seen.']);
+        $this->assertDatabaseHas('comments', [
+            'record' => $record,
+            'text' => 'Seen.',
+        ]);
     }
 
     /**
@@ -186,12 +189,20 @@ final class RunReaderActionControllerTest extends EngineTestCase
 
         $address = ReaderActionAddress::withoutRecord($command);
 
-        $response = $this->from('/')->post($address, [...$values, 'weight' => 5, 'folder' => '/work/atlas']);
+        $response = $this->from('/')->post($address, [
+            ...$values,
+            'weight' => 5,
+            'folder' => '/work/atlas',
+        ]);
 
         $created = $model::query()->firstOrFail();
 
         $response->assertRedirect('/')->assertInertiaFlash('notice', $created->asResource()->createdNotice());
-        $this->assertDatabaseHas($created->getTable(), [...$values, 'id' => $created->getKey()]);
+
+        $this->assertDatabaseHas($created->getTable(), [
+            ...$values,
+            'id' => $created->getKey(),
+        ]);
     }
 
     public function test_a_new_record_that_names_its_page_opens_it(): void
@@ -241,13 +252,7 @@ final class RunReaderActionControllerTest extends EngineTestCase
         $script = "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND";
 
         return [
-            'rule' => [
-                CreateRuleCommand::class,
-                Rule::class,
-                [
-                    'text' => 'Write plain English.',
-                ],
-            ],
+            'rule' => [CreateRuleCommand::class, Rule::class, ['text' => 'Write plain English.']],
             'task' => [
                 CreateTaskCommand::class,
                 Task::class,
@@ -256,13 +261,7 @@ final class RunReaderActionControllerTest extends EngineTestCase
                     'brief' => 'It drops.',
                 ],
             ],
-            'memory' => [
-                CreateMemoryCommand::class,
-                Memory::class,
-                [
-                    'text' => 'Small steps.',
-                ],
-            ],
+            'memory' => [CreateMemoryCommand::class, Memory::class, ['text' => 'Small steps.']],
             'skill' => [
                 CreateSkillCommand::class,
                 Skill::class,
@@ -289,13 +288,7 @@ final class RunReaderActionControllerTest extends EngineTestCase
                     'source' => $script,
                 ],
             ],
-            'project' => [
-                CreateProjectCommand::class,
-                Project::class,
-                [
-                    'name' => 'Atlas',
-                ],
-            ],
+            'project' => [CreateProjectCommand::class, Project::class, ['name' => 'Atlas']],
         ];
     }
 

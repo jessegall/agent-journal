@@ -66,10 +66,7 @@ final readonly class PublicMethodStoryScan extends CodeValidator
     /**
      * The InteractsWithBus methods that run a child command.
      */
-    private const array CHILD_RUNNERS = [
-        'child',
-        'childResult',
-    ];
+    private const array CHILD_RUNNERS = ['child', 'childResult'];
 
     /**
      * The long method.
@@ -84,10 +81,7 @@ final readonly class PublicMethodStoryScan extends CodeValidator
     /**
      * The sections of a model whose methods create or change it.
      */
-    private const array CHANGE_SECTIONS = [
-        'Constructors',
-        'Mutations',
-    ];
+    private const array CHANGE_SECTIONS = ['Constructors', 'Mutations'];
 
     /**
      * The nodes that count as no statement: a clause of another statement, or an empty one.
@@ -103,13 +97,7 @@ final readonly class PublicMethodStoryScan extends CodeValidator
     /**
      * The starts of the names of PHP's array and string functions.
      */
-    private const array LIST_AND_TEXT_FUNCTION_STARTS = [
-        'array_',
-        'str',
-        'substr',
-        'mb_',
-        'preg_',
-    ];
+    private const array LIST_AND_TEXT_FUNCTION_STARTS = ['array_', 'str', 'substr', 'mb_', 'preg_'];
 
     /**
      * PHP's array and string functions whose names have no shared start.
@@ -175,10 +163,7 @@ final readonly class PublicMethodStoryScan extends CodeValidator
             $found = self::faultsOf($story);
             $isModelChange = in_array($story, $changes, true);
 
-            $faults = [
-                ...$faults,
-                ...$isModelChange ? self::withoutLength($found) : $found,
-            ];
+            $faults = [...$faults, ...$isModelChange ? self::withoutLength($found) : $found];
         }
 
         return $faults;
@@ -505,10 +490,7 @@ final readonly class PublicMethodStoryScan extends CodeValidator
      */
     private static function choosesBetweenCalls(Ternary $ternary): bool
     {
-        $choices = [
-            $ternary->if,
-            $ternary->else,
-        ];
+        $choices = [$ternary->if, $ternary->else];
 
         return array_all($choices, static fn (Node|null $choice = null): bool => $choice instanceof CallLike && ! TranslationCall::is($choice));
     }
@@ -596,10 +578,7 @@ final readonly class PublicMethodStoryScan extends CodeValidator
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
             public function test_every_public_method_reads_as_a_short_story_of_named_steps(): void
             {
-                $folders = [
-                    base_path('app'),
-                    ...DomainFileReader::domainCode(),
-                ];
+                $folders = [base_path('app'), ...DomainFileReader::domainCode()];
 
                 $faults = $this->faultsIn($folders);
 
@@ -616,31 +595,11 @@ final readonly class PublicMethodStoryScan extends CodeValidator
                 $locations = array_map($this->locationOf(...), $found);
 
                 $this->assertSame([
-                    [
-                        'PropsReader',
-                        18,
-                        'nested',
-                    ],
-                    [
-                        'PropsReader',
-                        18,
-                        'nested',
-                    ],
-                    [
-                        'PropsReader',
-                        23,
-                        'selected',
-                    ],
-                    [
-                        'PropsReader',
-                        26,
-                        'long',
-                    ],
-                    [
-                        'PropsReader',
-                        40,
-                        'nestedLong',
-                    ],
+                    ['PropsReader', 18, 'nested'],
+                    ['PropsReader', 18, 'nested'],
+                    ['PropsReader', 23, 'selected'],
+                    ['PropsReader', 26, 'long'],
+                    ['PropsReader', 40, 'nestedLong'],
                 ], $locations);
             }
 
@@ -702,11 +661,7 @@ final readonly class PublicMethodStoryScan extends CodeValidator
              */
             private function locationOf(array $match): array
             {
-                return [
-                    $match[1],
-                    (int) $match[2],
-                    $match[3],
-                ];
+                return [$match[1], (int) $match[2], $match[3]];
             }
         };
     }

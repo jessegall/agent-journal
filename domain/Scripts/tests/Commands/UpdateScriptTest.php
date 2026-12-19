@@ -117,15 +117,11 @@ final class UpdateScriptTest extends EngineTestCase
         $started = $script->source;
 
         $firstData = UpdateScriptData::from(
-            [
-                'source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  SEND \"theirs\"\nEND\n",
-            ],
+            ['source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  SEND \"theirs\"\nEND\n"],
         );
 
         $secondData = UpdateScriptData::from(
-            [
-                'source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  SEND \"mine\"\nEND\n",
-            ],
+            ['source' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  SEND \"mine\"\nEND\n"],
         );
 
         $this->dispatch(new UpdateScriptCommand($script->id, new Some($started), $firstData));
@@ -135,7 +131,10 @@ final class UpdateScriptTest extends EngineTestCase
             ScriptRefused::class,
         );
 
-        $this->assertDatabaseHas('scripts', ['id' => $script->id, 'source' => $firstData->source]);
+        $this->assertDatabaseHas('scripts', [
+            'id' => $script->id,
+            'source' => $firstData->source,
+        ]);
     }
 
     private function script(): ScriptResource
@@ -165,7 +164,10 @@ final class UpdateScriptTest extends EngineTestCase
 
         $this->dispatch(new UpdateScriptCommand($script->id, None::create(), $changedData));
 
-        $this->assertDatabaseHas('scripts', ['id' => $script->id, 'name' => 'Renamed']);
+        $this->assertDatabaseHas('scripts', [
+            'id' => $script->id,
+            'name' => 'Renamed',
+        ]);
     }
 
     public function test_a_rename_reads_no_competing_script(): void

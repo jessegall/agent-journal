@@ -48,11 +48,7 @@ final readonly class AutofillDomain implements ActionMarkProvider, DialogDraftPr
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [
-                AgentsDomain::class,
-                ChatDomain::class,
-                InboxesDomain::class,
-            ],
+            required: [AgentsDomain::class, ChatDomain::class, InboxesDomain::class],
         );
     }
 
@@ -65,10 +61,7 @@ final readonly class AutofillDomain implements ActionMarkProvider, DialogDraftPr
     #[Override]
     public function commands(): array
     {
-        return [
-            CreateDraftCommand::class,
-            UpdateDraftCommand::class,
-        ];
+        return [CreateDraftCommand::class, UpdateDraftCommand::class];
     }
 
     #[Override]
@@ -76,27 +69,19 @@ final readonly class AutofillDomain implements ActionMarkProvider, DialogDraftPr
     {
         $line = new MarkPreview(__('autofill.mark.request'), Icon::Records);
 
-        return [
-            new ActionDefinition('autofill', MarkStep::Request, $line, isDefault: true),
-        ];
+        return [new ActionDefinition('autofill', MarkStep::Request, $line, isDefault: true)];
     }
 
     #[Override]
     public function tools(): array
     {
-        return [
-            UpdateDraftTool::class,
-        ];
+        return [UpdateDraftTool::class];
     }
 
     #[Override]
     public function listeners(): array
     {
-        return [
-            DriverRunEnded::class => [
-                UnfilledDraftRefuser::class,
-            ],
-        ];
+        return [DriverRunEnded::class => [UnfilledDraftRefuser::class]];
     }
 
     #[Override]
@@ -108,17 +93,13 @@ final readonly class AutofillDomain implements ActionMarkProvider, DialogDraftPr
     #[Override]
     public function routes(): array
     {
-        return [
-            dirname(__DIR__).'/routes/web.php',
-        ];
+        return [dirname(__DIR__).'/routes/web.php'];
     }
 
     #[Override]
     public function recordTypes(): array
     {
-        return [
-            'draft' => Draft::class,
-        ];
+        return ['draft' => Draft::class];
     }
 
     #[Override]

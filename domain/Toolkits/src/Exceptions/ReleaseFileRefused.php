@@ -16,6 +16,8 @@ final class ReleaseFileRefused extends DomainRefusal
      */
     public static function digest(string $member): self
     {
-        return new self('toolkit.release_file_digest', __('toolkits.refused.release_file_digest', ['member' => $member]));
+        return new self('toolkit.release_file_digest', __('toolkits.refused.release_file_digest', [
+            'member' => $member,
+        ]));
     }
 }

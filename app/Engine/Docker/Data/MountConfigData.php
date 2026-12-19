@@ -67,7 +67,10 @@ final class MountConfigData extends JournalData
      */
     private static function volumeOptionsFor(string $subpath): VolumeOptionData
     {
-        return VolumeOptionData::from(['subpath' => $subpath, 'isNoCopy' => true]);
+        return VolumeOptionData::from([
+            'subpath' => $subpath,
+            'isNoCopy' => true,
+        ]);
     }
 
     /**

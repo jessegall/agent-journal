@@ -105,9 +105,6 @@ final class BreakOffStorageOperationTest extends EngineTestCase
 
         $this->dispatch(new CreateProjectStorageCommand($project->id));
 
-        return [
-            $project,
-            $project->allOperations()->sole()->id,
-        ];
+        return [$project, $project->allOperations()->sole()->id];
     }
 }

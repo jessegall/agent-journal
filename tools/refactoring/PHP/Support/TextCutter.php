@@ -55,16 +55,10 @@ final class TextCutter
         $after = substr($code, $end + 1, $lineEnd - $end - 1);
 
         if (Option::fromValue(trim($before))->isEmpty() && Option::fromValue(trim($after))->isEmpty()) {
-            return [
-                $lineStart,
-                $lineEnd,
-            ];
+            return [$lineStart, $lineEnd];
         }
 
-        return [
-            $start,
-            $end,
-        ];
+        return [$start, $end];
     }
 
     /**
@@ -81,24 +75,15 @@ final class TextCutter
         $rest = substr($code, $end + 1);
 
         if (preg_match('/^\s*,\s*/', $rest, $joint) === 1) {
-            return [
-                $start,
-                $end + strlen($joint[0]),
-            ];
+            return [$start, $end + strlen($joint[0])];
         }
 
         $head = substr($code, 0, $start);
 
         if (preg_match('/,\s*$/', $head, $joint) === 1) {
-            return [
-                $start - strlen($joint[0]),
-                $end,
-            ];
+            return [$start - strlen($joint[0]), $end];
         }
 
-        return [
-            $start,
-            $end,
-        ];
+        return [$start, $end];
     }
 }

@@ -40,9 +40,7 @@ final class LongCallBreaker extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->breakLines(...),
-        ];
+        return [$this->breakLines(...)];
     }
 
     /**
@@ -205,21 +203,13 @@ final class LongCallBreaker extends RefactorTool
             if (isset($closings[$index])) {
                 $pieces[] = "\n";
 
-                $pieces = [
-                    ...$pieces,
-                    ...$closings[$index],
-                ];
+                $pieces = [...$pieces, ...$closings[$index]];
             }
 
             if (isset($chainBreaks[$index])) {
                 $written = implode($pieces);
 
-                $pieces = [
-                    rtrim($written, ' '),
-                    "\n",
-                    ...$chainBreaks[$index],
-                    '    ',
-                ];
+                $pieces = [rtrim($written, ' '), "\n", ...$chainBreaks[$index], '    '];
             }
 
             $pieces[] = $token->text;
@@ -231,12 +221,7 @@ final class LongCallBreaker extends RefactorTool
             $argumentIndent = $indents[$index] ?? $commas[$index] ?? null;
 
             if ($argumentIndent !== null) {
-                $pieces = [
-                    ...$pieces,
-                    "\n",
-                    ...$argumentIndent,
-                    '    ',
-                ];
+                $pieces = [...$pieces, "\n", ...$argumentIndent, '    '];
 
                 $isAfterBreak = true;
             }
@@ -441,19 +426,7 @@ final class LongCallBreaker extends RefactorTool
                 && ! in_array($before->text, [')', ']', '}'], true);
         }
 
-        $keywords = [
-            T_IF,
-            T_ELSEIF,
-            T_WHILE,
-            T_FOR,
-            T_FOREACH,
-            T_SWITCH,
-            T_MATCH,
-            T_CATCH,
-            T_ECHO,
-            T_PRINT,
-            T_RETURN,
-        ];
+        $keywords = [T_IF, T_ELSEIF, T_WHILE, T_FOR, T_FOREACH, T_SWITCH, T_MATCH, T_CATCH, T_ECHO, T_PRINT, T_RETURN];
 
         if (in_array($before->id, $keywords, true)) {
             return false;
@@ -575,37 +548,27 @@ final class LongCallBreaker extends RefactorTool
                     new ToolFixtureCase(
                         'a call wider than the limit gets each argument on a line of its own',
                         new LongCallBreaker(),
-                        [
-                            'tests/Fixtures/RefactorTools/BreakLongCalls/Report.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/BreakLongCalls/Report.php'],
                     ),
                     new ToolFixtureCase(
                         'a long chain of method calls gets one call to a line',
                         new LongCallBreaker(),
-                        [
-                            'tests/Fixtures/RefactorTools/BreakLongCalls/Chain.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/BreakLongCalls/Chain.php'],
                     ),
                     new ToolFixtureCase(
                         'a call behind a text over several lines is indented from where the text starts',
                         new LongCallBreaker(),
-                        [
-                            'tests/Fixtures/RefactorTools/BreakLongCalls/Notice.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/BreakLongCalls/Notice.php'],
                     ),
                     new ToolFixtureCase(
                         'a long call with named arguments and an array over several lines gets each argument on a line of its own',
                         new LongCallBreaker(),
-                        [
-                            'tests/Fixtures/RefactorTools/BreakLongCalls/NamedCall.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/BreakLongCalls/NamedCall.php'],
                     ),
                     new ToolFixtureCase(
                         'a long condition is left for a user',
                         new LongCallBreaker(),
-                        [
-                            'tests/Fixtures/RefactorTools/BreakLongCalls/Condition.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/BreakLongCalls/Condition.php'],
                     ),
                 ];
             }

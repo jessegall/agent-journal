@@ -54,10 +54,7 @@ final readonly class ToolkitProbeRunner
     {
         $bytesLeft = self::BYTE_LIMIT;
 
-        $programs = [
-            AvailableProgram::ofDriver($driverProgram),
-            ...$work->programs,
-        ];
+        $programs = [AvailableProgram::ofDriver($driverProgram), ...$work->programs];
 
         foreach ($programs as $program) {
             $run = $this->runOf($program, $image, $work->deadline);
@@ -108,12 +105,7 @@ final readonly class ToolkitProbeRunner
         return new ContainerStart(
             image: $image->digest,
             name: $name,
-            command: [
-                self::SCRIPT,
-                $program->name,
-                $program->path,
-                ...$program->arguments,
-            ],
+            command: [self::SCRIPT, $program->name, $program->path, ...$program->arguments],
             limit: new Some(ContainerLimit::of(1.0, 1)),
         );
     }

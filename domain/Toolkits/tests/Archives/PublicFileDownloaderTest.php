@@ -31,19 +31,10 @@ final class PublicFileDownloaderTest extends EngineTestCase
         parent::setUp();
 
         $this->app->instance(DnsHostResolver::class, new NamedHostResolver([
-            'releases.example' => [
-                '93.184.215.14',
-            ],
-            'files.example' => [
-                '93.184.215.15',
-            ],
-            'inner.example' => [
-                '10.0.0.1',
-            ],
-            'mixed.example' => [
-                '93.184.215.14',
-                '127.0.0.1',
-            ],
+            'releases.example' => ['93.184.215.14'],
+            'files.example' => ['93.184.215.15'],
+            'inner.example' => ['10.0.0.1'],
+            'mixed.example' => ['93.184.215.14', '127.0.0.1'],
         ]));
     }
 
@@ -104,36 +95,16 @@ final class PublicFileDownloaderTest extends EngineTestCase
     public static function refusedLinks(): array
     {
         return [
-            'plain http' => [
-                'http://releases.example/tool.zip',
-            ],
-            'a file' => [
-                'file:///etc/passwd',
-            ],
-            'an inner address' => [
-                'https://inner.example/tool.zip',
-            ],
-            'a name with a public and an inner address' => [
-                'https://mixed.example/tool.zip',
-            ],
-            'a login in the link' => [
-                'https://user:secret@releases.example/tool.zip',
-            ],
-            'only a user name in the link' => [
-                'https://user@releases.example/tool.zip',
-            ],
-            'an address in place of a name' => [
-                'https://127.0.0.1/tool.zip',
-            ],
-            'two hosts in one link' => [
-                'https://releases.example\\@inner.example/tool.zip',
-            ],
-            'another port' => [
-                'https://releases.example:8443/tool.zip',
-            ],
-            'a name that leads nowhere' => [
-                'https://nowhere.example/tool.zip',
-            ],
+            'plain http' => ['http://releases.example/tool.zip'],
+            'a file' => ['file:///etc/passwd'],
+            'an inner address' => ['https://inner.example/tool.zip'],
+            'a name with a public and an inner address' => ['https://mixed.example/tool.zip'],
+            'a login in the link' => ['https://user:secret@releases.example/tool.zip'],
+            'only a user name in the link' => ['https://user@releases.example/tool.zip'],
+            'an address in place of a name' => ['https://127.0.0.1/tool.zip'],
+            'two hosts in one link' => ['https://releases.example\\@inner.example/tool.zip'],
+            'another port' => ['https://releases.example:8443/tool.zip'],
+            'a name that leads nowhere' => ['https://nowhere.example/tool.zip'],
         ];
     }
 

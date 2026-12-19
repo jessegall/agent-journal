@@ -61,10 +61,7 @@ final class RunAccountLoginTest extends EngineTestCase
 
         $this->assertSame(AccountLoginStatus::Connected, $login->status);
 
-        $this->assertSame([
-            'https://auth.openai.com/codex/device',
-            'FAKE-CODE1',
-        ], [
+        $this->assertSame(['https://auth.openai.com/codex/device', 'FAKE-CODE1'], [
             $login->challenge_url->get(),
             $login->challenge_code->get(),
         ]);
@@ -158,7 +155,10 @@ final class RunAccountLoginTest extends EngineTestCase
     {
         $claims = rtrim(strtr(base64_encode((string) json_encode(['email' => $email])), '+/', '-_'), '=');
 
-        return (string) json_encode(['tokens' => ['access_token' => 'fake', 'id_token' => "fake.{$claims}.fake"]]);
+        return (string) json_encode(['tokens' => [
+            'access_token' => 'fake',
+            'id_token' => "fake.{$claims}.fake",
+        ]]);
     }
 
     /**

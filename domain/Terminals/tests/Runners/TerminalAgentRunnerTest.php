@@ -125,9 +125,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $call = new HookCall(
             'UserPromptSubmit',
-            [
-                'prompt' => JournalPrompt::of(__('agents.states.held_notices.wake')),
-            ],
+            ['prompt' => JournalPrompt::of(__('agents.states.held_notices.wake'))],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),
@@ -175,9 +173,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $call = new HookCall(
             'UserPromptSubmit',
-            [
-                'prompt' => JournalPrompt::of(__('agents.states.held_notices.wake')),
-            ],
+            ['prompt' => JournalPrompt::of(__('agents.states.held_notices.wake'))],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),
@@ -237,9 +233,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $call = new HookCall(
             'UserPromptSubmit',
-            [
-                'prompt' => 'Go on.',
-            ],
+            ['prompt' => 'Go on.'],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),
@@ -256,9 +250,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $call = new HookCall(
             'SessionStart',
-            [
-                'source' => 'startup',
-            ],
+            ['source' => 'startup'],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),
@@ -282,9 +274,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $sessionCall = new HookCall(
             'SessionStart',
-            [
-                'source' => 'startup',
-            ],
+            ['source' => 'startup'],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),

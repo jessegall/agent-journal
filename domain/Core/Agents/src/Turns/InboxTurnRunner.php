@@ -116,10 +116,7 @@ final readonly class InboxTurnRunner
     {
         $folder = $this->folders->folderOf($actor);
 
-        $mounts = [
-            ...$this->uploads->mountsFor($actor),
-            ...$folder->mounts,
-        ];
+        $mounts = [...$this->uploads->mountsFor($actor), ...$folder->mounts];
 
         $settings = $agent->sessionSettingsFor($inboxId, $folder, $mounts);
 

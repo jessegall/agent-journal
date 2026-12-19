@@ -263,10 +263,7 @@ final class SendProjectTransferTest extends EngineTestCase
 
         $before = Process::path("{$root}/target")->run(['git', 'rev-parse', 'HEAD'])->throw()->output();
 
-        $environment = [
-            ...$this->historyEnvironment($root),
-            ...self::gitWithoutLog($root),
-        ];
+        $environment = [...$this->historyEnvironment($root), ...self::gitWithoutLog($root)];
 
         $result = Process::env($environment)->run(['sh', base_path(self::APPLY_SCRIPT)]);
         $after = Process::path("{$root}/target")->run(['git', 'rev-parse', 'HEAD'])->throw()->output();
@@ -359,9 +356,7 @@ final class SendProjectTransferTest extends EngineTestCase
 
         $data = ApplyProjectTransferData::from([
             'machineListDigest' => $digest,
-            'paths' => [
-                'README',
-            ],
+            'paths' => ['README'],
             'isSeparateCopy' => $isSeparateCopy,
             'includesHistory' => $includesHistory,
         ]);
@@ -389,10 +384,7 @@ final class SendProjectTransferTest extends EngineTestCase
 
         $startedOutputs = array_fill(0, count($docker->startedContainers), '');
 
-        $docker->containerOutputs = [
-            ...$startedOutputs,
-            ...$outputs,
-        ];
+        $docker->containerOutputs = [...$startedOutputs, ...$outputs];
 
         $job = new SendProjectTransfer($project->id, $transfer->operation_id->get());
 

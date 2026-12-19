@@ -64,18 +64,7 @@ final readonly class JournalReferenceValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.php',
-            '*.sh',
-            '*.ts',
-            '*.vue',
-            '*.js',
-            '*.py',
-            '*.css',
-            '*Dockerfile',
-            '*.conf',
-            '*.md',
-        ];
+        return ['*.php', '*.sh', '*.ts', '*.vue', '*.js', '*.py', '*.css', '*Dockerfile', '*.conf', '*.md'];
     }
 
     /**

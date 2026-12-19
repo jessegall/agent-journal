@@ -47,10 +47,7 @@ final readonly class LinkSetterValidator extends CodeValidator
     /**
      * The model bases whose relations the relation API gives setters.
      */
-    private const array GENERATED_BASES = [
-        RootModel::class,
-        ChildModel::class,
-    ];
+    private const array GENERATED_BASES = [RootModel::class, ChildModel::class];
 
     /**
      * The relation of a child to its root, which gets no setter.
@@ -179,10 +176,7 @@ final readonly class LinkSetterValidator extends CodeValidator
             $setter = $setters[$write['class']][$write['column']] ?? null;
 
             if ($setter !== null) {
-                $found[] = [
-                    $write,
-                    $setter,
-                ];
+                $found[] = [$write, $setter];
             }
         }
 
@@ -206,10 +200,7 @@ final readonly class LinkSetterValidator extends CodeValidator
             $target = self::targetOf($assign, $class, $made);
 
             if ($target === $class && self::isRecordId($assign->expr)) {
-                $writes[] = [
-                    $assign,
-                    $target,
-                ];
+                $writes[] = [$assign, $target];
             }
         }
 
@@ -387,9 +378,7 @@ final readonly class LinkSetterValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'ids of records written into linked columns of $this or a made model are found; a plain id, an unlinked column and a model of the engine are not',
-                        [
-                            'tests/Fixtures/LinkSetterValidator',
-                        ],
+                        ['tests/Fixtures/LinkSetterValidator'],
                         [
                             "tests/Fixtures/LinkSetterValidator/Models/Lamp.php:39\tTests\\Fixtures\\LinkSetterValidator\\Models\\Lamp::room_id is written by hand: use setRoom",
                             "tests/Fixtures/LinkSetterValidator/Models/Lamp.php:40\tTests\\Fixtures\\LinkSetterValidator\\Models\\Lamp::actor_id is written by hand: use setActor",

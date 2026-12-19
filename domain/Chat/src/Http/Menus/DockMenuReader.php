@@ -41,9 +41,6 @@ final readonly class DockMenuReader
     {
         $record = $this->records->findRecord(RecordReference::fromText($item->record));
 
-        return $record->map(static fn (Model $found): array => [
-            $item,
-            $found,
-        ]);
+        return $record->map(static fn (Model $found): array => [$item, $found]);
     }
 }

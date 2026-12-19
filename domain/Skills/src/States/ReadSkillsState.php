@@ -47,9 +47,7 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
     {
         $limit = $this->settings->numberOf(SkillsRootState::TOOL_USES_BEFORE_READING);
 
-        return [
-            new ToolUseCountdown($this, $limit, __('skills.states.read.refusal')),
-        ];
+        return [new ToolUseCountdown($this, $limit, __('skills.states.read.refusal'))];
     }
 
     /**

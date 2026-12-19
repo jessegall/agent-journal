@@ -17,23 +17,12 @@ final readonly class FrontendPathReader
     /**
      * The folders whose files are generated or only serve tests.
      */
-    private const array LEFT_OUT = [
-        'generated',
-        'routes',
-        'actions',
-        'wayfinder',
-        'testing',
-    ];
+    private const array LEFT_OUT = ['generated', 'routes', 'actions', 'wayfinder', 'testing'];
 
     /**
      * The endings of the names of files that are tests or type declarations.
      */
-    private const array LEFT_OUT_NAMES = [
-        '.test.ts',
-        '.spec.ts',
-        '.d.ts',
-        'Testing.ts',
-    ];
+    private const array LEFT_OUT_NAMES = ['.test.ts', '.spec.ts', '.d.ts', 'Testing.ts'];
 
     /**
      * Whether the file is a test, a type declaration, or lies in a generated or testing folder.

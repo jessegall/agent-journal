@@ -64,21 +64,9 @@ final class PreviewProjectTransferTest extends EngineTestCase
         $this->assertSame(trim($head), $stored->base->get());
 
         $this->assertSame([
-            [
-                'README',
-                'changed',
-                'contents',
-            ],
-            [
-                'run.sh',
-                'changed',
-                'mode',
-            ],
-            [
-                'shared.txt',
-                'changed_on_both_sides',
-                'contents',
-            ],
+            ['README', 'changed', 'contents'],
+            ['run.sh', 'changed', 'mode'],
+            ['shared.txt', 'changed_on_both_sides', 'contents'],
         ], $sending);
 
         $this->assertSame([['shared.txt', 'changed_on_both_sides', 'contents']], $getting);
@@ -163,10 +151,6 @@ final class PreviewProjectTransferTest extends EngineTestCase
     {
         $mode = $change->isModeOnly ? 'mode' : 'contents';
 
-        return [
-            $change->path,
-            $change->type->value,
-            $mode,
-        ];
+        return [$change->path, $change->type->value, $mode];
     }
 }

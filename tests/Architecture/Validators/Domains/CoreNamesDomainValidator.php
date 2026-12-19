@@ -47,9 +47,7 @@ final readonly class CoreNamesDomainValidator extends CodeValidator
     #[Override]
     public function codeFiles(): array
     {
-        return [
-            base_path('tests/Architecture/Support/CoreDomainText.php'),
-        ];
+        return [base_path('tests/Architecture/Support/CoreDomainText.php')];
     }
 
     /**

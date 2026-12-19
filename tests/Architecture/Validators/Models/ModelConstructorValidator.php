@@ -73,7 +73,9 @@ final readonly class ModelConstructorValidator extends CodeValidator
             public function fixtures(): array
             {
                 return [
-                    new FixtureCase('a static method that saves one new row under another name is found', ['tests/Fixtures/ModelConstructorValidator/Planet.php'], ["11\tPlanet::make"]),
+                    new FixtureCase('a static method that saves one new row under another name is found', ['tests/Fixtures/ModelConstructorValidator/Planet.php'], [
+                        "11\tPlanet::make",
+                    ]),
                     new FixtureCase('a create, a find-or-make and an instance method are kept', ['tests/Fixtures/ModelConstructorValidator/Star.php'], []),
                 ];
             }

@@ -51,7 +51,10 @@ final class UpdateDraftData extends JournalData
             ];
         }
 
-        return self::validateAndCreate(['status' => DialogDraftStatus::Filled, 'values' => $values]);
+        return self::validateAndCreate([
+            'status' => DialogDraftStatus::Filled,
+            'values' => $values,
+        ]);
     }
 
     /**

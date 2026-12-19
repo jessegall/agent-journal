@@ -42,9 +42,7 @@ final class ScriptEvaluation implements ScriptRun
      *
      * @var list<array<string, mixed>>
      */
-    private array $frames = [
-        [],
-    ];
+    private array $frames = [[]];
 
     /**
      * @param  array<string, mixed>  $objects
@@ -157,9 +155,7 @@ final class ScriptEvaluation implements ScriptRun
         $registered = $this->names->pageOf($name);
 
         if ($registered->isEmpty()) {
-            return [
-                new ContextLine($this->names->pageProblemWith($name)),
-            ];
+            return [new ContextLine($this->names->pageProblemWith($name))];
         }
 
         return $this->addressOf($registered->get()->page, $value)->map(self::openingsOf(...))->getOrElse([]);
@@ -188,9 +184,7 @@ final class ScriptEvaluation implements ScriptRun
      */
     private static function openingsOf(string $address): array
     {
-        return [
-            new OpenScriptPageCommand(OpenScriptPageData::from(['address' => $address])),
-        ];
+        return [new OpenScriptPageCommand(OpenScriptPageData::from(['address' => $address]))];
     }
 
     /**
@@ -236,9 +230,7 @@ final class ScriptEvaluation implements ScriptRun
     {
         $first = Reflector::of($valuesClass)->properties()[0]->name();
 
-        return [
-            $first => $value,
-        ];
+        return [$first => $value];
     }
 
     /**

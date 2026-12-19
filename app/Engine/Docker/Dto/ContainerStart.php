@@ -160,7 +160,10 @@ final class ContainerStart extends JournalDto
      */
     public function asDockerDaemonOn(string $containerId): self
     {
-        return clone ($this, ['runsDocker' => true, 'networkOf' => new Some($containerId)]);
+        return clone ($this, [
+            'runsDocker' => true,
+            'networkOf' => new Some($containerId),
+        ]);
     }
 
     /**
@@ -182,7 +185,11 @@ final class ContainerStart extends JournalDto
             self::PROBE_LABEL => 'yes',
         ];
 
-        return clone ($this, ['isOffline' => true, 'hasBoundedLogs' => true, 'labels' => $labels]);
+        return clone ($this, [
+            'isOffline' => true,
+            'hasBoundedLogs' => true,
+            'labels' => $labels,
+        ]);
     }
 
     /**

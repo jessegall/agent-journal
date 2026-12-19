@@ -92,7 +92,10 @@ abstract class ImagesPageLayout extends ToolkitsPageLayout
         }
 
         return [
-            ReaderSectionData::from(['title' => __('toolkits.images.bare_profiles.title'), 'lines' => $profiles]),
+            ReaderSectionData::from([
+                'title' => __('toolkits.images.bare_profiles.title'),
+                'lines' => $profiles,
+            ]),
         ];
     }
 
@@ -102,11 +105,7 @@ abstract class ImagesPageLayout extends ToolkitsPageLayout
     #[Override]
     protected function resultReloadSignals(): array
     {
-        return [
-            ToolkitBuildEvent::class,
-            ToolkitSelectionEvent::class,
-            ProfileEvent::class,
-        ];
+        return [ToolkitBuildEvent::class, ToolkitSelectionEvent::class, ProfileEvent::class];
     }
 
     /**

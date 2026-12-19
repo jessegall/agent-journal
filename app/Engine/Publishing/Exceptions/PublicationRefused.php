@@ -24,7 +24,9 @@ final class PublicationRefused extends DomainRefusal
      */
     public static function duplicate(string $path): self
     {
-        return new self('publication.duplicate', __('core.engine.publishing.publication_refused.duplicate', ['path' => $path]));
+        return new self('publication.duplicate', __('core.engine.publishing.publication_refused.duplicate', [
+            'path' => $path,
+        ]));
     }
 
     /**
@@ -32,6 +34,8 @@ final class PublicationRefused extends DomainRefusal
      */
     public static function notSelected(string $digest): self
     {
-        return new self('publication.not_selected', __('core.engine.publishing.publication_refused.not_selected', ['version' => $digest]));
+        return new self('publication.not_selected', __('core.engine.publishing.publication_refused.not_selected', [
+            'version' => $digest,
+        ]));
     }
 }

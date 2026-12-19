@@ -491,25 +491,23 @@ final readonly class InlineArgumentScan extends CodeValidator
                 $actual = array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found);
 
                 $this->assertSame(
-                    [
-                        'CopyService:16',
-                        'CopyService:24',
-                        'CopyService:29',
-                        'CopyService:69',
-                        'CopyService:77',
-                    ],
+                    ['CopyService:16', 'CopyService:24', 'CopyService:29', 'CopyService:69', 'CopyService:77'],
                     $actual,
                 );
             }
 
             public function test_the_tool_moves_every_inline_argument_of_the_fixture(): void
             {
-                $this->assertSame([], self::findingsAfterTool(new ArgumentHoister(), InlineArgumentScan::class, [self::FIXTURE]));
+                $this->assertSame([], self::findingsAfterTool(new ArgumentHoister(), InlineArgumentScan::class, [
+                    self::FIXTURE,
+                ]));
             }
 
             public function test_the_tool_leaves_calls_with_plain_arguments_and_moves_the_others(): void
             {
-                $left = self::findingsAfterTool(new ArgumentHoister(), InlineArgumentScan::class, ['tests/Fixtures/InlineArgumentsPlain']);
+                $left = self::findingsAfterTool(new ArgumentHoister(), InlineArgumentScan::class, [
+                    'tests/Fixtures/InlineArgumentsPlain',
+                ]);
 
                 $this->assertSame([
                     [

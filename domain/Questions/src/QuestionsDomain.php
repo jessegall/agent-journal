@@ -59,13 +59,8 @@ final readonly class QuestionsDomain implements ActionMarkProvider, Domain, Menu
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [
-                AgentsDomain::class,
-                InboxesDomain::class,
-            ],
-            optional: [
-                ChatDomain::class,
-            ],
+            required: [AgentsDomain::class, InboxesDomain::class],
+            optional: [ChatDomain::class],
         );
     }
 
@@ -130,27 +125,19 @@ final readonly class QuestionsDomain implements ActionMarkProvider, Domain, Menu
     #[Override]
     public function screens(): array
     {
-        return [
-            QuestionsIndexPage::class,
-            QuestionShowPage::class,
-            QuestionsChatPage::class,
-        ];
+        return [QuestionsIndexPage::class, QuestionShowPage::class, QuestionsChatPage::class];
     }
 
     #[Override]
     public function menuExtensions(): array
     {
-        return [
-            QuestionChatMenuExtension::class,
-        ];
+        return [QuestionChatMenuExtension::class];
     }
 
     #[Override]
     public function recordTypes(): array
     {
-        return [
-            'question' => Question::class,
-        ];
+        return ['question' => Question::class];
     }
 
     #[Override]
@@ -180,16 +167,12 @@ final readonly class QuestionsDomain implements ActionMarkProvider, Domain, Menu
     #[Override]
     public function recordCards(): array
     {
-        return [
-            QuestionCard::class,
-        ];
+        return [QuestionCard::class];
     }
 
     #[Override]
     public function scriptTriggers(): array
     {
-        return [
-            QuestionCreatedTrigger::class,
-        ];
+        return [QuestionCreatedTrigger::class];
     }
 }

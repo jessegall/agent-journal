@@ -29,9 +29,7 @@ final class ConstantDocumentationWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->documentConstants(...),
-        ];
+        return [$this->documentConstants(...)];
     }
 
     /**
@@ -122,9 +120,7 @@ final class ConstantDocumentationWriter extends RefactorTool
                     new ToolFixtureCase(
                         'Each bare constant of a documented class gets a doc comment that names it; a class with none keeps none.',
                         new ConstantDocumentationWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/ConstantDocBlocks/Lamps.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/ConstantDocBlocks/Lamps.php'],
                     ),
                 ];
             }

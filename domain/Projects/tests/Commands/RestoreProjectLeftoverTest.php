@@ -82,9 +82,6 @@ final class RestoreProjectLeftoverTest extends EngineTestCase
 
         $deleted = $this->dispatch(new DeleteProjectCommand($project->id, DeleteProjectData::from([])));
 
-        return [
-            ProjectLeftover::query()->findOrFail($deleted->id),
-            $backup,
-        ];
+        return [ProjectLeftover::query()->findOrFail($deleted->id), $backup];
     }
 }

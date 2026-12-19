@@ -71,10 +71,7 @@ final readonly class CodeIndex
 
             foreach ($fact->links as $linked) {
                 foreach ($linked as $class) {
-                    $links[$class] = [
-                        ...$links[$class] ?? [],
-                        ...array_diff($linked, [$class]),
-                    ];
+                    $links[$class] = [...$links[$class] ?? [], ...array_diff($linked, [$class])];
                 }
             }
 

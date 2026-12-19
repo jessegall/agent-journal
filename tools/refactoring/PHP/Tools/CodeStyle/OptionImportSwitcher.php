@@ -22,9 +22,7 @@ final class OptionImportSwitcher extends RefactorTool
     /**
      * The words of the files that import the library.
      */
-    private const array MENTIONS = [
-        'PhpOption\\',
-    ];
+    private const array MENTIONS = ['PhpOption\\'];
 
     // ----------[ Steps ]----------
 
@@ -34,9 +32,7 @@ final class OptionImportSwitcher extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->switchImports(...),
-        ];
+        return [$this->switchImports(...)];
     }
 
     /**
@@ -83,9 +79,7 @@ final class OptionImportSwitcher extends RefactorTool
                     new ToolFixtureCase(
                         'the library\'s Option, Some and None imported become the engine\'s',
                         new OptionImportSwitcher(),
-                        [
-                            'tests/Fixtures/RefactorTools/OptionImports/Lamp.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/OptionImports/Lamp.php'],
                     ),
                 ];
             }

@@ -21,12 +21,7 @@ final class TimeTextWriter extends RefactorTool
     /**
      * The words of the files that can hold such an assignment.
      */
-    private const array MENTIONS = [
-        'toIso8601String',
-        '->format(',
-        'toDateString',
-        'toDateTimeString',
-    ];
+    private const array MENTIONS = ['toIso8601String', '->format(', 'toDateString', 'toDateTimeString'];
 
     // ----------[ Steps ]----------
 
@@ -36,9 +31,7 @@ final class TimeTextWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->giveTimes(...),
-        ];
+        return [$this->giveTimes(...)];
     }
 
     /**
@@ -77,9 +70,7 @@ final class TimeTextWriter extends RefactorTool
                     new ToolFixtureCase(
                         'a time column given a text is given the time',
                         new TimeTextWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/TimeTexts/Lease.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/TimeTexts/Lease.php'],
                     ),
                 ];
             }

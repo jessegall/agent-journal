@@ -50,7 +50,9 @@ final class ShellLineControllerTest extends EngineTestCase
     {
         $this->runWithRewrite();
 
-        $response = $this->postJson('/shell-lines', ['command' => self::COMMAND], ['Authorization' => 'Bearer '.self::TOKEN]);
+        $response = $this->postJson('/shell-lines', ['command' => self::COMMAND], [
+            'Authorization' => 'Bearer '.self::TOKEN,
+        ]);
 
         $response->assertOk();
         $this->assertSame(self::WRAPPED, $response->getContent());
@@ -115,7 +117,10 @@ final class ShellLineControllerTest extends EngineTestCase
 
         $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf(self::TOKEN), StreamJsonDriver::class, workingFolder: None::create()));
 
-        $segments = [WrappedSegmentData::from(['id' => '01JSEGMENTAAAAAAAAAAAAAAAA', 'text' => 'npm ci'])];
+        $segments = [WrappedSegmentData::from([
+            'id' => '01JSEGMENTAAAAAAAAAAAAAAAA',
+            'text' => 'npm ci',
+        ])];
 
         $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_1', self::COMMAND, self::WRAPPED, $segments));
     }

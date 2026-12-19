@@ -122,10 +122,7 @@ final readonly class VueElement
         $all = [$this];
 
         foreach ($this->elements() as $element) {
-            $all = [
-                ...$all,
-                ...$element->withDescendants(),
-            ];
+            $all = [...$all, ...$element->withDescendants()];
         }
 
         return $all;

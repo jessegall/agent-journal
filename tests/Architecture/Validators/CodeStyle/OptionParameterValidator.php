@@ -33,17 +33,12 @@ final readonly class OptionParameterValidator extends CodeValidator
     /**
      * The Option classes a parameter may be typed with, the engine's and the library's.
      */
-    private const array OPTION_CLASSES = [
-        'App\Engine\Options\Option',
-        'PhpOption\Option',
-    ];
+    private const array OPTION_CLASSES = ['App\Engine\Options\Option', 'PhpOption\Option'];
 
     /**
      * The None classes a default may make.
      */
-    private const array NONE_CLASSES = [
-        'App\Engine\Options\None',
-    ];
+    private const array NONE_CLASSES = ['App\Engine\Options\None'];
 
     /**
      * The base classes whose constructor order is the order of their values on the wire.
@@ -163,19 +158,9 @@ final readonly class OptionParameterValidator extends CodeValidator
             }
 
             if ($position < $lastPlain) {
-                $found[] = [
-                    $className,
-                    $method,
-                    $parameter,
-                    'stands before a parameter that is no Option',
-                ];
+                $found[] = [$className, $method, $parameter, 'stands before a parameter that is no Option'];
             } elseif (! $endsWithData && ! self::defaultsToNone($parameter)) {
-                $found[] = [
-                    $className,
-                    $method,
-                    $parameter,
-                    'has no default of new None()',
-                ];
+                $found[] = [$className, $method, $parameter, 'has no default of new None()'];
             }
         }
 
@@ -308,9 +293,7 @@ final readonly class OptionParameterValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'an Option before another parameter or without its default is found; a method in order, an override and a Data are not',
-                        [
-                            'tests/Fixtures/OptionParameters/Lamp.php',
-                        ],
+                        ['tests/Fixtures/OptionParameters/Lamp.php'],
                         [
                             "18\tTests\\Fixtures\\OptionParameters\\Lamp::light \$shade stands before a parameter that is no Option",
                             "26\tTests\\Fixtures\\OptionParameters\\Lamp::dim \$shade has no default of new None()",

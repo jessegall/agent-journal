@@ -57,11 +57,7 @@ final class ApiResourceWriter extends RefactorTool
     /**
      * The native return types that hold several values, whose items are mapped to their resources.
      */
-    private const array HOLDERS = [
-        Option::class,
-        self::LIST,
-        self::MODEL_LIST,
-    ];
+    private const array HOLDERS = [Option::class, self::LIST, self::MODEL_LIST];
 
     /**
      * The list a method gives back resources in.
@@ -376,10 +372,7 @@ final class ApiResourceWriter extends RefactorTool
         $documentedNames = self::fullNamesIn($documented, $file);
         $nativeNames = $native === null ? [] : [$native];
 
-        foreach ([
-            ...$nativeNames,
-            ...$documentedNames,
-        ] as $name) {
+        foreach ([...$nativeNames, ...$documentedNames] as $name) {
             if (isset($resources->resources[$name])) {
                 return $name;
             }
@@ -524,9 +517,7 @@ final class ApiResourceWriter extends RefactorTool
 
         $mapper = new ArrowFunction([
             'static' => true,
-            'params' => [
-                $item,
-            ],
+            'params' => [$item],
             'returnType' => self::nameOf($resource),
             'expr' => new MethodCall($variable, 'asResource'),
         ]);

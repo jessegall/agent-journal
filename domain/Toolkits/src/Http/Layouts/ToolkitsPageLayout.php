@@ -89,11 +89,7 @@ abstract class ToolkitsPageLayout extends ListPageLayout
     #[Override]
     final protected function dialogs(): array
     {
-        return [
-            ...ToolkitEditorData::dialogs(),
-            ToolEditorData::dialog(),
-            ToolkitArchiveFormData::dialog(),
-        ];
+        return [...ToolkitEditorData::dialogs(), ToolEditorData::dialog(), ToolkitArchiveFormData::dialog()];
     }
 
     /**

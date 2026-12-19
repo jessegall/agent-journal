@@ -58,11 +58,7 @@ final class RunToolkitBuildTest extends EngineTestCase
     {
         $this->importCatalogue('two-steps');
 
-        $this->docker()->containerExitCodes = [
-            0,
-            0,
-            127,
-        ];
+        $this->docker()->containerExitCodes = [0, 0, 127];
 
         $this->requestBuild(['both-kit@1']);
 

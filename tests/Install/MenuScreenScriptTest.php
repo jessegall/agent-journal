@@ -120,11 +120,7 @@ final class MenuScreenScriptTest extends EngineTestCase
         ];
 
         $screen = [
-            'screen' => [
-                'sections' => [
-                    $list,
-                ],
-            ],
+            'screen' => ['sections' => [$list]],
             'focus' => 'first',
         ];
 
@@ -156,11 +152,7 @@ final class MenuScreenScriptTest extends EngineTestCase
         ];
 
         $screen = [
-            'screen' => [
-                'sections' => [
-                    $list,
-                ],
-            ],
+            'screen' => ['sections' => [$list]],
             'focus' => 'only',
         ];
 
@@ -177,9 +169,7 @@ final class MenuScreenScriptTest extends EngineTestCase
         $note = [
             'type' => 'text',
             'look' => 'boxed',
-            'lines' => [
-                'Point your proxy at {field.address}.',
-            ],
+            'lines' => ['Point your proxy at {field.address}.'],
         ];
 
         $field = [
@@ -192,12 +182,7 @@ final class MenuScreenScriptTest extends EngineTestCase
         ];
 
         $screen = [
-            'screen' => [
-                'sections' => [
-                    $note,
-                    $field,
-                ],
-            ],
+            'screen' => ['sections' => [$note, $field]],
             'focus' => 'address',
         ];
 
@@ -227,12 +212,7 @@ final class MenuScreenScriptTest extends EngineTestCase
         ];
 
         $screen = [
-            'screen' => [
-                'sections' => [
-                    $note,
-                    $field,
-                ],
-            ],
+            'screen' => ['sections' => [$note, $field]],
             'focus' => 'folder',
         ];
 
@@ -435,9 +415,7 @@ final class MenuScreenScriptTest extends EngineTestCase
                     ],
                     [
                         'type' => 'text',
-                        'lines' => [
-                            self::STEPS_LINE,
-                        ],
+                        'lines' => [self::STEPS_LINE],
                     ],
                     [
                         'type' => 'details',
@@ -509,7 +487,10 @@ final class MenuScreenScriptTest extends EngineTestCase
     {
         $docker = $this->world();
 
-        $docker->run($this->script(), ['RELEASE' => dirname(__DIR__, 2), 'STEP' => 'chosen']);
+        $docker->run($this->script(), [
+            'RELEASE' => dirname(__DIR__, 2),
+            'STEP' => 'chosen',
+        ]);
 
         $drawn = (string) file_get_contents("{$docker->home}/drawn");
 
@@ -520,8 +501,17 @@ final class MenuScreenScriptTest extends EngineTestCase
     public function test_a_pressed_button_waits_with_the_loading_text_in_place_of_its_buttons_and_keys(): void
     {
         $screen = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/resources/terminal/browser/open-page.json'), true);
-        $waiting = $this->drawnScreen(80, 24, ['screen' => $screen, 'focus' => 'open', 'pending' => true]);
-        $shown = $this->drawnScreen(80, 24, ['screen' => $screen, 'focus' => 'open']);
+
+        $waiting = $this->drawnScreen(80, 24, [
+            'screen' => $screen,
+            'focus' => 'open',
+            'pending' => true,
+        ]);
+
+        $shown = $this->drawnScreen(80, 24, [
+            'screen' => $screen,
+            'focus' => 'open',
+        ]);
 
         $this->assertStringContainsString(__('core.terminal_menus.waiting_text'), $waiting);
         $this->assertStringNotContainsString('Open ]', $waiting);
@@ -671,10 +661,7 @@ final class MenuScreenScriptTest extends EngineTestCase
             'SCREEN' => 'install-failure',
             'VALUES' => json_encode([
                 'failed_title' => 'Stopped',
-                'details' => [
-                    'first',
-                    'second',
-                ],
+                'details' => ['first', 'second'],
             ], JSON_THROW_ON_ERROR),
         ]);
 
@@ -695,7 +682,11 @@ final class MenuScreenScriptTest extends EngineTestCase
             \e[32mFROM alpine \u{2713} fertig\e[0m
             LOG;
 
-        $docker->run($this->script(), ['RELEASE' => dirname(__DIR__, 2), 'STEP' => 'details', 'LOG_TEXT' => $log]);
+        $docker->run($this->script(), [
+            'RELEASE' => dirname(__DIR__, 2),
+            'STEP' => 'details',
+            'LOG_TEXT' => $log,
+        ]);
 
         $lines = json_decode((string) file_get_contents("{$docker->home}/result"), true, flags: JSON_THROW_ON_ERROR);
 
@@ -788,11 +779,7 @@ final class MenuScreenScriptTest extends EngineTestCase
     {
         $state = $this->pressedOn('install-location', ['ctrl+x', 'f5']);
 
-        $this->assertSame([
-            'folder',
-            self::LOCATION['folder'],
-            null,
-        ], [
+        $this->assertSame(['folder', self::LOCATION['folder'], null], [
             $state['focus'],
             $state['values']['folder'],
             $state['result'],
@@ -839,7 +826,10 @@ final class MenuScreenScriptTest extends EngineTestCase
             ],
         ];
 
-        $values = json_encode(['project' => 'atlas', 'running' => $running], JSON_THROW_ON_ERROR);
+        $values = json_encode([
+            'project' => 'atlas',
+            'running' => $running,
+        ], JSON_THROW_ON_ERROR);
 
         $docker->run($this->script(), [
             'RELEASE' => dirname(__DIR__, 2),
@@ -861,14 +851,7 @@ final class MenuScreenScriptTest extends EngineTestCase
 
         $values = json_encode([
             'project' => 'atlas',
-            'servers' => [
-                [
-                    'name' => 'first',
-                ],
-                [
-                    'name' => 'second',
-                ],
-            ],
+            'servers' => [['name' => 'first'], ['name' => 'second']],
         ], JSON_THROW_ON_ERROR);
 
         $docker->run($this->script(), [
@@ -906,7 +889,11 @@ final class MenuScreenScriptTest extends EngineTestCase
     {
         $docker = $this->world();
 
-        $docker->run($this->script(), ['RELEASE' => dirname(__DIR__, 2), 'STEP' => 'input', 'SCREEN' => $screen]);
+        $docker->run($this->script(), [
+            'RELEASE' => dirname(__DIR__, 2),
+            'STEP' => 'input',
+            'SCREEN' => $screen,
+        ]);
 
         return trim((string) file_get_contents("{$docker->home}/result"));
     }
@@ -918,7 +905,11 @@ final class MenuScreenScriptTest extends EngineTestCase
     {
         $docker = $this->world();
 
-        $docker->run($this->script(), ['RELEASE' => dirname(__DIR__, 2), 'STEP' => 'enter', 'SCREEN' => $screen]);
+        $docker->run($this->script(), [
+            'RELEASE' => dirname(__DIR__, 2),
+            'STEP' => 'enter',
+            'SCREEN' => $screen,
+        ]);
 
         return trim((string) file_get_contents("{$docker->home}/result"));
     }
@@ -1027,7 +1018,11 @@ final class MenuScreenScriptTest extends EngineTestCase
     {
         $docker = $this->world();
 
-        $docker->run($this->script(), ['RELEASE' => dirname(__DIR__, 2), 'TERM' => 'xterm', ...$environment]);
+        $docker->run($this->script(), [
+            'RELEASE' => dirname(__DIR__, 2),
+            'TERM' => 'xterm',
+            ...$environment,
+        ]);
 
         return (string) file_get_contents("{$docker->home}/typescript");
     }

@@ -21,10 +21,7 @@ final class ExecRun extends OneShotRun
      * The options every call takes after its model: no git checkout requested, and no approval or sandbox in the
      * agent's own container.
      */
-    private const array OPTIONS = [
-        '--skip-git-repo-check',
-        '--dangerously-bypass-approvals-and-sandbox',
-    ];
+    private const array OPTIONS = ['--skip-git-repo-check', '--dangerously-bypass-approvals-and-sandbox'];
 
     /**
      * The prompt from input.
@@ -63,20 +60,10 @@ final class ExecRun extends OneShotRun
         ];
 
         if ($this->sessionId->isEmpty()) {
-            return [
-                'exec',
-                ...$options,
-                self::PROMPT_FROM_INPUT,
-            ];
+            return ['exec', ...$options, self::PROMPT_FROM_INPUT];
         }
 
-        return [
-            'exec',
-            'resume',
-            ...$options,
-            $this->sessionId(),
-            self::PROMPT_FROM_INPUT,
-        ];
+        return ['exec', 'resume', ...$options, $this->sessionId(), self::PROMPT_FROM_INPUT];
     }
 
     /**

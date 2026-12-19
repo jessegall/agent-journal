@@ -52,7 +52,10 @@ final class ActAsSignedInUserTest extends EngineTestCase
      */
     private static function callOf(string $tool, array $arguments): array
     {
-        return self::requestOf('tools/call', ['name' => $tool, 'arguments' => $arguments]);
+        return self::requestOf('tools/call', [
+            'name' => $tool,
+            'arguments' => $arguments,
+        ]);
     }
 
     /**

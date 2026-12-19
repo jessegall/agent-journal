@@ -31,10 +31,7 @@ final readonly class FluentChainValidator extends CodeValidator
     /**
      * Action words that carry a subject's word as the scope action word of that subject itself.
      */
-    private const array SCOPE_VERBS = [
-        'runTestHost',
-        'testHost',
-    ];
+    private const array SCOPE_VERBS = ['runTestHost', 'testHost'];
 
     // ----------[ Rule ]----------
 
@@ -53,10 +50,7 @@ final readonly class FluentChainValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('app'),
-            base_path('tests/Support'),
-        ];
+        return [base_path('app'), base_path('tests/Support')];
     }
 
     /**

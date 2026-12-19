@@ -26,7 +26,10 @@ trait SeedsLinks
      */
     private function waitingProject(Actor $actor, string $folder = '/projects/journal'): array
     {
-        $data = CreateProjectData::from(['name' => 'Journal', 'folder' => $folder]);
+        $data = CreateProjectData::from([
+            'name' => 'Journal',
+            'folder' => $folder,
+        ]);
 
         return $this->waitingProjectOf($actor, $data);
     }
@@ -70,10 +73,7 @@ trait SeedsLinks
 
         $project = Project::query()->findOrFail($created->id);
 
-        return [
-            $project,
-            $this->linkOf($project)->oneTimeCode()->get(),
-        ];
+        return [$project, $this->linkOf($project)->oneTimeCode()->get()];
     }
 
     /**

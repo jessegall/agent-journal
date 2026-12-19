@@ -60,7 +60,11 @@ final readonly class DocumentsApi implements DomainApi
      */
     public function create(string $title, Option $abstract = new None(), Option $body = new None()): DocumentResource
     {
-        $data = CreateDocumentData::from(['title' => $title, 'abstract' => $abstract, 'body' => $body]);
+        $data = CreateDocumentData::from([
+            'title' => $title,
+            'abstract' => $abstract,
+            'body' => $body,
+        ]);
 
         return $this->commands->dispatch(new CreateDocumentCommand($data));
     }

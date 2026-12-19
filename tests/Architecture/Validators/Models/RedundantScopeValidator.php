@@ -192,14 +192,8 @@ final readonly class RedundantScopeValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a scope that only repeats a key or time method is found; one that filters on more is not',
-                        [
-                            'tests/Fixtures/RedundantScopes',
-                        ],
-                        [
-                            "13\tBook::withId\twhereKey",
-                            "19\tBook::withIds\twhereKey",
-                            "25\tBook::newestFirst\tlatest",
-                        ],
+                        ['tests/Fixtures/RedundantScopes'],
+                        ["13\tBook::withId\twhereKey", "19\tBook::withIds\twhereKey", "25\tBook::newestFirst\tlatest"],
                     ),
                 ];
             }

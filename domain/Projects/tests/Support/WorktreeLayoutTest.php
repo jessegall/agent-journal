@@ -20,15 +20,15 @@ final class WorktreeLayoutTest extends EngineTestCase
 
         $this->assertEquals(Mount::writable('journal-copy-2', '/projects/worktrees/s2'), $worktree);
 
-        $this->assertSame([
-            'journal-project-1',
-            WorktreeLayout::COMMON_FOLDER,
-        ], [
+        $this->assertSame(['journal-project-1', WorktreeLayout::COMMON_FOLDER], [
             $configured['Source'],
             $configured['Target'],
         ]);
 
-        $this->assertEquals(['Subpath' => '.git', 'NoCopy' => true], $configured['VolumeOptions']);
+        $this->assertEquals([
+            'Subpath' => '.git',
+            'NoCopy' => true,
+        ], $configured['VolumeOptions']);
     }
 
     public function test_a_project_folder_of_the_machine_shares_its_git_folder(): void

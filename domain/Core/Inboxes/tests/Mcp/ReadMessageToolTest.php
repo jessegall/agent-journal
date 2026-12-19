@@ -29,7 +29,10 @@ final class ReadMessageToolTest extends EngineTestCase
             'message' => $message->id,
         ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('message_readers', ['message_id' => $message->id, 'actor_id' => $actor->getKey()]);
+        $this->assertDatabaseHas('message_readers', [
+            'message_id' => $message->id,
+            'actor_id' => $actor->getKey(),
+        ]);
     }
 
     /**
@@ -45,9 +48,6 @@ final class ReadMessageToolTest extends EngineTestCase
             fn () => $this->domain(InboxesApi::class)->createMessage($inbox->id, body: 'Hello'),
         );
 
-        return [
-            $inbox,
-            $message,
-        ];
+        return [$inbox, $message];
     }
 }

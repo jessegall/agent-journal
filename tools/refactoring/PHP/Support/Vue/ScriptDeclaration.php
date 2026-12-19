@@ -62,16 +62,9 @@ final readonly class ScriptDeclaration
         preg_match_all('/\b(?:const|let)\s+(\w+)|\b(?:const|let)\s+[\[{]([^\]}]*)[\]}]/', $this->code, $locals);
         preg_match_all('/function \w+\(([^)]*)\)/', $this->code, $parameters);
 
-        $names = [
-            $this->name,
-            ...self::KNOWN,
-            ...$locals[1],
-        ];
+        $names = [$this->name, ...self::KNOWN, ...$locals[1]];
 
-        foreach ([
-            ...$locals[2],
-            ...$parameters[1],
-        ] as $list) {
+        foreach ([...$locals[2], ...$parameters[1]] as $list) {
             foreach (ScriptText::split($list, ',') as $item) {
                 $names[] = explode(':', $item)[0];
             }

@@ -97,15 +97,11 @@ final class ClassificationRule extends JournalDto
         $named = array_find($this->options, $this->matchesText($text));
 
         if ($named !== null) {
-            return [
-                $named,
-            ];
+            return [$named];
         }
 
         if ($this->isNumericOption($text)) {
-            return [
-                new KnownOption(names: [$text]),
-            ];
+            return [new KnownOption(names: [$text])];
         }
 
         return $this->bundleOptionsIn($text);
@@ -167,9 +163,7 @@ final class ClassificationRule extends JournalDto
         $valuedFirst = $this->optionWithLetter($letters[0])->filter(self::takesValue(...));
 
         if ($valuedFirst->isDefined()) {
-            return [
-                $valuedFirst->get(),
-            ];
+            return [$valuedFirst->get()];
         }
 
         $options = [];

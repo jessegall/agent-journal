@@ -26,10 +26,7 @@ final class ForwardingClosureReader
     /**
      * The methods of a library that reads the code of the closure it is handed, so a closure given to them stays.
      */
-    private const array SOURCE_READING_CALLS = [
-        'providedVisitorHook',
-        'connectedVisitorHook',
-    ];
+    private const array SOURCE_READING_CALLS = ['providedVisitorHook', 'connectedVisitorHook'];
 
     /**
      * Each such arrow function, with the call that replaces it.
@@ -45,10 +42,7 @@ final class ForwardingClosureReader
             $call = self::partialCallOf($closure);
 
             if ($call !== null && ! self::isReadAsSource($closure)) {
-                $found[] = [
-                    $closure,
-                    $call,
-                ];
+                $found[] = [$closure, $call];
             }
         }
 

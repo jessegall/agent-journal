@@ -103,10 +103,7 @@ final readonly class AffectedTestSelection
 
         $steps = array_values($wanted);
 
-        usort($steps, fn (TrailStep $first, TrailStep $second): int => [
-            $first->step,
-            $first->file,
-        ] <=> [
+        usort($steps, fn (TrailStep $first, TrailStep $second): int => [$first->step, $first->file] <=> [
             $second->step,
             $second->file,
         ]);
@@ -123,7 +120,8 @@ final readonly class AffectedTestSelection
     {
         $files = [
             ...array_map(fn (RankedTest $test): string => $test->file, $this->tests),
-            ...array_keys($this->alwaysRun), ];
+            ...array_keys($this->alwaysRun),
+        ];
 
         sort($files);
 

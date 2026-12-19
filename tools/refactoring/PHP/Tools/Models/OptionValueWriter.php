@@ -30,10 +30,7 @@ final class OptionValueWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->unwrapValues(...),
-            UnusedImportDropper::class,
-        ];
+        return [$this->unwrapValues(...), UnusedImportDropper::class];
     }
 
     /**
@@ -74,9 +71,7 @@ final class OptionValueWriter extends RefactorTool
                     new ToolFixtureCase(
                         'A wrap set on an Option column or put in a Data input becomes plain; a returned wrap and a plain column stay.',
                         new OptionValueWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/OptionValues/Shelf.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/OptionValues/Shelf.php'],
                     ),
                 ];
             }

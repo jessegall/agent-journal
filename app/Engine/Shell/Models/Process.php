@@ -81,9 +81,7 @@ final class Process extends RootModel
      *
      * @var array<string, mixed>
      */
-    protected $attributes = [
-        'status' => ProcessStatus::Running,
-    ];
+    protected $attributes = ['status' => ProcessStatus::Running];
 
     /**
      * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>

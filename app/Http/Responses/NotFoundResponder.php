@@ -43,7 +43,9 @@ final readonly class NotFoundResponder
     {
         $record = Str::of(class_basename($missing->getModel()))->snake(' ')->toString();
 
-        return $this->render($request, __('core.responses.not_found_responder.for_missing_record', ['record' => $record]));
+        return $this->render($request, __('core.responses.not_found_responder.for_missing_record', [
+            'record' => $record,
+        ]));
     }
 
     /**

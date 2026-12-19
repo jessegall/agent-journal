@@ -291,10 +291,7 @@ abstract class ListPageLayout extends PageObject implements Screen
         $landing = ListLandingData::from([
             'title' => $this->title(),
             'line' => $line,
-            'ways' => [
-                ...$this->ways(),
-                ...$this->landingWays->waysOf($this),
-            ],
+            'ways' => [...$this->ways(), ...$this->landingWays->waysOf($this)],
             'sections' => array_values(array_filter($this->landingSections(), self::hasLines(...))),
         ]);
 
@@ -517,7 +514,10 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     private static function libraryComponent(string $path): Option
     {
-        $component = PageComponentData::from(['owner' => null, 'path' => $path]);
+        $component = PageComponentData::from([
+            'owner' => null,
+            'path' => $path,
+        ]);
 
         return Some::create($component);
     }
@@ -795,7 +795,11 @@ abstract class ListPageLayout extends PageObject implements Screen
         $choices = $this->filterChoices();
         $search = $this->listSearch();
 
-        return ListFiltersData::from(['listHref' => $listHref, 'choices' => $choices, 'search' => $search]);
+        return ListFiltersData::from([
+            'listHref' => $listHref,
+            'choices' => $choices,
+            'search' => $search,
+        ]);
     }
 
     /**
@@ -817,7 +821,8 @@ abstract class ListPageLayout extends PageObject implements Screen
             'noMatch' => __('core.list.list_search.no_match', ['lower_title' => $this->lowerTitle()]),
             'clearLabel' => __('core.list.list_search.clear_label'),
             'parameter' => ListPageRequest::SEARCH,
-            'href' => $href, ]);
+            'href' => $href,
+        ]);
 
         return new Some($search);
     }

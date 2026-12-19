@@ -46,10 +46,7 @@ final class InertiaMiddleware extends Middleware
 
         $domainProps = $this->domainProps();
 
-        return [
-            ...$shared,
-            ...$domainProps,
-        ];
+        return [...$shared, ...$domainProps];
     }
 
     /**
@@ -62,10 +59,7 @@ final class InertiaMiddleware extends Middleware
         $props = [];
 
         foreach ($this->domains->providing(SharedPropsProvider::class) as $domain) {
-            $props = [
-                ...$props,
-                ...$domain->sharedProps(),
-            ];
+            $props = [...$props, ...$domain->sharedProps()];
         }
 
         return $props;

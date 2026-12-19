@@ -75,10 +75,19 @@ final class DriverRunStoreTest extends EngineTestCase
         $runId = $this->startRun('chat', 'token');
 
         $this->recordRead($runId, 'PreToolUse', ['tool_use_id' => 'toolu_1']);
-        $this->recordRead($runId, 'PostToolUse', ['tool_use_id' => 'toolu_1', 'tool_response' => 'one']);
+
+        $this->recordRead($runId, 'PostToolUse', [
+            'tool_use_id' => 'toolu_1',
+            'tool_response' => 'one',
+        ]);
+
         $this->recordRead($runId, 'PreToolUse', ['tool_use_id' => 'toolu_2']);
         $this->recordRead($runId, 'PreToolUse', ['tool_use_id' => 'toolu_2']);
-        $this->recordRead($runId, 'PostToolUse', ['tool_use_id' => 'toolu_2', 'tool_response' => 'two']);
+
+        $this->recordRead($runId, 'PostToolUse', [
+            'tool_use_id' => 'toolu_2',
+            'tool_response' => 'two',
+        ]);
 
         $calls = $this->runs()->toolCallsOfTypes('inbox:chat', [ToolType::Read]);
 

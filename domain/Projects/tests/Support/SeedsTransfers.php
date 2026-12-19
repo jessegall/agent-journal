@@ -50,7 +50,10 @@ trait SeedsTransfers
     ): ProjectTransfer {
         Bus::fake([PreviewProjectTransfer::class]);
 
-        $data = CreateProjectTransferData::from(['direction' => $direction, 'machineList' => $machineList]);
+        $data = CreateProjectTransferData::from([
+            'direction' => $direction,
+            'machineList' => $machineList,
+        ]);
 
         $created = $this->dispatch(new CreateProjectTransferCommand($project->id, $data));
 
@@ -79,7 +82,13 @@ trait SeedsTransfers
         $isSend = $direction->is(TransferDirection::Send);
         $sending = $isSend ? [$change] : [];
         $getting = $isSend ? [] : [$change];
-        $preview = TransferPreviewData::from(['sending' => $sending, 'getting' => $getting, 'unsupported' => []]);
+
+        $preview = TransferPreviewData::from([
+            'sending' => $sending,
+            'getting' => $getting,
+            'unsupported' => [],
+        ]);
+
         $data = UpdateProjectTransferData::previewed(ListedFolder::fromPrinted($serverList), $preview, None::create());
 
         $this->dispatch(new UpdateProjectTransferCommand($project->id, $transfer->id, $data));

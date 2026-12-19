@@ -22,7 +22,10 @@ final class MenuDataTest extends EngineTestCase
 
     public function test_a_built_menu_sends_its_key_and_the_type_and_fields_of_each_action(): void
     {
-        $copy = MenuItemData::action('copy', 'Copy reference', CopyTextMenuActionData::from(['text' => self::REFERENCE]));
+        $copy = MenuItemData::action('copy', 'Copy reference', CopyTextMenuActionData::from([
+            'text' => self::REFERENCE,
+        ]));
+
         $menu = MenuData::forSubject('record/document:42', self::REFERENCE, [MenuGroupData::items('copy', [$copy])])->toArray();
 
         $this->assertSame('record/document:42', $menu['key']);
@@ -34,7 +37,9 @@ final class MenuDataTest extends EngineTestCase
     {
         $delete = PageActionData::deleteThrough(DeleteLinkCommand::class, '01jd8x0g9m3qz6v4k2t7r5w1ca', 'Delete?', 'Deleted.');
 
-        $menu = MenuData::forSubject('record/project:1', 'project:1', [MenuGroupData::ofDelete(Option::fromValue($delete))])
+        $menu = MenuData::forSubject('record/project:1', 'project:1', [
+            MenuGroupData::ofDelete(Option::fromValue($delete)),
+        ])
             ->withGroup(MenuGroupData::items('open', []));
 
         $this->assertSame(['open', MenuGroupData::DELETE], array_column($menu->toArray()['groups'], 'key'));

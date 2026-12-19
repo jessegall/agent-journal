@@ -37,10 +37,7 @@ final readonly class PaddedSlotValidator extends CodeValidator
     /**
      * The content.
      */
-    private const array CONTENT = [
-        'slot',
-        'component',
-    ];
+    private const array CONTENT = ['slot', 'component'];
 
     /**
      * The elements that hold a label, a line of text or a bar's actions, never a page's content.
@@ -77,12 +74,7 @@ final readonly class PaddedSlotValidator extends CodeValidator
     /**
      * The void.
      */
-    private const array VOID = [
-        'br',
-        'hr',
-        'img',
-        'input',
-    ];
+    private const array VOID = ['br', 'hr', 'img', 'input'];
 
     // ----------[ Rule ]----------
 
@@ -101,9 +93,7 @@ final readonly class PaddedSlotValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.vue',
-        ];
+        return ['*.vue'];
     }
 
     /**
@@ -112,10 +102,7 @@ final readonly class PaddedSlotValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('resources/js'),
-            base_path('domain'),
-        ];
+        return [base_path('resources/js'), base_path('domain')];
     }
 
     /**
@@ -220,9 +207,7 @@ final readonly class PaddedSlotValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a slot and a named component in an element with padding are found',
-                        [
-                            'tests/Fixtures/PaddedSlots/PaddedPanel.vue',
-                        ],
+                        ['tests/Fixtures/PaddedSlots/PaddedPanel.vue'],
                         [
                             'tests/Fixtures/PaddedSlots/PaddedPanel.vue:3: p-4',
                             'tests/Fixtures/PaddedSlots/PaddedPanel.vue:6: px-4 pt-3',
@@ -232,9 +217,7 @@ final readonly class PaddedSlotValidator extends CodeValidator
                     ),
                     new FixtureCase(
                         'a label, a bar, a menu and content with padding of its own are left',
-                        [
-                            'tests/Fixtures/PaddedSlots/PlainPanel.vue',
-                        ],
+                        ['tests/Fixtures/PaddedSlots/PlainPanel.vue'],
                         [],
                     ),
                 ];

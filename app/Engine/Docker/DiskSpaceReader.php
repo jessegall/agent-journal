@@ -62,15 +62,8 @@ final readonly class DiskSpaceReader
         $start = new ContainerStart(
             image: self::IMAGE,
             name: $name,
-            command: [
-                'df',
-                '-P',
-                '-k',
-                self::MOUNTED_FOLDER,
-            ],
-            mounts: [
-                Mount::readOnly($source, self::MOUNTED_FOLDER),
-            ],
+            command: ['df', '-P', '-k', self::MOUNTED_FOLDER],
+            mounts: [Mount::readOnly($source, self::MOUNTED_FOLDER)],
         );
 
         try {

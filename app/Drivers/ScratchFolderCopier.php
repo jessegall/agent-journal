@@ -92,14 +92,7 @@ final readonly class ScratchFolderCopier
      */
     private function packFolder(string $containerId): bool
     {
-        $command = [
-            'tar',
-            '-C',
-            self::FOLDER,
-            '-cf',
-            Mount::DRIVER_STDIO_FOLDER.'/'.self::PACKING,
-            '.',
-        ];
+        $command = ['tar', '-C', self::FOLDER, '-cf', Mount::DRIVER_STDIO_FOLDER.'/'.self::PACKING, '.'];
 
         return $this->run($containerId, $command) === 0;
     }

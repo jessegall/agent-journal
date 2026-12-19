@@ -85,10 +85,7 @@ final readonly class NestedClosureScan extends CodeValidator
                 continue;
             }
 
-            foreach ([
-                $condition->left,
-                $condition->right,
-            ] as $side) {
+            foreach ([$condition->left, $condition->right] as $side) {
                 $side = $side instanceof BooleanNot ? $side->expr : $side;
 
                 if (self::takesClosure($side)) {
@@ -222,11 +219,7 @@ final readonly class NestedClosureScan extends CodeValidator
                 $actual = array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found);
 
                 $this->assertSame(
-                    [
-                        'GrammarService:19',
-                        'GrammarService:26',
-                        'GrammarService:31',
-                    ],
+                    ['GrammarService:19', 'GrammarService:26', 'GrammarService:31'],
                     $actual,
                 );
             }

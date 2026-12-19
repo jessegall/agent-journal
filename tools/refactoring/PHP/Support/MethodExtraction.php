@@ -224,10 +224,7 @@ final class MethodExtraction
         }
 
         if (isset($natives['bool']) || isset($natives['true'], $natives['false'])) {
-            $names = [
-                ...array_values(array_diff($names, ['true', 'false', 'bool'])),
-                'bool',
-            ];
+            $names = [...array_values(array_diff($names, ['true', 'false', 'bool'])), 'bool'];
         }
 
         $nativeText = implode('|', $names);
@@ -241,11 +238,7 @@ final class MethodExtraction
         $plainDescription = implode('|', $plainPieces);
         $documentation = $plainDescription === $nativeText || $nativeText === 'mixed' ? null : $plainDescription;
 
-        return [
-            $nativeText,
-            $documentation,
-            $classes,
-        ];
+        return [$nativeText, $documentation, $classes];
     }
 
     /**

@@ -19,14 +19,8 @@ final class CreateProjectTransferRequest extends LinkedFolderRequest
     public function rules(): array
     {
         return [
-            'direction' => [
-                'required',
-                'in:send,get',
-            ],
-            'list' => [
-                'required',
-                'string',
-            ],
+            'direction' => ['required', 'in:send,get'],
+            'list' => ['required', 'string'],
         ];
     }
 

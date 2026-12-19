@@ -30,7 +30,9 @@ final class CreateDockItemToolTest extends EngineTestCase
     {
         $this->actor();
 
-        JournalServer::tool(CreateDockItemTool::class, ['record' => $this->memoryRecord()])->assertHasErrors([__('chat.dock_item_refused.no_chat')]);
+        JournalServer::tool(CreateDockItemTool::class, ['record' => $this->memoryRecord()])->assertHasErrors([
+            __('chat.dock_item_refused.no_chat'),
+        ]);
 
         $this->assertDatabaseCount('chat_dock_items', 0);
     }

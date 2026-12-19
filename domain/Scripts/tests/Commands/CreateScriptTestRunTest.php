@@ -47,9 +47,7 @@ final class CreateScriptTestRunTest extends EngineTestCase
             'actorType' => 'Agent',
             'expected' => 'output',
             'expectedText' => 'CreateMessageCommand',
-            'values' => [
-                'closingWords' => 'done',
-            ],
+            'values' => ['closingWords' => 'done'],
         ];
 
         $run = $this->testRunOf($this->script(), [$case]);
@@ -66,12 +64,12 @@ final class CreateScriptTestRunTest extends EngineTestCase
         $script = $this->script();
         $left = $this->testRunOf($script, [$this->failingCase()]);
 
-        $empty = $this->testRunOf($script, [[...$this->failingCase(), 'expectedText' => '']]);
+        $empty = $this->testRunOf($script, [[
+            ...$this->failingCase(),
+            'expectedText' => '',
+        ]]);
 
-        $expectations = [
-            $left->results[0]->case->expectation(),
-            $empty->results[0]->case->expectation(),
-        ];
+        $expectations = [$left->results[0]->case->expectation(), $empty->results[0]->case->expectation()];
 
         $this->assertSame($expectations[0], $expectations[1]);
     }
@@ -84,9 +82,7 @@ final class CreateScriptTestRunTest extends EngineTestCase
         $first = $this->testRunOf($script, [$this->greetingCase()]);
 
         $data = CreateScriptTestRunData::from([
-            'cases' => [
-                $this->greetingCase(),
-            ],
+            'cases' => [$this->greetingCase()],
             'text' => "ON Journal.Agents.Hooks.StopRequested AS hook\n  SEND \"Bye.\"\nEND\n",
         ]);
 
@@ -104,9 +100,7 @@ final class CreateScriptTestRunTest extends EngineTestCase
         $script = $this->script();
 
         $data = CreateScriptTestRunData::from([
-            'cases' => [
-                $this->greetingCase(),
-            ],
+            'cases' => [$this->greetingCase()],
             'text' => "ON Nowhere AS event\nEND\n",
         ]);
 

@@ -33,9 +33,7 @@ return [
 
     'connections' => [
 
-        'sync' => [
-            'driver' => 'sync',
-        ],
+        'sync' => ['driver' => 'sync'],
 
         'beanstalkd' => [
             'driver' => 'beanstalkd',
@@ -100,20 +98,13 @@ return [
             'after_commit' => true,
         ],
 
-        'deferred' => [
-            'driver' => 'deferred',
-        ],
+        'deferred' => ['driver' => 'deferred'],
 
-        'background' => [
-            'driver' => 'background',
-        ],
+        'background' => ['driver' => 'background'],
 
         'failover' => [
             'driver' => 'failover',
-            'connections' => [
-                'redis',
-                'deferred',
-            ],
+            'connections' => ['redis', 'deferred'],
         ],
 
     ],

@@ -26,9 +26,7 @@ final class ClearAllWriter extends RefactorTool
     /**
      * The words of the files that can hold such a run.
      */
-    private const array MENTIONS = [
-        '->clear();',
-    ];
+    private const array MENTIONS = ['->clear();'];
 
     // ----------[ Steps ]----------
 
@@ -38,9 +36,7 @@ final class ClearAllWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->joinClears(...),
-        ];
+        return [$this->joinClears(...)];
     }
 
     /**
@@ -100,9 +96,7 @@ final class ClearAllWriter extends RefactorTool
                     new ToolFixtureCase(
                         'three clears in a row become one clearAll call',
                         new ClearAllWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/ClearAll/Link.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/ClearAll/Link.php'],
                     ),
                 ];
             }

@@ -127,12 +127,7 @@ final readonly class DoubleQuoteReader implements ArgumentValueReader
      */
     private function expandingReaders(): array
     {
-        return [
-            $this->arithmetic,
-            $this->commandSubstitutions,
-            $this->backticks,
-            $this->parameters,
-        ];
+        return [$this->arithmetic, $this->commandSubstitutions, $this->backticks, $this->parameters];
     }
 
     /**

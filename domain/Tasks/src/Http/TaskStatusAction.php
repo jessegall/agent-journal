@@ -35,15 +35,8 @@ enum TaskStatusAction: string implements RecordAction
     public static function offeredFor(TaskStatus $status): array
     {
         return match ($status) {
-            TaskStatus::Open, TaskStatus::Blocked => [
-                self::Start,
-                self::Cancel,
-            ],
-            TaskStatus::Started, TaskStatus::Testing => [
-                self::Finish,
-                self::Block,
-                self::Cancel,
-            ],
+            TaskStatus::Open, TaskStatus::Blocked => [self::Start, self::Cancel],
+            TaskStatus::Started, TaskStatus::Testing => [self::Finish, self::Block, self::Cancel],
             TaskStatus::Completed, TaskStatus::Cancelled => [],
         };
     }

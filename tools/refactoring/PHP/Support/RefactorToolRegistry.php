@@ -227,7 +227,6 @@ final class RefactorToolRegistry
         'filled-options' => FilledOptionWriter::class,
         'object-parameters' => ObjectParameterWriter::class,
         'hoist-arguments' => ArgumentHoister::class,
-
         'name-words' => NameWordPrinter::class,
         'rename-data-keys' => DataKeyRenamer::class,
         'shared-prefix-names' => SharedPrefixRenamer::class,
@@ -238,7 +237,6 @@ final class RefactorToolRegistry
         'merge-method' => MethodMerger::class,
         'text-keys' => TextKeyWriter::class,
         'frontend-texts' => FrontendTextWriter::class,
-
         'move-classes' => ClassMover::class,
         'replace-path' => ReplacePath::class,
         'contract-types' => ContractTypeWriter::class,
@@ -250,7 +248,6 @@ final class RefactorToolRegistry
         'flat-templates' => TemplateFlattener::class,
         'null-comparisons' => NullComparisonShortener::class,
         'split-component' => ComponentSplitter::class,
-
         'unused-command-properties' => UnusedCommandPropertyRemover::class,
         'authenticated-actors' => AuthenticatedActorMover::class,
         'inline-store-calls' => StoreCallInliner::class,
@@ -279,7 +276,6 @@ final class RefactorToolRegistry
         'environment-bags' => EnvironmentBagWriter::class,
         'delete-actions' => DeleteActionWriter::class,
         'merge-commands' => CommandMerger::class,
-
         'query-option-calls' => QueryOptionCallWriter::class,
         'option-values' => OptionValueWriter::class,
         'redundant-scopes' => RedundantScopeRemover::class,
@@ -321,21 +317,18 @@ final class RefactorToolRegistry
         'link-setters' => LinkSetterWriter::class,
         'unread-loads' => UnreadLoadRemover::class,
         'constructors-always-make' => ConstructorsAlwaysMake::class,
-
         'data-bases' => DataBaseSwitcher::class,
         'journal-bases' => JournalBaseSwitcher::class,
         'value-from' => ValueFromWriter::class,
         'keyed-dtos' => KeyedDtoWriter::class,
         'blank-strings' => BlankStringWriter::class,
         'null-options' => NullOptionWriter::class,
-
         'tests-into-validators' => TestValidatorMover::class,
         'rule-test-sections' => RuleTestSectionWriter::class,
         'tool-test-sections' => ToolTestSectionWriter::class,
         'record-tool-fixtures' => ToolFixtureRecorder::class,
         'domain-test-suites' => DomainTestSuiteWriter::class,
         'typed-test-attributes' => TypedTestAttributeWriter::class,
-
         'remove-methods' => MethodRemover::class,
         'remove-constructor-parameter' => ConstructorParameterDropper::class,
         'add-trait' => TraitAdder::class,
@@ -346,7 +339,6 @@ final class RefactorToolRegistry
         'replace-enum-cases' => EnumCaseReplacer::class,
         'journal-references' => JournalReferenceRemover::class,
         'run-inbox-arguments' => RunInboxArgumentWriter::class,
-
         'remove-dead-classes' => DeadClassRemover::class,
     ];
 

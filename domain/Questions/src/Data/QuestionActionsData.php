@@ -36,7 +36,10 @@ final class QuestionActionsData extends RecordActionsData
             return $actions;
         }
 
-        $address = ReaderActionAddress::of(AnswerQuestionCommand::class, $question->id, ['notice' => __('questions.actions.answered')]);
+        $address = ReaderActionAddress::of(AnswerQuestionCommand::class, $question->id, [
+            'notice' => __('questions.actions.answered'),
+        ]);
+
         $field = CreationFieldData::multiline('answer', __('questions.actions.answer_label'), __('questions.actions.answer_placeholder'));
         $form = CreationFormData::of('questions.answer', __('questions.actions.answer'), [$field], __('questions.actions.answer'), $address);
 

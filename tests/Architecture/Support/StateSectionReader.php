@@ -19,20 +19,12 @@ final class StateSectionReader
     /**
      * The marked sections in their order.
      */
-    public const array SECTIONS = [
-        'Lifecycle',
-        'Hooks',
-        'Events',
-        'Internals',
-    ];
+    public const array SECTIONS = ['Lifecycle', 'Hooks', 'Events', 'Internals'];
 
     /**
      * The lifecycle.
      */
-    private const array LIFECYCLE = [
-        'onEnter',
-        'onExit',
-    ];
+    private const array LIFECYCLE = ['onEnter', 'onExit'];
 
     /**
      * The divider.

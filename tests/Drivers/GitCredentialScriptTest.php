@@ -121,10 +121,6 @@ final class GitCredentialScriptTest extends EngineTestCase
             'PATH' => "{$folder}/bin:/usr/bin:/bin",
             'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
             'JOURNAL_TOKEN' => $token,
-        ])->input(self::SAMPLE_REQUEST)->run([
-            'sh',
-            base_path(self::SCRIPT),
-            $action,
-        ]);
+        ])->input(self::SAMPLE_REQUEST)->run(['sh', base_path(self::SCRIPT), $action]);
     }
 }

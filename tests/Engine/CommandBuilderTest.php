@@ -27,7 +27,10 @@ final class CommandBuilderTest extends EngineTestCase
 
     public function test_each_value_is_taken_by_its_name_and_a_data_is_filled_by_its_class(): void
     {
-        $input = self::inputOf(['inboxId' => 'i1', 'repliesToMessageId' => 'm1']);
+        $input = self::inputOf([
+            'inboxId' => 'i1',
+            'repliesToMessageId' => 'm1',
+        ]);
 
         $command = new CommandBuilder()->build(CreateMessageCommand::class, $input);
 

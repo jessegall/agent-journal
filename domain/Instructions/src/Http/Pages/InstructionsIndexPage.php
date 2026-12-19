@@ -55,7 +55,10 @@ final class InstructionsIndexPage extends InstructionsPageLayout
         $lines = array_map(self::lineOf(...), $pieces);
 
         return [
-            ReaderSectionData::from(['title' => __('instructions.shipped.title'), 'lines' => $lines]),
+            ReaderSectionData::from([
+                'title' => __('instructions.shipped.title'),
+                'lines' => $lines,
+            ]),
         ];
     }
 

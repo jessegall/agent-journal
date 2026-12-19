@@ -126,11 +126,16 @@ final class ShellSegmentControllerTest extends EngineTestCase
     {
         $actorId = $this->runWithSegment(self::SEGMENT_ID);
 
-        $other = WrappedSegmentData::from(['id' => self::SECOND_SEGMENT_ID, 'text' => 'npm test']);
+        $other = WrappedSegmentData::from([
+            'id' => self::SECOND_SEGMENT_ID,
+            'text' => 'npm test',
+        ]);
 
         $segments = $this->app->make(ShellSegmentCache::class);
 
-        $this->dispatch(new RecordShellSegmentsCommand($actorId, self::SECOND_CALL_ID, 'npm test', 'npm test', [$other]));
+        $this->dispatch(new RecordShellSegmentsCommand($actorId, self::SECOND_CALL_ID, 'npm test', 'npm test', [
+            $other,
+        ]));
 
         $segments->start(self::SEGMENT_ID, microtime(true));
         $segments->start(self::SECOND_SEGMENT_ID, microtime(true));

@@ -36,7 +36,10 @@ final class WakeTerminalProgramControllerTest extends EngineTestCase
 
         $this->withToken(self::TOKEN)->post(route('terminals.wake'))->assertNoContent();
 
-        $data = HoldAgentNoticeData::from(['source' => 'message:7', 'text' => 'Message 7 waits for you.']);
+        $data = HoldAgentNoticeData::from([
+            'source' => 'message:7',
+            'text' => 'Message 7 waits for you.',
+        ]);
 
         $this->dispatch(new HoldAgentNoticeCommand($actorId, $data));
 
@@ -50,7 +53,11 @@ final class WakeTerminalProgramControllerTest extends EngineTestCase
     public function test_the_waiting_line_of_a_terminal_chat_comes_with_the_way_its_owner_chose(): void
     {
         $run = $this->startedChat(self::TOKEN);
-        $data = HoldAgentNoticeData::from(['source' => 'message:7', 'text' => 'Message 7 waits for you.']);
+
+        $data = HoldAgentNoticeData::from([
+            'source' => 'message:7',
+            'text' => 'Message 7 waits for you.',
+        ]);
 
         $this->dispatch(new HoldAgentNoticeCommand($run->actorId, $data));
 

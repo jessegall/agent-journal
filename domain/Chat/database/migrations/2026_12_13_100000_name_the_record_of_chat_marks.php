@@ -17,6 +17,9 @@ return new class extends Migration
     {
         DB::table('chat_marks')
             ->where('type', 'question')
-            ->update(['type' => 'record', 'subject' => DB::raw("'question:' || subject")]);
+            ->update([
+                'type' => 'record',
+                'subject' => DB::raw("'question:' || subject"),
+            ]);
     }
 };

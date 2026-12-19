@@ -140,9 +140,7 @@ final readonly class KeyedDtoValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a Dto built from an array keyed by hand is found; one built from an object, and a Data, is not',
-                        [
-                            'tests/Fixtures/KeyedDtos',
-                        ],
+                        ['tests/Fixtures/KeyedDtos'],
                         [
                             "tests/Fixtures/KeyedDtos/Workshop.php:17\tTests\\Fixtures\\KeyedDtos\\LampOrder::from([...]) instead of new",
                         ],

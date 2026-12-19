@@ -33,10 +33,7 @@ final readonly class ReadTimeTypeTestScan extends CodeValidator
     /**
      * The type validations.
      */
-    private const array TYPE_VALIDATIONS = [
-        'is_subclass_of',
-        'is_a',
-    ];
+    private const array TYPE_VALIDATIONS = ['is_subclass_of', 'is_a'];
 
     // ----------[ Rule ]----------
 
@@ -144,17 +141,16 @@ final readonly class ReadTimeTypeTestScan extends CodeValidator
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
             public function test_no_loop_skips_entries_of_the_wrong_type_when_it_reads_them(): void
             {
-                $folders = [
-                    base_path('app'),
-                    ...DomainFileReader::domainCode(),
-                ];
+                $folders = [base_path('app'), ...DomainFileReader::domainCode()];
 
                 $this->assertNoResults($this->skipsIn($folders), 'Check the type where the entry is registered: ');
             }
 
             public function test_a_loop_that_skips_class_names_of_the_wrong_type_is_listed_and_one_that_skips_on_a_value_or_an_object_is_not(): void
             {
-                $this->assertSame(['tests/Fixtures/RegisteredTypesChecked/TabReader.php:20'], $this->skipsIn([base_path('tests/Fixtures/RegisteredTypesChecked')]));
+                $this->assertSame(['tests/Fixtures/RegisteredTypesChecked/TabReader.php:20'], $this->skipsIn([
+                    base_path('tests/Fixtures/RegisteredTypesChecked'),
+                ]));
             }
 
             /**

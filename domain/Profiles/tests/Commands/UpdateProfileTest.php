@@ -77,10 +77,7 @@ final class UpdateProfileTest extends EngineTestCase
 
         $renamed = Profile::query()->findOrFail($profile->id);
 
-        $this->assertSame([
-            $before->text_digest,
-            $before->text_actor_id->get(),
-        ], [
+        $this->assertSame([$before->text_digest, $before->text_actor_id->get()], [
             $renamed->text_digest,
             $renamed->text_actor_id->get(),
         ]);

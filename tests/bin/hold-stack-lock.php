@@ -19,9 +19,7 @@ $database = new PDO(
     ),
     $environment('LOCK_DB_USERNAME'),
     $environment('LOCK_DB_PASSWORD'),
-    [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-    ],
+    [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION],
 );
 
 $database->beginTransaction();

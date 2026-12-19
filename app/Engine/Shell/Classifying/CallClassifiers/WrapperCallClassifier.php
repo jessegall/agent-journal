@@ -31,12 +31,7 @@ final readonly class WrapperCallClassifier implements CallClassifier
     /**
      * The shells.
      */
-    private const array SHELLS = [
-        'sh',
-        'dash',
-        'bash',
-        'zsh',
-    ];
+    private const array SHELLS = ['sh', 'dash', 'bash', 'zsh'];
 
     public function __construct(
         private ClassificationRuleSet $rules,
@@ -182,9 +177,7 @@ final readonly class WrapperCallClassifier implements CallClassifier
             return $rest;
         }
 
-        return [
-            Argument::plain('echo'),
-        ];
+        return [Argument::plain('echo')];
     }
 
     /**

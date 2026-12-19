@@ -16,6 +16,8 @@ final class InstallationAddressRefused extends DomainRefusal
      */
     public static function notAnOrigin(string $address): self
     {
-        return new self('http.installation_address', __('core.http.installation_address_refused', ['address' => $address]));
+        return new self('http.installation_address', __('core.http.installation_address_refused', [
+            'address' => $address,
+        ]));
     }
 }

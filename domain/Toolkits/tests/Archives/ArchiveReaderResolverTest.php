@@ -21,7 +21,12 @@ final class ArchiveReaderResolverTest extends EngineTestCase
     public function test_one_file_is_taken_out_of_an_archive_and_the_rest_is_only_listed(string $format): void
     {
         $long = str_repeat('deep/', 30).'tool';
-        $archive = $this->archiveOf($format, ['README.md' => 'Read me.', $long => str_repeat('x', 1300)]);
+
+        $archive = $this->archiveOf($format, [
+            'README.md' => 'Read me.',
+            $long => str_repeat('x', 1300),
+        ]);
+
         $reader = $this->readers()->readerOf($archive);
 
         $this->assertSame(['README.md', $long], array_column($reader->members($archive), 'path'));
@@ -34,7 +39,10 @@ final class ArchiveReaderResolverTest extends EngineTestCase
     #[DataProvider('outsidePaths')]
     public function test_an_archive_with_a_path_outside_itself_is_refused_by_that_path(string $format, string $path): void
     {
-        $archive = $this->archiveOf($format, ['tool' => 'fine', $path => 'bad']);
+        $archive = $this->archiveOf($format, [
+            'tool' => 'fine',
+            $path => 'bad',
+        ]);
 
         $this->expectExceptionObject(ArchiveRefused::outside($path));
 
@@ -76,12 +84,8 @@ final class ArchiveReaderResolverTest extends EngineTestCase
     public static function formats(): array
     {
         return [
-            'zip' => [
-                'zip',
-            ],
-            'tar.gz' => [
-                'tar.gz',
-            ],
+            'zip' => ['zip'],
+            'tar.gz' => ['tar.gz'],
         ];
     }
 
@@ -91,26 +95,11 @@ final class ArchiveReaderResolverTest extends EngineTestCase
     public static function outsidePaths(): array
     {
         return [
-            'a step up in a tar' => [
-                'tar.gz',
-                '../../usr/bin/tool',
-            ],
-            'a step up in a zip' => [
-                'zip',
-                'bin/../../tool',
-            ],
-            'from the root' => [
-                'tar.gz',
-                '/usr/bin/tool',
-            ],
-            'a drive' => [
-                'zip',
-                'C:/tool',
-            ],
-            'a backslash' => [
-                'tar.gz',
-                'bin\\tool',
-            ],
+            'a step up in a tar' => ['tar.gz', '../../usr/bin/tool'],
+            'a step up in a zip' => ['zip', 'bin/../../tool'],
+            'from the root' => ['tar.gz', '/usr/bin/tool'],
+            'a drive' => ['zip', 'C:/tool'],
+            'a backslash' => ['tar.gz', 'bin\\tool'],
         ];
     }
 

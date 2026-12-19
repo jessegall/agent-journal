@@ -26,8 +26,6 @@ final readonly class UserScope extends RecipientScope
     #[Override]
     public function recipients(): array
     {
-        return [
-            'User',
-        ];
+        return ['User'];
     }
 }

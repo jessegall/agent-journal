@@ -43,12 +43,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     /**
      * The inputs of a journal tool that say what it is about, the first given wins: a record's title, a note's text.
      */
-    private const array JOURNAL_DETAIL_KEYS = [
-        'title',
-        'text',
-        'name',
-        'body',
-    ];
+    private const array JOURNAL_DETAIL_KEYS = ['title', 'text', 'name', 'body'];
 
     /**
      * Makes the hook call out of a hook payload.
@@ -199,9 +194,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
         }
 
         if (array_key_exists($toolName, static::TOOL_DETAILS)) {
-            return [
-                static::TOOL_DETAILS[$toolName],
-            ];
+            return [static::TOOL_DETAILS[$toolName]];
         }
 
         return [];
@@ -296,9 +289,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     {
         $isToolHook = $call->isOf(HookType::ToolRequested) || $call->isOf(HookType::ToolFinished);
 
-        $reply = [
-            'exitCode' => 0,
-        ];
+        $reply = ['exitCode' => 0];
 
         foreach ($response->context as $context) {
             if ($isToolHook) {

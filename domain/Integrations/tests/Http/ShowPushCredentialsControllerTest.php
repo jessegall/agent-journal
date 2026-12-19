@@ -76,7 +76,10 @@ final class ShowPushCredentialsControllerTest extends EngineTestCase
         $publication = $this->dispatch(new CreateRepositoryPublicationCommand($account->id, $project->id, $data));
 
         $this->dispatch(new UpdateRepositoryPublicationCommand($publication->id, UpdateRepositoryPublicationData::made(self::MADE_REPOSITORY)));
-        $this->dispatch(new StartPushAttemptCommand($publication->id, StartPushAttemptData::from(['tokenDigest' => hash('sha256', self::PUSH_TOKEN)])));
+
+        $this->dispatch(new StartPushAttemptCommand($publication->id, StartPushAttemptData::from([
+            'tokenDigest' => hash('sha256', self::PUSH_TOKEN),
+        ])));
 
         return $publication->id;
     }

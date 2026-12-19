@@ -32,9 +32,7 @@ final class ApiOrFailWriter extends RefactorTool
     /**
      * The words of the files that can hold such a read.
      */
-    private const array MENTIONS = [
-        '->getOrThrow(',
-    ];
+    private const array MENTIONS = ['->getOrThrow('];
 
     // ----------[ Steps ]----------
 
@@ -44,9 +42,7 @@ final class ApiOrFailWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->writeSiblings(...),
-        ];
+        return [$this->writeSiblings(...)];
     }
 
     /**
@@ -112,9 +108,7 @@ final class ApiOrFailWriter extends RefactorTool
             'flags' => Modifiers::PUBLIC,
             'params' => $method->params,
             'returnType' => new Name($model),
-            'stmts' => [
-                new Return_(new MethodCall($query->var, 'firstOrFail')),
-            ],
+            'stmts' => [new Return_(new MethodCall($query->var, 'firstOrFail'))],
         ]);
 
         $sibling->setDocComment(new Doc("/**\n     * The record {$method->name}() finds; refused as not found when there is none.\n     */"));

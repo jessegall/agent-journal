@@ -67,11 +67,7 @@ abstract class ChoiceListMenu extends TerminalMenu
      */
     protected function keyLine(): array
     {
-        return [
-            new Move(),
-            new Choose(),
-            $this->leaveAction(),
-        ];
+        return [new Move(), new Choose(), $this->leaveAction()];
     }
 
     /**

@@ -61,9 +61,7 @@ final class PublishProjectMenuExtensionTest extends EngineTestCase
 
         $url = ReaderActionAddress::withoutRecord(
             CreateRepositoryPublicationCommand::class,
-            [
-                'project' => $project->id,
-            ],
+            ['project' => $project->id],
         );
 
         Queue::fake([PublishRepository::class]);

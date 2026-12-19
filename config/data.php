@@ -138,10 +138,7 @@ return [
      */
     'structure_caching' => [
         'enabled' => true,
-        'directories' => [
-            app_path('Data'),
-            app_path('Values'),
-        ],
+        'directories' => [app_path('Data'), app_path('Values')],
         'cache' => [
             'store' => env('CACHE_STORE', env('CACHE_DRIVER', 'file')),
             'prefix' => 'laravel-data',
@@ -226,7 +223,5 @@ return [
      * these synths will automatically handle the data objects and their
      * properties when used in a Livewire component.
      */
-    'livewire' => [
-        'enable_synths' => false,
-    ],
+    'livewire' => ['enable_synths' => false],
 ];

@@ -57,7 +57,10 @@ final class QuestionCardData extends RecordCardData
      */
     public static function fromQuestion(Question $question): self
     {
-        $badge = ReaderStateData::from(['label' => $question->status->label(), 'tone' => $question->status->tone()]);
+        $badge = ReaderStateData::from([
+            'label' => $question->status->label(),
+            'tone' => $question->status->tone(),
+        ]);
 
         $card = new self(
             __('questions.card.from_question.label', ['number' => $question->number]),

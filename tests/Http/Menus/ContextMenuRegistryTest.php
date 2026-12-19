@@ -40,9 +40,7 @@ final class ContextMenuRegistryTest extends EngineTestCase
         $readerKeys = array_column($this->get("/documents/{$document->id}")->inertiaProps('reader.menu.groups'), 'key');
 
         $this->assertSame(
-            [
-                PinRecordMenuExtension::GROUP,
-            ],
+            [PinRecordMenuExtension::GROUP],
             array_values(array_intersect($readerKeys, [PinRecordMenuExtension::GROUP])),
         );
 

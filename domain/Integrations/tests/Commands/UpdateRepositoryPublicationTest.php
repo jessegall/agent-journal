@@ -70,9 +70,6 @@ final class UpdateRepositoryPublicationTest extends EngineTestCase
 
         $publication = $this->dispatch(new CreateRepositoryPublicationCommand($account->id, $project->id, $data));
 
-        return [
-            $project->id,
-            $publication->id,
-        ];
+        return [$project->id, $publication->id];
     }
 }

@@ -51,7 +51,11 @@ final class DriverRunHookLogTest extends EngineTestCase
     {
         $runId = $this->startRun(self::TOKEN);
 
-        $this->record($runId, 'Stop', ['session_id' => 'fake-session', 'last_assistant_message' => 'apple']);
+        $this->record($runId, 'Stop', [
+            'session_id' => 'fake-session',
+            'last_assistant_message' => 'apple',
+        ]);
+
         $this->record($runId, 'SessionEnd', []);
 
         [$stop, $end] = $this->app->make(HookLog::class)->callsAfter(self::TOKEN, 0);

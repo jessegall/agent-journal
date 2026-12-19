@@ -153,10 +153,7 @@ final readonly class AlikeCodeFinder
      */
     private static function joined(array $groups, int $one, int $alike): array
     {
-        $members = [
-            $one,
-            $alike,
-        ];
+        $members = [$one, $alike];
 
         $apart = [];
 
@@ -164,10 +161,7 @@ final readonly class AlikeCodeFinder
             if (array_intersect($group, $members) === []) {
                 $apart[] = $group;
             } else {
-                $members = [
-                    ...$members,
-                    ...$group,
-                ];
+                $members = [...$members, ...$group];
             }
         }
 

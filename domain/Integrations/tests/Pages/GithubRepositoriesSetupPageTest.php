@@ -40,7 +40,10 @@ final class GithubRepositoriesSetupPageTest extends EngineTestCase
 
         $account = $this->connectedAccount($this->actor());
 
-        $this->withSession(['setup.github' => ['accountId' => $account->id, 'importId' => null]])
+        $this->withSession(['setup.github' => [
+            'accountId' => $account->id,
+            'importId' => null,
+        ]])
             ->get(route('setup.connect.github.repositories'))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component('setups/GithubRepositories')

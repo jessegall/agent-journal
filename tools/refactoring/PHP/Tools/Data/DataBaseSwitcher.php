@@ -67,11 +67,7 @@ final class DataBaseSwitcher extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->switchBases(...),
-            $this->moveToFolders(...),
-            UnusedImportDropper::class,
-        ];
+        return [$this->switchBases(...), $this->moveToFolders(...), UnusedImportDropper::class];
     }
 
     /**
@@ -274,23 +270,17 @@ final class DataBaseSwitcher extends RefactorTool
                     new ToolFixtureCase(
                         'a value class that never leaves the server switches to the dto base',
                         new DataBaseSwitcher(),
-                        [
-                            'tests/Fixtures/RefactorTools/DataBases/InternalTotal.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/DataBases/InternalTotal.php'],
                     ),
                     new ToolFixtureCase(
                         'a value class that already has the right base is left alone',
                         new DataBaseSwitcher(),
-                        [
-                            'tests/Fixtures/RefactorTools/DataBases/InternalCount.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/DataBases/InternalCount.php'],
                     ),
                     new ToolFixtureCase(
                         'a value class in a data folder that never leaves becomes a dto with a shorter name in the dtos folder',
                         new DataBaseSwitcher(),
-                        [
-                            'tests/Fixtures/RefactorTools/DataBases/Data/InternalWeightData.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/DataBases/Data/InternalWeightData.php'],
                     ),
                     new ToolFixtureCase(
                         'a model\'s resource stays where it is while another resource is stored and becomes data',

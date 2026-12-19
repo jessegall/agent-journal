@@ -18,23 +18,11 @@ final class InstallReachMenuTest extends EngineTestCase
 
         $this->assertSame(
             [
-                [
-                    'address',
-                    new SetValue('reach', 'address')->selection(),
-                ],
-                [
-                    'proxy',
-                    new SetValue('reach', 'proxy')->selection(),
-                ],
-                [
-                    'served',
-                    new SetValue('reach', 'served')->selection(),
-                ],
+                ['address', new SetValue('reach', 'address')->selection()],
+                ['proxy', new SetValue('reach', 'proxy')->selection()],
+                ['served', new SetValue('reach', 'served')->selection()],
             ],
-            array_map(static fn ($item): array => [
-                $item->key,
-                $item->onSelect,
-            ], $list->items),
+            array_map(static fn ($item): array => [$item->key, $item->onSelect], $list->items),
         );
     }
 }

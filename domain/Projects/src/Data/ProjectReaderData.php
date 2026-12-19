@@ -298,10 +298,7 @@ final class ProjectReaderData extends RecordReaderData
         Option $link = new None(),
         Option $used = new None(),
     ): ReaderLineData {
-        $facts = [
-            self::machineNameOf($storage, $link),
-            self::stateOf($storage, $used),
-        ];
+        $facts = [self::machineNameOf($storage, $link), self::stateOf($storage, $used)];
 
         $pieces = [implode(' · ', $facts)];
 
@@ -429,9 +426,17 @@ final class ProjectReaderData extends RecordReaderData
         $free = $storage->free_bytes->get();
         $total = $storage->total_bytes->get();
 
-        $space = __('projects.reader.space', ['free' => Number::fileSize($free), 'total' => Number::fileSize($total)]);
+        $space = __('projects.reader.space', [
+            'free' => Number::fileSize($free),
+            'total' => Number::fileSize($total),
+        ]);
 
-        return new Some(UsageData::from(['fraction' => ($total - $free) / $total, 'label' => $space]));
+        $usage = UsageData::from([
+            'fraction' => ($total - $free) / $total,
+            'label' => $space,
+        ]);
+
+        return new Some($usage);
     }
 
     /**

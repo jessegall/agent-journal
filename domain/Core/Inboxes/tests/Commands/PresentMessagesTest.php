@@ -48,7 +48,10 @@ final class PresentMessagesTest extends EngineTestCase
             'last_turn_id' => self::TURN,
         ]);
 
-        $this->assertDatabaseHas('message_readers', ['message_id' => $question->id, 'actor_id' => $agent->getKey()]);
+        $this->assertDatabaseHas('message_readers', [
+            'message_id' => $question->id,
+            'actor_id' => $agent->getKey(),
+        ]);
     }
 
     public function test_messages_are_never_recorded_as_shown_to_another_actor_than_the_run_s_own(): void

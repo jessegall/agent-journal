@@ -106,15 +106,9 @@ final readonly class SequenceNumberValidator extends CodeValidator
                     ),
                     new FixtureCase(
                         'a place whose local the model reads again is found, and the tool leaves it for a hand fix',
-                        [
-                            'tests/Fixtures/SequenceNumbers/Bracket.php',
-                        ],
-                        [
-                            "23\tBracket numbers position by hand",
-                        ],
-                        [
-                            "23\tBracket numbers position by hand",
-                        ],
+                        ['tests/Fixtures/SequenceNumbers/Bracket.php'],
+                        ["23\tBracket numbers position by hand"],
+                        ["23\tBracket numbers position by hand"],
                     ),
                 ];
             }

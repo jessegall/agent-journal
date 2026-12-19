@@ -67,9 +67,7 @@ final class DockRecordTest extends EngineTestCase
 
             $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
                 'version' => 1,
-                'state' => [
-                    'isPinned' => true,
-                ],
+                'state' => ['isPinned' => true],
             ])));
         }
 
@@ -132,7 +130,11 @@ final class DockRecordTest extends EngineTestCase
         $processId = $this->commandIn($this->dockChat(), 'call-4');
         $process = Process::query()->findOrFail($processId);
         $inboxId = $this->dockChat();
-        $data = CreateChatMarkData::from(['type' => ChatMarkType::Using, 'subject' => 'Bash']);
+
+        $data = CreateChatMarkData::from([
+            'type' => ChatMarkType::Using,
+            'subject' => 'Bash',
+        ]);
 
         $this->dispatch(new CreateChatMarkCommand($inboxId, $data, new Some($process->run_id), new Some($process->tool_call_id)));
 

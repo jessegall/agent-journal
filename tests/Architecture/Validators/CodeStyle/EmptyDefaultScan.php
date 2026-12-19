@@ -25,25 +25,12 @@ final readonly class EmptyDefaultScan extends CodeValidator
     /**
      * The input functions.
      */
-    private const array INPUT_FUNCTIONS = [
-        'file_get_contents',
-        'fgets',
-        'getenv',
-        'json_decode',
-        'parse_ini_file',
-    ];
+    private const array INPUT_FUNCTIONS = ['file_get_contents', 'fgets', 'getenv', 'json_decode', 'parse_ini_file'];
 
     /**
      * The request reads.
      */
-    private const array REQUEST_READS = [
-        'input',
-        'query',
-        'route',
-        'post',
-        'cookie',
-        'header',
-    ];
+    private const array REQUEST_READS = ['input', 'query', 'route', 'post', 'cookie', 'header'];
 
     // ----------[ Rule ]----------
 

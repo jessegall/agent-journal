@@ -95,11 +95,7 @@ final readonly class LooseValueOrderValidator extends CodeValidator
                 $order = self::orderOf($method, $isBelow);
 
                 if ($method->isPublic() && ! $method->isStatic() && $order !== array_keys($method->params)) {
-                    $found[] = [
-                        $class,
-                        $method,
-                        $order,
-                    ];
+                    $found[] = [$class, $method, $order];
                 }
             }
         }
@@ -128,12 +124,7 @@ final readonly class LooseValueOrderValidator extends CodeValidator
         $before = array_slice($positions, 0, $data);
         $loose = array_filter($before, static fn (int $position): bool => LooseValueReader::isLooseValue($parameters[$position], $isBelow));
 
-        return [
-            ...array_diff($before, $loose),
-            $data,
-            ...$loose,
-            ...array_slice($positions, $data + 1),
-        ];
+        return [...array_diff($before, $loose), $data, ...$loose, ...array_slice($positions, $data + 1)];
     }
 
     // ----------[ Tests ]----------
@@ -156,12 +147,8 @@ final readonly class LooseValueOrderValidator extends CodeValidator
                     new FixtureCase(
                         'a loose value before the Data is found; one after it, one without a Data, a record before it, a '
                             .'scope, a static constructor and a class that is no model are not',
-                        [
-                            'tests/Fixtures/LooseValueOrder',
-                        ],
-                        [
-                            "16\tLamp::dim",
-                        ],
+                        ['tests/Fixtures/LooseValueOrder'],
+                        ["16\tLamp::dim"],
                     ),
                 ];
             }

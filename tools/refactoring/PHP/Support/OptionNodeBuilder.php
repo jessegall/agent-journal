@@ -44,11 +44,7 @@ final class OptionNodeBuilder
     /**
      * The classes the built nodes name by their short names, which the file imports.
      */
-    public const array CLASSES = [
-        Option::class,
-        Some::class,
-        None::class,
-    ];
+    public const array CLASSES = [Option::class, Some::class, None::class];
 
     /**
      * The method of an Option that gives its text, or the fallback when it is empty.
@@ -155,10 +151,7 @@ final class OptionNodeBuilder
             return false;
         }
 
-        $sides = [
-            $condition->left,
-            $condition->right,
-        ];
+        $sides = [$condition->left, $condition->right];
 
         return array_any($sides, self::isNull(...)) && array_any($sides, static fn (Expr $side): bool => NodeComparer::isSame($side, $value));
     }
@@ -185,7 +178,10 @@ final class OptionNodeBuilder
 
         $usesObject = TreeFile::findInstancesIn($value, Variable::class, self::isItself(...)) !== [];
 
-        return new ArrowFunction(['static' => ! $usesObject, 'expr' => $value]);
+        return new ArrowFunction([
+            'static' => ! $usesObject,
+            'expr' => $value,
+        ]);
     }
 
     /**
@@ -274,10 +270,7 @@ final class OptionNodeBuilder
     private static function optionOfValue(Expr $value): StaticCall
     {
         if ($value instanceof ArrayDimFetch && $value->dim !== null) {
-            $arguments = [
-                new Arg($value->var),
-                new Arg($value->dim),
-            ];
+            $arguments = [new Arg($value->var), new Arg($value->dim)];
 
             return new StaticCall(self::nameOf(Option::class), 'fromArraysValue', $arguments);
         }

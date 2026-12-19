@@ -65,9 +65,7 @@ final readonly class SharedPrefixNamesValidator extends CodeValidator
     #[Override]
     public function codeFiles(): array
     {
-        return [
-            __DIR__.'/../Support/NameGrammar.php',
-        ];
+        return [__DIR__.'/../Support/NameGrammar.php'];
     }
 
     /**

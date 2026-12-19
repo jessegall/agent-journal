@@ -70,9 +70,7 @@ final class Account extends RootModel
 {
     use BelongsToOneActor;
 
-    protected $attributes = [
-        'used_tokens' => 0,
-    ];
+    protected $attributes = ['used_tokens' => 0];
 
     /**
      * {@inheritDoc}

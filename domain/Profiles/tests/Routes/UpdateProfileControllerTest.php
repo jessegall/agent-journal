@@ -25,13 +25,8 @@ final class UpdateProfileControllerTest extends EngineTestCase
 
         $form = [
             ...$this->form(),
-            'tools' => [
-                'read',
-                'write',
-            ],
-            'journalTools' => [
-                'messages_create',
-            ],
+            'tools' => ['read', 'write'],
+            'journalTools' => ['messages_create'],
             'folders' => "docs/\n\n.github",
             'canDispatchSubagents' => '1',
             'canDispatchNativeSubagents' => '1',
@@ -46,17 +41,9 @@ final class UpdateProfileControllerTest extends EngineTestCase
         $this->assertSame('Reviewer', $changed->name);
 
         $expected = ProfileAccessData::from([
-            'tools' => [
-                'read',
-                'write',
-            ],
-            'journalTools' => [
-                'messages_create',
-            ],
-            'folders' => [
-                'docs',
-                '.github',
-            ],
+            'tools' => ['read', 'write'],
+            'journalTools' => ['messages_create'],
+            'folders' => ['docs', '.github'],
             'canDispatchSubagents' => true,
             'canDispatchNativeSubagents' => true,
         ]);
@@ -97,14 +84,18 @@ final class UpdateProfileControllerTest extends EngineTestCase
 
         $this->post($address, [
             ...$this->form(),
-            'journalTools' => [
-                'nothing_here',
-            ],
+            'journalTools' => ['nothing_here'],
         ])->assertSessionHasErrors('journalTools.0');
 
-        $this->post($address, [...$this->form(), 'folders' => '../other'])->assertSessionHasErrors('access.folders');
+        $this->post($address, [
+            ...$this->form(),
+            'folders' => '../other',
+        ])->assertSessionHasErrors('access.folders');
 
-        $this->assertDatabaseHas('profiles', ['id' => $profile->id, 'name' => 'Worker']);
+        $this->assertDatabaseHas('profiles', [
+            'id' => $profile->id,
+            'name' => 'Worker',
+        ]);
     }
 
     public function test_the_requirements_are_saved_and_a_chain_of_commands_comes_back_as_an_error(): void
@@ -121,7 +112,10 @@ final class UpdateProfileControllerTest extends EngineTestCase
             'command' => 'composer test:affected',
         ];
 
-        $this->post($address, [...$this->form(), 'requirements' => [$tests]])->assertSessionHasNoErrors();
+        $this->post($address, [
+            ...$this->form(),
+            'requirements' => [$tests],
+        ])->assertSessionHasNoErrors();
 
         $this->post($address, [
             ...$this->form(),

@@ -76,9 +76,7 @@ final class Draft extends RootModel
      *
      * @var array<string, mixed>
      */
-    protected $attributes = [
-        'values' => '[]',
-    ];
+    protected $attributes = ['values' => '[]'];
 
     /**
      * {@inheritDoc}
@@ -205,7 +203,11 @@ final class Draft extends RootModel
         $lines = array_map(static fn (DraftFieldData $field): string => "- {$field->name}: {$field->label}", $this->fields->all());
         $fields = implode("\n", $lines);
 
-        return __('autofill.draft.prompt', ['id' => $this->id, 'fields' => $fields, 'sentence' => $this->sentence]);
+        return __('autofill.draft.prompt', [
+            'id' => $this->id,
+            'fields' => $fields,
+            'sentence' => $this->sentence,
+        ]);
     }
 
     // ----------[ Asserts ]----------

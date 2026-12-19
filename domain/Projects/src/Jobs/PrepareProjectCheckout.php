@@ -41,10 +41,7 @@ final class PrepareProjectCheckout extends StorageJob
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->makeCopy(...),
-            $this->readCheckout(...),
-        ];
+        return [$this->makeCopy(...), $this->readCheckout(...)];
     }
 
     /**
@@ -84,7 +81,11 @@ final class PrepareProjectCheckout extends StorageJob
         $checkout = self::checkoutOf($project, $operation);
         $storage = $project->getStorage($checkout->storage_id);
         $start = self::gitRunner()->read(self::folderSources()->gitFolderOf($storage));
-        $prepared = PreparedCheckoutData::from(['commit' => $start->commit, 'branch' => $start->branch]);
+
+        $prepared = PreparedCheckoutData::from([
+            'commit' => $start->commit,
+            'branch' => $start->branch,
+        ]);
 
         if ($checkout->mode->is(FolderMode::ProjectFolder)) {
             return StorageStepResultData::ofPreparedCheckout($prepared, None::create());

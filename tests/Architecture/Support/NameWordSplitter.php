@@ -19,11 +19,7 @@ final class NameWordSplitter
     {
         $bare = ltrim((string) preg_replace('/^.*::/', '', $name), '$');
 
-        $spaced = preg_replace([
-            '/([a-z0-9])([A-Z])/',
-            '/([A-Z]+)([A-Z][a-z])/',
-            '/[_()]+/',
-        ], [
+        $spaced = preg_replace(['/([a-z0-9])([A-Z])/', '/([A-Z]+)([A-Z][a-z])/', '/[_()]+/'], [
             '$1 $2',
             '$1 $2',
             ' ',

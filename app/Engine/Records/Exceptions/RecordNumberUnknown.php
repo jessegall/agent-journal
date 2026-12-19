@@ -27,6 +27,8 @@ final class RecordNumberUnknown extends DomainRefusal
      */
     public static function withoutNumbers(string $type): self
     {
-        return new self('record.without_numbers', __('core.engine.records.number_unknown.without_numbers', ['type' => $type]));
+        return new self('record.without_numbers', __('core.engine.records.number_unknown.without_numbers', [
+            'type' => $type,
+        ]));
     }
 }

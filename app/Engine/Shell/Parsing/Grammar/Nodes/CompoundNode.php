@@ -35,10 +35,7 @@ final class CompoundNode extends JournalDto implements Node
     #[Override]
     public function compoundRedirects(): array
     {
-        return [
-            ...$this->redirects,
-            ...$this->body->compoundRedirects(),
-        ];
+        return [...$this->redirects, ...$this->body->compoundRedirects()];
     }
 
     #[Override]

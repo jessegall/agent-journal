@@ -19,14 +19,8 @@ final class PublishAgentFilesRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'actors' => [
-                'required',
-                'array',
-            ],
-            'actors.*' => [
-                'string',
-                'ulid',
-            ],
+            'actors' => ['required', 'array'],
+            'actors.*' => ['string', 'ulid'],
         ];
     }
 

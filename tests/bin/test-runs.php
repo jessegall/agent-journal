@@ -12,10 +12,7 @@ const TESTS_PER_PROCESS = 25;
 
 // The runner that fails a crashed worker's tests and goes on; a worker restarts after this many tests, so a crash loses
 // the results of at most so many.
-const PARALLEL_RUNNER_OPTIONS = [
-    '--runner=Tests\Support\Parallel\CrashTolerantParallelRunner',
-    '--max-batch-size=100',
-];
+const PARALLEL_RUNNER_OPTIONS = ['--runner=Tests\Support\Parallel\CrashTolerantParallelRunner', '--max-batch-size=100'];
 
 /**
  * Runs a command in the given environment: its output answered when kept, otherwise shown as it comes and its exit
@@ -27,10 +24,7 @@ const PARALLEL_RUNNER_OPTIONS = [
 function run(array $command, array $environment, string $root, bool $shouldKeepOutput): string
 {
     $streams = $shouldKeepOutput ? [
-        1 => [
-            'pipe',
-            'w',
-        ],
+        1 => ['pipe', 'w'],
         2 => STDERR,
     ] : [
         1 => STDOUT,
@@ -145,12 +139,7 @@ function prepareWorkerDatabases(string $root, array $environment, int $processes
         $server->exec(sprintf('create database "%s"', $template));
 
         run(
-            [
-                'php',
-                'artisan',
-                'migrate:fresh',
-                '--force',
-            ],
+            ['php', 'artisan', 'migrate:fresh', '--force'],
             [
                 ...$environment,
                 'DB_DATABASE' => $template,
@@ -351,8 +340,6 @@ function testServer(string $root): PDO
         $dsn,
         $settings['DB_USERNAME'],
         $settings['DB_PASSWORD'],
-        [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        ],
+        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION],
     );
 }

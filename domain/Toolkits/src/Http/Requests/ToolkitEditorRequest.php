@@ -27,19 +27,9 @@ final class ToolkitEditorRequest extends FormRequest
             'mode' => [
                 'in:'.implode(',', [ToolkitEditorData::CREATE, ToolkitEditorData::COPY, ToolkitEditorData::EDIT]),
             ],
-            'named' => [
-                'nullable',
-                'string',
-                'max:120',
-            ],
-            'picks' => [
-                'array',
-                'max:200',
-            ],
-            'picks.*' => [
-                'string',
-                'regex:/^[a-z0-9][a-z0-9-]*@[1-9][0-9]*$/',
-            ],
+            'named' => ['nullable', 'string', 'max:120'],
+            'picks' => ['array', 'max:200'],
+            'picks.*' => ['string', 'regex:/^[a-z0-9][a-z0-9-]*@[1-9][0-9]*$/'],
         ];
     }
 

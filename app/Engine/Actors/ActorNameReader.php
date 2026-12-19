@@ -32,10 +32,7 @@ final readonly class ActorNameReader implements Contracts\ActorNameReader
         $names = $this->users->namesOf($actorIds);
 
         foreach ($this->sources() as $source) {
-            $names = [
-                ...$names,
-                ...$source->namesOf($actorIds),
-            ];
+            $names = [...$names, ...$source->namesOf($actorIds)];
         }
 
         return $names;

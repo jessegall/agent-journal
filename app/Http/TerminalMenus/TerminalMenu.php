@@ -178,16 +178,10 @@ abstract class TerminalMenu implements Screen
 
         foreach ($sections as $section) {
             if ($section instanceof MenuKeysData) {
-                $bindings = [
-                    ...$bindings,
-                    ...$section->keys,
-                ];
+                $bindings = [...$bindings, ...$section->keys];
             }
         }
 
-        return [
-            ...$bindings,
-            new Quit()->hint(),
-        ];
+        return [...$bindings, new Quit()->hint()];
     }
 }

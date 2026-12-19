@@ -39,7 +39,10 @@ final class CreateToolkitEntryTest extends EngineTestCase
     {
         $this->seedSearch();
 
-        $data = CreateToolkitEntryData::from(['name' => 'Web', 'contents' => ['search', 'rg@1']]);
+        $data = CreateToolkitEntryData::from([
+            'name' => 'Web',
+            'contents' => ['search', 'rg@1'],
+        ]);
 
         $first = $this->entryOf($this->dispatch(new CreateToolkitEntryCommand($data)));
         $second = $this->entryOf($this->dispatch(new CreateToolkitEntryCommand($data)));
@@ -60,7 +63,11 @@ final class CreateToolkitEntryTest extends EngineTestCase
         $this->seedSearch();
 
         $reviewed = $this->creation('web', $this->kitValue([], ['search@1']));
-        $data = CreateToolkitEntryData::from(['name' => 'Web', 'contents' => ['rg@1']]);
+
+        $data = CreateToolkitEntryData::from([
+            'name' => 'Web',
+            'contents' => ['rg@1'],
+        ]);
 
         $this->dispatch(new CreateToolkitEntryCommand($data));
 
@@ -73,7 +80,11 @@ final class CreateToolkitEntryTest extends EngineTestCase
         $this->seedSearch();
 
         $creation = $this->creation('web', $this->kitValue([], ['search@1']));
-        $unreviewed = CreateToolkitEntryData::from([...$creation->toArray(), 'preview' => str_repeat('0', 64)]);
+
+        $unreviewed = CreateToolkitEntryData::from([
+            ...$creation->toArray(),
+            'preview' => str_repeat('0', 64),
+        ]);
 
         $this->assertRefused(ToolkitRefused::previewChanged(), $unreviewed);
     }
@@ -82,7 +93,10 @@ final class CreateToolkitEntryTest extends EngineTestCase
     {
         $this->seedSearch();
 
-        $creation = CreateToolkitEntryData::from(['name' => 'Web', 'contents' => ['jq']]);
+        $creation = CreateToolkitEntryData::from([
+            'name' => 'Web',
+            'contents' => ['jq'],
+        ]);
 
         $this->assertRefused(ToolkitRefused::missing([], 'jq'), $creation);
         $this->assertSame(0, DB::table('toolkit_entries')->where('key', 'web')->count());
@@ -97,12 +111,8 @@ final class CreateToolkitEntryTest extends EngineTestCase
             'contents' => [],
             'tool' => [
                 'step' => 'rg-files',
-                'commands' => [
-                    'ripgrep' => 'rg',
-                ],
-                'arguments' => [
-                    '--version',
-                ],
+                'commands' => ['ripgrep' => 'rg'],
+                'arguments' => ['--version'],
             ],
         ]);
 
@@ -123,9 +133,7 @@ final class CreateToolkitEntryTest extends EngineTestCase
             'contents' => [],
             'tool' => [
                 'step' => 'rg-files',
-                'commands' => [
-                    'rg' => 'rg',
-                ],
+                'commands' => ['rg' => 'rg'],
                 'arguments' => [],
             ],
         ]);

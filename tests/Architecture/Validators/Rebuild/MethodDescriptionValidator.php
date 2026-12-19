@@ -173,10 +173,7 @@ final readonly class MethodDescriptionValidator extends CodeValidator
     private static function parentsOf(ClassLike $type): array
     {
         $names = match (true) {
-            $type instanceof Class_ => [
-                ...Option::fromValue($type->extends),
-                ...$type->implements,
-            ],
+            $type instanceof Class_ => [...Option::fromValue($type->extends), ...$type->implements],
             $type instanceof Interface_ => $type->extends,
             $type instanceof Enum_ => $type->implements,
             default => [],
@@ -224,10 +221,7 @@ final readonly class MethodDescriptionValidator extends CodeValidator
                 return true;
             }
 
-            $waiting = [
-                ...$waiting,
-                ...$classes[$ancestor]['parents'],
-            ];
+            $waiting = [...$waiting, ...$classes[$ancestor]['parents']];
         }
 
         return false;
@@ -346,10 +340,7 @@ final readonly class MethodDescriptionValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a rebuilt domain\'s own method needs a description, and one that fills in a contract needs none',
-                        [
-                            'tests/Fixtures/MethodDescriptions',
-                            'app/Engine/Domains/Contracts/Domain.php',
-                        ],
+                        ['tests/Fixtures/MethodDescriptions', 'app/Engine/Domains/Contracts/Domain.php'],
                         [
                             "tests/Fixtures/MethodDescriptions/Shelf.php:30\tShelf::label\tdescription",
                             "tests/Fixtures/MethodDescriptions/Shelf.php:38\tShelf::books\tdescription",

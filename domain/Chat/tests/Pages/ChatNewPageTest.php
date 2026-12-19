@@ -183,7 +183,10 @@ final class ChatNewPageTest extends EngineTestCase
             ->where('form.localStarts.0.createHref', route('setup.connect.local.store'))
             ->where('form.localStarts.0.command', null));
 
-        $this->post('/setup/local', ['next' => '/chats/new', 'startsChat' => true]);
+        $this->post('/setup/local', [
+            'next' => '/chats/new',
+            'startsChat' => true,
+        ]);
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('form.localStarts.0.command', str_contains(?, '/projects/link/'))
@@ -234,7 +237,10 @@ final class ChatNewPageTest extends EngineTestCase
 
         $this->travel(1)->minute();
 
-        $this->post('/setup/local', ['next' => '/chats/new', 'startsChat' => true]);
+        $this->post('/setup/local', [
+            'next' => '/chats/new',
+            'startsChat' => true,
+        ]);
 
         $target = $this->get('/chats/new')->inertiaProps('form.localStarts.0.project');
 

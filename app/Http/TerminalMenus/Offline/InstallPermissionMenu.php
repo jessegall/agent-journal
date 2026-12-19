@@ -60,10 +60,7 @@ final class InstallPermissionMenu extends ChoiceListMenu
     #[Override]
     protected function choices(): array
     {
-        return [
-            $this->item('back')->onSelect(new GoBack()),
-            $this->item('continue')->onSelect(new GoOn()),
-        ];
+        return [$this->item('back')->onSelect(new GoBack()), $this->item('continue')->onSelect(new GoOn())];
     }
 
     /**

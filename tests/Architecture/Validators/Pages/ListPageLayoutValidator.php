@@ -34,18 +34,13 @@ final readonly class ListPageLayoutValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.vue',
-        ];
+        return ['*.vue'];
     }
 
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('resources'),
-            base_path('domain'),
-        ];
+        return [base_path('resources'), base_path('domain')];
     }
 
     #[Override]
@@ -61,9 +56,7 @@ final readonly class ListPageLayoutValidator extends CodeValidator
             return [];
         }
 
-        return [
-            substr($file->path, strlen(base_path()) + 1),
-        ];
+        return [substr($file->path, strlen(base_path()) + 1)];
     }
 
     #[Override]
@@ -86,7 +79,9 @@ final readonly class ListPageLayoutValidator extends CodeValidator
             public function fixtures(): array
             {
                 return [
-                    new FixtureCase('a list page cannot supply its list or header', ['tests/Fixtures/ListPageLayout'], ['tests/Fixtures/ListPageLayout'.'/domain/Notes/resources/js/pages/notes/Index.vue']),
+                    new FixtureCase('a list page cannot supply its list or header', ['tests/Fixtures/ListPageLayout'], [
+                        'tests/Fixtures/ListPageLayout'.'/domain/Notes/resources/js/pages/notes/Index.vue',
+                    ]),
                 ];
             }
         };

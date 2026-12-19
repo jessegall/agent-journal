@@ -22,8 +22,13 @@ final class CreateRuleTest extends EngineTestCase
 
         $authenticatedActorId = $this->actor()->getKey();
 
-        $first = $this->dispatch(new CreateRuleCommand(CreateRuleData::from(['text' => self::SAMPLE_WRITE_PLAIN_ENGLISH])));
-        $second = $this->dispatch(new CreateRuleCommand(CreateRuleData::from(['text' => self::SAMPLE_WRITE_PLAIN_ENGLISH])));
+        $first = $this->dispatch(new CreateRuleCommand(CreateRuleData::from([
+            'text' => self::SAMPLE_WRITE_PLAIN_ENGLISH,
+        ])));
+
+        $second = $this->dispatch(new CreateRuleCommand(CreateRuleData::from([
+            'text' => self::SAMPLE_WRITE_PLAIN_ENGLISH,
+        ])));
 
         $this->assertSame(self::SAMPLE_WRITE_PLAIN_ENGLISH, $first->text);
         $this->assertSame($first->number + 1, $second->number);

@@ -45,11 +45,7 @@ final readonly class TernaryReturnValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('app'),
-            ...self::domainCode(),
-            base_path('tools'),
-        ];
+        return [base_path('app'), ...self::domainCode(), base_path('tools')];
     }
 
     /**
@@ -135,13 +131,8 @@ final readonly class TernaryReturnValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a return of a ternary is found, a short ternary or one with a closure passes',
-                        [
-                            'tests/Fixtures/TernaryReturns/Picker.php',
-                        ],
-                        [
-                            "17\ta return of a ternary",
-                            "25\ta return of a ternary",
-                        ],
+                        ['tests/Fixtures/TernaryReturns/Picker.php'],
+                        ["17\ta return of a ternary", "25\ta return of a ternary"],
                     ),
                 ];
             }

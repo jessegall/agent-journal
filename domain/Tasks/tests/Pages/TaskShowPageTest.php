@@ -63,11 +63,7 @@ final class TaskShowPageTest extends EngineTestCase
 
         $page = $this->get("/tasks/{$task->id}")->viewData('page');
 
-        foreach ([
-            'reader',
-            'results',
-            'frame',
-        ] as $value) {
+        foreach (['reader', 'results', 'frame'] as $value) {
             $listeners = json_encode($page['liveProps'][$value], JSON_THROW_ON_ERROR);
 
             $this->assertStringContainsString(LiveGroup::nameOf(TaskEvent::class), $listeners);

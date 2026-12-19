@@ -27,11 +27,7 @@ final readonly class ResourceBuildScan extends CodeValidator
     /**
      * The building methods.
      */
-    private const array BUILDING_METHODS = [
-        'from',
-        'collect',
-        'factory',
-    ];
+    private const array BUILDING_METHODS = ['from', 'collect', 'factory'];
 
     // ----------[ Rule ]----------
 

@@ -138,7 +138,10 @@ final readonly class ServicesDataResolver implements PageResolver
             'isRunning' => $container->state === 'running',
             'statusLabel' => $this->stateLabel($container->state),
             'createdAt' => $createdAt,
-            'logHref' => route('settings.services.log', ['container' => $name, ServiceLogRequest::AGENT => '1']),
+            'logHref' => route('settings.services.log', [
+                'container' => $name,
+                ServiceLogRequest::AGENT => '1',
+            ]),
         ]);
     }
 
@@ -237,7 +240,9 @@ final readonly class ServicesDataResolver implements PageResolver
             return new None();
         }
 
-        return Option::fromValue(trans_choice('core.pages.settings.services.silent', $silentMinutes, ['minutes' => $silentMinutes]));
+        $line = trans_choice('core.pages.settings.services.silent', $silentMinutes, ['minutes' => $silentMinutes]);
+
+        return Option::fromValue($line);
     }
 
     /**

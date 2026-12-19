@@ -285,14 +285,9 @@ final readonly class MoveClassesStep implements RefactorStep
             $file->import(NamespacePrefix::importedNamespaceOf($parent, $prefix));
         }
 
-        $pieces = [
-            ...$prefix,
-            ClassNameText::shortName($class),
-        ];
+        $pieces = [...$prefix, ClassNameText::shortName($class)];
 
-        return [
-            implode('\\', $pieces),
-        ];
+        return [implode('\\', $pieces)];
     }
 
     /**
@@ -339,11 +334,7 @@ final readonly class MoveClassesStep implements RefactorStep
      */
     private static function commentLike(Comment $comment, string $text): Comment
     {
-        $location = [
-            $comment->getStartLine(),
-            $comment->getStartFilePos(),
-            $comment->getStartTokenPos(),
-        ];
+        $location = [$comment->getStartLine(), $comment->getStartFilePos(), $comment->getStartTokenPos()];
 
         if ($comment instanceof Doc) {
             return new Doc($text, ...$location);

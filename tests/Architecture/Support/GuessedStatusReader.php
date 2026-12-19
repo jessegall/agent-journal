@@ -47,20 +47,12 @@ final class GuessedStatusReader
     /**
      * The joins of checks.
      */
-    private const array JOINS = [
-        BooleanAnd::class,
-        BooleanOr::class,
-        LogicalAnd::class,
-        LogicalOr::class,
-    ];
+    private const array JOINS = [BooleanAnd::class, BooleanOr::class, LogicalAnd::class, LogicalOr::class];
 
     /**
      * The receivers by which a class calls its own static method.
      */
-    private const array PROJECT_CLASSES = [
-        'self',
-        'static',
-    ];
+    private const array PROJECT_CLASSES = ['self', 'static'];
 
     /**
      * The sources each method of the class reads, by its lowercase name, worked out once.
@@ -245,15 +237,10 @@ final class GuessedStatusReader
         }
 
         if (! $expression instanceof Expr\BinaryOp || ! self::isJoin($expression)) {
-            return [
-                $expression,
-            ];
+            return [$expression];
         }
 
-        return [
-            ...self::conditionsOf($expression->left),
-            ...self::conditionsOf($expression->right),
-        ];
+        return [...self::conditionsOf($expression->left), ...self::conditionsOf($expression->right)];
     }
 
     /**

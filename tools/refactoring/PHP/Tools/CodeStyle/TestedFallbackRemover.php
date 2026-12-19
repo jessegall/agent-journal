@@ -38,9 +38,7 @@ final class TestedFallbackRemover extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->throwOnce(...),
-        ];
+        return [$this->throwOnce(...)];
     }
 
     /**
@@ -110,9 +108,7 @@ final class TestedFallbackRemover extends RefactorTool
                     new ToolFixtureCase(
                         'The fallback throws once.',
                         new TestedFallbackRemover(),
-                        [
-                            'tests/Fixtures/RefactorTools/TestedFallbacks/Shelves.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/TestedFallbacks/Shelves.php'],
                     ),
                 ];
             }

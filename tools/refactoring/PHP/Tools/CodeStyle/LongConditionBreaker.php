@@ -28,13 +28,7 @@ final class LongConditionBreaker extends RefactorTool
     /**
      * The operators a long line breaks before, besides a ternary's question mark.
      */
-    private const array BREAK_BEFORE = [
-        T_BOOLEAN_AND,
-        T_BOOLEAN_OR,
-        T_LOGICAL_AND,
-        T_LOGICAL_OR,
-        T_COALESCE,
-    ];
+    private const array BREAK_BEFORE = [T_BOOLEAN_AND, T_BOOLEAN_OR, T_LOGICAL_AND, T_LOGICAL_OR, T_COALESCE];
 
     // ----------[ Steps ]----------
 
@@ -44,9 +38,7 @@ final class LongConditionBreaker extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->breakLines(...),
-        ];
+        return [$this->breakLines(...)];
     }
 
     /**
@@ -92,11 +84,7 @@ final class LongConditionBreaker extends RefactorTool
             if (isset($breaks[$index])) {
                 $written = implode($pieces);
 
-                $pieces = [
-                    rtrim($written, ' '),
-                    "\n",
-                    $breaks[$index],
-                ];
+                $pieces = [rtrim($written, ' '), "\n", $breaks[$index]];
             }
 
             $pieces[] = $token->text;
@@ -172,10 +160,7 @@ final class LongConditionBreaker extends RefactorTool
             }
 
             if (self::breaksBefore($token)) {
-                $candidates[] = [
-                    $index,
-                    $depth,
-                ];
+                $candidates[] = [$index, $depth];
 
                 if ($token->text === '?') {
                     $openTernaries[$depth] = ($openTernaries[$depth] ?? 0) + 1;
@@ -185,10 +170,7 @@ final class LongConditionBreaker extends RefactorTool
             if ($token->text === ':' && $token->id < 256 && ($openTernaries[$depth] ?? 0) > 0) {
                 $openTernaries[$depth]--;
 
-                $candidates[] = [
-                    $index,
-                    $depth,
-                ];
+                $candidates[] = [$index, $depth];
             }
         }
 
@@ -229,10 +211,7 @@ final class LongConditionBreaker extends RefactorTool
             }
 
             if ($token->id === T_OBJECT_OPERATOR || $token->id === T_NULLSAFE_OBJECT_OPERATOR) {
-                $arrows[] = [
-                    $index,
-                    $depth,
-                ];
+                $arrows[] = [$index, $depth];
             }
         }
 
@@ -271,9 +250,7 @@ final class LongConditionBreaker extends RefactorTool
                     new ToolFixtureCase(
                         'a long condition breaks before each outer operator, a long chain breaks per call and a long comment stays',
                         new LongConditionBreaker(),
-                        [
-                            'tests/Fixtures/RefactorTools/BreakLongConditions/Conditions.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/BreakLongConditions/Conditions.php'],
                     ),
                 ];
             }

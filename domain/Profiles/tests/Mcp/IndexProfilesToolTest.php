@@ -20,7 +20,11 @@ final class IndexProfilesToolTest extends EngineTestCase
         $this->actor();
 
         $this->profile(['name' => 'Reviewer']);
-        $this->profile(['name' => 'Lead', 'isMainAgent' => true]);
+
+        $this->profile([
+            'name' => 'Lead',
+            'isMainAgent' => true,
+        ]);
 
         JournalServer::tool(IndexProfilesTool::class, ['page_size' => 1])
             ->assertSee(['"name":"Lead"', '"pageSize":1'])

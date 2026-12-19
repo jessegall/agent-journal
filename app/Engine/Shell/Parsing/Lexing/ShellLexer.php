@@ -84,12 +84,6 @@ final readonly class ShellLexer
      */
     private function tokenReaders(): array
     {
-        return [
-            $this->comments,
-            $this->arithmeticCommands,
-            $this->redirects,
-            $this->operators,
-            $this->arguments,
-        ];
+        return [$this->comments, $this->arithmeticCommands, $this->redirects, $this->operators, $this->arguments];
     }
 }

@@ -93,10 +93,7 @@ final readonly class ScriptFormatter
             $type = self::typeOf($trimmed);
 
             if ($type->is(ScriptPieceType::Block)) {
-                $block = [
-                    ...$comments,
-                    $trimmed,
-                ];
+                $block = [...$comments, $trimmed];
 
                 $comments = [];
                 $depth = 1;
@@ -109,10 +106,7 @@ final readonly class ScriptFormatter
             $comments = [];
         }
 
-        $rest = [
-            ...$block,
-            ...$comments,
-        ];
+        $rest = [...$block, ...$comments];
 
         if ($rest !== []) {
             $pieces[] = new ScriptPiece(ScriptPieceType::Other, $rest);

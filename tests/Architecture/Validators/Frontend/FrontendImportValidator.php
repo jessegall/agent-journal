@@ -51,21 +51,12 @@ final readonly class FrontendImportValidator extends CodeValidator
     /**
      * The left out.
      */
-    private const array LEFT_OUT = [
-        'generated',
-        'actions',
-        'routes',
-        'wayfinder',
-    ];
+    private const array LEFT_OUT = ['generated', 'actions', 'routes', 'wayfinder'];
 
     /**
      * The shared.
      */
-    private const array SHARED = [
-        '@components',
-        '@layouts',
-        '@shared',
-    ];
+    private const array SHARED = ['@components', '@layouts', '@shared'];
 
     /**
      * The generated routes, named by route name rather than by owner, which any page may link to.
@@ -101,10 +92,7 @@ final readonly class FrontendImportValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.vue',
-            '*.ts',
-        ];
+        return ['*.vue', '*.ts'];
     }
 
     /**
@@ -113,10 +101,7 @@ final readonly class FrontendImportValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path(self::SHELL),
-            ...self::pathsMatching(base_path('domain/*/resources/js')),
-        ];
+        return [base_path(self::SHELL), ...self::pathsMatching(base_path('domain/*/resources/js'))];
     }
 
     /**
@@ -131,11 +116,7 @@ final readonly class FrontendImportValidator extends CodeValidator
 
         self::regexMatchAll(FrontendLayout::IMPORT, $file->code, $found);
 
-        return [
-            [
-                'imports' => array_values(array_unique($found[2])),
-            ],
-        ];
+        return [['imports' => array_values(array_unique($found[2]))]];
     }
 
     /**
@@ -276,11 +257,7 @@ final readonly class FrontendImportValidator extends CodeValidator
     {
         $aliases = ['@/' => self::SHELL.'/'];
 
-        foreach ([
-            'components',
-            'layouts',
-            'shared',
-        ] as $folder) {
+        foreach (['components', 'layouts', 'shared'] as $folder) {
             $aliases["@{$folder}/"] = self::SHELL.'/'.$folder.'/';
         }
 
@@ -308,12 +285,7 @@ final readonly class FrontendImportValidator extends CodeValidator
             ? FrontendLayout::joined(dirname($file), $specifier)
             : self::unaliased($specifier, $aliases);
 
-        foreach ($base === null ? [] : [
-            $base,
-            "{$base}.ts",
-            "{$base}.vue",
-            "{$base}/index.ts",
-        ] as $candidate) {
+        foreach ($base === null ? [] : [$base, "{$base}.ts", "{$base}.vue", "{$base}/index.ts"] as $candidate) {
             if (isset($imports[$candidate])) {
                 return $candidate;
             }
@@ -753,7 +725,9 @@ final readonly class FrontendImportValidator extends CodeValidator
                         'file' => 'resources/js/shared/onlyImported.ts',
                         'text' => 'resources/js/shared/onlyImported.ts is imported only by the domain Importer: move it there',
                         'domain' => 'Importer',
-                    ]], configuredValidator: new FrontendImportValidator(base_path('tests/Fixtures/CoreCodeOfOneDomain'), ['importer' => 'domain/Importer/resources/js'])),
+                    ]], configuredValidator: new FrontendImportValidator(base_path('tests/Fixtures/CoreCodeOfOneDomain'), [
+                        'importer' => 'domain/Importer/resources/js',
+                    ])),
                     new FixtureCase('reaching into a domain and reading its output are refused', ['tests/Fixtures/FrontendBoundary'], [
                         [
                             'kind' => 'layout',
@@ -894,22 +868,13 @@ final readonly class FrontendImportValidator extends CodeValidator
                         'domain/ImportingDomain/resources/js/pages/ImportPage.vue',
                         '../../../../ImportedDomain/resources/js/PrivatePanel.vue',
                     ],
-                    [
-                        'domain/ImportingDomain/resources/js/pages/ImportPage.vue',
-                        '@/generated/types/core',
-                    ],
+                    ['domain/ImportingDomain/resources/js/pages/ImportPage.vue', '@/generated/types/core'],
                     [
                         'domain/ImportingDomain/resources/js/pages/ImportPage.vue',
                         '@domain/imported-domain/pages/PrivatePanel.vue',
                     ],
-                    [
-                        'resources/js/pages/Home.vue',
-                        '@domain/importing-domain/pages/ImportPage.vue',
-                    ],
-                    [
-                        'resources/js/pages/Home.vue',
-                        '@generated/types/importing-domain',
-                    ],
+                    ['resources/js/pages/Home.vue', '@domain/importing-domain/pages/ImportPage.vue'],
+                    ['resources/js/pages/Home.vue', '@generated/types/importing-domain'],
                 ], $imports);
             }
         };

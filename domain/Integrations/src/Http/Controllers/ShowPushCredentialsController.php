@@ -36,6 +36,9 @@ final readonly class ShowPushCredentialsController
         $token = $this->credentials->open($account->githubReference(), $account->secretOwner());
         $body = 'username='.self::USERNAME."\npassword={$token}\n";
 
-        return new Response($body, 200, ['Content-Type' => 'text/plain', 'Cache-Control' => 'no-store']);
+        return new Response($body, 200, [
+            'Content-Type' => 'text/plain',
+            'Cache-Control' => 'no-store',
+        ]);
     }
 }

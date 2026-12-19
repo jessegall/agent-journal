@@ -57,9 +57,7 @@ final readonly class LibraryLookValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return [
-            '*.vue',
-        ];
+        return ['*.vue'];
     }
 
     /**
@@ -68,10 +66,7 @@ final readonly class LibraryLookValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('resources/js'),
-            base_path('domain'),
-        ];
+        return [base_path('resources/js'), base_path('domain')];
     }
 
     /**
@@ -199,10 +194,7 @@ final readonly class LibraryLookValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a hand-drawn terminal screen is found, the part that owns the look draws it freely',
-                        [
-                            'tests/Fixtures/LibraryLook/TerminalScreen.vue',
-                            'tests/Fixtures/LibraryLook/LogPanel.vue',
-                        ],
+                        ['tests/Fixtures/LibraryLook/TerminalScreen.vue', 'tests/Fixtures/LibraryLook/LogPanel.vue'],
                         [
                             'tests/Fixtures/LibraryLook/LogPanel.vue:3 bg-term: draw it with TerminalScreen',
                             'tests/Fixtures/LibraryLook/LogPanel.vue:4 bg-term: draw it with TerminalScreen',

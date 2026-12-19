@@ -84,7 +84,10 @@ final class StartTerminalSessionTest extends EngineTestCase
 
         $this->assertSame(InboxSubject::of($chat->inbox_id), $run->subject);
 
-        $this->assertDatabaseHas('driver_runs', ['id' => $run->id, 'working_folder' => '/projects/journal']);
+        $this->assertDatabaseHas('driver_runs', [
+            'id' => $run->id,
+            'working_folder' => '/projects/journal',
+        ]);
 
         $source = RecordReference::to(Inbox::class, $chat->inbox_id);
         $target = RecordReference::to(Project::class, $chat->project_id);
@@ -101,12 +104,7 @@ final class StartTerminalSessionTest extends EngineTestCase
             'Grace',
             TerminalDriver::class,
             Model::Luna,
-        ], [
-            $created->name,
-            Inbox::query()->findOrFail($chat->inbox_id)->label,
-            $created->driver,
-            $created->model,
-        ]);
+        ], [$created->name, Inbox::query()->findOrFail($chat->inbox_id)->label, $created->driver, $created->model]);
 
         $this->assertSame(self::LOCAL_ACCOUNT, $created->accountId);
 
@@ -179,10 +177,7 @@ final class StartTerminalSessionTest extends EngineTestCase
 
         sort($members);
 
-        $expected = [
-            $owner->getKey(),
-            $first->actorId,
-        ];
+        $expected = [$owner->getKey(), $first->actorId];
 
         sort($expected);
 
@@ -274,9 +269,7 @@ final class StartTerminalSessionTest extends EngineTestCase
 
         $chat = CreateTerminalChatData::from([
             'startCode' => self::START,
-            'tabChoices' => [
-                ProfileMenu::KEY => $profile->id,
-            ],
+            'tabChoices' => [ProfileMenu::KEY => $profile->id],
         ]);
 
         $run = $this->dispatch($this->startCommand($chat));

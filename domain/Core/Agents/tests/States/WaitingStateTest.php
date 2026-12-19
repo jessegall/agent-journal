@@ -216,7 +216,10 @@ final class WaitingStateTest extends EngineTestCase
      */
     private function runCommand(string $actorId, string $segment, string $command, string $toolId): void
     {
-        $segments = [WrappedSegmentData::from(['id' => $segment, 'text' => $command])];
+        $segments = [WrappedSegmentData::from([
+            'id' => $segment,
+            'text' => $command,
+        ])];
 
         $this->dispatch(new RecordShellSegmentsCommand($actorId, $toolId, $command, $command, $segments));
 
@@ -231,7 +234,10 @@ final class WaitingStateTest extends EngineTestCase
      */
     private function sayWaitingFor(string $actorId, string $command, string $title): void
     {
-        $data = StartAgentWaitData::from(['command' => $command, 'title' => $title]);
+        $data = StartAgentWaitData::from([
+            'command' => $command,
+            'title' => $title,
+        ]);
 
         $this->asActor($actorId, fn () => $this->dispatch(new StartAgentWaitCommand($data, Some::create(self::INBOX_ID))));
     }

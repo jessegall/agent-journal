@@ -56,10 +56,7 @@ return [
         'memcached' => [
             'driver' => 'memcached',
             'persistent_id' => env('MEMCACHED_PERSISTENT_ID'),
-            'sasl' => [
-                env('MEMCACHED_USERNAME'),
-                env('MEMCACHED_PASSWORD'),
-            ],
+            'sasl' => [env('MEMCACHED_USERNAME'), env('MEMCACHED_PASSWORD')],
             'options' => [
                 // Memcached::OPT_CONNECT_TIMEOUT => 2000,
             ],
@@ -87,16 +84,11 @@ return [
             'endpoint' => env('DYNAMODB_ENDPOINT'),
         ],
 
-        'octane' => [
-            'driver' => 'octane',
-        ],
+        'octane' => ['driver' => 'octane'],
 
         'failover' => [
             'driver' => 'failover',
-            'stores' => [
-                'redis',
-                'array',
-            ],
+            'stores' => ['redis', 'array'],
         ],
 
     ],
@@ -125,7 +117,6 @@ return [
     |
     */
 
-    'serializable_classes' => [
-    ],
+    'serializable_classes' => [],
 
 ];

@@ -16,9 +16,7 @@ final class ImageKeyCalculatorTest extends EngineTestCase
         'recipe' => "FROM scratch\nCOPY rg /opt/programs/search-tools/bin/rg\n",
         'base' => 'scratch',
         'prefix' => '/opt/programs/search-tools',
-        'files' => [
-            'rg' => 'a3f1',
-        ],
+        'files' => ['rg' => 'a3f1'],
         'prerequisites' => [],
     ];
 
@@ -61,20 +59,14 @@ final class ImageKeyCalculatorTest extends EngineTestCase
 
         $inputs = [
             'provider' => 'sha256:0',
-            'steps' => [
-                $first,
-                $second,
-            ],
+            'steps' => [$first, $second],
             'exports' => [],
             'path' => '/usr/bin',
         ];
 
         $swapped = [
             ...$inputs,
-            'steps' => [
-                $second,
-                $first,
-            ],
+            'steps' => [$second, $first],
         ];
 
         $this->assertSame($calculator->final($inputs), $calculator->final($swapped));

@@ -45,10 +45,7 @@ enum FilePreviewType: string
     /**
      * The extensions of Markdown files.
      */
-    private const array MARKDOWN_EXTENSIONS = [
-        'md',
-        'markdown',
-    ];
+    private const array MARKDOWN_EXTENSIONS = ['md', 'markdown'];
 
     /**
      * How the file shows, from whether it is stored, its type, its name and whether its text was read.

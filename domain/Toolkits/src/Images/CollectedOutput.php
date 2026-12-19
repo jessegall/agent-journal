@@ -26,9 +26,7 @@ final class CollectedOutput
     {
         $this->pieces[] = $piece;
 
-        $this->pieces = [
-            substr($this->text(), -self::BYTE_LIMIT),
-        ];
+        $this->pieces = [substr($this->text(), -self::BYTE_LIMIT)];
     }
 
     /**

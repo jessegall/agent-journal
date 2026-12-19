@@ -176,7 +176,10 @@ final class TerminalDriverTest extends EngineTestCase
 
         Process::env(['JOURNAL_CONTEXT_FOLDER' => $folder])->input($input)->run(['sh', $script])->throw();
 
-        $this->assertSame(['percent' => 42.5, 'window' => 400_000], File::json("{$folder}/session-1.json"));
+        $this->assertSame([
+            'percent' => 42.5,
+            'window' => 400_000,
+        ], File::json("{$folder}/session-1.json"));
     }
 
     public function test_its_context_reader_reports_the_tokens_in_use(): void

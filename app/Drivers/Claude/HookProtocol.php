@@ -151,10 +151,7 @@ final readonly class HookProtocol extends JsonHookProtocol
     #[Override]
     protected function outputOf(HookPayload $hook): Option
     {
-        $printed = [
-            ...$hook->responseStdout(),
-            ...$hook->responseStderr(),
-        ];
+        $printed = [...$hook->responseStdout(), ...$hook->responseStderr()];
 
         return Option::fromValue(implode($printed));
     }

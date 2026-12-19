@@ -49,9 +49,7 @@ final class StateQuestionWriter extends RefactorTool
     /**
      * The words of the files that can hold such a local.
      */
-    private const array MENTIONS = [
-        '$this',
-    ];
+    private const array MENTIONS = ['$this'];
 
     /**
      * The start of a local's name that holds a yes or no.
@@ -66,9 +64,7 @@ final class StateQuestionWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->writeQuestions(...),
-        ];
+        return [$this->writeQuestions(...)];
     }
 
     /**
@@ -125,9 +121,7 @@ final class StateQuestionWriter extends RefactorTool
             'flags' => Class_::MODIFIER_PRIVATE,
             'params' => array_map(self::copyOf(...), $parameters),
             'returnType' => new Identifier('bool'),
-            'stmts' => [
-                new Return_($assign->expr),
-            ],
+            'stmts' => [new Return_($assign->expr)],
         ]);
 
         $question->setDocComment(new Doc(self::documentOf($name, $class, $method, $parameters, $assign)));
@@ -554,9 +548,7 @@ final class StateQuestionWriter extends RefactorTool
                     new ToolFixtureCase(
                         'an answer on the object becomes a private method taking the parameters it reads',
                         new StateQuestionWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/StateQuestions/Lamp.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/StateQuestions/Lamp.php'],
                     ),
                 ];
             }

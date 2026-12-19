@@ -41,21 +41,12 @@ final readonly class BlankDefaultReadFinder
     /**
      * The Option classes whose fromValue a read may be handed to.
      */
-    private const array OPTION_CLASSES = [
-        Option::class,
-        'PhpOption\Option',
-    ];
+    private const array OPTION_CLASSES = [Option::class, 'PhpOption\Option'];
 
     /**
      * The functions that read a method's variables by their names.
      */
-    private const array NAME_READS = [
-        'compact',
-        'extract',
-        'get_defined_vars',
-        'func_get_args',
-        'func_get_arg',
-    ];
+    private const array NAME_READS = ['compact', 'extract', 'get_defined_vars', 'func_get_args', 'func_get_arg'];
 
     /**
      * The reads of the text in its class.

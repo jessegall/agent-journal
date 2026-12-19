@@ -62,10 +62,7 @@ final readonly class ActorResolver
         /**
          * @var list<class-string<Actor>> $classes
          */
-        $classes = [
-            ...$recordClass->map(static fn (string $class): array => [$class])->getOrElse([]),
-            User::class,
-        ];
+        $classes = [...$recordClass->map(static fn (string $class): array => [$class])->getOrElse([]), User::class];
 
         return $classes;
     }

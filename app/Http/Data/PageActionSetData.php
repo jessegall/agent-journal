@@ -65,7 +65,10 @@ final class PageActionSetData extends JournalData
      */
     public static function withMenu(PageActionData $primary, array $menuActions): self
     {
-        $menu = PageMenuData::from(['label' => __('core.page_action.menu_label'), 'actions' => $menuActions]);
+        $menu = PageMenuData::from([
+            'label' => __('core.page_action.menu_label'),
+            'actions' => $menuActions,
+        ]);
 
         return new self($primary, [], $menu);
     }
@@ -95,10 +98,7 @@ final class PageActionSetData extends JournalData
             return [];
         }
 
-        return [
-            $this->primary,
-            ...$this->primary->options,
-        ];
+        return [$this->primary, ...$this->primary->options];
     }
 
     /**

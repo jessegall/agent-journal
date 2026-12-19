@@ -34,9 +34,7 @@ final class RelationHasWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->writeHasReads(...),
-        ];
+        return [$this->writeHasReads(...)];
     }
 
     /**
@@ -66,10 +64,7 @@ final class RelationHasWriter extends RefactorTool
         $generated = [];
         $declared = [];
 
-        foreach ([
-            ...$tree->generatedFiles(),
-            ...$tree->files(['function find', 'model-api']),
-        ] as $file) {
+        foreach ([...$tree->generatedFiles(), ...$tree->files(['function find', 'model-api'])] as $file) {
             array_push($generated, ...RelationFindReader::generatedNamesIn($file->statements));
             array_push($declared, ...RelationFindReader::declaredFindsIn($file->statements));
         }

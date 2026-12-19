@@ -33,11 +33,7 @@ final class RecordDataRewriter extends NodeVisitorAbstract
     /**
      * The static builders of the two Data bases that a moved body calls on its own class.
      */
-    private const array BASE_BUILDERS = [
-        'titled',
-        'of',
-        'from',
-    ];
+    private const array BASE_BUILDERS = ['titled', 'of', 'from'];
 
     public function __construct(private readonly RecordDataContext $context) {}
 

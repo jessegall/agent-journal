@@ -24,7 +24,11 @@ final class ChooseProjectTransferTest extends EngineTestCase
 
         $project = $this->readyProject();
         $transfer = $this->previewedTransferOf($project, self::MACHINE_LIST, self::MACHINE_LIST);
-        $data = ChooseProjectTransferData::from(['path' => 'README', 'isChosen' => false]);
+
+        $data = ChooseProjectTransferData::from([
+            'path' => 'README',
+            'isChosen' => false,
+        ]);
 
         $this->assertSame(['README'], $transfer->chosenPaths());
         $this->expectExceptionObject(ProjectRefused::transferNothingChosen());
@@ -38,7 +42,11 @@ final class ChooseProjectTransferTest extends EngineTestCase
 
         $project = $this->readyProject();
         $transfer = $this->previewedTransferOf($project, self::MACHINE_LIST, self::MACHINE_LIST);
-        $data = ChooseProjectTransferData::from(['path' => '.env', 'isChosen' => true]);
+
+        $data = ChooseProjectTransferData::from([
+            'path' => '.env',
+            'isChosen' => true,
+        ]);
 
         $this->expectExceptionObject(ProjectRefused::transferPathUnknown('.env'));
 

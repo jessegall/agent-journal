@@ -18,10 +18,7 @@ final class IndexDocumentsToolTest extends EngineTestCase
     {
         $this->actor();
 
-        foreach ([
-            'Notes',
-            'Minutes',
-        ] as $title) {
+        foreach (['Notes', 'Minutes'] as $title) {
             $this->domain(DocumentsApi::class)->create(
                 title: $title,
                 abstract: new Some('Notes.'),

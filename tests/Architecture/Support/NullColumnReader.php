@@ -26,11 +26,7 @@ final class NullColumnReader
     /**
      * The short names of the classes whose cast makes a column hold an Option.
      */
-    private const array OPTION_CASTS = [
-        'Option',
-        'OptionCast',
-        'ClearableOption',
-    ];
+    private const array OPTION_CASTS = ['Option', 'OptionCast', 'ClearableOption'];
 
     /**
      * Each statement of the model that writes null to one of its Option columns, with the column's fetch.
@@ -50,10 +46,7 @@ final class NullColumnReader
                 && $assign->expr instanceof ConstFetch && $assign->expr->name->toLowerString() === 'null';
 
             if ($isNullWrite && isset($columns[$assign->var->name->toString()])) {
-                $found[] = [
-                    $statement,
-                    $assign->var,
-                ];
+                $found[] = [$statement, $assign->var];
             }
         }
 

@@ -131,9 +131,7 @@ final readonly class DomainEventListenerValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a domain listening to its own event is found, also with a listener for an optional domain; one listening to another domain is not',
-                        [
-                            'tests/Fixtures/OwnEventListeners',
-                        ],
+                        ['tests/Fixtures/OwnEventListeners'],
                         [
                             "ShelvesDomain\tTests\\Fixtures\\OwnEventListeners\\Shelves\\Events\\ShelfCreated",
                             "ShelvesDomain\tTests\\Fixtures\\OwnEventListeners\\Shelves\\Events\\ShelfDeleted",

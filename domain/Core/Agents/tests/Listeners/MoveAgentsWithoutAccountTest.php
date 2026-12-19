@@ -33,7 +33,11 @@ final class MoveAgentsWithoutAccountTest extends EngineTestCase
 
         $this->dispatch(new DeleteAccountCommand($accountId));
 
-        $this->assertDatabaseHas('agents', ['id' => $agent->id, 'account_id' => $nextId]);
+        $this->assertDatabaseHas('agents', [
+            'id' => $agent->id,
+            'account_id' => $nextId,
+        ]);
+
         $this->assertSame(self::SESSION, File::get($logins->sessionsPathOf($nextId).'/session.jsonl'));
         $this->assertFalse($logins->hasLogin($accountId, new CodexAccountProvider()));
     }
@@ -49,6 +53,9 @@ final class MoveAgentsWithoutAccountTest extends EngineTestCase
 
         $nextId = $this->codexAccount('New login');
 
-        $this->assertDatabaseHas('agents', ['id' => $agent->id, 'account_id' => $nextId]);
+        $this->assertDatabaseHas('agents', [
+            'id' => $agent->id,
+            'account_id' => $nextId,
+        ]);
     }
 }

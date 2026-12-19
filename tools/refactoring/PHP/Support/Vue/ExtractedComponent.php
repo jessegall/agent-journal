@@ -18,16 +18,7 @@ final readonly class ExtractedComponent
     /**
      * The names a prop never has: they mean another value on a component's tag, or in its code.
      */
-    private const array RESERVED = [
-        'class',
-        'style',
-        'key',
-        'ref',
-        'is',
-        'default',
-        'emit',
-        'props',
-    ];
+    private const array RESERVED = ['class', 'style', 'key', 'ref', 'is', 'default', 'emit', 'props'];
 
     /**
      * @param  string  $name
@@ -201,10 +192,7 @@ final readonly class ExtractedComponent
             }
         }
 
-        return [
-            ...$named,
-            ...$default,
-        ];
+        return [...$named, ...$default];
     }
 
     /**
@@ -214,10 +202,7 @@ final readonly class ExtractedComponent
     {
         $edits = $this->draft->edits;
 
-        usort($edits, static fn (SourceEdit $one, SourceEdit $other): int => [
-            $other->start,
-            $other->end,
-        ] <=> [
+        usort($edits, static fn (SourceEdit $one, SourceEdit $other): int => [$other->start, $other->end] <=> [
             $one->start,
             $one->end,
         ]);
@@ -305,10 +290,7 @@ final readonly class ExtractedComponent
             $shown[] = self::articleOf($drawn)." {$drawn}";
         }
 
-        $pieces = [
-            ucfirst($article),
-            $words,
-        ];
+        $pieces = [ucfirst($article), $words];
 
         if ($shown !== []) {
             $pieces[] = 'with';
@@ -425,9 +407,7 @@ final readonly class ExtractedComponent
     private static function namesOfSlots(ComponentDraft $draft): array
     {
         if (count($draft->slots) === 1) {
-            return [
-                'default',
-            ];
+            return ['default'];
         }
 
         $names = array_map(static fn (ComponentSlot $slot): string => $slot->name ?? 'default', $draft->slots);

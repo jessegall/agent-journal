@@ -65,10 +65,7 @@ final readonly class IdRelationValidator extends CodeValidator
     /**
      * The Schema methods whose closure declares the columns of the table their first argument names.
      */
-    private const array SCHEMA_METHODS = [
-        'create',
-        'table',
-    ];
+    private const array SCHEMA_METHODS = ['create', 'table'];
 
     // ----------[ Rule ]----------
 
@@ -392,12 +389,8 @@ final readonly class IdRelationValidator extends CodeValidator
                         'type' => 'constraint',
                         'class' => '',
                         'table' => $table,
-                        'columns' => [
-                            $constrained[0],
-                        ],
-                        'keys' => [
-                            $constrained[1],
-                        ],
+                        'columns' => [$constrained[0]],
+                        'keys' => [$constrained[1]],
                         'location' => "{$relative}:{$call->getStartLine()}",
                     ];
                 }
@@ -446,10 +439,7 @@ final readonly class IdRelationValidator extends CodeValidator
             return [];
         }
 
-        return [
-            $column,
-            $table->value->value,
-        ];
+        return [$column, $table->value->value];
     }
 
     /**
@@ -492,9 +482,7 @@ final readonly class IdRelationValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'an id column without its relation is found, by its constraint or by the model its last words name',
-                        [
-                            'tests/Fixtures/IdRelationValidator',
-                        ],
+                        ['tests/Fixtures/IdRelationValidator'],
                         [
                             "tests/Fixtures/IdRelationValidator/Models/Bulb.php:20\t{$bulb} holds actor_id, the id of Actor, without its relation",
                             "tests/Fixtures/IdRelationValidator/Models/Bulb.php:20\t{$bulb} holds fitting_id, the id of Room, without its relation",

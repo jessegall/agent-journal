@@ -182,7 +182,10 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
      */
     private function markChat(string $chatId): void
     {
-        $data = CreateChatMarkData::from(['type' => ChatMarkType::Working, 'subject' => 'Reading']);
+        $data = CreateChatMarkData::from([
+            'type' => ChatMarkType::Working,
+            'subject' => 'Reading',
+        ]);
 
         $this->dispatch(new CreateChatMarkCommand($chatId, $data));
     }
@@ -196,7 +199,10 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
      */
     private function entriesOf(string $chatId, string|null $cursor = null): array
     {
-        $address = route('chats.show', ['inbox' => $chatId, ChatEntryListData::PAGE_NAME => $cursor]);
+        $address = route('chats.show', [
+            'inbox' => $chatId,
+            ChatEntryListData::PAGE_NAME => $cursor,
+        ]);
 
         return $this->get($address)->inertiaProps('entries');
     }

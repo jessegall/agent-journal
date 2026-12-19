@@ -15,10 +15,7 @@ final class StagedFile extends JournalDto
     /**
      * The modes a file in a build context may have: readable, or readable and runnable.
      */
-    public const array MODES = [
-        '0644',
-        '0755',
-    ];
+    public const array MODES = ['0644', '0755'];
 
     /**
      * @param  string  $source

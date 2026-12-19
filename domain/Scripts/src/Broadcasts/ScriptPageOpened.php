@@ -40,8 +40,6 @@ final readonly class ScriptPageOpened implements ShouldBroadcastNow
      */
     public function broadcastWith(): array
     {
-        return [
-            'address' => $this->address,
-        ];
+        return ['address' => $this->address];
     }
 }

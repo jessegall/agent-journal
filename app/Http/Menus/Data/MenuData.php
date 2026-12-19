@@ -56,7 +56,10 @@ final class MenuData extends JournalData
      */
     public function forTarget(string $key, string $subject): self
     {
-        return clone ($this, ['key' => $key, 'subject' => $subject]);
+        return clone ($this, [
+            'key' => $key,
+            'subject' => $subject,
+        ]);
     }
 
     /**
@@ -159,10 +162,6 @@ final class MenuData extends JournalData
         $others = array_filter($this->groups, static fn (MenuGroupData $kept): bool => $kept->key !== MenuGroupData::DELETE);
         $delete = array_filter($this->groups, static fn (MenuGroupData $kept): bool => $kept->key === MenuGroupData::DELETE);
 
-        return [
-            ...array_values($others),
-            $group,
-            ...array_values($delete),
-        ];
+        return [...array_values($others), $group, ...array_values($delete)];
     }
 }

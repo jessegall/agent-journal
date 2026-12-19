@@ -16,7 +16,9 @@ final class TerminalChatRefused extends DomainRefusal
      */
     public static function accountMissing(string $program): self
     {
-        return new self('terminal_chat.account_missing', __('terminals.refused.account_missing', ['program' => $program]));
+        return new self('terminal_chat.account_missing', __('terminals.refused.account_missing', [
+            'program' => $program,
+        ]));
     }
 
     /**

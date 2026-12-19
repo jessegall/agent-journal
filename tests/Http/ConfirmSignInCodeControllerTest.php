@@ -71,7 +71,11 @@ final class ConfirmSignInCodeControllerTest extends EngineTestCase
         $this->asActor($user, fn () => $this->dispatch(new ConfirmTwoStepCommand()));
 
         $this->post('/logout');
-        $this->post('/login', ['email' => 'ada@example.com', 'password' => self::PASSWORD]);
+
+        $this->post('/login', [
+            'email' => 'ada@example.com',
+            'password' => self::PASSWORD,
+        ]);
 
         return $user->refresh();
     }

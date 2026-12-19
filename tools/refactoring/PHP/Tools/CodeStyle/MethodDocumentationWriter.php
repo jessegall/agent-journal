@@ -38,9 +38,7 @@ final class MethodDocumentationWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->makeAlike(...),
-        ];
+        return [$this->makeAlike(...)];
     }
 
     /**
@@ -79,10 +77,7 @@ final class MethodDocumentationWriter extends RefactorTool
 
         $isRepeated = self::repeatsContract($class, ?);
 
-        $methods = [
-            ...$documented,
-            ...$bare,
-        ];
+        $methods = [...$documented, ...$bare];
 
         return array_all($methods, OverrideAttributeValidator::isMarked(...)) && array_all($documented, $isRepeated);
     }
@@ -193,9 +188,7 @@ final class MethodDocumentationWriter extends RefactorTool
                     new ToolFixtureCase(
                         'A lone block that repeats the contract goes; any other class gets a block on every method.',
                         new MethodDocumentationWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/DocBlocks/Shelves.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/DocBlocks/Shelves.php'],
                     ),
                 ];
             }

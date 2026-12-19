@@ -29,10 +29,7 @@ final class FolderInUseMenu extends InstallChoiceMenu
     #[Override]
     protected function lines(): array
     {
-        return [
-            '{state.existing_folder}',
-            __('core.terminal_menus.offline.folder_in_use_menu.other_files'),
-        ];
+        return ['{state.existing_folder}', __('core.terminal_menus.offline.folder_in_use_menu.other_files')];
     }
 
     /**
@@ -50,8 +47,6 @@ final class FolderInUseMenu extends InstallChoiceMenu
     #[Override]
     protected function choices(): array
     {
-        return [
-            $this->item('another')->onSelect(new GoBack()),
-        ];
+        return [$this->item('another')->onSelect(new GoBack())];
     }
 }

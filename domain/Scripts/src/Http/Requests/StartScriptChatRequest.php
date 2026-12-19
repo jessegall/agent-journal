@@ -21,18 +21,9 @@ final class StartScriptChatRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'body' => [
-                'required',
-                'string',
-            ],
-            'files' => [
-                'array',
-                'max:10',
-            ],
-            'files.*' => [
-                'file',
-                'max:20480',
-            ],
+            'body' => ['required', 'string'],
+            'files' => ['array', 'max:10'],
+            'files.*' => ['file', 'max:20480'],
         ];
     }
 

@@ -30,9 +30,7 @@ final readonly class EchoMessageCreatedTrigger implements ScriptTrigger
     #[Override]
     public function recipients(): array
     {
-        return [
-            'agent',
-        ];
+        return ['agent'];
     }
 
     #[Override]

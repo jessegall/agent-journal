@@ -35,10 +35,7 @@ final class RelationFindReader
     /**
      * The questions of an Option that ask only whether it holds something.
      */
-    private const array QUESTIONS = [
-        'isDefined',
-        'isEmpty',
-    ];
+    private const array QUESTIONS = ['isDefined', 'isEmpty'];
 
     /**
      * The name of the read that answers whether the relation has a record.
@@ -72,10 +69,7 @@ final class RelationFindReader
 
         foreach (NodeIndex::findInstanceOf($statements, ClassLike::class) as $class) {
             if (self::isGenerated($class)) {
-                $names = [
-                    ...$names,
-                    ...self::methodNamesOf($class),
-                ];
+                $names = [...$names, ...self::methodNamesOf($class)];
             }
         }
 
@@ -94,10 +88,7 @@ final class RelationFindReader
 
         foreach (NodeIndex::findInstanceOf($statements, ClassLike::class) as $class) {
             if (! self::isGenerated($class)) {
-                $names = [
-                    ...$names,
-                    ...array_filter(self::methodNamesOf($class), self::isFind(...)),
-                ];
+                $names = [...$names, ...array_filter(self::methodNamesOf($class), self::isFind(...))];
             }
         }
 
@@ -135,9 +126,7 @@ final class RelationFindReader
         $parent = $find->getAttribute('parent');
 
         if (self::isQuestionOf($parent, $find)) {
-            return [
-                $parent,
-            ];
+            return [$parent];
         }
 
         $isKept = $parent instanceof Assign && $parent->var instanceof Variable

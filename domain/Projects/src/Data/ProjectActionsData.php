@@ -161,9 +161,7 @@ final class ProjectActionsData extends RecordActionsData
         return CreationFormData::of(
             self::CONNECT_DIALOG,
             __('projects.actions.connect'),
-            [
-                $field,
-            ],
+            [$field],
             __('projects.actions.connect_submit'),
             $url,
         );
@@ -339,9 +337,7 @@ final class ProjectActionsData extends RecordActionsData
         return CreationFormData::of(
             $dialog,
             __('projects.actions.reconnect'),
-            [
-                $field,
-            ],
+            [$field],
             __('projects.actions.reconnect_submit'),
             $url,
         );
@@ -383,15 +379,10 @@ final class ProjectActionsData extends RecordActionsData
         }
 
         if ($hasStorage) {
-            return [
-                $inspection,
-            ];
+            return [$inspection];
         }
 
-        return [
-            $inspection,
-            self::storageActionOf($project),
-        ];
+        return [$inspection, self::storageActionOf($project)];
     }
 
     /**

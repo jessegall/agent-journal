@@ -189,10 +189,7 @@ final class HandlerRegistry
     {
         $domainCommands = $this->domains->classesOf(Domain::class, self::commandsOf(...));
 
-        $commands = [
-            ...self::ENGINE_COMMANDS,
-            ...$domainCommands,
-        ];
+        $commands = [...self::ENGINE_COMMANDS, ...$domainCommands];
 
         $handlers = [];
 

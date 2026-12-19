@@ -52,10 +52,7 @@ final readonly class RecordVerbValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('app'),
-            base_path('domain'),
-        ];
+        return [base_path('app'), base_path('domain')];
     }
 
     /**
@@ -71,21 +68,13 @@ final readonly class RecordVerbValidator extends CodeValidator
             $label = $class->name?->toString() ?? '';
 
             if (str_contains($name, '\\Models\\')) {
-                $facts[] = [
-                    'model',
-                    $label,
-                    '',
-                ];
+                $facts[] = ['model', $label, ''];
             }
 
             $verb = self::regexMatch(self::RECORD_VERB, $label, $found);
 
             if ($verb === 1 && ! $class->isAbstract()) {
-                $facts[] = [
-                    'command',
-                    $found[1],
-                    self::subjectOf($name),
-                ];
+                $facts[] = ['command', $found[1], self::subjectOf($name)];
             }
         }
 
@@ -177,12 +166,8 @@ final readonly class RecordVerbValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a created answer is found; a model, several of one, the domain itself and another verb are not',
-                        [
-                            'tests/Fixtures/RecordVerbs',
-                        ],
-                        [
-                            'ShelfAnswer',
-                        ],
+                        ['tests/Fixtures/RecordVerbs'],
+                        ['ShelfAnswer'],
                     ),
                 ];
             }

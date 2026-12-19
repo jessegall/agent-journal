@@ -98,10 +98,7 @@ final readonly class FileFunctionValidator extends CodeValidator
         $calls = array_filter(NodeIndex::findInstanceOf($file->statements, FuncCall::class), self::isFileFunction(...));
         $objects = array_filter(NodeIndex::findInstanceOf($file->statements, New_::class), self::isFileObject(...));
 
-        return [
-            ...array_map(self::callFindingOf(...), $calls),
-            ...array_map(self::objectFindingOf(...), $objects),
-        ];
+        return [...array_map(self::callFindingOf(...), $calls), ...array_map(self::objectFindingOf(...), $objects)];
     }
 
     /**

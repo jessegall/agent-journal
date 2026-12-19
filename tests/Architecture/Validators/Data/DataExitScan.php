@@ -70,24 +70,12 @@ final readonly class DataExitScan extends CodeValidator
     /**
      * The output methods.
      */
-    private const array OUTPUT_METHODS = [
-        'toArray',
-        'toJson',
-        'jsonSerialize',
-        'toResponse',
-        'transform',
-        'all',
-    ];
+    private const array OUTPUT_METHODS = ['toArray', 'toJson', 'jsonSerialize', 'toResponse', 'transform', 'all'];
 
     /**
      * The calls that hand their arguments out as a result or a response.
      */
-    private const array OUTPUT_CALLS = [
-        'hasSucceeded',
-        'json',
-        'structured',
-        'response',
-    ];
+    private const array OUTPUT_CALLS = ['hasSucceeded', 'json', 'structured', 'response'];
 
     /**
      * The carrier folder.
@@ -510,10 +498,7 @@ final readonly class DataExitScan extends CodeValidator
         foreach ($class->getMethods() as $method) {
             $documented = self::documentedReturnsOf($method, $class);
 
-            $returns[$method->name->toString()] = [
-                ...self::namesIn($method->returnType),
-                ...$documented,
-            ];
+            $returns[$method->name->toString()] = [...self::namesIn($method->returnType), ...$documented];
         }
 
         return $returns;

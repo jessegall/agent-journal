@@ -169,9 +169,7 @@ final readonly class ForeignMessageValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a command, an event and a refusal of another domain are found, also built through a static method, in a trait or kept in a variable; a write of its API, a command of its own and one a state yields are not',
-                        [
-                            'tests/Fixtures/ForeignMessages',
-                        ],
+                        ['tests/Fixtures/ForeignMessages'],
                         [
                             "22\tShades builds Lamps's LightLampCommand",
                             "26\tShades builds Lamps's LampLit",

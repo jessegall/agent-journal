@@ -33,8 +33,19 @@ final class UnfilledDraftRefuserTest extends EngineTestCase
 
         $this->dispatch(new EndDriverRunCommand($run->id));
 
-        $this->assertDatabaseHas('drafts', ['id' => $left->id, 'status' => DialogDraftStatus::Refused]);
-        $this->assertDatabaseHas('drafts', ['id' => $elsewhere->id, 'status' => DialogDraftStatus::Waiting]);
-        $this->assertDatabaseHas('drafts', ['id' => $later->id, 'status' => DialogDraftStatus::Waiting]);
+        $this->assertDatabaseHas('drafts', [
+            'id' => $left->id,
+            'status' => DialogDraftStatus::Refused,
+        ]);
+
+        $this->assertDatabaseHas('drafts', [
+            'id' => $elsewhere->id,
+            'status' => DialogDraftStatus::Waiting,
+        ]);
+
+        $this->assertDatabaseHas('drafts', [
+            'id' => $later->id,
+            'status' => DialogDraftStatus::Waiting,
+        ]);
     }
 }

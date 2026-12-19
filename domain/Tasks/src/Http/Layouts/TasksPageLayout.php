@@ -168,9 +168,7 @@ abstract class TasksPageLayout extends ListPageLayout
         $title = __('tasks.creation_forms.title');
         $submit = __('tasks.creation_forms.submit');
 
-        return [
-            CreationFormData::forCommand(CreateTaskCommand::class, 'tasks.create', $title, $fields, $submit),
-        ];
+        return [CreationFormData::forCommand(CreateTaskCommand::class, 'tasks.create', $title, $fields, $submit)];
     }
 
     /**
@@ -230,7 +228,11 @@ abstract class TasksPageLayout extends ListPageLayout
     private static function lineOf(Task $task, string $detail): ReaderLineData
     {
         $open = PageActionData::visit(__('tasks.landing.open'), route('tasks.show', $task->id));
-        $line = __('tasks.landing.task_line', ['number' => $task->number, 'detail' => $detail]);
+
+        $line = __('tasks.landing.task_line', [
+            'number' => $task->number,
+            'detail' => $detail,
+        ]);
 
         return ReaderLineData::withLineAndAction($task->title, $line, $open);
     }

@@ -49,9 +49,7 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->writeInverses(...),
-        ];
+        return [$this->writeInverses(...)];
     }
 
     /**

@@ -148,7 +148,11 @@ final class HookControllerTest extends EngineTestCase
         $this->withToken(self::TOKEN)->postJson('/hooks/claude', $this->recorded('stop'))->assertOk();
 
         $this->assertRaised(HookCalled::class, static fn (HookCalled $call): bool => $call->event === 'Stop');
-        $this->assertDatabaseMissing('driver_run_hook_calls', ['event' => 'Stop', 'refusal' => null]);
+
+        $this->assertDatabaseMissing('driver_run_hook_calls', [
+            'event' => 'Stop',
+            'refusal' => null,
+        ]);
     }
 
     public function test_a_refused_shell_command_leaves_no_running_process(): void
@@ -172,7 +176,11 @@ final class HookControllerTest extends EngineTestCase
 
         $this->withToken(self::TOKEN)->postJson('/hooks/claude', $this->recorded('shell command'))->assertOk();
 
-        $this->assertDatabaseMissing('driver_run_hook_calls', ['event' => 'PreToolUse', 'refusal' => null]);
+        $this->assertDatabaseMissing('driver_run_hook_calls', [
+            'event' => 'PreToolUse',
+            'refusal' => null,
+        ]);
+
         $this->assertDatabaseMissing('processes', ['status' => 'running']);
     }
 

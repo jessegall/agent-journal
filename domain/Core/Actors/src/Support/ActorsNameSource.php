@@ -30,8 +30,6 @@ final readonly class ActorsNameSource implements ActorNameSource
      */
     private static function nameById(Actor $actor): array
     {
-        return [
-            $actor->id => $actor->name(),
-        ];
+        return [$actor->id => $actor->name()];
     }
 }

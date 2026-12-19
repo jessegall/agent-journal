@@ -113,9 +113,7 @@ final readonly class ApiCommandValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a command, an optional one, a list and a batch are found; a write that gives its record and a private method are not',
-                        [
-                            'tests/Fixtures/ApiCommands',
-                        ],
+                        ['tests/Fixtures/ApiCommands'],
                         [
                             "17\tLampsApi::lightLampCommand",
                             "22\tLampsApi::dimLampCommand",

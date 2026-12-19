@@ -77,7 +77,10 @@ final class PhaseViewData extends JournalData
             ->label(self::labelOf($phase, $isCurrent))
             ->title($phase->title)
             ->goal($phase->goal)
-            ->progress(__('plans.phase.progress', ['done' => $done, 'total' => $total]))
+            ->progress(__('plans.phase.progress', [
+                'done' => $done,
+                'total' => $total,
+            ]))
             ->done($done)
             ->total($total)
             ->isCurrent($isCurrent)
@@ -154,7 +157,10 @@ final class PhaseViewData extends JournalData
      */
     private static function taskLineOf(TaskSummary $task): ReaderLineData
     {
-        $text = __('plans.phase.task_line_of.text', ['number' => $task->number, 'title' => $task->title]);
+        $text = __('plans.phase.task_line_of.text', [
+            'number' => $task->number,
+            'title' => $task->title,
+        ]);
 
         return ReaderLineData::withNote($text, $task->statusLabel);
     }

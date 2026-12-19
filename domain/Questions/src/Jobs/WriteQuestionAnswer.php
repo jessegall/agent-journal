@@ -67,7 +67,10 @@ final readonly class WriteQuestionAnswer implements Job
      */
     public static function messageOf(int $number, string $answer): string
     {
-        return __('questions.jobs.write_question_answer.message_of', ['number' => $number, 'answer' => $answer]);
+        return __('questions.jobs.write_question_answer.message_of', [
+            'number' => $number,
+            'answer' => $answer,
+        ]);
     }
 
     /**

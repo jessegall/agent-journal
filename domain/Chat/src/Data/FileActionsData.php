@@ -58,8 +58,6 @@ final class FileActionsData extends RecordActionsData
 
         $href = route('chats.uploads.share', [$upload->inboxId, $upload->id]);
 
-        return [
-            PageActionData::post(__('chat.file_actions.move_to_shared'), $href, ['results', 'reader']),
-        ];
+        return [PageActionData::post(__('chat.file_actions.move_to_shared'), $href, ['results', 'reader'])];
     }
 }

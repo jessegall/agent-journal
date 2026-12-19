@@ -27,11 +27,7 @@ final class GithubTokenRequest extends FormRequest
     {
         return [
             ...self::nextAddressRules(),
-            'token' => [
-                'nullable',
-                'string',
-                'max:255',
-            ],
+            'token' => ['nullable', 'string', 'max:255'],
         ];
     }
 

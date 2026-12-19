@@ -24,9 +24,7 @@ final readonly class OpenInBrowser extends MenuAction
     #[Override]
     public function values(): array
     {
-        return [
-            'value' => $this->value,
-        ];
+        return ['value' => $this->value];
     }
 
     /**

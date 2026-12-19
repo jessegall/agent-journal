@@ -33,7 +33,11 @@ final readonly class FolderMatchesResolver implements PageResolver
     {
         $words = $this->request->words();
         $home = $this->bridge->homeFolder();
-        $noMatchText = __('core.folder_matches.no_match_text', ['home' => $home, 'words' => $words]);
+
+        $noMatchText = __('core.folder_matches.no_match_text', [
+            'home' => $home,
+            'words' => $words,
+        ]);
 
         try {
             $folders = $this->bridge->search($words);
@@ -64,6 +68,9 @@ final readonly class FolderMatchesResolver implements PageResolver
             return __('core.folder_matches.count_line_of.1_folder_below', ['home' => $home]);
         }
 
-        return __('core.folder_matches.count_line_of.folders_below', ['count' => $count, 'home' => $home]);
+        return __('core.folder_matches.count_line_of.folders_below', [
+            'count' => $count,
+            'home' => $home,
+        ]);
     }
 }

@@ -32,10 +32,7 @@ final readonly class PagerMetadataScan implements FileScan
     /**
      * The page methods.
      */
-    private const array PAGE_METHODS = [
-        'currentPage',
-        'lastPage',
-    ];
+    private const array PAGE_METHODS = ['currentPage', 'lastPage'];
 
     /**
      * The pager keys.

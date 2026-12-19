@@ -20,15 +20,8 @@ final class ConfirmSignInCodeRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'code' => [
-                'nullable',
-                'string',
-                'required_without:recovery_code',
-            ],
-            'recovery_code' => [
-                'nullable',
-                'string',
-            ],
+            'code' => ['nullable', 'string', 'required_without:recovery_code'],
+            'recovery_code' => ['nullable', 'string'],
         ];
     }
 

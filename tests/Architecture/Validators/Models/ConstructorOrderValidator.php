@@ -89,12 +89,8 @@ final readonly class ConstructorOrderValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a set-up out of order is found; one in order, and one that reads what it set, are not',
-                        [
-                            'tests/Fixtures/ConstructorOrders',
-                        ],
-                        [
-                            "15\tLamp::create",
-                        ],
+                        ['tests/Fixtures/ConstructorOrders'],
+                        ["15\tLamp::create"],
                         [],
                     ),
                 ];

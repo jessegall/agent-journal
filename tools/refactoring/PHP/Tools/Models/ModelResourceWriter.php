@@ -33,11 +33,7 @@ final class ModelResourceWriter extends RefactorTool
     /**
      * The model bases.
      */
-    private const array MODEL_BASES = [
-        'RootModel',
-        'ChildModel',
-        'Model',
-    ];
+    private const array MODEL_BASES = ['RootModel', 'ChildModel', 'Model'];
 
     /**
      * The resource imports.
@@ -56,9 +52,7 @@ final class ModelResourceWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->writeFromModels(...),
-        ];
+        return [$this->writeFromModels(...)];
     }
 
     /**
@@ -71,10 +65,7 @@ final class ModelResourceWriter extends RefactorTool
 
         foreach ($tree->files('Model') as $file) {
             foreach (new NodeFinder()->findInstanceOf($file->statements, Class_::class) as $class) {
-                $resources = [
-                    ...$resources,
-                    ...$this->writeFromModel($tree, $file, $class),
-                ];
+                $resources = [...$resources, ...$this->writeFromModel($tree, $file, $class)];
             }
         }
 
@@ -115,9 +106,7 @@ final class ModelResourceWriter extends RefactorTool
 
         $file->rewriteText(substr($code, 0, $start)."return {$shortName}::from(\$this);".substr($code, $end));
 
-        return [
-            $resource,
-        ];
+        return [$resource];
     }
 
     /**

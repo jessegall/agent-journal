@@ -39,10 +39,7 @@ final class AuthenticatedActorMover extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->moveActorsToTheTrait(...),
-            UnusedImportDropper::class,
-        ];
+        return [$this->moveActorsToTheTrait(...), UnusedImportDropper::class];
     }
 
     /**
@@ -137,9 +134,7 @@ final class AuthenticatedActorMover extends RefactorTool
                     new ToolFixtureCase(
                         'The bus gives a command its actor, so no caller passes it.',
                         new AuthenticatedActorMover(),
-                        [
-                            'tests/Fixtures/RefactorTools/AuthenticatedActors/Shelves.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/AuthenticatedActors/Shelves.php'],
                     ),
                 ];
             }

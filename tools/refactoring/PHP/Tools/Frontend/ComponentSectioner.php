@@ -29,9 +29,7 @@ final class ComponentSectioner extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->sortScripts(...),
-        ];
+        return [$this->sortScripts(...)];
     }
 
     private function sortScripts(CodebaseTree $tree): void
@@ -72,16 +70,12 @@ final class ComponentSectioner extends RefactorTool
                     new ToolFixtureCase(
                         'Each statement goes to its section, the dividers are written and other comments are gone.',
                         new ComponentSectioner(),
-                        [
-                            "{$this->folder}/NoteList.vue",
-                        ],
+                        ["{$this->folder}/NoteList.vue"],
                     ),
                     new ToolFixtureCase(
                         'A value that needs a computed one of a later section stays where it is.',
                         new ComponentSectioner(),
-                        [
-                            "{$this->folder}/NoteSearch.vue",
-                        ],
+                        ["{$this->folder}/NoteSearch.vue"],
                     ),
                 ];
             }

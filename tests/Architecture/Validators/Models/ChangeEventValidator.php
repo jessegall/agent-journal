@@ -29,10 +29,7 @@ final readonly class ChangeEventValidator extends CodeValidator
     /**
      * The methods that change the record as a whole, whose event is the general one.
      */
-    private const array GENERAL_CHANGES = [
-        'updateWith',
-        'create',
-    ];
+    private const array GENERAL_CHANGES = ['updateWith', 'create'];
 
     // ----------[ Rule ]----------
 
@@ -125,12 +122,8 @@ final readonly class ChangeEventValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a change raising the general Updated event is found; updateWith and a specific event are not',
-                        [
-                            'tests/Fixtures/ChangeEvents',
-                        ],
-                        [
-                            "28\tLamp::dim raises LampUpdated",
-                        ],
+                        ['tests/Fixtures/ChangeEvents'],
+                        ["28\tLamp::dim raises LampUpdated"],
                         [],
                     ),
                 ];

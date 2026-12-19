@@ -73,9 +73,7 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->nameClosures(...),
-        ];
+        return [$this->nameClosures(...)];
     }
 
     /**
@@ -239,10 +237,7 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
         foreach (new NodeFinder()->findInstanceOf($statements, BinaryOp::class) as $condition) {
             $isCondition = $condition instanceof BinaryOp\BooleanAnd || $condition instanceof BinaryOp\BooleanOr;
 
-            foreach ($isCondition ? [
-                $condition->left,
-                $condition->right,
-            ] : [] as $side) {
+            foreach ($isCondition ? [$condition->left, $condition->right] : [] as $side) {
                 $side = $side instanceof Expr\BooleanNot ? $side->expr : $side;
 
                 if ($side instanceof Expr\CallLike && self::takesClosure($side) && $side->getStartLine() === $line) {
@@ -401,20 +396,12 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
     private function returnOf(Node $node, string $described): array
     {
         if (($node instanceof Closure || $node instanceof ArrowFunction) && $node->returnType !== null) {
-            return [
-                $node->returnType,
-                null,
-                [],
-            ];
+            return [$node->returnType, null, []];
         }
 
         [$native, $documented, $classes] = MethodExtraction::nativeTypeOf($described);
 
-        return [
-            new Identifier($native),
-            $documented,
-            $classes,
-        ];
+        return [new Identifier($native), $documented, $classes];
     }
 
     /**
@@ -431,10 +418,7 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
         $variableArguments = array_map(static fn (string $variable) => new Arg(new Expr\Variable($variable)), $site['variables']);
         $isCallable = $site['isClosure'] && $site['variables'] === [];
 
-        $arguments = $isCallable ? [new VariadicPlaceholder()] : [
-            ...$parameterArguments,
-            ...$variableArguments,
-        ];
+        $arguments = $isCallable ? [new VariadicPlaceholder()] : [...$parameterArguments, ...$variableArguments];
 
         $call = $site['isStatic']
             ? new Expr\StaticCall(new Name('self'), $site['name'], $arguments)
@@ -446,7 +430,11 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
 
         $parameters = array_map(static fn (Param $parameter) => clone $parameter, $site['parameters']);
 
-        return new ArrowFunction(['static' => $site['isStatic'], 'params' => $parameters, 'expr' => $call]);
+        return new ArrowFunction([
+            'static' => $site['isStatic'],
+            'params' => $parameters,
+            'expr' => $call,
+        ]);
     }
 
     /**
@@ -586,23 +574,21 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
                     new ToolFixtureCase(
                         'A closure that holds another closure becomes a static method.',
                         ClosureNamer::fromArguments(['tests/Fixtures/RefactorTools/NameClosures/Grid.php:18 copyRow']),
-                        [
-                            'tests/Fixtures/RefactorTools/NameClosures/Grid.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/NameClosures/Grid.php'],
                     ),
                     new ToolFixtureCase(
                         'A loop given a closure as one side of a condition becomes a method that answers it.',
-                        ClosureNamer::fromArguments(['tests/Fixtures/RefactorTools/NameClosures/Finder.php:19 hasMatchingName']),
-                        [
-                            'tests/Fixtures/RefactorTools/NameClosures/Finder.php',
-                        ],
+                        ClosureNamer::fromArguments([
+                            'tests/Fixtures/RefactorTools/NameClosures/Finder.php:19 hasMatchingName',
+                        ]),
+                        ['tests/Fixtures/RefactorTools/NameClosures/Finder.php'],
                     ),
                     new ToolFixtureCase(
                         'A flagged line that holds no closure leaves the file alone.',
-                        ClosureNamer::fromArguments(['tests/Fixtures/RefactorTools/NameClosures/Plain.php:14 anything']),
-                        [
-                            'tests/Fixtures/RefactorTools/NameClosures/Plain.php',
-                        ],
+                        ClosureNamer::fromArguments([
+                            'tests/Fixtures/RefactorTools/NameClosures/Plain.php:14 anything',
+                        ]),
+                        ['tests/Fixtures/RefactorTools/NameClosures/Plain.php'],
                     ),
                 ];
             }

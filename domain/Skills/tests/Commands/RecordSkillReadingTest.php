@@ -56,10 +56,7 @@ final class RecordSkillReadingTest extends EngineTestCase
         $this->user = $this->actor();
         $this->agent = $this->newActor();
 
-        $members = [
-            $this->user,
-            $this->agent,
-        ];
+        $members = [$this->user, $this->agent];
 
         $this->chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: $members)->id;
     }
@@ -137,7 +134,10 @@ final class RecordSkillReadingTest extends EngineTestCase
 
         $this->read($skill);
 
-        $this->assertDatabaseHas('skill_readers', ['skill_id' => $skill->id, 'actor_id' => $this->agent->getKey()]);
+        $this->assertDatabaseHas('skill_readers', [
+            'skill_id' => $skill->id,
+            'actor_id' => $this->agent->getKey(),
+        ]);
 
         $this->get("/chats/{$this->chatId}")->assertInertia(
             fn (AssertableInertia $page) => $page->has('entries.items', 0),

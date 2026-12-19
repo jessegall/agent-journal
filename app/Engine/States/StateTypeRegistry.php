@@ -188,10 +188,7 @@ final class StateTypeRegistry
 
             array_map(self::assertKeyFields(...), $registered);
 
-            $states = [
-                ...$states,
-                ...$registered,
-            ];
+            $states = [...$states, ...$registered];
         }
 
         return $states;
@@ -215,10 +212,7 @@ final class StateTypeRegistry
      */
     private static function namedClassOf(string $class): array
     {
-        return [
-            self::nameOfClass($class),
-            $class,
-        ];
+        return [self::nameOfClass($class), $class];
     }
 
     /**
@@ -323,9 +317,7 @@ final class StateTypeRegistry
             return [];
         }
 
-        return [
-            $reflector->attribute(State::class)->actorType,
-        ];
+        return [$reflector->attribute(State::class)->actorType];
     }
 
     /**
@@ -344,10 +336,7 @@ final class StateTypeRegistry
                 continue;
             }
 
-            $events = [
-                ...$events,
-                ...self::eventOf($method),
-            ];
+            $events = [...$events, ...self::eventOf($method)];
         }
 
         return $events;

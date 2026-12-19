@@ -29,9 +29,7 @@ final class SectionDividerWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->layOutDividers(...),
-        ];
+        return [$this->layOutDividers(...)];
     }
 
     /**
@@ -113,16 +111,12 @@ final class SectionDividerWriter extends RefactorTool
                     new ToolFixtureCase(
                         'Dividers of other forms take the one form; a name of many words is left.',
                         new SectionDividerWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/SectionDividers/Steps.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/SectionDividers/Steps.php'],
                     ),
                     new ToolFixtureCase(
                         'The only divider of a class goes, and every other one gets a blank line above and below it.',
                         new SectionDividerWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/SectionDividers/Alone.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/SectionDividers/Alone.php'],
                     ),
                 ];
             }

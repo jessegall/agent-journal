@@ -457,7 +457,10 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
             return $this->name;
         }
 
-        return __('agents.model.agent.family_label', ['name' => $this->name, 'number' => $this->number]);
+        return __('agents.model.agent.family_label', [
+            'name' => $this->name,
+            'number' => $this->number,
+        ]);
     }
 
     /**

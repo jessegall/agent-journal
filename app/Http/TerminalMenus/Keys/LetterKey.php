@@ -16,10 +16,7 @@ final readonly class LetterKey extends MenuKey
     #[Override]
     public function input(): array
     {
-        return [
-            'text:'.strtolower($this->letter),
-            'text:'.strtoupper($this->letter),
-        ];
+        return ['text:'.strtolower($this->letter), 'text:'.strtoupper($this->letter)];
     }
 
     #[Override]

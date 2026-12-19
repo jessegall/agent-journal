@@ -23,7 +23,10 @@ final class DeletePhaseToolTest extends EngineTestCase
         $plan = $this->plan();
         $phase = $this->phaseOf($plan);
 
-        JournalServer::tool(DeletePhaseTool::class, ['plan' => $plan->id, 'phase' => $phase->id])->assertHasNoErrors();
+        JournalServer::tool(DeletePhaseTool::class, [
+            'plan' => $plan->id,
+            'phase' => $phase->id,
+        ])->assertHasNoErrors();
 
         $this->assertDatabaseMissing('plan_phases', ['id' => $phase->id]);
     }

@@ -22,12 +22,7 @@ final class StartAccountLoginRequest extends FormRequest
      */
     public function rules(AccountProviderRegistry $providers): array
     {
-        return [
-            'provider' => [
-                'required',
-                Rule::in($providers->keys()),
-            ],
-        ];
+        return ['provider' => ['required', Rule::in($providers->keys())]];
     }
 
     /**

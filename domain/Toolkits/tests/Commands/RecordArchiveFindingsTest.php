@@ -126,7 +126,10 @@ final class RecordArchiveFindingsTest extends EngineTestCase
      */
     private function foundProblem(string $problem): ArchiveFindingsData
     {
-        return ArchiveFindingsData::from(['programs' => [], 'problem' => $problem]);
+        return ArchiveFindingsData::from([
+            'programs' => [],
+            'problem' => $problem,
+        ]);
     }
 
     /**

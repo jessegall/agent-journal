@@ -179,10 +179,7 @@ final class MarkSessionStartTest extends EngineTestCase
      */
     private function chatOf(Actor $user, Actor $agent): string
     {
-        $members = [
-            $user,
-            $agent,
-        ];
+        $members = [$user, $agent];
 
         return $this->domain(InboxesApi::class)->create(label: 'Talk', members: $members)->id;
     }

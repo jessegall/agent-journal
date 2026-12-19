@@ -30,8 +30,16 @@ final class UpdateStaleActorPresencesTest extends EngineTestCase
 
         $this->dispatch(new UpdateStaleActorPresencesCommand(15));
 
-        $this->assertDatabaseHas('actor_presences', ['actor_id' => $staleActorId, 'is_online' => false]);
-        $this->assertDatabaseHas('actor_presences', ['actor_id' => $recentActorId, 'is_online' => true]);
+        $this->assertDatabaseHas('actor_presences', [
+            'actor_id' => $staleActorId,
+            'is_online' => false,
+        ]);
+
+        $this->assertDatabaseHas('actor_presences', [
+            'actor_id' => $recentActorId,
+            'is_online' => true,
+        ]);
+
         $this->assertRaised(ActorPresenceWentOffline::class, fn (ActorPresenceWentOffline $event): bool => $event->actorId === $staleActorId && ! $event->isOnline);
     }
 
@@ -47,6 +55,9 @@ final class UpdateStaleActorPresencesTest extends EngineTestCase
 
         $this->dispatch(new UpdateStaleActorPresencesCommand(15));
 
-        $this->assertDatabaseHas('actor_presences', ['actor_id' => $actorId, 'is_online' => false]);
+        $this->assertDatabaseHas('actor_presences', [
+            'actor_id' => $actorId,
+            'is_online' => false,
+        ]);
     }
 }

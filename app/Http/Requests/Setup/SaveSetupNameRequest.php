@@ -20,16 +20,8 @@ final class SaveSetupNameRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'first_name' => [
-                'required',
-                'string',
-                'max:120',
-            ],
-            'last_name' => [
-                'nullable',
-                'string',
-                'max:120',
-            ],
+            'first_name' => ['required', 'string', 'max:120'],
+            'last_name' => ['nullable', 'string', 'max:120'],
         ];
     }
 
@@ -41,9 +33,7 @@ final class SaveSetupNameRequest extends FormRequest
     #[Override]
     public function messages(): array
     {
-        return [
-            'first_name.required' => __('core.requests.setup.save_name.messages.first_name.required'),
-        ];
+        return ['first_name.required' => __('core.requests.setup.save_name.messages.first_name.required')];
     }
 
     /**

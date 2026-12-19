@@ -58,10 +58,7 @@ final readonly class ToolkitChoiceReader
         $names = [];
 
         foreach ($this->sources() as $source) {
-            $names = [
-                ...$names,
-                ...$source->usersOf($key, $limit),
-            ];
+            $names = [...$names, ...$source->usersOf($key, $limit)];
         }
 
         return array_slice($names, 0, $limit);
@@ -100,10 +97,7 @@ final readonly class ToolkitChoiceReader
         $holders = [];
 
         foreach ($this->sources() as $source) {
-            $holders = [
-                ...$holders,
-                ...$source->holders(),
-            ];
+            $holders = [...$holders, ...$source->holders()];
         }
 
         return $holders;
@@ -138,10 +132,7 @@ final readonly class ToolkitChoiceReader
         $digests = [];
 
         foreach ($this->sources() as $source) {
-            $digests = [
-                ...$digests,
-                ...$source->appliedDigests(),
-            ];
+            $digests = [...$digests, ...$source->appliedDigests()];
         }
 
         return array_values(array_unique($digests));

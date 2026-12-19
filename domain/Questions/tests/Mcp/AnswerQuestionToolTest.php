@@ -23,7 +23,10 @@ final class AnswerQuestionToolTest extends EngineTestCase
             'answer' => 'Postgres.',
         ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('questions', ['id' => $question->id, 'answer' => 'Postgres.']);
+        $this->assertDatabaseHas('questions', [
+            'id' => $question->id,
+            'answer' => 'Postgres.',
+        ]);
     }
 
     private function question(): QuestionResource

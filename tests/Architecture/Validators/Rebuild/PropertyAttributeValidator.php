@@ -30,10 +30,7 @@ final readonly class PropertyAttributeValidator extends CodeValidator
     /**
      * The attribute reads.
      */
-    private const array ATTRIBUTE_READS = [
-        'attributes',
-        'findAttribute',
-    ];
+    private const array ATTRIBUTE_READS = ['attributes', 'findAttribute'];
 
     /**
      * {@inheritDoc}
@@ -131,12 +128,8 @@ final readonly class PropertyAttributeValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a loop over attributes that reads the property is found; one that asks the attribute is not',
-                        [
-                            'tests/Fixtures/PropertyAttributes',
-                        ],
-                        [
-                            "15\t\$property",
-                        ],
+                        ['tests/Fixtures/PropertyAttributes'],
+                        ["15\t\$property"],
                     ),
                 ];
             }

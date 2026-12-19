@@ -47,10 +47,7 @@ final class ActionMarkRegistry
         $named = [];
         $defaults = [ToolIndex::ENGINE => self::engineDefault()];
 
-        foreach ([
-            ...self::processAction(),
-            ...self::providedBy($domains),
-        ] as $owner => $definitions) {
+        foreach ([...self::processAction(), ...self::providedBy($domains)] as $owner => $definitions) {
             foreach ($definitions as $definition) {
                 $named = self::claimedIn($named, $definition->claims());
                 $defaults = self::withDefault($defaults, $owner, $definition);
@@ -211,9 +208,7 @@ final class ActionMarkRegistry
         $line = new MarkPreview(__('chat.action_marks.process'), Icon::Terminal);
 
         return [
-            ToolIndex::ENGINE => [
-                new ActionDefinition('process', MarkStep::Process, $line, [StartProcessTool::class]),
-            ],
+            ToolIndex::ENGINE => [new ActionDefinition('process', MarkStep::Process, $line, [StartProcessTool::class])],
         ];
     }
 
@@ -240,9 +235,6 @@ final class ActionMarkRegistry
             throw ActionMarkConflict::twoActions($tool, $named[$tool]->name, $claim->name);
         }
 
-        return [
-            ...$named,
-            ...$claims,
-        ];
+        return [...$named, ...$claims];
     }
 }

@@ -31,9 +31,7 @@ final class GuidelineCode extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->fillBlocks(...),
-        ];
+        return [$this->fillBlocks(...)];
     }
 
     /**

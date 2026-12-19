@@ -35,10 +35,7 @@ final class NullValueBuilder
     /**
      * The static methods that always give an object of their class.
      */
-    private const array MAKERS = [
-        'from',
-        'of',
-    ];
+    private const array MAKERS = ['from', 'of'];
 
     /**
      * The Option of the value: new None() for null, the Option itself for its value or null, an Option per branch of a

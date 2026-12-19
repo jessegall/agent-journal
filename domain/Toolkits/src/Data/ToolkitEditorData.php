@@ -89,7 +89,11 @@ final class ToolkitEditorData extends JournalData
      */
     public function startingWith(string $name, array $held, Option $note = new None()): self
     {
-        return clone ($this, ['name' => new Some($name), 'held' => $held, 'note' => $note]);
+        return clone ($this, [
+            'name' => new Some($name),
+            'held' => $held,
+            'note' => $note,
+        ]);
     }
 
     /**
@@ -100,7 +104,10 @@ final class ToolkitEditorData extends JournalData
         $notice = ['notice' => __('toolkits.editor.saved')];
         $saveHref = ReaderActionAddress::of(UpdateToolkitEntryCommand::class, $toolkit->id, $notice);
 
-        return clone ($this, ['saveHref' => $saveHref, 'version' => $toolkit->version]);
+        return clone ($this, [
+            'saveHref' => $saveHref,
+            'version' => $toolkit->version,
+        ]);
     }
 
     /**

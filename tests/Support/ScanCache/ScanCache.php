@@ -504,10 +504,7 @@ final class ScanCache
 
                 WalkTimer::add('collect '.$scans[$index]::class, $collected);
 
-                $made[$identity][$checkoutPath] = [
-                    $fingerprints[$identity][$checkoutPath],
-                    $facts,
-                ];
+                $made[$identity][$checkoutPath] = [$fingerprints[$identity][$checkoutPath], $facts];
             }
 
             $byScan[$index][$path] = $facts;

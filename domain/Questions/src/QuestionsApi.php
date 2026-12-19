@@ -56,7 +56,10 @@ final readonly class QuestionsApi implements DomainApi
      */
     public function create(string $title, string $context): QuestionResource
     {
-        $data = CreateQuestionData::from(['title' => $title, 'context' => $context]);
+        $data = CreateQuestionData::from([
+            'title' => $title,
+            'context' => $context,
+        ]);
 
         return $this->commands->dispatch(new CreateQuestionCommand($data));
     }
@@ -70,7 +73,11 @@ final readonly class QuestionsApi implements DomainApi
         string|Optional $context = new Optional(),
         QuestionStatus|Optional $status = new Optional(),
     ): QuestionResource {
-        $data = UpdateQuestionData::from(['title' => $title, 'context' => $context, 'status' => $status]);
+        $data = UpdateQuestionData::from([
+            'title' => $title,
+            'context' => $context,
+            'status' => $status,
+        ]);
 
         return $this->commands->dispatch(new UpdateQuestionCommand($questionId, $data));
     }

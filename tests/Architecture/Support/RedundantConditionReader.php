@@ -31,12 +31,7 @@ final class RedundantConditionReader
     /**
      * The joins whose operands form one chain when the same join holds them.
      */
-    private const array JOINS = [
-        BooleanAnd::class,
-        BooleanOr::class,
-        LogicalAnd::class,
-        LogicalOr::class,
-    ];
+    private const array JOINS = [BooleanAnd::class, BooleanOr::class, LogicalAnd::class, LogicalOr::class];
 
     /**
      * The nodes that change something or may answer differently each time.
@@ -127,15 +122,10 @@ final class RedundantConditionReader
     private static function operandsOf(Expr $node, string $join): array
     {
         if ($node::class !== $join || ! $node instanceof BinaryOp) {
-            return [
-                $node,
-            ];
+            return [$node];
         }
 
-        return [
-            ...self::operandsOf($node->left, $join),
-            ...self::operandsOf($node->right, $join),
-        ];
+        return [...self::operandsOf($node->left, $join), ...self::operandsOf($node->right, $join)];
     }
 
     /**

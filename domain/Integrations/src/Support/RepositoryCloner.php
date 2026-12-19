@@ -133,12 +133,8 @@ final readonly class RepositoryCloner
             name: $name,
             command: [],
             environment: $environment,
-            hosts: [
-                self::JOURNAL_HOST => $this->journalAddress,
-            ],
-            mounts: [
-                Mount::writable($volume, self::CONTAINER_CLONE_FOLDER),
-            ],
+            hosts: [self::JOURNAL_HOST => $this->journalAddress],
+            mounts: [Mount::writable($volume, self::CONTAINER_CLONE_FOLDER)],
         );
 
         return $this->docker->startContainer($start)->id;

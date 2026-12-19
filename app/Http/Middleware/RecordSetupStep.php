@@ -52,7 +52,10 @@ final readonly class RecordSetupStep
      */
     private function recordEnd(Setup $setup): void
     {
-        $data = RecordSetupProgressData::from(['change' => SetupRunChange::Complete, 'stage' => $setup->stageCount()]);
+        $data = RecordSetupProgressData::from([
+            'change' => SetupRunChange::Complete,
+            'stage' => $setup->stageCount(),
+        ]);
 
         $this->commands->dispatch(new RecordSetupProgressCommand($setup->key, $data));
     }
@@ -62,7 +65,10 @@ final readonly class RecordSetupStep
      */
     private function recordStage(SetupPosition $position): void
     {
-        $data = RecordSetupProgressData::from(['change' => SetupRunChange::Step, 'stage' => $position->stage]);
+        $data = RecordSetupProgressData::from([
+            'change' => SetupRunChange::Step,
+            'stage' => $position->stage,
+        ]);
 
         $this->commands->dispatch(new RecordSetupProgressCommand($position->setup->key, $data));
     }

@@ -53,9 +53,7 @@ final class ServiceLogRequest extends FormRequest
             ];
         }
 
-        return [
-            self::CONTAINER => $this->container(),
-        ];
+        return [self::CONTAINER => $this->container()];
     }
 
     /**
@@ -65,14 +63,7 @@ final class ServiceLogRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            self::CONTAINER => [
-                'required',
-                'string',
-                'max:128',
-                'regex:/^[A-Za-z0-9_.-]+$/',
-            ],
-        ];
+        return [self::CONTAINER => ['required', 'string', 'max:128', 'regex:/^[A-Za-z0-9_.-]+$/']];
     }
 
     /**

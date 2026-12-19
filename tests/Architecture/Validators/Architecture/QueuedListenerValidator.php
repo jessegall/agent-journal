@@ -86,12 +86,8 @@ final readonly class QueuedListenerValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a listener marked ShouldQueue is found; one that queues a job and the job are not',
-                        [
-                            'tests/Fixtures/QueuedListeners',
-                        ],
-                        [
-                            "12\tShelfLabelListener",
-                        ],
+                        ['tests/Fixtures/QueuedListeners'],
+                        ["12\tShelfLabelListener"],
                     ),
                 ];
             }

@@ -29,7 +29,11 @@ final class PageLinkData extends JournalData
      */
     public static function of(string $label, string $href, bool $isCurrent): self
     {
-        return self::from(['label' => $label, 'href' => $href, 'isCurrent' => $isCurrent]);
+        return self::from([
+            'label' => $label,
+            'href' => $href,
+            'isCurrent' => $isCurrent,
+        ]);
     }
 
     /**

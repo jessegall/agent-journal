@@ -59,10 +59,7 @@ final readonly class SourceShapedValueScan extends CodeValidator
         foreach (NodeIndex::findInstanceOf($file->statements, FunctionLike::class) as $function) {
             $assigned = [];
 
-            $findings = [
-                ...$findings,
-                ...self::linesIn($function->getStmts() ?? [], $assigned),
-            ];
+            $findings = [...$findings, ...self::linesIn($function->getStmts() ?? [], $assigned)];
         }
 
         return $findings;
@@ -86,10 +83,7 @@ final readonly class SourceShapedValueScan extends CodeValidator
                 $child = $node->{$name};
                 $children = array_filter(is_array($child) ? $child : [$child], fn (mixed $value) => $value instanceof Node);
 
-                $lines = [
-                    ...$lines,
-                    ...self::linesIn($children, $assigned),
-                ];
+                $lines = [...$lines, ...self::linesIn($children, $assigned)];
             }
 
             if ($node instanceof Assign && $node->var instanceof Variable && is_string($node->var->name)) {
@@ -238,12 +232,9 @@ final readonly class SourceShapedValueScan extends CodeValidator
             {
                 $path = base_path('tests/Fixtures/SourceShapedValues/ReadCursor.php');
 
-                $this->assertSame([
-                    12,
-                    13,
-                    17,
-                    18,
-                ], CodeValidatorRegistry::findings(SourceShapedValueScan::class, [$path]));
+                $this->assertSame([12, 13, 17, 18], CodeValidatorRegistry::findings(SourceShapedValueScan::class, [
+                    $path,
+                ]));
             }
         };
     }

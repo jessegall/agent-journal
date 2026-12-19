@@ -24,24 +24,18 @@ final readonly class EchoWordsDomain extends CircleTestDomain implements ScriptC
     #[Override]
     public function scriptKeywords(): array
     {
-        return [
-            EchoKeyword::class,
-        ];
+        return [EchoKeyword::class];
     }
 
     #[Override]
     public function scriptTriggers(): array
     {
-        return [
-            EchoMessageCreatedTrigger::class,
-        ];
+        return [EchoMessageCreatedTrigger::class];
     }
 
     #[Override]
     public function scriptComparisons(): array
     {
-        return [
-            StartsWithout::class,
-        ];
+        return [StartsWithout::class];
     }
 }

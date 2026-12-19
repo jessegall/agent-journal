@@ -80,10 +80,7 @@ final class AccountProviderRegistryTest extends EngineTestCase
 
     public function test_two_drivers_of_one_key_are_refused(): void
     {
-        $drivers = [
-            Claude\PrintDriver::class,
-            Claude\PrintDriver::class,
-        ];
+        $drivers = [Claude\PrintDriver::class, Claude\PrintDriver::class];
 
         $this->assertThrows(fn () => new DriverRegistry($this->app, $drivers), ProgramKeyTaken::class);
     }

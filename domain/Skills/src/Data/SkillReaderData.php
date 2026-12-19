@@ -25,11 +25,18 @@ final class SkillReaderData extends RecordReaderData
         $destination = SkillFileSource::pathOf($skill)->key();
         $holders = AgentPublication::query()->inUse()->holdingFile($destination)->count();
 
+        $meta = __('skills.from_skill.with_meta', [
+            'number' => $skill->number,
+            'folder' => $skill->folder_name,
+        ]);
+
+        $agents = trans_choice('skills.from_skill.agents', $holders, ['count' => $holders]);
+
         return self::titled($skill->name)
             ->withIcon(Icon::Book)
-            ->withMeta(__('skills.from_skill.with_meta', ['number' => $skill->number, 'folder' => $skill->folder_name]))
+            ->withMeta($meta)
             ->withSubtitle($skill->description)
-            ->withField(__('skills.from_skill.agents_label'), trans_choice('skills.from_skill.agents', $holders, ['count' => $holders]))
+            ->withField(__('skills.from_skill.agents_label'), $agents)
             ->withMarkdownBody($skill->body);
     }
 }

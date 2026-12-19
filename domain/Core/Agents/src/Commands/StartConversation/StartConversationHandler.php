@@ -40,6 +40,9 @@ final readonly class StartConversationHandler extends CommandHandler
 
         yield new PushRootStatesCommand($agent->actor_id);
 
-        return StartedConversationData::from(['agentActorId' => $agent->actor_id, 'inboxId' => $inbox->id]);
+        return StartedConversationData::from([
+            'agentActorId' => $agent->actor_id,
+            'inboxId' => $inbox->id,
+        ]);
     }
 }

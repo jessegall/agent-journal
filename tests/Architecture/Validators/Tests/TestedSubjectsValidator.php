@@ -81,10 +81,7 @@ final readonly class TestedSubjectsValidator extends CodeValidator
     /**
      * The test attributes for every other class a test proves.
      */
-    public const array GENERAL_ATTRIBUTES = [
-        Tests::class,
-        EngineTest::class,
-    ];
+    public const array GENERAL_ATTRIBUTES = [Tests::class, EngineTest::class];
 
     /**
      * The folder the engine's code sits in.
@@ -118,11 +115,7 @@ final readonly class TestedSubjectsValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            ...parent::paths(),
-            ...self::domainFolders('tests'),
-            ...self::engineTestFolders(),
-        ];
+        return [...parent::paths(), ...self::domainFolders('tests'), ...self::engineTestFolders()];
     }
 
     /**
@@ -389,9 +382,7 @@ final readonly class TestedSubjectsValidator extends CodeValidator
         $start = "{$subject['path']}\t{$subject['class']}\t";
 
         if ($tests === []) {
-            return [
-                "{$start}no test named with #[{$expected}]",
-            ];
+            return ["{$start}no test named with #[{$expected}]"];
         }
 
         $findings = [];
@@ -482,20 +473,9 @@ final readonly class TestedSubjectsValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'each subject without a test of its type in its domain is found',
-                        [
-                            self::FIXTURES,
-                        ],
-                        [
-                            $untestedCommand,
-                            $outsideDomain,
-                            $generalAttribute,
-                            $untestedListener,
-                        ],
-                        [
-                            $untestedCommand,
-                            $outsideDomain,
-                            $untestedListener,
-                        ],
+                        [self::FIXTURES],
+                        [$untestedCommand, $outsideDomain, $generalAttribute, $untestedListener],
+                        [$untestedCommand, $outsideDomain, $untestedListener],
                     ),
                 ];
             }

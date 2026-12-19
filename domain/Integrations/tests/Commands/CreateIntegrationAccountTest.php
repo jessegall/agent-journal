@@ -32,7 +32,12 @@ final class CreateIntegrationAccountTest extends EngineTestCase
 
         $this->assertSame(IntegrationAccountStatus::Waiting, $account->status);
         $this->assertTrue(IntegrationAccount::query()->findOrFail($account->id)->connect_command->isDefined());
-        $this->assertDatabaseHas('integration_accounts', ['id' => $account->id, 'actor_id' => $actor->getKey()]);
+
+        $this->assertDatabaseHas('integration_accounts', [
+            'id' => $account->id,
+            'actor_id' => $actor->getKey(),
+        ]);
+
         $this->assertRaised(IntegrationAccountCreated::class, fn (IntegrationAccountCreated $event) => $event->accountId === $account->id);
     }
 
@@ -55,7 +60,9 @@ final class CreateIntegrationAccountTest extends EngineTestCase
 
         $this->waitingAccount($actor);
 
-        $command = new CreateIntegrationAccountCommand(CreateIntegrationAccountData::from(['provider' => IntegrationManifestData::GITHUB]));
+        $command = new CreateIntegrationAccountCommand(CreateIntegrationAccountData::from([
+            'provider' => IntegrationManifestData::GITHUB,
+        ]));
 
         $this->assertThrows(fn () => $this->dispatch($command), IntegrationAccountRefused::class);
         $this->assertDatabaseCount('integration_accounts', 1);

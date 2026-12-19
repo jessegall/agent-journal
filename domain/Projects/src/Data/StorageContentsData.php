@@ -50,7 +50,10 @@ final class StorageContentsData extends JournalData
             throw ProjectRefused::changesUnread();
         }
 
-        return self::from(['entries' => $entries, 'fingerprint' => Str::after($last, self::FINGERPRINT)]);
+        return self::from([
+            'entries' => $entries,
+            'fingerprint' => Str::after($last, self::FINGERPRINT),
+        ]);
     }
 
     /**
@@ -67,7 +70,10 @@ final class StorageContentsData extends JournalData
         $fingerprintList = array_column($contents, 'fingerprint');
         $fingerprints = implode(' ', $fingerprintList);
 
-        return self::from(['entries' => $entries, 'fingerprint' => hash('sha256', $fingerprints)]);
+        return self::from([
+            'entries' => $entries,
+            'fingerprint' => hash('sha256', $fingerprints),
+        ]);
     }
 
     /**

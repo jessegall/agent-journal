@@ -97,12 +97,8 @@ final readonly class OneValueBuildValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a build from one enum case is found; one inside its class, from a text, from two values or from a variable is not',
-                        [
-                            'tests/Fixtures/OneValueBuilds',
-                        ],
-                        [
-                            "15\tUpdateLampData::fromLampStatus",
-                        ],
+                        ['tests/Fixtures/OneValueBuilds'],
+                        ["15\tUpdateLampData::fromLampStatus"],
                         [],
                     ),
                 ];

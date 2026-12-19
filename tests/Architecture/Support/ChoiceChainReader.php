@@ -126,10 +126,7 @@ final class ChoiceChainReader
                 break;
             }
 
-            $branches = [
-                ...$previousBranches,
-                ...$branches,
-            ];
+            $branches = [...$previousBranches, ...$branches];
 
             $start = $statement;
         }
@@ -147,20 +144,14 @@ final class ChoiceChainReader
     {
         $branches = [];
 
-        foreach ([
-            $if,
-            ...$if->elseifs,
-        ] as $branch) {
+        foreach ([$if, ...$if->elseifs] as $branch) {
             $value = self::returnedValueOf($branch->stmts);
 
             if ($value === null) {
                 return null;
             }
 
-            $branches[] = [
-                $branch->cond,
-                $value,
-            ];
+            $branches[] = [$branch->cond, $value];
         }
 
         return $branches;
@@ -203,10 +194,7 @@ final class ChoiceChainReader
         $node = $ternary;
 
         while ($node instanceof Ternary && $node->if !== null) {
-            $branches[] = [
-                $node->cond,
-                $node->if,
-            ];
+            $branches[] = [$node->cond, $node->if];
 
             $node = $node->else;
         }
@@ -226,10 +214,7 @@ final class ChoiceChainReader
     {
         $questions = array_column($branches, 0);
 
-        $values = [
-            ...array_column($branches, 1),
-            $fallback,
-        ];
+        $values = [...array_column($branches, 1), $fallback];
 
         $isState = count($values) >= self::FEWEST_VALUES
             && array_all($questions, self::isPlainQuestion(...))

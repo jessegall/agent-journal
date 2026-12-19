@@ -105,7 +105,10 @@ final class MarkDialogData extends JournalData
      */
     public function withStatus(bool $isRunning, string $status): self
     {
-        return clone ($this, ['isRunning' => $isRunning, 'status' => new Some($status)]);
+        return clone ($this, [
+            'isRunning' => $isRunning,
+            'status' => new Some($status),
+        ]);
     }
 
     /**
@@ -116,10 +119,7 @@ final class MarkDialogData extends JournalData
      */
     public function withPublicFacts(array $public): self
     {
-        $facts = [
-            ...$public,
-            ...$this->facts,
-        ];
+        $facts = [...$public, ...$this->facts];
 
         return clone ($this, ['facts' => $facts]);
     }

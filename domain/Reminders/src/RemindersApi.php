@@ -55,7 +55,10 @@ final readonly class RemindersApi implements DomainApi
      */
     public function create(string $title, CarbonImmutable $dueAt): ReminderResource
     {
-        $data = CreateReminderData::from(['title' => $title, 'dueAt' => $dueAt]);
+        $data = CreateReminderData::from([
+            'title' => $title,
+            'dueAt' => $dueAt,
+        ]);
 
         return $this->commands->dispatch(new CreateReminderCommand($data));
     }
@@ -69,7 +72,11 @@ final readonly class RemindersApi implements DomainApi
         CarbonImmutable|Optional $dueAt = new Optional(),
         ReminderStatus|Optional $status = new Optional(),
     ): ReminderResource {
-        $data = UpdateReminderData::from(['title' => $title, 'dueAt' => $dueAt, 'status' => $status]);
+        $data = UpdateReminderData::from([
+            'title' => $title,
+            'dueAt' => $dueAt,
+            'status' => $status,
+        ]);
 
         return $this->commands->dispatch(new UpdateReminderCommand($reminderId, $data));
     }

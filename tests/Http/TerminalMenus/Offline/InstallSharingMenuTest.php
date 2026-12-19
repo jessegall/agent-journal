@@ -21,19 +21,10 @@ final class InstallSharingMenuTest extends EngineTestCase
 
         $this->assertSame(
             [
-                [
-                    'private',
-                    new SetValue('bridge', 'off')->selection(),
-                ],
-                [
-                    'shared',
-                    new SetValue('bridge', 'on')->selection(),
-                ],
+                ['private', new SetValue('bridge', 'off')->selection()],
+                ['shared', new SetValue('bridge', 'on')->selection()],
             ],
-            array_map(static fn ($item): array => [
-                $item->key,
-                $item->onSelect,
-            ], $list->items),
+            array_map(static fn ($item): array => [$item->key, $item->onSelect], $list->items),
         );
     }
 }

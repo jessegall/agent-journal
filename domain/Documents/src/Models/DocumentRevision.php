@@ -121,7 +121,11 @@ final class DocumentRevision extends ChildModel
         $note = $this->created_at->isoFormat(__('documents.revision.to_reader_line.time_format'));
 
         $text = __('documents.revision.to_reader_line.text', ['number' => $this->number]);
-        $href = route('documents.revision', ['document' => $this->document_id, 'revision' => $this->number]);
+
+        $href = route('documents.revision', [
+            'document' => $this->document_id,
+            'revision' => $this->number,
+        ]);
 
         return ReaderLineData::linkingTo($text, $note, $href);
     }

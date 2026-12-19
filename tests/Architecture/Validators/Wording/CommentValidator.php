@@ -127,10 +127,7 @@ final readonly class CommentValidator extends CodeValidator
             $isLineComment = str_starts_with($comment->getText(), '//');
 
             if ($run !== [] && (! $isLineComment || $line !== $lastLine + 1)) {
-                $comments[] = [
-                    $runStart,
-                    CommentProse::prose($run),
-                ];
+                $comments[] = [$runStart, CommentProse::prose($run)];
 
                 $run = [];
             }
@@ -142,18 +139,12 @@ final readonly class CommentValidator extends CodeValidator
 
                 $lastLine = $line;
             } elseif (! $isConfig) {
-                $comments[] = [
-                    $line,
-                    CommentProse::prose(CommentProse::blockLines($comment->getText())),
-                ];
+                $comments[] = [$line, CommentProse::prose(CommentProse::blockLines($comment->getText()))];
             }
         }
 
         if ($run !== []) {
-            $comments[] = [
-                $runStart,
-                CommentProse::prose($run),
-            ];
+            $comments[] = [$runStart, CommentProse::prose($run)];
         }
 
         return $comments;
@@ -209,9 +200,7 @@ final readonly class CommentValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a comment telling history and one of four lines of prose fail, a plain comment passes',
-                        [
-                            'tests/Fixtures/CommentValidator/Sample.php',
-                        ],
+                        ['tests/Fixtures/CommentValidator/Sample.php'],
                         [
                             "tests/Fixtures/CommentValidator/Sample.php:7\thistory \"previously\": a comment says what the code is, not what it was",
                             "tests/Fixtures/CommentValidator/Sample.php:12\tlong: 4 lines of prose, at most 3: say less, or move it to a document",

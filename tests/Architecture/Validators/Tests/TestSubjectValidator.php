@@ -55,10 +55,7 @@ final readonly class TestSubjectValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            ...self::domainFolders('tests'),
-            ...self::engineTestFolders(),
-        ];
+        return [...self::domainFolders('tests'), ...self::engineTestFolders()];
     }
 
     /**
@@ -138,11 +135,7 @@ final readonly class TestSubjectValidator extends CodeValidator
      */
     private static function subjectAttributes(): array
     {
-        return [
-            ...TestedSubjectsValidator::testAttributes(),
-            ScriptTest::class,
-            WalkerTest::class,
-        ];
+        return [...TestedSubjectsValidator::testAttributes(), ScriptTest::class, WalkerTest::class];
     }
 
     /**
@@ -298,15 +291,8 @@ final readonly class TestSubjectValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a test class without a subject, with two and sharing one are found',
-                        [
-                            self::FIXTURES,
-                        ],
-                        [
-                            $double,
-                            $first,
-                            $nameless,
-                            $second,
-                        ],
+                        [self::FIXTURES],
+                        [$double, $first, $nameless, $second],
                     ),
                 ];
             }

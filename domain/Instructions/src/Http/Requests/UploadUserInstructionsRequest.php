@@ -20,13 +20,8 @@ final class UploadUserInstructionsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'files' => [
-                'required',
-                'array',
-            ],
-            'files.*' => [
-                'file',
-            ],
+            'files' => ['required', 'array'],
+            'files.*' => ['file'],
         ];
     }
 

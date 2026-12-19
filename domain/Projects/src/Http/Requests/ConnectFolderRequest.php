@@ -23,12 +23,7 @@ final class ConnectFolderRequest extends FormRequest
     {
         return [
             ...self::nextAddressRules(),
-            'folder' => [
-                'required',
-                'string',
-                'starts_with:/',
-                'max:1000',
-            ],
+            'folder' => ['required', 'string', 'starts_with:/', 'max:1000'],
         ];
     }
 

@@ -181,10 +181,7 @@ final class SqlNameReader
 
         $names = [];
 
-        foreach ([
-            ...self::matchesOf(self::ALIAS, $sql),
-            ...self::matchesOf(self::BARE_TABLE_ALIAS, $sql),
-        ] as $alias) {
+        foreach ([...self::matchesOf(self::ALIAS, $sql), ...self::matchesOf(self::BARE_TABLE_ALIAS, $sql)] as $alias) {
             $names[] = new DeclaredName('variable', $alias, $location);
         }
 

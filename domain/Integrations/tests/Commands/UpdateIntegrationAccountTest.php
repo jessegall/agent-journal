@@ -40,8 +40,17 @@ final class UpdateIntegrationAccountTest extends EngineTestCase
         $this->assertSame(IntegrationAccountStatus::Connected, $account->status);
         $this->assertSame(self::FAKE_LOGIN, $account->login->get());
         $this->assertSame(1, $secrets->count());
-        $this->assertDatabaseMissing('integration_accounts', ['id' => $account->id, 'secret_reference' => null]);
-        $this->assertDatabaseHas('integration_accounts', ['id' => $account->id, 'code_digest' => null]);
+
+        $this->assertDatabaseMissing('integration_accounts', [
+            'id' => $account->id,
+            'secret_reference' => null,
+        ]);
+
+        $this->assertDatabaseHas('integration_accounts', [
+            'id' => $account->id,
+            'code_digest' => null,
+        ]);
+
         $this->assertRaised(IntegrationAccountUpdated::class);
     }
 

@@ -16,9 +16,7 @@ final readonly class EqualityComparison implements ScriptComparison
     #[Override]
     public static function words(): array
     {
-        return [
-            'IS',
-        ];
+        return ['IS'];
     }
 
     #[Override]

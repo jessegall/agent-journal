@@ -97,9 +97,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     #[Override]
     protected function casts(): array
     {
-        return [
-            'parent_comment_id' => ClearableOption::class,
-        ];
+        return ['parent_comment_id' => ClearableOption::class];
     }
 
     // ----------[ Constructors ]----------
@@ -221,7 +219,10 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
         $replied = $this->parent_comment_id->flatMap(Option::fromArraysValue($numbers, ?));
         $note = $replied->map($this->replyNote(...))->getOrCall($this->note(...));
 
-        return ReaderLineData::from(['text' => $this->text, 'note' => $note]);
+        return ReaderLineData::from([
+            'text' => $this->text,
+            'note' => $note,
+        ]);
     }
 
     /**
@@ -315,7 +316,10 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
      */
     private function replyNote(int $repliedNumber): string
     {
-        return __('comments.to_reader_line.reply_note', ['number' => $this->number, 'replied' => $repliedNumber]);
+        return __('comments.to_reader_line.reply_note', [
+            'number' => $this->number,
+            'replied' => $repliedNumber,
+        ]);
     }
 
     /**

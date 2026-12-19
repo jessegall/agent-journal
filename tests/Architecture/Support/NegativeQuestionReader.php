@@ -44,17 +44,7 @@ final class NegativeQuestionReader
     /**
      * The starts that make a word its opposite, such as un in unread.
      */
-    private const array NEGATING_STARTS = [
-        'un',
-        'in',
-        'im',
-        'il',
-        'ir',
-        'dis',
-        'non',
-        'not',
-        'no',
-    ];
+    private const array NEGATING_STARTS = ['un', 'in', 'im', 'il', 'ir', 'dis', 'non', 'not', 'no'];
 
     /**
      * The negative words by the positive word they stand in for, such as off in offline for on in online.
@@ -131,10 +121,7 @@ final class NegativeQuestionReader
     private static function negationOf(Expr $expression): array|null
     {
         if ($expression instanceof BooleanNot) {
-            return [
-                $expression->expr,
-                self::calledNameOf($expression->expr),
-            ];
+            return [$expression->expr, self::calledNameOf($expression->expr)];
         }
 
         $filter = $expression instanceof MethodCall ? $expression->var : null;
@@ -146,10 +133,7 @@ final class NegativeQuestionReader
             return null;
         }
 
-        return [
-            null,
-            self::predicateNameOf($filter),
-        ];
+        return [null, self::predicateNameOf($filter)];
     }
 
     /**

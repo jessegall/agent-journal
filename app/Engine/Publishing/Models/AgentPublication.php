@@ -69,9 +69,7 @@ final class AgentPublication extends RootModel
     /**
      * @var array<string, mixed>
      */
-    protected $attributes = [
-        'requested_number' => 0,
-    ];
+    protected $attributes = ['requested_number' => 0];
 
     /**
      * @return array<string, string>

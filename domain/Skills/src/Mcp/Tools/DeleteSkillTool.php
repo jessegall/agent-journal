@@ -23,8 +23,6 @@ final class DeleteSkillTool extends CommandTool
     #[Override]
     public function schema(JsonSchema $schema): array
     {
-        return [
-            'skill' => $schema->string()->description(__('skills.mcp.tools.delete.skill.description'))->required(),
-        ];
+        return ['skill' => $schema->string()->description(__('skills.mcp.tools.delete.skill.description'))->required()];
     }
 }

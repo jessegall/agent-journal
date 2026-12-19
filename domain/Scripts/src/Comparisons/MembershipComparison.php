@@ -16,11 +16,7 @@ final readonly class MembershipComparison implements ScriptComparison
     #[Override]
     public static function words(): array
     {
-        return [
-            'IS',
-            'ONE',
-            'OF',
-        ];
+        return ['IS', 'ONE', 'OF'];
     }
 
     #[Override]

@@ -51,10 +51,7 @@ final readonly class ConfigKeyScan extends CodeValidator
             {
                 $config = $this->app->make(Repository::class);
 
-                $folders = [
-                    base_path('app'),
-                    ...DomainFileReader::domainCode(),
-                ];
+                $folders = [base_path('app'), ...DomainFileReader::domainCode()];
 
                 $missing = [];
 

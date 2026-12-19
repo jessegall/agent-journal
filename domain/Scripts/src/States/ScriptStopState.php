@@ -92,10 +92,7 @@ final class ScriptStopState extends ActorState
             return;
         }
 
-        $this->sentAtStop = [
-            ...$this->sentAtStop,
-            ...$newLines,
-        ];
+        $this->sentAtStop = [...$this->sentAtStop, ...$newLines];
 
         yield StateResponse::refuseStop(implode("\n", $newLines));
     }

@@ -121,11 +121,7 @@ trait SeedsStorage
             'totalBytes' => None::create(),
         ]);
 
-        $data = RecordStorageInspectionData::from([
-            'inspections' => [
-                $ready,
-            ],
-        ]);
+        $data = RecordStorageInspectionData::from(['inspections' => [$ready]]);
 
         $this->dispatch(new RecordStorageInspectionCommand($storage->project_id, $data));
     }

@@ -21,11 +21,7 @@ final class AccountLoginCodeRequest extends AccountLoginRequest
     {
         return [
             ...parent::rules(),
-            'code' => [
-                'required',
-                'string',
-                'max:4000',
-            ],
+            'code' => ['required', 'string', 'max:4000'],
         ];
     }
 

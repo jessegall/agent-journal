@@ -29,9 +29,7 @@ final class SimpleCommandNode extends JournalDto implements Node
     #[Override]
     public function segments(Join $after): array
     {
-        $segments = [
-            $this->segment->withJoin($after),
-        ];
+        $segments = [$this->segment->withJoin($after)];
 
         foreach ($this->substitutions as $substitution) {
             array_push($segments, ...$substitution->segments(Join::End));

@@ -106,12 +106,8 @@ final readonly class OptionalCoreDomainValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a core domain under optional is found, and any other optional domain is not',
-                        [
-                            'tests/Fixtures/OptionalCoreDomains',
-                        ],
-                        [
-                            "17\tLanternsDomain lists WicksDomain as optional",
-                        ],
+                        ['tests/Fixtures/OptionalCoreDomains'],
+                        ["17\tLanternsDomain lists WicksDomain as optional"],
                     ),
                 ];
             }

@@ -82,12 +82,8 @@ final class LauncherScriptTest extends EngineTestCase
     public static function codexSkillFolders(): array
     {
         return [
-            'agents' => [
-                'shared',
-            ],
-            'codex' => [
-                'coded',
-            ],
+            'agents' => ['shared'],
+            'codex' => ['coded'],
         ];
     }
 
@@ -159,14 +155,8 @@ final class LauncherScriptTest extends EngineTestCase
     public static function programs(): array
     {
         return [
-            'claude' => [
-                'claude',
-                '--dangerously-skip-permissions',
-            ],
-            'codex' => [
-                'codex',
-                '--dangerously-bypass-approvals-and-sandbox',
-            ],
+            'claude' => ['claude', '--dangerously-skip-permissions'],
+            'codex' => ['codex', '--dangerously-bypass-approvals-and-sandbox'],
         ];
     }
 
@@ -176,12 +166,8 @@ final class LauncherScriptTest extends EngineTestCase
     public static function programNames(): array
     {
         return [
-            'claude' => [
-                'claude',
-            ],
-            'codex' => [
-                'codex',
-            ],
+            'claude' => ['claude'],
+            'codex' => ['codex'],
         ];
     }
 
@@ -358,7 +344,9 @@ final class LauncherScriptTest extends EngineTestCase
 
         $this->docker->addProgram('git', self::GIT_PROGRAM);
 
-        $run = $this->docker->run(dirname(__DIR__).'/Fixtures/TerminalMenu/start-name-and-copy.sh', ['RELEASE' => dirname(__DIR__, 2)]);
+        $run = $this->docker->run(dirname(__DIR__).'/Fixtures/TerminalMenu/start-name-and-copy.sh', [
+            'RELEASE' => dirname(__DIR__, 2),
+        ]);
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
 

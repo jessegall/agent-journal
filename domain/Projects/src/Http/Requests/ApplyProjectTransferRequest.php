@@ -21,27 +21,11 @@ final class ApplyProjectTransferRequest extends LinkedFolderRequest
     public function rules(): array
     {
         return [
-            'digest' => [
-                'required',
-                'string',
-                'size:64',
-            ],
-            'paths' => [
-                'required',
-                'string',
-            ],
-            'files' => [
-                'sometimes',
-                'file',
-            ],
-            'copy' => [
-                'sometimes',
-                'boolean',
-            ],
-            'history' => [
-                'sometimes',
-                'file',
-            ],
+            'digest' => ['required', 'string', 'size:64'],
+            'paths' => ['required', 'string'],
+            'files' => ['sometimes', 'file'],
+            'copy' => ['sometimes', 'boolean'],
+            'history' => ['sometimes', 'file'],
         ];
     }
 

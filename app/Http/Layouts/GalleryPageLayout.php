@@ -46,17 +46,22 @@ abstract class GalleryPageLayout extends ListPageLayout
     #[Override]
     protected function layoutMenuGroups(): array
     {
-        $grid = StoredChoiceMenuActionData::from(['name' => self::VIEW_CHOICE, 'choice' => 'grid']);
-        $list = StoredChoiceMenuActionData::from(['name' => self::VIEW_CHOICE, 'choice' => 'list']);
+        $grid = StoredChoiceMenuActionData::from([
+            'name' => self::VIEW_CHOICE,
+            'choice' => 'grid',
+        ]);
+
+        $list = StoredChoiceMenuActionData::from([
+            'name' => self::VIEW_CHOICE,
+            'choice' => 'list',
+        ]);
 
         $views = MenuGroupData::items('gallery-views', [
             MenuItemData::action('grid', __('core.http.layouts.gallery_page_layout.grid'), $grid),
             MenuItemData::action('list', __('core.http.layouts.gallery_page_layout.list'), $list),
         ]);
 
-        return [
-            $views,
-        ];
+        return [$views];
     }
 
     /**

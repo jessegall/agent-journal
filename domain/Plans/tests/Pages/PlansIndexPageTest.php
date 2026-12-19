@@ -122,7 +122,10 @@ final class PlansIndexPageTest extends EngineTestCase
 
         $tasks->delete($deleted->id);
 
-        $line = __('plans.progress_line.of_tasks_done', ['finished_task_count' => 1, 'task_count' => 2]);
+        $line = __('plans.progress_line.of_tasks_done', [
+            'finished_task_count' => 1,
+            'task_count' => 2,
+        ]);
 
         $this->get('/plans')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.items.0.line', $line));

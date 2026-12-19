@@ -37,6 +37,8 @@ final readonly class UpdateUnreadNotificationsController
 
         $count = count($notificationIds);
 
-        return $this->responder->backWithNotice(__('notifications.controllers.update_unread.invoke.back_with_notice', ['count' => $count]));
+        return $this->responder->backWithNotice(__('notifications.controllers.update_unread.invoke.back_with_notice', [
+            'count' => $count,
+        ]));
     }
 }

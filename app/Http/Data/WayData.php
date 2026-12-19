@@ -27,7 +27,12 @@ final class WayData extends JournalData
      */
     public static function of(Icon $icon, PageActionData $action, string $line): self
     {
-        return self::from(['icon' => $icon, 'title' => $action->label, 'line' => $line, 'action' => $action]);
+        return self::from([
+            'icon' => $icon,
+            'title' => $action->label,
+            'line' => $line,
+            'action' => $action,
+        ]);
     }
 
     /**

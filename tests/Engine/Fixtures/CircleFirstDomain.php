@@ -19,9 +19,7 @@ final readonly class CircleFirstDomain extends CircleTestDomain
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [
-                CircleSecondDomain::class,
-            ],
+            required: [CircleSecondDomain::class],
         );
     }
 }

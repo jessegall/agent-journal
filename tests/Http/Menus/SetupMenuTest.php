@@ -35,7 +35,10 @@ final class SetupMenuTest extends EngineTestCase
             'stage' => 1,
         ])));
 
-        $restart = route('setups.update', ['setup' => 'welcome', 'change' => SetupRunChange::Restart->value]);
+        $restart = route('setups.update', [
+            'setup' => 'welcome',
+            'change' => SetupRunChange::Restart->value,
+        ]);
 
         $this->assertSame([route('setup.connect'), $restart], $this->hrefsOf('welcome', $actor));
     }

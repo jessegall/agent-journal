@@ -24,16 +24,7 @@ final class EagerPageValueReader
     /**
      * The scalar types.
      */
-    private const array SCALAR_TYPES = [
-        'string',
-        'int',
-        'float',
-        'bool',
-        'null',
-        'true',
-        'false',
-        'Optional',
-    ];
+    private const array SCALAR_TYPES = ['string', 'int', 'float', 'bool', 'null', 'true', 'false', 'Optional'];
 
     /**
      * The lazy types.
@@ -63,10 +54,7 @@ final class EagerPageValueReader
             return [];
         }
 
-        $declared = [
-            ...self::promotedParameters($class),
-            ...$class->getProperties(),
-        ];
+        $declared = [...self::promotedParameters($class), ...$class->getProperties()];
 
         return array_values(array_filter($declared, self::isEager(...)));
     }
@@ -150,10 +138,7 @@ final class EagerPageValueReader
     {
         return match (true) {
             $type instanceof UnionType => array_merge(...array_map(self::membersOf(...), $type->types)),
-            $type instanceof NullableType => [
-                'null',
-                ...self::membersOf($type->type),
-            ],
+            $type instanceof NullableType => ['null', ...self::membersOf($type->type)],
             $type instanceof Name => [$type->getLast()],
             $type instanceof Identifier => [$type->toLowerString()],
             default => [],

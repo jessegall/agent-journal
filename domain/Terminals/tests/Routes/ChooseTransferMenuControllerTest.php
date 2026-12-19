@@ -40,9 +40,7 @@ final class ChooseTransferMenuControllerTest extends EngineTestCase
 
         $without = $this->withToken($key)->postJson($address, [
             'button' => $fileKey,
-            'values' => [
-                'history' => 'no',
-            ],
+            'values' => ['history' => 'no'],
         ])->assertSuccessful();
 
         $this->assertSame(['notes.md'], $project->fresh()->getTransfer($transfer->id)->chosenPaths());
@@ -51,9 +49,7 @@ final class ChooseTransferMenuControllerTest extends EngineTestCase
 
         $this->withToken($key)->postJson($address, [
             'button' => $fileKey,
-            'values' => [
-                'history' => 'no',
-            ],
+            'values' => ['history' => 'no'],
         ])->assertSuccessful();
 
         $this->assertEqualsCanonicalizing([
@@ -89,7 +85,13 @@ final class ChooseTransferMenuControllerTest extends EngineTestCase
     {
         $transfer = $this->transferOf($project, self::LIST);
         $changes = array_map(self::changeOf(...), ['README', 'notes.md']);
-        $preview = TransferPreviewData::from(['sending' => $changes, 'getting' => [], 'unsupported' => []]);
+
+        $preview = TransferPreviewData::from([
+            'sending' => $changes,
+            'getting' => [],
+            'unsupported' => [],
+        ]);
+
         $data = UpdateProjectTransferData::previewed(ListedFolder::fromPrinted(self::LIST), $preview, None::create());
 
         $this->dispatch(new UpdateProjectTransferCommand($project->id, $transfer->id, $data));

@@ -97,13 +97,8 @@ final readonly class ModelAssignCallValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a saving setter called inside the model is found; the plain setter is not',
-                        [
-                            'tests/Fixtures/ModelAssignCalls',
-                        ],
-                        [
-                            "17\tLamp calls assignRoom",
-                            "22\tLamp calls assignRoom",
-                        ],
+                        ['tests/Fixtures/ModelAssignCalls'],
+                        ["17\tLamp calls assignRoom", "22\tLamp calls assignRoom"],
                         [],
                     ),
                 ];

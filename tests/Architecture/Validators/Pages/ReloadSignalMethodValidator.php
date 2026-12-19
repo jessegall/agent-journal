@@ -176,9 +176,7 @@ final readonly class ReloadSignalMethodValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a fixed list in invalidatedBy() is found; a worked-out list and one taking a record are not',
-                        [
-                            'tests/Fixtures/ReloadSignals',
-                        ],
+                        ['tests/Fixtures/ReloadSignals'],
                         [
                             "15\tLamp names its reload signals in invalidatedBy()",
                             "15\tLampChoices names its reload signals in invalidatedBy()",

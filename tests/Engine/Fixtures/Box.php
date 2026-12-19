@@ -78,6 +78,9 @@ final class Box extends RootModel
     #[Override]
     public function asResource(): BoxResource
     {
-        return BoxResource::from(['id' => $this->id, 'label' => $this->label]);
+        return BoxResource::from([
+            'id' => $this->id,
+            'label' => $this->label,
+        ]);
     }
 }

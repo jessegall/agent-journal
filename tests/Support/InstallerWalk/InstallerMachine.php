@@ -146,10 +146,7 @@ final class InstallerMachine
     {
         $fresh = glob($this->docker->home.'/journal-*', GLOB_ONLYDIR) ?: [];
 
-        return [
-            $this->defaultFolder(),
-            ...$fresh,
-        ];
+        return [$this->defaultFolder(), ...$fresh];
     }
 
     /**

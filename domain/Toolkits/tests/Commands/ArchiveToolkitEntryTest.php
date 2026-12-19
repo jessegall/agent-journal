@@ -28,7 +28,9 @@ final class ArchiveToolkitEntryTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $archived = $this->entryOf($this->dispatch(new ArchiveToolkitEntryCommand($search->id, ToolkitVersionData::from(['version' => 1]))));
+        $archived = $this->entryOf($this->dispatch(new ArchiveToolkitEntryCommand($search->id, ToolkitVersionData::from([
+            'version' => 1,
+        ]))));
 
         $this->assertSame(2, $archived->version);
         $this->assertTrue($this->domain(ToolkitsApi::class)->find($search->id)->isEmpty());
@@ -54,16 +56,15 @@ final class ArchiveToolkitEntryTest extends EngineTestCase
             $this->assertEquals(ToolkitRefused::inUse(2, ['search', 'web']), $refused);
         }
 
-        foreach ([
-            'web',
-            'search',
-        ] as $key) {
+        foreach (['web', 'search'] as $key) {
             $kit = ToolkitEntry::query()->withKeys([$key])->sole();
 
             $this->dispatch(new ArchiveToolkitEntryCommand($kit->id, ToolkitVersionData::from(['version' => 1])));
         }
 
-        $archived = $this->entryOf($this->dispatch(new ArchiveToolkitEntryCommand($rg->id, ToolkitVersionData::from(['version' => 1]))));
+        $archived = $this->entryOf($this->dispatch(new ArchiveToolkitEntryCommand($rg->id, ToolkitVersionData::from([
+            'version' => 1,
+        ]))));
 
         $this->assertTrue($archived->archived_at->isDefined());
     }
@@ -75,7 +76,9 @@ final class ArchiveToolkitEntryTest extends EngineTestCase
         $this->dispatch(new ArchiveToolkitEntryCommand($search->id, ToolkitVersionData::from(['version' => 1])));
 
         $this->assertThrows(
-            fn () => $this->dispatch(new ArchiveToolkitEntryCommand($search->id, ToolkitVersionData::from(['version' => 1]))),
+            fn () => $this->dispatch(new ArchiveToolkitEntryCommand($search->id, ToolkitVersionData::from([
+                'version' => 1,
+            ]))),
             ToolkitRefused::class,
         );
 
@@ -84,7 +87,9 @@ final class ArchiveToolkitEntryTest extends EngineTestCase
         DB::table('toolkit_entries')->where('id', $rg->id)->update(['origin' => 'shipped']);
 
         $this->assertThrows(
-            fn () => $this->dispatch(new ArchiveToolkitEntryCommand($rg->id, ToolkitVersionData::from(['version' => 1]))),
+            fn () => $this->dispatch(new ArchiveToolkitEntryCommand($rg->id, ToolkitVersionData::from([
+                'version' => 1,
+            ]))),
             ToolkitRefused::class,
         );
 

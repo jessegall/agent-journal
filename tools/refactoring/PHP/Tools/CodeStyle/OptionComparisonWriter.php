@@ -33,17 +33,12 @@ final class OptionComparisonWriter extends RefactorTool
     /**
      * The words of the files that make an Option.
      */
-    private const array MENTIONS = [
-        'None',
-    ];
+    private const array MENTIONS = ['None'];
 
     /**
      * The assertions that hold when the two values differ.
      */
-    private const array DIFFERING_ASSERTIONS = [
-        'assertNotEquals',
-        'assertNotSame',
-    ];
+    private const array DIFFERING_ASSERTIONS = ['assertNotEquals', 'assertNotSame'];
 
     // ----------[ Steps ]----------
 
@@ -53,9 +48,7 @@ final class OptionComparisonWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->rewriteComparisons(...),
-        ];
+        return [$this->rewriteComparisons(...)];
     }
 
     /**
@@ -157,9 +150,7 @@ final class OptionComparisonWriter extends RefactorTool
                     new ToolFixtureCase(
                         'a comparison with an empty Option becomes Option::isNone, an assertion assertTrue of it',
                         new OptionComparisonWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/OptionComparisons/Lamp.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/OptionComparisons/Lamp.php'],
                     ),
                 ];
             }

@@ -108,14 +108,8 @@ final readonly class ScriptsDomain implements ActionMarkProvider, Domain, Schedu
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [
-                AgentsDomain::class,
-                InboxesDomain::class,
-            ],
-            optional: [
-                ProfilesDomain::class,
-                ChatDomain::class,
-            ],
+            required: [AgentsDomain::class, InboxesDomain::class],
+            optional: [ProfilesDomain::class, ChatDomain::class],
         );
     }
 
@@ -147,9 +141,7 @@ final readonly class ScriptsDomain implements ActionMarkProvider, Domain, Schedu
     {
         $line = new MarkPreview(__('scripts.mark.request'), Icon::Command);
 
-        return [
-            new ActionDefinition('scripts', MarkStep::Request, $line, isDefault: true),
-        ];
+        return [new ActionDefinition('scripts', MarkStep::Request, $line, isDefault: true)];
     }
 
     #[Override]
@@ -179,17 +171,13 @@ final readonly class ScriptsDomain implements ActionMarkProvider, Domain, Schedu
     #[Override]
     public function routes(): array
     {
-        return [
-            dirname(__DIR__).'/routes/web.php',
-        ];
+        return [dirname(__DIR__).'/routes/web.php'];
     }
 
     #[Override]
     public function recordTypes(): array
     {
-        return [
-            'script' => Script::class,
-        ];
+        return ['script' => Script::class];
     }
 
     #[Override]
@@ -207,11 +195,7 @@ final readonly class ScriptsDomain implements ActionMarkProvider, Domain, Schedu
     #[Override]
     public function states(): array
     {
-        return [
-            ScriptsRootState::class,
-            ScriptHooksState::class,
-            ScriptStopState::class,
-        ];
+        return [ScriptsRootState::class, ScriptHooksState::class, ScriptStopState::class];
     }
 
     #[Override]
@@ -287,8 +271,6 @@ final readonly class ScriptsDomain implements ActionMarkProvider, Domain, Schedu
     #[Override]
     public function scheduledJobs(): array
     {
-        return [
-            new ScheduledJob(CompileScriptsAgain::class, 1),
-        ];
+        return [new ScheduledJob(CompileScriptsAgain::class, 1)];
     }
 }

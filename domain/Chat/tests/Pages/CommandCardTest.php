@@ -53,10 +53,7 @@ final class CommandCardTest extends EngineTestCase
         $this->assertSame(RecordCardStatus::Ended, $card->status);
         $this->assertSame(route(ChatTerminalPage::route(), ['inbox' => $chatId]), $card->href);
 
-        $this->assertSame([
-            IconMark::Done,
-            ProcessOutcome::Success->label(),
-        ], [
+        $this->assertSame([IconMark::Done, ProcessOutcome::Success->label()], [
             $card->mark->get(),
             $card->badge->label,
         ]);
@@ -76,10 +73,7 @@ final class CommandCardTest extends EngineTestCase
         $failedCard = $this->cardOfProcess($failed->id);
         $runningCard = $this->cardOfProcess($running->id);
 
-        $this->assertSame([
-            IconMark::Failed,
-            ProcessOutcome::Failed->label(),
-        ], [
+        $this->assertSame([IconMark::Failed, ProcessOutcome::Failed->label()], [
             $failedCard->mark->get(),
             $failedCard->badge->label,
         ]);

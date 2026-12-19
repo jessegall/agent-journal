@@ -21,9 +21,7 @@ abstract readonly class HookTrigger implements ScriptTrigger
     #[Override]
     public function recipients(): array
     {
-        return [
-            'Agent',
-        ];
+        return ['Agent'];
     }
 
     /**

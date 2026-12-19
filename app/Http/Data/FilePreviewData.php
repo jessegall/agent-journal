@@ -165,7 +165,11 @@ final class FilePreviewData extends JournalData
         $typeLabel = FilePreviewType::labelOf($file);
         $size = Number::fileSize($file->fileSize());
         $title = __('core.file_preview.notice.none_title');
-        $text = __('core.file_preview.notice.none_text', ['type' => $typeLabel, 'size' => $size]);
+
+        $text = __('core.file_preview.notice.none_text', [
+            'type' => $typeLabel,
+            'size' => $size,
+        ]);
 
         return PageNoticeData::of(Icon::File, $title, $text);
     }
@@ -177,7 +181,11 @@ final class FilePreviewData extends JournalData
     {
         $size = Number::fileSize($file->fileSize());
         $title = __('core.file_preview.notice.too_large_title');
-        $text = __('core.file_preview.notice.too_large_text', ['name' => $file->fileName(), 'size' => $size]);
+
+        $text = __('core.file_preview.notice.too_large_text', [
+            'name' => $file->fileName(),
+            'size' => $size,
+        ]);
 
         return PageNoticeData::of(Icon::File, $title, $text);
     }

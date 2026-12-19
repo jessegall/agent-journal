@@ -82,13 +82,7 @@ final class TurnDispatcher
             $line = $queue->getQueue(null);
             $script = LuaScripts::migrateExpiredJobs();
 
-            $arguments = [
-                "{$line}:reserved",
-                $line,
-                "{$line}:notify",
-                '+inf',
-                -1,
-            ];
+            $arguments = ["{$line}:reserved", $line, "{$line}:notify", '+inf', -1];
 
             $queue->getConnection()->command('eval', [$script, $arguments, 3]);
         }

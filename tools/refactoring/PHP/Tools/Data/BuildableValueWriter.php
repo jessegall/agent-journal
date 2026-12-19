@@ -41,9 +41,7 @@ final class BuildableValueWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->rewriteBuilds(...),
-        ];
+        return [$this->rewriteBuilds(...)];
     }
 
     /**
@@ -121,11 +119,13 @@ final class BuildableValueWriter extends RefactorTool
 
         $file->import(BuildableValueValidator::ATTRIBUTE);
 
-        $short = ClassNameText::shortName(BuildableValueValidator::ATTRIBUTE);
-
         $class->attrGroups = [
             ...$class->attrGroups,
-            new AttributeGroup([new Attribute(new Name($short, ['resolvedName' => new FullyQualified(BuildableValueValidator::ATTRIBUTE)]))]),
+            new AttributeGroup([
+                new Attribute(new Name(ClassNameText::shortName(BuildableValueValidator::ATTRIBUTE), [
+                    'resolvedName' => new FullyQualified(BuildableValueValidator::ATTRIBUTE),
+                ])),
+            ]),
         ];
 
         $file->markChanged();

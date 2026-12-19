@@ -16,7 +16,10 @@ final class QuestionRefused extends DomainRefusal
      */
     public static function ended(int $number, string $status): self
     {
-        return new self('question.ended', __('questions.refused.ended', ['number' => $number, 'status' => $status]));
+        return new self('question.ended', __('questions.refused.ended', [
+            'number' => $number,
+            'status' => $status,
+        ]));
     }
 
     /**

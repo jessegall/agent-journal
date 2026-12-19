@@ -53,9 +53,7 @@ final class RecordCardRegistryTest extends EngineTestCase
     #[Override]
     protected function extraDomains(): array
     {
-        return [
-            BookmarksDomain::class,
-        ];
+        return [BookmarksDomain::class];
     }
 
     /**
@@ -63,6 +61,9 @@ final class RecordCardRegistryTest extends EngineTestCase
      */
     private function migrateBookmarks(): void
     {
-        $this->artisan('migrate', ['--path' => base_path('tests/Fixtures/DockCards/migrations'), '--realpath' => true]);
+        $this->artisan('migrate', [
+            '--path' => base_path('tests/Fixtures/DockCards/migrations'),
+            '--realpath' => true,
+        ]);
     }
 }

@@ -101,8 +101,6 @@ abstract readonly class ActorStorePanelDataResolver implements PageResolver
      */
     private static function scriptIdsOf(ScriptStoreValue $value): array
     {
-        return [
-            ...$value->script_id,
-        ];
+        return [...$value->script_id];
     }
 }

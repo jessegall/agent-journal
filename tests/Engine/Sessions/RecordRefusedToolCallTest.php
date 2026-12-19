@@ -33,6 +33,9 @@ final class RecordRefusedToolCallTest extends EngineTestCase
 
         $this->app->make(Dispatcher::class)->dispatch(new ToolRefused('agents_dispatch', new RunOrigin($runId, $actorId, 'inbox:chat'), 'refused'));
 
-        $this->assertDatabaseHas('driver_run_hook_calls', ['id' => $requestId, 'refusal' => 'refused']);
+        $this->assertDatabaseHas('driver_run_hook_calls', [
+            'id' => $requestId,
+            'refusal' => 'refused',
+        ]);
     }
 }

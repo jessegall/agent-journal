@@ -14,9 +14,7 @@ final readonly class TabKey extends MenuKey
     #[Override]
     public function input(): array
     {
-        return [
-            'tab',
-        ];
+        return ['tab'];
     }
 
     #[Override]

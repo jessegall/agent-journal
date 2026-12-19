@@ -150,10 +150,7 @@ final class ToolkitAttempt extends ChildModel
      */
     public function recordStep(RecordAttemptStepData $data): void
     {
-        $this->steps = [
-            ...$this->steps,
-            $data->step,
-        ];
+        $this->steps = [...$this->steps, $data->step];
 
         $this->save();
     }

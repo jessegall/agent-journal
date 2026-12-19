@@ -82,7 +82,10 @@ final class RestoreBackupIntoVolumeTest extends EngineTestCase
 
         $script = base_path('domain/Projects/resources/backup/restore.sh');
 
-        $tested = Process::env([...$environment, 'SOURCE' => "{$folder}/source"])->run(['sh', $script])->throw();
+        $tested = Process::env([
+            ...$environment,
+            'SOURCE' => "{$folder}/source",
+        ])->run(['sh', $script])->throw();
 
         $this->assertSame(['restore', 'equal'], explode(' ', trim($tested->output())));
 

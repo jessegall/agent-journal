@@ -70,10 +70,7 @@ final class FrontendTextScan
         $source = (string) file_get_contents($path);
         $hasScriptTag = preg_match('/<script[^>]*>(.*?)<\/script>/s', $source, $match, PREG_OFFSET_CAPTURE) === 1;
 
-        [$code, $offset] = $hasScriptTag ? $match[1] : [
-            $source,
-            0,
-        ];
+        [$code, $offset] = $hasScriptTag ? $match[1] : [$source, 0];
 
         $keys = str_replace('-', '', self::LABEL_KEYS);
 

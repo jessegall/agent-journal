@@ -25,7 +25,10 @@ final class UpdateRuleToolTest extends EngineTestCase
             'text' => self::SAMPLE_WRITE_SHORT_SENTENCES,
         ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('rules', ['id' => $rule->id, 'text' => self::SAMPLE_WRITE_SHORT_SENTENCES]);
+        $this->assertDatabaseHas('rules', [
+            'id' => $rule->id,
+            'text' => self::SAMPLE_WRITE_SHORT_SENTENCES,
+        ]);
     }
 
     private function rule(): RuleResource

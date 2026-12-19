@@ -74,7 +74,10 @@ final class DockProcessOfChatTest extends EngineTestCase
 
         $this->app->make(CurrentRun::class)->enter($olderRun);
 
-        $data = CreateBackgroundProcessData::from(['name' => 'Count to 30', 'command' => 'sleep 30']);
+        $data = CreateBackgroundProcessData::from([
+            'name' => 'Count to 30',
+            'command' => 'sleep 30',
+        ]);
 
         $this->dispatch(new CreateBackgroundProcessCommand($data));
 
@@ -109,7 +112,10 @@ final class DockProcessOfChatTest extends EngineTestCase
 
         $chatId = $this->workingChat();
 
-        $data = CreateBackgroundProcessData::from(['name' => 'Count to 30', 'command' => 'sleep 30']);
+        $data = CreateBackgroundProcessData::from([
+            'name' => 'Count to 30',
+            'command' => 'sleep 30',
+        ]);
 
         $this->dispatch(new CreateBackgroundProcessCommand($data));
 
@@ -139,8 +145,14 @@ final class DockProcessOfChatTest extends EngineTestCase
 
         $outcomes = [
             ProcessOutcome::Finished->label() => FinishProcessData::from(['output' => 'done']),
-            ProcessOutcome::Success->label() => FinishProcessData::from(['output' => 'done', 'exitCode' => 0]),
-            ProcessOutcome::Failed->label() => FinishProcessData::from(['output' => 'missing', 'exitCode' => 127]),
+            ProcessOutcome::Success->label() => FinishProcessData::from([
+                'output' => 'done',
+                'exitCode' => 0,
+            ]),
+            ProcessOutcome::Failed->label() => FinishProcessData::from([
+                'output' => 'missing',
+                'exitCode' => 127,
+            ]),
         ];
 
         foreach ($outcomes as $label => $data) {

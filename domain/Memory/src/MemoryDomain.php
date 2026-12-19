@@ -64,13 +64,8 @@ final readonly class MemoryDomain implements ActionMarkProvider, Domain, RecordC
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [
-                AgentsDomain::class,
-                ActorsDomain::class,
-            ],
-            optional: [
-                ChatDomain::class,
-            ],
+            required: [AgentsDomain::class, ActorsDomain::class],
+            optional: [ChatDomain::class],
         );
     }
 
@@ -106,9 +101,7 @@ final readonly class MemoryDomain implements ActionMarkProvider, Domain, RecordC
                 MarkMemory::SAVED,
                 MarkStep::Completed,
                 $savedLine,
-                [
-                    CreateMemoryTool::class,
-                ],
+                [CreateMemoryTool::class],
                 writer: new Some(MarkMemory::class),
                 dialog: new Some(MemoryDialog::class),
             ),
@@ -116,9 +109,7 @@ final readonly class MemoryDomain implements ActionMarkProvider, Domain, RecordC
                 MarkMemory::EDITED,
                 MarkStep::Completed,
                 $editedLine,
-                [
-                    UpdateMemoryTool::class,
-                ],
+                [UpdateMemoryTool::class],
                 writer: new Some(MarkMemory::class),
                 dialog: new Some(MemoryDialog::class),
             ),
@@ -126,9 +117,7 @@ final readonly class MemoryDomain implements ActionMarkProvider, Domain, RecordC
                 MarkMemory::WEIGHED,
                 MarkStep::Completed,
                 $weighedLine,
-                [
-                    WeighMemoriesTool::class,
-                ],
+                [WeighMemoriesTool::class],
                 writer: new Some(MarkMemory::class),
             ),
         ];
@@ -167,18 +156,13 @@ final readonly class MemoryDomain implements ActionMarkProvider, Domain, RecordC
     #[Override]
     public function screens(): array
     {
-        return [
-            MemoryIndexPage::class,
-            MemoryShowPage::class,
-        ];
+        return [MemoryIndexPage::class, MemoryShowPage::class];
     }
 
     #[Override]
     public function recordTypes(): array
     {
-        return [
-            'memory' => Memory::class,
-        ];
+        return ['memory' => Memory::class];
     }
 
     #[Override]
@@ -212,11 +196,7 @@ final readonly class MemoryDomain implements ActionMarkProvider, Domain, RecordC
                 __('memory.settings.label.context_percents_at'),
                 __('memory.settings.description.context_percents_at'),
                 SettingGroup::Domain,
-                [
-                    50,
-                    80,
-                    90,
-                ],
+                [50, 80, 90],
                 __('memory.settings.unit.percent_full'),
             ),
         ];
@@ -225,12 +205,7 @@ final readonly class MemoryDomain implements ActionMarkProvider, Domain, RecordC
     #[Override]
     public function states(): array
     {
-        return [
-            MemoryRootState::class,
-            MemoryMarksState::class,
-            MemoryWorkState::class,
-            WeighMemoriesState::class,
-        ];
+        return [MemoryRootState::class, MemoryMarksState::class, MemoryWorkState::class, WeighMemoriesState::class];
     }
 
     #[Override]
@@ -242,8 +217,6 @@ final readonly class MemoryDomain implements ActionMarkProvider, Domain, RecordC
     #[Override]
     public function recordCards(): array
     {
-        return [
-            MemoryCard::class,
-        ];
+        return [MemoryCard::class];
     }
 }

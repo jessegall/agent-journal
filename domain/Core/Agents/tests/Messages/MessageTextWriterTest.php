@@ -112,9 +112,6 @@ final class MessageTextWriterTest extends EngineTestCase
         $messages = $inboxes->messagesOf($inbox->id, [$message->id]);
         $upload = $messages[0]->uploads->sole();
 
-        return [
-            $this->app->make(MessageTextWriter::class)->textsOf($inbox->id, $messages, $agentActor),
-            $upload,
-        ];
+        return [$this->app->make(MessageTextWriter::class)->textsOf($inbox->id, $messages, $agentActor), $upload];
     }
 }

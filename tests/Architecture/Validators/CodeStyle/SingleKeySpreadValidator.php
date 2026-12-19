@@ -59,10 +59,7 @@ final readonly class SingleKeySpreadValidator extends CodeValidator
 
         foreach (NodeIndex::findInstanceOf($file->statements, ClassLike::class) as $class) {
             if ($class->namespacedName !== null) {
-                $facts[] = [
-                    $class->namespacedName->toString(),
-                    self::spreadFactsOf($class),
-                ];
+                $facts[] = [$class->namespacedName->toString(), self::spreadFactsOf($class)];
             }
         }
 
@@ -104,10 +101,7 @@ final readonly class SingleKeySpreadValidator extends CodeValidator
                 $child = $node->{$name};
                 $children = is_array($child) ? $child : [$child];
 
-                $pending = [
-                    ...$pending,
-                    ...array_filter($children, fn (mixed $one) => $one instanceof Node),
-                ];
+                $pending = [...$pending, ...array_filter($children, fn (mixed $one) => $one instanceof Node)];
             }
         }
 
@@ -256,10 +250,7 @@ final readonly class SingleKeySpreadValidator extends CodeValidator
             $called = self::calledMethodOnSelf($spread->value);
 
             if ($called !== null) {
-                $spreads[] = [
-                    $called,
-                    $spread->getStartLine(),
-                ];
+                $spreads[] = [$called, $spread->getStartLine()];
             }
         }
 
@@ -358,20 +349,7 @@ final readonly class SingleKeySpreadValidator extends CodeValidator
                                 'title' => 'title',
                                 'width' => 'width',
                             ],
-                            'spreads' => [
-                                [
-                                    'title',
-                                    15,
-                                ],
-                                [
-                                    'width',
-                                    16,
-                                ],
-                                [
-                                    'size',
-                                    17,
-                                ],
-                            ],
+                            'spreads' => [['title', 15], ['width', 16], ['size', 17]],
                         ],
                     ]]),
                     new FixtureCase('a literal and a filled one key array are listed and several keys are not', ['tests/Fixtures/SingleKeySpreads/SpreadsOneKey.php'], [[
@@ -382,20 +360,7 @@ final readonly class SingleKeySpreadValidator extends CodeValidator
                                 'title' => 'title',
                                 'width' => 'width',
                             ],
-                            'spreads' => [
-                                [
-                                    'title',
-                                    15,
-                                ],
-                                [
-                                    'width',
-                                    16,
-                                ],
-                                [
-                                    'size',
-                                    17,
-                                ],
-                            ],
+                            'spreads' => [['title', 15], ['width', 16], ['size', 17]],
                         ],
                     ]]),
                 ];

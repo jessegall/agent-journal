@@ -33,9 +33,7 @@ final class OptionPropertyWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->splitOptionProperties(...),
-        ];
+        return [$this->splitOptionProperties(...)];
     }
 
     /**
@@ -109,9 +107,7 @@ final class OptionPropertyWriter extends RefactorTool
                     new ToolFixtureCase(
                         'an Option column reads as its ClearableOption and takes its value or an Option of it',
                         new OptionPropertyWriter(),
-                        [
-                            'tests/Fixtures/RefactorTools/OptionPropertyWrites/Lamp.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/OptionPropertyWrites/Lamp.php'],
                     ),
                 ];
             }

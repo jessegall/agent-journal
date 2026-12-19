@@ -100,10 +100,7 @@ final readonly class GlobalImportValidator extends CodeValidator
 
         foreach ($statements as $statement) {
             if ($statement instanceof Use_ && $statement->type === Use_::TYPE_NORMAL) {
-                $imports = [
-                    ...$imports,
-                    ...array_values(array_filter($statement->uses, self::isGlobal(...))),
-                ];
+                $imports = [...$imports, ...array_values(array_filter($statement->uses, self::isGlobal(...)))];
             }
         }
 
@@ -145,13 +142,8 @@ final readonly class GlobalImportValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a global class imported without a namespace is found',
-                        [
-                            'tests/Fixtures/GlobalImports/migration.php',
-                            'tests/Fixtures/GlobalImports/Namespaced.php',
-                        ],
-                        [
-                            "5\tstdClass",
-                        ],
+                        ['tests/Fixtures/GlobalImports/migration.php', 'tests/Fixtures/GlobalImports/Namespaced.php'],
+                        ["5\tstdClass"],
                         leftAfterTool: [],
                     ),
                 ];

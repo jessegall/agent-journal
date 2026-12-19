@@ -90,9 +90,7 @@ abstract class QuestionsPageLayout extends ListPageLayout
         $open = Question::query()->newestOpenFirst(self::LANDING_MAXIMUM)->get();
         $lines = $open->map(self::openLineOf(...))->values()->all();
 
-        return [
-            ReaderSectionData::from(['title' => __('questions.landing.waiting'), 'lines' => $lines, 'count' => $total]),
-        ];
+        return [ReaderSectionData::withTotal(__('questions.landing.waiting'), $lines, $total)];
     }
 
     /**

@@ -143,7 +143,10 @@ final readonly class MessageTextWriter
     {
         $path = $this->uploads->containerPathOf($upload);
 
-        return __('agents.messages.text.attachment_of.heading', ['upload' => $upload->name, 'path' => $path]);
+        return __('agents.messages.text.attachment_of.heading', [
+            'upload' => $upload->name,
+            'path' => $path,
+        ]);
     }
 
     /**

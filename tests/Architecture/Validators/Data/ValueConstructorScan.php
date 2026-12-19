@@ -32,21 +32,13 @@ final readonly class ValueConstructorScan extends CodeValidator
     /**
      * The folders a Data, Dto or Resource lives in.
      */
-    private const array VALUE_FOLDERS = [
-        'Data',
-        'Dto',
-        'Resources',
-    ];
+    private const array VALUE_FOLDERS = ['Data', 'Dto', 'Resources'];
 
     /**
      * Methods whose answer a contract outside the class sets: a model's own resource, a command handler's
      * result and an invokable entry such as a controller or a loader.
      */
-    private const array CONTRACT_METHODS = [
-        'asResource',
-        'handle',
-        '__invoke',
-    ];
+    private const array CONTRACT_METHODS = ['asResource', 'handle', '__invoke'];
 
     // ----------[ Rule ]----------
 
@@ -273,10 +265,7 @@ final readonly class ValueConstructorScan extends CodeValidator
                     new FixtureCase('a method building a value with new or from is found and its constructor is not', [
                         'tests/Fixtures/ValueConstructors/TallyCounter.php',
                         'tests/Fixtures/ValueConstructors/Data/Tally.php',
-                    ], [
-                        '18 TallyCounter::built builds Tally',
-                        '23 TallyCounter::filled builds Tally',
-                    ]),
+                    ], ['18 TallyCounter::built builds Tally', '23 TallyCounter::filled builds Tally']),
                 ];
             }
 
@@ -288,10 +277,7 @@ final readonly class ValueConstructorScan extends CodeValidator
             #[TimeLimit(seconds: 20, reason: 'It scans PHP source across app and every installed domain.')]
             public function test_no_class_builds_a_value_class_outside_it(): void
             {
-                $folders = [
-                    base_path('app'),
-                    ...DomainFileReader::domainCode(),
-                ];
+                $folders = [base_path('app'), ...DomainFileReader::domainCode()];
 
                 $faults = [];
 

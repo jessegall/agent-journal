@@ -23,11 +23,7 @@ final readonly class ClearKeyword implements ScriptKeyword
     #[Override]
     public function syntax(): KeywordSyntax
     {
-        $stores = [
-            LocalStoreKeyword::words(),
-            ActorStoreKeyword::words(),
-            GlobalStoreKeyword::words(),
-        ];
+        $stores = [LocalStoreKeyword::words(), ActorStoreKeyword::words(), GlobalStoreKeyword::words()];
 
         return KeywordSyntax::line()->withChoice('store', $stores)->withNewName('name');
     }

@@ -59,7 +59,10 @@ final class StartAgentWaitTest extends EngineTestCase
     {
         $this->actor();
 
-        $data = StartAgentWaitData::from(['command' => self::COMMAND, 'title' => self::TITLE]);
+        $data = StartAgentWaitData::from([
+            'command' => self::COMMAND,
+            'title' => self::TITLE,
+        ]);
 
         $this->assertThrows(fn () => $this->dispatch(new StartAgentWaitCommand($data)), ActorTypeRefused::class);
     }
@@ -98,7 +101,11 @@ final class StartAgentWaitTest extends EngineTestCase
     public function test_a_command_that_never_started_is_refused(): void
     {
         $actorId = $this->agentOn($this->codexAccount('Skips'))->actorId;
-        $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => self::COMMAND])];
+
+        $segments = [WrappedSegmentData::from([
+            'id' => self::SEGMENT,
+            'text' => self::COMMAND,
+        ])];
 
         $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_1', self::COMMAND, self::COMMAND, $segments));
 
@@ -116,7 +123,11 @@ final class StartAgentWaitTest extends EngineTestCase
 
         foreach (range(1, 51) as $index) {
             $id = sprintf('01JSEGMENTB%015d', $index);
-            $segments = [WrappedSegmentData::from(['id' => $id, 'text' => "ls {$index}"])];
+
+            $segments = [WrappedSegmentData::from([
+                'id' => $id,
+                'text' => "ls {$index}",
+            ])];
 
             $this->dispatch(new RecordShellSegmentsCommand($actorId, "toolu_{$index}", 'ls', 'ls', $segments));
         }
@@ -151,7 +162,11 @@ final class StartAgentWaitTest extends EngineTestCase
     private function runningCommandOf(string $text = self::COMMAND): string
     {
         $actorId = $this->agentOn($this->codexAccount('Waits'))->actorId;
-        $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => $text])];
+
+        $segments = [WrappedSegmentData::from([
+            'id' => self::SEGMENT,
+            'text' => $text,
+        ])];
 
         $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_1', $text, $text, $segments));
 

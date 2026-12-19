@@ -150,10 +150,7 @@ final readonly class RelationQueryScan extends CodeValidator
                     new FixtureCase('a query on a relation outside its model is found and the query inside the model is not', [
                         'tests/Fixtures/RelationQueries/Readers/NoteReader.php',
                         'tests/Fixtures/RelationQueries',
-                    ], [
-                        'relation:lines',
-                        'query:lines',
-                    ]),
+                    ], ['relation:lines', 'query:lines']),
                 ];
             }
 
@@ -171,10 +168,7 @@ final readonly class RelationQueryScan extends CodeValidator
 
             public function test_no_class_queries_a_relation_outside_its_model(): void
             {
-                $folders = [
-                    app_path(),
-                    ...DomainFileReader::domainCode(),
-                ];
+                $folders = [app_path(), ...DomainFileReader::domainCode()];
 
                 $this->assertNoResults(self::findingsIn($folders));
             }

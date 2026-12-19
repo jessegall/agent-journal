@@ -77,10 +77,7 @@ final readonly class AccountProviderRegistry implements Contracts\AccountProvide
         $names = [];
 
         foreach ($this->all() as $provider) {
-            $names = [
-                ...$names,
-                ...$provider->instructionFiles()->privateFiles,
-            ];
+            $names = [...$names, ...$provider->instructionFiles()->privateFiles];
         }
 
         return $names;

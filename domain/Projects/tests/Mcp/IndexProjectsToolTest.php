@@ -18,10 +18,7 @@ final class IndexProjectsToolTest extends EngineTestCase
     {
         $this->actor();
 
-        foreach ([
-            'Website',
-            'Journal',
-        ] as $name) {
+        foreach (['Website', 'Journal'] as $name) {
             $this->domain(ProjectsApi::class)->create(
                 name: $name,
                 folder: new Some('/Users/someone/projects/'.strtolower($name)),

@@ -50,12 +50,7 @@ final class User extends Auth\User implements Actor, EventRaiser
     use RaisesEvents;
     use TwoFactorAuthenticatable;
 
-    protected $hidden = [
-        'password',
-        'remember_token',
-        'two_factor_secret',
-        'two_factor_recovery_codes',
-    ];
+    protected $hidden = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'];
 
     /**
      * {@inheritDoc}

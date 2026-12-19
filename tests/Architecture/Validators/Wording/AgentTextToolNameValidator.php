@@ -30,9 +30,7 @@ final readonly class AgentTextToolNameValidator extends CodeValidator
     /**
      * The files that write for the user at a terminal, where a command line is the right text to show.
      */
-    private const array FOR_THE_USER = [
-        'app/Api/Connections/RunProjectCommandPayload.php',
-    ];
+    private const array FOR_THE_USER = ['app/Api/Connections/RunProjectCommandPayload.php'];
 
     // ----------[ Rule ]----------
 

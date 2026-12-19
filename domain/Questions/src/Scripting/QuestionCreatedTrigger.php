@@ -41,10 +41,7 @@ final readonly class QuestionCreatedTrigger implements ScriptTrigger
     #[Override]
     public function recipients(): array
     {
-        return [
-            'Agent',
-            'User',
-        ];
+        return ['Agent', 'User'];
     }
 
     /**

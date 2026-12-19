@@ -22,10 +22,7 @@ final readonly class ReturnNameReader
     {
         $native = $method->returnType === null ? [] : DeclaredTypeReader::namesIn($method->returnType);
 
-        return [
-            ...$native,
-            ...self::documentedNamesOf($method, $documentNames),
-        ];
+        return [...$native, ...self::documentedNamesOf($method, $documentNames)];
     }
 
     /**

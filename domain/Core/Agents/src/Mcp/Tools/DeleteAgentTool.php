@@ -23,8 +23,6 @@ final class DeleteAgentTool extends CommandTool
     #[Override]
     public function schema(JsonSchema $schema): array
     {
-        return [
-            'agent' => $schema->string()->description(__('agents.mcp.tools.delete.agent.description'))->required(),
-        ];
+        return ['agent' => $schema->string()->description(__('agents.mcp.tools.delete.agent.description'))->required()];
     }
 }

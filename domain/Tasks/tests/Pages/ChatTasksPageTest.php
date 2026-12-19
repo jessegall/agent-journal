@@ -20,7 +20,11 @@ final class ChatTasksPageTest extends EngineTestCase
     public function test_the_tab_lists_the_docked_tasks_each_opening_in_the_panel(): void
     {
         [$chatId, $dockItemId] = $this->dockedChat();
-        $panelAddress = route('chats.tasks.show', ['inbox' => $chatId, 'dock' => $dockItemId]);
+
+        $panelAddress = route('chats.tasks.show', [
+            'inbox' => $chatId,
+            'dock' => $dockItemId,
+        ]);
 
         $this->get(route('chats.tasks', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('layout.panel.openKey', ChatTasksPage::key())
@@ -54,9 +58,6 @@ final class ChatTasksPageTest extends EngineTestCase
 
         $dockItemId = $this->get(route('chats.show', ['inbox' => $chatId]))->inertiaProps('dock.items.0.key');
 
-        return [
-            $chatId,
-            $dockItemId,
-        ];
+        return [$chatId, $dockItemId];
     }
 }

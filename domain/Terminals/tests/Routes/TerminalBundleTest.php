@@ -18,11 +18,7 @@ final class TerminalBundleTest extends EngineTestCase
     /**
      * The script folders.
      */
-    private const array SCRIPT_FOLDERS = [
-        'resources/terminal',
-        'resources/terminal-programs',
-        'app/Drivers',
-    ];
+    private const array SCRIPT_FOLDERS = ['resources/terminal', 'resources/terminal-programs', 'app/Drivers'];
 
     /**
      * The curl reach.
@@ -275,29 +271,14 @@ final class TerminalBundleTest extends EngineTestCase
      */
     public static function refusedPaths(): Generator
     {
-        foreach ([
-            'send',
-            'get',
-        ] as $direction) {
-            yield "{$direction} above the folder" => [
-                $direction,
-                '../outside/secret',
-            ];
+        foreach (['send', 'get'] as $direction) {
+            yield "{$direction} above the folder" => [$direction, '../outside/secret'];
 
-            yield "{$direction} through a linked folder" => [
-                $direction,
-                'linked/secret',
-            ];
+            yield "{$direction} through a linked folder" => [$direction, 'linked/secret'];
 
-            yield "{$direction} in Git" => [
-                $direction,
-                '.git/config',
-            ];
+            yield "{$direction} in Git" => [$direction, '.git/config'];
 
-            yield "{$direction} in Git in capitals" => [
-                $direction,
-                '.GIT/config',
-            ];
+            yield "{$direction} in Git in capitals" => [$direction, '.GIT/config'];
         }
     }
 

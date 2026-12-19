@@ -38,24 +38,12 @@ final class ParseCursor extends TokenCursor
     /**
      * The keywords after which a command starts.
      */
-    private const array COMMAND_STARTERS = [
-        'do',
-        'then',
-        'else',
-        'elif',
-        '!',
-        '{',
-        '}',
-    ];
+    private const array COMMAND_STARTERS = ['do', 'then', 'else', 'elif', '!', '{', '}'];
 
     /**
      * The keywords that close a loop, a conditional or a case.
      */
-    private const array CLOSERS = [
-        'done',
-        'fi',
-        'esac',
-    ];
+    private const array CLOSERS = ['done', 'fi', 'esac'];
 
     /**
      * @param  ShellParser  $parser

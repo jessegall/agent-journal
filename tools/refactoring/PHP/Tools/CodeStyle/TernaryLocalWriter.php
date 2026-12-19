@@ -50,9 +50,7 @@ final class TernaryLocalWriter extends RefactorTool implements ArgumentReceiver
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->writeLocals(...),
-        ];
+        return [$this->writeLocals(...)];
     }
 
     /**
@@ -71,10 +69,7 @@ final class TernaryLocalWriter extends RefactorTool implements ArgumentReceiver
      */
     private function writeLocalsIn(TreeFile $file): void
     {
-        $nested = [
-            ...$file->nodesOf(Ternary::class),
-            ...$file->nodesOf(YieldFrom::class),
-        ];
+        $nested = [...$file->nodesOf(Ternary::class), ...$file->nodesOf(YieldFrom::class)];
 
         foreach ($nested as $expression) {
             if (StandaloneTernaryValidator::standsAlone($expression)) {
@@ -172,9 +167,7 @@ final class TernaryLocalWriter extends RefactorTool implements ArgumentReceiver
                             'tests/Fixtures/RefactorTools/TernaryLocals/Greeting.php:27 greeting',
                             'tests/Fixtures/RefactorTools/TernaryLocals/Greeting.php:45 answer',
                         ]),
-                        [
-                            'tests/Fixtures/RefactorTools/TernaryLocals/Greeting.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/TernaryLocals/Greeting.php'],
                     ),
                 ];
             }

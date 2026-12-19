@@ -56,11 +56,7 @@ final class OptionDefaultWriter extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->nameMisplacedMethods(...),
-            $this->moveMisplacedMethods(...),
-            $this->defaultOverrides(...),
-        ];
+        return [$this->nameMisplacedMethods(...), $this->moveMisplacedMethods(...), $this->defaultOverrides(...)];
     }
 
     /**
@@ -93,10 +89,7 @@ final class OptionDefaultWriter extends RefactorTool
 
             foreach ($file->nodesOf(ClassLike::class) as $class) {
                 foreach (CallTargetReader::callsIn($class) as [$target, $call]) {
-                    $calls[$target][] = [
-                        $file,
-                        $call,
-                    ];
+                    $calls[$target][] = [$file, $call];
                 }
             }
         }
@@ -117,11 +110,7 @@ final class OptionDefaultWriter extends RefactorTool
         $found = [];
 
         foreach (OptionParameterValidator::misplacedIn($file->statements, $this->isValueClass(...)) as [$class, $method]) {
-            $found[CallTargetReader::targetOf($class, $method->name->toString())] = [
-                $file,
-                $method,
-                $class,
-            ];
+            $found[CallTargetReader::targetOf($class, $method->name->toString())] = [$file, $method, $class];
         }
 
         return $found;
@@ -154,10 +143,7 @@ final class OptionDefaultWriter extends RefactorTool
             foreach (NoneArgumentValidator::defaultsIn($file->statements) as $target => $positions) {
                 [$parent, $name] = explode('::', $target);
 
-                $defaultedByName[$name][] = [
-                    $parent,
-                    $positions,
-                ];
+                $defaultedByName[$name][] = [$parent, $positions];
             }
         }
 
@@ -287,11 +273,7 @@ final class OptionDefaultWriter extends RefactorTool
         $plain = array_values(array_filter($positions, static fn (int $position): bool => ! OptionParameterValidator::isOption($method->params[$position])));
         $options = array_values(array_diff($positions, $plain));
 
-        return [
-            ...$plain,
-            ...$options,
-            ...$data,
-        ];
+        return [...$plain, ...$options, ...$data];
     }
 
     /**

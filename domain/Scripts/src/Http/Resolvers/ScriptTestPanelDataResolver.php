@@ -56,7 +56,10 @@ final readonly class ScriptTestPanelDataResolver implements PageResolver
             'failedLabel' => self::failedLabelOf($failed),
             'runs' => $run->root->testRuns()->newestFirst()->limit(self::RUNS_LIMIT)->get()->all(),
             'items' => $run->results->items(),
-            'repeatHref' => route('scripts.test-runs.store', ['script' => $run->script_id, 'testRun' => $run->id]),
+            'repeatHref' => route('scripts.test-runs.store', [
+                'script' => $run->script_id,
+                'testRun' => $run->id,
+            ]),
         ]);
     }
 
@@ -83,6 +86,9 @@ final readonly class ScriptTestPanelDataResolver implements PageResolver
         $name = $this->names->namesOf([$run->actor_id])[$run->actor_id] ?? 'Someone';
         $copy = $run->source === $run->root->source ? __('scripts.test_panel.line_of.copy.the_script_as') : __('scripts.test_panel.line_of.copy.an_earlier_version');
 
-        return __('scripts.test_panel.line_of', ['name' => $name, 'copy' => $copy]);
+        return __('scripts.test_panel.line_of', [
+            'name' => $name,
+            'copy' => $copy,
+        ]);
     }
 }

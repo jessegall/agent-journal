@@ -30,11 +30,7 @@ final class NameScan
      */
     public static function of(ParsedFile $file): array
     {
-        return [
-            ...self::imports($file),
-            ...self::groupImports($file),
-            ...self::names($file),
-        ];
+        return [...self::imports($file), ...self::groupImports($file), ...self::names($file)];
     }
 
     /**

@@ -24,9 +24,7 @@ final class ConstantRenamer extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->renameConstants(...),
-        ];
+        return [$this->renameConstants(...)];
     }
 
     private function renameConstants(CodebaseTree $tree): void
@@ -60,9 +58,7 @@ final class ConstantRenamer extends RefactorTool
                     new ToolFixtureCase(
                         'A constant gets capitals wherever it is used; a key, a field and a text of the same name keep theirs.',
                         new ConstantRenamer(),
-                        [
-                            'tests/Fixtures/RefactorTools/ConstantNames/resources/js/components/list/NoteMarks.vue',
-                        ],
+                        ['tests/Fixtures/RefactorTools/ConstantNames/resources/js/components/list/NoteMarks.vue'],
                     ),
                 ];
             }

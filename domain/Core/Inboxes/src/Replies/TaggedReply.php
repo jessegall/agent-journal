@@ -136,7 +136,10 @@ final readonly class TaggedReply
             return None::create();
         }
 
-        return Some::create(['inbox' => $values['inbox'], 'message' => $values['message']]);
+        return Some::create([
+            'inbox' => $values['inbox'],
+            'message' => $values['message'],
+        ]);
     }
 
     /**

@@ -49,10 +49,7 @@ final class PrivateStepInliner extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->inlineSteps(...),
-            UnusedImportDropper::class,
-        ];
+        return [$this->inlineSteps(...), UnusedImportDropper::class];
     }
 
     /**
@@ -229,9 +226,7 @@ final class PrivateStepInliner extends RefactorTool
                     new ToolFixtureCase(
                         'The lines of a private step go back into the one method that calls it.',
                         new PrivateStepInliner(),
-                        [
-                            'tests/Fixtures/RefactorTools/PrivateSteps/Cupboard.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/PrivateSteps/Cupboard.php'],
                     ),
                 ];
             }

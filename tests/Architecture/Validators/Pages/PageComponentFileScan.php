@@ -109,11 +109,7 @@ final readonly class PageComponentFileScan extends CodeValidator
             #[TimeLimit(seconds: 20, reason: 'It scans the page files of the app and its domains.')]
             public function test_every_component_named_by_a_page_exists(): void
             {
-                $folders = [
-                    app_path('Http/Pages'),
-                    app_path('Http/Layouts'),
-                    ...DomainFileReader::domainCode(),
-                ];
+                $folders = [app_path('Http/Pages'), app_path('Http/Layouts'), ...DomainFileReader::domainCode()];
 
                 $faults = $this->missingComponentsIn($folders);
 

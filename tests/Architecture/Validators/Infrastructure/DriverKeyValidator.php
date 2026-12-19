@@ -42,11 +42,7 @@ final readonly class DriverKeyValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            ...parent::paths(),
-            base_path('tests'),
-            ...self::domainFolders('tests'),
-        ];
+        return [...parent::paths(), base_path('tests'), ...self::domainFolders('tests')];
     }
 
     /**
@@ -55,9 +51,7 @@ final readonly class DriverKeyValidator extends CodeValidator
     #[Override]
     public function codeFiles(): array
     {
-        return [
-            base_path('tests/Architecture/Support/DriverKeyReader.php'),
-        ];
+        return [base_path('tests/Architecture/Support/DriverKeyReader.php')];
     }
 
     /**
@@ -74,10 +68,7 @@ final readonly class DriverKeyValidator extends CodeValidator
 
         $keys = array_keys(DriverKeyReader::declaredIn($file->statements));
 
-        $facts = array_map(static fn (string $key): array => [
-            'key',
-            $key,
-        ], $keys);
+        $facts = array_map(static fn (string $key): array => ['key', $key], $keys);
 
         foreach (DriverKeyReader::stringsIn($file->statements) as $string) {
             $facts[] = self::stringFact($string, $relative);
@@ -141,11 +132,7 @@ final readonly class DriverKeyValidator extends CodeValidator
      */
     private static function stringFact(String_ $string, string $relative): array
     {
-        return [
-            'string',
-            "{$relative}:{$string->getStartLine()}",
-            $string->value,
-        ];
+        return ['string', "{$relative}:{$string->getStartLine()}", $string->value];
     }
 
     // ----------[ Tests ]----------
@@ -167,16 +154,12 @@ final readonly class DriverKeyValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a written key and a built piece are found, a sentence and the key method are not',
-                        [
-                            'tests/Fixtures/DriverKeys',
-                        ],
+                        ['tests/Fixtures/DriverKeys'],
                         [
                             "tests/Fixtures/DriverKeys/Caller.php:11\tdemo.stream",
                             "tests/Fixtures/DriverKeys/Caller.php:16\t.stream",
                         ],
-                        leftAfterTool: [
-                            "tests/Fixtures/DriverKeys/Caller.php:17\t.stream",
-                        ],
+                        leftAfterTool: ["tests/Fixtures/DriverKeys/Caller.php:17\t.stream"],
                     ),
                 ];
             }

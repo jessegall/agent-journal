@@ -14,11 +14,11 @@ use App\Http\TerminalMenus\Actions\Next;
 use App\Http\TerminalMenus\Contracts\MenuSection;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
+use Domain\Projects\Resources\ProjectResource;
 use Domain\Terminals\Dto\StartMenuTabFrame;
 use Domain\Terminals\Http\Middleware\LinkedFolderThrottleMiddleware;
 use Domain\Terminals\Http\Middleware\UndrawableScreenMiddleware;
 use Override;
-use Domain\Projects\Resources\ProjectResource;
 
 /**
  * A tab of the start screen, which any domain adds by naming it among its child screens: a screen of its own, and an
@@ -85,10 +85,6 @@ abstract class StartMenuTab extends TerminalMenu implements ChildScreen
      */
     private static function tabKeys(): array
     {
-        return [
-            new Next(),
-            new GoOn(),
-            new GoBack(),
-        ];
+        return [new Next(), new GoOn(), new GoBack()];
     }
 }

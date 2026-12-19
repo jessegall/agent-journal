@@ -25,6 +25,9 @@ final class AddInboxMemberToolTest extends EngineTestCase
             'member' => $member->getKey(),
         ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('inbox_members', ['inbox_id' => $inbox->id, 'actor_id' => $member->getKey()]);
+        $this->assertDatabaseHas('inbox_members', [
+            'inbox_id' => $inbox->id,
+            'actor_id' => $member->getKey(),
+        ]);
     }
 }

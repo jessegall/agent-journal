@@ -42,14 +42,7 @@ final readonly class ForeignCreationValidator extends CodeValidator
     /**
      * The names a static method that makes an object starts with.
      */
-    private const array CREATION_PREFIXES = [
-        'create',
-        'from',
-        'make',
-        'builder',
-        'of',
-        'new',
-    ];
+    private const array CREATION_PREFIXES = ['create', 'from', 'make', 'builder', 'of', 'new'];
 
     /**
      * The folders of a domain that hold its value classes.
@@ -334,9 +327,7 @@ final readonly class ForeignCreationValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'new, create and from of another domain\'s class are found and an API method that takes its own Data; a static call that makes nothing or gives back text, the Data a state makes, the prop a resolver fills, a handed object and an API that takes plain values are not',
-                        [
-                            'tests/Fixtures/ForeignMakers',
-                        ],
+                        ['tests/Fixtures/ForeignMakers'],
                         [
                             "17\tLampsApi::light takes its own LightLampData",
                             "25\tShades makes Lamps's Lamp",

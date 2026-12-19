@@ -42,22 +42,12 @@ final readonly class RequestServiceScan extends CodeValidator
     /**
      * The folders of the value classes a request folder may hold beside its requests, which are no requests.
      */
-    private const array VALUE_FOLDERS = [
-        '/Data/',
-        '/Dto/',
-        '/Resources/',
-    ];
+    private const array VALUE_FOLDERS = ['/Data/', '/Dto/', '/Resources/'];
 
     /**
      * The validation hooks.
      */
-    private const array VALIDATION_HOOKS = [
-        'after',
-        'withValidator',
-        'authorize',
-        'rules',
-        'prepareForValidation',
-    ];
+    private const array VALIDATION_HOOKS = ['after', 'withValidator', 'authorize', 'rules', 'prepareForValidation'];
 
     // ----------[ Rule ]----------
 
@@ -84,10 +74,7 @@ final readonly class RequestServiceScan extends CodeValidator
 
         foreach (NodeIndex::findInstanceOf($file->statements, ClassLike::class) as $class) {
             foreach ($class->getMethods() as $method) {
-                $results = [
-                    ...$results,
-                    ...self::servicesTakenBy($method),
-                ];
+                $results = [...$results, ...self::servicesTakenBy($method)];
             }
         }
 
@@ -162,17 +149,18 @@ final readonly class RequestServiceScan extends CodeValidator
                     new FixtureCase('a request method taking a repository is listed', [
                         'tests/Fixtures/RequestServices',
                         'tests/Fixtures/RequestServices/Http/Requests/NoteRequest.php',
-                    ], [['line' => 12, 'method' => 'target', 'service' => 'NoteRepository']]),
+                    ], [[
+                        'line' => 12,
+                        'method' => 'target',
+                        'service' => 'NoteRepository',
+                    ]]),
                 ];
             }
 
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]
             public function test_no_request_method_takes_a_service(): void
             {
-                $folders = [
-                    base_path('app'),
-                    ...DomainFileReader::domainCode(),
-                ];
+                $folders = [base_path('app'), ...DomainFileReader::domainCode()];
 
                 $this->assertNoResults($this->faultsIn($folders), 'Look it up in a resolver: ');
             }

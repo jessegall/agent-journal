@@ -61,9 +61,7 @@ final class ScriptRevision extends ChildModel
     #[Override]
     protected function casts(): array
     {
-        return [
-            'compiled' => ClearableOption::asCast(CompiledScriptData::class),
-        ];
+        return ['compiled' => ClearableOption::asCast(CompiledScriptData::class)];
     }
 
     // ----------[ Constructors ]----------

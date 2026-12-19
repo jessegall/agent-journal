@@ -54,10 +54,7 @@ final class CompiledScriptData extends JournalData
         $storeUses = array_map(static fn (StoreNode $store): array => $store->uses(), $stores);
         $blockUses = array_map(static fn (BlockNode $block): array => $block->uses(), $blocks);
 
-        $uses = [
-            ...$storeUses,
-            ...$blockUses,
-        ];
+        $uses = [...$storeUses, ...$blockUses];
 
         return array_values(array_unique(array_merge(...$uses)));
     }

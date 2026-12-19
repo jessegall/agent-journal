@@ -38,7 +38,9 @@ final class RepositoryPreviewData extends JournalData
      */
     public static function confirmAction(): SetupActionData
     {
-        return SetupActionData::from(['label' => __('integrations.pages.setups.github_repository_preview.primary.label')]);
+        return SetupActionData::from([
+            'label' => __('integrations.pages.setups.github_repository_preview.primary.label'),
+        ]);
     }
 
     /**

@@ -179,11 +179,7 @@ final class ScriptTypeReader
      */
     private function codeAt(string $path): Option
     {
-        foreach ([
-            $path,
-            "{$path}.ts",
-            "{$path}/index.ts",
-        ] as $candidate) {
+        foreach ([$path, "{$path}.ts", "{$path}/index.ts"] as $candidate) {
             foreach (($this->codeOf)($candidate)->flatMap(Option::fromValue(...)) as $code) {
                 return new Some($code);
             }

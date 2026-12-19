@@ -28,11 +28,7 @@ final readonly class ClaudeProgram
      */
     public static function opening(DriverStartOptions $start, string $sessionId): array
     {
-        return [
-            ...self::optionsOf($start),
-            '--session-id',
-            $sessionId,
-        ];
+        return [...self::optionsOf($start), '--session-id', $sessionId];
     }
 
     /**
@@ -44,11 +40,7 @@ final readonly class ClaudeProgram
      */
     public static function resuming(DriverStartOptions $start, string $sessionId): array
     {
-        return [
-            ...self::optionsOf($start),
-            '--resume',
-            $sessionId,
-        ];
+        return [...self::optionsOf($start), '--resume', $sessionId];
     }
 
     /**
@@ -66,12 +58,6 @@ final readonly class ClaudeProgram
 
         $sources = $start->instructionsFolder->isDefined() ? 'user' : 'project';
 
-        return [
-            '--model',
-            $start->model->key(),
-            ...$effort,
-            self::SETTING_SOURCES,
-            $sources,
-        ];
+        return ['--model', $start->model->key(), ...$effort, self::SETTING_SOURCES, $sources];
     }
 }

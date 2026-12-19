@@ -44,10 +44,7 @@ final readonly class ProjectChoiceReader
              */
             $source = $this->container->make($domain->projectChoiceSource());
 
-            $choices = [
-                ...$choices,
-                ...$source->choicesFor($actor),
-            ];
+            $choices = [...$choices, ...$source->choicesFor($actor)];
         }
 
         return $choices;

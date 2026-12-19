@@ -80,9 +80,7 @@ final class Reminder extends RootModel implements ActionableRecord, ListedRecord
      *
      * @var array<string, mixed>
      */
-    protected $attributes = [
-        'status' => ReminderStatus::Waiting,
-    ];
+    protected $attributes = ['status' => ReminderStatus::Waiting];
 
     /**
      * {@inheritDoc}

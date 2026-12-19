@@ -139,10 +139,7 @@ final readonly class NegatedConditionScan extends CodeValidator
                 $actual = array_map(fn (array $match) => "{$match[1]}:{$match[2]}", $found);
 
                 $this->assertSame(
-                    [
-                        'BookcaseValidator:14',
-                        'BookcaseValidator:19',
-                    ],
+                    ['BookcaseValidator:14', 'BookcaseValidator:19'],
                     $actual,
                 );
             }

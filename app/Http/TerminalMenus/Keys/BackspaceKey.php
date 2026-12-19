@@ -14,9 +14,7 @@ final readonly class BackspaceKey extends MenuKey
     #[Override]
     public function input(): array
     {
-        return [
-            'backspace',
-        ];
+        return ['backspace'];
     }
 
     #[Override]

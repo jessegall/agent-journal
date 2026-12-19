@@ -26,6 +26,10 @@ final class CodeBlockData extends JournalData
      */
     public static function of(string $key, string $code): self
     {
-        return self::from(['key' => $key, 'code' => $code, 'menu' => CodeBlockMenu::forText($key, $code)]);
+        return self::from([
+            'key' => $key,
+            'code' => $code,
+            'menu' => CodeBlockMenu::forText($key, $code),
+        ]);
     }
 }

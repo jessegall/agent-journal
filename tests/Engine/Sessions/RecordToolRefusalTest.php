@@ -32,13 +32,27 @@ final class RecordToolRefusalTest extends EngineTestCase
 
         $this->refuse($runId, 'agents_dispatch');
 
-        $this->assertDatabaseHas('driver_run_hook_calls', ['id' => $newer, 'refusal' => self::REASON]);
-        $this->assertDatabaseHas('driver_run_hook_calls', ['id' => $older, 'refusal' => null]);
-        $this->assertDatabaseHas('driver_run_hook_calls', ['id' => $other, 'refusal' => null]);
+        $this->assertDatabaseHas('driver_run_hook_calls', [
+            'id' => $newer,
+            'refusal' => self::REASON,
+        ]);
+
+        $this->assertDatabaseHas('driver_run_hook_calls', [
+            'id' => $older,
+            'refusal' => null,
+        ]);
+
+        $this->assertDatabaseHas('driver_run_hook_calls', [
+            'id' => $other,
+            'refusal' => null,
+        ]);
 
         $this->refuse($runId, 'agents_dispatch');
 
-        $this->assertDatabaseHas('driver_run_hook_calls', ['id' => $older, 'refusal' => self::REASON]);
+        $this->assertDatabaseHas('driver_run_hook_calls', [
+            'id' => $older,
+            'refusal' => self::REASON,
+        ]);
     }
 
     public function test_a_run_without_a_request_of_the_tool_is_left_as_it_is(): void
@@ -48,7 +62,10 @@ final class RecordToolRefusalTest extends EngineTestCase
 
         $this->refuse($runId, 'agents_dispatch');
 
-        $this->assertDatabaseHas('driver_run_hook_calls', ['id' => $other, 'refusal' => null]);
+        $this->assertDatabaseHas('driver_run_hook_calls', [
+            'id' => $other,
+            'refusal' => null,
+        ]);
     }
 
     /**
@@ -77,7 +94,10 @@ final class RecordToolRefusalTest extends EngineTestCase
      */
     private function refuse(string $runId, string $toolName): void
     {
-        $data = ToolRefusalData::from(['toolName' => $toolName, 'reason' => self::REASON]);
+        $data = ToolRefusalData::from([
+            'toolName' => $toolName,
+            'reason' => self::REASON,
+        ]);
 
         $this->dispatch(new RecordToolRefusalCommand($runId, $data));
     }

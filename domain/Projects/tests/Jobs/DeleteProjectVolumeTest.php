@@ -80,14 +80,8 @@ final class DeleteProjectVolumeTest extends EngineTestCase
         [$read, $removed] = array_slice($docker->startedContainers, $started);
 
         $this->assertSame(
-            [
-                'contents',
-                'unregister',
-            ],
-            [
-                $read->environment->valueOf('MODE')->get(),
-                $removed->environment->valueOf('MODE')->get(),
-            ],
+            ['contents', 'unregister'],
+            [$read->environment->valueOf('MODE')->get(), $removed->environment->valueOf('MODE')->get()],
         );
 
         $this->assertEquals($folder->mounts, $read->mounts);
@@ -150,10 +144,7 @@ final class DeleteProjectVolumeTest extends EngineTestCase
         $made = $docker->inspectVolume($copy->location)->get();
         $others = array_filter($docker->volumes, static fn (VolumeInspection $volume): bool => $volume !== $made);
 
-        $docker->volumes = [
-            ...$others,
-            new VolumeInspection($made->name, '2026-12-20T10:00:00Z', $made->labels),
-        ];
+        $docker->volumes = [...$others, new VolumeInspection($made->name, '2026-12-20T10:00:00Z', $made->labels)];
 
         $this->runJob($project, $operation);
 
@@ -228,11 +219,7 @@ final class DeleteProjectVolumeTest extends EngineTestCase
 
         $this->assertCount(1, $made);
 
-        $this->assertSame([
-            StorageEntryType::BranchCommits,
-            'work',
-            1,
-        ], [
+        $this->assertSame([StorageEntryType::BranchCommits, 'work', 1], [
             $made[0]->type,
             $made[0]->name,
             $made[0]->amount,
@@ -279,18 +266,10 @@ final class DeleteProjectVolumeTest extends EngineTestCase
     public static function changesAfterLooking(): array
     {
         return [
-            'a changed file edited once more' => [
-                'echo six > kept.txt',
-            ],
-            'a new file of the same length with other content' => [
-                'echo xyz > new.txt',
-            ],
-            'an ignored file of the same length with other content' => [
-                'echo xyz > build/out.txt',
-            ],
-            'a new file that became a program' => [
-                'chmod +x new.txt',
-            ],
+            'a changed file edited once more' => ['echo six > kept.txt'],
+            'a new file of the same length with other content' => ['echo xyz > new.txt'],
+            'an ignored file of the same length with other content' => ['echo xyz > build/out.txt'],
+            'a new file that became a program' => ['chmod +x new.txt'],
             'another branch with as many other commits' => [
                 'git branch -f side main && git checkout -q side 2>/dev/null; git stash -q; git checkout -q side; git commit -q --allow-empty -m other; git checkout -q main; git stash pop -q; git reflog expire --expire=now --all; git gc -q --prune=now',
             ],
@@ -331,7 +310,10 @@ final class DeleteProjectVolumeTest extends EngineTestCase
      */
     private function contentsOf(string $folder): StorageContentsData
     {
-        return StorageContentsData::fromPrinted($this->script(['MODE' => 'contents', 'SOURCE' => $folder]));
+        return StorageContentsData::fromPrinted($this->script([
+            'MODE' => 'contents',
+            'SOURCE' => $folder,
+        ]));
     }
 
     /**
@@ -358,9 +340,7 @@ final class DeleteProjectVolumeTest extends EngineTestCase
         Bus::fake([DeleteProjectVolume::class]);
 
         $data = DeleteProjectStorageData::from(
-            [
-                'agreedDigest' => StorageContentsData::fromPrinted(self::CONTENTS)->fingerprint,
-            ],
+            ['agreedDigest' => StorageContentsData::fromPrinted(self::CONTENTS)->fingerprint],
         );
 
         return $this->dispatch(new DeleteProjectStorageCommand($project->id, $copy->id, $data));

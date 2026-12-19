@@ -18,18 +18,7 @@ final readonly class SymbolReader implements TokenReader
     /**
      * The symbols.
      */
-    private const array SYMBOLS = [
-        '>=',
-        '<=',
-        '>',
-        '<',
-        '=',
-        '+',
-        '(',
-        ')',
-        ',',
-        ':',
-    ];
+    private const array SYMBOLS = ['>=', '<=', '>', '<', '=', '+', '(', ')', ',', ':'];
 
     /**
      * {@inheritDoc}

@@ -99,9 +99,7 @@ final class TransferMenu extends TerminalMenu
             return [];
         }
 
-        return [
-            new Choose(),
-        ];
+        return [new Choose()];
     }
 
     /**

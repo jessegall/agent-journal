@@ -67,7 +67,10 @@ final class PlanResource extends JournalResource implements ActionNotice, Create
     #[Override]
     public function actionNotice(): string
     {
-        return __('plans.resource.action_notice', ['number' => $this->number, 'label' => $this->status->label()]);
+        return __('plans.resource.action_notice', [
+            'number' => $this->number,
+            'label' => $this->status->label(),
+        ]);
     }
 
     /**

@@ -32,7 +32,11 @@ final class PageNoticeData extends JournalData
      */
     public static function of(Icon $icon, string $title, string $text): self
     {
-        return self::from(['icon' => $icon, 'title' => $title, 'text' => $text]);
+        return self::from([
+            'icon' => $icon,
+            'title' => $title,
+            'text' => $text,
+        ]);
     }
 
     /**
@@ -40,6 +44,9 @@ final class PageNoticeData extends JournalData
      */
     public static function withoutText(Icon $icon, string $title): self
     {
-        return self::from(['icon' => $icon, 'title' => $title]);
+        return self::from([
+            'icon' => $icon,
+            'title' => $title,
+        ]);
     }
 }

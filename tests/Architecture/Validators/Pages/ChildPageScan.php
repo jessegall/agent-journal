@@ -36,22 +36,12 @@ final readonly class ChildPageScan extends CodeValidator
     /**
      * The selected values.
      */
-    private const array SELECTED_VALUES = [
-        '{tab}',
-        '{section}',
-        '{view}',
-        '{panel}',
-    ];
+    private const array SELECTED_VALUES = ['{tab}', '{section}', '{view}', '{panel}'];
 
     /**
      * The route methods.
      */
-    private const array ROUTE_METHODS = [
-        'get',
-        'post',
-        'match',
-        'any',
-    ];
+    private const array ROUTE_METHODS = ['get', 'post', 'match', 'any'];
 
     // ----------[ Rule ]----------
 
@@ -154,11 +144,7 @@ final readonly class ChildPageScan extends CodeValidator
     {
         $contracts = array_map(fn (Node\Name $contract): string => $contract->getLast(), $class->implements);
 
-        $isChildPageContract = array_intersect($contracts, [
-            'ChildPage',
-            'ChildPageProvider',
-            'TabPageProvider',
-        ]) !== [];
+        $isChildPageContract = array_intersect($contracts, ['ChildPage', 'ChildPageProvider', 'TabPageProvider']) !== [];
 
         $parent = $class->extends?->getLast() ?? '';
 

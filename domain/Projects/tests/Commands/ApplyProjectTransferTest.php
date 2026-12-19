@@ -97,7 +97,11 @@ final class ApplyProjectTransferTest extends EngineTestCase
         $project = $this->readyProject();
         $transfer = $this->previewedTransferOf($project, self::MACHINE_LIST, self::SERVER_LIST);
         $digest = ListedFolder::fromPrinted(self::MACHINE_LIST)->digest;
-        $data = ApplyProjectTransferData::from(['machineListDigest' => $digest, 'paths' => ['.env']]);
+
+        $data = ApplyProjectTransferData::from([
+            'machineListDigest' => $digest,
+            'paths' => ['.env'],
+        ]);
 
         $this->expectExceptionObject(ProjectRefused::transferPathUnknown('.env'));
 
@@ -109,6 +113,9 @@ final class ApplyProjectTransferTest extends EngineTestCase
      */
     private static function chosen(string $digest): ApplyProjectTransferData
     {
-        return ApplyProjectTransferData::from(['machineListDigest' => $digest, 'paths' => ['README']]);
+        return ApplyProjectTransferData::from([
+            'machineListDigest' => $digest,
+            'paths' => ['README'],
+        ]);
     }
 }

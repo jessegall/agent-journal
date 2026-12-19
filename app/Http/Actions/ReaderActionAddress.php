@@ -24,7 +24,11 @@ final readonly class ReaderActionAddress
     {
         $name = class_basename($command);
 
-        return route('actions.run', ['command' => $name, 'target' => $record, ...$values]);
+        return route('actions.run', [
+            'command' => $name,
+            'target' => $record,
+            ...$values,
+        ]);
     }
 
     /**
@@ -38,6 +42,9 @@ final readonly class ReaderActionAddress
     {
         $name = class_basename($command);
 
-        return route('actions.run', ['command' => $name, ...$values]);
+        return route('actions.run', [
+            'command' => $name,
+            ...$values,
+        ]);
     }
 }

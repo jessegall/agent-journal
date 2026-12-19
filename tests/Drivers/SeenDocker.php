@@ -297,9 +297,7 @@ final class SeenDocker implements DockerService
         foreach ($this->kept as $name => $kept) {
             $summaries[] = ContainerSummary::from([
                 'Id' => $kept->id,
-                'Names' => [
-                    "/{$name}",
-                ],
+                'Names' => ["/{$name}"],
                 'Image' => $kept->config->image,
                 'State' => $kept->state->status,
                 'Status' => $kept->state->status,
@@ -563,9 +561,7 @@ final class SeenDocker implements DockerService
         $this->kept[$name] = ContainerInspection::from([
             'Id' => $name,
             'State' => $state,
-            'Config' => [
-                'Image' => 'journal-git-clone',
-            ],
+            'Config' => ['Image' => 'journal-git-clone'],
         ]);
     }
 
@@ -599,9 +595,7 @@ final class SeenDocker implements DockerService
             'State' => $state,
             'Config' => $config,
             'Mounts' => $mounts,
-            'HostConfig' => [
-                'Mounts' => $configuredMounts,
-            ],
+            'HostConfig' => ['Mounts' => $configuredMounts],
         ]);
     }
 

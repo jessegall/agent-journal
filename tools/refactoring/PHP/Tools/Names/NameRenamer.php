@@ -42,12 +42,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
     /**
      * The type types.
      */
-    private const array TYPE_TYPES = [
-        'class',
-        'interface',
-        'trait',
-        'enum',
-    ];
+    private const array TYPE_TYPES = ['class', 'interface', 'trait', 'enum'];
 
     /**
      * @var array{types: array<string, string>, members: list<list<string>>, frontend: list<string>}|null
@@ -225,27 +220,14 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
         match (true) {
             $isType && Option::fromValue($declared->owner)->isDefined() => $types[$declared->owner] = $movedTo,
             $isType => null,
-            in_array($declared->declarationType, [
-                'parameter',
-                'variable',
-            ], true) => $members[] = [
+            in_array($declared->declarationType, ['parameter', 'variable'], true) => $members[] = [
                 'variable',
                 $file,
                 $shortName,
                 $renamed,
             ],
-            $declared->declarationType === 'case' => $members[] = [
-                'constant',
-                $declared->owner,
-                $shortName,
-                $renamed,
-            ],
-            default => $members[] = [
-                $declared->declarationType,
-                $declared->owner,
-                $shortName,
-                $renamed,
-            ],
+            $declared->declarationType === 'case' => $members[] = ['constant', $declared->owner, $shortName, $renamed],
+            default => $members[] = [$declared->declarationType, $declared->owner, $shortName, $renamed],
         };
     }
 
@@ -696,10 +678,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
                 $words = explode(' ', $line);
                 $oldName = array_slice(explode('\\', $words[count($words) - 2]), -1)[0];
 
-                return [
-                    $oldName,
-                    end($words),
-                ];
+                return [$oldName, end($words)];
             }
         };
     }

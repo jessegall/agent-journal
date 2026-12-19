@@ -37,12 +37,7 @@ final class DataKeyRenamer extends RefactorTool implements ArgumentReceiver
     /**
      * The methods that fill a Data class from an array.
      */
-    private const array FILLING_METHODS = [
-        'from',
-        'collect',
-        'validateAndCreate',
-        'optional',
-    ];
+    private const array FILLING_METHODS = ['from', 'collect', 'validateAndCreate', 'optional'];
 
     /**
      * The method that builds a state, or any class, from the class it names and its values.
@@ -85,9 +80,7 @@ final class DataKeyRenamer extends RefactorTool implements ArgumentReceiver
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->renameKeys(...),
-        ];
+        return [$this->renameKeys(...)];
     }
 
     /**
@@ -172,9 +165,7 @@ final class DataKeyRenamer extends RefactorTool implements ArgumentReceiver
         $values = $call->getArgs()[1]->value;
 
         if (! $values instanceof Variable || ! is_string($values->name)) {
-            return [
-                $values,
-            ];
+            return [$values];
         }
 
         $function = $call->getAttribute('parent');
@@ -278,9 +269,7 @@ final class DataKeyRenamer extends RefactorTool implements ArgumentReceiver
                     new ToolFixtureCase(
                         'Only the keys of the named class are renamed, by from or by a build of its values, the same key of another class stays.',
                         new DataKeyRenamer($renames),
-                        [
-                            'tests/Fixtures/RefactorTools/RenameDataKeys/Shipment.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/RenameDataKeys/Shipment.php'],
                     ),
                 ];
             }
@@ -291,12 +280,8 @@ final class DataKeyRenamer extends RefactorTool implements ArgumentReceiver
                 $tool = DataKeyRenamer::fromArguments(["property \\{$class} mass weight", 'property Other\Thing a b']);
 
                 $this->assertEquals(new DataKeyRenamer([
-                    $class => [
-                        'mass' => 'weight',
-                    ],
-                    'Other\Thing' => [
-                        'a' => 'b',
-                    ],
+                    $class => ['mass' => 'weight'],
+                    'Other\Thing' => ['a' => 'b'],
                 ]), $tool);
             }
         };

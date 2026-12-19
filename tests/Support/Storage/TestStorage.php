@@ -23,12 +23,7 @@ final class TestStorage
     /**
      * The folders a run keeps between runs, each pruned of what no run touched for a while.
      */
-    private const array KEPT_FOLDERS = [
-        'scan-cache',
-        'disks',
-        'installation',
-        self::TEST_FILES,
-    ];
+    private const array KEPT_FOLDERS = ['scan-cache', 'disks', 'installation', self::TEST_FILES];
 
     /**
      * The folder of each test process's temporary files.

@@ -141,10 +141,7 @@ final class WalkResult
     {
         $this->startedChildren[$this->reachedFrames][] = $started;
 
-        $this->messages = [
-            ...$this->messages,
-            ...$started->entered->messages,
-        ];
+        $this->messages = [...$this->messages, ...$started->entered->messages];
     }
 
     /**
@@ -240,10 +237,7 @@ final class WalkResult
             throw StateRefused::strangeYield($receiver::class, OnDelivery::class);
         }
 
-        return [
-            $this->reachedFrames,
-            $delivery,
-        ];
+        return [$this->reachedFrames, $delivery];
     }
 
     /**

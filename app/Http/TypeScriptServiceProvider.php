@@ -48,19 +48,14 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
     #[Override]
     protected function configure(TypeScriptTransformerConfigFactory $config): void
     {
-        $sources = [
-            ...$this->appSources(),
-            ...$this->domainSources(),
-        ];
+        $sources = [...$this->appSources(), ...$this->domainSources()];
 
         $config
             ->extension(new LaravelDataTypeScriptTransformerExtension())
             ->replaceTransformer(DataClassTransformer::class, new HiddenAwareDataTransformer())
             ->providedVisitorHook(
                 static fn (TypeScriptGeneric $node): VisitorOperation => self::optionValueOf($node),
-                [
-                    TypeScriptGeneric::class,
-                ],
+                [TypeScriptGeneric::class],
             )
             ->replaceType(Option::class, self::OPTION_TYPE)
             ->replaceType(stdClass::class, self::OBJECT_TYPE)

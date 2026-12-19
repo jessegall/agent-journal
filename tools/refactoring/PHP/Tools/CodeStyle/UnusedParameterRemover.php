@@ -47,11 +47,7 @@ final class UnusedParameterRemover extends RefactorTool
      * The methods whose argument names the receiver's class: $this->domain(X::class), $this->makeApi(X::class) and
      * a container's make(X::class).
      */
-    private const array CLASS_ARGUMENT_CALLS = [
-        'domain',
-        'makeApi',
-        'make',
-    ];
+    private const array CLASS_ARGUMENT_CALLS = ['domain', 'makeApi', 'make'];
 
     /**
      * {@inheritDoc}
@@ -59,10 +55,7 @@ final class UnusedParameterRemover extends RefactorTool
     #[Override]
     protected function steps(): array
     {
-        return [
-            $this->removeUnusedParameters(...),
-            $this->removeFamilyParameters(...),
-        ];
+        return [$this->removeUnusedParameters(...), $this->removeFamilyParameters(...)];
     }
 
     /**
@@ -109,10 +102,7 @@ final class UnusedParameterRemover extends RefactorTool
                         }
 
                         foreach ($className as $owner) {
-                            $removed[$owner][$method->name->toString()][] = [
-                                $index,
-                                $parameterName,
-                            ];
+                            $removed[$owner][$method->name->toString()][] = [$index, $parameterName];
                         }
 
                         array_splice($method->params, $index, 1);
@@ -148,19 +138,12 @@ final class UnusedParameterRemover extends RefactorTool
                     $methodName = $method->name->toString();
 
                     if ($method->stmts === null && $isContract && ! self::isDeclaredAbove($tree, $type, $methodName)) {
-                        $declarations[$name->get()][$methodName] = [
-                            $file,
-                            $method,
-                        ];
+                        $declarations[$name->get()][$methodName] = [$file, $method];
                     }
 
                     if ($method->stmts !== null && $type instanceof Class_) {
                         foreach ($types->ancestorsOfDeclaration($type) as $ancestor) {
-                            $implementations[$ancestor][$methodName][] = [
-                                $file,
-                                $method,
-                                $name,
-                            ];
+                            $implementations[$ancestor][$methodName][] = [$file, $method, $name];
                         }
                     }
                 }
@@ -185,22 +168,12 @@ final class UnusedParameterRemover extends RefactorTool
                     continue;
                 }
 
-                foreach ([
-                    [
-                        $file,
-                        $method,
-                        new Some($type),
-                    ],
-                    ...$family,
-                ] as [$memberFile, $member, $owner]) {
+                foreach ([[$file, $method, new Some($type)], ...$family] as [$memberFile, $member, $owner]) {
                     foreach ($unread as $index) {
                         $parameterName = self::nameOf($member->params[$index])->get();
 
                         foreach ($owner as $ownerName) {
-                            $removed[$ownerName][$methodName][] = [
-                                $index,
-                                $parameterName,
-                            ];
+                            $removed[$ownerName][$methodName][] = [$index, $parameterName];
                         }
 
                         array_splice($member->params, $index, 1);
@@ -524,10 +497,7 @@ final class UnusedParameterRemover extends RefactorTool
     private static function isDeclaredAbove(CodebaseTree $tree, ClassLike $class, string $method): bool
     {
         $above = match (true) {
-            $class instanceof Class_ => [
-                ...($class->extends === null ? [] : [$class->extends]),
-                ...$class->implements,
-            ],
+            $class instanceof Class_ => [...($class->extends === null ? [] : [$class->extends]), ...$class->implements],
             $class instanceof Interface_ => $class->extends,
             default => [],
         };
@@ -633,16 +603,12 @@ final class UnusedParameterRemover extends RefactorTool
                     new ToolFixtureCase(
                         'An unused parameter goes with the arguments of every call tied to its method.',
                         new UnusedParameterRemover(),
-                        [
-                            'tests/Fixtures/RefactorTools/RemoveUnusedParameters/Shelves.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/RemoveUnusedParameters/Shelves.php'],
                     ),
                     new ToolFixtureCase(
                         'A parameter no implementation of an abstract method reads goes from the whole family and its calls.',
                         new UnusedParameterRemover(),
-                        [
-                            'tests/Fixtures/RefactorTools/RemoveUnusedParameters/ShelfLabels.php',
-                        ],
+                        ['tests/Fixtures/RefactorTools/RemoveUnusedParameters/ShelfLabels.php'],
                     ),
                 ];
             }

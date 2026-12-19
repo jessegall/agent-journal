@@ -5,21 +5,18 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use PhpParser\Node;
-use PhpParser\Node\Arg;
 use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\AssignRef;
-use PhpParser\Node\Expr\Yield_;
 use PhpParser\Node\Stmt\Foreach_;
-use PhpParser\Node\Stmt\Return_;
 use PhpToken;
 use Tests\Support\ScanCache\NodeIndex;
 
 /**
- * How a file's arrays are laid out: a returned or yielded array opens one entry a line at every level, any other
- * array of two or more entries that share a line goes one to a line, and an argument that fits its line once joined
- * stands on one line. Arrays holding comments or multi-line strings, array() and destructuring stay as written.
+ * How a file's arrays are laid out: an array with keys and two or more entries opens one entry a line, any other stands
+ * on one line when that line fits. Arrays holding comments or multi-line strings, array() and destructuring stay as
+ * written.
  *
  * @phpstan-type ArrayEdit array{start: int, end: int, text: string, line: int}
  */
@@ -31,7 +28,29 @@ final class ArrayLayoutPlan
     private const int LINE_WIDTH = 120;
 
     /**
-     * The edits that lay out the file's outermost arrays to be laid out, nested ones written inside them.
+     * The end of a line that only closes what the array stands in.
+     */
+    private const string LINE_END = '/^[)\]},;]*( as .*| ?=> \[| \{)?$/';
+
+    /**
+     * How far an entry stands in from the array that holds it.
+     */
+    private const string INDENT = '    ';
+
+    /**
+     * Whether an array can be laid out, by the array's object id.
+     *
+     * @var array<int, bool>
+     */
+    private array $movable = [];
+
+    /**
+     * @param  string  $code  the text of the file
+     */
+    private function __construct(private readonly string $code) {}
+
+    /**
+     * The edits that lay out the file's outermost arrays, the ones inside them written anew with them.
      *
      * @param  string  $code
      * @param  array<Node>  $statements
@@ -39,36 +58,24 @@ final class ArrayLayoutPlan
      */
     public static function editsFor(string $code, array $statements): array
     {
-        $arrays = [];
-
-        foreach (NodeIndex::findInstanceOf($statements, Array_::class) as $array) {
-            if (self::canMove($code, $array)) {
-                $arrays[] = $array;
-            }
-        }
-
-        $actions = [];
-
-        foreach ($arrays as $array) {
-            $action = self::actionOf($code, $array, $actions);
-
-            if ($action !== null) {
-                $actions[spl_object_id($array)] = $action;
-            }
-        }
-
+        $plan = new self($code);
+        $arrays = $plan->outermostIn($statements);
+        $written = '';
+        $cursor = 0;
         $edits = [];
 
-        foreach (self::outermost($arrays, $actions) as $array) {
-            $indent = self::indentAt($code, $array->getStartFilePos());
-            $text = self::written($code, $array, $actions, $indent);
+        foreach ($arrays as $position => $array) {
             $start = $array->getStartFilePos();
-            $end = $array->getEndFilePos() + 1;
+            $next = $arrays[$position + 1] ?? null;
+            $written = self::lastLineOf($written.substr($code, $cursor, $start - $cursor));
+            $text = $plan->layOut($array, $written, $plan->restOfLine($array, $next, strlen($code)));
+            $written .= $text;
+            $cursor = $array->getEndFilePos() + 1;
 
-            if ($text !== substr($code, $start, $end - $start)) {
+            if ($text !== $plan->textOf($array)) {
                 $edits[] = [
                     'start' => $start,
-                    'end' => $end,
+                    'end' => $cursor,
                     'text' => $text,
                     'line' => $array->getStartLine(),
                 ];
@@ -79,64 +86,144 @@ final class ArrayLayoutPlan
     }
 
     /**
-     * What the array needs: to be joined onto one line, split one entry a line, or nothing.
-     *
-     * @param  string  $code
-     * @param  Array_  $array
-     * @param  array<int, string>  $actions  what the arrays around it need
-     * @return string|null
+     * The array as it stands between the text before and after it on its line: on that line when it fits and nothing in
+     * it opens, else one entry a line. One that is too long but has more of the call behind it keeps its layout, as the
+     * call is what has to open.
      */
-    private static function actionOf(string $code, Array_ $array, array $actions): string|null
+    private function layOut(Array_ $array, string $before, string $after): string
     {
-        $hasItems = $array->items !== [];
+        $joined = $this->joined($array);
+        $fits = $joined !== null && mb_strlen($before.$joined.$after) <= self::LINE_WIDTH;
 
-        if ($hasItems && self::standsInOpenList($code, $array, $actions)) {
-            if (self::standsOnePerLine($array)) {
-                return null;
-            }
-
-            return 'split';
+        if ($joined !== null && ($fits || $array->items === [])) {
+            return $joined;
         }
 
-        if (self::isJoinable($code, $array)) {
-            return 'join';
+        $holdsOneLongEntry = count($array->items) === 1 && $joined === null;
+        $isFollowedByMore = $joined !== null && preg_match(self::LINE_END, $after) !== 1;
+
+        if ($holdsOneLongEntry || $isFollowedByMore) {
+            return $this->moved($array, $before, $after, 0);
         }
 
-        if (self::isReturned($array) && $hasItems && ! self::standsOnePerLine($array)) {
-            return 'split';
-        }
-
-        $isCramped = self::sharesLines($array) && ! self::isDestructuring($array) && ! self::fitsAsArgument($code, $array);
-
-        if ($isCramped) {
-            return 'split';
-        }
-
-        return null;
+        return $this->opened($array, self::indentOf($before));
     }
 
     /**
-     * The arrays with an action that no other array with an action holds.
-     *
-     * @param  list<Array_>  $arrays
-     * @param  array<int, string>  $actions
-     * @return list<Array_>
+     * The array on one line; null when it has keys and two or more entries, or an entry stands over lines of its own.
      */
-    private static function outermost(array $arrays, array $actions): array
+    private function joined(Array_ $array): string|null
     {
-        $acting = [];
+        $entries = [];
 
-        foreach ($arrays as $array) {
-            if (isset($actions[spl_object_id($array)])) {
-                $acting[] = $array;
-            }
+        foreach ($array->items as $item) {
+            $entries[] = $this->joinedEntry($item);
         }
 
-        $outermost = [];
+        $opens = count($entries) > 1 && array_any($array->items, static fn (ArrayItem $item): bool => $item->key !== null);
 
-        foreach ($acting as $inner) {
-            if (! self::isInsideAny($inner, $acting)) {
-                $outermost[] = $inner;
+        if ($opens || in_array(null, $entries, true)) {
+            return null;
+        }
+
+        return '['.implode(', ', $entries).']';
+    }
+
+    /**
+     * The entry on one line, with the arrays inside it joined; null when it needs more lines.
+     */
+    private function joinedEntry(ArrayItem $item): string|null
+    {
+        $text = '';
+        $cursor = $item->getStartFilePos();
+
+        foreach ($this->outermostIn([$item]) as $array) {
+            $joined = $this->joined($array);
+
+            if ($joined === null) {
+                return null;
+            }
+
+            $text .= substr($this->code, $cursor, $array->getStartFilePos() - $cursor).$joined;
+            $cursor = $array->getEndFilePos() + 1;
+        }
+
+        $text .= substr($this->code, $cursor, $item->getEndFilePos() + 1 - $cursor);
+
+        return str_contains($text, "\n") ? null : $text;
+    }
+
+    /**
+     * The array with one entry a line, closed at the indentation.
+     */
+    private function opened(Array_ $array, string $indent): string
+    {
+        $lines = [];
+
+        foreach ($array->items as $item) {
+            $entryIndent = $indent.self::INDENT;
+            $shift = strlen($entryIndent) - strlen($this->indentAt($item->getStartFilePos()));
+
+            $lines[] = $entryIndent.$this->moved($item, $entryIndent, ',', $shift).",\n";
+        }
+
+        return "[\n".implode($lines).$indent.']';
+    }
+
+    /**
+     * The node's text with its later lines moved by the shift, and each array inside it laid out anew.
+     */
+    private function moved(Node $node, string $before, string $after, int $shift): string
+    {
+        $arrays = $this->outermostIn(self::childrenOf($node));
+        $written = $before;
+        $cursor = $node->getStartFilePos();
+        $end = $node->getEndFilePos() + 1;
+
+        foreach ($arrays as $position => $array) {
+            $next = $arrays[$position + 1] ?? null;
+            $rest = $this->restOfLine($array, $next, $end);
+            $endsNode = $next === null && ! str_contains(substr($this->code, $array->getEndFilePos(), $end - $array->getEndFilePos()), "\n");
+            $written .= self::shifted(substr($this->code, $cursor, $array->getStartFilePos() - $cursor), $shift);
+            $written .= $this->layOut($array, self::lastLineOf($written), $endsNode ? $rest.$after : $rest);
+            $cursor = $array->getEndFilePos() + 1;
+        }
+
+        $written .= self::shifted(substr($this->code, $cursor, $end - $cursor), $shift);
+
+        return substr($written, strlen($before));
+    }
+
+    /**
+     * The text that follows the array on its last line, up to the bracket of the next array or the end.
+     */
+    private function restOfLine(Array_ $array, Array_|null $next, int $end): string
+    {
+        $from = $array->getEndFilePos() + 1;
+        $until = $next === null ? $end : $next->getStartFilePos() + 1;
+
+        return explode("\n", substr($this->code, $from, $until - $from))[0];
+    }
+
+    /**
+     * The arrays to lay out in the nodes that no other such array holds, in the order they stand.
+     *
+     * @param  array<Node>  $nodes
+     * @return list<Array_>
+     */
+    private function outermostIn(array $nodes): array
+    {
+        $arrays = array_filter(NodeIndex::findInstanceOf($nodes, Array_::class), $this->canMove(...));
+        $outermost = [];
+        $end = -1;
+
+        usort($arrays, static fn (Array_ $first, Array_ $second): int => $first->getStartFilePos() <=> $second->getStartFilePos());
+
+        foreach ($arrays as $array) {
+            if ($array->getStartFilePos() > $end) {
+                $outermost[] = $array;
+
+                $end = $array->getEndFilePos();
             }
         }
 
@@ -144,19 +231,26 @@ final class ArrayLayoutPlan
     }
 
     /**
-     * Whether another of the arrays holds the array.
-     *
-     * @param  Array_  $inner
-     * @param  list<Array_>  $arrays
-     * @return bool
+     * Whether the array can be laid out from its entries' text alone: short syntax, no comment and no multi-line string
+     * inside it, and no names to fill.
      */
-    private static function isInsideAny(Array_ $inner, array $arrays): bool
+    private function canMove(Array_ $array): bool
     {
-        foreach ($arrays as $outer) {
-            $holds = $outer !== $inner && $outer->getStartFilePos() <= $inner->getStartFilePos()
-                && $outer->getEndFilePos() >= $inner->getEndFilePos();
+        return $this->movable[spl_object_id($array)] ??= $array->getAttribute('kind') === Array_::KIND_SHORT
+            && ! self::isDestructuring($array)
+            && ! $this->holdsFixedText($array);
+    }
 
-            if ($holds) {
+    /**
+     * Whether the array holds a comment or a string over several lines.
+     */
+    private function holdsFixedText(Array_ $array): bool
+    {
+        foreach (PhpToken::tokenize('<?php '.$this->textOf($array)) as $token) {
+            $isComment = $token->is([T_COMMENT, T_DOC_COMMENT, T_START_HEREDOC]);
+            $isString = $token->is([T_CONSTANT_ENCAPSED_STRING, T_ENCAPSED_AND_WHITESPACE]);
+
+            if ($isComment || ($isString && str_contains($token->text, "\n"))) {
                 return true;
             }
         }
@@ -165,80 +259,33 @@ final class ArrayLayoutPlan
     }
 
     /**
-     * The array as its action writes it, for a line indented the given way; an array with no action keeps its text with
-     * the arrays inside it written anew.
-     *
-     * @param  string  $code
-     * @param  Array_  $array
-     * @param  array<int, string>  $actions
-     * @param  string  $indent
-     * @return string
+     * Whether the array is the left side of a destructuring, whose entries are names to fill.
      */
-    private static function written(string $code, Array_ $array, array $actions, string $indent): string
+    private static function isDestructuring(Array_ $array): bool
     {
-        $items = array_values($array->items);
-        $action = $actions[spl_object_id($array)] ?? null;
+        $outermost = $array;
+        $holder = $array->getAttribute('parent');
 
-        if ($action === 'join') {
-            $entries = [];
-
-            foreach ($items as $item) {
-                $entries[] = self::textOf($code, $item);
-            }
-
-            return '['.implode(', ', $entries).']';
+        while ($holder instanceof ArrayItem || $holder instanceof Array_) {
+            $outermost = $holder;
+            $holder = $holder->getAttribute('parent');
         }
 
-        if ($action !== 'split') {
-            return self::withInnerWritten($code, $array, $actions, 0);
+        if ($holder instanceof Assign || $holder instanceof AssignRef) {
+            return $holder->var === $outermost;
         }
 
-        $text = "[\n";
-
-        foreach ($items as $item) {
-            $shift = strlen($indent) + 4 - strlen(self::indentAt($code, $item->getStartFilePos()));
-            $text .= $indent.'    '.self::withInnerWritten($code, $item, $actions, $shift).",\n";
-        }
-
-        return $text.$indent.']';
+        return $holder instanceof Foreach_ && ($holder->valueVar === $outermost || $holder->keyVar === $outermost);
     }
 
     /**
-     * The node's text moved by the shift, each array inside it with an action written anew at its new indentation.
+     * The nodes to search for arrays inside the node: the entries of an array, else the node.
      *
-     * @param  string  $code
-     * @param  Node  $node
-     * @param  array<int, string>  $actions
-     * @param  int  $shift
-     * @return string
+     * @return array<Node>
      */
-    private static function withInnerWritten(string $code, Node $node, array $actions, int $shift): string
+    private static function childrenOf(Node $node): array
     {
-        $inside = [];
-
-        foreach (NodeIndex::findInstanceOf($node, Array_::class) as $array) {
-            if ($array !== $node) {
-                $inside[] = $array;
-            }
-        }
-
-        $inner = self::outermost($inside, $actions);
-
-        usort($inner, static fn (Array_ $first, Array_ $second): int => $first->getStartFilePos() <=> $second->getStartFilePos());
-
-        $cursor = $node->getStartFilePos();
-        $text = '';
-
-        foreach ($inner as $array) {
-            $before = substr($code, $cursor, $array->getStartFilePos() - $cursor);
-            $newIndent = self::shiftedIndent(self::indentAt($code, $array->getStartFilePos()), $shift);
-            $text .= self::shifted($before, $shift).self::written($code, $array, $actions, $newIndent);
-            $cursor = $array->getEndFilePos() + 1;
-        }
-
-        $rest = substr($code, $cursor, $node->getEndFilePos() + 1 - $cursor);
-
-        return $text.self::shifted($rest, $shift);
+        return $node instanceof Array_ ? $node->items : [$node];
     }
 
     /**
@@ -254,251 +301,36 @@ final class ArrayLayoutPlan
     }
 
     /**
-     * The indentation moved by the shift.
-     */
-    private static function shiftedIndent(string $indent, int $shift): string
-    {
-        return str_repeat(' ', max(0, strlen($indent) + $shift));
-    }
-
-    /**
-     * Whether the array can be laid out from its entries' text alone: short syntax, no comment and no multi-line string
-     * inside it.
-     */
-    private static function canMove(string $code, Array_ $array): bool
-    {
-        if ($array->getAttribute('kind') !== Array_::KIND_SHORT) {
-            return false;
-        }
-
-        foreach (PhpToken::tokenize('<?php '.self::textOf($code, $array)) as $token) {
-            $isComment = $token->is([T_COMMENT, T_DOC_COMMENT, T_START_HEREDOC]);
-            $isString = $token->is([T_CONSTANT_ENCAPSED_STRING, T_ENCAPSED_AND_WHITESPACE]);
-
-            if ($isComment || ($isString && str_contains($token->text, "\n"))) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    /**
-     * The array the node stands in, through the arrays and entries that hold it; the node itself when none does.
-     */
-    private static function outermostArrayOf(Node $node): Node
-    {
-        $parent = $node->getAttribute('parent');
-
-        while ($parent instanceof ArrayItem || $parent instanceof Array_) {
-            $node = $parent;
-            $parent = $node->getAttribute('parent');
-        }
-
-        return $node;
-    }
-
-    /**
-     * Whether the array is the value of an argument or an entry that starts a line of its own, or will, so the list it stands in is
-     * open.
-     *
-     * @param  string  $code
-     * @param  Array_  $array
-     * @param  array<int, string>  $actions
-     * @return bool
-     */
-    private static function standsInOpenList(string $code, Array_ $array, array $actions): bool
-    {
-        $holder = $array->getAttribute('parent');
-        $isValue = $holder instanceof Arg || ($holder instanceof ArrayItem && $holder->value === $array);
-
-        if (! $isValue || self::isDestructuring($array)) {
-            return false;
-        }
-
-        $list = $holder->getAttribute('parent');
-
-        if ($list instanceof Array_ && ($actions[spl_object_id($list)] ?? null) === 'split') {
-            return true;
-        }
-
-        $start = $holder->getStartFilePos();
-        $lineStart = self::lineStartOf($code, $start);
-
-        return trim(substr($code, $lineStart, $start - $lineStart)) === '';
-    }
-
-    /**
-     * Whether the array stands in a returned or yielded array, at any level.
-     */
-    private static function isReturned(Array_ $array): bool
-    {
-        $holder = self::outermostArrayOf($array)->getAttribute('parent');
-
-        return $holder instanceof Return_ || $holder instanceof Yield_;
-    }
-
-    /**
-     * Whether the array is the left side of a destructuring, whose entries are names to fill.
-     */
-    private static function isDestructuring(Array_ $array): bool
-    {
-        $outermost = self::outermostArrayOf($array);
-        $holder = $outermost->getAttribute('parent');
-
-        if ($holder instanceof Assign || $holder instanceof AssignRef) {
-            return $holder->var === $outermost;
-        }
-
-        return $holder instanceof Foreach_ && ($holder->valueVar === $outermost || $holder->keyVar === $outermost);
-    }
-
-    /**
-     * Whether the array stands in a call's argument.
-     */
-    private static function isArgument(Array_ $array): bool
-    {
-        return self::outermostArrayOf($array)->getAttribute('parent') instanceof Arg;
-    }
-
-    /**
-     * Whether each entry stands on a line of its own, the first below the opening bracket and the closing bracket on a
-     * line of its own.
-     */
-    private static function standsOnePerLine(Array_ $array): bool
-    {
-        $items = array_values($array->items);
-        $lines = [];
-
-        foreach ($items as $item) {
-            $lines[] = $item->getStartLine();
-        }
-
-        $lastItem = $items[count($items) - 1] ?? null;
-        $isOnSeparateLines = count(array_unique($lines)) === count($lines) && ($lines[0] ?? 0) !== $array->getStartLine();
-
-        return $isOnSeparateLines && $lastItem !== null && $lastItem->getEndLine() !== $array->getEndLine();
-    }
-
-    /**
-     * Whether two entries share a line, or the first sits on the line of the opening bracket.
-     */
-    private static function sharesLines(Array_ $array): bool
-    {
-        $items = array_values($array->items);
-
-        if (count($items) < 2) {
-            return false;
-        }
-
-        $lines = [];
-
-        foreach ($items as $item) {
-            $lines[] = $item->getStartLine();
-        }
-
-        return count(array_unique($lines)) < count($lines) || $lines[0] === $array->getStartLine();
-    }
-
-    /**
-     * Whether the array is an argument that fits its line once joined: each entry on one line, the line 120 wide.
-     */
-    private static function fitsAsArgument(string $code, Array_ $array): bool
-    {
-        if (! self::isArgument($array) || self::isReturned($array)) {
-            return false;
-        }
-
-        foreach ($array->items as $item) {
-            if ($item->getStartLine() !== $item->getEndLine()) {
-                return false;
-            }
-        }
-
-        return mb_strlen(self::joinedLine($code, $array)) <= self::LINE_WIDTH;
-    }
-
-    /**
-     * Whether the array is an argument split over lines that one line would hold, with no other split array on its
-     * first or last line.
-     */
-    private static function isJoinable(string $code, Array_ $array): bool
-    {
-        if ($array->getStartLine() === $array->getEndLine() || ! self::fitsAsArgument($code, $array)) {
-            return false;
-        }
-
-        $lineStart = self::lineStartOf($code, $array->getStartFilePos());
-        $before = substr($code, $lineStart, $array->getStartFilePos() - $lineStart);
-        $afterEnd = self::lineEndOf($code, $array->getEndFilePos());
-        $after = substr($code, $array->getEndFilePos() + 1, $afterEnd - $array->getEndFilePos() - 1);
-        $closesBefore = substr_count($before, ']') > substr_count($before, '[');
-
-        return ! $closesBefore && substr_count($after, '[') <= substr_count($after, ']');
-    }
-
-    /**
-     * The line the array stands on, written with all its entries on that one line.
-     */
-    private static function joinedLine(string $code, Array_ $array): string
-    {
-        $lineStart = self::lineStartOf($code, $array->getStartFilePos());
-        $lineEnd = self::lineEndOf($code, $array->getEndFilePos());
-        $entries = [];
-
-        foreach ($array->items as $item) {
-            $entries[] = self::textOf($code, $item);
-        }
-
-        $before = substr($code, $lineStart, $array->getStartFilePos() - $lineStart);
-        $after = substr($code, $array->getEndFilePos() + 1, $lineEnd - $array->getEndFilePos() - 1);
-
-        return $before.'['.implode(', ', $entries).']'.$after;
-    }
-
-    /**
      * The node's text as the code holds it.
      */
-    private static function textOf(string $code, Node $node): string
+    private function textOf(Node $node): string
     {
-        return substr($code, $node->getStartFilePos(), $node->getEndFilePos() + 1 - $node->getStartFilePos());
+        return substr($this->code, $node->getStartFilePos(), $node->getEndFilePos() + 1 - $node->getStartFilePos());
     }
 
     /**
      * The white space that opens the line holding the position.
      */
-    private static function indentAt(string $code, int $position): string
+    private function indentAt(int $position): string
     {
-        $from = self::lineStartOf($code, $position);
-
-        return substr($code, $from, strspn($code, " \t", $from));
+        return self::indentOf(self::lastLineOf(substr($this->code, 0, $position)));
     }
 
     /**
-     * Where the line holding the position starts.
+     * The white space that opens the line.
      */
-    private static function lineStartOf(string $code, int $position): int
+    private static function indentOf(string $line): string
     {
-        $newline = strrpos(substr($code, 0, $position), "\n");
-
-        if ($newline === false) {
-            return 0;
-        }
-
-        return $newline + 1;
+        return substr($line, 0, strspn($line, " \t"));
     }
 
     /**
-     * Where the line holding the position ends.
+     * The text after its last line break.
      */
-    private static function lineEndOf(string $code, int $position): int
+    private static function lastLineOf(string $text): string
     {
-        $newline = strpos($code, "\n", $position);
+        $lines = explode("\n", $text);
 
-        if ($newline === false) {
-            return strlen($code);
-        }
-
-        return $newline;
+        return $lines[count($lines) - 1];
     }
 }

@@ -100,7 +100,11 @@ final readonly class IntegrationsApi implements DomainApi
         string $token,
         string|Optional $approval = new Optional(),
     ): IntegrationAccountResource {
-        $data = UpdateIntegrationAccountData::from(['code' => $code, 'token' => $token, 'approval' => $approval]);
+        $data = UpdateIntegrationAccountData::from([
+            'code' => $code,
+            'token' => $token,
+            'approval' => $approval,
+        ]);
 
         return $this->commands->dispatch(new UpdateIntegrationAccountCommand($accountId, $data));
     }

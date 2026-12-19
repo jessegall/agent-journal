@@ -125,7 +125,10 @@ final class StopOfflineAgentContainerTest extends EngineTestCase
 
     private function startCommandOf(string $actorId): ShellSegmentCache
     {
-        $wrapped = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => 'npm test'])];
+        $wrapped = [WrappedSegmentData::from([
+            'id' => self::SEGMENT,
+            'text' => 'npm test',
+        ])];
 
         $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_1', 'npm test', 'npm test', $wrapped));
 

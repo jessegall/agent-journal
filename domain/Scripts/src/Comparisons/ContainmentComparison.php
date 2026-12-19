@@ -16,9 +16,7 @@ final readonly class ContainmentComparison implements ScriptComparison
     #[Override]
     public static function words(): array
     {
-        return [
-            'CONTAINS',
-        ];
+        return ['CONTAINS'];
     }
 
     #[Override]

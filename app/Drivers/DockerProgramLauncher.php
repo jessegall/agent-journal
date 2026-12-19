@@ -55,19 +55,12 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
      * socat serves the program's input and output on the shared socket. After the journal ends the program's input, it
      * keeps reading the answer for up to an hour instead of its default half second.
      */
-    private const array SOCAT = [
-        'socat',
-        '-t',
-        '3600',
-    ];
+    private const array SOCAT = ['socat', '-t', '3600'];
 
     /**
      * What an agent's container runs between its turns: nothing, until it is stopped.
      */
-    private const array IDLE_COMMAND = [
-        'sleep',
-        'infinity',
-    ];
+    private const array IDLE_COMMAND = ['sleep', 'infinity'];
 
     /**
      * The label with the digest of what the container's image was built from, so a changed image replaces it.
@@ -368,9 +361,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
             ...$start->mounts,
         ];
 
-        $labels = [
-            self::IMAGE_LABEL => $imageId,
-        ];
+        $labels = [self::IMAGE_LABEL => $imageId];
 
         $container = $this->journalContainerOf($imageId, $name, self::IDLE_COMMAND, $mounts, $start);
 
@@ -399,9 +390,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
             image: $imageId,
             name: $name,
             command: $command,
-            hosts: [
-                self::JOURNAL_HOST => $this->journalAddress,
-            ],
+            hosts: [self::JOURNAL_HOST => $this->journalAddress],
             mounts: $mounts,
             workingFolder: Option::fromValue($start->workingFolder),
         );

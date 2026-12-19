@@ -78,9 +78,7 @@ final readonly class ProjectDeletionResolver implements PageResolver
 
         $backupSection = ReaderSectionData::from([
             'title' => __('projects.storage_delete_dialog.backup'),
-            'lines' => [
-                $backupLine,
-            ],
+            'lines' => [$backupLine],
         ]);
 
         $values = [
@@ -127,11 +125,7 @@ final readonly class ProjectDeletionResolver implements PageResolver
 
         $backupSection = ReaderSectionData::from([
             'title' => __('projects.storage_delete_dialog.backup'),
-            'lines' => [
-                [
-                    'text' => $backupText,
-                ],
-            ],
+            'lines' => [['text' => $backupText]],
         ]);
 
         $values = [
@@ -166,9 +160,7 @@ final readonly class ProjectDeletionResolver implements PageResolver
         return [
             ReaderSectionData::from([
                 'title' => __('projects.docker.title'),
-                'lines' => [
-                    $line,
-                ],
+                'lines' => [$line],
             ]),
         ];
     }
@@ -191,7 +183,10 @@ final readonly class ProjectDeletionResolver implements PageResolver
                 $label = $project->getStorage($storageId)->label();
                 $title = __('projects.project_delete_dialog.volume', ['files' => $label]);
 
-                $sections[] = ReaderSectionData::from(['title' => $title, 'lines' => $lines]);
+                $sections[] = ReaderSectionData::from([
+                    'title' => $title,
+                    'lines' => $lines,
+                ]);
             }
         }
 
@@ -220,7 +215,10 @@ final readonly class ProjectDeletionResolver implements PageResolver
             }
 
             if ($lines !== []) {
-                $sections[] = ReaderSectionData::from(['title' => self::titleOf($type), 'lines' => $lines]);
+                $sections[] = ReaderSectionData::from([
+                    'title' => self::titleOf($type),
+                    'lines' => $lines,
+                ]);
             }
         }
 
@@ -229,9 +227,7 @@ final readonly class ProjectDeletionResolver implements PageResolver
 
             $sections[] = ReaderSectionData::from([
                 'title' => __('projects.storage_delete_dialog.files'),
-                'lines' => [
-                    $nothing,
-                ],
+                'lines' => [$nothing],
             ]);
         }
 

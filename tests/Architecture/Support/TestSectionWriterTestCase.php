@@ -98,12 +98,7 @@ abstract class TestSectionWriterTestCase extends RefactorToolTestCase
         $root = (string) realpath(base_path($this->fixtureRoot()));
         $noun = $this->classNoun();
 
-        $names = [
-            "Sample{$noun}",
-            "Unlisted{$noun}",
-            "Base{$noun}",
-            'PlainHelper',
-        ];
+        $names = ["Sample{$noun}", "Unlisted{$noun}", "Base{$noun}", 'PlainHelper'];
 
         $paths = array_map($this->pathOf($root, ?), $names);
         $tree = new CodebaseTree($paths, $root);

@@ -43,10 +43,7 @@ final readonly class GlobalEventValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [
-            base_path('app'),
-            base_path('domain'),
-        ];
+        return [base_path('app'), base_path('domain')];
     }
 
     /**
@@ -121,13 +118,8 @@ final readonly class GlobalEventValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'event() and the Event facade are found; raise() is not',
-                        [
-                            'tests/Fixtures/GlobalEvents',
-                        ],
-                        [
-                            "18\tevent()",
-                            "19\tEvent::dispatch()",
-                        ],
+                        ['tests/Fixtures/GlobalEvents'],
+                        ["18\tevent()", "19\tEvent::dispatch()"],
                     ),
                 ];
             }
