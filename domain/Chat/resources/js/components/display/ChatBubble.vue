@@ -48,7 +48,7 @@ const COLOR_CLASSES = {
 }
 
 .dark {
-    --bubble: #1c1a18;
-    --bubble-agent: #181716;
+    --bubble: #1c1c1f;
+    --bubble-agent: #161718;
 }
 </style>

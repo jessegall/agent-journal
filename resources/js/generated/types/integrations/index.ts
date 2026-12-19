@@ -55,6 +55,12 @@ dialog?: DialogPageData,
 body?: PageComponentData,
 hasTopBar: boolean,
 };
+export type AddGithubStepPageLayout = {
+layout?: SetupStepLayoutData,
+dialog?: DialogPageData,
+body?: PageComponentData,
+hasTopBar: boolean,
+};
 export type AddGithubTokenPage = {
 token?: GithubTokenData,
 connectHref: string,
