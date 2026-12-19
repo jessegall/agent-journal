@@ -22,34 +22,26 @@
             "key": "disconnected",
             "items": [
                 {
-                    "onSelect": {
-                        "type": "try_again",
-                        "values": []
-                    },
                     "key": "reconnect",
                     "label": "Reconnect",
                     "line": null,
-                    "icon": "term",
                     "mark": null,
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    "detail": null,
+                    "onSelect": {
+                        "type": "try_again",
+                        "values": []
+                    }
                 },
                 {
-                    "onSelect": {
-                        "type": "work_without_journal",
-                        "values": []
-                    },
                     "key": "without_journal",
                     "label": "Go on without the journal",
                     "line": null,
-                    "icon": "term",
                     "mark": null,
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    "detail": null,
+                    "onSelect": {
+                        "type": "work_without_journal",
+                        "values": []
+                    }
                 }
             ],
             "pageSize": 0,

@@ -25,7 +25,7 @@ final class RunningConversationsMenuTest extends EngineTestCase
 
         $this->assertSame(['running', 'running'], [$list->key, $list->repeatFor->get()]);
         $this->assertSame(['{row.key}', '{row.program}'], [$list->items[0]->key, $list->items[0]->label]);
-        $this->assertStringContainsString('{row.started}', (string) $list->items[0]->markLabel);
+        $this->assertStringContainsString('{row.started}', $list->items[0]->detail->get());
 
         $this->assertEquals([
             new Move()->hint(),

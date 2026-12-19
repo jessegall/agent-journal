@@ -25,6 +25,7 @@ use App\Http\TerminalMenus\Actions\Quit;
 use App\Http\TerminalMenus\Actions\Start;
 use App\Http\TerminalMenus\Data\MenuNoticeData;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
+use App\Http\TerminalMenus\Enums\MenuItemMark;
 use App\Http\TerminalMenus\Enums\MenuRole;
 use App\Http\TerminalMenus\Menu;
 use Domain\Projects\Resources\ProjectResource;
@@ -394,9 +395,7 @@ final readonly class StartMenuReader
      */
     private static function folderOption(string $folder): TerminalMenuItemData
     {
-        $option = TerminalMenuItemData::withoutAddress($folder, self::folderLabelOf($folder), Icon::Terminal);
-
-        return $option->withLine(self::folderLineOf($folder));
+        return TerminalMenuItemData::of($folder, self::folderLabelOf($folder))->withLine(self::folderLineOf($folder));
     }
 
     /**
@@ -630,10 +629,10 @@ final readonly class StartMenuReader
         $isCurrent = $option->key === $current;
 
         if ($isCurrent) {
-            return $option->withMark('chosen', __('terminals.menus.choice.current'));
+            return $option->withMark(MenuItemMark::Chosen, __('terminals.menus.choice.current'));
         }
 
-        return $option->withMark('option', __('terminals.menus.choice.available'));
+        return $option->withMark(MenuItemMark::Option, __('terminals.menus.choice.available'));
     }
 
     /**
@@ -641,7 +640,7 @@ final readonly class StartMenuReader
      */
     private static function programOption(AccountProvider $provider): TerminalMenuItemData
     {
-        return TerminalMenuItemData::withoutAddress($provider->key(), $provider->label(), Icon::Terminal);
+        return TerminalMenuItemData::of($provider->key(), $provider->label());
     }
 
     /**
@@ -652,7 +651,7 @@ final readonly class StartMenuReader
      */
     private static function accountOption(array $account): TerminalMenuItemData
     {
-        return TerminalMenuItemData::withoutAddress($account['key'], $account['label'], Icon::Terminal);
+        return TerminalMenuItemData::of($account['key'], $account['label']);
     }
 
     /**
@@ -660,7 +659,7 @@ final readonly class StartMenuReader
      */
     private static function modelOption(DriverModel $model): TerminalMenuItemData
     {
-        return TerminalMenuItemData::withoutAddress($model->key(), $model->key(), Icon::Terminal);
+        return TerminalMenuItemData::of($model->key(), $model->key());
     }
 
     /**
@@ -705,7 +704,7 @@ final readonly class StartMenuReader
      */
     private static function skipOption(string $choice): TerminalMenuItemData
     {
-        return TerminalMenuItemData::withoutAddress($choice, self::skipLabelOf($choice), Icon::Terminal);
+        return TerminalMenuItemData::of($choice, self::skipLabelOf($choice));
     }
 
     /**
@@ -724,7 +723,7 @@ final readonly class StartMenuReader
      */
     private static function deliveryMethodOption(DeliveryMethod $deliveryMethod): TerminalMenuItemData
     {
-        return TerminalMenuItemData::withoutAddress($deliveryMethod->value, $deliveryMethod->label(), Icon::Terminal);
+        return TerminalMenuItemData::of($deliveryMethod->value, $deliveryMethod->label());
     }
 
     /**
@@ -732,7 +731,7 @@ final readonly class StartMenuReader
      */
     private static function effortOption(DriverEffort $effort): TerminalMenuItemData
     {
-        return TerminalMenuItemData::withoutAddress($effort->key(), $effort->key(), Icon::Terminal);
+        return TerminalMenuItemData::of($effort->key(), $effort->key());
     }
 
     /**

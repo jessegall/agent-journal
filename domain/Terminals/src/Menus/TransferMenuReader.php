@@ -16,6 +16,7 @@ use App\Http\TerminalMenus\Data\MenuListData;
 use App\Http\TerminalMenus\Data\MenuNoticeData;
 use App\Http\TerminalMenus\Data\MenuProgressData;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
+use App\Http\TerminalMenus\Enums\MenuItemMark;
 use App\Http\TerminalMenus\Enums\MenuRole;
 use App\Http\TerminalMenus\Enums\MenuTarget;
 use App\Http\TerminalMenus\Menu;
@@ -199,13 +200,13 @@ final readonly class TransferMenuReader
 
         if ($choice->isChosen) {
             return self::toggleItemOf($key, $choice->path, $address)->withMark(
-                'ticked',
+                MenuItemMark::Ticked,
                 "{$choice->change} · {$choice->size}",
             );
         }
 
         return self::toggleItemOf($key, $choice->path, $address)->withMark(
-            'unticked',
+            MenuItemMark::Unticked,
             __('terminals.menus.transfer.left_out'),
         );
     }
@@ -227,13 +228,13 @@ final readonly class TransferMenuReader
 
         if ($includesHistory) {
             return self::toggleItemOf(self::HISTORY, $label, $address)->withMark(
-                'ticked',
+                MenuItemMark::Ticked,
                 __('terminals.menus.transfer.history.yes'),
             );
         }
 
         return self::toggleItemOf(self::HISTORY, $label, $address)->withMark(
-            'unticked',
+            MenuItemMark::Unticked,
             __('terminals.menus.transfer.history.no'),
         );
     }
@@ -245,7 +246,7 @@ final readonly class TransferMenuReader
     {
         $toggle = new PostChoice($address, 'transfer', $button, MenuTarget::Open);
 
-        return TerminalMenuItemData::withoutAddress($button, $label, Icon::Terminal)->onSelect($toggle);
+        return TerminalMenuItemData::of($button, $label)->onSelect($toggle);
     }
 
     /**
@@ -254,10 +255,9 @@ final readonly class TransferMenuReader
     private static function againList(): MenuListData
     {
         return Menu::list('more', [
-            TerminalMenuItemData::withoutAddress(
+            TerminalMenuItemData::of(
                 'again',
                 __('terminals.menus.transfer.again'),
-                Icon::Terminal,
             )->onSelect(new GoOn()),
         ]);
     }

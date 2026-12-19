@@ -6,7 +6,6 @@ namespace Domain\Terminals\Menus;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Enums\Icon;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\InboxResource;
@@ -108,7 +107,7 @@ final readonly class TerminalChatsMenuReader
     private static function itemOf(TerminalChat $chat, InboxResource $inbox, string $timeZone): TerminalMenuItemData
     {
         $line = self::lineOf($chat, $timeZone);
-        $item = TerminalMenuItemData::withoutAddress($chat->id, $inbox->label, Icon::Terminal)->withDetail($line);
+        $item = TerminalMenuItemData::of($chat->id, $inbox->label)->withDetail($line);
 
         return $item->onSelect(new ContinueChat($chat->id));
     }

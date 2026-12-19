@@ -6,7 +6,6 @@ namespace App\Http\TerminalMenus;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Enums\Icon;
 use App\Http\Screens\Contracts\Screen;
 use App\Http\TerminalMenus\Actions\Choose;
 use App\Http\TerminalMenus\Actions\ClearField;
@@ -115,7 +114,7 @@ abstract class TerminalMenu implements Screen
      */
     protected function item(string $key): TerminalMenuItemData
     {
-        return TerminalMenuItemData::withoutAddress($key, $this->text($key), Icon::Terminal);
+        return TerminalMenuItemData::of($key, $this->text($key));
     }
 
     /**

@@ -7,7 +7,6 @@ namespace Domain\Terminals\Menus;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
-use App\Enums\Icon;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use App\Http\Support\SetupOptionReader;
 use App\Http\TerminalMenus\Actions\OpenPage;
@@ -49,10 +48,9 @@ final readonly class ConnectionMenuReader
      */
     private function connectionItemsOf(ProjectResource $project): array
     {
-        $folder = TerminalMenuItemData::withoutAddress(
+        $folder = TerminalMenuItemData::of(
             'folder',
             __('terminals.menus.connection.folder'),
-            Icon::Terminal,
         );
 
         $programItems = array_map(self::programItemOf(...), $this->providers->all());
@@ -71,10 +69,9 @@ final readonly class ConnectionMenuReader
     {
         $isHeld = Account::query()->heldFor($provider)->exists();
 
-        $programItem = TerminalMenuItemData::withoutAddress(
+        $programItem = TerminalMenuItemData::of(
             "program-{$provider->key()}",
             $provider->label(),
-            Icon::Terminal,
         );
 
         if ($isHeld) {
@@ -92,10 +89,6 @@ final readonly class ConnectionMenuReader
         $address = url($option->href->get());
         $page = new OpenPage($address);
 
-        return TerminalMenuItemData::withoutAddress(
-            "connect-{$option->choice}",
-            $option->title,
-            $option->icon,
-        )->onSelect($page);
+        return TerminalMenuItemData::of("connect-{$option->choice}", $option->title)->onSelect($page);
     }
 }

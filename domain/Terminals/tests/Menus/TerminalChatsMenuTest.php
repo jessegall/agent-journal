@@ -6,7 +6,6 @@ namespace Domain\Terminals\Tests\Menus;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Enums\Icon;
 use App\Http\TerminalMenus\Actions\GoBack;
 use App\Http\TerminalMenus\Actions\GoOn;
 use App\Http\TerminalMenus\Actions\Move;
@@ -18,10 +17,7 @@ final class TerminalChatsMenuTest extends EngineTestCase
 {
     public function test_the_screen_lists_the_chats_as_given_and_reads_itself_again(): void
     {
-        $items = [
-            TerminalMenuItemData::withoutAddress('chat-2', 'Ada', Icon::Terminal),
-            TerminalMenuItemData::withoutAddress('chat-1', 'Grace', Icon::Terminal),
-        ];
+        $items = [TerminalMenuItemData::of('chat-2', 'Ada'), TerminalMenuItemData::of('chat-1', 'Grace')];
 
         $screen = new TerminalChatsMenu('Journal', $items)->toMenuResponse();
 

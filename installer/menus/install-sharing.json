@@ -13,40 +13,32 @@
             "key": "sharing",
             "items": [
                 {
+                    "key": "private",
+                    "label": "Keep them private",
+                    "line": "You type the path of a folder to add it.",
+                    "mark": null,
+                    "detail": null,
                     "onSelect": {
                         "type": "set_value",
                         "values": {
                             "name": "bridge",
                             "value": "off"
                         }
-                    },
-                    "key": "private",
-                    "label": "Keep them private",
-                    "line": "You type the path of a folder to add it.",
-                    "icon": "term",
-                    "mark": null,
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    }
                 },
                 {
+                    "key": "shared",
+                    "label": "Share my home folder",
+                    "line": "Read only, so you can pick folders from a list.",
+                    "mark": null,
+                    "detail": null,
                     "onSelect": {
                         "type": "set_value",
                         "values": {
                             "name": "bridge",
                             "value": "on"
                         }
-                    },
-                    "key": "shared",
-                    "label": "Share my home folder",
-                    "line": "Read only, so you can pick folders from a list.",
-                    "icon": "term",
-                    "mark": null,
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    }
                 }
             ],
             "pageSize": 0,

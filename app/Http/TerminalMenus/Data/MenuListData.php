@@ -8,7 +8,6 @@ use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Http\Data\ListPageItemData;
 use App\Http\TerminalMenus\Contracts\MenuSection;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -25,7 +24,7 @@ final class MenuListData extends JournalData implements MenuSection
 
     /**
      * @param  string  $key
-     * @param  list<ListPageItemData>  $items
+     * @param  list<TerminalMenuItemData>  $items
      * @param  int  $pageSize  the items of one page; 0 for a list that is not paged
      * @param  bool  $isChoosable  whether the cursor can stand on its rows; false for rows that only report
      * @param  Option<string>  $repeatFor  the screen value whose rows the one item is repeated for, its {row.<name>} marks
@@ -34,7 +33,7 @@ final class MenuListData extends JournalData implements MenuSection
      */
     public function __construct(
         public readonly string $key,
-        #[DataCollectionOf(ListPageItemData::class)]
+        #[DataCollectionOf(TerminalMenuItemData::class)]
         public readonly array $items,
         public readonly int $pageSize,
         public readonly bool $isChoosable,
@@ -46,7 +45,7 @@ final class MenuListData extends JournalData implements MenuSection
      * The list of the items, paged by the page size, or all shown when it is 0.
      *
      * @param  string  $key
-     * @param  list<ListPageItemData>  $items
+     * @param  list<TerminalMenuItemData>  $items
      * @param  int  $pageSize
      * @return self
      */
@@ -59,7 +58,7 @@ final class MenuListData extends JournalData implements MenuSection
      * The list of the items, each with its line under its label, for lines too long to stand beside the labels.
      *
      * @param  string  $key
-     * @param  list<ListPageItemData>  $items
+     * @param  list<TerminalMenuItemData>  $items
      * @return self
      */
     public static function withLinesBelow(string $key, array $items): self
@@ -78,7 +77,7 @@ final class MenuListData extends JournalData implements MenuSection
      * A list of one item repeated for each row of the screen value, such as the conversations running in a folder that
      * only the machine has.
      */
-    public static function repeated(string $key, string $valueName, ListPageItemData $item): self
+    public static function repeated(string $key, string $valueName, TerminalMenuItemData $item): self
     {
         return new self($key, [$item], 0, true, new Some($valueName));
     }
@@ -87,7 +86,7 @@ final class MenuListData extends JournalData implements MenuSection
      * Rows that only report, one item repeated for each row of the screen value, such as the folders only the machine
      * has.
      */
-    public static function repeatedReport(string $key, string $valueName, ListPageItemData $item): self
+    public static function repeatedReport(string $key, string $valueName, TerminalMenuItemData $item): self
     {
         return new self($key, [$item], 0, false, new Some($valueName));
     }
@@ -96,7 +95,7 @@ final class MenuListData extends JournalData implements MenuSection
      * Rows that only report what they found, which the cursor passes by.
      *
      * @param  string  $key
-     * @param  list<ListPageItemData>  $items
+     * @param  list<TerminalMenuItemData>  $items
      * @return self
      */
     public static function reporting(string $key, array $items): self

@@ -16,34 +16,26 @@
             "consequence": "They replace the files in this folder. The ones they replace are kept outside it.",
             "items": [
                 {
-                    "onSelect": {
-                        "type": "cancel",
-                        "values": []
-                    },
                     "key": "keep",
                     "label": "Keep mine",
                     "line": null,
-                    "icon": "term",
                     "mark": null,
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    "detail": null,
+                    "onSelect": {
+                        "type": "cancel",
+                        "values": []
+                    }
                 },
                 {
-                    "onSelect": {
-                        "type": "go_on",
-                        "values": []
-                    },
                     "key": "move",
                     "label": "Get the files",
                     "line": null,
-                    "icon": "term",
                     "mark": null,
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    "detail": null,
+                    "onSelect": {
+                        "type": "go_on",
+                        "values": []
+                    }
                 }
             ]
         },

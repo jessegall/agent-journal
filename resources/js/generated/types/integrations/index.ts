@@ -1,4 +1,4 @@
-import { SetupStepLayoutData, DialogPageData, PageComponentData, StepLineData, SetupHeaderData, Icon, PageActionData, CreationFormData, MenuReferenceData, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderLineData } from '../core';
+import { SetupStepLayoutData, DialogPageData, PageComponentData, StepLineData, SetupHeaderData, Icon, PageActionData, CreationFormData, IconMark, MenuReferenceData, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderLineData } from '../core';
 import { ProjectResource } from '../projects';
 export type AddGithubAccountsPage = {
 layout?: SetupStepLayoutData,
@@ -176,7 +176,7 @@ readonly key: string,
 readonly label: string,
 readonly line: string | null,
 readonly icon: Icon,
-readonly mark: string | null,
+readonly mark: IconMark | null,
 readonly markLabel: string | null,
 readonly contextMenu: MenuReferenceData | null,
 readonly actions: PageActionData[],

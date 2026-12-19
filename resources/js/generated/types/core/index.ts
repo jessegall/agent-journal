@@ -778,7 +778,7 @@ readonly key: string,
 readonly label: string,
 readonly line: string | null,
 readonly icon: Icon,
-readonly mark: string | null,
+readonly mark: IconMark | null,
 readonly markLabel: string | null,
 readonly contextMenu: MenuReferenceData | null,
 readonly actions: PageActionData[],
@@ -1002,7 +1002,7 @@ readonly key: string,
 readonly label: string,
 readonly line: string | null,
 readonly icon: Icon,
-readonly mark: string | null,
+readonly mark: IconMark | null,
 readonly markLabel: string | null,
 readonly contextMenu: MenuReferenceData | null,
 readonly actions: PageActionData[],
@@ -1160,6 +1160,7 @@ readonly shortcut: string | null,
 readonly display: MenuItemDisplay | null,
 };
 export type MenuItemDisplay = 'collapsed' | 'expanded';
+export type MenuItemMark = 'chosen' | 'option' | 'ticked' | 'unticked' | 'done' | 'running' | 'waiting' | 'failed';
 export type MenuKeyData = {
 readonly key: string,
 readonly input: string[],
@@ -1176,7 +1177,7 @@ readonly keys: MenuKeyData[],
 export type MenuListData = {
 type: string,
 readonly key: string,
-readonly items: ListPageItemData[],
+readonly items: TerminalMenuItemData[],
 readonly pageSize: number,
 readonly isChoosable: boolean,
 readonly repeatFor: string | null,
@@ -1240,7 +1241,7 @@ readonly steps: MenuStepData[],
 export type MenuTabsData = {
 type: string,
 readonly key: string,
-readonly tabItems: ListPageItemData[],
+readonly tabItems: TerminalMenuItemData[],
 readonly openKey: string,
 };
 export type MenuTarget = 'above' | 'open' | 'first';
@@ -2197,17 +2198,12 @@ readonly version: string,
 readonly isUpdating: boolean,
 };
 export type TerminalMenuItemData = {
-onSelect: Record<string, any>,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
-readonly icon: Icon,
 readonly mark: string | null,
-readonly markLabel: string | null,
-readonly contextMenu: MenuReferenceData | null,
-readonly actions: PageActionData[],
-readonly usageBar?: UsageData,
-readonly href: string | null,
+readonly detail: string | null,
+readonly onSelect: Record<string, any>,
 };
 export type TerminalProcessStartData = {
 readonly process: string,

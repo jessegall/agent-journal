@@ -8,7 +8,6 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Data\CreationFieldData;
-use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageNoticeData;
 use App\Http\TerminalMenus\Actions\Cancel;
 use App\Http\TerminalMenus\Actions\Choose;
@@ -166,7 +165,7 @@ final class Menu
      * Rows that only report what was found, such as the checks of an installation; the cursor passes them by.
      *
      * @param  string  $key
-     * @param  list<ListPageItemData>  $items
+     * @param  list<TerminalMenuItemData>  $items
      * @return MenuListData
      */
     public static function report(string $key, array $items): MenuListData
@@ -177,7 +176,7 @@ final class Menu
     /**
      * Rows that only report, one item repeated for each row of the screen value of that name.
      */
-    public static function repeatedReport(string $key, string $valueName, ListPageItemData $item): MenuListData
+    public static function repeatedReport(string $key, string $valueName, TerminalMenuItemData $item): MenuListData
     {
         return MenuListData::repeatedReport($key, $valueName, $item);
     }
@@ -198,7 +197,7 @@ final class Menu
      * A list of the items, all shown.
      *
      * @param  string  $key
-     * @param  list<ListPageItemData>  $items
+     * @param  list<TerminalMenuItemData>  $items
      * @return MenuListData
      */
     public static function list(string $key, array $items): MenuListData
@@ -210,7 +209,7 @@ final class Menu
      * A list of the items, each with its line in Muted under its label.
      *
      * @param  string  $key
-     * @param  list<ListPageItemData>  $items
+     * @param  list<TerminalMenuItemData>  $items
      * @return MenuListData
      */
     public static function listWithLinesBelow(string $key, array $items): MenuListData
@@ -222,7 +221,7 @@ final class Menu
      * A list of one item repeated for each row of the screen value of that name, its {row.<name>} marks filled from the
      * row.
      */
-    public static function repeatedList(string $key, string $valueName, ListPageItemData $item): MenuListData
+    public static function repeatedList(string $key, string $valueName, TerminalMenuItemData $item): MenuListData
     {
         return MenuListData::repeated($key, $valueName, $item);
     }
@@ -231,7 +230,7 @@ final class Menu
      * A list of the items shown one page at a time.
      *
      * @param  string  $key
-     * @param  list<ListPageItemData>  $items
+     * @param  list<TerminalMenuItemData>  $items
      * @return MenuListData
      */
     public static function pagedList(string $key, array $items): MenuListData
@@ -295,7 +294,7 @@ final class Menu
      * Tabs, with the one of the key open.
      *
      * @param  string  $key
-     * @param  list<ListPageItemData>  $tabItems
+     * @param  list<TerminalMenuItemData>  $tabItems
      * @param  string  $openKey
      * @return MenuTabsData
      */

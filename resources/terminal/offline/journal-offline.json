@@ -22,34 +22,26 @@
             "key": "offline",
             "items": [
                 {
-                    "onSelect": {
-                        "type": "try_again",
-                        "values": []
-                    },
                     "key": "retry",
                     "label": "Try again",
                     "line": null,
-                    "icon": "term",
                     "mark": null,
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    "detail": null,
+                    "onSelect": {
+                        "type": "try_again",
+                        "values": []
+                    }
                 },
                 {
-                    "onSelect": {
-                        "type": "quit",
-                        "values": []
-                    },
                     "key": "quit",
                     "label": "Quit",
                     "line": null,
-                    "icon": "term",
                     "mark": null,
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    "detail": null,
+                    "onSelect": {
+                        "type": "quit",
+                        "values": []
+                    }
                 }
             ],
             "pageSize": 0,

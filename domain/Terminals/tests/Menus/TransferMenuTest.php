@@ -7,7 +7,6 @@ namespace Domain\Terminals\Tests\Menus;
 use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Enums\Icon;
 use App\Http\TerminalMenus\Actions\Choose;
 use App\Http\TerminalMenus\Actions\GoBack;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
@@ -19,7 +18,7 @@ final class TransferMenuTest extends EngineTestCase
 {
     public function test_a_step_with_items_to_choose_offers_enter_and_back(): void
     {
-        $items = [TerminalMenuItemData::withoutAddress('file', 'a.txt', Icon::Terminal)];
+        $items = [TerminalMenuItemData::of('file', 'a.txt')];
         $menu = new TransferMenu('Send', 'line', [Menu::list('files', $items)], ['id' => '7'], new Some('/terminal/menus/v1/transfer'));
 
         $screen = $menu->toMenuResponse();

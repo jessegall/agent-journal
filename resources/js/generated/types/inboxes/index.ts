@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, MenuReferenceData, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ScrollListData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, DriverRunResource, DriverRunHookCallResource } from '../core';
+import { PageActionData, CreationFormData, Icon, IconMark, MenuReferenceData, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ScrollListData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, DriverRunResource, DriverRunHookCallResource } from '../core';
 export type CreateInboxData = {
 readonly label: string,
 };
@@ -29,7 +29,7 @@ readonly key: string,
 readonly label: string,
 readonly line: string | null,
 readonly icon: Icon,
-readonly mark: string | null,
+readonly mark: IconMark | null,
 readonly markLabel: string | null,
 readonly contextMenu: MenuReferenceData | null,
 readonly actions: PageActionData[],

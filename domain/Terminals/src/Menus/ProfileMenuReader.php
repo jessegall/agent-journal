@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Terminals\Menus;
 
 use App\Engine\Options\None;
-use App\Enums\Icon;
 use App\Http\TerminalMenus\Actions\FetchMenu;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Enums\MenuTarget;
@@ -57,11 +56,7 @@ final readonly class ProfileMenuReader
         $address = $this->tabs->startAddressOf($withoutProfile);
         $start = new FetchMenu($address, MenuTarget::First);
 
-        return TerminalMenuItemData::withoutAddress(
-            self::NO_PROFILE,
-            __('terminals.menus.profile.none'),
-            Icon::IdCard,
-        )->onSelect($start);
+        return TerminalMenuItemData::of(self::NO_PROFILE, __('terminals.menus.profile.none'))->onSelect($start);
     }
 
     /**
@@ -71,7 +66,7 @@ final readonly class ProfileMenuReader
     {
         $address = $this->tabs->startAddressOf(self::chosen($profile, $selection));
         $start = new FetchMenu($address, MenuTarget::First);
-        $option = TerminalMenuItemData::withoutAddress($profile->id, $profile->name, Icon::IdCard)->onSelect($start);
+        $option = TerminalMenuItemData::of($profile->id, $profile->name)->onSelect($start);
         $isCurrent = $selection->tabChoice(ProfileMenu::KEY)->select($profile->id)->isDefined();
 
         if ($isCurrent) {

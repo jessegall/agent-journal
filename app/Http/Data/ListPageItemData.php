@@ -9,6 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
+use App\Http\Enums\IconMark;
 use App\Http\Menus\Contracts\Contextual;
 use App\Http\Menus\Data\MenuReferenceData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -28,7 +29,7 @@ class ListPageItemData extends JournalData implements Contextual
      * @param  string  $label
      * @param  Option<string>  $line
      * @param  Icon  $icon
-     * @param  Option<string>  $mark
+     * @param  Option<IconMark>  $mark
      * @param  Option<string>  $markLabel
      * @param  Option<MenuReferenceData>  $contextMenu
      * @param  list<PageActionData>  $actions
@@ -58,18 +59,6 @@ class ListPageItemData extends JournalData implements Contextual
             'key' => $key,
             'label' => $label,
             'href' => $href,
-            'icon' => $icon,
-        ]);
-    }
-
-    /**
-     * An item with its key, label and icon that opens no page, such as a row of a terminal screen, and no line yet.
-     */
-    public static function withoutAddress(string $key, string $label, Icon $icon): static
-    {
-        return static::from([
-            'key' => $key,
-            'label' => $label,
             'icon' => $icon,
         ]);
     }
@@ -109,20 +98,12 @@ class ListPageItemData extends JournalData implements Contextual
     /**
      * The item with a mark on its icon, such as busy for an unread notification, and the word that reads it.
      */
-    public function withMark(string $mark, string $label): static
+    public function withMark(IconMark $mark, string $label): static
     {
         return clone ($this, [
             'mark' => new Some($mark),
             'markLabel' => new Some($label),
         ]);
-    }
-
-    /**
-     * The item with a mark on its icon and no word that reads it, such as a state a screen fills in.
-     */
-    public function withMarkOnly(string $mark): static
-    {
-        return clone ($this, ['mark' => new Some($mark)]);
     }
 
     /**

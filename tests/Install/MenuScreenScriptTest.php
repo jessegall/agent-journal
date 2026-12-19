@@ -101,13 +101,13 @@ final class MenuScreenScriptTest extends EngineTestCase
                 'key' => 'first',
                 'label' => 'First',
                 'line' => 'Under first',
-                'markLabel' => null,
+                'detail' => null,
             ],
             [
                 'key' => 'second',
                 'label' => 'Second',
                 'line' => 'Under second',
-                'markLabel' => null,
+                'detail' => null,
             ],
         ];
 
@@ -140,7 +140,7 @@ final class MenuScreenScriptTest extends EngineTestCase
             'key' => 'only',
             'label' => 'Only',
             'line' => $line,
-            'markLabel' => null,
+            'detail' => null,
         ]];
 
         $list = [
@@ -842,7 +842,7 @@ final class MenuScreenScriptTest extends EngineTestCase
 
         $this->assertSame(['/chats/a', '/chats/b'], array_column($items, 'key'));
         $this->assertSame(['claude', 'codex'], array_column($items, 'label'));
-        $this->assertStringContainsString('10:40', $items[1]['markLabel']);
+        $this->assertStringContainsString('10:40', $items[1]['detail']);
     }
 
     public function test_the_server_choice_has_one_item_for_each_linked_journal_that_chooses_it(): void
@@ -1004,7 +1004,7 @@ final class MenuScreenScriptTest extends EngineTestCase
             'key' => $key,
             'label' => $label,
             'line' => null,
-            'markLabel' => $detail,
+            'detail' => $detail,
         ];
     }
 

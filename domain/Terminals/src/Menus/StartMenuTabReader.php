@@ -80,6 +80,6 @@ final readonly class StartMenuTabReader
         $address = route($tab::route(), $selection->values(), false);
         $tabScreen = new FetchMenu($address, $target);
 
-        return TerminalMenuItemData::withoutAddress($tab::key(), $tab::label(), $tab::icon())->onSelect($tabScreen);
+        return TerminalMenuItemData::of($tab::key(), $tab::label())->onSelect($tabScreen);
     }
 }

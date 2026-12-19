@@ -16,34 +16,26 @@
             "consequence": "They replace the files your journal has.",
             "items": [
                 {
-                    "onSelect": {
-                        "type": "cancel",
-                        "values": []
-                    },
                     "key": "keep",
                     "label": "Keep the journal's",
                     "line": null,
-                    "icon": "term",
                     "mark": null,
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    "detail": null,
+                    "onSelect": {
+                        "type": "cancel",
+                        "values": []
+                    }
                 },
                 {
-                    "onSelect": {
-                        "type": "go_on",
-                        "values": []
-                    },
                     "key": "move",
                     "label": "Send my files",
                     "line": null,
-                    "icon": "term",
                     "mark": null,
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    "detail": null,
+                    "onSelect": {
+                        "type": "go_on",
+                        "values": []
+                    }
                 }
             ]
         },

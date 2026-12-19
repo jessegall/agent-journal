@@ -4,43 +4,92 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Data;
 
+use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Enums\Icon;
-use App\Http\Data\ListPageItemData;
 use App\Http\TerminalMenus\Actions\MenuAction;
+use App\Http\TerminalMenus\Enums\MenuItemMark;
 
 /**
- * A row of a terminal screen: a list item with what choosing it does, as plain JSON the shell's menu library runs.
+ * A row of a terminal menu: its label, its line, the detail at its right edge, its mark and what choosing it does.
  */
-final class TerminalMenuItemData extends ListPageItemData
+final class TerminalMenuItemData extends JournalData
 {
     /**
-     * What choosing the row does: the action's type and values; empty for a row that only reports.
-     *
-     * @var array<string, mixed>
+     * @param  string  $key
+     * @param  string  $label
+     * @param  Option<string>  $line
+     * @param  Option<string>  $mark  a mark, or the screen value that holds one
+     * @param  Option<string>  $detail
+     * @param  array<string, mixed>  $onSelect  the action's type and values; empty for a row that only reports
      */
-    public array $onSelect = [];
+    public function __construct(
+        public readonly string $key,
+        public readonly string $label,
+        public readonly Option $line,
+        public readonly Option $mark,
+        public readonly Option $detail,
+        public readonly array $onSelect,
+    ) {}
+
+    /**
+     * A row with its key and its label.
+     */
+    public static function of(string $key, string $label): self
+    {
+        return self::from([
+            'key' => $key,
+            'label' => $label,
+        ]);
+    }
 
     /**
      * A row with its line under the label and what choosing it does.
      */
-    public static function choosing(string $key, string $label, string $line, MenuAction $action): static
+    public static function choosing(string $key, string $label, string $line, MenuAction $action): self
     {
-        return self::withoutAddress($key, $label, Icon::Terminal)->withLine($line)->onSelect($action);
+        return self::of($key, $label)->withLine($line)->onSelect($action);
     }
 
     /**
-     * The item with a detail at its right edge, such as when it was last used.
+     * The row with a line.
      */
-    public function withDetail(string $detail): static
+    public function withLine(string $line): self
     {
-        return clone ($this, ['markLabel' => new Some($detail)]);
+        return clone ($this, ['line' => new Some($line)]);
+    }
+
+    /**
+     * The row with a detail at its right edge, such as when it was last used.
+     */
+    public function withDetail(string $detail): self
+    {
+        return clone ($this, ['detail' => new Some($detail)]);
+    }
+
+    /**
+     * The row with its mark and the words that read it at its right edge.
+     */
+    public function withMark(MenuItemMark $mark, string $detail): self
+    {
+        return clone ($this, [
+            'mark' => new Some($mark->value),
+            'detail' => new Some($detail),
+        ]);
+    }
+
+    /**
+     * The row with the mark the scripts fill in under a name of the screen's values.
+     */
+    public function withMarkOf(string $valueName): self
+    {
+        return clone ($this, ['mark' => new Some("{state.{$valueName}}")]);
     }
 
     /**
      * The row with what choosing it does.
      */
-    public function onSelect(MenuAction $action): static
+    public function onSelect(MenuAction $action): self
     {
         return clone ($this, ['onSelect' => $action->selection()]);
     }

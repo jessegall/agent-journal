@@ -16,67 +16,49 @@
                     "key": "docker",
                     "label": "Docker",
                     "line": "{state.found_docker}",
-                    "icon": "term",
                     "mark": "{state.state_docker}",
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    "detail": null,
+                    "onSelect": []
                 },
                 {
                     "key": "docker_running",
                     "label": "Docker is running",
                     "line": "{state.found_docker_running}",
-                    "icon": "term",
                     "mark": "{state.state_docker_running}",
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    "detail": null,
+                    "onSelect": []
                 },
                 {
                     "key": "version",
                     "label": "Docker version",
                     "line": "{state.found_version}",
-                    "icon": "term",
                     "mark": "{state.state_version}",
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    "detail": null,
+                    "onSelect": []
                 },
                 {
                     "key": "address",
                     "label": "Web address",
                     "line": "{state.found_address}",
-                    "icon": "term",
                     "mark": "{state.state_address}",
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    "detail": null,
+                    "onSelect": []
                 },
                 {
                     "key": "space",
                     "label": "Disk space",
                     "line": "{state.found_space}",
-                    "icon": "term",
                     "mark": "{state.state_space}",
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    "detail": null,
+                    "onSelect": []
                 },
                 {
                     "key": "earlier",
                     "label": "Earlier installation",
                     "line": "{state.found_earlier}",
-                    "icon": "term",
                     "mark": "{state.state_earlier}",
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    "detail": null,
+                    "onSelect": []
                 }
             ],
             "pageSize": 0,

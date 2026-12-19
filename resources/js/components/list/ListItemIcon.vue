@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import Icon, { type IconName } from "@components/icon/Icon.vue";
 import IconStatusMark from "@components/icon/IconStatusMark.vue";
-import type { IconStatus } from "@components/icon/iconStatus";
+import type { IconMark } from "@/generated/types/core";
 
 /**
  * The icon a list row or a card leads with, in its square tile, with the state as a small round mark on its corner,
@@ -12,7 +12,7 @@ import type { IconStatus } from "@components/icon/iconStatus";
 
 defineProps<{
     name: IconName;
-    mark?: IconStatus | null;
+    mark?: IconMark | null;
     markLabel?: string;
     tone?: "danger";
     size?: "sm";

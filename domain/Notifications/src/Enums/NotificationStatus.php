@@ -7,6 +7,7 @@ namespace Domain\Notifications\Enums;
 use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Engine\Domains\Concerns\StaysEnded;
 use App\Http\Data\ListPageItemData;
+use App\Http\Enums\IconMark;
 use App\Http\Enums\StateTone;
 
 /**
@@ -48,7 +49,7 @@ enum NotificationStatus: string
     public function markOn(ListPageItemData $item): ListPageItemData
     {
         return match ($this) {
-            self::Unread => $item->withMark('busy', $this->label()),
+            self::Unread => $item->withMark(IconMark::Busy, $this->label()),
             self::Read => $item,
         };
     }

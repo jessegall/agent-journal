@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
-use App\Enums\Icon;
-use App\Http\Data\ListPageItemData;
 use App\Http\TerminalMenus\Actions\GoOn;
 use App\Http\TerminalMenus\Actions\Quit;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Override;
@@ -62,10 +61,10 @@ final class InstallRequirementsMenu extends TerminalMenu
     /**
      * A requirement's row: its label, and what the installer found, filled in under found_<name>.
      */
-    private static function requirementOf(string $name, string $label): ListPageItemData
+    private static function requirementOf(string $name, string $label): TerminalMenuItemData
     {
-        return ListPageItemData::withoutAddress($name, $label, Icon::Terminal)
+        return TerminalMenuItemData::of($name, $label)
             ->withLine("{state.found_{$name}}")
-            ->withMarkOnly("{state.state_{$name}}");
+            ->withMarkOf("state_{$name}");
     }
 }

@@ -13,16 +13,12 @@
             "key": "running",
             "items": [
                 {
-                    "onSelect": [],
                     "key": "{row.key}",
                     "label": "{row.program}",
                     "line": null,
-                    "icon": "term",
                     "mark": null,
-                    "markLabel": "Started {row.started}",
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    "detail": "Started {row.started}",
+                    "onSelect": []
                 }
             ],
             "pageSize": 0,

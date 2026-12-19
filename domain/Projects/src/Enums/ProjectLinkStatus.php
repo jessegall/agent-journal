@@ -6,6 +6,7 @@ namespace Domain\Projects\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Http\Data\ListPageItemData;
+use App\Http\Enums\IconMark;
 use App\Http\Enums\StateTone;
 
 /**
@@ -45,8 +46,8 @@ enum ProjectLinkStatus: string
     public function markOn(ListPageItemData $item): ListPageItemData
     {
         return match ($this) {
-            self::Waiting => $item->withMark('busy', $this->label()),
-            self::Linked => $item->withMark('local', $this->label()),
+            self::Waiting => $item->withMark(IconMark::Busy, $this->label()),
+            self::Linked => $item->withMark(IconMark::Local, $this->label()),
         };
     }
 }

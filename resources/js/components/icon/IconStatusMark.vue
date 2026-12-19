@@ -2,7 +2,7 @@
 import Icon from "@components/icon/Icon.vue";
 import Spinner from "@components/feedback/Spinner.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
-import type { IconStatus } from "./iconStatus";
+import type { IconMark } from "@/generated/types/core";
 
 /**
  * A round mark on the corner of an icon's tile, half the tile's width so it grows and shrinks with it, saying where
@@ -14,7 +14,7 @@ import type { IconStatus } from "./iconStatus";
 
 withDefaults(
     defineProps<{
-        status: IconStatus;
+        status: IconMark;
         label?: string;
     }>(),
     {
@@ -22,7 +22,7 @@ withDefaults(
     },
 );
 
-const FILLS: Record<IconStatus, string> = {
+const FILLS: Record<IconMark, string> = {
     locked: "bg-bg text-text-2",
     busy: "bg-bg",
     waiting: "bg-tone-warn text-bg",

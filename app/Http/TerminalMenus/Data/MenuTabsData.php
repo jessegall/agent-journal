@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\TerminalMenus\Data;
 
 use App\Engine\Data\JournalData;
-use App\Http\Data\ListPageItemData;
 use App\Http\TerminalMenus\Contracts\MenuSection;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -22,12 +21,12 @@ final class MenuTabsData extends JournalData implements MenuSection
 
     /**
      * @param  string  $key
-     * @param  list<ListPageItemData>  $tabItems
+     * @param  list<TerminalMenuItemData>  $tabItems
      * @param  string  $openKey
      */
     public function __construct(
         public readonly string $key,
-        #[DataCollectionOf(ListPageItemData::class)]
+        #[DataCollectionOf(TerminalMenuItemData::class)]
         public readonly array $tabItems,
         public readonly string $openKey,
     ) {}
@@ -36,7 +35,7 @@ final class MenuTabsData extends JournalData implements MenuSection
      * The tabs, the one of the key open.
      *
      * @param  string  $key
-     * @param  list<ListPageItemData>  $tabItems
+     * @param  list<TerminalMenuItemData>  $tabItems
      * @param  string  $openKey
      * @return self
      */

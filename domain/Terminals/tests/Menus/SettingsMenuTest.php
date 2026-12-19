@@ -6,7 +6,6 @@ namespace Domain\Terminals\Tests\Menus;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Enums\Icon;
 use App\Http\TerminalMenus\Actions\Edit;
 use App\Http\TerminalMenus\Actions\GoBack;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
@@ -18,7 +17,7 @@ final class SettingsMenuTest extends EngineTestCase
 {
     public function test_the_screen_lists_its_items_and_sends_the_chosen_values_back(): void
     {
-        $item = TerminalMenuItemData::withoutAddress('model', 'Model', Icon::Terminal);
+        $item = TerminalMenuItemData::of('model', 'Model');
         $chosen = ['model' => 'opus'];
 
         $screen = new SettingsMenu('Ada', 'Claude', [$item], $chosen, 'off')->toMenuResponse();

@@ -1,4 +1,4 @@
-import { Icon, DriverMarkData, ReaderSettingData, MenuReferenceData, UsageData, MenuItemData, RecordCardData, TextBlockData, DriverRunFileChangeResource, PagePanelData, PageActionData, ProcessResource, DriverRunHookCallResource, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ChildScreenTabData, ProjectLocationData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, RecordCardStatus, PageComponentData, RecordCardValueData, IconMark, FolderMode, CreationFormData, FilePreviewData, ProjectChoiceData, CreationOptionData, LocalProjectStartData } from '../core';
+import { Icon, DriverMarkData, ReaderSettingData, MenuReferenceData, UsageData, MenuItemData, RecordCardData, TextBlockData, DriverRunFileChangeResource, PagePanelData, IconMark, PageActionData, ProcessResource, DriverRunHookCallResource, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ChildScreenTabData, ProjectLocationData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, RecordCardStatus, PageComponentData, RecordCardValueData, FolderMode, CreationFormData, FilePreviewData, ProjectChoiceData, CreationOptionData, LocalProjectStartData } from '../core';
 import { MessageResource, InboxResource } from '../inboxes';
 import { CreateProfileData } from '../profiles';
 export type CardSupport = {
@@ -168,7 +168,7 @@ readonly key: string,
 readonly label: string,
 readonly line: string | null,
 readonly icon: Icon,
-readonly mark: string | null,
+readonly mark: IconMark | null,
 readonly markLabel: string | null,
 readonly contextMenu: MenuReferenceData | null,
 readonly actions: PageActionData[],

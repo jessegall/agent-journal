@@ -6,6 +6,7 @@ namespace App\Http\Data;
 
 use App\Engine\Options\Option;
 use App\Enums\Icon;
+use App\Http\Enums\IconMark;
 use App\Http\Menus\Data\MenuReferenceData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -22,7 +23,7 @@ final class GalleryTileData extends ListPageItemData
      * @param  FilePreviewData  $thumbnail
      * @param  list<PageActionData>  $actions
      * @param  Option<string>  $line
-     * @param  Option<string>  $mark
+     * @param  Option<IconMark>  $mark
      * @param  Option<string>  $markLabel
      * @param  Option<MenuReferenceData>  $contextMenu
      * @param  Option<string>  $href

@@ -20,34 +20,26 @@
             "key": "start",
             "items": [
                 {
-                    "onSelect": {
-                        "type": "start",
-                        "values": []
-                    },
                     "key": "start",
                     "label": "Start Docker",
                     "line": null,
-                    "icon": "term",
                     "mark": null,
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    "detail": null,
+                    "onSelect": {
+                        "type": "start",
+                        "values": []
+                    }
                 },
                 {
-                    "onSelect": {
-                        "type": "close",
-                        "values": []
-                    },
                     "key": "close",
                     "label": "Not now",
                     "line": null,
-                    "icon": "term",
                     "mark": null,
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    "detail": null,
+                    "onSelect": {
+                        "type": "close",
+                        "values": []
+                    }
                 }
             ],
             "pageSize": 0,

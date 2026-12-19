@@ -22,6 +22,6 @@ final class ImageListItemData extends ListPageItemData
 
         return self::of($named->profileId, $named->name, Icon::Layers, $named->href)
             ->withLine($named->image->listLine())
-            ->withMark($status->mark()->value, $status->label());
+            ->withMark($status->mark(), $status->label());
     }
 }

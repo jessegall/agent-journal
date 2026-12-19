@@ -31,6 +31,7 @@ use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\CallableMethodReader;
 use Tools\Refactoring\PHP\Support\AllowsEveryFile;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\FollowedMethodValidator;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TypeFamilyIndex;
 
@@ -77,14 +78,14 @@ final class UnusedParameterRemover extends RefactorTool
 
                 foreach ($class->getMethods() as $method) {
                     $isKept = $method->stmts === null || self::isRoutedByItsParameters($method) || in_array($method->name->toString(), $passed, true)
-                        || self::isDeclaredAbove($tree, $class, $method->name->toString());
+                        || self::isDeclaredAbove($tree, $class, $method);
 
                     if ($isKept) {
                         continue;
                     }
 
                     $hasUnread = array_any($method->params, static fn (Param $parameter): bool => ! self::isRead($method, $parameter));
-                    $untied = $hasUnread ? self::untiedCallsOf($tree, [$method->name->toString()]) : [];
+                    $untied = $hasUnread && ! $method->isStatic() ? self::untiedCallsOf($tree, [$method->name->toString()]) : [];
 
                     foreach (array_reverse($method->params, true) as $index => $parameter) {
                         if (self::isRead($method, $parameter)) {
@@ -137,7 +138,7 @@ final class UnusedParameterRemover extends RefactorTool
                 foreach ($type->getMethods() as $method) {
                     $methodName = $method->name->toString();
 
-                    if ($method->stmts === null && $isContract && ! self::isDeclaredAbove($tree, $type, $methodName)) {
+                    if ($method->stmts === null && $isContract && ! self::isDeclaredAbove($tree, $type, $method)) {
                         $declarations[$name->get()][$methodName] = [$file, $method];
                     }
 
@@ -494,7 +495,7 @@ final class UnusedParameterRemover extends RefactorTool
      * Whether a type above the class or interface declares the method, at any depth; a type outside the tree may
      * declare it, so it counts.
      */
-    private static function isDeclaredAbove(CodebaseTree $tree, ClassLike $class, string $method): bool
+    private static function isDeclaredAbove(CodebaseTree $tree, ClassLike $class, ClassMethod $method): bool
     {
         $above = match (true) {
             $class instanceof Class_ => [...($class->extends === null ? [] : [$class->extends]), ...$class->implements],
@@ -505,7 +506,15 @@ final class UnusedParameterRemover extends RefactorTool
         foreach ($above as $name) {
             $declaration = $tree->classDeclaration(self::fullNameOf($name));
 
-            if ($declaration === null || $declaration->getMethod($method) !== null) {
+            if ($declaration === null && self::isFillingInVendorMethod($method)) {
+                return true;
+            }
+
+            if ($declaration === null) {
+                continue;
+            }
+
+            if ($declaration->getMethod($method->name->toString()) !== null) {
                 return true;
             }
 
@@ -515,6 +524,14 @@ final class UnusedParameterRemover extends RefactorTool
         }
 
         return false;
+    }
+
+    /**
+     * Whether the method fills in one of a vendor's class: it is marked as an override, or it is a constructor.
+     */
+    private static function isFillingInVendorMethod(ClassMethod $method): bool
+    {
+        return $method->name->toString() === '__construct' || FollowedMethodValidator::hasAttribute($method->attrGroups, 'Override');
     }
 
     /**
@@ -609,6 +626,11 @@ final class UnusedParameterRemover extends RefactorTool
                         'A parameter no implementation of an abstract method reads goes from the whole family and its calls.',
                         new UnusedParameterRemover(),
                         ['tests/Fixtures/RefactorTools/RemoveUnusedParameters/ShelfLabels.php'],
+                    ),
+                    new ToolFixtureCase(
+                        'A method of a class with a vendor parent loses its unused parameter, unless it overrides the vendor.',
+                        new UnusedParameterRemover(),
+                        ['tests/Fixtures/RefactorTools/RemoveUnusedParameters/ShelfRow.php'],
                     ),
                 ];
             }

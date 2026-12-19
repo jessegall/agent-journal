@@ -6,7 +6,6 @@ namespace Domain\Terminals\Tests\Menus;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Enums\Icon;
 use App\Http\TerminalMenus\Actions\GoBack;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Enums\MenuRole;
@@ -76,7 +75,7 @@ final class StartMenuTest extends EngineTestCase
         return new StartSettings(
             journalName: 'Journal',
             projectName: 'Project',
-            choiceItems: [TerminalMenuItemData::withoutAddress('program', 'Program', Icon::Terminal)],
+            choiceItems: [TerminalMenuItemData::of('program', 'Program')],
             keys: [new GoBack()],
             notices: [],
             values: [

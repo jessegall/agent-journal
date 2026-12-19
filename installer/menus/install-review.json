@@ -21,34 +21,26 @@
             "key": "choices",
             "items": [
                 {
-                    "onSelect": {
-                        "type": "go_back",
-                        "values": []
-                    },
                     "key": "keep",
                     "label": "Keep it",
                     "line": null,
-                    "icon": "term",
                     "mark": null,
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    "detail": null,
+                    "onSelect": {
+                        "type": "go_back",
+                        "values": []
+                    }
                 },
                 {
-                    "onSelect": {
-                        "type": "go_on",
-                        "values": []
-                    },
                     "key": "delete",
                     "label": "Delete it and replace the journal",
                     "line": null,
-                    "icon": "term",
                     "mark": null,
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    "detail": null,
+                    "onSelect": {
+                        "type": "go_on",
+                        "values": []
+                    }
                 }
             ],
             "pageSize": 0,

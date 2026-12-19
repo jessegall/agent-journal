@@ -21,38 +21,30 @@
             "key": "docker",
             "items": [
                 {
+                    "key": "install",
+                    "label": "Yes, install it for me",
+                    "line": null,
+                    "mark": null,
+                    "detail": null,
                     "onSelect": {
                         "type": "run_step",
                         "values": {
                             "step": "installer/steps/install-docker.sh"
                         }
-                    },
-                    "key": "install",
-                    "label": "Yes, install it for me",
-                    "line": null,
-                    "icon": "term",
-                    "mark": null,
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    }
                 },
                 {
+                    "key": "guide",
+                    "label": "No, I will install it myself",
+                    "line": null,
+                    "mark": null,
+                    "detail": null,
                     "onSelect": {
                         "type": "run_step",
                         "values": {
                             "step": "installer/steps/docker-guide.sh"
                         }
-                    },
-                    "key": "guide",
-                    "label": "No, I will install it myself",
-                    "line": null,
-                    "icon": "term",
-                    "mark": null,
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    }
                 }
             ],
             "pageSize": 0,

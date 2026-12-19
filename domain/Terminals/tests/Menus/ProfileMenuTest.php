@@ -7,7 +7,6 @@ namespace Domain\Terminals\Tests\Menus;
 use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Enums\Icon;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use Domain\Projects\ProjectsApi;
 use Domain\Terminals\Dto\StartMenuTabFrame;
@@ -20,10 +19,7 @@ final class ProfileMenuTest extends EngineTestCase
     {
         $frame = new StartMenuTabFrame('Journal', []);
 
-        $profileItems = [
-            TerminalMenuItemData::withoutAddress('none', 'None', Icon::Terminal),
-            TerminalMenuItemData::withoutAddress('reviewer', 'Reviewer', Icon::Terminal),
-        ];
+        $profileItems = [TerminalMenuItemData::of('none', 'None'), TerminalMenuItemData::of('reviewer', 'Reviewer')];
 
         $screen = new ProfileMenu($frame, $profileItems)->toMenuResponse();
 

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
-use App\Enums\Icon;
 use App\Http\TerminalMenus\Actions\Choose;
 use App\Http\TerminalMenus\Actions\ChooseServer;
 use App\Http\TerminalMenus\Actions\Move;
@@ -58,6 +57,6 @@ final class ChooseServerMenu extends TerminalMenu
      */
     private function serverItem(): TerminalMenuItemData
     {
-        return TerminalMenuItemData::withoutAddress('{row.name}', '{row.name}', Icon::Terminal)->onSelect(new ChooseServer('{row.name}'));
+        return TerminalMenuItemData::of('{row.name}', '{row.name}')->onSelect(new ChooseServer('{row.name}'));
     }
 }

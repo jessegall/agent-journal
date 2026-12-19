@@ -7,7 +7,6 @@ namespace Domain\Terminals\Tests\Menus;
 use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Enums\Icon;
 use App\Http\TerminalMenus\Actions\GoBack;
 use App\Http\TerminalMenus\Actions\GoOn;
 use App\Http\TerminalMenus\Actions\Next;
@@ -22,8 +21,8 @@ final class ConnectionMenuTest extends EngineTestCase
     public function test_the_tab_shows_the_connection_and_the_ways_to_connect_under_the_tabs(): void
     {
         $frame = new StartMenuTabFrame('Journal', []);
-        $connectionItems = [TerminalMenuItemData::withoutAddress('journal', 'Journal', Icon::Terminal)];
-        $choiceItems = [TerminalMenuItemData::withoutAddress('github', 'GitHub', Icon::Terminal)];
+        $connectionItems = [TerminalMenuItemData::of('journal', 'Journal')];
+        $choiceItems = [TerminalMenuItemData::of('github', 'GitHub')];
 
         $screen = new ConnectionMenu($frame, $connectionItems, $choiceItems)->toMenuResponse();
 

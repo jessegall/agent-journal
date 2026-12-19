@@ -16,34 +16,26 @@
             "consequence": "Its chats, settings and files are deleted. You cannot undo this.",
             "items": [
                 {
-                    "onSelect": {
-                        "type": "cancel",
-                        "values": []
-                    },
                     "key": "keep",
                     "label": "Keep it",
                     "line": null,
-                    "icon": "term",
                     "mark": null,
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    "detail": null,
+                    "onSelect": {
+                        "type": "cancel",
+                        "values": []
+                    }
                 },
                 {
-                    "onSelect": {
-                        "type": "go_on",
-                        "values": []
-                    },
                     "key": "replace",
                     "label": "Replace it",
                     "line": null,
-                    "icon": "term",
                     "mark": null,
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    "detail": null,
+                    "onSelect": {
+                        "type": "go_on",
+                        "values": []
+                    }
                 }
             ]
         },

@@ -39,7 +39,7 @@ final class ShowTerminalChatsMenuControllerTest extends EngineTestCase
         $this->assertSame('chats', $screen->json('key'));
         $this->assertSame(['Ada', 'Grace'], array_column($items, 'label'));
         $this->assertSame($openChat->id, $items[0]['key']);
-        $this->assertSame(__('terminals.menus.chats.open_elsewhere'), $items[0]['markLabel']);
+        $this->assertSame(__('terminals.menus.chats.open_elsewhere'), $items[0]['detail']);
     }
 
     public function test_a_conversation_whose_terminal_went_quiet_is_no_longer_open_elsewhere(): void
@@ -52,7 +52,7 @@ final class ShowTerminalChatsMenuControllerTest extends EngineTestCase
 
         $items = $this->withToken($key)->getJson(self::CHATS_ADDRESS)->assertOk()->json('sections.1.items');
 
-        $this->assertNotSame(__('terminals.menus.chats.open_elsewhere'), $items[0]['markLabel']);
+        $this->assertNotSame(__('terminals.menus.chats.open_elsewhere'), $items[0]['detail']);
     }
 
     public function test_the_time_of_a_conversation_is_that_of_the_terminals_machine(): void
@@ -145,6 +145,6 @@ final class ShowTerminalChatsMenuControllerTest extends EngineTestCase
     {
         $screen = $this->withToken($key)->getJson(self::CHATS_ADDRESS, ['Journal-Time-Zone' => $timeZone])->assertOk();
 
-        return $screen->json('sections.1.items.0.markLabel');
+        return $screen->json('sections.1.items.0.detail');
     }
 }

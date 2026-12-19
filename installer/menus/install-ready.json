@@ -36,40 +36,32 @@
             "key": "build_cache",
             "items": [
                 {
+                    "key": "keep_cache",
+                    "label": "Complete and keep build cache",
+                    "line": "Each update installs faster.",
+                    "mark": null,
+                    "detail": null,
                     "onSelect": {
                         "type": "set_value",
                         "values": {
                             "name": "build_cache",
                             "value": "keep"
                         }
-                    },
-                    "key": "keep_cache",
-                    "label": "Complete and keep build cache",
-                    "line": "Each update installs faster.",
-                    "icon": "term",
-                    "mark": null,
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    }
                 },
                 {
+                    "key": "clear_cache",
+                    "label": "Complete and clear build cache",
+                    "line": "Frees disk space; the next update takes longer.",
+                    "mark": null,
+                    "detail": null,
                     "onSelect": {
                         "type": "set_value",
                         "values": {
                             "name": "build_cache",
                             "value": "clear"
                         }
-                    },
-                    "key": "clear_cache",
-                    "label": "Complete and clear build cache",
-                    "line": "Frees disk space; the next update takes longer.",
-                    "icon": "term",
-                    "mark": null,
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    }
                 }
             ],
             "pageSize": 0,

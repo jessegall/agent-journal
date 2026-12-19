@@ -1,4 +1,4 @@
-import { ListPageItemData, MenuNoticeData, DriverRunResource } from '../core';
+import { TerminalMenuItemData, MenuNoticeData, DriverRunResource } from '../core';
 import { ActorResource } from '../actors';
 import { InboxResource } from '../inboxes';
 import { ProjectResource } from '../projects';
@@ -29,7 +29,7 @@ readonly values: Record<string, string>,
 };
 export type StartMenuTabFrame = {
 readonly line: string,
-readonly tabItems: ListPageItemData[],
+readonly tabItems: TerminalMenuItemData[],
 };
 export type StartNotice = 'not-registered' | 'changed' | 'refused';
 export type StartSelection = {
@@ -48,7 +48,7 @@ readonly effort: string | null,
 export type StartSettings = {
 readonly journalName: string,
 readonly projectName: string,
-readonly choiceItems: ListPageItemData[],
+readonly choiceItems: TerminalMenuItemData[],
 readonly keys: undefined[],
 readonly notices: MenuNoticeData[],
 readonly values: Record<string, string>,

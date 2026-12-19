@@ -13,16 +13,12 @@
             "key": "folders",
             "items": [
                 {
-                    "onSelect": [],
                     "key": "{row.folder}",
                     "label": "{row.folder}",
                     "line": null,
-                    "icon": "term",
                     "mark": null,
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    "detail": null,
+                    "onSelect": []
                 }
             ],
             "pageSize": 0,
@@ -37,34 +33,26 @@
             "consequence": "Earlier chats left logins in them. Removing them deletes those logins.",
             "items": [
                 {
-                    "onSelect": {
-                        "type": "cancel",
-                        "values": []
-                    },
                     "key": "keep",
                     "label": "Keep them",
                     "line": null,
-                    "icon": "term",
                     "mark": null,
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    "detail": null,
+                    "onSelect": {
+                        "type": "cancel",
+                        "values": []
+                    }
                 },
                 {
-                    "onSelect": {
-                        "type": "go_on",
-                        "values": []
-                    },
                     "key": "remove",
                     "label": "Remove",
                     "line": null,
-                    "icon": "term",
                     "mark": null,
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    "detail": null,
+                    "onSelect": {
+                        "type": "go_on",
+                        "values": []
+                    }
                 }
             ]
         },

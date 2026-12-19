@@ -13,40 +13,32 @@
             "key": "where",
             "items": [
                 {
+                    "key": "machine",
+                    "label": "On my machine",
+                    "line": "Only you use it, in the browser on your machine.",
+                    "mark": null,
+                    "detail": null,
                     "onSelect": {
                         "type": "set_value",
                         "values": {
                             "name": "place",
                             "value": "machine"
                         }
-                    },
-                    "key": "machine",
-                    "label": "On my machine",
-                    "line": "Only you use it, in the browser on your machine.",
-                    "icon": "term",
-                    "mark": null,
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    }
                 },
                 {
+                    "key": "server",
+                    "label": "On a server",
+                    "line": "You and others use it from anywhere.",
+                    "mark": null,
+                    "detail": null,
                     "onSelect": {
                         "type": "set_value",
                         "values": {
                             "name": "place",
                             "value": "server"
                         }
-                    },
-                    "key": "server",
-                    "label": "On a server",
-                    "line": "You and others use it from anywhere.",
-                    "icon": "term",
-                    "mark": null,
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    }
                 }
             ],
             "pageSize": 0,

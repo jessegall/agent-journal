@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
-use App\Enums\Icon;
 use App\Http\TerminalMenus\Actions\Cancel;
 use App\Http\TerminalMenus\Actions\GoOn;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
@@ -53,7 +52,7 @@ final class LeftoverLoginsMenu extends TerminalMenu
     #[Override]
     protected function sections(): array
     {
-        $folder = TerminalMenuItemData::withoutAddress('{row.folder}', '{row.folder}', Icon::Terminal);
+        $folder = TerminalMenuItemData::of('{row.folder}', '{row.folder}');
         $keep = $this->item('keep')->onSelect(new Cancel());
         $remove = $this->item('remove')->onSelect(new GoOn());
 

@@ -117,15 +117,15 @@ final readonly class SetupsDataResolver implements PageResolver
      * The mark of the setup's row for its status.
      *
      * @param  SetupRunStatus  $status
-     * @return Option<string>
+     * @return Option<IconMark>
      */
     private static function markOf(SetupRunStatus $status): Option
     {
         return match ($status) {
             SetupRunStatus::NotStarted => new None(),
-            SetupRunStatus::Completed => new Some(IconMark::Done->value),
-            SetupRunStatus::Skipped => new Some(IconMark::Ended->value),
-            SetupRunStatus::InProgress, SetupRunStatus::Restarted => new Some(IconMark::Busy->value),
+            SetupRunStatus::Completed => new Some(IconMark::Done),
+            SetupRunStatus::Skipped => new Some(IconMark::Ended),
+            SetupRunStatus::InProgress, SetupRunStatus::Restarted => new Some(IconMark::Busy),
         };
     }
 }

@@ -13,58 +13,46 @@
             "key": "reach",
             "items": [
                 {
+                    "key": "address",
+                    "label": "IP address",
+                    "line": "Open it at this server's IP address and port.",
+                    "mark": null,
+                    "detail": null,
                     "onSelect": {
                         "type": "set_value",
                         "values": {
                             "name": "reach",
                             "value": "address"
                         }
-                    },
-                    "key": "address",
-                    "label": "IP address",
-                    "line": "Open it at this server's IP address and port.",
-                    "icon": "term",
-                    "mark": null,
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    }
                 },
                 {
+                    "key": "proxy",
+                    "label": "Reverse proxy",
+                    "line": "Your own web server sends your domain to the journal.",
+                    "mark": null,
+                    "detail": null,
                     "onSelect": {
                         "type": "set_value",
                         "values": {
                             "name": "reach",
                             "value": "proxy"
                         }
-                    },
-                    "key": "proxy",
-                    "label": "Reverse proxy",
-                    "line": "Your own web server sends your domain to the journal.",
-                    "icon": "term",
-                    "mark": null,
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    }
                 },
                 {
+                    "key": "served",
+                    "label": "Domain with HTTPS",
+                    "line": "The journal serves your domain on ports 80 and 443.",
+                    "mark": null,
+                    "detail": null,
                     "onSelect": {
                         "type": "set_value",
                         "values": {
                             "name": "reach",
                             "value": "served"
                         }
-                    },
-                    "key": "served",
-                    "label": "Domain with HTTPS",
-                    "line": "The journal serves your domain on ports 80 and 443.",
-                    "icon": "term",
-                    "mark": null,
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    }
                 }
             ],
             "pageSize": 0,

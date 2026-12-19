@@ -13,21 +13,17 @@
             "key": "servers",
             "items": [
                 {
+                    "key": "{row.name}",
+                    "label": "{row.name}",
+                    "line": null,
+                    "mark": null,
+                    "detail": null,
                     "onSelect": {
                         "type": "choose_server",
                         "values": {
                             "server": "{row.name}"
                         }
-                    },
-                    "key": "{row.name}",
-                    "label": "{row.name}",
-                    "line": null,
-                    "icon": "term",
-                    "mark": null,
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    }
                 }
             ],
             "pageSize": 0,

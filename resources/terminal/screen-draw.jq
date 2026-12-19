@@ -137,7 +137,7 @@ def option_row($item; $focus):
     ($item.mark == "chosen") as $chosen
     | (if ascii then (if $chosen then "(*)" else "( )" end) else (if $chosen then "●" else "○" end) end) as $sign
     | row([piece($sign; (if $chosen then "text" else "muted" end)), piece(" "; "text"), strong($item.label; "text")];
-        [piece($item.markLabel // ""; "muted")];
+        [piece($item.detail // ""; "muted")];
         ($focus == $item.key));
 
 # A row put in or left out: [✓] in Chosen for one put in, [ ] in Muted for one left out, the label bold when it is put
@@ -147,7 +147,7 @@ def ticked_row($item; $focus):
     | (if ascii then (if $on then "[x]" else "[ ]" end) else (if $on then "[✓]" else "[ ]" end) end) as $sign
     | row([piece($sign; (if $on then "chosen" else "muted" end)), piece(" "; "text"),
             (if $on or $focus == $item.key then strong($item.label; "text") else piece($item.label; "text") end)];
-        [piece($item.markLabel // ""; "muted")];
+        [piece($item.detail // ""; "muted")];
         ($focus == $item.key));
 
 # The rows of a list: a check with its mark, an option with its circle, or an item with its line, the focused one bold
@@ -163,7 +163,7 @@ def all_list_rows($section; $focus; $longest):
           elif $section.hasLinesBelow and $item.line then
             (if $index > 0 then gap else empty end),
             row([(if $focus == $item.key then strong($item.label; "text") else piece($item.label; "text") end)];
-                (if $item.markLabel then [piece($item.markLabel; "muted")] else [] end);
+                (if $item.detail then [piece($item.detail; "muted")] else [] end);
                 ($focus == $item.key)),
             ($item.line | clean | wrapped(column - 1) | .[] | row([piece(.; "muted")]; []; false))
           else row(
@@ -172,7 +172,7 @@ def all_list_rows($section; $focus; $longest):
               else piece($item.label; "text") end)]
                 + (if $item.line then [piece(" " * ($longest - ($item.label | length) + 3); "text"),
                     piece($item.line; "text")] else [] end);
-            (if $item.markLabel then [piece($item.markLabel; "muted")] else [] end);
+            (if $item.detail then [piece($item.detail; "muted")] else [] end);
             ($focus == $item.key)) end];
 
 # A list longer than the room it has shows the items around the cursor, each with the rows a narrow window gives it,

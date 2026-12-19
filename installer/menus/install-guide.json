@@ -22,34 +22,26 @@
             "key": "guide",
             "items": [
                 {
-                    "onSelect": {
-                        "type": "go_on",
-                        "values": []
-                    },
                     "key": "go_on",
                     "label": "Go on",
                     "line": null,
-                    "icon": "term",
                     "mark": null,
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    "detail": null,
+                    "onSelect": {
+                        "type": "go_on",
+                        "values": []
+                    }
                 },
                 {
-                    "onSelect": {
-                        "type": "close",
-                        "values": []
-                    },
                     "key": "close",
                     "label": "Close",
                     "line": null,
-                    "icon": "term",
                     "mark": null,
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    "detail": null,
+                    "onSelect": {
+                        "type": "close",
+                        "values": []
+                    }
                 }
             ],
             "pageSize": 0,

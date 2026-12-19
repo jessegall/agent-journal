@@ -21,225 +21,173 @@
             "key": "keys",
             "items": [
                 {
+                    "key": "F1",
+                    "label": "F1",
+                    "line": null,
+                    "mark": "{state.mark_F1}",
+                    "detail": "{state.current_F1}",
                     "onSelect": {
                         "type": "set_switch_key",
                         "values": {
                             "key": "F1"
                         }
-                    },
-                    "key": "F1",
-                    "label": "F1",
-                    "line": null,
-                    "icon": "term",
-                    "mark": "{state.mark_F1}",
-                    "markLabel": "{state.current_F1}",
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    }
                 },
                 {
+                    "key": "F2",
+                    "label": "F2",
+                    "line": null,
+                    "mark": "{state.mark_F2}",
+                    "detail": "{state.current_F2}",
                     "onSelect": {
                         "type": "set_switch_key",
                         "values": {
                             "key": "F2"
                         }
-                    },
-                    "key": "F2",
-                    "label": "F2",
-                    "line": null,
-                    "icon": "term",
-                    "mark": "{state.mark_F2}",
-                    "markLabel": "{state.current_F2}",
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    }
                 },
                 {
+                    "key": "F3",
+                    "label": "F3",
+                    "line": null,
+                    "mark": "{state.mark_F3}",
+                    "detail": "{state.current_F3}",
                     "onSelect": {
                         "type": "set_switch_key",
                         "values": {
                             "key": "F3"
                         }
-                    },
-                    "key": "F3",
-                    "label": "F3",
-                    "line": null,
-                    "icon": "term",
-                    "mark": "{state.mark_F3}",
-                    "markLabel": "{state.current_F3}",
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    }
                 },
                 {
+                    "key": "F4",
+                    "label": "F4",
+                    "line": null,
+                    "mark": "{state.mark_F4}",
+                    "detail": "{state.current_F4}",
                     "onSelect": {
                         "type": "set_switch_key",
                         "values": {
                             "key": "F4"
                         }
-                    },
-                    "key": "F4",
-                    "label": "F4",
-                    "line": null,
-                    "icon": "term",
-                    "mark": "{state.mark_F4}",
-                    "markLabel": "{state.current_F4}",
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    }
                 },
                 {
+                    "key": "F5",
+                    "label": "F5",
+                    "line": null,
+                    "mark": "{state.mark_F5}",
+                    "detail": "{state.current_F5}",
                     "onSelect": {
                         "type": "set_switch_key",
                         "values": {
                             "key": "F5"
                         }
-                    },
-                    "key": "F5",
-                    "label": "F5",
-                    "line": null,
-                    "icon": "term",
-                    "mark": "{state.mark_F5}",
-                    "markLabel": "{state.current_F5}",
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    }
                 },
                 {
+                    "key": "F6",
+                    "label": "F6",
+                    "line": null,
+                    "mark": "{state.mark_F6}",
+                    "detail": "{state.current_F6}",
                     "onSelect": {
                         "type": "set_switch_key",
                         "values": {
                             "key": "F6"
                         }
-                    },
-                    "key": "F6",
-                    "label": "F6",
-                    "line": null,
-                    "icon": "term",
-                    "mark": "{state.mark_F6}",
-                    "markLabel": "{state.current_F6}",
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    }
                 },
                 {
+                    "key": "F7",
+                    "label": "F7",
+                    "line": null,
+                    "mark": "{state.mark_F7}",
+                    "detail": "{state.current_F7}",
                     "onSelect": {
                         "type": "set_switch_key",
                         "values": {
                             "key": "F7"
                         }
-                    },
-                    "key": "F7",
-                    "label": "F7",
-                    "line": null,
-                    "icon": "term",
-                    "mark": "{state.mark_F7}",
-                    "markLabel": "{state.current_F7}",
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    }
                 },
                 {
+                    "key": "F8",
+                    "label": "F8",
+                    "line": null,
+                    "mark": "{state.mark_F8}",
+                    "detail": "{state.current_F8}",
                     "onSelect": {
                         "type": "set_switch_key",
                         "values": {
                             "key": "F8"
                         }
-                    },
-                    "key": "F8",
-                    "label": "F8",
-                    "line": null,
-                    "icon": "term",
-                    "mark": "{state.mark_F8}",
-                    "markLabel": "{state.current_F8}",
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    }
                 },
                 {
+                    "key": "F9",
+                    "label": "F9",
+                    "line": null,
+                    "mark": "{state.mark_F9}",
+                    "detail": "{state.current_F9}",
                     "onSelect": {
                         "type": "set_switch_key",
                         "values": {
                             "key": "F9"
                         }
-                    },
-                    "key": "F9",
-                    "label": "F9",
-                    "line": null,
-                    "icon": "term",
-                    "mark": "{state.mark_F9}",
-                    "markLabel": "{state.current_F9}",
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    }
                 },
                 {
+                    "key": "F10",
+                    "label": "F10",
+                    "line": null,
+                    "mark": "{state.mark_F10}",
+                    "detail": "{state.current_F10}",
                     "onSelect": {
                         "type": "set_switch_key",
                         "values": {
                             "key": "F10"
                         }
-                    },
-                    "key": "F10",
-                    "label": "F10",
-                    "line": null,
-                    "icon": "term",
-                    "mark": "{state.mark_F10}",
-                    "markLabel": "{state.current_F10}",
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    }
                 },
                 {
+                    "key": "F11",
+                    "label": "F11",
+                    "line": null,
+                    "mark": "{state.mark_F11}",
+                    "detail": "{state.current_F11}",
                     "onSelect": {
                         "type": "set_switch_key",
                         "values": {
                             "key": "F11"
                         }
-                    },
-                    "key": "F11",
-                    "label": "F11",
-                    "line": null,
-                    "icon": "term",
-                    "mark": "{state.mark_F11}",
-                    "markLabel": "{state.current_F11}",
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    }
                 },
                 {
+                    "key": "F12",
+                    "label": "F12",
+                    "line": null,
+                    "mark": "{state.mark_F12}",
+                    "detail": "{state.current_F12}",
                     "onSelect": {
                         "type": "set_switch_key",
                         "values": {
                             "key": "F12"
                         }
-                    },
-                    "key": "F12",
-                    "label": "F12",
-                    "line": null,
-                    "icon": "term",
-                    "mark": "{state.mark_F12}",
-                    "markLabel": "{state.current_F12}",
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    }
                 },
                 {
+                    "key": "off",
+                    "label": "Off",
+                    "line": null,
+                    "mark": "{state.mark_off}",
+                    "detail": "{state.current_off}",
                     "onSelect": {
                         "type": "set_switch_key",
                         "values": {
                             "key": "off"
                         }
-                    },
-                    "key": "off",
-                    "label": "Off",
-                    "line": null,
-                    "icon": "term",
-                    "mark": "{state.mark_off}",
-                    "markLabel": "{state.current_off}",
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    }
                 }
             ],
             "pageSize": 0,

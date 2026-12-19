@@ -1,4 +1,4 @@
-import { ReaderStateData, PageActionSetData, Icon, MenuReferenceData, PageActionData, UsageData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageLinkData, ToolType, CreationFormData, RecordReaderData, PublicationReviewData, InstructionPreviewData, PagePanelData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
+import { ReaderStateData, PageActionSetData, Icon, IconMark, MenuReferenceData, PageActionData, UsageData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageLinkData, ToolType, CreationFormData, RecordReaderData, PublicationReviewData, InstructionPreviewData, PagePanelData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
 import { ImageRepairData, ImageBlockData, AddableToolkitsData, ToolkitEditorData, ToolkitEditorReviewData, ToolEditorData, ToolkitArchiveFormData, ToolkitImage, ToolkitManifestData } from '../toolkits';
 import { AddAccountDialogData } from '../agents';
 import { ActorResource } from '../actors';
@@ -58,7 +58,7 @@ readonly key: string,
 readonly label: string,
 readonly line: string | null,
 readonly icon: Icon,
-readonly mark: string | null,
+readonly mark: IconMark | null,
 readonly markLabel: string | null,
 readonly contextMenu: MenuReferenceData | null,
 readonly actions: PageActionData[],
@@ -198,7 +198,7 @@ readonly key: string,
 readonly label: string,
 readonly line: string | null,
 readonly icon: Icon,
-readonly mark: string | null,
+readonly mark: IconMark | null,
 readonly markLabel: string | null,
 readonly contextMenu: MenuReferenceData | null,
 readonly actions: PageActionData[],

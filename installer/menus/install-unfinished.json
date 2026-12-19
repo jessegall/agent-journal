@@ -21,49 +21,37 @@
             "key": "choices",
             "items": [
                 {
-                    "onSelect": {
-                        "type": "go_on",
-                        "values": []
-                    },
                     "key": "resume",
                     "label": "Resume the install",
                     "line": null,
-                    "icon": "term",
                     "mark": null,
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    "detail": null,
+                    "onSelect": {
+                        "type": "go_on",
+                        "values": []
+                    }
                 },
                 {
-                    "onSelect": {
-                        "type": "start_over",
-                        "values": []
-                    },
                     "key": "start_over",
                     "label": "Start over here",
                     "line": null,
-                    "icon": "term",
                     "mark": null,
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    "detail": null,
+                    "onSelect": {
+                        "type": "start_over",
+                        "values": []
+                    }
                 },
                 {
-                    "onSelect": {
-                        "type": "go_back",
-                        "values": []
-                    },
                     "key": "another",
                     "label": "Choose another folder",
                     "line": null,
-                    "icon": "term",
                     "mark": null,
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": [],
-                    "href": null
+                    "detail": null,
+                    "onSelect": {
+                        "type": "go_back",
+                        "values": []
+                    }
                 }
             ],
             "pageSize": 0,

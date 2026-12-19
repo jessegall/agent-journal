@@ -6,7 +6,6 @@ namespace Domain\Terminals\Tests\Menus;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Enums\Icon;
 use App\Http\TerminalMenus\Actions\GoBack;
 use App\Http\TerminalMenus\Actions\PostChoice;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
@@ -56,10 +55,7 @@ final class StartChoiceMenuTest extends EngineTestCase
             'program',
             'Program',
             'line',
-            [
-                TerminalMenuItemData::withoutAddress('claude', 'Claude', Icon::Terminal),
-                TerminalMenuItemData::withoutAddress('codex', 'Codex', Icon::Terminal),
-            ],
+            [TerminalMenuItemData::of('claude', 'Claude'), TerminalMenuItemData::of('codex', 'Codex')],
             'hint',
             [new GoBack()],
             ['program' => 'claude'],

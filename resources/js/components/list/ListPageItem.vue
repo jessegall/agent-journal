@@ -6,7 +6,6 @@ import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import ListItem from "@components/list/ListItem.vue";
 import ListItemIcon from "@components/list/ListItemIcon.vue";
 import UsageBar from "@components/feedback/UsageBar.vue";
-import { iconStatusOf } from "@components/icon/iconStatus";
 import type { ListPageItemData } from "@/generated/types/core";
 
 /**
@@ -50,11 +49,7 @@ const offersActions = computed(() => props.item.contextMenu !== null || props.it
             >
                 <template v-if="item.icon || $slots.lead" #lead>
                     <slot name="lead">
-                        <ListItemIcon
-                            :name="item.icon!"
-                            :mark="iconStatusOf(item.mark)"
-                            :mark-label="item.markLabel ?? undefined"
-                        />
+                        <ListItemIcon :name="item.icon!" :mark="item.mark" :mark-label="item.markLabel ?? undefined" />
                     </slot>
                 </template>
                 <template #title>
