@@ -112,8 +112,6 @@ final class WorkingFolderReaderTest extends EngineTestCase
             'storageId' => $checkout->storage_id,
             'generation' => $this->generationOf($checkout),
             'status' => ProjectStorageStatus::Missing,
-            'freeBytes' => null,
-            'totalBytes' => null,
         ]);
 
         $data = RecordStorageInspectionData::from(['inspections' => [$inspection]]);

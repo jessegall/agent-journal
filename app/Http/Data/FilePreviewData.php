@@ -48,10 +48,10 @@ final class FilePreviewData extends JournalData
         public readonly FilePreviewType $type,
         public readonly string $name,
         public readonly string $extension,
-        public readonly Option $text = new None(),
-        public readonly Option $html = new None(),
-        public readonly Option $language = new None(),
-        public readonly Option $contentHref = new None(),
+        public readonly Option $text,
+        public readonly Option $html,
+        public readonly Option $language,
+        public readonly Option $contentHref,
         public readonly PageNoticeData|Optional $notice = new Optional(),
     ) {}
 

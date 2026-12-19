@@ -7,7 +7,6 @@ namespace App\Http\Data;
 use App\Engine\Bus\Command;
 use App\Engine\Data\JournalData;
 use App\Engine\Domains\RootModel;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
@@ -36,11 +35,11 @@ final class PageActionData extends JournalData
      * @param  bool  $isDrafted
      * @param  Option<string>  $optionsLabel
      * @param  list<string>  $only
-     * @param  PageActionMethod  $method
      * @param  Option<string>  $confirm
      * @param  bool  $isDownload
      * @param  bool  $isDangerous
      * @param  Option<string>  $disabledReason
+     * @param  PageActionMethod  $method
      */
     public function __construct(
         public readonly string $label,
@@ -52,11 +51,11 @@ final class PageActionData extends JournalData
         public readonly bool $isDrafted,
         public readonly Option $optionsLabel,
         public readonly array $only,
+        public readonly Option $confirm,
+        public readonly bool $isDownload,
+        public readonly bool $isDangerous,
+        public readonly Option $disabledReason,
         public readonly PageActionMethod $method = PageActionMethod::Get,
-        public readonly Option $confirm = new None(),
-        public readonly bool $isDownload = false,
-        public readonly bool $isDangerous = false,
-        public readonly Option $disabledReason = new None(),
     ) {}
 
     /**
@@ -76,13 +75,7 @@ final class PageActionData extends JournalData
     {
         return self::from([
             'label' => $label,
-            'icon' => null,
             'href' => $href,
-            'dialog' => null,
-            'options' => [],
-            'isDrafted' => false,
-            'optionsLabel' => null,
-            'only' => [],
             'isDownload' => true,
         ]);
     }
@@ -109,13 +102,7 @@ final class PageActionData extends JournalData
     {
         return self::from([
             'label' => $label,
-            'icon' => null,
             'href' => $href,
-            'dialog' => null,
-            'options' => [],
-            'isDrafted' => false,
-            'optionsLabel' => null,
-            'only' => [],
         ]);
     }
 
@@ -142,13 +129,7 @@ final class PageActionData extends JournalData
     {
         return self::from([
             'label' => $label,
-            'icon' => null,
-            'href' => null,
             'dialog' => $dialog,
-            'options' => [],
-            'isDrafted' => false,
-            'optionsLabel' => null,
-            'only' => [],
         ]);
     }
 

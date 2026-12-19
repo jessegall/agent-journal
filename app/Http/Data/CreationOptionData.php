@@ -36,7 +36,7 @@ final class CreationOptionData extends JournalData implements InstanceComparator
     public function __construct(
         public readonly string $value,
         public readonly string $label,
-        public readonly Option $parentValue = new None(),
+        public readonly Option $parentValue,
         public readonly Option $note = new None(),
         public readonly bool $isUnavailable = false,
         public readonly Option $href = new None(),

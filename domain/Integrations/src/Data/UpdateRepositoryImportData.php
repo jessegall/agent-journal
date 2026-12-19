@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Integrations\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Integrations\Enums\RepositoryImportStatus;
 use Domain\Projects\Dto\ImportDestination;
@@ -23,7 +22,7 @@ final class UpdateRepositoryImportData extends JournalData
     public function __construct(
         public readonly RepositoryImportStatus $status,
         #[Max(1000)]
-        public readonly Option $note = new None(),
+        public readonly Option $note,
     ) {}
 
     /**

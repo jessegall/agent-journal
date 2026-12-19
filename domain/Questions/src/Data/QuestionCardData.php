@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Data;
 
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
@@ -45,7 +44,7 @@ final class QuestionCardData extends RecordCardData
         string $href,
         public readonly string $context,
         public readonly string $answerUrl,
-        public readonly Option $answer = new None(),
+        public readonly Option $answer,
     ) {
         $body = PageComponentData::ofPage(self::class, self::BODY);
 

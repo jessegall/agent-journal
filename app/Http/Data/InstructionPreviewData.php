@@ -47,7 +47,7 @@ final class InstructionPreviewData extends JournalData
         public readonly array $pieces,
         public readonly string $size,
         public readonly Option $tooLongNote,
-        public readonly array $notes = [],
+        public readonly array $notes,
     ) {}
 
     /**
@@ -86,12 +86,9 @@ final class InstructionPreviewData extends JournalData
         $bytes = Instruction::bytesOf($pieces);
 
         return self::from([
-            'agents' => [],
-            'agentId' => null,
             'access' => $access,
             'pieces' => InstructionPreviewPieceData::collect($pieces),
             'size' => Number::fileSize($bytes),
-            'tooLongNote' => null,
         ]);
     }
 

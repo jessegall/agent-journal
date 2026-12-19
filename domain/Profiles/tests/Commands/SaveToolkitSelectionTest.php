@@ -172,7 +172,6 @@ final class SaveToolkitSelectionTest extends EngineTestCase
         $data = SaveToolkitSelectionData::from([
             'version' => 0,
             'mode' => 'save',
-            'chosen' => [],
             'preview' => '',
         ]);
 

@@ -6,7 +6,6 @@ namespace Domain\Toolkits\Data;
 
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Toolkits\Data\Builders\ProgramProbeDataBuilder;
 use Domain\Toolkits\Dto\AvailableProgram;
@@ -48,7 +47,7 @@ final class ProgramProbeData extends JournalData
         public readonly int $elapsedMs,
         public readonly int $droppedBytes,
         public readonly int $droppedLines,
-        public readonly Option $tail = new None(),
+        public readonly Option $tail,
     ) {}
 
     /**

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Scripts\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Reflection\ReflectedProperty;
 use App\Engine\Scripting\Attributes\Help;
@@ -26,7 +25,7 @@ final class ScriptValueData extends JournalData
     public function __construct(
         public readonly string $name,
         public readonly string $type,
-        public readonly Option $help = new None(),
+        public readonly Option $help,
     ) {}
 
     /**

@@ -88,10 +88,7 @@ final readonly class TerminalCommandMenu extends ChatItemMenu
             'isExpanded' => true,
         ]);
 
-        $collapse = SetExpandedMenuActionData::from([
-            'subject' => $subject,
-            'isExpanded' => false,
-        ]);
+        $collapse = SetExpandedMenuActionData::from(['subject' => $subject]);
 
         $copy = CopyTextMenuActionData::from(['text' => $line->text]);
 

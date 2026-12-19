@@ -21,18 +21,7 @@ final class ChatAgentBarDataBuilding extends ValueBuilding
     /**
      * The values the class cannot be built without.
      */
-    private const array REQUIRED = [
-        'isWorking',
-        'restingLabel',
-        'agent',
-        'workingLabel',
-        'thinkingLabel',
-        'stop',
-        'waitingLabel',
-        'waitingFor',
-        'stoppingLabel',
-        'isOffline',
-    ];
+    private const array REQUIRED = ['restingLabel', 'workingLabel', 'thinkingLabel', 'waitingLabel', 'stoppingLabel'];
 
     /**
      * The builder with the is working set.

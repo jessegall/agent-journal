@@ -19,16 +19,7 @@ final class ChatConversationDataBuilding extends ValueBuilding
     /**
      * The values the class cannot be built without.
      */
-    private const array REQUIRED = [
-        'key',
-        'title',
-        'firstUnreadKey',
-        'reactions',
-        'messageControls',
-        'emptyText',
-        'composerPlaceholder',
-        'sendLabel',
-    ];
+    private const array REQUIRED = ['key', 'title', 'emptyText', 'composerPlaceholder', 'sendLabel'];
 
     /**
      * The builder with the key set.

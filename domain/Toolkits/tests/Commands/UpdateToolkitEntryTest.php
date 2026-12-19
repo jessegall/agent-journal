@@ -91,10 +91,7 @@ final class UpdateToolkitEntryTest extends EngineTestCase
 
         $rg = ToolkitEntry::query()->withKeys(['rg'])->sole();
 
-        $data = UpdateToolkitEntryData::from([
-            'version' => 1,
-            'contents' => [],
-        ]);
+        $data = UpdateToolkitEntryData::from(['version' => 1]);
 
         $this->assertRefused(ToolkitRefused::notToolkit(), $rg, $data);
     }

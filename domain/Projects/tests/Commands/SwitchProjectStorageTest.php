@@ -73,8 +73,6 @@ final class SwitchProjectStorageTest extends EngineTestCase
             'storageId' => $folder->id,
             'generation' => $folder->fresh()->generation,
             'status' => ProjectStorageStatus::Missing,
-            'freeBytes' => null,
-            'totalBytes' => null,
         ]);
 
         $this->dispatch(new RecordStorageInspectionCommand($project->id, RecordStorageInspectionData::from([

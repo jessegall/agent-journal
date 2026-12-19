@@ -19,15 +19,7 @@ final class EngineServiceItemDataBuilding extends ValueBuilding
     /**
      * The values the class cannot be built without.
      */
-    private const array REQUIRED = [
-        'container',
-        'name',
-        'isRunning',
-        'statusLabel',
-        'startedAt',
-        'restarts',
-        'logHref',
-    ];
+    private const array REQUIRED = ['container', 'name', 'statusLabel', 'startedAt', 'restarts', 'logHref'];
 
     /**
      * The builder with the container set.

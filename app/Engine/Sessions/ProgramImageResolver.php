@@ -92,7 +92,6 @@ final readonly class ProgramImageResolver implements Contracts\ProgramImageResol
             'machine' => $machine->id,
             'platform' => $machine->platform(),
             'imageDigest' => $image->digest,
-            'programs' => [],
         ]);
     }
 

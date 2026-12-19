@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Support\MarkdownBlock;
 use App\Http\Support\SafeMarkdown;
@@ -22,8 +21,8 @@ final class TextBlockData extends JournalData
      * @param  Option<CodeBlockData>  $code
      */
     public function __construct(
-        public readonly Option $html = new None(),
-        public readonly Option $code = new None(),
+        public readonly Option $html,
+        public readonly Option $code,
     ) {}
 
     /**

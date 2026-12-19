@@ -86,11 +86,7 @@ final class ChooseTransferMenuControllerTest extends EngineTestCase
         $transfer = $this->transferOf($project, self::LIST);
         $changes = array_map(self::changeOf(...), ['README', 'notes.md']);
 
-        $preview = TransferPreviewData::from([
-            'sending' => $changes,
-            'getting' => [],
-            'unsupported' => [],
-        ]);
+        $preview = TransferPreviewData::from(['sending' => $changes]);
 
         $data = UpdateProjectTransferData::previewed(ListedFolder::fromPrinted(self::LIST), $preview, None::create());
 
@@ -109,7 +105,6 @@ final class ChooseTransferMenuControllerTest extends EngineTestCase
             'type' => TransferChangeType::Changed,
             'bytes' => 4,
             'isTracked' => true,
-            'isModeOnly' => false,
         ]);
     }
 }

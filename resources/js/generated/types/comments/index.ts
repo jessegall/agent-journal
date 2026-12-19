@@ -47,6 +47,7 @@ readonly text: string,
 readonly record: string,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly parentComment: CommentResource | null,
 readonly replies: CommentResource[],
 };
 export type CommentShowPage = {

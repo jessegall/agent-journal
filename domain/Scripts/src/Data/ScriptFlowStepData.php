@@ -29,9 +29,9 @@ final class ScriptFlowStepData extends JournalData
         public readonly Option $text,
         public readonly int $line,
         #[DataCollectionOf(ScriptFlowStepData::class)]
-        public readonly array $yes = [],
+        public readonly array $yes,
         #[DataCollectionOf(ScriptFlowStepData::class)]
-        public readonly array $no = [],
+        public readonly array $no,
     ) {}
 
     /**

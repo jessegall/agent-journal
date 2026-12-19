@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -24,7 +23,7 @@ final class PageNoticeData extends JournalData
     public function __construct(
         public readonly Icon $icon,
         public readonly string $title,
-        public readonly Option $text = new None(),
+        public readonly Option $text,
     ) {}
 
     /**

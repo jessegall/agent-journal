@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Projects\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Projects\Enums\StorageOperationStatus;
 
@@ -22,6 +21,6 @@ final class StorageOperationStateData extends JournalData
     public function __construct(
         public readonly StorageOperationStatus $status,
         public readonly int $progress,
-        public readonly Option $outcome = new None(),
+        public readonly Option $outcome,
     ) {}
 }

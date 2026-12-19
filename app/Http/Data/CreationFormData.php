@@ -37,8 +37,8 @@ final class CreationFormData extends JournalData
         public readonly string $submit,
         public readonly string $cancel,
         public readonly string $url,
-        public readonly Option $draftUrl = new None(),
-        public readonly Option $draftingOff = new None(),
+        public readonly Option $draftUrl,
+        public readonly Option $draftingOff,
     ) {}
 
     /**

@@ -6,7 +6,6 @@ namespace Domain\Profiles\Data;
 
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\ReaderStateData;
@@ -66,6 +65,6 @@ final class ImageData extends JournalData
         public readonly string $saveHref,
         public readonly string $arrangeHref,
         public readonly PageActionSetData $actions,
-        public readonly Option $statusLine = new None(),
+        public readonly Option $statusLine,
     ) {}
 }

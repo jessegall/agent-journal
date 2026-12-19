@@ -6,7 +6,6 @@ namespace App\Http\Data;
 
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\Builders\ListFrameDataBuilder;
 use App\Http\Menus\Data\MenuData;
@@ -54,7 +53,7 @@ final class ListFrameData extends JournalData
         public readonly array $forms,
         #[DataCollectionOf(PageDialogData::class)]
         public readonly array $dialogs,
-        public readonly bool $isListHidden = false,
-        public readonly Option $menu = new None(),
+        public readonly bool $isListHidden,
+        public readonly Option $menu,
     ) {}
 }

@@ -6,7 +6,6 @@ namespace Domain\Documents\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\Validation\Max;
 
@@ -25,7 +24,7 @@ final class CreateDocumentData extends JournalData
         #[Max(200)]
         public readonly string $title,
         #[Max(400)]
-        public readonly Option $abstract = new None(),
-        public readonly Option $body = new None(),
+        public readonly Option $abstract,
+        public readonly Option $body,
     ) {}
 }

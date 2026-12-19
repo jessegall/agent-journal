@@ -19,18 +19,7 @@ final class PhaseViewDataBuilding extends ValueBuilding
     /**
      * The values the class cannot be built without.
      */
-    private const array REQUIRED = [
-        'label',
-        'title',
-        'goal',
-        'progress',
-        'done',
-        'total',
-        'isCurrent',
-        'isFinished',
-        'tasks',
-        'addTask',
-    ];
+    private const array REQUIRED = ['label', 'title', 'goal', 'progress', 'done', 'total', 'addTask'];
 
     /**
      * The builder with the label set.

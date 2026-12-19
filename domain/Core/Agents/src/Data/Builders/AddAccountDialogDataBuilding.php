@@ -21,7 +21,6 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
     private const array REQUIRED = [
         'dialog',
         'title',
-        'providers',
         'providerLabel',
         'methodLabel',
         'chooseHint',

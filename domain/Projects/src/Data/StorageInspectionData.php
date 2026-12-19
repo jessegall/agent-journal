@@ -33,7 +33,7 @@ final class StorageInspectionData extends JournalData
         public readonly ProjectStorageStatus $status,
         public readonly Option $freeBytes,
         public readonly Option $totalBytes,
-        public readonly Option $note = new None(),
+        public readonly Option $note,
         public readonly Option $identity = new None(),
     ) {}
 

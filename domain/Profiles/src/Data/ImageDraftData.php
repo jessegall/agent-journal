@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Profiles\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Toolkits\Data\ImageBlockData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -32,7 +31,7 @@ final class ImageDraftData extends JournalData
         public readonly array $blocks,
         public readonly array $added,
         public readonly array $removed,
-        public readonly Option $problem = new None(),
-        public readonly Option $preview = new None(),
+        public readonly Option $problem,
+        public readonly Option $preview,
     ) {}
 }

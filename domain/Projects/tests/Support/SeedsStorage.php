@@ -7,7 +7,6 @@ namespace Domain\Projects\Tests\Support;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\VolumeInspection;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Settings\InstallationId;
@@ -117,8 +116,6 @@ trait SeedsStorage
             'storageId' => $storage->id,
             'generation' => $storage->generation,
             'status' => ProjectStorageStatus::Ready,
-            'freeBytes' => None::create(),
-            'totalBytes' => None::create(),
         ]);
 
         $data = RecordStorageInspectionData::from(['inspections' => [$ready]]);

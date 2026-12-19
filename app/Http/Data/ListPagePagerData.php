@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Spatie\LaravelData\Attributes\MapOutputName;
@@ -29,13 +28,13 @@ final class ListPagePagerData extends JournalData
         public readonly int $page,
         public readonly int $lastPage,
         #[MapOutputName('first_page_url')]
-        public readonly Option $firstPageUrl = new None(),
+        public readonly Option $firstPageUrl,
         #[MapOutputName('prev_page_url')]
-        public readonly Option $previousPageUrl = new None(),
+        public readonly Option $previousPageUrl,
         #[MapOutputName('next_page_url')]
-        public readonly Option $nextPageUrl = new None(),
+        public readonly Option $nextPageUrl,
         #[MapOutputName('last_page_url')]
-        public readonly Option $lastPageUrl = new None(),
+        public readonly Option $lastPageUrl,
     ) {}
 
     /**

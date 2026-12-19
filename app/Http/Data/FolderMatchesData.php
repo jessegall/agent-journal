@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -28,6 +27,6 @@ final class FolderMatchesData extends JournalData
         public readonly array $folders,
         public readonly string $label,
         public readonly string $noMatchText,
-        public readonly Option $failure = new None(),
+        public readonly Option $failure,
     ) {}
 }

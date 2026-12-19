@@ -167,7 +167,6 @@ final readonly class ImageResolver implements PageResolver
 
         return PageActionSetData::from([
             'primary' => Optional::create(),
-            'secondary' => [],
             'menu' => $menu,
         ]);
     }

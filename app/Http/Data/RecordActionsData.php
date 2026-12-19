@@ -6,7 +6,6 @@ namespace App\Http\Data;
 
 use App\Engine\Bus\Command;
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\RecordAction;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -29,10 +28,10 @@ class RecordActionsData extends JournalData
         #[DataCollectionOf(PageActionData::class)]
         public readonly array $actions,
         #[DataCollectionOf(PageActionData::class)]
-        public readonly array $primaryActions = [],
+        public readonly array $primaryActions,
         #[DataCollectionOf(CreationFormData::class)]
-        public readonly array $forms = [],
-        public readonly Option $delete = new None(),
+        public readonly array $forms,
+        public readonly Option $delete,
     ) {}
 
     /**

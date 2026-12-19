@@ -50,6 +50,13 @@ trait `ComparesInstances`. Where only a part of the value counts, the class has 
 Option. An enum case is the other case, so an enum keeps `ComparesSelf`; a model and its Resource stand for a record
 (`InstanceComparisonValidator`, `php tools/refactor instance-comparisons --apply`).
 
+A Data says only what it has: `::from([...])` and a builder leave out every value that is none, null, an empty list or
+false, as `JournalData` fills those in itself once the values are checked, and its constructor gives them no default. A
+default stays where it says something else (`PageActionMethod::Get`), where a `new` leaves the value out, and for an
+empty list or false in a Data that comes in through a command or a request, where the default says the field may be left
+out; without it such a field is required. A build whose only value is false or empty writes it
+(`OmittedValueValidator`, `php tools/refactor omitted-values --apply`).
+
 A value class built from one enum case or object outside its own class has a magic maker named after that value's
 class, `UpdateDraftData::fromDialogDraftStatus()`, and is built as `UpdateDraftData::from(DialogDraftStatus::Refused)`
 (`OneValueBuildValidator`, `php tools/refactor one-value-methods --apply`).

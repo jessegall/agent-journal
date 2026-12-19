@@ -536,14 +536,14 @@ hasTopBar: boolean,
 export type ScriptTestPanelData = {
 repeatLabel: string,
 note: string,
+passedLabel: string,
+failedLabel: string | null,
 readonly runId: string,
 readonly title: string,
 readonly line: string,
-readonly passedLabel: string,
 readonly runs: ScriptTestRunOptionData[],
 readonly items: ScriptTestItemData[],
 readonly repeatHref: string,
-readonly failedLabel: string | null,
 };
 export type ScriptTestResultData = {
 readonly case: ScriptTestCaseData,

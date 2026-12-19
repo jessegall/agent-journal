@@ -26,9 +26,9 @@ final class ScriptTestResultData extends JournalData
         public readonly ScriptTestCaseData $case,
         public readonly ScriptTestOutcome $outcome,
         public readonly bool $hasPassed,
-        public readonly array $outputs = [],
-        public readonly array $commands = [],
-        public readonly array $lines = [],
-        public readonly array $stores = [],
+        public readonly array $outputs,
+        public readonly array $commands,
+        public readonly array $lines,
+        public readonly array $stores,
     ) {}
 }

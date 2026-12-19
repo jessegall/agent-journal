@@ -24,19 +24,16 @@ final class ChatLayoutDataBuilding extends ValueBuilding
      */
     private const array REQUIRED = [
         'title',
-        'tabs',
         'currentKey',
         'tabsLabel',
         'listHref',
         'panel',
         'toolbar',
-        'openPanel',
         'inputLabel',
         'outputLabel',
         'noOutputText',
         'newChatLabel',
         'newChatHref',
-        'offlineNotice',
     ];
 
     /**

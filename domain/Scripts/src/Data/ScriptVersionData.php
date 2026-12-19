@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Scripts\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -30,6 +29,6 @@ final class ScriptVersionData extends JournalData
         public readonly Option $savedAt,
         public readonly string $source,
         public readonly bool $isCurrent,
-        public readonly Option $sourceBefore = new None(),
+        public readonly Option $sourceBefore,
     ) {}
 }

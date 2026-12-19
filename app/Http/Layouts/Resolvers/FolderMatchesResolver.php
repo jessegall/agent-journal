@@ -44,7 +44,6 @@ final readonly class FolderMatchesResolver implements PageResolver
         } catch (SystemBridgeUnreachable $refusal) {
             return FolderMatchesData::from([
                 'words' => $words,
-                'folders' => [],
                 'label' => $home,
                 'noMatchText' => $noMatchText,
                 'failure' => $refusal->getMessage(),

@@ -39,7 +39,6 @@ final readonly class ViewerDataResolver implements PageResolver
             'type' => self::ROLE,
             'id' => $user->getKey(),
             'name' => $user->name,
-            'canShare' => false,
         ]);
     }
 }

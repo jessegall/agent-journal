@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
@@ -30,7 +29,7 @@ final class ProgramImageData extends JournalData
         public readonly string $platform,
         public readonly string $imageDigest,
         public readonly array $programs,
-        public readonly Option $selectionDigest = new None(),
-        public readonly Option $proofDigest = new None(),
+        public readonly Option $selectionDigest,
+        public readonly Option $proofDigest,
     ) {}
 }

@@ -76,7 +76,6 @@ trait SeedsTransfers
             'type' => TransferChangeType::Changed,
             'bytes' => 4,
             'isTracked' => true,
-            'isModeOnly' => false,
         ]);
 
         $isSend = $direction->is(TransferDirection::Send);
@@ -86,7 +85,6 @@ trait SeedsTransfers
         $preview = TransferPreviewData::from([
             'sending' => $sending,
             'getting' => $getting,
-            'unsupported' => [],
         ]);
 
         $data = UpdateProjectTransferData::previewed(ListedFolder::fromPrinted($serverList), $preview, None::create());

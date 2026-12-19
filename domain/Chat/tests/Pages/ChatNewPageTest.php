@@ -208,7 +208,7 @@ final class ChatNewPageTest extends EngineTestCase
         $inboxes->create(label: $project->name, members: [$actor]);
         $inboxes->create(label: "{$project->name} 2", members: [$actor]);
 
-        $taken = __('chat.pages.new.chat_name_of.taken_note', ['name' => $project->name]);
+        $taken = __('chat.new_chat_name.taken', ['name' => $project->name]);
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('form.chatNames.0.project', null)

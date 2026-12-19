@@ -65,7 +65,7 @@ final readonly class OptionParameterValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'option-parameters:2';
+        return 'option-parameters:3';
     }
 
     /**
@@ -107,7 +107,7 @@ final readonly class OptionParameterValidator extends CodeValidator
         foreach (NodeIndex::findInstanceOf($statements, ClassLike::class) as $class) {
             $className = $class->namespacedName?->toString();
 
-            if ($className === null || self::isGenerated($class) || self::isBuiltFromArrays($class)) {
+            if ($className === null || self::isGenerated($class) || $isValueClass($className)) {
                 continue;
             }
 
@@ -243,16 +243,6 @@ final readonly class OptionParameterValidator extends CodeValidator
     }
 
     /**
-     * Whether the class is a value built from arrays, whose constructor order is its order on the wire.
-     */
-    private static function isBuiltFromArrays(ClassLike $class): bool
-    {
-        $extends = $class instanceof Node\Stmt\Class_ ? $class->extends : null;
-
-        return $extends !== null && in_array(self::resolvedOf($extends), self::BUILT_FROM_ARRAYS, true);
-    }
-
-    /**
      * The parameter's name without its dollar sign.
      */
     private function nameOf(Param $parameter): string
@@ -292,8 +282,11 @@ final readonly class OptionParameterValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'an Option before another parameter or without its default is found; a method in order, an override and a Data are not',
-                        ['tests/Fixtures/OptionParameters/Lamp.php'],
+                        'an Option before another parameter or without its default is found; a method in order, an override and a Data of any family are not',
+                        [
+                            'tests/Fixtures/OptionParameters/Lamp.php',
+                            'tests/Fixtures/OptionParameters/DeskLampData.php',
+                        ],
                         [
                             "18\tTests\\Fixtures\\OptionParameters\\Lamp::light \$shade stands before a parameter that is no Option",
                             "26\tTests\\Fixtures\\OptionParameters\\Lamp::dim \$shade has no default of new None()",

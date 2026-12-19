@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -32,6 +31,6 @@ final class AgentContainerItemData extends JournalData
         public readonly string $statusLabel,
         public readonly string $createdAt,
         public readonly string $logHref,
-        public readonly Option $owner = new None(),
+        public readonly Option $owner,
     ) {}
 }

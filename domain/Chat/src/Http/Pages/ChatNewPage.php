@@ -311,29 +311,11 @@ final class ChatNewPage extends PageObject implements Screen
             $name = "{$base} {$number}";
         }
 
-        $note = self::takenNoteOf($base, $name);
-
         return NewChatNameData::from([
             'project' => $project,
             'name' => $name,
-            'note' => $note,
+            'plainName' => $base,
         ]);
-    }
-
-    /**
-     * Why the name has a number: the viewer already has a chat of the plain name; none when it has no number.
-     *
-     * @param  string  $base
-     * @param  string  $name
-     * @return Option<string>
-     */
-    private static function takenNoteOf(string $base, string $name): Option
-    {
-        if ($name === $base) {
-            return None::create();
-        }
-
-        return new Some(__('chat.pages.new.chat_name_of.taken_note', ['name' => $base]));
     }
 
     /**

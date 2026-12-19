@@ -28,15 +28,11 @@ final class ListFrameDataBuilding extends ValueBuilding
     private const array REQUIRED = [
         'title',
         'actions',
-        'views',
-        'note',
         'empty',
         'itemComponent',
         'slotComponent',
         'topComponent',
         'phoneTabs',
-        'forms',
-        'dialogs',
     ];
 
     /**

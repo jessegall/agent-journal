@@ -21,7 +21,7 @@ final class ImageBlockDataBuilding extends ValueBuilding
     /**
      * The values the class cannot be built without.
      */
-    private const array REQUIRED = ['key', 'version', 'name', 'commands'];
+    private const array REQUIRED = ['key', 'version', 'name'];
 
     /**
      * The builder with the key set.

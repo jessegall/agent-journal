@@ -253,7 +253,6 @@ return [
     'pages.file_edits.empty_notice.text' => 'Each file the agent changes shows here with the lines it added and removed.',
     'pages.file_edits.empty_notice.title' => 'No file edits yet',
     'pages.file_edits.label' => 'File edits',
-    'pages.new.chat_name_of.taken_note' => 'You already have a chat named :name.',
     'pages.new.form_of.add_account_label' => 'Add an account',
     'pages.new.form_of.add_account_line' => 'Sign in to another driver',
     'pages.new.form_of.agent_label' => 'Agent',
@@ -285,6 +284,10 @@ return [
     'pages.terminal.empty_notice.text' => 'Commands the agent runs appear here with their output.',
     'pages.terminal.empty_notice.title' => 'No commands yet',
     'pages.terminal.label' => 'Terminal',
+
+    // ----------[ New Chat Name ]----------
+
+    'new_chat_name.taken' => 'You already have a chat named :name.',
 
     // ----------[ Panel Of ]----------
 

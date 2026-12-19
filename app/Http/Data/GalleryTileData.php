@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -32,12 +31,12 @@ final class GalleryTileData extends ListPageItemData
         string $label,
         Icon $icon,
         public readonly FilePreviewData $thumbnail,
-        array $actions = [],
-        Option $line = new None(),
-        Option $mark = new None(),
-        Option $markLabel = new None(),
-        Option $contextMenu = new None(),
-        Option $href = new None(),
+        array $actions,
+        Option $line,
+        Option $mark,
+        Option $markLabel,
+        Option $contextMenu,
+        Option $href,
     ) {
         parent::__construct(
             key: $key,

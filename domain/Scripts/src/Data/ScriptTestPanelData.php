@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Scripts\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -35,26 +35,48 @@ final class ScriptTestPanelData extends JournalData
     }
 
     /**
+     * How many cases passed.
+     */
+    #[Computed]
+    public string $passedLabel {
+        get => __('scripts.test_panel.passed_label', ['passed' => $this->passed]);
+    }
+
+    /**
+     * How many cases failed; none when every case passed.
+     *
+     * @var Option<string>
+     */
+    #[Computed]
+    public Option $failedLabel {
+        get => Option::when($this->failed > 0, fn (): string => __('scripts.test_panel.failed_label', [
+            'failed' => $this->failed,
+        ]));
+    }
+
+    /**
      * @param  string  $runId
      * @param  string  $title
      * @param  string  $line
-     * @param  string  $passedLabel
+     * @param  int  $passed
+     * @param  int  $failed
      * @param  list<ScriptTestRunOptionData>  $runs  the newest first
      * @param  list<ScriptTestItemData>  $items
      * @param  string  $repeatHref
-     * @param  Option<string>  $failedLabel  none when every case passed
      */
     public function __construct(
         #[Ulid]
         public readonly string $runId,
         public readonly string $title,
         public readonly string $line,
-        public readonly string $passedLabel,
+        #[Hidden]
+        public readonly int $passed,
+        #[Hidden]
+        public readonly int $failed,
         #[DataCollectionOf(ScriptTestRunOptionData::class)]
         public readonly array $runs,
         #[DataCollectionOf(ScriptTestItemData::class)]
         public readonly array $items,
         public readonly string $repeatHref,
-        public readonly Option $failedLabel = new None(),
     ) {}
 }

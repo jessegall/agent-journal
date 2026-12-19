@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Pages\Setups\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Illuminate\Contracts\Session\Session;
@@ -26,9 +25,9 @@ final class FirstAccountDraftData extends JournalData
      * @param  Option<string>  $email  none until the email step is sent
      */
     public function __construct(
-        public readonly Option $firstName = new None(),
-        public readonly Option $lastName = new None(),
-        public readonly Option $email = new None(),
+        public readonly Option $firstName,
+        public readonly Option $lastName,
+        public readonly Option $email,
     ) {}
 
     /**

@@ -106,7 +106,6 @@ final class RecordAgentSessionTest extends EngineTestCase
             'machine' => 'machine-1',
             'platform' => 'linux/arm64',
             'imageDigest' => 'sha256:d9e8',
-            'programs' => [],
         ]);
     }
 }

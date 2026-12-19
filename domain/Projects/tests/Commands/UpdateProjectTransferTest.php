@@ -24,11 +24,7 @@ final class UpdateProjectTransferTest extends EngineTestCase
         $project = $this->readyProject();
         $transfer = $this->transferOf($project, "head\tnone");
 
-        $preview = TransferPreviewData::from([
-            'sending' => [],
-            'getting' => [],
-            'unsupported' => ['pipe'],
-        ]);
+        $preview = TransferPreviewData::from(['unsupported' => ['pipe']]);
 
         $data = UpdateProjectTransferData::from([
             'status' => ProjectTransferStatus::Previewed,

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Scripts\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -28,6 +27,6 @@ final class ScriptNameData extends JournalData
         public readonly string $key,
         #[DataCollectionOf(ScriptValueData::class)]
         public readonly array $values,
-        public readonly Option $valuesName = new None(),
+        public readonly Option $valuesName,
     ) {}
 }

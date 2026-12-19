@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Integrations\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Illuminate\Contracts\Session\Session;
@@ -29,7 +28,7 @@ final class SetupGithubData extends JournalData
         #[Ulid]
         public readonly string $accountId,
         #[Ulid]
-        public readonly Option $importId = new None(),
+        public readonly Option $importId,
     ) {}
 
     /**

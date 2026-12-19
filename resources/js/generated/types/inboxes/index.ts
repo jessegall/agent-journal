@@ -165,6 +165,7 @@ readonly settledAt: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly lastRun: DriverRunResource | null,
+readonly reply: MessageResource | null,
 readonly root: MessageResource | null,
 };
 export type MessageResource = {

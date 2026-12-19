@@ -124,6 +124,7 @@ use Tests\Architecture\Validators\Data\JsonDecodeScan;
 use Tests\Architecture\Validators\Data\KeyedDtoValidator;
 use Tests\Architecture\Validators\Data\ManualDataMappingValidator;
 use Tests\Architecture\Validators\Data\NullableTypeValidator;
+use Tests\Architecture\Validators\Data\OmittedValueValidator;
 use Tests\Architecture\Validators\Data\OneValueBuildValidator;
 use Tests\Architecture\Validators\Data\OptionCastAttributeValidator;
 use Tests\Architecture\Validators\Data\TypeShapeScan;
@@ -665,6 +666,7 @@ final class CodeValidatorRegistry
         GeneratedCodeValidator::class,
         SharedCodeValidator::class,
         BuildableValueValidator::class,
+        OmittedValueValidator::class,
         SectionDividerValidator::class,
         DriverKeyValidator::class,
         HookAttributeValidator::class,

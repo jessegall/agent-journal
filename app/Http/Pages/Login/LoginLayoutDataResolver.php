@@ -25,10 +25,6 @@ final readonly class LoginLayoutDataResolver implements PageResolver
             'title' => __('core.pages.login.title'),
             'line' => __('core.pages.login.line'),
             'primary' => ['label' => __('core.pages.login.primary_label')],
-            'options' => [],
-            'isCentred' => false,
-            'isWide' => false,
-            'isFinished' => false,
         ]);
     }
 }

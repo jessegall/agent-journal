@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Scripts\Nodes;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Scripting\Contracts\ScriptRun;
@@ -33,7 +32,7 @@ abstract class StoreNode extends ScriptNode
         public readonly string $name,
         public readonly OperandNode $start,
         public readonly int $line,
-        public readonly Option $alias = new None(),
+        public readonly Option $alias,
     ) {}
 
     /**

@@ -19,6 +19,7 @@ use PhpParser\Node\Stmt\TraitUse;
 use PhpParser\Node\UnionType;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
+use Tests\Architecture\Support\LeftOutValue;
 use Tests\Architecture\Validators\CodeStyle\OptionParameterValidator;
 use Tests\Architecture\Validators\Data\BuildableValueValidator;
 use Tools\Refactoring\PHP\Support\ClassNameText;
@@ -93,6 +94,17 @@ final class DataBuilderWriter extends CodeGenerator
     }
 
     /**
+     * Whether ::from() gives the value itself when it is left out: any Option, and in a Data class a list or a switch too.
+     */
+    private static function isFilledIn(Class_ $class, Param $parameter): bool
+    {
+        $leftOut = LeftOutValue::ofParameter($parameter);
+        $isData = $class->extends !== null && CodebaseTree::resolvedNameOf($class->extends) === 'App\\Engine\\Data\\JournalData';
+
+        return $leftOut === LeftOutValue::None || ($isData && $leftOut !== null);
+    }
+
+    /**
      * The trait and the builder class of the class, by path.
      *
      * @param  TreeFile  $file
@@ -130,7 +142,7 @@ final class DataBuilderWriter extends CodeGenerator
 
             $setters[] = self::setterCode($name, $type, $documentType, $file, $imports);
 
-            if ($parameter->default === null) {
+            if ($parameter->default === null && ! self::isFilledIn($class, $parameter)) {
                 $required[] = $name;
             }
         }

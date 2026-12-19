@@ -34,12 +34,10 @@ final class ShowProjectTransferControllerTest extends EngineTestCase
             'type' => TransferChangeType::Changed,
             'bytes' => 4,
             'isTracked' => true,
-            'isModeOnly' => false,
         ]);
 
         $preview = TransferPreviewData::from([
             'sending' => [$change],
-            'getting' => [],
             'unsupported' => ['pipe'],
         ]);
 

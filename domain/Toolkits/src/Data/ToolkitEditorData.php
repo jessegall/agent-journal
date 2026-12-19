@@ -59,8 +59,8 @@ final class ToolkitEditorData extends JournalData
         public readonly array $picks,
         public readonly string $saveHref,
         public readonly int $version,
-        public readonly Option $name = new None(),
-        public readonly Option $note = new None(),
+        public readonly Option $name,
+        public readonly Option $note,
     ) {}
 
     /**
@@ -72,7 +72,6 @@ final class ToolkitEditorData extends JournalData
     public static function blank(array $picks): self
     {
         return self::from([
-            'held' => [],
             'picks' => $picks,
             'saveHref' => ReaderActionAddress::withoutRecord(CreateToolkitEntryCommand::class),
             'version' => 0,

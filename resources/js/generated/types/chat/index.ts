@@ -200,6 +200,7 @@ readonly occurrence: string | null,
 readonly preview: string | null,
 readonly inbox: InboxResource | null,
 readonly process: ProcessResource | null,
+readonly replyMessage: MessageResource | null,
 readonly toolCall: DriverRunHookCallResource | null,
 };
 export type ChatMarkType = 'working' | 'using' | 'done' | 'failed' | 'activity' | 'stopped' | 'refused' | 'record';
@@ -588,8 +589,8 @@ readonly chatNames: NewChatNameData[],
 readonly moreWaysLabel: string,
 };
 export type NewChatNameData = {
+note: string | null,
 readonly name: string,
-readonly note: string | null,
 readonly project: string | null,
 };
 export type NewChatProfileData = {

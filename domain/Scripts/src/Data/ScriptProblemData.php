@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Scripts\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -27,6 +26,6 @@ final class ScriptProblemData extends JournalData
         public readonly int $column,
         public readonly int $length,
         public readonly string $message,
-        public readonly Option $fix = new None(),
+        public readonly Option $fix,
     ) {}
 }

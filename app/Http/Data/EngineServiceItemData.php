@@ -6,7 +6,6 @@ namespace App\Http\Data;
 
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\Builders\EngineServiceItemDataBuilder;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -42,9 +41,9 @@ final class EngineServiceItemData extends JournalData
         public readonly string $startedAt,
         public readonly int $restarts,
         public readonly string $logHref,
-        public readonly Option $role = new None(),
-        public readonly Option $health = new None(),
-        public readonly Option $cpu = new None(),
-        public readonly Option $memory = new None(),
+        public readonly Option $role,
+        public readonly Option $health,
+        public readonly Option $cpu,
+        public readonly Option $memory,
     ) {}
 }

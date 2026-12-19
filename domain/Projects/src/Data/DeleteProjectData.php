@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Projects\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
@@ -17,6 +16,6 @@ final class DeleteProjectData extends JournalData
      * @param  Option<string>  $agreedDigest
      */
     public function __construct(
-        public readonly Option $agreedDigest = new None(),
+        public readonly Option $agreedDigest,
     ) {}
 }

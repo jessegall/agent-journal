@@ -6,7 +6,6 @@ namespace Domain\Tasks\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\Validation\Max;
 
@@ -23,6 +22,6 @@ final class CreateTaskData extends JournalData
         #[Trimmed]
         #[Max(200)]
         public readonly string $title,
-        public readonly Option $brief = new None(),
+        public readonly Option $brief,
     ) {}
 }

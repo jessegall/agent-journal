@@ -20,6 +20,6 @@ final class FirstMessageData extends JournalData
     public function __construct(
         #[Max(20000)]
         public readonly string $body,
-        public readonly array $files = [],
+        public readonly array $files,
     ) {}
 }

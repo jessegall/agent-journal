@@ -22,7 +22,7 @@ final class PageDialogData extends JournalData
     public function __construct(
         public readonly string $name,
         public readonly PageComponentData $component,
-        public readonly array $values = [],
+        public readonly array $values,
     ) {}
 
     /**
@@ -49,10 +49,7 @@ final class PageDialogData extends JournalData
      */
     public static function ofCoreComponent(string $name, string $component, array $values = []): self
     {
-        $drawnBy = PageComponentData::from([
-            'owner' => null,
-            'path' => $component,
-        ]);
+        $drawnBy = PageComponentData::from(['path' => $component]);
 
         return new self($name, $drawnBy, $values);
     }

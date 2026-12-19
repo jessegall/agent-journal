@@ -106,8 +106,6 @@ final class UpdateProjectTest extends EngineTestCase
             'storageId' => $before->id,
             'generation' => $before->generation,
             'status' => ProjectStorageStatus::Ready,
-            'freeBytes' => null,
-            'totalBytes' => null,
         ]);
 
         $this->exportsFolder();

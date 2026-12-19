@@ -24,8 +24,6 @@ final class LocalProjectStartDataBuilding extends ValueBuilding
         'option',
         'startLabel',
         'createHref',
-        'command',
-        'expiresAt',
         'connectingTitle',
         'commandLine',
         'waitingLabel',
@@ -34,8 +32,6 @@ final class LocalProjectStartDataBuilding extends ValueBuilding
         'copiedLabel',
         'cancelLabel',
         'cancelHref',
-        'project',
-        'startedAt',
     ];
 
     /**

@@ -23,9 +23,7 @@ final class ShelfDataBuilding extends ValueBuilding
      */
     private const array REQUIRED = [
         'title',
-        'books',
         'label',
-        'tags',
         'openedAt',
     ];
 

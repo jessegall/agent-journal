@@ -105,10 +105,7 @@ final class UpdateStorageOperationTest extends EngineTestCase
         $project = $this->readyProject();
         $fault = __('projects.project_backup_report.restore_damaged');
 
-        $tested = TestedRestoreData::from([
-            'isRestoreTested' => false,
-            'restoreFault' => $fault,
-        ]);
+        $tested = TestedRestoreData::from(['restoreFault' => $fault]);
 
         $backup = $this->writtenBackup($project, $this->fakeSecrets(), StorageStepResultData::ofTestedRestore($tested));
 

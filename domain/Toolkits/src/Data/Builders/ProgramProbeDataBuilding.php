@@ -22,13 +22,10 @@ final class ProgramProbeDataBuilding extends ValueBuilding
      */
     private const array REQUIRED = [
         'key',
-        'isEssential',
         'tool',
         'alias',
         'expectedPath',
-        'resolvedPath',
         'status',
-        'exitCode',
         'elapsedMs',
         'droppedBytes',
         'droppedLines',

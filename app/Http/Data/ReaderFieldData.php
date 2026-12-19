@@ -17,6 +17,6 @@ final class ReaderFieldData extends JournalData
     public function __construct(
         public readonly string $label,
         public readonly string $value,
-        public readonly bool $isCopyable = false,
+        public readonly bool $isCopyable,
     ) {}
 }

@@ -25,8 +25,8 @@ final class ChatListItemData extends ListPageItemData
     public function __construct(
         string $key,
         string $label,
-        public readonly Option $count = new None(),
-        Option $href = new None(),
+        public readonly Option $count,
+        Option $href,
     ) {
         parent::__construct(key: $key, label: $label, line: new None(), icon: Icon::Speech, href: $href);
     }

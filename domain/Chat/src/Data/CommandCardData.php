@@ -52,8 +52,8 @@ final class CommandCardData extends RecordCardData
         string $href,
         public readonly string $emptyText,
         public readonly bool $isRunning,
-        public readonly Option $output = new None(),
-        public readonly Option $stop = new None(),
+        public readonly Option $output,
+        public readonly Option $stop,
     ) {
         $body = PageComponentData::ofPage(self::class, self::BODY);
 

@@ -42,7 +42,6 @@ final readonly class FolderListingResolver implements PageResolver
         } catch (FolderRefused|SystemBridgeUnreachable $refusal) {
             return FolderListingData::from([
                 'path' => $path,
-                'folders' => [],
                 'failure' => $refusal->getMessage(),
             ]);
         }

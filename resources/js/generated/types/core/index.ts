@@ -1348,11 +1348,11 @@ readonly options: PageActionData[],
 readonly isDrafted: boolean,
 readonly optionsLabel: string | null,
 readonly only: string[],
-readonly method: PageActionMethod,
 readonly confirm: string | null,
 readonly isDownload: boolean,
 readonly isDangerous: boolean,
 readonly disabledReason: string | null,
+readonly method: PageActionMethod,
 key: string | null,
 };
 export type PageActionMethod = 'get' | 'post';

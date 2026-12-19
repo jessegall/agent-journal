@@ -287,8 +287,8 @@ return [
     'test_panel.line_of.copy.an_earlier_version' => 'an earlier version',
     'test_panel.line_of.copy.the_script_as' => 'the current script',
     'test_panel.note' => 'This was a test. Nothing the script did really happened.',
-    'test_panel.panel_of.failed_label' => ':failed failed',
-    'test_panel.panel_of.passed_label' => ':passed passed',
+    'test_panel.failed_label' => ':failed failed',
+    'test_panel.passed_label' => ':passed passed',
     'test_panel.panel_of.title' => 'Test run :number',
     'test_panel.repeat_label' => 'Run again',
 

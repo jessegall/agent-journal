@@ -143,8 +143,6 @@ final readonly class NavigationDataResolver implements PageResolver
                 'key' => $key,
                 'label' => $page->label,
                 'children' => $children,
-                'isAtBottom' => false,
-                'isCounted' => false,
                 'isInSidebar' => true,
                 'icon' => $page->icon,
                 'url' => $url,

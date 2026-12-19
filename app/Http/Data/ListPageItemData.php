@@ -56,7 +56,6 @@ class ListPageItemData extends JournalData implements Contextual
         return static::from([
             'key' => $key,
             'label' => $label,
-            'line' => null,
             'href' => $href,
             'icon' => $icon,
         ]);
@@ -70,7 +69,6 @@ class ListPageItemData extends JournalData implements Contextual
         return static::from([
             'key' => $key,
             'label' => $label,
-            'line' => null,
             'icon' => $icon,
         ]);
     }

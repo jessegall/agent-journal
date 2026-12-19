@@ -49,7 +49,6 @@ final readonly class InstallationDataResolver implements PageResolver
             'version' => self::VERSION,
             'versionLabel' => $versionLabel,
             'host' => $host,
-            'isHosted' => false,
             'isDevelopment' => $this->environment === self::DEVELOPMENT,
         ]);
     }

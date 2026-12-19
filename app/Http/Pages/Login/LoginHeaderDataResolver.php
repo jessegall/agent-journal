@@ -23,7 +23,6 @@ final readonly class LoginHeaderDataResolver implements PageResolver
     {
         return SetupHeaderData::from([
             'title' => __('core.pages.login.header.title'),
-            'stage' => null,
             'stageCount' => 0,
         ]);
     }

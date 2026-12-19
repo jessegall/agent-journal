@@ -20,19 +20,7 @@ final class UpdateBarDataBuilding extends ValueBuilding
     /**
      * The values the class cannot be built without.
      */
-    private const array REQUIRED = [
-        'status',
-        'headline',
-        'detail',
-        'steps',
-        'stepNumber',
-        'stepLabel',
-        'startedAt',
-        'logHref',
-        'logLabel',
-        'doneNote',
-        'closeLabel',
-    ];
+    private const array REQUIRED = ['status', 'headline', 'stepNumber', 'logLabel', 'doneNote', 'closeLabel'];
 
     /**
      * The builder with the status set.

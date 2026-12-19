@@ -67,6 +67,7 @@ use Tools\Refactoring\PHP\Tools\Data\JournalBaseSwitcher;
 use Tools\Refactoring\PHP\Tools\Data\KeyedDtoWriter;
 use Tools\Refactoring\PHP\Tools\Data\LazyPageValueWriter;
 use Tools\Refactoring\PHP\Tools\Data\NullOptionWriter;
+use Tools\Refactoring\PHP\Tools\Data\OmittedValueRemover;
 use Tools\Refactoring\PHP\Tools\Data\OneValueMethodWriter;
 use Tools\Refactoring\PHP\Tools\Data\OptionCastAttributeRemover;
 use Tools\Refactoring\PHP\Tools\Data\ValidationAttributeListWriter;
@@ -271,6 +272,7 @@ final class RefactorToolRegistry
         'scope-stubs' => ScopeStubWriter::class,
         'option-property-writes' => OptionPropertyWriter::class,
         'buildable-values' => BuildableValueWriter::class,
+        'omitted-values' => OmittedValueRemover::class,
         'lazy-page-values' => LazyPageValueWriter::class,
         'data-builder' => DataBuilderWriter::class,
         'environment-bags' => EnvironmentBagWriter::class,

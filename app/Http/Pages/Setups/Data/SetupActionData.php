@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Pages\Setups\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Setups\Dto\Setup;
 use App\Engine\Setups\Enums\SetupRunChange;
@@ -28,7 +27,7 @@ final class SetupActionData extends JournalData
      */
     public function __construct(
         public readonly string $label,
-        public readonly Option $href = new None(),
+        public readonly Option $href,
     ) {}
 
     /**

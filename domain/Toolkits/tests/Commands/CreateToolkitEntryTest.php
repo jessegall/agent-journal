@@ -108,7 +108,6 @@ final class CreateToolkitEntryTest extends EngineTestCase
 
         $data = CreateToolkitEntryData::from([
             'name' => 'ripgrep',
-            'contents' => [],
             'tool' => [
                 'step' => 'rg-files',
                 'commands' => ['ripgrep' => 'rg'],
@@ -130,7 +129,6 @@ final class CreateToolkitEntryTest extends EngineTestCase
 
         $data = CreateToolkitEntryData::from([
             'name' => 'Second rg',
-            'contents' => [],
             'tool' => [
                 'step' => 'rg-files',
                 'commands' => ['rg' => 'rg'],

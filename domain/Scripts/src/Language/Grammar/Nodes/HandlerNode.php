@@ -39,7 +39,7 @@ final class HandlerNode extends ScriptNode implements Node
         public readonly SourcePositionData $position,
         public readonly int $endLine,
         public readonly int $line,
-        public readonly Option $trigger = new None(),
+        public readonly Option $trigger,
     ) {}
 
     /**

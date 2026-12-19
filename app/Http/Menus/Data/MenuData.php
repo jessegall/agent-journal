@@ -33,7 +33,7 @@ final class MenuData extends JournalData
         #[DataCollectionOf(MenuGroupData::class)]
         public readonly array $groups,
         #[DataCollectionOf(CreationFormData::class)]
-        public readonly array $forms = [],
+        public readonly array $forms,
         public readonly string|Optional $at = new Optional(),
     ) {}
 

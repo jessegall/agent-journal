@@ -514,10 +514,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     private static function libraryComponent(string $path): Option
     {
-        $component = PageComponentData::from([
-            'owner' => null,
-            'path' => $path,
-        ]);
+        $component = PageComponentData::from(['path' => $path]);
 
         return Some::create($component);
     }

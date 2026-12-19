@@ -30,7 +30,6 @@ abstract class SettingGroupPageLayout extends SettingsPageLayout
             'title' => $group->label(),
             'line' => $group->line(),
             'settings' => $this->settings->ofGroup($group),
-            'settingsLabel' => null,
         ]);
     }
 
