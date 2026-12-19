@@ -42,9 +42,6 @@ RUN chmod 0755 /usr/local/bin/journal-process-stop
 # Proves that a program of the image is found under its name and runs.
 COPY journal-check-program.sh /usr/local/bin/journal-check-program
 RUN chmod 0755 /usr/local/bin/journal-check-program
-# Moves the files of an earlier container's scratch folder into the scratch volume.
-COPY journal-scratch-unpack.sh /usr/local/bin/journal-scratch-unpack
-RUN chmod 0755 /usr/local/bin/journal-scratch-unpack
 
 # driver
 

@@ -11,7 +11,7 @@ import RecordActions from "@components/reader/RecordActions.vue";
 import Select from "@components/form/Select.vue";
 import RecordReader from "@components/reader/RecordReader.vue";
 import { compile, format, update } from "@generated/routes/scripts";
-import { dropDrafts, keepDraft, newestDraft, retireDraft, type ScriptDraft } from "../../scriptDrafts";
+import { draftFor, dropDrafts, keepDraft, retireDraft, type ScriptDraft } from "../../scriptDrafts";
 import PagePanelLayout from "@layouts/PagePanelLayout.vue";
 import ScriptNotice from "../feedback/ScriptNotice.vue";
 import EmptyScript from "./EmptyScript.vue";
@@ -184,7 +184,7 @@ function startBase(): string {
 }
 
 function keptDraft(): ScriptDraft | null {
-    const draft = newestDraft(useHistoryScope().value, PROPS.script.id);
+    const draft = draftFor(useHistoryScope().value, PROPS.script.id);
 
     return draft !== null && draft.text !== PROPS.script.source ? draft : null;
 }

@@ -26,7 +26,6 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Carbon\CarbonImmutable;
 use Closure;
-use Illuminate\Support\Sleep;
 use Override;
 
 /**
@@ -37,11 +36,6 @@ final readonly class DockerService implements Contracts\DockerService
     use RunsTemporaryContainers;
 
     /**
-     * The exec wait milliseconds.
-     */
-    private const int EXEC_WAIT_MILLISECONDS = 200;
-
-    /**
      * The longest a build without a deadline of its own may take: a first build downloads its base image and packages.
      */
     private const int BUILD_SECONDS_LIMIT = 900;
@@ -50,11 +44,6 @@ final readonly class DockerService implements Contracts\DockerService
      * How much the builder may keep of its cache beside the images, in bytes.
      */
     private const int BUILD_CACHE_BYTES_LIMIT = 10737418240;
-
-    /**
-     * The still running.
-     */
-    private const int STILL_RUNNING = -1;
 
     public function __construct(private DockerClient $client) {}
 
@@ -372,24 +361,6 @@ final readonly class DockerService implements Contracts\DockerService
     public function execState(string $execId): ExecState
     {
         return $this->client->inspectExec($execId);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function waitForExec(string $execId, int $seconds): int
-    {
-        $deadline = CarbonImmutable::now()->addSeconds($seconds);
-        $state = $this->client->inspectExec($execId);
-
-        while (! $state->hasExited() && CarbonImmutable::now()->lessThan($deadline)) {
-            Sleep::for(self::EXEC_WAIT_MILLISECONDS)->milliseconds();
-
-            $state = $this->client->inspectExec($execId);
-        }
-
-        return $state->exitCode->getOrElse(self::STILL_RUNNING);
     }
 
     /**

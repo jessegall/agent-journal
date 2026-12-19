@@ -13,6 +13,7 @@ use App\Http\Data\PageNoticeData;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
+use Domain\Questions\Events\QuestionEvent;
 use Domain\Questions\Http\Resolvers\ChatQuestionItemsDataResolver;
 use Inertia\LiveProp;
 use Override;
@@ -32,7 +33,10 @@ final class QuestionsChatPage extends ChatPanelPageLayout
      * @var list<ListPageItemData>
      */
     #[DataCollectionOf(ListPageItemData::class)]
-    #[DataResolver(ChatQuestionItemsDataResolver::class, reloadSignals: ChatPageLayout::CONVERSATION_EVENTS)]
+    #[DataResolver(ChatQuestionItemsDataResolver::class, reloadSignals: [
+        ...ChatPageLayout::CONVERSATION_EVENTS,
+        QuestionEvent::class,
+    ])]
     public LiveProp|array $items;
 
     #[Override]

@@ -207,8 +207,6 @@ return [
     'frontend.reader.test_panel.test_run' => 'Test run',
     'frontend.reader.this_script_was_changed' => 'This script was changed elsewhere.',
     'frontend.reader.undo' => 'Undo',
-    'frontend.draft_continue.title' => 'Continue your script',
-    'frontend.draft_continue.unnamed' => 'Untitled script',
     'frontend.versions_panel.version' => 'Version :number',
 
     // ----------[ Mcp ]----------

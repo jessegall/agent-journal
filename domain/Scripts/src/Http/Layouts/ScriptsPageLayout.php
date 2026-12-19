@@ -6,7 +6,6 @@ namespace Domain\Scripts\Http\Layouts;
 
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
-use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
@@ -50,12 +49,6 @@ abstract class ScriptsPageLayout extends ListPageLayout
         $primary = PageActionData::post(__('scripts.actions.label'), route('scripts.new'));
 
         return PageActionSetData::withPrimary($primary);
-    }
-
-    #[Override]
-    final protected function topComponent(): Option
-    {
-        return self::relativeComponent('components/reader/ScriptDraftContinue');
     }
 
     #[Override]

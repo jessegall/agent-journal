@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Layouts;
 
 use App\Engine\Domains\RootModel;
+use App\Engine\Records\ReloadSignalReader;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageComponentData;
@@ -12,7 +13,10 @@ use App\Http\Data\PageNoticeData;
 use Domain\Chat\Http\Resolvers\DockedRecordItemsDataResolver;
 use Inertia\LiveProp;
 use Override;
+use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * A tab beside a chat that a domain adds for its records: it lists the records of the domain docked in the chat, and
@@ -25,9 +29,20 @@ abstract class ChatRecordsPanelPageLayout extends ChatPanelPageLayout
      *
      * @var list<ListPageItemData>
      */
+    #[Computed]
     #[DataCollectionOf(ListPageItemData::class)]
-    #[DataResolver(DockedRecordItemsDataResolver::class, reloadSignals: ChatPageLayout::CONVERSATION_EVENTS)]
-    public LiveProp|array $items;
+    public LiveProp|array $items {
+        get => DataResolver::liveReadOf($this->dockedItems->resolve(...), [
+            ...ChatPageLayout::CONVERSATION_EVENTS,
+            ...$this->reloadSignals->signalsOf(static::recordClass()),
+        ]);
+    }
+
+    #[Hidden, FromContainer(DockedRecordItemsDataResolver::class)]
+    public DockedRecordItemsDataResolver $dockedItems;
+
+    #[Hidden, FromContainer(ReloadSignalReader::class)]
+    public ReloadSignalReader $reloadSignals;
 
     /**
      * The model of the records the tab lists.

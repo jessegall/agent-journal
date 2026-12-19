@@ -6,11 +6,13 @@ namespace Domain\Tasks\Tests\Pages;
 
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Live\LiveGroup;
 use Domain\Chat\Contracts\Chat;
 use Domain\Core\Inboxes\Contracts\Inboxes;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Docking\DockableTask;
+use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Http\Pages\ChatTasksPage;
 use Inertia\Testing\AssertableInertia;
 
@@ -32,6 +34,25 @@ final class ChatTasksPageTest extends EngineTestCase
             ->where('items.0.href', $panelAddress)
             ->where('dock.items.0.card.href', $panelAddress)
             ->where('dock.items.0.card.contextMenu', null));
+    }
+
+    public function test_the_tab_and_its_record_are_read_again_when_a_task_changes(): void
+    {
+        [$chatId, $dockItemId] = $this->dockedChat();
+
+        $list = $this->get(route('chats.tasks', ['inbox' => $chatId]))->viewData('page');
+
+        $record = $this->get(route('chats.tasks.show', [
+            'inbox' => $chatId,
+            'dock' => $dockItemId,
+        ]))->viewData('page');
+
+        $listListeners = json_encode($list['liveProps']['items'], JSON_THROW_ON_ERROR);
+        $recordListeners = json_encode($record['liveProps']['record'], JSON_THROW_ON_ERROR);
+        $taskEvents = LiveGroup::nameOf(TaskEvent::class);
+
+        $this->assertStringContainsString($taskEvents, $listListeners);
+        $this->assertStringContainsString($taskEvents, $recordListeners);
     }
 
     public function test_the_tab_is_empty_for_a_chat_without_docked_tasks(): void

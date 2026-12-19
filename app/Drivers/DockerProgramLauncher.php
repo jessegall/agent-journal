@@ -29,6 +29,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Projects\ScratchVolumeResolver;
+use App\Engine\Projects\WorkingFolderReader;
 use App\Engine\Sessions\Jobs\PrepareProviderImage;
 use App\Engine\Sessions\ProgramImageResolver;
 use App\Engine\Shell\ProcessReader;
@@ -56,6 +57,11 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     private const array SOCAT = ['socat', '-t', '3600'];
 
     /**
+     * How socat starts the program: the image's own script, which reads the program's command line from its folder.
+     */
+    private const string PROVIDER_COMMAND = 'EXEC:/usr/local/bin/journal-provider';
+
+    /**
      * What an agent's container runs between its turns: nothing, until it is stopped.
      */
     private const array IDLE_COMMAND = ['sleep', 'infinity'];
@@ -76,7 +82,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     private const array TERMINAL_COMMAND = [
         ...self::SOCAT,
         'UNIX-LISTEN:'.Mount::DRIVER_STDIO_FOLDER.'/stdio.sock,unlink-early,mode=0666',
-        'EXEC:/usr/local/bin/journal-provider,pty,setsid,ctty,stderr',
+        self::PROVIDER_COMMAND.',pty,setsid,ctty,stderr',
     ];
 
     /**
@@ -106,7 +112,6 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         private AccountProviderRegistry $providers,
         private Dispatcher $events,
         private ScratchVolumeResolver $scratchVolumeResolver,
-        private ScratchFolderCopier $scratchCopier,
         private ProcessReader $processes,
         #[Config('journal.accounts.driver_stdio_root')]
         private string $stdioRoot,
@@ -236,7 +241,6 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
 
         $name = new AgentContainer($start->actorId)->name();
         $wanted = $this->wantedContainerOf($start, $image);
-        $scratch = $this->scratchMountOf($start->actorId);
 
         $existing = $this->docker->inspectNamed($name);
 
@@ -249,17 +253,9 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
 
         $this->assertReplaceable($start->actorId, $existing, $wanted);
 
-        foreach ($existing as $replaced) {
-            $this->packScratchOf($replaced, $scratch, $stdioSource);
-        }
-
         $this->stopAgentContainer($start->actorId);
 
-        $containerId = $this->docker->startContainer($wanted)->id;
-
-        $this->scratchCopier->unpack($containerId, $stdioSource);
-
-        return $containerId;
+        return $this->docker->startContainer($wanted)->id;
     }
 
     /**
@@ -395,7 +391,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     {
         $volume = $this->scratchVolumeResolver->volumeOf($actorId);
 
-        return Mount::writable($volume, ScratchFolderCopier::FOLDER);
+        return Mount::writable($volume, WorkingFolderReader::SCRATCH_FOLDER);
     }
 
     /**
@@ -431,18 +427,6 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     }
 
     /**
-     * Packs the scratch folder of a container made before the scratch volume, so its files move into the volume.
-     */
-    private function packScratchOf(ContainerInspection $container, Mount $scratch, string $sharedFolder): void
-    {
-        $hasVolume = array_any($container->reportedMounts(), $scratch->isReportedAs(...));
-
-        if (! $hasVolume) {
-            $this->scratchCopier->pack($container, $sharedFolder);
-        }
-    }
-
-    /**
      * Runs one turn's program in the agent container with socat serving it in a folder of the turn's own, and gives its
      * socket.
      */
@@ -457,7 +441,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         $command = [
             ...self::SOCAT,
             "UNIX-LISTEN:{$inside}/stdio.sock,unlink-early,mode=0666",
-            __('core.drivers.docker_program_launcher.start_turn.command', ['inside' => $inside]),
+            implode(' ', [self::PROVIDER_COMMAND, "{$inside},setsid"]),
         ];
 
         $exec = ExecStart::inFolder($command, $start->workingFolder, $start->environment);

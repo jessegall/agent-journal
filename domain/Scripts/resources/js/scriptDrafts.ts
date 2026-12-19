@@ -13,27 +13,40 @@ export type ScriptDraft = {
     text: string;
     base: string;
     at: number;
-    name?: string;
 };
 
 /**
- * What the drafts of a script not yet saved are kept under.
+ * The name of this tab, the same after a reload; a browser that denies its storage has it until the reload.
  */
-export const NEW_SCRIPT = "new";
+const TAB_NAME = keptTabName();
 
-function tabId(): string {
+function keptTabName(): string {
+    const name = storedTabName() ?? newTabName();
+
     try {
-        const known = sessionStorage.getItem(TAB_KEY);
-
-        if (known) return known;
-
-        const made = crypto.randomUUID();
-        sessionStorage.setItem(TAB_KEY, made);
-
-        return made;
+        sessionStorage.setItem(TAB_KEY, name);
     } catch {
-        return "none";
+        return name;
     }
+
+    return name;
+}
+
+function storedTabName(): string | null {
+    try {
+        return sessionStorage.getItem(TAB_KEY);
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * Made of random bytes, as a browser gives no randomUUID on a plain http address.
+ */
+function newTabName(): string {
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+
+    return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 function prefixOf(scope: HistoryScope, scriptId: string): string {
@@ -61,9 +74,14 @@ function draftAt(key: string): ScriptDraft | null {
 }
 
 /**
- * The newest text this viewer typed for the script in any tab of this browser; none when there is none.
+ * The text this viewer typed for the script in this tab, or else the newest of any tab of this browser; none when there
+ * is none.
  */
-export function newestDraft(scope: HistoryScope, scriptId: string): ScriptDraft | null {
+export function draftFor(scope: HistoryScope, scriptId: string): ScriptDraft | null {
+    const typedHere = draftAt(`${prefixOf(scope, scriptId)}${TAB_NAME}`);
+
+    if (typedHere) return typedHere;
+
     const drafts = draftKeysOf(scope, scriptId)
         .map(draftAt)
         .filter((draft): draft is ScriptDraft => draft !== null);
@@ -74,10 +92,10 @@ export function newestDraft(scope: HistoryScope, scriptId: string): ScriptDraft 
 /**
  * Keeps the typed text for the script in this tab; gives whether the browser kept it.
  */
-export function keepDraft(scope: HistoryScope, scriptId: string, text: string, base: string, name = ""): boolean {
+export function keepDraft(scope: HistoryScope, scriptId: string, text: string, base: string): boolean {
     try {
-        const draft: ScriptDraft = { text, base, at: Date.now(), name };
-        localStorage.setItem(`${prefixOf(scope, scriptId)}${tabId()}`, JSON.stringify(draft));
+        const draft: ScriptDraft = { text, base, at: Date.now() };
+        localStorage.setItem(`${prefixOf(scope, scriptId)}${TAB_NAME}`, JSON.stringify(draft));
 
         return true;
     } catch {
@@ -86,12 +104,11 @@ export function keepDraft(scope: HistoryScope, scriptId: string, text: string, b
 }
 
 /**
- * Drops this viewer's texts kept for the script that hold what was saved under that name; a different text or a
- * differently named script stays.
+ * Drops this viewer's texts kept for the script that hold what was saved; a different text stays.
  */
-export function dropDrafts(scope: HistoryScope, scriptId: string, savedText: string, savedName = ""): void {
+export function dropDrafts(scope: HistoryScope, scriptId: string, savedText: string): void {
     draftKeysOf(scope, scriptId)
-        .filter((key) => isSavedDraft(draftAt(key), savedText, savedName))
+        .filter((key) => draftAt(key)?.text === savedText)
         .forEach((key) => removeKey(key));
 }
 
@@ -99,11 +116,7 @@ export function dropDrafts(scope: HistoryScope, scriptId: string, savedText: str
  * Drops the text this tab kept for the script, as the text it was typed against is no longer the saved one.
  */
 export function retireDraft(scope: HistoryScope, scriptId: string): void {
-    removeKey(`${prefixOf(scope, scriptId)}${tabId()}`);
-}
-
-function isSavedDraft(draft: ScriptDraft | null, savedText: string, savedName: string): boolean {
-    return draft !== null && draft.text === savedText && (draft.name ?? "") === savedName;
+    removeKey(`${prefixOf(scope, scriptId)}${TAB_NAME}`);
 }
 
 function removeKey(key: string): void {

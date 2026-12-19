@@ -47,7 +47,11 @@ final readonly class LoggingDockerService implements Contracts\DockerService
     #[Override]
     public function buildWithOutput(DockerImage $image, CarbonImmutable $deadline, Closure $receive): void
     {
-        $this->logged('build image', $image->name(), fn () => $this->docker->buildWithOutput($image, $deadline, $receive));
+        $this->logged(
+            'build image',
+            $image->name(),
+            fn () => $this->docker->buildWithOutput($image, $deadline, $receive),
+        );
     }
 
     /**
@@ -227,7 +231,11 @@ final readonly class LoggingDockerService implements Contracts\DockerService
     #[Override]
     public function waitForExit(string $containerId, int $seconds): int
     {
-        return $this->logged('wait for exit', $containerId, fn () => $this->docker->waitForExit($containerId, $seconds));
+        return $this->logged(
+            'wait for exit',
+            $containerId,
+            fn () => $this->docker->waitForExit($containerId, $seconds),
+        );
     }
 
     /**
@@ -282,15 +290,6 @@ final readonly class LoggingDockerService implements Contracts\DockerService
     public function execState(string $execId): ExecState
     {
         return $this->logged('inspect exec', $execId, fn () => $this->docker->execState($execId));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function waitForExec(string $execId, int $seconds): int
-    {
-        return $this->logged('wait for exec', $execId, fn () => $this->docker->waitForExec($execId, $seconds));
     }
 
     /**

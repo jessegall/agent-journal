@@ -236,7 +236,10 @@ final class SeenDocker implements DockerService
     {
         $this->removedContainers[] = $containerId;
 
-        $this->kept = array_filter($this->kept, static fn (ContainerInspection $kept): bool => $kept->id !== $containerId);
+        $this->kept = array_filter(
+            $this->kept,
+            static fn (ContainerInspection $kept): bool => $kept->id !== $containerId,
+        );
     }
 
     /**
@@ -346,7 +349,9 @@ final class SeenDocker implements DockerService
     #[Override]
     public function ensureVolume(VolumeReservation $reservation): VolumeInspection
     {
-        $volume = $this->inspectVolume($reservation->name())->getOrCall(fn (): VolumeInspection => $this->madeVolume($reservation));
+        $volume = $this->inspectVolume($reservation->name())->getOrCall(
+            fn (): VolumeInspection => $this->madeVolume($reservation),
+        );
 
         $reservation->assertMade($volume);
 
@@ -384,7 +389,9 @@ final class SeenDocker implements DockerService
 
             $this->removedVolumes[] = $found->name;
 
-            $this->volumes = array_values(array_filter($this->volumes, static fn (VolumeInspection $volume): bool => $volume !== $found));
+            $this->volumes = array_values(
+                array_filter($this->volumes, static fn (VolumeInspection $volume): bool => $volume !== $found),
+            );
         }
     }
 
@@ -502,15 +509,6 @@ final class SeenDocker implements DockerService
     public function execState(string $execId): ExecState
     {
         throw self::notMade(__FUNCTION__);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function waitForExec(string $execId, int $seconds): int
-    {
-        return $this->exitCode;
     }
 
     /**

@@ -188,11 +188,6 @@ interface DockerService
     public function execState(string $execId): ExecState;
 
     /**
-     * Waits until the command inside its container ends and gives its exit code; -1 when it still runs after the seconds.
-     */
-    public function waitForExec(string $execId, int $seconds): int;
-
-    /**
      * What the container uses of the machine right now.
      */
     public function containerUsage(string $containerId): ContainerUsageData;

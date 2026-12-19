@@ -94,7 +94,7 @@ const toolkitName = computed(() =>
 const summary = computed(() => {
     if (chosen.value.length === 0) return translate("toolkits.frontend.editor.choose");
 
-    const commands = (props.editorReview?.commands ?? []).join(", ");
+    const commands = (review.value?.commands ?? []).join(", ");
 
     return commands && translate("toolkits.frontend.editor.gives", { commands });
 });

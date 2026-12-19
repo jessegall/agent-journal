@@ -207,6 +207,7 @@ readonly preview: string | null,
 export type ChatMarkType = 'working' | 'using' | 'done' | 'failed' | 'activity' | 'stopped' | 'refused' | 'record';
 export type ChatNewPage = {
 title: string,
+dialogValues?: string[],
 form?: NewChatFormData,
 hasTopBar: boolean,
 };

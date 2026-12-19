@@ -310,12 +310,18 @@ export type HoldAgentNoticeData = {
 readonly source: string,
 readonly text: string,
 readonly inboxId: string | null,
+readonly version: number | null,
 };
 export type InboxMessageNotice = {
 readonly agentActorId: string,
 readonly inboxId: string,
 readonly messageId: string,
 readonly messageText: string,
+readonly version: number,
+};
+export type MessageBatch = {
+readonly text: string,
+readonly versions: Record<string, number>,
 };
 export type NativeOccurrenceResource = {
 readonly id: string,

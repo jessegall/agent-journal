@@ -123,6 +123,16 @@ describe("ToolkitDialog", () => {
         expect(save().disabled).toBe(true);
     });
 
+    it("shows no commands of an earlier choice while its review arrives", async () => {
+        await dialog.setProps({ editorReview: reviewOf("Copy of Python python@1 jq@1", { commands: ["jq"] }) });
+
+        expect(find("[data-toolkit-summary]")?.textContent).not.toContain("jq");
+
+        await dialog.setProps({ editorReview: reviewOf("Copy of Python python@1") });
+
+        expect(find("[data-toolkit-summary]")?.textContent).toContain("python3");
+    });
+
     it("searches by name and command, and keeps what the toolkit holds in sight", async () => {
         const search = find("[data-pick-search] input") ?? find("input[data-pick-search]");
 

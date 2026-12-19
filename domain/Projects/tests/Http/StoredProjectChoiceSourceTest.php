@@ -11,10 +11,12 @@ use App\Enums\Icon;
 use Domain\Chat\Data\ProjectChoiceData;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Http\StoredProjectChoiceSource;
 use Domain\Projects\Jobs\PrepareProjectRepository;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Tests\Support\EndsStorageWork;
 use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Queue;
@@ -22,6 +24,7 @@ use Illuminate\Support\Facades\Queue;
 #[Tests(StoredProjectChoiceSource::class)]
 final class StoredProjectChoiceSourceTest extends EngineTestCase
 {
+    use EndsStorageWork;
     use SeedsLinks;
     use SeedsStorage;
 
@@ -93,7 +96,12 @@ final class StoredProjectChoiceSourceTest extends EngineTestCase
 
         $operation = Project::query()->findOrFail($project->id)->allOperations()->sole();
 
-        $operation->forceFill(['status' => StorageOperationStatus::Failed])->save();
+        $this->recordWork(
+            $project->id,
+            $operation->id,
+            StorageOperationStatus::Failed,
+            StorageStepResultData::nothing(),
+        );
 
         $choice = $this->choicesFor($actor)[0];
 

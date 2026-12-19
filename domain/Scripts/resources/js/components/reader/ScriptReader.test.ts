@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, expect, it, vi } from "vitest";
-import { keepDraft, newestDraft } from "../../scriptDrafts";
+import { draftFor, keepDraft } from "../../scriptDrafts";
 import { EditorView } from "@codemirror/view";
 import type { ScriptTestPanelData } from "@generated/types/scripts";
 
@@ -362,7 +362,7 @@ it("keeps what was typed when the saved text changes after the local copy was ke
     await view.get("[data-script-save]").trigger("click");
 
     expect(sent.at(-1)).toMatchObject({ baseSource: "ON SessionStarted AS hook\nEND" });
-    expect(newestDraft(ANN, "s1")?.base).not.toBe(source);
+    expect(draftFor(ANN, "s1")?.base).not.toBe(source);
     view.unmount();
 });
 
@@ -412,5 +412,5 @@ it("keeps the newest typing when the editor closes at once", async () => {
     await typeInto(view, "-- typed\n", 0);
     view.unmount();
 
-    expect(newestDraft(ANN, "s1")?.text).toContain("-- typed");
+    expect(draftFor(ANN, "s1")?.text).toContain("-- typed");
 });
