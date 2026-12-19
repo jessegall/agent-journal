@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\NativeDelivery;
 
-use App\Deprecated\Access\Models\User;
+use App\Models\User;
 use App\Deprecated\Http\Pages\Resolvers\UserDataResolver;
 use App\Deprecated\Sharing\Models\ShareAudit;
 use Illuminate\Http\Request;

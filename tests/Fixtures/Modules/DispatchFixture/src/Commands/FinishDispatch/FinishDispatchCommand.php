@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\DispatchFixture\Commands\FinishDispatch;
 
-use App\Deprecated\Bus\Command;
+use App\Engine\Bus\Command;
 
 /**
  * Draws a card as the terminal of a generator that yields nothing.

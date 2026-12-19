@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Modules\Notes\Models;
 
 use App\Deprecated\Actors\ActorReference;
-use App\Agents\Models\Agent;
+use Domain\Core\Agents\Models\Agent;
 use App\Deprecated\Assignments\Contracts\Assignable;
 use App\Deprecated\Mcp\Concerns\Linkable;
-use App\Deprecated\Models\Support\BelongsToOneActor;
+use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Deprecated\Models\Support\Concerns\BuildsJournalQueries;
 use App\Deprecated\Models\Support\Concerns\HasNumber;
 use App\Deprecated\Models\Support\Contracts\Identifiable;

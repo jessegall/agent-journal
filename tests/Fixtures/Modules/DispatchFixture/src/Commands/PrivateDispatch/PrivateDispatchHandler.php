@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\DispatchFixture\Commands\PrivateDispatch;
 
-use App\Deprecated\Bus\Contracts\CommandHandler;
+use App\Engine\Bus\CommandHandler;
 
 final class PrivateDispatchHandler implements CommandHandler
 {

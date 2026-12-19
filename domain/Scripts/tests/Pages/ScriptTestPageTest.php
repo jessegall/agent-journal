@@ -65,7 +65,7 @@ final class ScriptTestPageTest extends EngineTestCase
         ]))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('test.runId', $first->id)
             ->where('test.items.1.hasPassed', false)
-            ->where('test.items.1.lines', [2])
+            ->where('test.items.1.lines', [4])
             ->etc());
     }
 
@@ -104,7 +104,7 @@ final class ScriptTestPageTest extends EngineTestCase
                 None::create(),
                 CreateScriptData::new(
                     name: 'Review',
-                    source: "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND\n",
+                    source: "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND\n",
                 ),
             ),
         );

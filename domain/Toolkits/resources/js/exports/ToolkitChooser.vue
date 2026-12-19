@@ -6,6 +6,7 @@ import CardGrid from "@components/list/CardGrid.vue";
 import SegmentedControl from "@components/tabs/SegmentedControl.vue";
 import { translate } from "@shared/translate";
 import ToolkitCard from "../components/image/ToolkitCard.vue";
+import { emptyListLine } from "./emptyListLine";
 import { toolkitDrag } from "./toolkitDrag";
 import { useImageStack } from "./useImageStack";
 import type { AddableToolkitsData, ToolkitEntryListItemData } from "@generated/types/toolkits";
@@ -94,7 +95,7 @@ function isFree(item: ToolkitEntryListItemData): boolean {
             </CardGrid>
             <template v-if="items.length === 0">
                 <div class="flex flex-col items-center gap-2.5 px-4 py-8 text-center text-field text-text-3">
-                    <p>{{ translate("toolkits.frontend.editor.none", { words }) }}</p>
+                    <p>{{ emptyListLine(words) }}</p>
                     <PageActionButton :action="addable.newToolkit" />
                 </div>
             </template>

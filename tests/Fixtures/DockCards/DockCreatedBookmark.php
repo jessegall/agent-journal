@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\DockCards;
 
-use Domain\Chat\Contracts\Chats;
+use Domain\Chat\Contracts\Chat;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Chat\ChatDomain;
@@ -21,7 +21,7 @@ final readonly class DockCreatedBookmark implements Job
     /**
      * Offers the bookmark; nothing when its writer works in no chat.
      */
-    public function handle(Chats $chat, CurrentInbox $currentInbox): void
+    public function handle(Chat $chat, CurrentInbox $currentInbox): void
     {
         $dockable = new BookmarkDockable($this->bookmarkId);
 

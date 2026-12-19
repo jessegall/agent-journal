@@ -8,7 +8,7 @@ use App\Deprecated\Actors\Contracts\CurrentActor;
 use App\Deprecated\Models\Support\JournalBuilder;
 use App\Deprecated\Records\Concerns\ProvidesModelRecords;
 use App\Deprecated\Records\Contracts\RecordProvider;
-use App\Deprecated\Records\Pages\Data\RecordCard;
+use Domain\Chat\Contracts\RecordCard;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Model;
 use Tests\Fixtures\Modules\Notes\Models\Note;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes\Support;
 
-use App\Http\Navigation\Enums\Icon;
+use App\Enums\Icon;
 use App\Deprecated\Records\Contracts\SummaryProvider;
 use App\Deprecated\Records\Dtos\RecordSummary;
 use App\Deprecated\Records\Dtos\SummaryLine;

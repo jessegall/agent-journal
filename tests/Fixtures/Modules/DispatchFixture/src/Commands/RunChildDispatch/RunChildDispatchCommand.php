@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\DispatchFixture\Commands\RunChildDispatch;
 
-use App\Deprecated\Bus\Command;
+use App\Engine\Bus\Command;
 
 /**
  * Draws a card by yielding the draw and returning its reply.

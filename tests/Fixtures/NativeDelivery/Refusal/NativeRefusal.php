@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\NativeDelivery\Refusal;
 
 use App\Deprecated\Bus\Contracts\CommandRefusal;
-use App\Deprecated\Http\Responses\PageActionResponder;
+use App\Http\Responses\PageActionResponder;
 use Illuminate\Http\RedirectResponse;
 
 final readonly class NativeRefusal

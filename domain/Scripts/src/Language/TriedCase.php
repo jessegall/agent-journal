@@ -10,6 +10,7 @@ use Domain\Scripts\Data\ScriptTestCaseData;
 use Domain\Scripts\Data\ScriptTestResultData;
 use Domain\Scripts\Enums\ScriptTestOutcome;
 use Domain\Scripts\Jobs\RunScriptDispatch;
+use Illuminate\Support\Arr;
 
 /**
  * What a script gave in one case of a test, each with the line of the statement that gave it, and what its stores hold
@@ -41,7 +42,7 @@ final readonly class TriedCase
         return ScriptTestResultData::from([
             'case' => $case,
             'outcome' => $outcome,
-            'hasPassed' => $case->isMetBy($outcome, [...$outputs, ...$commands]),
+            'hasPassed' => $case->isMetBy($outcome, [...$outputs, ...$commands, ...self::commandTextsIn($values)]),
             'outputs' => $outputs,
             'commands' => $commands,
             'lines' => array_column($this->given, 'line'),
@@ -91,6 +92,20 @@ final readonly class TriedCase
     private static function ofType(string $type, array $values): array
     {
         return array_values(array_filter($values, static fn (mixed $value): bool => $value instanceof $type));
+    }
+
+    /**
+     * The texts among the values the commands are given.
+     *
+     * @param  list<mixed>  $values
+     * @return list<string>
+     */
+    private static function commandTextsIn(array $values): array
+    {
+        $commandValues = array_column(self::ofType(RunScriptDispatch::class, $values), 'values');
+        $given = Arr::flatten(array_map(get_object_vars(...), $commandValues));
+
+        return array_values(array_filter($given, is_string(...)));
     }
 
     /**

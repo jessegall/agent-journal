@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\DispatchFixture\Commands\PrivateDispatch;
 
-use App\Deprecated\Bus\Command;
+use App\Engine\Bus\Command;
 
 /**
  * @extends Command<string>

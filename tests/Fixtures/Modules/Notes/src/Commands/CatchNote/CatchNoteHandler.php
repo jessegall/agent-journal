@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes\Commands\CatchNote;
 
-use App\Deprecated\Bus\Contracts\CommandHandler;
+use App\Engine\Bus\CommandHandler;
 use Generator;
 use Tests\Fixtures\Modules\Notes\Commands\AuditNote\AuditNoteCommand;
 use Tests\Fixtures\Modules\Notes\Exceptions\NoteWorkFailed;

@@ -6,7 +6,7 @@ namespace Tests\Fixtures\Modules\NumberAllocation;
 
 use App\Engine\Domains\DependencyDeclaration;
 use App\Deprecated\Bus\Contracts\CommandProvider;
-use App\Deprecated\Domains\Domain;
+use App\Engine\Domains\Contracts\Domain;
 use Tests\Fixtures\Modules\NumberAllocation\Commands\CreateNumberedEntry\CreateNumberedEntryCommand;
 use Tests\Fixtures\Modules\NumberAllocation\Commands\CreateNumberedGroup\CreateNumberedGroupCommand;
 

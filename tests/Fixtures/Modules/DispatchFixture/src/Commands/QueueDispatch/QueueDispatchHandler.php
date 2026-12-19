@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\DispatchFixture\Commands\QueueDispatch;
 
-use App\Deprecated\Bus\Contracts\CommandHandler;
+use App\Engine\Bus\CommandHandler;
 use App\Deprecated\Bus\Results\HandlerResult;
 use Tests\Fixtures\Modules\DispatchFixture\Commands\ReadDispatchResult\ReadDispatchResultCommand;
 

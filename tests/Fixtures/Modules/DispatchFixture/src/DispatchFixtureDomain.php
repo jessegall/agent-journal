@@ -9,7 +9,7 @@ use App\Deprecated\Bus\CommandScope;
 use App\Deprecated\Bus\Contracts\CommandMiddlewareProvider;
 use App\Deprecated\Bus\Contracts\CommandProvider;
 use App\Deprecated\Bus\MiddlewareDeclaration;
-use App\Deprecated\Domains\Domain;
+use App\Engine\Domains\Contracts\Domain;
 use Tests\Fixtures\Modules\DispatchFixture\Commands\FinishDispatch\FinishDispatchCommand;
 use Tests\Fixtures\Modules\DispatchFixture\Commands\PrivateDispatch\PrivateDispatchCommand;
 use Tests\Fixtures\Modules\DispatchFixture\Commands\QueueDispatch\QueueDispatchCommand;

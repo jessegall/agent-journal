@@ -5,6 +5,7 @@ import { computed, ref } from "vue";
 import ReadingDialog from "@components/dialog/ReadingDialog.vue";
 import { translate } from "@shared/translate";
 import ToolkitListMark from "../components/list/ToolkitListMark.vue";
+import { emptyListLine } from "./emptyListLine";
 import type { AddableToolkitsData, ToolkitEntryListItemData } from "@generated/types/toolkits";
 
 /**
@@ -58,7 +59,7 @@ function matches(item: ToolkitEntryListItemData): boolean {
         </div>
         <template v-if="items.length === 0">
             <p class="px-4 py-6 text-center text-small text-text-3">
-                {{ translate("toolkits.frontend.editor.none", { words }) }}
+                {{ emptyListLine(words) }}
             </p>
         </template>
     </ReadingDialog>

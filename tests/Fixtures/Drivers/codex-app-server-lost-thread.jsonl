@@ -1,7 +1,0 @@
-{"direction": "argv", "generation": "lost", "line": "[\"app-server\", \"--stdio\"]"}
-{"direction": "pid", "generation": "lost", "line": "4242"}
-{"direction": "in", "generation": "lost", "line": "{\"id\": \"initialize\", \"method\": \"initialize\", \"params\": {\"clientInfo\": {\"name\": \"fake-name\", \"version\": \"fake-version\"}}}"}
-{"direction": "out", "generation": "lost", "line": "{\"id\": \"initialize\", \"result\": {\"userAgent\": \"fake-userAgent\", \"codexHome\": \"fake-codexHome\", \"platformFamily\": \"fake-platformFamily\", \"platformOs\": \"fake-platformOs\"}}"}
-{"direction": "in", "generation": "lost", "line": "{\"method\": \"initialized\"}"}
-{"direction": "in", "generation": "lost", "line": "{\"id\": \"thread\", \"method\": \"thread/resume\", \"params\": {\"threadId\": \"00000000-0000-4000-8000-000000000002\", \"approvalPolicy\": \"never\", \"sandbox\": \"danger-full-access\"}}"}
-{"direction": "out", "generation": "lost", "line": "{\"error\": {\"code\": -32600, \"message\": \"no rollout found for thread id 00000000-0000-4000-8000-000000000002\"}, \"id\": \"thread\"}"}

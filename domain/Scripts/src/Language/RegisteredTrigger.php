@@ -42,6 +42,14 @@ final readonly class RegisteredTrigger extends GroupedName
     }
 
     /**
+     * Whether it happens for actors of the type, such as Agent.
+     */
+    public function happensFor(string $actorType): bool
+    {
+        return in_array($actorType, $this->trigger->recipients(), true);
+    }
+
+    /**
      * The name its values have in a script: hook or event.
      */
     public function valuesName(): string

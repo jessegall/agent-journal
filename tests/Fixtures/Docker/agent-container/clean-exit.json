@@ -1,4 +1,0 @@
-{
-  "status": 200,
-  "body": "{\n  \"Id\": \"eca82f068a9dc5235c1a526b1daf868e807d77829482969074632145ccf7fe86\",\n  \"Created\": \"2026-12-06T21:14:56.820296082Z\",\n  \"Path\": \"docker-php-entrypoint\",\n  \"Args\": [\n    \"php\",\n    \"-r\",\n    \"exit(0);\"\n  ],\n  \"State\": {\n    \"Status\": \"exited\",\n    \"Running\": false,\n    \"Paused\": false,\n    \"Restarting\": false,\n    \"OOMKilled\": false,\n    \"Dead\": false,\n    \"Pid\": 0,\n    \"ExitCode\": 0,\n    \"Error\": \"\",\n    \"StartedAt\": \"2026-12-06T21:14:56.967782288Z\",\n    \"FinishedAt\": \"2026-12-06T21:14:57.152376253Z\"\n  },\n  \"Mounts\": [],\n  \"Config\": {\n    \"Image\": \"php:8.4-cli\",\n    \"Cmd\": [\n      \"php\",\n      \"-r\",\n      \"exit(0);\"\n    ],\n    \"Labels\": {},\n    \"WorkingDir\": \"\"\n  }\n}"
-}

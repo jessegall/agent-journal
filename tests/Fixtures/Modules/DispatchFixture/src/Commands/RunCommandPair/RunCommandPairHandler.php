@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Modules\DispatchFixture\Commands\RunCommandPair;
 
 use App\Deprecated\Bus\Concerns\InteractsWithBus;
-use App\Deprecated\Bus\Contracts\CommandHandler;
+use App\Engine\Bus\CommandHandler;
 use App\Deprecated\Bus\Results\AfterCommit;
 use Generator;
 use Tests\Fixtures\Modules\DispatchFixture\Commands\ReadDispatchResult\ReadDispatchResultCommand;

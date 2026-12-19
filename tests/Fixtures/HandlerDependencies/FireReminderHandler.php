@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\HandlerDependencies;
 
-use App\Deprecated\Bus\Contracts\CommandHandler;
+use App\Engine\Bus\CommandHandler;
 
 /**
  * A handler that uses a dependency of every kind the rule refuses (reads, writes, dispatches, keeps state, takes a

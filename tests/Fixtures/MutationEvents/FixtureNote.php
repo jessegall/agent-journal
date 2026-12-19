@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\MutationEvents;
 
 use App\Deprecated\Models\Support\Contracts\EventSource;
-use App\Deprecated\Records\Concerns\RaisesEvents;
+use App\Engine\Bus\Concerns\RaisesEvents;
 use Illuminate\Database\Eloquent\Model;
 use Tests\Fixtures\EventProducers\Events\FixtureFinished;
 

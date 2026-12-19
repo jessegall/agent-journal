@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\ChildPages;
 
 use App\Deprecated\Http\Pages\ChildPages\Contracts\PageActionSource;
-use App\Deprecated\Http\Pages\ListPage\Data\PageActionData;
+use App\Http\Data\PageActionData;
 use Illuminate\Http\Request;
 
 /**

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes;
 
-use App\Deprecated\Bus\Contracts\Command;
+use App\Engine\Bus\Command;
 use App\Deprecated\States\AgentState;
 use App\Deprecated\States\Attributes\StateType;
 use App\Deprecated\States\Contracts\Work\DurableState;

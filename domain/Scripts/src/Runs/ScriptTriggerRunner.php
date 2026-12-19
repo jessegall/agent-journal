@@ -362,7 +362,7 @@ final readonly class ScriptTriggerRunner
         $holdingScope = $scope->filter($this->holds(?, $actor, $cached));
         $isInScope = $holdingScope->isDefined();
 
-        return $isInScope && in_array($type->key(), $trigger->trigger->recipients(), true);
+        return $isInScope && $trigger->happensFor($type->key());
     }
 
     /**

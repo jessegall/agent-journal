@@ -1,9 +1,0 @@
-{
-  "loggedIn": false,
-  "authMethod": "none",
-  "apiProvider": "firstParty",
-  "analyticsDisabled": false,
-  "projectsDirectory": "<config>/projects",
-  "configDirectory": "<config>",
-  "loginExpiresAt": null
-}

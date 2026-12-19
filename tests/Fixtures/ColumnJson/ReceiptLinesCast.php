@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ColumnJson;
 
-use App\Deprecated\Shell\Attributes\DecodesAnyJson;
+use App\Engine\Records\Attributes\DecodesAnyJson;
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
 use Illuminate\Database\Eloquent\Model;
 

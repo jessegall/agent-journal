@@ -17,6 +17,17 @@ final readonly class RegisteredScope extends GroupedName
         parent::__construct($scope);
     }
 
+    /**
+     * Whether it holds actors of the type, such as Agent.
+     */
+    public function holds(string $actorType): bool
+    {
+        return in_array($actorType, $this->scope->recipients(), true);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function section(): string
     {

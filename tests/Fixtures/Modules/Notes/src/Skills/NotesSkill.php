@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\Modules\Notes\Skills;
 
 use App\Deprecated\Skills\Conditions\SkillConditionFactory;
-use App\Deprecated\Skills\Contracts\Skill;
+use Domain\Skills\Models\Skill;
 use App\Deprecated\Skills\Contracts\SkillCondition;
 use App\Deprecated\Skills\Dtos\SkillSectionList;
 use App\Deprecated\Skills\Data\SkillSection;

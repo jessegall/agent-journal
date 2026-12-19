@@ -23,7 +23,7 @@ data:
   REVERB_HOST: reverb
   REVERB_PORT: "54705"
   REVERB_SCHEME: http
-  REVERB_ALLOWED_ORIGINS: {{ .Values.ingress.host | default (.Values.address | trimPrefix "http://" | trimPrefix "https://") | quote }}
+  REVERB_ALLOWED_ORIGINS: {{ .Values.ingress.host | default (urlParse .Values.address).hostname | quote }}
   REVERB_APP_KEY: journal6
   OCTANE_SERVER: frankenphp
   OCTANE_MAX_THREADS: "32"

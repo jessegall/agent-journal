@@ -18,6 +18,8 @@ final class CreateScriptTestRunTest extends EngineTestCase
 {
     use SeedsScripts;
 
+    private const string CLOSING_WORDS = 'done';
+
     public function test_each_case_keeps_what_the_script_did_and_whether_that_was_expected(): void
     {
         $this->actor();
@@ -30,7 +32,7 @@ final class CreateScriptTestRunTest extends EngineTestCase
 
         $this->assertSame(1, $run->passed);
         $this->assertSame([self::GREETING], $greeted->outputs);
-        $this->assertSame([2], $greeted->lines);
+        $this->assertSame([4], $greeted->lines);
         $this->assertSame(ScriptTestOutcome::Refusal, $held->outcome);
         $this->assertFalse($held->hasPassed);
         $this->assertRaised(ScriptTestRunCreated::class);
@@ -40,20 +42,34 @@ final class CreateScriptTestRunTest extends EngineTestCase
     {
         $this->actor();
 
-        $case = [
-            'trigger' => 'Journal.Agents.Hooks.StopRequested',
-            'situation' => 'a finished stop',
-            'actorType' => 'Agent',
-            'expected' => 'output',
-            'expectedText' => 'CreateMessage',
-            'values' => ['closingWords' => 'done'],
-        ];
+        $case = $this->stopCase('Agent', 'CreateMessage');
 
         $run = $this->testRunOf($this->script(), [$case]);
 
         $this->assertSame(['CreateMessage'], $run->results[0]->commands);
         $this->assertSame(1, $run->passed);
         $this->assertDatabaseCount('tasks', 0);
+    }
+
+    public function test_the_expected_text_may_stand_in_a_value_of_a_command(): void
+    {
+        $this->actor();
+
+        $case = $this->stopCase('Agent', self::CLOSING_WORDS);
+
+        $this->assertSame(1, $this->testRunOf($this->script(), [$case])->passed);
+    }
+
+    public function test_a_handler_is_left_alone_for_an_actor_outside_its_scope(): void
+    {
+        $this->actor();
+
+        $run = $this->testRunOf($this->script(), [$this->stopCase('User'), $this->stopCase('Agent')]);
+
+        [$outside, $inside] = $run->results;
+
+        $this->assertSame(ScriptTestOutcome::Nothing, $outside->outcome);
+        $this->assertSame(['CreateMessage'], $inside->commands);
     }
 
     public function test_an_empty_expected_text_counts_as_left_out(): void
@@ -106,5 +122,24 @@ final class CreateScriptTestRunTest extends EngineTestCase
         );
 
         $this->assertDatabaseCount('script_test_runs', 0);
+    }
+
+    /**
+     * A case of an agent or user that stops with the closing words, expecting the text in what the script gives.
+     *
+     * @param  string  $actorType
+     * @param  string  $expectedText
+     * @return array<string, mixed>
+     */
+    private function stopCase(string $actorType, string $expectedText = 'CreateMessage'): array
+    {
+        return [
+            'trigger' => 'Journal.Agents.Hooks.StopRequested',
+            'situation' => 'a finished stop',
+            'actorType' => $actorType,
+            'expected' => 'output',
+            'expectedText' => $expectedText,
+            'values' => ['closingWords' => self::CLOSING_WORDS],
+        ];
     }
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes\Commands\UserNote;
 
-use App\Deprecated\Bus\Command;
+use App\Engine\Bus\Command;
 
 /**
  * @extends Command<int>

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\NumberAllocation\Commands\CreateNumberedEntry;
 
-use App\Deprecated\Bus\Command;
+use App\Engine\Bus\Command;
 
 /**
  * Writes an entry in a group and answers its number; a refused write is refused after the entry is numbered and

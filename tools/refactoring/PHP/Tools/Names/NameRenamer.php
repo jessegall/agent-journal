@@ -325,7 +325,9 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
      */
     private function pairsFor(string $file): array
     {
-        return array_values(array_filter($this->pairs, static fn (PhraseReplacement $pair): bool => $pair->appliesTo($file)));
+        return array_values(
+            array_filter($this->pairs, static fn (PhraseReplacement $pair): bool => $pair->appliesTo($file)),
+        );
     }
 
     /**
@@ -554,15 +556,22 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
             public function fixtures(): array
             {
                 return [
+                    $this->takenNamespaceCase(),
                     $this->receiverCase('TypedProperty', 'a call through a typed property is renamed'),
-                    $this->receiverCase('NarrowedVariable', 'a call on a variable an instanceof test narrows is renamed only for its class'),
+                    $this->receiverCase(
+                        'NarrowedVariable',
+                        'a call on a variable an instanceof test narrows is renamed only for its class',
+                    ),
                     $this->receiverCase('TypedParameter', 'a call on a typed parameter is renamed'),
                     $this->receiverCase('LocalFromNew', 'a call on a local made with new is renamed'),
                     $this->receiverCase('LocalFromCall', 'a call on a local given by a typed return is renamed'),
                     $this->receiverCase('UniqueUnknown', 'an unknown receiver is renamed when one class has it'),
                     $this->receiverCase('SharedUnknown', 'an unknown receiver is left when classes share it'),
                     $this->receiverCase('OutsideClass', 'a call on a class outside the project is left'),
-                    $this->receiverCase('ClassStringValue', 'a static call through a class name held in a property is renamed'),
+                    $this->receiverCase(
+                        'ClassStringValue',
+                        'a static call through a class name held in a property is renamed',
+                    ),
                     $this->enumCase(),
                     $this->localVariableCase(),
                     $this->namedArgumentCase(),
@@ -610,6 +619,23 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
 
                 return new ToolFixtureCase('a local variable of a file under tests is renamed', $tool, [
                     "{$path}/Explorer.php",
+                ]);
+            }
+
+            /**
+             * A case renaming an interface to the name of its class, in a file that imports both and another namespace
+             * whose last word is that of the interface's.
+             */
+            private function takenNamespaceCase(): ToolFixtureCase
+            {
+                $namespace = 'Tests\\Fixtures\\RefactorTools\\RenameNames\\TakenNamespace\\Target\\Contracts';
+                $path = self::RECEIVER_FIXTURES.'/TakenNamespace';
+                $tool = NameRenamer::fromArguments(['--map=reader:cache', '--namespace='.$namespace, '--path='.$path]);
+
+                return new ToolFixtureCase('a class whose new name is taken is written through a namespace the file leaves free', $tool, [
+                    "{$path}/Caller.php",
+                    "{$path}/Target/SegmentCache.php",
+                    "{$path}/Target/Contracts/SegmentReader.php",
                 ]);
             }
 

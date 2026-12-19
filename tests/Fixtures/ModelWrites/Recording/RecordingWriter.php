@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\ModelWrites\Recording;
 
 use App\Deprecated\Models\Support\Contracts\EventSource;
-use App\Deprecated\Records\Concerns\RaisesEvents;
+use App\Engine\Bus\Concerns\RaisesEvents;
 use Illuminate\Database\Eloquent\Model;
 
 /**

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes\Commands\SetIntegerSettingThenFail;
 
-use App\Deprecated\Bus\Command;
+use App\Engine\Bus\Command;
 use App\Deprecated\Settings\Dtos\SettingReference;
 
 /**

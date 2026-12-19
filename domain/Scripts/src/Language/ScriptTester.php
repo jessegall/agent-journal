@@ -89,7 +89,7 @@ final readonly class ScriptTester
 
         $values = $valuesClass::from([...self::emptyValuesOf($valuesClass), ...$case->values]);
 
-        $blocks = $script->blocksOf($trigger->name());
+        $blocks = $this->blocksFor($script, $trigger, $case->actorType);
         $starts = self::startsOf($script);
         $valuesNames = array_map(self::valuesNameOf(...), $blocks);
 
@@ -123,6 +123,36 @@ final readonly class ScriptTester
         }
 
         return new TriedCase($given, $stores);
+    }
+
+    /**
+     * The script's blocks for the trigger that run for an actor of the type, as a real run chooses them.
+     *
+     * @param  CompiledScriptData  $script
+     * @param  RegisteredTrigger  $trigger
+     * @param  string  $actorType
+     * @return list<BlockNode>
+     */
+    private function blocksFor(CompiledScriptData $script, RegisteredTrigger $trigger, string $actorType): array
+    {
+        if (! $trigger->happensFor($actorType)) {
+            return [];
+        }
+
+        $blocks = array_filter($script->blocksOf($trigger->name()), $this->isInScope(?, $actorType));
+
+        return array_values($blocks);
+    }
+
+    /**
+     * Whether the block's scope holds actors of the type; a block without a scope runs for nobody.
+     */
+    private function isInScope(BlockNode $block, string $actorType): bool
+    {
+        return $block->scope
+            ->flatMap($this->registry->scopeNamed(...))
+            ->filter(static fn (RegisteredScope $scope): bool => $scope->holds($actorType))
+            ->isDefined();
     }
 
     /**

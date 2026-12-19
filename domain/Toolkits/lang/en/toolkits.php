@@ -116,6 +116,7 @@ return [
     'frontend.editor.new_tool' => 'New tool',
     'frontend.editor.no_tool' => 'No tool has “:words”',
     'frontend.editor.none' => 'Nothing has “:words”',
+    'frontend.editor.none_to_add' => 'No toolkits to add',
     'frontend.editor.others' => 'Add a tool',
     'frontend.editor.save' => 'Save',
     'frontend.editor.search_tools' => 'Search tools',

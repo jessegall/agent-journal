@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes\Support;
 
-use App\Deprecated\Bus\CommandCall;
+use App\Engine\Bus\CommandCall;
 use App\Deprecated\Bus\CommandName;
-use App\Deprecated\Bus\Contracts\CommandMiddleware;
+use App\Engine\Bus\Contracts\CommandMiddleware;
 use Closure;
 use Tests\Fixtures\Modules\Notes\Models\NoteCommandRecord;
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\StateSections;
 
-use App\Engine\Drivers\Enums\HookType;
+use App\Engine\States\Enums\HookType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;

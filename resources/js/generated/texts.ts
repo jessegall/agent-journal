@@ -256,6 +256,7 @@ export const texts = {
     "toolkits.frontend.editor.new_tool": "New tool",
     "toolkits.frontend.editor.no_tool": "No tool has “:words”",
     "toolkits.frontend.editor.none": "Nothing has “:words”",
+    "toolkits.frontend.editor.none_to_add": "No toolkits to add",
     "toolkits.frontend.editor.others": "Add a tool",
     "toolkits.frontend.editor.save": "Save",
     "toolkits.frontend.editor.search_tools": "Search tools",

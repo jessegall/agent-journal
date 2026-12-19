@@ -26,6 +26,8 @@ trait SeedsScripts
      * The source.
      */
     private const string SOURCE = <<<'SCRIPT'
+        GLOBAL SCOPE Journal.Actors.Scope.Agent
+
         ON Journal.Agents.Hooks.PromptSubmitted AS hook
           SEND "Read the diff."
         END

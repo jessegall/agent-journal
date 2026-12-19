@@ -2,6 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it } from "vitest";
 import { nextTick } from "vue";
+import { translate } from "@shared/translate";
 import { useImageStack } from "./useImageStack";
 import type { AddableToolkitsData, ImageBlockData, ToolkitEntryListItemData } from "@generated/types/toolkits";
 
@@ -36,8 +37,8 @@ const addable: AddableToolkitsData = {
     items: [item("search", "Search", ["rg", "fd"]), item("data", "Data work", ["duckdb", "qsv"])],
 };
 
-function draw() {
-    return mount(hosted(ToolkitChooser), { props: { addable } });
+function draw(items: ToolkitEntryListItemData[] = addable.items) {
+    return mount(hosted(ToolkitChooser), { props: { addable: { ...addable, items } } });
 }
 
 describe("ToolkitChooser", () => {
@@ -69,6 +70,17 @@ describe("ToolkitChooser", () => {
         expect(view.findAll("[data-toolkit-card]").map((card) => card.attributes("data-toolkit-card"))).toEqual([
             "data",
         ]);
+    });
+
+    it("names the searched words only when something was searched", async () => {
+        const view = draw([]);
+
+        expect(view.text()).toContain(translate("toolkits.frontend.editor.none_to_add"));
+
+        await view.get("input").setValue("rg");
+        await nextTick();
+
+        expect(view.text()).toContain(translate("toolkits.frontend.editor.none", { words: "rg" }));
     });
 
     it("finds a toolkit by a command it gives", async () => {
