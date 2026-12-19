@@ -1,6 +1,5 @@
 import { computed, ref, type Ref, type WritableComputedRef } from "vue";
 import { keepStoredJson, readStoredJson } from "@shared/browserStorage";
-import { onPurge } from "@shared/protectedView";
 
 const CARDS_KEY = "chat.dock.collapsed-cards";
 
@@ -11,8 +10,6 @@ const MOST_KEPT = 200;
 const collapsedCards: Ref<string[]> = ref(readStoredJson("local", CARDS_KEY, keysOf) ?? []);
 
 const collapsedDocks: Ref<Record<string, string[]>> = ref(readStoredJson("local", DOCKS_KEY, docksOf) ?? {});
-
-onPurge(forgetAll);
 
 /**
  * Which docked cards are collapsed in this browser, and, for each chat whose dock is collapsed, the cards it was
@@ -62,12 +59,6 @@ function collapseDock(chatKey: string, itemKeys: readonly string[]): void {
 
 function openDock(chatKey: string): void {
     keepDocks(Object.fromEntries(Object.entries(collapsedDocks.value).filter(([kept]) => kept !== chatKey)));
-}
-
-function forgetAll(): void {
-    collapsedCards.value = [];
-    keepDocks({});
-    keepStoredJson("local", CARDS_KEY, []);
 }
 
 function keepDocks(docks: Record<string, string[]>): void {

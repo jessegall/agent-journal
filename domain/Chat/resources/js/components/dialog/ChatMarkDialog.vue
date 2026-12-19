@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, type Component } from "vue";
+import { computed, type Component } from "vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import ReadingDialog from "@components/dialog/ReadingDialog.vue";
 import Spinner from "@components/feedback/Spinner.vue";
@@ -9,7 +9,6 @@ import FactList from "@components/list/FactList.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import { pageComponent } from "@layouts/pageComponents";
 import { dateTime } from "@shared/format";
-import { onPurge } from "@shared/protectedView";
 import { translate } from "@shared/translate";
 import type { ChatEntryData, MarkDialogData } from "@generated/types/chat";
 
@@ -32,17 +31,12 @@ const emit = defineEmits<{
 
 const READING = translate("chat.frontend.dialog.mark.reading");
 const CLOSE = translate("chat.frontend.dialog.mark.close");
-const STOP_PURGE = onPurge(close);
 
 // ----------[ Computed ]----------
 
 const item = computed(() => (props.detail?.id === props.mark.id ? props.detail : null));
 const shownComponent = computed(() => componentOf(item.value));
 const shape = computed(shapeOfItem);
-
-// ----------[ Lifecycle ]----------
-
-onBeforeUnmount(STOP_PURGE);
 
 // ----------[ Methods ]----------
 

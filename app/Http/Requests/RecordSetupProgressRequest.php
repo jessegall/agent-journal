@@ -37,6 +37,8 @@ final class RecordSetupProgressRequest extends FormRequest
      */
     public function change(): RecordSetupProgressData
     {
-        return RecordSetupProgressData::new($this->validated('change'), 1);
+        $change = $this->string('change')->toString();
+
+        return RecordSetupProgressData::new(SetupRunChange::from($change), 1);
     }
 }

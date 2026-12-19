@@ -8,16 +8,21 @@ use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Redirector;
+use Inertia\ResponseFactory;
 
 /**
  * Signs the user out and ends their session.
  */
 final readonly class SignOutController
 {
-    public function __construct(private StatefulGuard $guard, private Redirector $redirect) {}
+    public function __construct(
+        private StatefulGuard $guard,
+        private Redirector $redirect,
+        private ResponseFactory $inertia,
+    ) {}
 
     /**
-     * Signs the user out and goes to the sign-in page.
+     * Signs the user out and goes to the sign-in page, where the browser forgets every page it showed.
      */
     public function __invoke(Request $request): RedirectResponse
     {
@@ -25,6 +30,8 @@ final readonly class SignOutController
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
+        $this->inertia->clearHistory();
 
         return $this->redirect->route('login');
     }

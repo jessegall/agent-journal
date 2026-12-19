@@ -210,7 +210,7 @@ final class PageActionData extends JournalData
     }
 
     /**
-     * The action with a line its confirmation shows below what it asks, such as what is lost.
+     * The action with the line its confirmation shows below its title, such as what is lost.
      */
     public function withConfirmLine(string $line): self
     {

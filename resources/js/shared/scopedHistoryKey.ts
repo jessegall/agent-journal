@@ -1,4 +1,4 @@
-import { router, usePage, useRemember } from "@inertiajs/vue3";
+import { usePage, useRemember } from "@inertiajs/vue3";
 import { computed, ref } from "vue";
 import type { ComputedRef, Ref } from "vue";
 
@@ -7,24 +7,11 @@ import type { ComputedRef, Ref } from "vue";
  */
 export type HistoryScope = { viewer?: string; authority: string };
 
-const issued = new Set<string>();
-
 /**
  * The key a value is remembered under in the history entry, so another viewer or authority never reads it.
  */
 export function scopedHistoryKey(scope: HistoryScope, field: string, ...identifiers: string[]): string {
-    const key = JSON.stringify([scope.viewer, scope.authority, field, ...identifiers]);
-    issued.add(key);
-
-    return key;
-}
-
-/**
- * Empties what this tab remembered under every key issued so far; a revoked viewer finds none of it again.
- */
-export function forgetScopedHistory(): void {
-    issued.forEach((key) => router.remember(undefined, key));
-    issued.clear();
+    return JSON.stringify([scope.viewer, scope.authority, field, ...identifiers]);
 }
 
 /**

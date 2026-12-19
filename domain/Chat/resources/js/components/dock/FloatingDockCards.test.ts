@@ -8,7 +8,6 @@ const props: { floatingDockItems?: Array<{ key: string }> } = {};
 
 vi.mock("@inertiajs/vue3", () => ({ usePage: () => ({ props }) }));
 vi.mock("@shared/automaticRequests", () => ({ reloadAutomatically: (options: never) => reloads.push(options) }));
-vi.mock("@shared/protectedView", () => ({ isRevealed: () => true, onPurge: () => undefined }));
 vi.mock("./FloatingDockCard.vue", () => ({ default: { template: "<div />" } }));
 
 const { default: FloatingDockCards } = await import("./FloatingDockCards.vue");

@@ -12,7 +12,6 @@ import AppUpdateBar from "@components/shell/AppUpdateBar.vue";
 import FocusModeBar from "@components/shell/FocusModeBar.vue";
 import SearchPalette from "@components/shell/SearchPalette.vue";
 import ToastRegion from "@components/shell/ToastRegion.vue";
-import { isProtectedViewOpen, useRecoveryGate } from "@/composables/protectedView";
 import { useDocumentTitle } from "@/framework/documentTitle";
 import { useShellShortcuts } from "@/composables/useShellOverlays";
 import { provideMenuHost } from "@shared/useContextMenu";
@@ -46,7 +45,6 @@ const title = computed(() => tabTitle.value ?? page.component);
 
 // ----------[ Lifecycle ]----------
 
-useRecoveryGate();
 useShellShortcuts();
 provideMenuHost();
 </script>
@@ -65,7 +63,7 @@ provideMenuHost();
                         <AppTopbar :title="title" :shell="page.props.shell" />
                     </FocusModeBar>
                 </template>
-                <main v-show="isProtectedViewOpen" class="min-h-0 flex-1 overflow-hidden">
+                <main class="min-h-0 flex-1 overflow-hidden">
                     <PageActionHost>
                         <DialogPageBackdrop />
                         <slot />

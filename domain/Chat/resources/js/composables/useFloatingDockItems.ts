@@ -1,6 +1,5 @@
 import { ref, type Ref } from "vue";
 import { keepStoredJson, readStoredJson } from "@shared/browserStorage";
-import { onPurge } from "@shared/protectedView";
 import type { WindowPosition } from "@components/layout/FloatingWindow.vue";
 
 /** A docked card this tab shows as a window: its key and its position, never its content. */
@@ -20,8 +19,6 @@ const POSITION_STEP = 24;
 const floating: Ref<FloatingDockItem[]> = ref(storedItems());
 
 const lastUndocked: Ref<string | null> = ref(null);
-
-onPurge(forgetAll);
 
 /**
  * The docked cards this tab floats as windows, kept for this tab only and at most six: undock one, dock it back, and
@@ -68,10 +65,6 @@ function move(key: string, position: WindowPosition): void {
 
 function drop(keys: readonly string[]): void {
     keep(floating.value.filter((item) => !keys.includes(item.key)));
-}
-
-function forgetAll(): void {
-    keep([]);
 }
 
 function keep(items: FloatingDockItem[]): void {

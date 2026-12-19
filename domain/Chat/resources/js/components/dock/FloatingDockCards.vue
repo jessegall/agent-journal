@@ -7,7 +7,6 @@ import FloatingDockCard from "./FloatingDockCard.vue";
 import { useFloatingDockItems } from "../../composables/useFloatingDockItems";
 import type { DockItemData } from "@generated/types/chat";
 import { useMediaMatch } from "@shared/useMediaMatch";
-import { isRevealed } from "@shared/protectedView";
 
 /**
  * The docked cards this tab floats as windows over every page, each with where it comes from and Dock back.
@@ -33,7 +32,7 @@ const isPhoneScreen = useMediaMatch(PHONE_SCREEN);
 // ----------[ Computed ]----------
 
 const keys = computed(() => floating.value.map((item) => item.key).join(","));
-const repliedItems = computed(() => (isRevealed("floatingDockItems") ? (page.props.floatingDockItems ?? []) : []));
+const repliedItems = computed(() => page.props.floatingDockItems ?? []);
 const shownItems = computed(() => repliedItems.value.filter((item) => keys.value.split(",").includes(item.key)));
 
 const visibleItems = computed(() =>
