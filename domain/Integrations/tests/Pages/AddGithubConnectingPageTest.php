@@ -35,7 +35,7 @@ final class AddGithubConnectingPageTest extends EngineTestCase
             ->get(route('projects.add.github.connecting'))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component('dialog/Index')
-                ->where('dialog.title', __('projects.add_project_dialog.title'))
+                ->where('dialog.title', __('integrations.label'))
                 ->where('body.path', 'components/setups/GithubConnectingStep')
                 ->where('layout.line', self::READABLE_REPOSITORY)
                 ->where('importStatus', 'cloning')

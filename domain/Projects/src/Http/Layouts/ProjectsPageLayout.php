@@ -15,7 +15,6 @@ use App\Http\Data\WayData;
 use App\Http\Layouts\ListPageLayout;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use Domain\Projects\Contracts\SetupOptionReader;
-use Domain\Projects\Data\AddProjectDialogData;
 use Domain\Projects\Data\FolderListingData;
 use Domain\Projects\Data\FolderMatchesData;
 use Domain\Projects\Http\Resolvers\FolderListingResolver;
@@ -85,7 +84,7 @@ abstract class ProjectsPageLayout extends ListPageLayout
     #[Override]
     final protected function actions(): PageActionSetData
     {
-        $primary = AddProjectDialogData::action();
+        $primary = PageActionData::visit(__('projects.actions.label'), route('projects.add'));
 
         $unusedFiles = PageActionData::visit(__('projects.pages.unused_files.title'), route('projects.unused-files'));
         $deleted = PageActionData::visit(__('projects.pages.deleted_projects.title'), route('projects.deleted'));

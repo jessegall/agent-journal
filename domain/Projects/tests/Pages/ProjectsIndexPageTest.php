@@ -78,7 +78,7 @@ final class ProjectsIndexPageTest extends EngineTestCase
         $this->get('/projects')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.actions.primary.label', __('projects.actions.label'))
             ->where('frame.actions.primary.href', route('projects.add'))
-            ->missing('addProject'));
+            ->missing('choice'));
     }
 
     public function test_the_start_page_offers_each_way_to_connect_a_project(): void

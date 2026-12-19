@@ -4,7 +4,7 @@ import DialogFooter from "@components/dialog/DialogFooter.vue";
 import { dialogPageClose } from "@shared/dialogPage";
 
 /**
- * The content of a dialog page about projects: a line that says what it is for, what it offers, and a button that closes
+ * The content of a dialog page: a line that says what it is for, what it offers, and a button that closes
  * it.
  */
 

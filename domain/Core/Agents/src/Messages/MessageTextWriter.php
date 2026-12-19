@@ -10,7 +10,6 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Dto\MessageBatch;
 use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Agents\Uploads\UploadMountResolver;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\UploadContract;
@@ -23,7 +22,6 @@ use Illuminate\Support\Collection;
 final readonly class MessageTextWriter
 {
     public function __construct(
-        private UploadMountResolver $uploads,
         private LinkedRecordWriter $records,
         private InboxesApi $inboxes,
         private CurrentActor $current,
@@ -101,7 +99,7 @@ final readonly class MessageTextWriter
         $files = [];
 
         foreach ($uploads as $upload) {
-            $files[$upload->id] = self::attachmentOf($upload, $this->headingOf($upload, $readsInContainer));
+            $files[$upload->id] = self::attachmentOf($upload, self::headingOf($upload, $readsInContainer));
         }
 
         return $files;
@@ -125,10 +123,10 @@ final readonly class MessageTextWriter
     /**
      * The line naming a file where the agent opens it: at its path in its container, or through the journal's tool.
      */
-    private function headingOf(UploadContract $upload, bool $readsInContainer): string
+    private static function headingOf(UploadContract $upload, bool $readsInContainer): string
     {
         if ($readsInContainer) {
-            return $this->containerHeadingOf($upload);
+            return self::containerHeadingOf($upload);
         }
 
         return self::toolHeadingOf($upload);
@@ -137,13 +135,11 @@ final readonly class MessageTextWriter
     /**
      * The line naming a file at its path in the agent's container.
      */
-    private function containerHeadingOf(UploadContract $upload): string
+    private static function containerHeadingOf(UploadContract $upload): string
     {
-        $path = $this->uploads->containerPathOf($upload);
-
         return __('agents.messages.text.attachment_of.heading', [
             'upload' => $upload->name,
-            'path' => $path,
+            'path' => $upload->containerPath(),
         ]);
     }
 

@@ -1,4 +1,4 @@
-import { SetupStepLayoutData, DialogPageData, PageComponentData, PageActionData, SetupHeaderData, Icon, CreationFormData, IconMark, MenuReferenceData, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderLineData } from '../core';
+import { SetupStepLayoutData, DialogPageData, PageComponentData, DialogChoiceData, PageActionData, SetupHeaderData, Icon, CreationFormData, IconMark, MenuReferenceData, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderLineData } from '../core';
 export type AddGithubAccountsPage = {
 layout?: SetupStepLayoutData,
 dialog?: DialogPageData,
@@ -60,6 +60,12 @@ token?: GithubTokenData,
 connectHref: string,
 repositoriesHref: string,
 layout?: SetupStepLayoutData,
+dialog?: DialogPageData,
+body?: PageComponentData,
+hasTopBar: boolean,
+};
+export type AddIntegrationPage = {
+choice?: DialogChoiceData,
 dialog?: DialogPageData,
 body?: PageComponentData,
 hasTopBar: boolean,

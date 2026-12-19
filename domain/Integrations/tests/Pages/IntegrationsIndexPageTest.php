@@ -57,11 +57,12 @@ final class IntegrationsIndexPageTest extends EngineTestCase
         $this->actor();
 
         $this->get(route('integrations.index'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('frame.actions.primary.href', route('setup.connect.github'))
+            ->where('frame.actions.primary.href', route('integrations.add'))
+            ->missing('frame.actions.options')
             ->where('frame.empty.title', __('integrations.empty_notice.title'))
             ->where('landing.ways.0.title', __('integrations.label'))
             ->where('landing.ways.0.line', fn (string $line): bool => str_contains($line, __('integrations.provider.github.line')))
-            ->where('landing.ways.0.action.href', route('setup.connect.github')));
+            ->where('landing.ways.0.action.href', route('projects.add.github')));
     }
 
     public function test_the_landing_page_offers_each_service_once_as_a_card(): void

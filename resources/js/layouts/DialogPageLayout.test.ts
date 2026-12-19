@@ -24,7 +24,7 @@ const DIALOG = {
     closeValues: { project: "01p" },
     loadingLabel: "Loading",
 };
-const BODY = { owner: "Projects", path: "components/project/AddProjectChoice" };
+const BODY = { owner: null, path: "components/dialog/DialogChoice" };
 
 function layout() {
     return shallowMount(DialogPageLayout, { props: { dialog: DIALOG, body: BODY, pageProps: {} } });

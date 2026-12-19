@@ -72,20 +72,13 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     #[Override]
     final protected function actions(): PageActionSetData
     {
-        $offered = $this->offeredProviders();
-
-        if ($offered === []) {
+        if ($this->offeredProviders() === []) {
             return PageActionSetData::none();
         }
 
-        $primary = PageActionData::visit(__('integrations.actions.label'), $offered[0]->connectHref());
-        $others = array_map(self::connectActionOf(...), array_slice($offered, 1));
-
-        if ($others === []) {
-            return PageActionSetData::withPrimary($primary);
-        }
-
-        return PageActionSetData::withOptions($primary, $others);
+        return PageActionSetData::withPrimary(
+            PageActionData::visit(__('integrations.actions.label'), route('integrations.add')),
+        );
     }
 
     /**

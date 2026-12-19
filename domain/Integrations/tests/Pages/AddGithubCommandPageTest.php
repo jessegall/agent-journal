@@ -26,7 +26,7 @@ final class AddGithubCommandPageTest extends EngineTestCase
             ->get(route('projects.add.github.command'))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component('dialog/Index')
-                ->where('dialog.title', __('projects.add_project_dialog.title'))
+                ->where('dialog.title', __('integrations.label'))
                 ->where('body.path', 'components/setups/GithubCommandStep')
                 ->where('githubCommand.command', str_contains(?, '/integrations/github/'))
                 ->where('isConnected', false)

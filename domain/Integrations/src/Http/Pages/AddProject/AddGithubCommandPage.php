@@ -8,8 +8,8 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\Route;
 use Domain\Integrations\Data\GithubCommandData;
 use Domain\Integrations\Events\IntegrationAccountEvent;
+use Domain\Integrations\Http\Layouts\AddGithubStepPageLayout;
 use Domain\Integrations\Http\Resolvers\SetupGithubAccountResolver;
-use Domain\Projects\Http\Layouts\AddProjectStepPageLayout;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
@@ -25,7 +25,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/projects/add/github/command', 'projects.add.github.command')]
-final class AddGithubCommandPage extends AddProjectStepPageLayout
+final class AddGithubCommandPage extends AddGithubStepPageLayout
 {
     #[Hidden, FromContainer(SetupGithubAccountResolver::class)]
     public SetupGithubAccountResolver $setup;

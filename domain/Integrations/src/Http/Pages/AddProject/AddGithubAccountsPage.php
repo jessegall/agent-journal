@@ -10,8 +10,8 @@ use App\Http\Pages\Setups\Data\SetupOptionData;
 use App\Http\Screens\Attributes\Route;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
+use Domain\Integrations\Http\Layouts\AddGithubStepPageLayout;
 use Domain\Integrations\Models\IntegrationAccount;
-use Domain\Projects\Http\Layouts\AddProjectStepPageLayout;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -23,7 +23,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/projects/add/github/accounts', 'projects.add.github.accounts')]
-final class AddGithubAccountsPage extends AddProjectStepPageLayout
+final class AddGithubAccountsPage extends AddGithubStepPageLayout
 {
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $current;

@@ -33,6 +33,7 @@ use Domain\Integrations\Commands\UpdateRepositoryPublication\UpdateRepositoryPub
 use Domain\Integrations\Http\AccountRecipientReaderExtension;
 use Domain\Integrations\Http\Menus\PublishProjectMenuExtension;
 use Domain\Integrations\Http\Menus\RecloneMenuExtension;
+use Domain\Integrations\Http\Pages\AddIntegrationPage;
 use Domain\Integrations\Http\Pages\AddProject\AddGithubAccountsPage;
 use Domain\Integrations\Http\Pages\AddProject\AddGithubCommandPage;
 use Domain\Integrations\Http\Pages\AddProject\AddGithubConnectingPage;
@@ -145,6 +146,7 @@ final readonly class IntegrationsDomain implements Domain, ExtensionProvider, Ru
     {
         return [
             IntegrationsIndexPage::class,
+            AddIntegrationPage::class,
             IntegrationApprovePage::class,
             IntegrationListPage::class,
             IntegrationTokenPage::class,

@@ -182,10 +182,6 @@ readonly label: string,
 export type UpdateMessageData = {
 readonly body: string,
 };
-export type UploadFolderData = {
-readonly name: string,
-readonly path: string,
-};
 export type UploadResource = {
 readonly id: string,
 readonly inboxId: string,

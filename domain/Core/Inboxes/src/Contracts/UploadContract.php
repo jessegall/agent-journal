@@ -40,11 +40,6 @@ interface UploadContract extends ApiRecord
     public int $size { get; }
 
     /**
-     * Where its copy lies under the folder of all uploads.
-     */
-    public string $storedPath { get; }
-
-    /**
      * When it was given.
      */
     public Carbon $createdAt { get; }
@@ -53,6 +48,11 @@ interface UploadContract extends ApiRecord
      * The extension of its name in small letters; empty for a name without one.
      */
     public function extension(): string;
+
+    /**
+     * Where an agent opens it in its container.
+     */
+    public function containerPath(): string;
 
     /**
      * Whether it lies in the shared folder, where every agent finds it.

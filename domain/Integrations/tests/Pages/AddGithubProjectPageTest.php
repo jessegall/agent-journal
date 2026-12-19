@@ -19,7 +19,7 @@ final class AddGithubProjectPageTest extends EngineTestCase
 
         $this->get(route('projects.add.github'))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('dialog/Index')
-            ->where('dialog.title', __('projects.add_project_dialog.title'))
+            ->where('dialog.title', __('integrations.label'))
             ->where('body.owner', 'Integrations')
             ->where('body.path', 'components/setups/GithubStep')
             ->where('layout.title', GithubSetupPage::stepTitle())

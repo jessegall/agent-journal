@@ -9,8 +9,8 @@ use App\Http\Screens\Attributes\Route;
 use Domain\Integrations\Data\CloneProgressData;
 use Domain\Integrations\Data\StepLineData;
 use Domain\Integrations\Events\RepositoryImportEvent;
+use Domain\Integrations\Http\Layouts\AddGithubStepPageLayout;
 use Domain\Integrations\Http\Resolvers\SetupGithubAccountResolver;
-use Domain\Projects\Http\Layouts\AddProjectStepPageLayout;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
@@ -27,7 +27,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/projects/add/github/connecting', 'projects.add.github.connecting')]
-final class AddGithubConnectingPage extends AddProjectStepPageLayout
+final class AddGithubConnectingPage extends AddGithubStepPageLayout
 {
     #[Hidden, FromContainer(SetupGithubAccountResolver::class)]
     public SetupGithubAccountResolver $setup;

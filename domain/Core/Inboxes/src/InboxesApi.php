@@ -22,7 +22,6 @@ use Domain\Core\Inboxes\Commands\DeleteUpload\DeleteUploadCommand;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
 use Domain\Core\Inboxes\Commands\MoveInboxMember\MoveInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\OpenInbox\OpenInboxCommand;
-use Domain\Core\Inboxes\Commands\PrepareUploadFolders\PrepareUploadFoldersCommand;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Commands\RemoveMessageReaction\RemoveMessageReactionCommand;
 use Domain\Core\Inboxes\Commands\UnarchiveInbox\UnarchiveInboxCommand;
@@ -297,15 +296,6 @@ final readonly class InboxesApi implements Contracts\InboxesApi
     public function deleteUpload(string $inboxId, string $uploadId): void
     {
         $this->commands->dispatch(new DeleteUploadCommand($inboxId, $uploadId));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function prepareUploadFolders(Actor $member): array
-    {
-        return $this->commands->dispatch(new PrepareUploadFoldersCommand($member->actorId()));
     }
 
     // ----------[ Internals ]----------

@@ -37,7 +37,7 @@ final class AddNewProjectPageTest extends EngineTestCase
 
         $this->get(route('projects.add'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where(
-                'addProject.options',
+                'choice.options',
                 fn (Collection $options): bool => $options->contains('href', route('projects.add.new')),
             )
             ->etc());

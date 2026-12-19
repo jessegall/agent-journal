@@ -12,7 +12,6 @@ use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Messages\MessageTextWriter;
-use Domain\Core\Agents\Uploads\UploadMountResolver;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\UploadContract;
 use Domain\Core\Inboxes\MessageFilters;
@@ -28,7 +27,7 @@ final class MessageTextWriterTest extends EngineTestCase
     {
         [$text, $upload] = $this->textOfMessageWithFile(StreamJsonDriver::class);
 
-        $path = $this->app->make(UploadMountResolver::class)->containerPathOf($upload);
+        $path = $upload->containerPath();
 
         $this->assertStringContainsString($path, $text);
     }

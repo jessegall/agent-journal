@@ -103,6 +103,15 @@ final class UploadResource extends JournalResource implements UploadContract
      * {@inheritDoc}
      */
     #[Override]
+    public function containerPath(): string
+    {
+        return Upload::containerPathOf($this->storedPath);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function isShared(): bool
     {
         return str_starts_with($this->storedPath, Upload::SHARED_FOLDER.'/');

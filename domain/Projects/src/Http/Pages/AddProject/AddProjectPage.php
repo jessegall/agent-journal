@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Pages\AddProject;
 
-use App\Http\Attributes\DataResolver;
-use App\Http\Layouts\DialogPageLayout;
+use App\Http\Layouts\ChoiceDialogPageLayout;
 use App\Http\Screens\Attributes\Route;
-use Domain\Projects\Data\AddProjectDialogData;
-use Domain\Projects\Http\Resolvers\AddProjectDialogDataResolver;
+use Domain\Projects\SetupOptionReader;
 use Override;
-use Spatie\LaravelData\Support\Lazy\ClosureLazy;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -19,13 +18,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/projects/add', 'projects.add')]
-final class AddProjectPage extends DialogPageLayout
+final class AddProjectPage extends ChoiceDialogPageLayout
 {
-    /**
-     * The ways to connect a project.
-     */
-    #[DataResolver(AddProjectDialogDataResolver::class)]
-    public ClosureLazy|AddProjectDialogData $addProject;
+    #[Hidden, FromContainer(SetupOptionReader::class)]
+    public SetupOptionReader $ways;
 
     /**
      * {@inheritDoc}
@@ -40,9 +36,18 @@ final class AddProjectPage extends DialogPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    protected function bodyPath(): string
+    protected function line(): string
     {
-        return 'components/project/AddProjectChoice';
+        return __('projects.add_project_dialog.line');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function options(): array
+    {
+        return $this->ways->dialogOptions();
     }
 
     /**

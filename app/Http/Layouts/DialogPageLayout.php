@@ -32,7 +32,7 @@ abstract class DialogPageLayout extends PageObject
      */
     #[Computed]
     public ClosureLazy|PageComponentData $body {
-        get => Lazy::closure(fn (): PageComponentData => PageComponentData::ofPage(static::class, $this->bodyPath()));
+        get => Lazy::closure($this->bodyComponent(...));
     }
 
     /**
@@ -50,7 +50,17 @@ abstract class DialogPageLayout extends PageObject
     abstract protected function dialogTitle(): string;
 
     /**
-     * The path of the component that draws the dialog's body, from the resources/js folder of the page's domain.
+     * The class whose owner holds the component of the dialog's body: the page itself, unless a layout draws it.
+     *
+     * @return class-string
+     */
+    protected function bodyOwner(): string
+    {
+        return static::class;
+    }
+
+    /**
+     * The path of the component that draws the dialog's body, from the resources/js folder of its owner.
      */
     abstract protected function bodyPath(): string;
 
@@ -79,5 +89,13 @@ abstract class DialogPageLayout extends PageObject
             'closeHref' => $this->closeHref(),
             'closeValues' => $this->closeValues(),
         ]);
+    }
+
+    /**
+     * The component of the dialog's body, with its owner.
+     */
+    private function bodyComponent(): PageComponentData
+    {
+        return PageComponentData::ofPage($this->bodyOwner(), $this->bodyPath());
     }
 }

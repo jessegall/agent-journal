@@ -8,7 +8,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Screens\Attributes\Route;
 use Domain\Integrations\Data\GithubTokenData;
-use Domain\Projects\Http\Layouts\AddProjectStepPageLayout;
+use Domain\Integrations\Http\Layouts\AddGithubStepPageLayout;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Lazy;
@@ -21,7 +21,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/projects/add/github/token', 'projects.add.github.token')]
-final class AddGithubTokenPage extends AddProjectStepPageLayout
+final class AddGithubTokenPage extends AddGithubStepPageLayout
 {
     /**
      * The texts of the token's field.

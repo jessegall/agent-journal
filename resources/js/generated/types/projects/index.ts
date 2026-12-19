@@ -1,4 +1,4 @@
-import { SetupStepLayoutData, DialogPageData, PageComponentData, SetupOptionData, ReaderLineData, SetupHeaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, Mount, VolumeInspectionData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconMark, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, DeletionData } from '../core';
+import { SetupStepLayoutData, DialogPageData, PageComponentData, DialogChoiceData, ReaderLineData, SetupHeaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, Mount, VolumeInspectionData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconMark, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, DeletionData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
 export type AddFolderProjectPage = {
 folderListing?: FolderListingData,
@@ -29,14 +29,8 @@ dialog?: DialogPageData,
 body?: PageComponentData,
 hasTopBar: boolean,
 };
-export type AddProjectDialogData = {
-readonly title: string,
-readonly line: string,
-readonly options: SetupOptionData[],
-readonly cancelLabel: string,
-};
 export type AddProjectPage = {
-addProject?: AddProjectDialogData,
+choice?: DialogChoiceData,
 dialog?: DialogPageData,
 body?: PageComponentData,
 hasTopBar: boolean,

@@ -19,7 +19,6 @@ use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Agents\Uploads\UploadMountResolver;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 
 /**
@@ -30,7 +29,6 @@ final readonly class InboxTurnRunner
     public function __construct(
         private SessionRunner $sessions,
         private ActorResolver $actors,
-        private UploadMountResolver $uploads,
         private WorkingFolderReader $folders,
         private InboxesApi $inboxes,
         private CommandBus $commands,
@@ -113,10 +111,7 @@ final readonly class InboxTurnRunner
     private function startableSettingsOf(Agent $agent, string $inboxId): SessionSettings
     {
         $folder = $this->folders->folderOf($agent);
-
-        $mounts = [...$this->uploads->mountsFor($agent), ...$folder->mounts];
-
-        $settings = $agent->sessionSettingsFor($folder, $inboxId, $mounts);
+        $settings = $agent->sessionSettingsFor($folder, $inboxId);
 
         $this->sessions->assertStartable($agent, $settings);
 

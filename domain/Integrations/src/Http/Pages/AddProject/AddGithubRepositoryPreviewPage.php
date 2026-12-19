@@ -8,8 +8,8 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Screens\Attributes\Route;
 use Domain\Integrations\Data\RepositoryPreviewData;
+use Domain\Integrations\Http\Layouts\AddGithubStepPageLayout;
 use Domain\Integrations\Http\Resolvers\RepositoryPreviewResolver;
-use Domain\Projects\Http\Layouts\AddProjectStepPageLayout;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -24,7 +24,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/projects/add/github/preview', 'projects.add.github.preview')]
-final class AddGithubRepositoryPreviewPage extends AddProjectStepPageLayout
+final class AddGithubRepositoryPreviewPage extends AddGithubStepPageLayout
 {
     #[Hidden, FromContainer(RepositoryPreviewResolver::class)]
     public RepositoryPreviewResolver $previews;

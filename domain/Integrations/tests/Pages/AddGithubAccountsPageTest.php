@@ -42,11 +42,11 @@ final class AddGithubAccountsPageTest extends EngineTestCase
         $actor = $this->actor();
 
         $this->get(route('projects.add'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('addProject.options', fn (Collection $options): bool => $options->contains('href', route('projects.add.github'))));
+            ->where('choice.options', fn (Collection $options): bool => $options->contains('href', route('projects.add.github'))));
 
         $this->connectedAccount($actor);
 
         $this->get(route('projects.add'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('addProject.options', fn (Collection $options): bool => $options->contains('href', route('projects.add.github.accounts'))));
+            ->where('choice.options', fn (Collection $options): bool => $options->contains('href', route('projects.add.github.accounts'))));
     }
 }

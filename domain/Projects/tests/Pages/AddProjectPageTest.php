@@ -21,8 +21,8 @@ final class AddProjectPageTest extends EngineTestCase
             ->component('dialog/Index')
             ->where('dialog.title', __('projects.add_project_dialog.title'))
             ->where('dialog.closeHref', route('projects.index'))
-            ->where('body.path', 'components/project/AddProjectChoice')
-            ->where('addProject.line', __('projects.add_project_dialog.line'))
-            ->where('addProject.options', fn (Collection $options): bool => $options->contains('href', route('projects.add.folder'))));
+            ->where('body.path', 'components/dialog/DialogChoice')
+            ->where('choice.line', __('projects.add_project_dialog.line'))
+            ->where('choice.options', fn (Collection $options): bool => $options->contains('href', route('projects.add.folder'))));
     }
 }

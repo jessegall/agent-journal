@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import ReaderLines from "@components/reader/ReaderLines.vue";
-import ProjectDialogContent from "./ProjectDialogContent.vue";
+import DialogPageContent from "@components/dialog/DialogPageContent.vue";
 import type { AgentProjectsData } from "@generated/types/projects";
 
 /**
@@ -19,7 +19,7 @@ defineOptions({
 </script>
 
 <template>
-    <ProjectDialogContent :line="agentProjects.line" :close-label="agentProjects.closeLabel" data-agent-projects>
+    <DialogPageContent :line="agentProjects.line" :close-label="agentProjects.closeLabel" data-agent-projects>
         <ReaderLines class="px-4" :lines="agentProjects.projects" />
-    </ProjectDialogContent>
+    </DialogPageContent>
 </template>

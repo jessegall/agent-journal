@@ -3107,6 +3107,46 @@ RenderPageControllercd5d4833a70af27fab980be503914f72.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/add'
+*/
+const RenderPageControllerbe7dc88386c083b0b238bfd7951522d8 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllerbe7dc88386c083b0b238bfd7951522d8.url(options),
+    method: 'get',
+})
+
+RenderPageControllerbe7dc88386c083b0b238bfd7951522d8.definition = {
+    methods: ["get","head"],
+    url: '/integrations/add',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/add'
+*/
+RenderPageControllerbe7dc88386c083b0b238bfd7951522d8.url = (options?: RouteQueryOptions) => {
+    return RenderPageControllerbe7dc88386c083b0b238bfd7951522d8.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/add'
+*/
+RenderPageControllerbe7dc88386c083b0b238bfd7951522d8.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllerbe7dc88386c083b0b238bfd7951522d8.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/add'
+*/
+RenderPageControllerbe7dc88386c083b0b238bfd7951522d8.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageControllerbe7dc88386c083b0b238bfd7951522d8.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/integrations/{integration}/approve'
 */
 const RenderPageControllera52e13e9b31d3c106fefbf7abcab1b2d = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -6015,6 +6055,7 @@ const RenderPageController = {
     '/projects/deleted': RenderPageController5ce9d438cc9c6afe4f3f4ccd15cdeac3,
     '/projects/{project}': RenderPageController506e97b57d862c7a6e6006aa3bd3e3f3,
     '/integrations': RenderPageControllercd5d4833a70af27fab980be503914f72,
+    '/integrations/add': RenderPageControllerbe7dc88386c083b0b238bfd7951522d8,
     '/integrations/{integration}/approve': RenderPageControllera52e13e9b31d3c106fefbf7abcab1b2d,
     '/integrations/{integration}/lists/{tool}': RenderPageControllerc62ac3dca784b6b245dc521f59892ed5,
     '/integrations/connect/{provider}/{integration?}': RenderPageController037aaba5e664b21de6dc4e5aa312bb6e,

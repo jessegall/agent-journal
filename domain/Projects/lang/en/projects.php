@@ -52,7 +52,6 @@ return [
 
     // ----------[ Add Project Dialog ]----------
 
-    'add_project_dialog.cancel_label' => 'Cancel',
     'add_project_dialog.line' => 'Where is your project?',
     'add_project_dialog.title' => 'Add project',
 

@@ -204,6 +204,12 @@ readonly label: string,
 readonly icon: Icon,
 readonly href: string,
 };
+export type ChoiceDialogPageLayout = {
+choice?: DialogChoiceData,
+dialog?: DialogPageData,
+body?: PageComponentData,
+hasTopBar: boolean,
+};
 export type ClassificationRule = {
 readonly subcommands: string[],
 readonly actions: Action[],
@@ -472,6 +478,11 @@ export type DeliveryMethod = 'typing' | 'channel' | 'background_hook' | 'queue';
 export type Diagnostic = {
 readonly position: number,
 readonly reason: string,
+};
+export type DialogChoiceData = {
+closeLabel: string,
+readonly line: string,
+readonly options: SetupOptionData[],
 };
 export type DialogDraftData = {
 readonly id: string,

@@ -119,6 +119,7 @@ return [
 
     // ----------[ Pages ]----------
 
+    'pages.add_integration.line' => 'Which service do you want to connect?',
     'pages.setups.github.line' => 'Choose how to connect.',
     'pages.add_project.github_accounts.title' => 'Choose a GitHub account',
     'pages.add_project.github_accounts.line' => 'Pick the account whose repository you want to add.',

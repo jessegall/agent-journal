@@ -7,7 +7,6 @@ namespace Domain\Core\Agents\Models;
 use App\Engine\Actors\Concerns\ActsAsActor;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Docker\Dto\Mount;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
@@ -533,10 +532,9 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
      *
      * @param  WorkingFolder  $folder
      * @param  string  $inboxId
-     * @param  list<Mount>  $mounts
      * @return SessionSettings
      */
-    public function sessionSettingsFor(WorkingFolder $folder, string $inboxId, array $mounts): SessionSettings
+    public function sessionSettingsFor(WorkingFolder $folder, string $inboxId): SessionSettings
     {
         return new SessionSettings(
             $this->driver,
@@ -545,7 +543,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
             $this->effort,
             $folder->path,
             $inboxId,
-            $mounts,
+            $folder->mounts,
             $folder->key,
         );
     }

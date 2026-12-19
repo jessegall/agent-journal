@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes;
 
 use App\Engine\Domains\Contracts\CoreDomain;
+use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Search\Contracts\SearchProvider;
@@ -22,7 +23,6 @@ use Domain\Core\Inboxes\Commands\DeleteUpload\DeleteUploadCommand;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
 use Domain\Core\Inboxes\Commands\MoveInboxMember\MoveInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\OpenInbox\OpenInboxCommand;
-use Domain\Core\Inboxes\Commands\PrepareUploadFolders\PrepareUploadFoldersCommand;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
@@ -51,12 +51,13 @@ use Domain\Core\Inboxes\Mcp\Tools\UpdateInboxTool;
 use Domain\Core\Inboxes\Mcp\Tools\UpdateMessageTool;
 use Domain\Core\Inboxes\Mcp\Tools\UpdateUploadTool;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Support\UploadContainerExtension;
 use Override;
 
 /**
  * The Inboxes domain: inboxes, their members and their messages.
  */
-final readonly class InboxesDomain implements CoreDomain, ScreenProvider
+final readonly class InboxesDomain implements CoreDomain, ExtensionProvider, ScreenProvider
 {
     /**
      * {@inheritDoc}
@@ -124,7 +125,6 @@ final readonly class InboxesDomain implements CoreDomain, ScreenProvider
             RemoveMessageReaderCommand::class,
             CreateUploadCommand::class,
             UpdateUploadCommand::class,
-            PrepareUploadFoldersCommand::class,
         ];
     }
 
@@ -160,6 +160,15 @@ final readonly class InboxesDomain implements CoreDomain, ScreenProvider
     public function listeners(): array
     {
         return [];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function extensions(): array
+    {
+        return [UploadContainerExtension::class];
     }
 
     /**

@@ -9,7 +9,6 @@ use App\Engine\Domains\Contracts\ResourceApi;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Core\Inboxes;
-use Domain\Core\Inboxes\Data\UploadFolderData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
@@ -177,12 +176,4 @@ interface InboxesApi extends ResourceApi
      * Deletes a file of the inbox with its stored copy.
      */
     public function deleteUpload(string $inboxId, string $uploadId): void;
-
-    /**
-     * The folders the member's files lie in, the shared one first, each made when it is not there yet.
-     *
-     * @param  Actor  $member
-     * @return list<UploadFolderData>
-     */
-    public function prepareUploadFolders(Actor $member): array;
 }

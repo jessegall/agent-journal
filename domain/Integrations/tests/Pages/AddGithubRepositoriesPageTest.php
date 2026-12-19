@@ -39,7 +39,7 @@ final class AddGithubRepositoriesPageTest extends EngineTestCase
             ->get(route('projects.add.github.repositories'))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component('dialog/Index')
-                ->where('dialog.title', __('projects.add_project_dialog.title'))
+                ->where('dialog.title', __('integrations.label'))
                 ->where('body.path', 'components/setups/GithubRepositoriesStep')
                 ->where('layout.line', str_ends_with(?, self::FAKE_LOGIN))
                 ->where('previewHref', route('projects.add.github.preview'))

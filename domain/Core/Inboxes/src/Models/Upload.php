@@ -11,7 +11,6 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Options\ClearableOption;
 use Domain\Core\Inboxes\Data\CreateUploadData;
-use Domain\Core\Inboxes\Data\UploadFolderData;
 use Domain\Core\Inboxes\Events\UploadAttached;
 use Domain\Core\Inboxes\Events\UploadCreated;
 use Domain\Core\Inboxes\Events\UploadDeleted;
@@ -95,6 +94,11 @@ final class Upload extends ChildModel implements ApiRecordProvider
      * The folder of the uploads disk that holds the files anyone may use.
      */
     public const string SHARED_FOLDER = 'shared';
+
+    /**
+     * The folder of an agent's container that holds the uploaded files.
+     */
+    private const string CONTAINER_FOLDER = '/uploads';
 
     /**
      * @return array<string, string>
@@ -223,15 +227,11 @@ final class Upload extends ChildModel implements ApiRecordProvider
     }
 
     /**
-     * The folder of the name on the uploads disk, made when it is not there yet.
+     * Where an agent's container has the file or folder at the path on the uploads disk.
      */
-    public static function storedFolder(string $name): UploadFolderData
+    public static function containerPathOf(string $storedPath): string
     {
-        $disk = self::disk();
-
-        $disk->makeDirectory($name);
-
-        return UploadFolderData::on($disk, $name);
+        return self::CONTAINER_FOLDER.'/'.$storedPath;
     }
 
     /**

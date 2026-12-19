@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Pages\AddProject;
 
 use App\Http\Screens\Attributes\Route;
+use Domain\Integrations\Http\Layouts\AddGithubStepPageLayout;
 use Domain\Integrations\Http\Pages\Setups\GithubSetupPage;
-use Domain\Projects\Http\Layouts\AddProjectStepPageLayout;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -17,7 +17,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/projects/add/github', 'projects.add.github')]
-final class AddGithubProjectPage extends AddProjectStepPageLayout
+final class AddGithubProjectPage extends AddGithubStepPageLayout
 {
     /**
      * Where the command way makes the account that waits for the command.

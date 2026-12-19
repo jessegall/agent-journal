@@ -98,6 +98,10 @@ return [
     'creation_form.rename.title' => 'Rename :name',
     'creation_form.save' => 'Save',
 
+    // ----------[ Dialog Choice ]----------
+
+    'dialog_choice.close_label' => 'Cancel',
+
     // ----------[ Dialog Page ]----------
 
     'dialog_page.loading_label' => 'Loading',

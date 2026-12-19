@@ -8,9 +8,9 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\Route;
 use Domain\Integrations\Data\GithubRepositoryData;
 use Domain\Integrations\Data\RepositoryPickerData;
+use Domain\Integrations\Http\Layouts\AddGithubStepPageLayout;
 use Domain\Integrations\Http\Resolvers\GithubRepositoriesResolver;
 use Domain\Integrations\Http\Resolvers\SetupGithubAccountResolver;
-use Domain\Projects\Http\Layouts\AddProjectStepPageLayout;
 use Inertia\DeferProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
@@ -26,7 +26,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/projects/add/github/repositories', 'projects.add.github.repositories')]
-final class AddGithubRepositoriesPage extends AddProjectStepPageLayout
+final class AddGithubRepositoriesPage extends AddGithubStepPageLayout
 {
     #[Hidden, FromContainer(SetupGithubAccountResolver::class)]
     public SetupGithubAccountResolver $setup;

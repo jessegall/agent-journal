@@ -226,7 +226,7 @@ final class IntegrationManifestData extends JournalData
     public function connectHref(): string
     {
         if ($this->offersProjects()) {
-            return route('setup.connect.github');
+            return route('projects.add.github');
         }
 
         return route('integrations.token', ['provider' => $this->key]);
