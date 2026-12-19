@@ -7,13 +7,14 @@ namespace Tests\Drivers;
 use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\Enums\DriverOutputType;
+use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Drivers\HookResponse;
 use Override;
 
 /**
  * What a test receives from a running program.
  */
-final class EventRecorder implements DriverListener
+class EventRecorder implements DriverListener
 {
     /**
      * @var list<string>
@@ -32,6 +33,13 @@ final class EventRecorder implements DriverListener
      */
     public array $tokens = [];
 
+    /**
+     * Each text the program wrote word by word: its type, then its pieces.
+     *
+     * @var list<list<DriverTextType|string>>
+     */
+    public array $written = [];
+
     #[Override]
     public function output(DriverOutput $output): void
     {
@@ -45,6 +53,21 @@ final class EventRecorder implements DriverListener
 
         $this->texts[] = $output->text->getOrElse('');
     }
+
+    #[Override]
+    public function startText(DriverTextType $type): void
+    {
+        $this->written[] = [$type];
+    }
+
+    #[Override]
+    public function addWords(string $words): void
+    {
+        $this->written[array_key_last($this->written)][] = $words;
+    }
+
+    #[Override]
+    public function finishText(): void {}
 
     #[Override]
     public function addTokens(int $tokens): void

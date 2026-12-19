@@ -1,5 +1,5 @@
 import { RecordReaderData, ListPageItemData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconMark, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData } from '../core';
-import { ChatLayoutData, ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, MarkDialogData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
+import { ChatLayoutData, ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, ChatAgentTextData, MarkDialogData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 export type ChatDocumentPage = {
 record?: RecordReaderData,
 layout?: ChatLayoutData,
@@ -7,6 +7,7 @@ agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
+agentText: ChatAgentTextData | null,
 markDialog?: MarkDialogData,
 dock?: ChatDockData,
 agentMenu?: ChatAgentMenuData | null,
@@ -20,6 +21,7 @@ agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
+agentText: ChatAgentTextData | null,
 markDialog?: MarkDialogData,
 dock?: ChatDockData,
 agentMenu?: ChatAgentMenuData | null,

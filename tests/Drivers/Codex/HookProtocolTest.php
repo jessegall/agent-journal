@@ -17,6 +17,9 @@ use App\Engine\Testing\EngineTestCase;
 #[Tests(HookProtocol::class)]
 final class HookProtocolTest extends EngineTestCase
 {
+    /**
+     * The sample classify it.
+     */
     private const string SAMPLE_CLASSIFY_IT = 'Classify the command';
 
     public function test_a_resumed_session_is_read_as_a_resume_and_every_other_start_as_a_start(): void

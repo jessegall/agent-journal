@@ -74,6 +74,7 @@ use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
 use Domain\Chat\Mcp\Tools\CreateDockItemTool;
 use Domain\Chat\Mcp\Tools\DeleteChatMarkTool;
 use Domain\Chat\Mcp\Tools\UndockItemTool;
+use Domain\Chat\Support\AgentTextFeed;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Events\AgentWaitEvent;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
@@ -301,6 +302,7 @@ final readonly class ChatDomain implements Domain, ExtensionProvider, ScreenProv
             AgentChatMenuExtension::class,
             DockMenuExtension::class,
             NewChatLandingWay::class,
+            AgentTextFeed::class,
         ];
     }
 }

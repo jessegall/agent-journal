@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Claude;
 
 use App\Drivers\JsonLine;
+use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Options\Option;
 
 /**
@@ -72,6 +73,29 @@ final readonly class StreamJsonEvent
      */
     private const string ORIGIN_TYPE = 'kind';
 
+    /**
+     * What happened in the stream of an answer.
+     */
+    private const string STREAMED = 'event';
+
+    /**
+     * The id of the tool call a subagent works for; the agent's own words have none.
+     */
+    private const string SUBAGENT = 'parent_tool_use_id';
+
+    /**
+     * The type of a block that holds what the agent thinks.
+     */
+    private const string THINKING_BLOCK = 'thinking';
+
+    /**
+     * What the agent writes in each block that holds text.
+     */
+    private const array TEXT_TYPES = [
+        self::THINKING_BLOCK => DriverTextType::Thinking,
+        self::TEXT_BLOCK => DriverTextType::Reply,
+    ];
+
     public function __construct(private JsonLine $line) {}
 
     /**
@@ -119,6 +143,44 @@ final readonly class StreamJsonEvent
         }
 
         return $this->is($type);
+    }
+
+    /**
+     * Whether the event is a step in what the agent itself is writing.
+     */
+    public function isWriting(): bool
+    {
+        return $this->is(StreamJsonEventType::Stream) && $this->line->text(self::SUBAGENT)->isEmpty();
+    }
+
+    /**
+     * The type of the text the agent starts writing; none when the event starts no text.
+     *
+     * @return Option<DriverTextType>
+     */
+    public function startedText(): Option
+    {
+        return $this->line->text(self::STREAMED, 'content_block', self::TYPE)
+            ->flatMap(Option::fromArraysValue(self::TEXT_TYPES, ?));
+    }
+
+    /**
+     * The next words of the text the agent is writing; none when the event adds no words.
+     *
+     * @return Option<string>
+     */
+    public function addedWords(): Option
+    {
+        return $this->line->words(self::STREAMED, 'delta', self::TEXT)
+            ->orElse($this->line->words(self::STREAMED, 'delta', self::THINKING_BLOCK));
+    }
+
+    /**
+     * Whether the text the agent was writing is complete.
+     */
+    public function finishesText(): bool
+    {
+        return $this->line->isTextAt('content_block_stop', self::STREAMED, self::TYPE);
     }
 
     /**

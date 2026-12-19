@@ -119,7 +119,13 @@ final class AppServerRun extends JsonLinesRun
                 $this->notifyThreadTokens($message);
             }
 
+            $message->startedText()->forAll($this->events->startText(...));
+
+            $message->addedWords()->forAll($this->events->addWords(...));
+
             if ($message->isAgentMessage()) {
+                $this->events->finishText();
+
                 $lastText = $message->agentText();
 
                 $this->deliver(DriverOutputType::Text, $lastText);

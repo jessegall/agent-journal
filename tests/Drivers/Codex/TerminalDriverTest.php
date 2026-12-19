@@ -7,15 +7,10 @@ namespace Tests\Drivers\Codex;
 use App\Drivers\Codex\Effort;
 use App\Drivers\Codex\Model;
 use App\Drivers\Codex\TerminalDriver;
-use App\Drivers\Exceptions\PromptRefused;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Drivers\Accounts\Models\Account;
-use App\Engine\Drivers\Contracts\DriverListener;
-use App\Engine\Drivers\Contracts\RunningDriver;
-use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverOutputType;
-use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
@@ -26,8 +21,8 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
-use Override;
 use Tests\Drivers\EventRecorder;
+use Tests\Drivers\SecondPromptSender;
 
 #[Tests(TerminalDriver::class)]
 final class TerminalDriverTest extends EngineTestCase
@@ -65,46 +60,15 @@ final class TerminalDriverTest extends EngineTestCase
     public function test_a_prompt_sent_while_the_program_is_busy_is_refused(): void
     {
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-terminal.jsonl'));
-        $refusals = [];
-
-        $events = new class($refusals) implements DriverListener
-        {
-            public RunningDriver|null $run = null;
-
-            /**
-             * @param  list<string>  $refusals
-             */
-            public function __construct(public array &$refusals) {}
-
-            #[Override]
-            public function addTokens(int $tokens): void {}
-
-            #[Override]
-            public function output(DriverOutput $output): void
-            {
-                try {
-                    $this->run?->send('Another prompt', PromptDelivery::unfollowed());
-                } catch (PromptRefused $refused) {
-                    $this->refusals[] = $refused::class;
-                }
-
-                $this->run = null;
-            }
-
-            #[Override]
-            public function hook(): HookResponse
-            {
-                return HookResponse::neutral();
-            }
-        };
+        $events = new SecondPromptSender();
 
         $run = new TerminalDriver($launcher, $launcher->hookLog)->start($this->newStart(), $events);
 
-        $events->run = $run;
+        $events->follow($run);
 
         $run->send('Reply with exactly the word: apple', PromptDelivery::unfollowed());
 
-        $this->assertSame([PromptRefused::class], $refusals);
+        $this->assertTrue($events->isRefused);
     }
 
     public function test_a_resumed_conversation_names_its_session_and_ends_its_turn_on_the_stop_hook(): void

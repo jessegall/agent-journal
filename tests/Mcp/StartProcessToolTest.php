@@ -26,6 +26,9 @@ use Tests\Drivers\AgentContainerTestCase;
 #[ToolTest(StartProcessTool::class)]
 final class StartProcessToolTest extends AgentContainerTestCase
 {
+    /**
+     * The command.
+     */
     private const string COMMAND = 'npm test';
 
     public function test_an_agent_starts_a_process_it_can_wait_for(): void

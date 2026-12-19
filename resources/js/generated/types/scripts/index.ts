@@ -1,6 +1,6 @@
 import { RecordReaderData, DeletionData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, PublicationReviewData, InstructionPreviewData, ListPageItemData, CreationFormData, Icon, IconMark, MenuReferenceData, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, DomainSwitchData, SettingGroupData, SectionLinkGroupData, PageComponentData, SettingSearchSectionData } from '../core';
 import { AddAccountDialogData } from '../agents';
-import { ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, MarkDialogData, ChatDockData, ChatAgentMenuData, ChatConversationData, ChatStartData } from '../chat';
+import { ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, ChatAgentTextData, MarkDialogData, ChatDockData, ChatAgentMenuData, ChatConversationData, ChatStartData } from '../chat';
 export type ActorPayload = {
 readonly id: string,
 readonly name: string,
@@ -280,6 +280,7 @@ agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
+agentText: ChatAgentTextData | null,
 markDialog?: MarkDialogData,
 dock?: ChatDockData,
 agentMenu?: ChatAgentMenuData | null,

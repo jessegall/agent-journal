@@ -4,6 +4,7 @@
     },
     "skipDangerousModePermissionPrompt": true,
     "autoMemoryEnabled": false,
+    "showThinkingSummaries": true,
     "statusLine": {
         "type": "command",
         "command": "journal-status-line"

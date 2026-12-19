@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\Contracts;
 
 use App\Engine\Drivers\DriverOutput;
+use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Drivers\HookResponse;
 
 /**
@@ -16,6 +17,21 @@ interface DriverListener
      * Receives a piece of the program's output.
      */
     public function output(DriverOutput $output): void;
+
+    /**
+     * Receives that the program starts writing a text of the type.
+     */
+    public function startText(DriverTextType $type): void;
+
+    /**
+     * Receives the next words of the text the program is writing.
+     */
+    public function addWords(string $words): void;
+
+    /**
+     * Receives that the text the program was writing is complete.
+     */
+    public function finishText(): void;
 
     /**
      * Receives the tokens the program used for its model since it last reported some.

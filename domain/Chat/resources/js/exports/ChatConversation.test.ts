@@ -13,6 +13,8 @@ const optimistic = vi.fn((change: () => unknown) => ({ post, change }));
 
 const reload = vi.fn();
 
+vi.mock("@shared/useViewerEvent", () => ({ useViewerEvent: () => undefined }));
+
 vi.mock("@inertiajs/vue3", () => ({
     InfiniteScroll: { name: "InfiniteScroll", template: "<div><slot /></div>" },
     Link: { template: "<a><slot /></a>" },

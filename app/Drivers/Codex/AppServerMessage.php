@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Codex;
 
 use App\Drivers\JsonLine;
+use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Drivers\Enums\PromptOutcome;
 use App\Engine\Options\Option;
 
@@ -88,6 +89,31 @@ final readonly class AppServerMessage
      */
     private const array ERROR_MESSAGE = ['error', 'message'];
 
+    /**
+     * The program started an item of its turn.
+     */
+    private const string ITEM_STARTED = 'item/started';
+
+    /**
+     * The program wrote the next words of an agent message.
+     */
+    private const string WORDS_ADDED = 'item/agentMessage/delta';
+
+    /**
+     * The next words of an agent message.
+     */
+    private const array WORDS = ['params', 'delta'];
+
+    /**
+     * What an agent message is for.
+     */
+    private const array ITEM_PHASE = ['params', 'item', 'phase'];
+
+    /**
+     * The phase of a message in which the agent says what it is doing, before its answer.
+     */
+    private const string COMMENTARY = 'commentary';
+
     public function __construct(private JsonLine $line) {}
 
     /**
@@ -143,6 +169,34 @@ final readonly class AppServerMessage
     {
         return $this->line->isTextAt(self::ITEM_COMPLETED, self::METHOD)
             && $this->line->isTextAt(self::AGENT_ITEM_TYPE, ...self::ITEM_TYPE);
+    }
+
+    /**
+     * The type of the text the agent starts writing: what it says it is doing counts as thinking; none when the message
+     * starts no text.
+     *
+     * @return Option<DriverTextType>
+     */
+    public function startedText(): Option
+    {
+        $startsText = $this->line->isTextAt(self::ITEM_STARTED, self::METHOD)
+            && $this->line->isTextAt(self::AGENT_ITEM_TYPE, ...self::ITEM_TYPE);
+
+        $isCommentary = $this->line->isTextAt(self::COMMENTARY, ...self::ITEM_PHASE);
+        $type = $isCommentary ? DriverTextType::Thinking : DriverTextType::Reply;
+
+        return Option::when($startsText, $type);
+    }
+
+    /**
+     * The next words of the text the agent is writing; none when the message adds no words.
+     *
+     * @return Option<string>
+     */
+    public function addedWords(): Option
+    {
+        return $this->line->words(...self::WORDS)
+            ->filter(fn (): bool => $this->line->isTextAt(self::WORDS_ADDED, self::METHOD));
     }
 
     /**

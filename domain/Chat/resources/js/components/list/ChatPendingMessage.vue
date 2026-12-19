@@ -13,7 +13,7 @@ defineProps<{
 </script>
 
 <template>
-    <ChatBubble side="right" color="primary" class="chat-message-land max-w-[78%]" data-chat-pending-message>
+    <ChatBubble is-own class="chat-message-land max-w-[78%]" data-chat-pending-message>
         <p class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]" v-text="text" />
     </ChatBubble>
 </template>

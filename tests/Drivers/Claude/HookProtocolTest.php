@@ -16,12 +16,24 @@ use App\Engine\Testing\EngineTestCase;
 #[Tests(HookProtocol::class)]
 final class HookProtocolTest extends EngineTestCase
 {
+    /**
+     * The sample no shell here.
+     */
     private const string SAMPLE_NO_SHELL_HERE = 'No shell here';
 
+    /**
+     * The sample read the note.
+     */
     private const string SAMPLE_READ_THE_NOTE = 'Read the note';
 
+    /**
+     * The sample wrapped ls.
+     */
     private const string SAMPLE_WRAPPED_LS = 'journal-command-executor 1 ls';
 
+    /**
+     * The sample list files.
+     */
     private const string SAMPLE_LIST_FILES = 'List files';
 
     public function test_a_refused_tool_ends_with_two_and_its_reason(): void

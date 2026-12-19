@@ -68,6 +68,19 @@ final readonly class JsonLine
     }
 
     /**
+     * The piece of a text at this path as it was written, its spaces kept; none when there is no text there.
+     *
+     * @param  string  ...$path
+     * @return Option<string>
+     */
+    public function words(string ...$path): Option
+    {
+        $value = $this->at($path);
+
+        return Option::when(is_string($value), $value);
+    }
+
+    /**
      * Whether the value at this path is the text.
      */
     public function isTextAt(string $text, string ...$path): bool

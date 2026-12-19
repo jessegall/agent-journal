@@ -661,6 +661,7 @@ readonly printed: string | null,
 readonly workingFolder: string | null,
 };
 export type DriverRunType = 'turn' | 'terminal';
+export type DriverTextType = 'thinking' | 'reply';
 export type EditedText = {
 readonly text: string,
 readonly authorId: string | null,
@@ -2083,7 +2084,7 @@ readonly name: string,
 readonly choice: string,
 type: string,
 };
-export type StreamJsonEventType = 'assistant' | 'result' | 'control_response';
+export type StreamJsonEventType = 'assistant' | 'result' | 'control_response' | 'stream_event';
 export type SwitchedDomain = {
 readonly label: string,
 readonly isCore: boolean,

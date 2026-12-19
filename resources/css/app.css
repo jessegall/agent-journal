@@ -399,6 +399,15 @@
         }
     }
 
+    /* Words of work in progress: a soft light passes over quiet text; reduced motion keeps it still. */
+    .text-shimmer {
+        color: transparent;
+        background: linear-gradient(90deg, var(--text-4) 35%, var(--text) 50%, var(--text-4) 65%);
+        background-size: 300% 100%;
+        background-clip: text;
+        animation: skeleton-shimmer 2.4s linear infinite;
+    }
+
     a:hover {
         color: var(--text);
     }

@@ -3,7 +3,9 @@ import { router, useForm } from "@inertiajs/vue3";
 import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
 import PageScroll from "@components/list/PageScroll.vue";
 import { useFollowBottom } from "@shared/useFollowBottom";
+import { useAgentText } from "../composables/useAgentText";
 import { useChatEntries } from "../composables/useChatEntries";
+import ChatAgentText from "../components/display/ChatAgentText.vue";
 import ChatAgentLine from "../components/layout/ChatAgentLine.vue";
 import ChatDock from "../components/dock/ChatDock.vue";
 import ChatComposer from "../components/form/ChatComposer.vue";
@@ -56,7 +58,10 @@ type Turn = {
 const props = defineProps<
     Required<Pick<ChatShowPage, "conversation" | "entries">> &
         Partial<
-            Pick<ChatShowPage, "newestEntries" | "agentBar" | "agentMenu" | "agentActivity" | "dock" | "markDialog">
+            Pick<
+                ChatShowPage,
+                "newestEntries" | "agentBar" | "agentMenu" | "agentActivity" | "agentText" | "dock" | "markDialog"
+            >
         >
 >();
 
@@ -86,7 +91,8 @@ const form = useForm({
 // ----------[ Composables ]----------
 
 const { entries: shownEntries, generation, arrivedIds } = useChatEntries(props);
-const { followAgain } = useFollowBottom(messageLog, newestEntryIdOf);
+const { thought, reply } = useAgentText(props, newestOthersIdOf);
+const { followAgain } = useFollowBottom(messageLog, () => [newestEntryIdOf(), thought.value, reply.value].join());
 
 // ----------[ Computed ]----------
 
@@ -157,6 +163,10 @@ onMounted(openChat);
 
 function newestEntryIdOf(): string | undefined {
     return shownEntries.value.at(-1)?.id;
+}
+
+function newestOthersIdOf(): string | undefined {
+    return shownEntries.value.findLast(isOthersMessage)?.id;
 }
 
 function writeMessage(): void {
@@ -378,6 +388,11 @@ async function openChat(): Promise<void> {
                     </template>
                     <div class="mb-6 flex flex-col" data-turn-pending>
                         <ChatPendingMessage :text="pendingText" />
+                    </div>
+                </template>
+                <template v-if="thought || reply">
+                    <div class="mb-6 flex flex-col" data-turn-writing>
+                        <ChatAgentText :thought="thought" :reply="reply" />
                     </div>
                 </template>
                 <template v-if="refused">

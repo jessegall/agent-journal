@@ -57,14 +57,26 @@ final class LineWrapperTest extends EngineTestCase
                 'cat notes.md | grep TODO',
                 'journal-command-executor <id> cat notes.md | journal-command-executor <id> grep TODO',
             ],
-            'a chain' => ['npm ci && npm test', 'journal-command-executor <id> npm ci && journal-command-executor <id> npm test'],
-            'assignments stay before the wrapper' => ['FOO=1 BAR=2 make', 'FOO=1 BAR=2 journal-command-executor <id> make'],
-            'a built-in that changes the shell stays as it is' => ['cd src && ls', 'cd src && journal-command-executor <id> ls'],
+            'a chain' => [
+                'npm ci && npm test',
+                'journal-command-executor <id> npm ci && journal-command-executor <id> npm test',
+            ],
+            'assignments stay before the wrapper' => [
+                'FOO=1 BAR=2 make',
+                'FOO=1 BAR=2 journal-command-executor <id> make',
+            ],
+            'a built-in that changes the shell stays as it is' => [
+                'cd src && ls',
+                'cd src && journal-command-executor <id> ls',
+            ],
             'export and source stay as they are' => [
                 'export A=1; source env.sh; env',
                 'export A=1; source env.sh; journal-command-executor <id> env',
             ],
-            'redirects stay where they are' => ['make > build.log 2>&1', 'journal-command-executor <id> make > build.log 2>&1'],
+            'redirects stay where they are' => [
+                'make > build.log 2>&1',
+                'journal-command-executor <id> make > build.log 2>&1',
+            ],
             'a subshell and a group' => [
                 '(cd a && make) && { echo done; }',
                 '(cd a && journal-command-executor <id> make) && { journal-command-executor <id> echo done; }',

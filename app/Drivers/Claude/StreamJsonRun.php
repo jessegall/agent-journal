@@ -90,6 +90,10 @@ final class StreamJsonRun extends JsonLinesRun
     private function readUntil(StreamJsonEventType $type): void
     {
         foreach ($this->eventsUntil($type) as $event) {
+            if ($event->isWriting()) {
+                $this->passOn($event);
+            }
+
             if ($event->isAssistant()) {
                 $this->deliverTexts($event);
             }
@@ -122,6 +126,20 @@ final class StreamJsonRun extends JsonLinesRun
             if ($event->ends($type)) {
                 return;
             }
+        }
+    }
+
+    /**
+     * Passes on what the agent is writing: the start of a text, its next words or its end.
+     */
+    private function passOn(StreamJsonEvent $event): void
+    {
+        $event->startedText()->forAll($this->events->startText(...));
+
+        $event->addedWords()->forAll($this->events->addWords(...));
+
+        if ($event->finishesText()) {
+            $this->events->finishText();
         }
     }
 

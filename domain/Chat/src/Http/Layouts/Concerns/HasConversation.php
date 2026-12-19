@@ -16,6 +16,7 @@ use Domain\Chat\Data\ChatAgentActivityData;
 use Domain\Chat\Data\ChatAgentBarData;
 use Domain\Chat\Data\ChatAgentData;
 use Domain\Chat\Data\ChatAgentMenuData;
+use Domain\Chat\Data\ChatAgentTextData;
 use Domain\Chat\Data\ChatConversationData;
 use Domain\Chat\Data\ChatDockData;
 use Domain\Chat\Data\ChatEntryListData;
@@ -27,6 +28,7 @@ use Domain\Chat\Http\Menus\MessageMenu;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Resolvers\ChatAgentActivityDataResolver;
 use Domain\Chat\Http\Resolvers\ChatAgentBarDataResolver;
+use Domain\Chat\Http\Resolvers\ChatAgentTextResolver;
 use Domain\Chat\Http\Resolvers\ChatDockDataResolver;
 use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
 use Domain\Chat\Http\Resolvers\MarkDialogResolver;
@@ -110,6 +112,16 @@ trait HasConversation
     #[TypeScriptType('list<'.ChatAgentActivityData::class.'>')]
     #[DataResolver(ChatAgentActivityDataResolver::class, reloadSignals: [ChatAgentActivityShown::class], throttle: new Some(0))]
     public LiveProp|array $agentActivity;
+
+    /**
+     * What the agent is thinking or answering, read again as its turn starts and ends; its next words come with each
+     * broadcast.
+     *
+     * @var LiveProp|Option<ChatAgentTextData>
+     */
+    #[TypeScriptType(Option::class.'<'.ChatAgentTextData::class.'>')]
+    #[DataResolver(ChatAgentTextResolver::class, reloadSignals: [DriverRunEvent::class])]
+    public LiveProp|Option $agentText;
 
     /**
      * What the one mark whose dialog opened shows the viewer, read only then.

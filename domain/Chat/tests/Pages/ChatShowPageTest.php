@@ -9,6 +9,7 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
@@ -18,6 +19,8 @@ use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
+use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\Dto\TurnTextPiece;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
@@ -42,6 +45,7 @@ use Domain\Chat\Http\Pages\ChatFileEditsPage;
 use Domain\Chat\Http\Pages\ChatShowPage;
 use Domain\Chat\Http\Pages\ChatSubagentsPage;
 use Domain\Chat\Http\Pages\ChatTerminalPage;
+use Domain\Chat\Support\AgentTextFeed;
 use Domain\Chat\Support\ToolLabelReader;
 use Domain\Chat\Tests\Fixtures\NotesPanelPage;
 use Domain\Chat\Tests\Support\SeedsDockItems;
@@ -50,6 +54,7 @@ use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\StartAgentWaitData;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
@@ -465,6 +470,26 @@ final class ChatShowPageTest extends EngineTestCase
         $this->assertStringContainsString('.ChatAgentActivityShown', $listeners);
         $this->assertSame([], $page['props']['agentActivity']);
         $this->assertSame(0, $page['liveProps']['agentActivity']['throttle']);
+    }
+
+    public function test_a_page_that_opens_while_the_agent_writes_shows_the_text_so_far_until_its_turn_ends(): void
+    {
+        $actor = $this->actor();
+        $agent = $this->newActor();
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor, $agent]);
+        $runId = $this->startChatRun($agent, $chat->id);
+        $origin = new RunOrigin($runId, $agent->actorId(), InboxSubject::of($chat->id));
+
+        $this->app->make(AgentTextFeed::class)
+            ->receive($origin, new TurnTextPiece(DriverTextType::Reply, 1, 1, 'It works'));
+
+        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('agentText.words', 'It works')
+            ->where('agentText.type', DriverTextType::Reply->value));
+
+        $this->dispatch(new EndDriverRunCommand($runId));
+
+        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page->where('agentText', null));
     }
 
     public function test_the_activity_shows_safe_words_in_the_chat_of_the_run_and_nothing_in_another_chat_of_the_agent(): void

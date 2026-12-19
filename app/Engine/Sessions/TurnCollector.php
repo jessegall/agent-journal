@@ -7,10 +7,12 @@ namespace App\Engine\Sessions;
 use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\Enums\DriverOutputType;
+use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Contracts\TurnTextReceiver;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Dto\TurnReply;
 use Override;
@@ -46,11 +48,19 @@ final class TurnCollector implements DriverListener
      *
      * @var Option<RunOrigin>
      */
-    public Option $origin;
+    private Option $origin;
+
+    /**
+     * Passes on what the agent writes, once the run is opened.
+     *
+     * @var Option<TurnTextStream>
+     */
+    private Option $texts;
 
     public function __construct()
     {
         $this->origin = None::create();
+        $this->texts = None::create();
         $this->finalText = None::create();
     }
 
@@ -66,6 +76,45 @@ final class TurnCollector implements DriverListener
 
         $this->finalText = $output->text;
         $this->isCompleted = $output->type->is(DriverOutputType::TurnCompleted);
+    }
+
+    /**
+     * Sets the run the turn works in, and who receives what the agent writes in it.
+     *
+     * @param  RunOrigin  $origin
+     * @param  list<TurnTextReceiver>  $receivers
+     */
+    public function openRun(RunOrigin $origin, array $receivers): void
+    {
+        $this->origin = Some::create($origin);
+        $this->texts = Some::create(new TurnTextStream($origin, $receivers));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function startText(DriverTextType $type): void
+    {
+        $this->texts->forAll(static fn (TurnTextStream $stream) => $stream->start($type));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function addWords(string $words): void
+    {
+        $this->texts->forAll(static fn (TurnTextStream $stream) => $stream->add($words));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function finishText(): void
+    {
+        $this->texts->forAll(static fn (TurnTextStream $stream) => $stream->finish());
     }
 
     /**

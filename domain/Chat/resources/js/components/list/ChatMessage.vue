@@ -74,8 +74,6 @@ const messageTarget = useMenuTarget(() => ({
 // ----------[ Computed ]----------
 
 const time = computed(() => messageTime(props.message.at, new Date()));
-const bubbleSide = computed(() => (props.message.isByViewer ? "right" : "left"));
-const bubbleColor = computed(() => (props.message.isByViewer ? "primary" : "secondary"));
 
 // ----------[ Methods ]----------
 
@@ -102,8 +100,7 @@ function run(item: MenuItemData): void {
 <template>
     <ChatBubble
         as="article"
-        :side="bubbleSide"
-        :color="bubbleColor"
+        :is-own="message.isByViewer"
         :id="`message-${message.id}`"
         tabindex="0"
         :aria-label="`${message.author.name}, ${time}`"

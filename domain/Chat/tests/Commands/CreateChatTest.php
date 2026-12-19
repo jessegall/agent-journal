@@ -37,6 +37,7 @@ use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Queue;
+use Override;
 
 #[CommandTest(CreateChatCommand::class)]
 final class CreateChatTest extends EngineTestCase
@@ -241,26 +242,31 @@ final class CreateChatTest extends EngineTestCase
     {
         return new readonly class implements HiddenProfile
         {
+            #[Override]
             public function key(): string
             {
                 return 'chat.test-profile';
             }
 
+            #[Override]
             public function name(): string
             {
                 return 'Reviewer';
             }
 
+            #[Override]
             public function brief(): string
             {
                 return 'Review.';
             }
 
+            #[Override]
             public function tools(): array
             {
                 return [];
             }
 
+            #[Override]
             public function journalTools(): array
             {
                 return [];

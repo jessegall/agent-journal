@@ -30,7 +30,7 @@ const DISCARD_LABEL = translate("chat.frontend.form.refused_message.discard");
 
 <template>
     <article class="flex max-w-[78%] flex-col items-end gap-1 self-end" data-chat-refused-message>
-        <ChatBubble side="right" color="primary" faded>
+        <ChatBubble is-own faded>
             <p class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]" v-text="text" />
         </ChatBubble>
         <div class="flex min-w-0 items-center gap-1 text-small" role="alert">

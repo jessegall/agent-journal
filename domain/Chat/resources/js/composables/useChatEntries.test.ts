@@ -19,7 +19,10 @@ function list(items: ChatEntryData[], given: Partial<ChatEntryListData> = {}): C
 }
 
 function used(entries: ChatEntryListData, newestEntries?: null) {
-    const props = reactive<{ entries: ChatEntryListData; newestEntries?: ChatEntryListData | null }>({ entries, newestEntries });
+    const props = reactive<{ entries: ChatEntryListData; newestEntries?: ChatEntryListData | null }>({
+        entries,
+        newestEntries,
+    });
     const made = effectScope().run(() => useChatEntries(props))!;
 
     return { props, ids: () => made.entries.value.map((shown) => shown.id), ...made };

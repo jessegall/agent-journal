@@ -7,6 +7,7 @@ namespace App\Engine\Sessions;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
+use App\Engine\Domains\Contracts\DomainRegistry;
 use App\Engine\Drivers\Accounts\Commands\RecordAccountUsage\RecordAccountUsageCommand;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Data\RecordAccountUsageData;
@@ -25,6 +26,7 @@ use App\Engine\Publishing\AgentFileInstaller;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionCommand;
+use App\Engine\Sessions\Contracts\TurnTextReceiver;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Sessions\Models\DriverRun;
@@ -55,6 +57,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         private AccountProviderRegistry $providers,
         private AgentFileInstaller $installer,
         private AgentImageResolver $resolver,
+        private DomainRegistry $domains,
     ) {}
 
     /**
@@ -196,7 +199,9 @@ final readonly class SessionRunner implements Contracts\SessionRunner
 
         $runId = $driverRun->id;
 
-        $collector->origin = new Some(new RunOrigin($runId, $driverRun->actorId, $driverRun->subject));
+        $origin = new RunOrigin($runId, $driverRun->actorId, $driverRun->subject);
+
+        $collector->openRun($origin, $this->domains->extensionsOf(TurnTextReceiver::class));
 
         try {
             $sessionId = $this->runProgram($tokenedStart, $settings->driver, $runId, $prompt, $delivery, $collector);

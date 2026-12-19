@@ -15,4 +15,6 @@ enum StreamJsonEventType: string
     case Assistant = 'assistant';
     case Result = 'result';
     case ControlResponse = 'control_response';
+
+    case Stream = 'stream_event';
 }
