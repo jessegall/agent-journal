@@ -24,7 +24,8 @@
                             "name": "bridge",
                             "value": "off"
                         }
-                    }
+                    },
+                    "showsWith": null
                 },
                 {
                     "key": "shared",
@@ -38,7 +39,8 @@
                             "name": "bridge",
                             "value": "on"
                         }
-                    }
+                    },
+                    "showsWith": null
                 }
             ],
             "pageSize": 0,

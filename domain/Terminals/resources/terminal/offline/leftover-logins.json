@@ -18,7 +18,8 @@
                     "line": null,
                     "mark": null,
                     "detail": null,
-                    "onSelect": []
+                    "onSelect": [],
+                    "showsWith": null
                 }
             ],
             "pageSize": 0,
@@ -41,7 +42,8 @@
                     "onSelect": {
                         "type": "cancel",
                         "values": []
-                    }
+                    },
+                    "showsWith": null
                 },
                 {
                     "key": "remove",
@@ -52,7 +54,8 @@
                     "onSelect": {
                         "type": "go_on",
                         "values": []
-                    }
+                    },
+                    "showsWith": null
                 }
             ]
         },

@@ -11,6 +11,46 @@ current_cluster() {
     echo "$context"
 }
 
+# The cluster kubectl uses now, for the installer to offer: one that answers and can get the journal's images. Never asks
+# for a password; nothing when there is none.
+find_cluster() {
+    local context
+    # What reads k3s's config sets it for this look only.
+    (
+        ! is_admin_without_password || use_k3s_config "$INSTALL_WORK"
+        context=$(current_cluster) && can_get_images "$context" && printf '%s\n' "$context"
+    )
+}
+
+# Whether the cluster can get the images built here: from a registry named, or loaded into it on this machine.
+can_get_images() {
+    [ -z "${JOURNAL_IMAGE_REGISTRY:-}" ] || return 0
+    case "$1" in
+        kind-* | k3d-* | minikube) ;;
+        *) command -v k3s > /dev/null 2>&1 ;;
+    esac
+}
+
+# Whether the cluster is the k3s of this machine, which gives its config and takes images only as root.
+needs_k3s_rights() {
+    case "$1" in
+        kind-* | k3d-* | minikube) return 1 ;;
+        *) [ -z "${JOURNAL_IMAGE_REGISTRY:-}" ] && command -v k3s > /dev/null 2>&1 ;;
+    esac
+}
+
+# Keeps the rights the user gave while the installer, a process number, runs: building outlasts a password's time.
+keep_admin_rights() {
+    while kill -0 "$1" 2> /dev/null && sudo -n -v 2> /dev/null; do
+        sleep 30
+    done
+}
+
+# The namespace the journal gets in the cluster.
+cluster_namespace() {
+    printf '%s\n' "${JOURNAL_NAMESPACE:-agent-journal}"
+}
+
 # On k3s with no other config, helm is pointed at a private copy of the config only k3s's own kubectl finds.
 use_k3s_config() {
     local root=

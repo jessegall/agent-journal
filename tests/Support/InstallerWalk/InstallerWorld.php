@@ -25,6 +25,7 @@ enum InstallerWorld: string
     case FinishedInstall = 'rerun over a finished install';
     case UnfinishedInstall = 'rerun over an unfinished install';
     case DownloadFails = 'download fails';
+    case ClusterMissing = 'no cluster';
 
     /**
      * Gives the machine this world's fault.
@@ -47,6 +48,7 @@ enum InstallerWorld: string
             ),
             self::FinishedInstall => $machine->installBefore()->addAgentWork(),
             self::UnfinishedInstall => $machine->installBefore(cutAt: 'compose up -d --wait postgres'),
+            self::ClusterMissing => $machine->removeCluster(),
             self::DownloadFails => $machine->setEnvironment('JOURNAL_BRANCH', 'no-such-version'),
         };
     }

@@ -74,9 +74,7 @@ final class LearnedClassification extends RootModel
      */
     public function updateActions(Actor $actor, LearnShellClassificationData $data): void
     {
-        $values = array_map(self::valueOf(...), $data->actions);
-
-        $this->actions = implode(',', $values);
+        $this->actions = self::storedActions($data->actions);
 
         $this->setActor($actor);
         $this->save();
@@ -137,7 +135,18 @@ final class LearnedClassification extends RootModel
             return $value;
         }
 
-        $values = array_map(self::valueOf(...), $value);
+        return self::storedActions($value);
+    }
+
+    /**
+     * The actions as one text of their names.
+     *
+     * @param  list<Action>  $actions
+     * @return string
+     */
+    private static function storedActions(array $actions): string
+    {
+        $values = array_map(self::valueOf(...), $actions);
 
         return implode(',', $values);
     }

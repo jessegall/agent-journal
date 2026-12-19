@@ -24,7 +24,8 @@
                             "name": "place",
                             "value": "machine"
                         }
-                    }
+                    },
+                    "showsWith": null
                 },
                 {
                     "key": "server",
@@ -38,7 +39,23 @@
                             "name": "place",
                             "value": "server"
                         }
-                    }
+                    },
+                    "showsWith": null
+                },
+                {
+                    "key": "cluster",
+                    "label": "In a Kubernetes cluster",
+                    "line": "You and others use it, and it runs in your cluster.",
+                    "mark": null,
+                    "detail": null,
+                    "onSelect": {
+                        "type": "set_value",
+                        "values": {
+                            "name": "place",
+                            "value": "cluster"
+                        }
+                    },
+                    "showsWith": "cluster"
                 }
             ],
             "pageSize": 0,

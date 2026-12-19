@@ -16,6 +16,8 @@ use App\Http\TerminalMenus\Offline\DockerAccessMenu;
 use App\Http\TerminalMenus\Offline\ExistingInstallMenu;
 use App\Http\TerminalMenus\Offline\FailureMenu;
 use App\Http\TerminalMenus\Offline\FolderInUseMenu;
+use App\Http\TerminalMenus\Offline\InstallClusterMenu;
+use App\Http\TerminalMenus\Offline\InstallClusterProgressMenu;
 use App\Http\TerminalMenus\Offline\InstallDockerMenu;
 use App\Http\TerminalMenus\Offline\InstallDomainMenu;
 use App\Http\TerminalMenus\Offline\InstallFailureMenu;
@@ -58,6 +60,7 @@ final class TerminalFileWriter extends Command
         InstallMenu::class,
         InstallRequirementsMenu::class,
         InstallWhereMenu::class,
+        InstallClusterMenu::class,
         InstallReachMenu::class,
         InstallDomainMenu::class,
         InstallSharingMenu::class,
@@ -69,6 +72,7 @@ final class TerminalFileWriter extends Command
         ReplaceInstallMenu::class,
         InstallReviewMenu::class,
         InstallProgressMenu::class,
+        InstallClusterProgressMenu::class,
         InstallDockerMenu::class,
         InstallPermissionMenu::class,
         InstallGuideMenu::class,
@@ -107,8 +111,19 @@ final class TerminalFileWriter extends Command
     {
         $this->setDescription(__('core.terminal_menus.console.terminal_file_writer.description'));
 
-        $this->addOption('check', null, InputOption::VALUE_NONE, __('core.terminal_menus.console.terminal_file_writer.check'));
-        $this->addOption('paths', null, InputOption::VALUE_NONE, __('core.terminal_menus.console.terminal_file_writer.paths'));
+        $this->addOption(
+            'check',
+            null,
+            InputOption::VALUE_NONE,
+            __('core.terminal_menus.console.terminal_file_writer.check'),
+        );
+
+        $this->addOption(
+            'paths',
+            null,
+            InputOption::VALUE_NONE,
+            __('core.terminal_menus.console.terminal_file_writer.paths'),
+        );
     }
 
     /**
@@ -140,8 +155,12 @@ final class TerminalFileWriter extends Command
      * @param  array<string, string>  $contents
      * @return int
      */
-    private function compareOrWrite(Filesystem $files, DomainRegistry $domains, Container $container, array $contents): int
-    {
+    private function compareOrWrite(
+        Filesystem $files,
+        DomainRegistry $domains,
+        Container $container,
+        array $contents,
+    ): int {
         if ($this->option('check')) {
             return $this->reportDiffering($files, $contents);
         }
@@ -277,7 +296,7 @@ final class TerminalFileWriter extends Command
         $found = [];
 
         foreach ($screen as $key => $value) {
-            $isAction = $key === 'onSelect' && is_array($value) && array_key_exists('type', $value) && $value['type'] === $type;
+            $isAction = $key === 'onSelect' && is_array($value) && ($value['type'] ?? null) === $type;
             $actionValue = $isAction && is_array($value['values'] ?? null) ? $value['values'][$name] ?? null : null;
 
             if (is_string($actionValue)) {
@@ -403,7 +422,10 @@ final class TerminalFileWriter extends Command
      */
     private static function jsonOf(string $menu): string
     {
-        return json_encode(self::screenOf($menu), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)."\n";
+        return json_encode(
+            self::screenOf($menu),
+            JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR,
+        )."\n";
     }
 
     /**

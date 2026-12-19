@@ -8,9 +8,13 @@ use App\Engine\Testing\Attributes\WalkerTest;
 use App\Engine\Testing\EngineTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\InstallerWalk\FolderStatus;
+use Tests\Support\InstallerWalk\InstallerRoute;
 use Tests\Support\InstallerWalk\InstallerScenario;
 use Tests\Support\InstallerWalk\InstallerScenarioGenerator;
 use Tests\Support\InstallerWalk\InstallerScreenRegistry;
+use Tests\Support\InstallerWalk\InstallerWalker;
+use Tests\Support\InstallerWalk\InstallerWorld;
+use Tests\Support\InstallerWalk\RouteOverride;
 use Tests\Support\InstallerWalk\WalkOutcome;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -80,6 +84,32 @@ final class InstallerScreensTest extends EngineTestCase
     }
 
     /**
+     * @return iterable<string, array{string}>
+     */
+    public static function domainWays(): iterable
+    {
+        yield 'a proxy' => ['item:proxy'];
+
+        yield 'the cluster itself' => ['item:served'];
+    }
+
+    #[DataProvider('domainWays')]
+    public function test_a_journal_in_a_cluster_is_opened_at_the_domain_typed(string $way): void
+    {
+        $route = new InstallerRoute(InstallerWorld::DockerReady, [
+            new RouteOverride('install-where', 'item:cluster'),
+            new RouteOverride('install-reach', $way),
+        ]);
+
+        $outcome = new InstallerWalker($route)->walk();
+        $report = $outcome->report();
+
+        $this->assertTrue($outcome->hasTakenRoute(), $report);
+        $this->assertTrue($outcome->hasInstalledInCluster(), $report);
+        $this->assertNotSame([], $outcome->outputLinesMatching('~https://journal\.example\.com/setup~'), $report);
+    }
+
+    /**
      * A journal that was finished before stays, unless the user confirmed replacing it.
      */
     private function assertKeepsInstalledJournals(WalkOutcome $outcome, string $report): void
@@ -104,8 +134,8 @@ final class InstallerScreensTest extends EngineTestCase
     }
 
     /**
-     * A finished install ends on the screen that says it is done, with a journal in its folder, running, and the
-     * installer's saved place forgotten.
+     * A finished install ends on the screen that says it is done, with the installer's saved place forgotten and a
+     * journal running, in its folder or in the cluster.
      */
     private function assertFinished(WalkOutcome $outcome, string $report): void
     {
@@ -113,9 +143,16 @@ final class InstallerScreensTest extends EngineTestCase
         $last = InstallerScreenRegistry::of((string) end($screens));
 
         $this->assertTrue($last->isDone, $report);
+        $this->assertFalse($outcome->after->keepsSavedStep, $report);
+
+        if ($outcome->hasInstalledInCluster()) {
+            $this->assertNotContains('compose up -d --no-build', $outcome->dockerCalls(), $report);
+
+            return;
+        }
+
         $this->assertNotSame([], $outcome->finishedFolders(), $report);
         $this->assertContains('compose up -d --no-build', $outcome->dockerCalls(), $report);
-        $this->assertFalse($outcome->after->keepsSavedStep, $report);
     }
 
     /**

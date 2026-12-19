@@ -22,6 +22,8 @@ final class TerminalMenuItemData extends JournalData
      * @param  Option<string>  $mark  a mark, or the screen value that holds one
      * @param  Option<string>  $detail
      * @param  array<string, mixed>  $onSelect  the action's type and values; empty for a row that only reports
+     * @param  Option<string>  $showsWith  the screen value the row shows with, left out while it is empty; none for a row
+     *                                     that always shows
      */
     public function __construct(
         public readonly string $key,
@@ -30,6 +32,7 @@ final class TerminalMenuItemData extends JournalData
         public readonly Option $mark,
         public readonly Option $detail,
         public readonly array $onSelect,
+        public readonly Option $showsWith,
     ) {}
 
     /**
@@ -84,6 +87,14 @@ final class TerminalMenuItemData extends JournalData
     public function withMarkOf(string $valueName): self
     {
         return clone ($this, ['mark' => new Some("{state.{$valueName}}")]);
+    }
+
+    /**
+     * The row, shown only while the screen value of that name holds something.
+     */
+    public function shownWith(string $valueName): self
+    {
+        return clone ($this, ['showsWith' => new Some($valueName)]);
     }
 
     /**

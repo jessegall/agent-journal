@@ -28,7 +28,8 @@
                     "onSelect": {
                         "type": "start",
                         "values": []
-                    }
+                    },
+                    "showsWith": null
                 },
                 {
                     "key": "close",
@@ -39,7 +40,8 @@
                     "onSelect": {
                         "type": "close",
                         "values": []
-                    }
+                    },
+                    "showsWith": null
                 }
             ],
             "pageSize": 0,

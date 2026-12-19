@@ -6,6 +6,7 @@ namespace App\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Data\MenuListData;
+use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
 use Override;
 
@@ -52,6 +53,7 @@ final class InstallWhereMenu extends ValueChoiceMenu
         return [
             'machine' => 'machine',
             'server' => 'server',
+            'cluster' => 'cluster',
         ];
     }
 
@@ -62,5 +64,20 @@ final class InstallWhereMenu extends ValueChoiceMenu
     protected function listOf(array $choices): MenuListData
     {
         return Menu::listWithLinesBelow('where', $choices);
+    }
+
+    /**
+     * The row of that key; the cluster's shows only on a machine whose kubectl reaches one.
+     */
+    #[Override]
+    protected function choiceOf(string $key, string $value): TerminalMenuItemData
+    {
+        $choice = parent::choiceOf($key, $value);
+
+        if ($key === 'cluster') {
+            return $choice->shownWith('cluster');
+        }
+
+        return $choice;
     }
 }

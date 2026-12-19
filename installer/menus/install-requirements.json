@@ -18,7 +18,8 @@
                     "line": "{state.found_docker}",
                     "mark": "{state.state_docker}",
                     "detail": null,
-                    "onSelect": []
+                    "onSelect": [],
+                    "showsWith": null
                 },
                 {
                     "key": "docker_running",
@@ -26,7 +27,8 @@
                     "line": "{state.found_docker_running}",
                     "mark": "{state.state_docker_running}",
                     "detail": null,
-                    "onSelect": []
+                    "onSelect": [],
+                    "showsWith": null
                 },
                 {
                     "key": "version",
@@ -34,7 +36,8 @@
                     "line": "{state.found_version}",
                     "mark": "{state.state_version}",
                     "detail": null,
-                    "onSelect": []
+                    "onSelect": [],
+                    "showsWith": null
                 },
                 {
                     "key": "address",
@@ -42,7 +45,8 @@
                     "line": "{state.found_address}",
                     "mark": "{state.state_address}",
                     "detail": null,
-                    "onSelect": []
+                    "onSelect": [],
+                    "showsWith": null
                 },
                 {
                     "key": "space",
@@ -50,7 +54,8 @@
                     "line": "{state.found_space}",
                     "mark": "{state.state_space}",
                     "detail": null,
-                    "onSelect": []
+                    "onSelect": [],
+                    "showsWith": null
                 },
                 {
                     "key": "earlier",
@@ -58,7 +63,8 @@
                     "line": "{state.found_earlier}",
                     "mark": "{state.state_earlier}",
                     "detail": null,
-                    "onSelect": []
+                    "onSelect": [],
+                    "showsWith": null
                 }
             ],
             "pageSize": 0,

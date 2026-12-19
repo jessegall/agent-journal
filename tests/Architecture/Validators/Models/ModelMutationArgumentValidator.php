@@ -157,6 +157,7 @@ final readonly class ModelMutationArgumentValidator extends CodeValidator
             $name = $parameter->var instanceof Variable && is_string(
                 $parameter->var->name,
             ) ? $parameter->var->name : '';
+
             $isPlain = $parameter->type instanceof Identifier && LooseValueReader::isLooseValue($parameter, $isBelow);
 
             if ($isPlain && ! isset($ids[$name])) {

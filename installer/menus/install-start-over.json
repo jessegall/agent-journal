@@ -24,7 +24,8 @@
                     "onSelect": {
                         "type": "cancel",
                         "values": []
-                    }
+                    },
+                    "showsWith": null
                 },
                 {
                     "key": "delete",
@@ -35,7 +36,8 @@
                     "onSelect": {
                         "type": "go_on",
                         "values": []
-                    }
+                    },
+                    "showsWith": null
                 }
             ]
         },

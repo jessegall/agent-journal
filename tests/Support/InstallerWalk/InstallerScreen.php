@@ -216,7 +216,7 @@ final readonly class InstallerScreen
     }
 
     /**
-     * The label and line of each row.
+     * The label and line of each row that always shows.
      *
      * @param  list<array<string, mixed>>  $items
      * @return list<mixed>
@@ -226,6 +226,10 @@ final readonly class InstallerScreen
         $texts = [];
 
         foreach ($items as $item) {
+            if (($item['showsWith'] ?? null) !== null) {
+                continue;
+            }
+
             $texts[] = $item['label'] ?? null;
             $texts[] = $item['line'] ?? null;
         }

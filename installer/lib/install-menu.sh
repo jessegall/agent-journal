@@ -21,15 +21,30 @@ choose_machine() {
     local release=$1 port=${3##*:} saved machine_type
     saved=$(print_location_file)
     write_install_location "$release" "$saved" "$2" "$3" null
+    write_cluster_lines "$saved"
     run_screen_alone "$release/installer/menus/install-where.json" "$saved" || return 1
     machine_type=$(jq -r '.place // "machine"' "$saved")
+    if [ "$machine_type" = cluster ]; then
+        run_screen_alone "$release/installer/menus/install-cluster.json" "$saved" || return 1
+    fi
     choose_sharing "$release" "$machine_type" "$saved" || return 1
     jq --arg address "$(offered_host "$machine_type"):$port" '. + {address: $address}' "$saved" > "$saved.new" &&
         mv "$saved.new" "$saved"
 }
 
-# On this machine, asks whether the journal may read the home folder; a journal on a server never does, and asks how
-# people reach it instead.
+# Writes the cluster the checks found for the screens that name it and the namespace the journal gets there; without one
+# the choice of a cluster does not show.
+write_cluster_lines() {
+    local context
+    context=$(cat "$INSTALL_WORK/cluster" 2> /dev/null || :)
+    jq --arg cluster "$context" --arg cluster_line "$(print_text menu.cluster_named context "$context")" \
+        --arg namespace_line "$(print_text menu.cluster_namespace namespace "$(cluster_namespace)")" \
+        '. + {cluster: $cluster, cluster_line: $cluster_line, namespace_line: $namespace_line}' "$1" > "$1.new" &&
+        mv "$1.new" "$1"
+}
+
+# On this machine, asks whether the journal may read the home folder; a journal on a server or in a cluster never does, and
+# asks how people reach it instead.
 choose_sharing() {
     if [ "$2" = machine ]; then
         run_screen_alone "$1/installer/menus/install-sharing.json" "$3" || return 1
@@ -48,14 +63,16 @@ choose_reach() {
     choose_domain "$1" "$2" "$reach"
 }
 
-# Asks the domain until the way chosen can use it: a host name, and for a domain the journal serves, ports 80 and 443
-# free on this server.
+# Asks the domain until the way chosen can use it: a host name, and for a domain the journal serves on a server, ports
+# 80 and 443 free there.
 choose_domain() {
-    local domain refusal
+    local domain refusal way=$3
+    # A cluster has its own entrance on those ports.
+    [ "$(jq -r '.place' "$2")" != cluster ] || way=proxy
     while :; do
         run_screen_alone "$1/installer/menus/install-domain.json" "$2" || return 1
         domain=$(host_of_address "$(jq -r '.domain // ""' "$2.typed")")
-        refusal=$(print_domain_refusal "$domain" "$3")
+        refusal=$(print_domain_refusal "$domain" "$way")
         if [ -z "$refusal" ]; then
             jq --arg domain "$domain" '. + {domain: $domain, domain_error: ""}' "$2" > "$2.new" && mv "$2.new" "$2"
             return 0
@@ -138,9 +155,14 @@ host_points_here() {
 }
 
 # Asks where the journal goes until the folder chosen is free, and prints the place as name=value lines; ends with 1 on
-# Esc.
+# Esc. A cluster has no folder to ask for.
 choose_install_location() {
-    local release=$1 folder=$2 address=$3 location chosen status
+    local release=$1 folder=$2 address=$3 location chosen status saved
+    saved=$(print_location_file)
+    if [ "$(jq -r '.place' "$saved")" = cluster ]; then
+        jq -r -f "$release/installer/install-answers.jq" "$saved"
+        return 0
+    fi
     while :; do
         status=0
         location=$(read_install_location "$release" "$folder" "$address") || return 1
@@ -246,22 +268,22 @@ read_location_value() {
     printf '%s\n' "$1" | sed -n "s/^$2=//p" | jq -r .
 }
 
-# Runs the install steps beside the progress screen until they succeed: a step that stops shows what failed, and Try
+# Runs the steps, a function's name, beside the progress screen named until they succeed: a step that stops shows what failed, and Try
 # again runs the steps once more with the keys, the database and the data kept. Ends with 1 when the user quits.
 install_until_done() {
-    local release=$1 folder=$2 failed outcome
+    local release=$1 folder=$2 screen=$3 steps=$4 failed outcome
     outcome="$INSTALL_WORK/outcome"
     mkdir -p "$INSTALL_WORK"
     # The steps run in this shell, not in a command substitution, so their worker gets a process group of its own that
     # a stop takes down whole.
-    install_with_progress "$release" "$folder" > "$outcome"
+    install_with_progress "$release" "$folder" "$screen" "$steps" > "$outcome"
     failed=$(cat "$outcome")
     while [ -n "$failed" ]; do
         # Esc on the progress screen stops the install; the installer ends with a line that says so.
         [ "$failed" != quit ] || fail "$(print_text menu.stopped)"
         offer_try_again "$release" "$failed" "$folder" || return 1
         keep_port_free "$folder"
-        install_with_progress "$release" "$folder" > "$outcome"
+        install_with_progress "$release" "$folder" "$screen" "$steps" > "$outcome"
         failed=$(cat "$outcome")
     done
     rm -f -- "$outcome"
@@ -271,17 +293,17 @@ install_until_done() {
 # screen goes on by itself when they end. Prints the step that stopped, and keeps what the steps printed for its
 # details; prints nothing when every step finished.
 install_with_progress() {
-    local release=$1 folder=$2 progress worker status=0 DETAILS_FOLDER=$2
+    local release=$1 folder=$2 screen="$1/installer/menus/$3.json" steps=$4 progress worker status=0 DETAILS_FOLDER=$2
     progress=$(install_progress_file)
-    write_findings "$progress" "$(jq -n --argjson now "$(date +%s)" '{step_preparing: "Waiting", step_downloading: "Waiting", step_installing: "Waiting", step_database: "Waiting", current_step: "Preparing", current_done: 0, current_total: null, current_started: $now}')"
+    write_findings "$progress" "$(jq --argjson now "$(date +%s)" -f "$release/installer/install-progress.jq" "$screen")"
     show_details "$progress"
     rm -f -- "${INSTALL_FAILURE:-}"
-    start_install_worker "$progress"
+    start_install_worker "$progress" "$steps"
     worker=$!
     mkdir -p "$INSTALL_WORK" && printf '%s\n' "$worker" > "$INSTALL_WORK/worker"
     # Esc and Ctrl+C stop the install and what it runs; D shows or hides its last lines under the bars; the screen ends
     # by itself when the steps end.
-    run_screen "$release/installer/menus/install-progress.json" "$progress" || {
+    run_screen "$screen" "$progress" || {
         stop_details_feeder "$progress"
         stop_install_worker
         rm -f -- "$progress" "$progress.log" "$progress.more"
@@ -372,7 +394,7 @@ print_detail_lines() {
 # Runs the steps in the background in a process group of their own, so every program a step starts can be stopped with it.
 start_install_worker() {
     set -m
-    run_marked_steps "$1" > "$1.log" 2>&1 &
+    run_marked_steps "$1" "$2" > "$1.log" 2>&1 &
     set +m
 }
 
@@ -423,6 +445,8 @@ build_step_failure_values() {
     case "$1" in
         preparing) build_failure_values "$(print_text menu.preparing_stopped)" "$2" "$(print_text menu.preparing_hint)" ;;
         downloading) build_failure_values "$(print_text menu.downloading_stopped)" "$2" "$(print_text menu.downloading_hint)" ;;
+        images) build_failure_values "$(print_text menu.downloading_stopped)" "$2" "$(print_text menu.docker_hint)" ;;
+        data | schema | serve) build_failure_values "$(print_text menu.cluster_stopped)" "$2" "$(print_text menu.cluster_hint)" ;;
         database) build_failure_values "$(print_text menu.database_stopped)" "$2" "$(print_text menu.docker_hint)" ;;
         *) build_failure_values "$(print_text menu.installing_stopped)" "$2" "$(print_text menu.docker_hint)" ;;
     esac
@@ -453,23 +477,23 @@ keep_port_free() {
     set_setting APP_URL "http://localhost:$port"
 }
 
-# The last screen says where the journal answers; O opens its setup page with the system's own opener.
+# The last screen says where the journal answers, what is left to do to reach it and where it is installed; O opens its
+# setup page with the system's own opener. Keeps the choice about Docker's build cache, and clears the cache when chosen.
 show_ready() {
     local release=$1 values
     values="$(install_progress_file).ready"
-    jq -n --arg address "$2/setup" --arg reach "$(remote_reach_line "$2")" --arg folder "$(print_text menu.installed_in folder "$3")" \
-        '{setup_address: $address, reach: $reach, installed_in: $folder}' > "$values"
+    jq -n --arg address "$2/setup" --arg reach "$3" --arg place "$4" \
+        '{setup_address: $address, reach: $reach, installed_in: $place}' > "$values"
     run_screen "$release/installer/menus/install-ready.json" "$values" || :
-    keep_build_cache_choice "$(jq -r '.build_cache // "keep"' "$values")"
+    jq -r '.build_cache // "keep"' "$values" > "$INSTALL_WORK/build-cache"
     rm -f -- "$values"
+    [ "$(cat "$INSTALL_WORK/build-cache")" = clear ] || return 0
+    docker builder prune -af > /dev/null 2>&1 || :
 }
 
-# Stores whether updates clear Docker's build cache as the journal's setting, and clears it now when chosen; the cache
-# stays when the journal does not take the choice.
-keep_build_cache_choice() {
-    docker compose exec -T app php artisan journal:build-cache "$1" > /dev/null 2>&1 || :
-    [ "$1" = clear ] || return 0
-    docker builder prune -af > /dev/null 2>&1 || :
+# Stores the choice about Docker's build cache as the journal's setting for its updates.
+store_build_cache_choice() {
+    docker compose exec -T app php artisan journal:build-cache "$(cat "$INSTALL_WORK/build-cache")" > /dev/null 2>&1 || :
 }
 
 # What the person still does to reach the journal: point a served domain at this server, send their proxy to the
@@ -494,11 +518,11 @@ remote_reach_line() {
     print_text menu.ssh_tunnel port "$port" user "$(id -un)" server "$server"
 }
 
-# The steps, with the screen told it may go on when they end, also when one failed.
+# The steps of that function, with the screen told it may go on when they end, also when one failed.
 run_marked_steps() {
     local status=0 INSTALL_PROGRESS_FILE=$1
     # A failing step ends its own shell, so the screen is still told to go on.
-    (run_install_steps) || status=$?
+    ("$2") || status=$?
     if [ "$status" -eq 0 ]; then
         mark_install_step "$1" finished
     else
@@ -585,6 +609,7 @@ inspect_requirements() {
     found=$(write_requirement_result "$results" "$found" space "$(free_space)")
     found=$(mark_requirement_running "$results" "$found" earlier)
     found=$(write_requirement_result "$results" "$found" earlier "$(is_installed_before)")
+    mkdir -p "$INSTALL_WORK" && find_cluster > "$INSTALL_WORK/cluster" || :
     write_findings "$results" "$(printf '%s\n' "$found" | jq -c '. + {checked: "yes"}')"
 }
 

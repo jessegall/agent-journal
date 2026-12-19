@@ -38,6 +38,11 @@ final class InstallerMachine
      */
     private const string DOMAIN = 'journal.example.com';
 
+    /**
+     * The programs of the cluster every machine reaches unless its world says otherwise.
+     */
+    private const array CLUSTER_PROGRAMS = ['kubectl', 'helm', 'k3s'];
+
     private static string|null $releaseAddress = null;
 
     private readonly Filesystem $files;
@@ -75,16 +80,21 @@ final class InstallerMachine
     }
 
     /**
-     * A machine prepared by the world, with Docker installed and running unless the world says otherwise.
+     * A machine prepared by the world, with Docker installed and running and a cluster that answers, unless the world says otherwise.
      */
     public static function for(InstallerWorld $world): self
     {
         $machine = new self(RecordedDocker::fromFiles([
             self::recording('docker-identity'),
             self::recording('installed'),
+            self::clusterRecording('docker'),
         ]));
 
         $machine->docker->respondAs(self::recording('installed'), 'compose version --short', 'compose version');
+
+        foreach (self::CLUSTER_PROGRAMS as $program) {
+            $machine->docker->addRecordedProgram($program, self::clusterRecording($program));
+        }
 
         $world->prepare($machine);
 
@@ -183,6 +193,18 @@ final class InstallerMachine
         $this->docker->removeTool('docker');
 
         return $this->stopDocker();
+    }
+
+    /**
+     * No Kubernetes cluster is reached from the machine.
+     */
+    public function removeCluster(): self
+    {
+        foreach (self::CLUSTER_PROGRAMS as $program) {
+            $this->docker->removeTool($program);
+        }
+
+        return $this;
     }
 
     /**
@@ -331,6 +353,14 @@ final class InstallerMachine
     }
 
     /**
+     * The path of a recording of a program of a cluster install.
+     */
+    private static function clusterRecording(string $name): string
+    {
+        return dirname(__DIR__, 2)."/Recordings/Cluster/{$name}.json";
+    }
+
+    /**
      * The address of the release every walk downloads, published once for the whole run.
      */
     private static function releaseAddress(): string
@@ -360,7 +390,10 @@ final class InstallerMachine
      */
     private static function clientFiles(): array
     {
-        $lines = file(dirname(__DIR__, 3).'/installer/client-files.txt', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
+        $lines = file(
+            dirname(__DIR__, 3).'/installer/client-files.txt',
+            FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES,
+        ) ?: [];
 
         return array_map(self::sourceOf(...), $lines);
     }

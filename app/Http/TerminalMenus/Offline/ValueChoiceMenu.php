@@ -59,7 +59,7 @@ abstract class ValueChoiceMenu extends TerminalMenu
     /**
      * The row of that key, with its line, setting the value to its choice.
      */
-    private function choiceOf(string $key, string $value): TerminalMenuItemData
+    protected function choiceOf(string $key, string $value): TerminalMenuItemData
     {
         return $this->valueItem($key, $this->field(), $value);
     }

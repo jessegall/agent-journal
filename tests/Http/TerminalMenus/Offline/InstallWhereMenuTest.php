@@ -30,8 +30,19 @@ final class InstallWhereMenuTest extends EngineTestCase
             [
                 ['machine', new SetValue('place', 'machine')->selection()],
                 ['server', new SetValue('place', 'server')->selection()],
+                ['cluster', new SetValue('place', 'cluster')->selection()],
             ],
             array_map(static fn ($item): array => [$item->key, $item->onSelect], $list->items),
+        );
+    }
+
+    public function test_only_the_cluster_waits_for_one_that_answers(): void
+    {
+        $list = $this->app->make(InstallWhereMenu::class)->toMenuResponse()->sections[1];
+
+        $this->assertSame(
+            [false, false, true],
+            array_map(static fn ($item): bool => $item->showsWith->isDefined(), $list->items),
         );
     }
 

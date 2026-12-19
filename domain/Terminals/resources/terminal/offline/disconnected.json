@@ -30,7 +30,8 @@
                     "onSelect": {
                         "type": "try_again",
                         "values": []
-                    }
+                    },
+                    "showsWith": null
                 },
                 {
                     "key": "without_journal",
@@ -41,7 +42,8 @@
                     "onSelect": {
                         "type": "work_without_journal",
                         "values": []
-                    }
+                    },
+                    "showsWith": null
                 }
             ],
             "pageSize": 0,

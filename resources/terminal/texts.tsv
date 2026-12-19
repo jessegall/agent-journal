@@ -74,12 +74,14 @@ existing.changed_after	The journal in :folder changed after you confirmed replac
 existing.removing_unfinished	Removing the unfinished install in :folder.
 existing.undeleted	The journal in :folder could not be deleted: check that Docker is running, then run the install line again.
 hook.settings_opening	The settings are opening.
-install.cluster_images_unbuilt	The journal's images could not be built: read why above, then run this again.
+install.cluster_images_unbuilt	The journal's images could not be built.
 install.cluster_images_unloaded	The cluster cannot get the journal's images: name a registry it pulls from with JOURNAL_IMAGE_REGISTRY, or install on the machine of a single-node cluster.
 install.cluster_named	Installing in the cluster :context
 install.cluster_no_address	The cluster names no address for its nodes: give a domain with JOURNAL_DOMAIN.
 install.cluster_no_dns	The cluster has no kube-dns service in kube-system, which the journal's agents ask for names.
 install.cluster_refused	The cluster refused the journal its namespace :namespace or its keys: check that kubectl may create them.
+install.cluster_rights	The cluster on this machine only takes the journal from an administrator.
+install.cluster_rights_refused	The journal cannot be put in the cluster without your password.
 install.cluster_silent	No Kubernetes cluster answers: choose one with kubectl config use-context, then run this again.
 install.cluster_stage_failed	The journal did not start in the cluster: read why with kubectl -n :namespace get pods. On a node with AppArmor, run this again with JOURNAL_APPARMOR=Unconfined.
 install.cluster_step_data	Starting the database
@@ -147,6 +149,10 @@ launcher.unregistered	journal: the journal did not register this chat; nothing w
 menu.address_elsewhere	The journal answers only on this machine: keep localhost and change the port.
 menu.address_not_here	:host does not point at this server. Use its address or a name that leads to it.
 menu.address_server	Give the address of this server, not localhost.
+menu.cluster_hint	Check that the cluster has room, then try again.
+menu.cluster_named	Cluster: :context
+menu.cluster_namespace	Namespace: :namespace
+menu.cluster_stopped	Starting in the cluster stopped
 menu.database_stopped	Setting up the database stopped
 menu.docker_hint	Check that Docker is running, then try again.
 menu.docker_silent	Docker does not answer: start Docker, then run the install line again.
@@ -156,6 +162,7 @@ menu.downloading_hint	Check your internet connection, then try again.
 menu.downloading_stopped	Building stopped
 menu.hide_details	hide details
 menu.installed_in	Installed in :folder
+menu.installed_in_cluster	Installed in the cluster :context, namespace :namespace
 menu.installing_stopped	Installing stopped
 menu.name_characters	Use letters, numbers, spaces, dots and dashes, at most 40.
 menu.name_empty	Give the journal a name.

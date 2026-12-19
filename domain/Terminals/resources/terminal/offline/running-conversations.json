@@ -18,7 +18,8 @@
                     "line": null,
                     "mark": null,
                     "detail": "Started {row.started}",
-                    "onSelect": []
+                    "onSelect": [],
+                    "showsWith": null
                 }
             ],
             "pageSize": 0,

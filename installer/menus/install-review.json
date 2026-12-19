@@ -29,7 +29,8 @@
                     "onSelect": {
                         "type": "go_back",
                         "values": []
-                    }
+                    },
+                    "showsWith": null
                 },
                 {
                     "key": "delete",
@@ -40,7 +41,8 @@
                     "onSelect": {
                         "type": "go_on",
                         "values": []
-                    }
+                    },
+                    "showsWith": null
                 }
             ],
             "pageSize": 0,

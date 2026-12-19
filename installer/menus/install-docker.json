@@ -31,7 +31,8 @@
                         "values": {
                             "step": "installer/steps/install-docker.sh"
                         }
-                    }
+                    },
+                    "showsWith": null
                 },
                 {
                     "key": "guide",
@@ -44,7 +45,8 @@
                         "values": {
                             "step": "installer/steps/docker-guide.sh"
                         }
-                    }
+                    },
+                    "showsWith": null
                 }
             ],
             "pageSize": 0,

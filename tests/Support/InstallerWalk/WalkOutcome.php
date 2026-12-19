@@ -166,6 +166,14 @@ final readonly class WalkOutcome
     }
 
     /**
+     * Whether the last stage of the journal was installed in the cluster.
+     */
+    public function hasInstalledInCluster(): bool
+    {
+        return preg_grep('/^helm upgrade --install journal .* stage=serve /', $this->dockerCalls()) !== [];
+    }
+
+    /**
      * The lines of everything the installer wrote that hold the pattern, such as a shell's error.
      *
      * @param  string  $pattern

@@ -35,8 +35,14 @@ final class TurnMessagesStateTest extends EngineTestCase
     use ResolvesMessages;
     use SeedsAccounts;
 
+    /**
+     * The text.
+     */
     private const string TEXT = 'Use the blue one.';
 
+    /**
+     * The second text.
+     */
     private const string SECOND_TEXT = 'Use the red one.';
 
     private Actor $agent;
@@ -73,7 +79,14 @@ final class TurnMessagesStateTest extends EngineTestCase
 
         $this->assertStringContainsString(self::TEXT, $first->context->getOrElse(''));
         $this->assertStringNotContainsString(self::TEXT, $second->context->getOrElse(''));
-        $this->assertSame([], $this->inboxes()->messageHeaders(MessageFilters::inInbox($this->inboxId)->unreadBy($this->agent))->keys()->all());
+
+        $this->assertSame(
+            [],
+            $this->inboxes()
+                ->messageHeaders(MessageFilters::inInbox($this->inboxId)->unreadBy($this->agent))
+                ->keys()
+                ->all(),
+        );
     }
 
     public function test_a_message_that_came_after_the_last_tool_keeps_the_agent_working(): void
@@ -101,7 +114,14 @@ final class TurnMessagesStateTest extends EngineTestCase
         $response = $this->listen(HookType::ToolFinished);
 
         $this->assertStringNotContainsString(self::TEXT, $response->context->getOrElse(''));
-        $this->assertCount(1, $this->inboxes()->messageHeaders(MessageFilters::inInbox($second->id)->unreadBy($this->agent))->keys()->all());
+
+        $this->assertCount(
+            1,
+            $this->inboxes()
+                ->messageHeaders(MessageFilters::inInbox($second->id)->unreadBy($this->agent))
+                ->keys()
+                ->all(),
+        );
     }
 
     public function test_a_message_written_while_no_turn_runs_is_left_for_its_turn(): void

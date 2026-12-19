@@ -30,7 +30,8 @@
                     "onSelect": {
                         "type": "go_on",
                         "values": []
-                    }
+                    },
+                    "showsWith": null
                 },
                 {
                     "key": "close",
@@ -41,7 +42,8 @@
                     "onSelect": {
                         "type": "close",
                         "values": []
-                    }
+                    },
+                    "showsWith": null
                 }
             ],
             "pageSize": 0,

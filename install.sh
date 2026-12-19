@@ -32,7 +32,7 @@ main() {
     commit=$(commit_of_release "$private/branch.tar.gz")
     [ -n "$commit" ] || fail "$(print_text install.no_commit)"
     if [ "${JOURNAL_PLACE:-}" = cluster ]; then
-        install_into_cluster "$private/release" "$commit"
+        install_into_cluster "$private/release" "$commit" no
         exit 0
     fi
     if can_show_menu; then
@@ -59,6 +59,14 @@ main() {
         JOURNAL_REACH=$(read_location_value "$location" reach)
         JOURNAL_DOMAIN=$(read_location_value "$location" domain)
         export JOURNAL_NAME JOURNAL_SYSTEM_BRIDGE JOURNAL_REACH JOURNAL_DOMAIN
+        if [ "$machine_type" = cluster ]; then
+            JOURNAL_ADDRESS=$(print_proxied_address)
+            JOURNAL_DOMAIN=$(print_served_domain)
+            # The name offered is this machine's, and the cluster is not this machine.
+            JOURNAL_NAME=
+            install_into_cluster "$private/release" "$commit" yes
+            exit 0
+        fi
     else
         require_docker
         [ "$host" = localhost ] || machine_type=server
@@ -71,7 +79,7 @@ main() {
     allow_agents_docker "$private/release" "$shown"
     offer_replacement "$folder"
     if [ "$shown" = yes ]; then
-        install_until_done "$private/release" "$folder" || fail "$(print_text install.nothing_more)"
+        install_until_done "$private/release" "$folder" install-progress run_install_steps || fail "$(print_text install.nothing_more)"
         cd "$folder"
     else
         run_install_steps
@@ -79,7 +87,9 @@ main() {
     clear_install_location
     port=$(read_setting APP_PORT)
     if [ "$shown" = yes ]; then
-        show_ready "$private/release" "$(read_setting APP_URL)" "$folder"
+        show_ready "$private/release" "$(read_setting APP_URL)" "$(remote_reach_line "$(read_setting APP_URL)")" \
+            "$(print_text menu.installed_in folder "$folder")"
+        store_build_cache_choice
         # A fault a later try got past is no longer one to show.
         rm -f -- "$INSTALL_FAILURE"
         release_menu
@@ -88,35 +98,91 @@ main() {
     print_address "$(read_setting APP_URL)" "$folder"
 }
 
-# A journal in the cluster kubectl names: its namespace and keys, then the chart's three stages, each waited for, and
-# the address it answers at.
+# A journal in the cluster kubectl names, beside the screens when they were shown: its steps, then the address it
+# answers at.
 install_into_cluster() {
-    local release=$1 commit=$2 context namespace registry values stage address dns
+    local release=$1 commit=$2 shown=$3 context namespace registry address
     mkdir -p "$INSTALL_WORK"
+    [ "$shown" = no ] || gain_cluster_rights "$release"
     use_k3s_config "$INSTALL_WORK"
     context=$(current_cluster) || fail "$(print_text install.cluster_silent)"
-    echo "$(print_text install.cluster_named context "$context")"
-    provide_cluster_helm
-    namespace=${JOURNAL_NAMESPACE:-agent-journal}
+    can_get_images "$context" || fail "$(print_text install.cluster_images_unloaded)"
+    namespace=$(cluster_namespace)
     registry=${JOURNAL_IMAGE_REGISTRY:-docker.io/journal}
     address=$(cluster_address) || fail "$(print_text install.cluster_no_address)"
     require_docker_engine
-    echo "$(print_text install.cluster_step_images)"
+    if [ "$shown" = yes ]; then
+        install_cluster_with_screens
+    else
+        echo "$(print_text install.cluster_named context "$context")"
+        run_cluster_steps
+        echo
+    fi
+    print_text install.running address "$address"
+    print_text install.open_setup address "$address"
+}
+
+# The steps of a cluster install: its images, then its namespace and keys with the chart's first stage, and the other
+# two, each waited for.
+run_cluster_steps() {
+    local values dns
+    show_step images "$(print_text install.cluster_step_images)"
+    provide_cluster_helm
     build_cluster_images "$release" "$registry" "$commit" || fail "$(print_text install.cluster_images_unbuilt)"
     deliver_cluster_images "$registry" "$commit" "$context" || fail "$(print_text install.cluster_images_unloaded)"
+    show_step data "$(print_text install.cluster_step_data)"
     make_cluster_namespace "$namespace" || fail "$(print_text install.cluster_refused namespace "$namespace")"
     write_cluster_keys "$namespace" "$INSTALL_WORK" || fail "$(print_text install.cluster_refused namespace "$namespace")"
     dns=$(cluster_dns_address) || fail "$(print_text install.cluster_no_dns)"
     values=$(write_cluster_values "$INSTALL_WORK" "$commit" "$address" "$dns")
     clear_stuck_data_pods "$namespace" || fail "$(print_text install.cluster_refused namespace "$namespace")"
-    for stage in data schema serve; do
-        echo "$(print_text "install.cluster_step_$stage")"
-        install_chart_stage "$release/installer/helm/journal" "$namespace" "$values" "$stage" ||
-            fail "$(print_text install.cluster_stage_failed namespace "$namespace")"
-    done
-    echo
-    print_text install.running address "$address"
-    print_text install.open_setup address "$address"
+    start_cluster_stage data
+    show_step schema "$(print_text install.cluster_step_schema)"
+    start_cluster_stage schema
+    show_step serve "$(print_text install.cluster_step_serve)"
+    start_cluster_stage serve
+    show_step finished ""
+}
+
+# One stage of the chart, waited for.
+start_cluster_stage() {
+    install_chart_stage "$release/installer/helm/journal" "$namespace" "$values" "$1" ||
+        fail "$(print_text install.cluster_stage_failed namespace "$namespace")"
+}
+
+# The steps beside the progress screen, then the screen that says where the journal answers.
+install_cluster_with_screens() {
+    local reach=
+    install_until_done "$release" "$INSTALL_WORK" install-cluster-progress run_cluster_steps ||
+        fail "$(print_text install.nothing_more)"
+    clear_install_location
+    [ "$JOURNAL_REACH" != proxy ] || reach=$(print_text menu.proxy_to_port port "${JOURNAL_NODE_PORT:-30700}")
+    show_ready "$release" "$address" "$reach" \
+        "$(print_text menu.installed_in_cluster context "$context" namespace "$namespace")"
+    # A fault a later try got past is no longer one to show.
+    rm -f -- "$INSTALL_FAILURE"
+    release_menu
+}
+
+# Asks for the user's password once when only an administrator reaches this machine's own cluster.
+gain_cluster_rights() {
+    needs_k3s_rights "$(cat "$INSTALL_WORK/cluster")" && ! is_admin_without_password || return 0
+    gain_admin_rights "$1" "$(print_text install.cluster_rights)" || fail "$(print_text install.cluster_rights_refused)"
+    keep_admin_rights "$$" > /dev/null 2>&1 &
+}
+
+# The address a cluster install gets when people reach it through a proxy of their own; else the one given, if any.
+print_proxied_address() {
+    if [ "$JOURNAL_REACH" = proxy ]; then
+        echo "https://$JOURNAL_DOMAIN"
+    else
+        echo "${JOURNAL_ADDRESS:-}"
+    fi
+}
+
+# The domain the cluster itself serves; nothing for the other ways to reach the journal.
+print_served_domain() {
+    [ "$JOURNAL_REACH" != served ] || echo "$JOURNAL_DOMAIN"
 }
 
 # A helm 3 on the PATH, downloaded for the install when the machine has none.

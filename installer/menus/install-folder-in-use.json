@@ -29,7 +29,8 @@
                     "onSelect": {
                         "type": "go_back",
                         "values": []
-                    }
+                    },
+                    "showsWith": null
                 }
             ],
             "pageSize": 0,

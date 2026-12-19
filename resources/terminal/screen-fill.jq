@@ -29,4 +29,10 @@ def repeated:
         | . + {items: [($state[$name] // [])[] as $row | $item | row_filled($row)]} | del(.repeatFor)
     else . end;
 
-(.sections |= map(repeated)) | filled
+# A list without the items that show only with a value the screen lacks.
+def shown:
+    if type == "object" and (.items? // null) != null then
+        .items |= map(select((.showsWith? // null) as $name | $name == null or ($state[$name] // "") != "") | del(.showsWith?))
+    else . end;
+
+(.sections |= map(repeated | shown)) | filled

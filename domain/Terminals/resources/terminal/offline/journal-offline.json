@@ -30,7 +30,8 @@
                     "onSelect": {
                         "type": "try_again",
                         "values": []
-                    }
+                    },
+                    "showsWith": null
                 },
                 {
                     "key": "quit",
@@ -41,7 +42,8 @@
                     "onSelect": {
                         "type": "quit",
                         "values": []
-                    }
+                    },
+                    "showsWith": null
                 }
             ],
             "pageSize": 0,

@@ -23,7 +23,8 @@
                         "values": {
                             "server": "{row.name}"
                         }
-                    }
+                    },
+                    "showsWith": null
                 }
             ],
             "pageSize": 0,

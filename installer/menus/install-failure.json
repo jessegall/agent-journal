@@ -39,7 +39,8 @@
                     "onSelect": {
                         "type": "try_again",
                         "values": []
-                    }
+                    },
+                    "showsWith": null
                 }
             ],
             "pageSize": 0,
