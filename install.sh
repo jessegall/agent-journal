@@ -557,9 +557,25 @@ fail() {
 # Puts back the journal an install that did not finish was replacing, and deletes what the installer downloaded.
 clean_up_install() {
     local INSTALL_WORK=$1/work
+    ignore_stops
+    stop_running_step
     cd /
     end_started_replacement
     rm -rf -- "$1"
+}
+
+# A second Ctrl+C leaves the clean-up alone, so it always puts the old journal back.
+ignore_stops() {
+    trap '' INT TERM HUP
+}
+
+# The step that still ran when the installer was stopped ends with every program it started, before what it made goes.
+stop_running_step() {
+    local child
+    for child in $(pgrep -P "$$" 2> /dev/null); do
+        stop_process_tree "$child"
+    done
+    wait
 }
 
 # The exit of an install shown on screens: stops its work, gives the screen back and takes away what a stopped install
@@ -567,6 +583,7 @@ clean_up_install() {
 clean_up_shown_install() {
     local INSTALL_WORK=$1/work JOURNAL_TEXTS=$1/release/resources/terminal/texts.tsv
     local JOURNAL_BUNDLE=$1/release/resources/terminal
+    ignore_stops
     stop_install_worker
     release_menu
     remove_made_folder

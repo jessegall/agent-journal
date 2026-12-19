@@ -418,6 +418,27 @@ final class InstallScriptTest extends EngineTestCase
         $this->assertOldJournalRuns($docker);
     }
 
+    public function test_the_old_journal_comes_back_when_control_c_is_pressed_again_while_it_is_put_back(): void
+    {
+        $docker = $this->installedDocker();
+
+        $this->writeOldInstallation($docker);
+
+        // The old journal is moved aside and back, and the user stops the installer at both moves.
+        $docker->addProgram(
+            'mv',
+            (string) file_get_contents(dirname(__DIR__).'/Fixtures/Install/stop-installer.sh'),
+        );
+
+        $run = $this->install($docker, [
+            'APP_PORT' => (string) $this->freePort(),
+            'JOURNAL_REPLACE' => 'yes',
+        ]);
+
+        $this->assertFalse($run->hasSucceeded());
+        $this->assertOldJournalRuns($docker);
+    }
+
     public function test_a_replacement_that_was_cut_off_puts_the_old_journal_back_at_the_next_run(): void
     {
         $docker = $this->installedDocker();
