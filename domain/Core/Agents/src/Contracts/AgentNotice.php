@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Engine\Drivers\Contracts;
+namespace Domain\Core\Agents\Contracts;
 
 use App\Engine\Options\Option;
 

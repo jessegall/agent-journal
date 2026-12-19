@@ -6,9 +6,9 @@ namespace Domain\Core\Agents\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Exceptions\DomainRefusal;
-use App\Engine\Drivers\AgentRunnerResolver;
 use App\Engine\Sessions\TurnQueue;
 use Domain\Core\Agents\Dto\TextNotice;
+use Domain\Core\Agents\Support\AgentRunnerResolver;
 use Domain\Core\Agents\Turns\InboxTurnRunner;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\Attributes\Connection;

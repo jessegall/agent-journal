@@ -7,14 +7,14 @@ namespace Domain\Core\Agents\Jobs;
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\Job;
-use App\Engine\Bus\Contracts\PassingRefusal;
 use App\Engine\Bus\Exceptions\DomainRefusal;
-use App\Engine\Drivers\AgentRunnerResolver;
-use App\Engine\Drivers\Contracts\AgentRunner;
+use App\Engine\Drivers\Exceptions\StartNotReady;
 use App\Engine\Sessions\TurnQueue;
+use Domain\Core\Agents\Contracts\AgentRunner;
 use Domain\Core\Agents\Dto\InboxMessageNotice;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Models\TurnDelivery;
+use Domain\Core\Agents\Support\AgentRunnerResolver;
 use Domain\Core\Agents\Turns\InboxTurnRunner;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Contracts\Queue\Factory;
@@ -120,8 +120,14 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
 
         try {
             $settings = $runner->settingsOf($this->actorId, $this->inboxId);
+        } catch (StartNotReady $refusal) {
+            $this->tryAgain($runner, $queues, $refusal, $waitingIds);
+
+            return;
         } catch (DomainRefusal $refusal) {
-            $this->refuseOrRetry($runner, $queues, $refusal, $waitingIds);
+            $runner->refuse($this->inboxId, $refusal);
+
+            $runner->keepWaiting($this->actorId, $this->inboxId, $waitingIds, $refusal);
 
             return;
         }
@@ -153,43 +159,24 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
     }
 
     /**
-     * Writes why the turn cannot start, once, for a refusal that stays; one that lifts by itself, such as an image or a
-     * folder still being prepared, writes nothing and is tried again a little later, the agent's bar showing it starting;
-     * once it gives up, the messages wait for Resume.
+     * Tries the turn again a little later while its folder or its image is still being made, the agent's bar showing it
+     * starting; once that takes too long, the messages wait for Resume.
      *
      * @param  InboxTurnRunner  $runner
      * @param  Factory  $queues
-     * @param  DomainRefusal  $refusal
+     * @param  StartNotReady  $refusal
      * @param  list<string>  $waitingIds
      * @return void
      */
-    private function refuseOrRetry(
-        InboxTurnRunner $runner,
-        Factory $queues,
-        DomainRefusal $refusal,
-        array $waitingIds,
-    ): void {
-        $isPassing = $refusal instanceof PassingRefusal;
-
-        if ($this->attempt === 0 && ! $isPassing) {
-            $runner->refuse($this->inboxId, $refusal);
-        }
-
-        if ($this->isTriedAgain($refusal)) {
-            $queues->connection(TurnQueue::CONNECTION)->later($this->secondsToNextTry(), $this->nextAttempt());
+    private function tryAgain(InboxTurnRunner $runner, Factory $queues, StartNotReady $refusal, array $waitingIds): void
+    {
+        if ($this->secondsWaited() >= $refusal->secondsUntilReady()) {
+            $runner->keepWaiting($this->actorId, $this->inboxId, $waitingIds, $refusal);
 
             return;
         }
 
-        $runner->keepWaiting($this->actorId, $this->inboxId, $waitingIds, $refusal);
-    }
-
-    /**
-     * Whether the turn is tried again: the refusal lifts by itself and its wait has not run out.
-     */
-    private function isTriedAgain(DomainRefusal $refusal): bool
-    {
-        return $refusal instanceof PassingRefusal && $this->secondsWaited() < $refusal->retryAfterSeconds();
+        $queues->connection(TurnQueue::CONNECTION)->later($this->secondsToNextTry(), $this->nextAttempt());
     }
 
     /**

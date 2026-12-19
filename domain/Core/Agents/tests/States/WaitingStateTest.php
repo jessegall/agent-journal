@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\States;
 
-use App\Engine\Actors\ActorResolver;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -18,11 +17,10 @@ use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
-use App\Engine\States\Contracts\AwaitingState;
-use App\Engine\States\KnownFrameReader;
 use App\Engine\States\Models\ActorFrame;
 use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Agents\AgentStatusReader;
 use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
 use Domain\Core\Agents\Data\StartAgentWaitData;
 use Domain\Core\Agents\Events\AgentWaitEnded;
@@ -189,11 +187,7 @@ final class WaitingStateTest extends EngineTestCase
      */
     private function waitOf(string $actorId): Option
     {
-        $actor = $this->app->make(ActorResolver::class)->actorOf($actorId);
-
-        return $this->app->make(KnownFrameReader::class)
-            ->findState($actor, AwaitingState::class)
-            ->map(static fn (AwaitingState $wait): string => $wait->title);
+        return $this->app->make(AgentStatusReader::class)->awaited($actorId);
     }
 
     /**

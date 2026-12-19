@@ -4,19 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Exceptions;
 
-use App\Engine\Bus\Contracts\PassingRefusal;
-use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Drivers\Exceptions\StartNotReady;
 use Override;
 
 /**
  * The refusal of a turn while the agent's folder is still being prepared, which lifts once the folder is ready.
  */
-final class FolderPreparing extends DomainRefusal implements PassingRefusal
+final class FolderPreparing extends StartNotReady
 {
     /**
      * As long as a copy of a large project takes.
      */
-    private const int RETRY_AFTER_SECONDS = 10 * 60;
+    private const int SECONDS_UNTIL_READY = 10 * 60;
 
     /**
      * The refusal with what the agent says in its chat meanwhile.
@@ -30,8 +29,8 @@ final class FolderPreparing extends DomainRefusal implements PassingRefusal
      * {@inheritDoc}
      */
     #[Override]
-    public function retryAfterSeconds(): int
+    public function secondsUntilReady(): int
     {
-        return self::RETRY_AFTER_SECONDS;
+        return self::SECONDS_UNTIL_READY;
     }
 }

@@ -13,7 +13,6 @@ use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
-use App\Engine\States\Contracts\AwaitingState;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
 use Domain\Core\Agents\Events\AgentWaitEnded;
@@ -26,7 +25,7 @@ use Override;
  * ends.
  */
 #[State(Actor::class, 'agents.waiting', uniqueBy: new Some(['segmentId']))]
-final class WaitingState extends ActorState implements AwaitingState
+final class WaitingState extends ActorState
 {
     /**
      * The id of the wrapped segment the agent waits for.

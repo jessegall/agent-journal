@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
-use App\Engine\Drivers\AgentRunnerResolver;
 use App\Engine\Options\Option;
 use App\Engine\Presence\PresenceReader;
 use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\AgentStatusReader;
+use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\InboxResource;
-use Domain\Core\Agents\Resources\AgentResource;
 
 /**
  * Reads the one agent a chat shows, so every part of the chat page names the same agent.
@@ -20,7 +20,7 @@ final readonly class ChatAgentReader
     public function __construct(
         private AgentsApi $agents,
         private InboxesApi $inboxes,
-        private AgentRunnerResolver $runners,
+        private AgentStatusReader $statuses,
         private PresenceReader $presence,
     ) {}
 
@@ -51,8 +51,6 @@ final readonly class ChatAgentReader
      */
     public function isAway(AgentResource $agent): bool
     {
-        $isElsewhere = $this->runners->claimingRunnerOf($agent->actorId)->isDefined();
-
-        return $isElsewhere && ! $this->presence->isOnline($agent->actorId);
+        return $this->statuses->runsElsewhere($agent->actorId) && ! $this->presence->isOnline($agent->actorId);
     }
 }

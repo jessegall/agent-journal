@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Runners;
 
-use App\Engine\Drivers\Contracts\AgentNotice;
-use App\Engine\Drivers\Contracts\AgentRunner;
 use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\Contracts\AgentNotice;
+use Domain\Core\Agents\Contracts\AgentRunner;
 use Domain\Terminals\Models\TerminalChat;
 use Override;
 

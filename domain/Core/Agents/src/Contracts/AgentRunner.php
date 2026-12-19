@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Engine\Drivers\Contracts;
+namespace Domain\Core\Agents\Contracts;
 
 /**
  * A place an agent runs other than the journal's containers, such as a terminal on the user's machine: it claims its

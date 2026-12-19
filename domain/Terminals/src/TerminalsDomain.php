@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Terminals;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\ExtensionProvider;
 use App\Engine\Domains\Contracts\ScheduledJobProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\ScheduledJob;
-use App\Engine\Drivers\Contracts\AgentRunnerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
 use App\Engine\Sessions\Events\DriverRunEnded;
@@ -48,7 +48,7 @@ use Override;
  * The Terminals domain: Claude or Codex started on the user's own machine, in a linked folder, as an agent of the
  * journal.
  */
-final readonly class TerminalsDomain implements AgentRunnerProvider, Domain, MenuExtensionProvider, PregeneratedFileProvider, ReaderExtensionProvider, ScheduledJobProvider, ScreenProvider
+final readonly class TerminalsDomain implements Domain, ExtensionProvider, MenuExtensionProvider, PregeneratedFileProvider, ReaderExtensionProvider, ScheduledJobProvider, ScreenProvider
 {
     #[Override]
     public function title(): string
@@ -153,7 +153,7 @@ final readonly class TerminalsDomain implements AgentRunnerProvider, Domain, Men
     }
 
     #[Override]
-    public function agentRunners(): array
+    public function extensions(): array
     {
         return [TerminalAgentRunner::class];
     }

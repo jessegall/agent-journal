@@ -4,18 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
-use App\Engine\Actors\ActorResolver;
 use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Presence\PresenceReader;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\States\ActorState;
-use App\Engine\States\Contracts\AwaitingState;
-use App\Engine\States\KnownFrameReader;
 use App\Http\Data\UsageData;
 use App\Http\Menus\RecordMenu;
 use App\Http\Pages\Contracts\PageResolver;
@@ -26,10 +21,10 @@ use Domain\Chat\Enums\RestingStatus;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\AgentStatusReader;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Resources\AgentResource;
-use Domain\Core\Agents\States\Contracts\ReplyOwingState;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Override;
 
@@ -45,10 +40,9 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         private DriverRunStore $runs,
         private DriverRegistry $drivers,
         private PresenceReader $presence,
-        private ActorResolver $actors,
-        private KnownFrameReader $frames,
         private ChatAgentReader $chatAgents,
         private AgentsApi $agents,
+        private AgentStatusReader $statuses,
     ) {}
 
     /**
@@ -111,7 +105,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
             return RestingStatus::Offline;
         }
 
-        if ($this->owesReplyIn($inbox, $agent)) {
+        if ($this->statuses->owesReplyIn($agent->actorId, $inbox->id)) {
             return RestingStatus::Starting;
         }
 
@@ -132,29 +126,10 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
      */
     private function waitingForOf(AgentResource $agent, InboxResource $inbox): Option
     {
-        $actor = $this->actors->actorOf($agent->actorId);
+        $awaitsReturn = $this->chatAgents->isAway($agent) && $this->statuses->owesReplyIn($agent->actorId, $inbox->id);
 
-        foreach ($this->frames->findState($actor, AwaitingState::class) as $wait) {
-            return new Some($wait->title);
-        }
-
-        return $this->chatAgents->awayAgentOf($inbox)
-            ->filter($this->owesReplyIn($inbox, ?))
-            ->map(static fn (): string => __('chat.agent_bar.until_back'));
-    }
-
-    /**
-     * Whether the agent owes the chat a reply it does not work on yet.
-     */
-    private function owesReplyIn(InboxResource $inbox, AgentResource $agent): bool
-    {
-        $states = $this->frames->statesOf($this->actors->actorOf($agent->actorId));
-
-        return array_any(
-            $states,
-            static fn (ActorState $state): bool => $state instanceof ReplyOwingState
-                && $state->awaitsTurnIn($inbox->id),
-        );
+        return $this->statuses->awaited($agent->actorId)
+            ->orElse(Option::when($awaitsReturn, static fn (): string => __('chat.agent_bar.until_back')));
     }
 
     /**
