@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Engine;
 
+use App\Engine\Reflection\Reflector;
 use Illuminate\Support\Str;
 use Tests\Architecture\Validators\Architecture\BaselineScan;
 use Tests\Architecture\Validators\Architecture\BindingDefinitionScan;
@@ -828,6 +829,13 @@ final class CodeValidatorRegistry
     private static array $fileLists = [];
 
     /**
+     * The files of each folder for each set of file names, listed once a process.
+     *
+     * @var array<string, list<string>>
+     */
+    private static array $folderFiles = [];
+
+    /**
      * Every registered rule.
      *
      * @return list<class-string<CodeValidator<mixed>>>
@@ -861,12 +869,15 @@ final class CodeValidatorRegistry
 
     /**
      * Walks every file once for every registered rule, the first time a process asks; an architecture test calls it
-     * while it is prepared, so the walk counts against the preparation's time and never against one rule's.
+     * while it is prepared, so the walk counts against the preparation's time and never against one rule's. A run that
+     * names changed files walks only those: the facts of the others are in the cache.
+     *
+     * @param  list<string>  $changed
      */
-    public static function walk(): void
+    public static function walk(array $changed = []): void
     {
         if (! self::$isWalked) {
-            self::warmAll();
+            self::warmAll($changed);
 
             self::$isWalked = true;
         }
@@ -891,6 +902,81 @@ final class CodeValidatorRegistry
     public static function findingsOf(string $validator): array
     {
         return self::$findings[$validator] ??= self::judged(self::validatorOf($validator), self::factsOf($validator));
+    }
+
+    /**
+     * The rules that judge at least one of the files, by the folders and the file names each rule reads.
+     *
+     * @param  list<string>  $files
+     * @return list<class-string<CodeValidator<mixed>>>
+     */
+    public static function covering(array $files): array
+    {
+        $covering = [];
+
+        foreach (self::validators() as $validator) {
+            if (self::coversAny(self::validatorOf($validator), $files)) {
+                $covering[] = $validator;
+            }
+        }
+
+        return $covering;
+    }
+
+    /**
+     * What the rule finds about the files: a rule that judges each file apart reads only those, and one that compares
+     * files with each other reads its cached facts of every file.
+     *
+     * @param  class-string<CodeValidator<mixed>>  $validator
+     * @param  list<string>  $files
+     * @return list<mixed>
+     */
+    public static function findingsIn(string $validator, array $files): array
+    {
+        $rule = self::validatorOf($validator);
+        $declaringClass = Reflector::of($rule)->method('validate')->declaringClass();
+
+        if ($declaringClass->name() !== CodeValidator::class) {
+            return self::findingsOf($validator);
+        }
+
+        $judged = array_values(array_intersect(self::filesOf($rule), $files));
+
+        return self::judged($rule, ScanCache::walkScoped([$rule], [$judged])[0]);
+    }
+
+    /**
+     * Whether the rule reads one of the files.
+     *
+     * @param  CodeValidator<mixed>  $rule
+     * @param  list<string>  $files
+     * @return bool
+     */
+    private static function coversAny(CodeValidator $rule, array $files): bool
+    {
+        $named = array_filter($files, self::isNamedLikeAny(?, $rule->fileNames()));
+
+        foreach ($rule->paths() as $path) {
+            $folder = rtrim($path, '/').'/';
+
+            if (array_any($named, static fn (string $file): bool => $file === $path || str_starts_with($file, $folder))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether the file's name fits one of the patterns.
+     *
+     * @param  string  $file
+     * @param  list<string>  $patterns
+     * @return bool
+     */
+    private static function isNamedLikeAny(string $file, array $patterns): bool
+    {
+        return array_any($patterns, static fn (string $pattern): bool => fnmatch($pattern, basename($file)));
     }
 
     /**
@@ -967,9 +1053,12 @@ final class CodeValidatorRegistry
     }
 
     /**
-     * Walks every file once for every registered rule, each file handed to the rules whose paths hold it.
+     * Walks every file, or only the changed ones, once for every registered rule, each file handed to the rules whose
+     * paths hold it.
+     *
+     * @param  list<string>  $changed
      */
-    private static function warmAll(): void
+    private static function warmAll(array $changed): void
     {
         /**
          * @var list<class-string<CodeValidator<mixed>>> $classes
@@ -978,6 +1067,18 @@ final class CodeValidatorRegistry
 
         $validators = array_map(self::validatorOf(...), $classes);
         $filesByValidator = array_map(self::filesOf(...), $validators);
+
+        if ($changed !== []) {
+            $changedByValidator = array_map(
+                static fn (array $files): array => array_values(array_intersect($files, $changed)),
+                $filesByValidator,
+            );
+
+            ScanCache::warmScoped($validators, $changedByValidator);
+
+            return;
+        }
+
         $fileCount = count(array_unique(array_merge(...$filesByValidator)));
         $ruleCount = count($classes);
 
@@ -1111,10 +1212,30 @@ final class CodeValidatorRegistry
      */
     private static function listedFilesAt(array $paths, array $fileNames): array
     {
-        $files = array_values(array_filter($paths, is_file(...)));
-        $listed = DomainFileReader::matching($paths, $fileNames);
+        $files = array_merge(...array_map(self::listedFilesIn(?, $fileNames), $paths));
 
-        return array_values(array_unique([...$files, ...$listed]));
+        sort($files);
+
+        return array_values(array_unique($files));
+    }
+
+    /**
+     * The file itself, or the files under the folder whose names match the patterns, listed once a process however many
+     * rules read the folder.
+     *
+     * @param  string  $path
+     * @param  non-empty-list<string>  $fileNames
+     * @return list<string>
+     */
+    private static function listedFilesIn(string $path, array $fileNames): array
+    {
+        if (is_file($path)) {
+            return [$path];
+        }
+
+        $folderKey = implode("\0", [$path, ...$fileNames]);
+
+        return self::$folderFiles[$folderKey] ??= DomainFileReader::matching([$path], $fileNames);
     }
 
     /**

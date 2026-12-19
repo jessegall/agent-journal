@@ -35,9 +35,7 @@ final class NullOptionDataPipe implements DataPipe
     {
         foreach ($class->properties as $name => $property) {
             if (self::isLeftOut($property, $properties)) {
-                $properties[$name] = self::isSelectedIn($payload, $name) ? None::create() : Optional::create();
-
-                continue;
+                $properties[$name] = self::unselectedValueOf($name, $payload);
             }
 
             if (self::isEmptyOption($property, $properties)) {
@@ -49,7 +47,7 @@ final class NullOptionDataPipe implements DataPipe
     }
 
     /**
-     * Whether the property tells a fact that was not selected apart from one that is none, and got no value.
+     * Whether the property keeps a fact that was not selected apart from one that is none, and got no value.
      *
      * @param  DataProperty  $property
      * @param  array<array-key, mixed>  $properties
@@ -65,11 +63,23 @@ final class NullOptionDataPipe implements DataPipe
     }
 
     /**
-     * Whether the model the value class is made of was read with the fact, so it has none.
+     * None when the value class is made of a model that was read with the fact, else the mark of a fact left out.
      */
-    private static function isSelectedIn(mixed $payload, string $name): bool
+    private static function unselectedValueOf(string $name, mixed $payload): None|Optional
     {
-        return $payload instanceof Model && array_key_exists(Str::snake($name), $payload->getAttributes());
+        if ($payload instanceof Model && self::isReadWith($name, $payload)) {
+            return None::create();
+        }
+
+        return Optional::create();
+    }
+
+    /**
+     * Whether the model was read with the fact.
+     */
+    private static function isReadWith(string $name, Model $model): bool
+    {
+        return array_key_exists(Str::snake($name), $model->getAttributes());
     }
 
     /**

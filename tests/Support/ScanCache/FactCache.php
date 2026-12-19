@@ -269,6 +269,10 @@ final class FactCache
      */
     private static function withFolderOf(string $serialized, string $from, string $to): string
     {
+        if (! str_contains($serialized, $from.'/')) {
+            return $serialized;
+        }
+
         $pattern = '/s:(\d+):"'.preg_quote($from.'/', '/').'/';
         $lengthChange = strlen($to) - strlen($from);
 

@@ -36,9 +36,9 @@ use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Contracts\UploadContract;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\Data\MessageHeaderData;
 use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\Data\UpdateInboxData;
-use Domain\Core\Inboxes\Dto\MessageHeaderValue;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\InboxMember;
@@ -171,7 +171,7 @@ final readonly class InboxesApi implements Inboxes
 
         $messages = $filters->recordsOf(Message::queryUnder(Inbox::query())->onlyHeaderColumns());
 
-        return $messages->map(static fn (Message $message): MessageHeader => MessageHeaderValue::from($message));
+        return MessageHeaderData::collect($messages);
     }
 
     /**
@@ -222,15 +222,16 @@ final readonly class InboxesApi implements Inboxes
 
         $data = CreateMessageData::new($body, files: ArgumentReader::itemsOf($files));
 
-        foreach (Option::ensure($origin) as $run) {
-            $reply = new WriteTurnReplyCommand($inboxId, $run->runId, $data, $repliesTo);
+        $command = Option::ensure($origin)
+            ->map(static fn (RunOrigin $run): WriteTurnReplyCommand => new WriteTurnReplyCommand(
+                $inboxId,
+                $run->runId,
+                $data,
+                $repliesTo,
+            ))
+            ->getOrElse(new CreateMessageCommand($inboxId, $data, $repliesTo));
 
-            return MessageHeaderValue::from($this->commands->dispatch($reply));
-        }
-
-        $message = $this->commands->dispatch(new CreateMessageCommand($inboxId, $data, $repliesTo));
-
-        return MessageHeaderValue::from($message);
+        return MessageHeaderData::from($this->commands->dispatch($command));
     }
 
     /**
@@ -243,7 +244,7 @@ final readonly class InboxesApi implements Inboxes
 
         $message = $this->commands->dispatch(new AddMessageReactionCommand($inboxId, $messageId, $data));
 
-        return MessageHeaderValue::from($message);
+        return MessageHeaderData::from($message);
     }
 
     /**
@@ -256,7 +257,7 @@ final readonly class InboxesApi implements Inboxes
 
         $message = $this->commands->dispatch(new RemoveMessageReactionCommand($inboxId, $messageId, $data));
 
-        return MessageHeaderValue::from($message);
+        return MessageHeaderData::from($message);
     }
 
     // ----------[ Files ]----------

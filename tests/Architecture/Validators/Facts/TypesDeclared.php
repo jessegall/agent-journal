@@ -1700,11 +1700,14 @@ final readonly class TypesDeclared extends CodeValidator
 
                 foreach ($types as $index => $first) {
                     foreach (array_slice($types, $index + 1) as $second) {
-                        if (self::areInSeparateDomains($first, $second) || self::followTheirModels($first, $second, $resources)) {
+                        $shared = array_intersect_assoc($fields[$first], $fields[$second]);
+
+                        // Most pairs share too little to look at, so the dearer questions come after the count.
+                        if (count($shared) < self::RESOURCE_FIELD_MINIMUM || self::isSharedByDesign($first, $second, $resources)) {
                             continue;
                         }
 
-                        $overlap = count(array_intersect_assoc($fields[$first], $fields[$second]));
+                        $overlap = count(array_diff_key($shared, self::contractFieldsOf($first, $second)));
 
                         if ($overlap >= self::SHARED_FIELD_MINIMUM
                             || self::sharesResource($first, $second, $overlap, $resources, $fields)
@@ -1715,6 +1718,43 @@ final readonly class TypesDeclared extends CodeValidator
                 }
 
                 return $findings;
+            }
+
+            /**
+             * Whether the two stand apart on purpose: they belong to two domains, or both follow their model.
+             *
+             * @param  class-string  $first
+             * @param  class-string  $second
+             * @param  array<string, string>  $resources
+             * @return bool
+             */
+            private static function isSharedByDesign(string $first, string $second, array $resources): bool
+            {
+                return self::areInSeparateDomains($first, $second) || self::followTheirModels($first, $second, $resources);
+            }
+
+            /**
+             * The fields an interface both classes fill in asks of them, so the interface already states those once.
+             *
+             * @param  class-string  $first
+             * @param  class-string  $second
+             * @return array<string, true>
+             */
+            private static function contractFieldsOf(string $first, string $second): array
+            {
+                $fields = [];
+
+                foreach (Reflector::of($first)->interfaces() as $interface) {
+                    if (! Reflector::matchesType($second, $interface->name())) {
+                        continue;
+                    }
+
+                    foreach ($interface->properties() as $property) {
+                        $fields[$property->name()] = true;
+                    }
+                }
+
+                return $fields;
             }
 
             /**
@@ -1750,7 +1790,7 @@ final readonly class TypesDeclared extends CodeValidator
                     return false;
                 }
 
-                return array_any(Reflector::of($model)->methods(), static fn (ReflectedMethod $method): bool => self::takes($method, $values));
+                return array_any(Reflector::of($model)->methods(), self::takes(?, $values));
             }
 
             /**

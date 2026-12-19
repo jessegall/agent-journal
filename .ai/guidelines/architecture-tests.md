@@ -26,8 +26,10 @@ walked once and every rule's facts are kept per file and shared by every worker 
   and exactly what the rule finds there. Its `test_` methods say what a fixture cannot, such as a judgement of the
   project against more than the rule's facts; a rule whose tests hold a test is judged on the project by them.
 - `ArchitectureTest` runs every registered rule: the project keeps it, its fixtures hold, its fixing tool fixes them, its
-  own tests pass, and it proves itself (a fixture or a test). The suite runs on demand only, `composer test:architecture`,
-  never in `composer test`.
+  own tests pass, and it proves itself (a fixture or a test). The whole suite runs on demand only, `composer test:architecture`,
+  never in `composer test`. `composer test:affected` judges only the changed files, beside the affected tests: every rule
+  that reads one of them, its facts of the other files read from the cache, and the proofs of the rules and tools that
+  changed. Its run names the seconds of the dearest rules in `storage/framework/architecture-progress.log`.
 - A fixture keeps its faults: never run a fixer over `tests/Fixtures`.
 - When a new rule first runs on the project, its findings are fixed in the same piece of work, without waiting for the
   owner; a choice one of them needs is written down (see "Decisions and agreements are written down"). A finding is fixed

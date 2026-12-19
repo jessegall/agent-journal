@@ -254,10 +254,23 @@ final readonly class ResourceShapeValidator extends CodeValidator
         $prefix = $related === null ? '' : "#[RelatedResourceOf({$related})] ";
 
         return [
-            'text' => $prefix.self::typeText($parameter->type)." \${$name}",
+            'text' => $prefix.self::typeWithoutSelection($parameter->type)." \${$name}",
             'name' => $name,
             'hasDefault' => $parameter->default !== null,
         ];
+    }
+
+    /**
+     * The type of a parameter, an Option that may not have been selected read as the Option it holds.
+     *
+     * @param  Node|null  $type
+     * @return string
+     */
+    private static function typeWithoutSelection(Node|null $type): string
+    {
+        $text = self::typeText($type);
+
+        return $text === 'Option|Optional' ? 'Option' : $text;
     }
 
     /**

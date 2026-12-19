@@ -12,6 +12,7 @@ use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
+use Tests\Support\ScanCache\WalkTimer;
 use Tests\Support\TimeLimits\TimeLimit;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Committer;
@@ -76,6 +77,53 @@ final class ArchitectureTest extends TestCase
         }
 
         $this->assertNoResults(CodeValidatorRegistry::findingsOf($validator), $message);
+    }
+
+    /**
+     * The changed files of an affected run keep every rule that reads them; any other run judges each rule apart.
+     */
+    #[TimeLimit(seconds: 60, reason: 'One test judges the changed files by every rule.')]
+    public function test_the_changed_files_keep_every_rule(): void
+    {
+        $changed = self::changedFiles();
+        $broken = [];
+
+        foreach (CodeValidatorRegistry::covering(self::absolutePaths($changed)) as $validator) {
+            $judged = microtime(true);
+            $found = self::changedFindingsOf($validator, $changed);
+
+            WalkTimer::add('judge '.class_basename($validator), $judged);
+
+            if ($found !== []) {
+                $broken[class_basename($validator)] = [CodeValidatorRegistry::messageOf($validator), ...$found];
+            }
+        }
+
+        foreach (WalkTimer::lines(10) as $line) {
+            CodeValidatorRegistry::notify("Architecture judge time: {$line}");
+        }
+
+        $this->assertSame([], $broken);
+    }
+
+    /**
+     * What one rule finds about the changed files: what its own tests say, when it has those.
+     *
+     * @param  class-string<CodeValidator<mixed>>  $validator
+     * @param  list<string>  $changed
+     * @return list<mixed>
+     */
+    private static function changedFindingsOf(string $validator, array $changed): array
+    {
+        $tests = CodeValidatorRegistry::validatorFor($validator)->tests();
+
+        if ($tests->hasTests()) {
+            return $tests->failures();
+        }
+
+        $findings = CodeValidatorRegistry::findingsIn($validator, self::absolutePaths($changed));
+
+        return array_values(self::resultsNaming($findings, $changed));
     }
 
     /**

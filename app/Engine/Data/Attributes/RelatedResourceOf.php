@@ -52,14 +52,8 @@ final readonly class RelatedResourceOf implements InjectsPropertyValue
             return Skipped::create();
         }
 
-        $isLoaded = self::isLoadedRelation($payload, $dataProperty);
-
-        if (! $isLoaded && $dataProperty->type->isOptional) {
-            return Skipped::create();
-        }
-
-        if (! $isLoaded) {
-            return self::emptyOf($dataProperty);
+        if (! self::isLoadedRelation($payload, $dataProperty)) {
+            return self::unloadedValueOf($dataProperty);
         }
 
         return self::resourcesOf($payload->getRelation($dataProperty->name), $dataProperty);
@@ -112,6 +106,21 @@ final readonly class RelatedResourceOf implements InjectsPropertyValue
     private static function isLoadedRelation(mixed $payload, DataProperty $property): bool
     {
         return $payload instanceof Model && $payload->relationLoaded($property->name);
+    }
+
+    /**
+     * What the property holds for a relation that was not loaded: left out when the property can say so, else empty.
+     *
+     * @param  DataProperty  $property
+     * @return Skipped|Option<never>|Collection<int, never>
+     */
+    private static function unloadedValueOf(DataProperty $property): Skipped|Option|Collection
+    {
+        if ($property->type->isOptional) {
+            return Skipped::create();
+        }
+
+        return self::emptyOf($property);
     }
 
     /**

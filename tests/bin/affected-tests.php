@@ -8,11 +8,11 @@ use Tests\Architecture\TestCase;
 use Tests\Support\AffectedTests\AffectedTestPicker;
 use Tests\Support\AffectedTests\ConfigChange;
 use Tests\Support\AffectedTests\PackageChange;
+use Tools\Refactoring\PHP\Support\RefactorToolRegistry;
 
 /*
- * Runs the tests a change can break, found ring by ring through the code's syntax trees (AffectedTestPicker), up to the
- * most test methods an affected run takes, or the whole suite when a file every test depends on changed. It reads the
- * changes git sees, or those since --since=<commit>, or the paths given.
+ * Runs the tests a change can break (AffectedTestPicker) and judges the changed files by every architecture rule that
+ * reads them. It reads the changes git sees, those since --since=<commit>, or the paths given.
  *
  *   composer test:affected
  *   composer test:affected -- --since=main
@@ -100,13 +100,14 @@ if ($files === []) {
 }
 
 $environment[TestCase::CHANGED_FILES] = implode("\n", $files);
+$rules = startChangedFileRules($files, $environment, $root);
 $traced = withChangedConfig(withChangedPackages($files, $root, $base ?? 'HEAD'), $root, $base ?? 'HEAD');
 $selection = new AffectedTestPicker($root)->for($traced);
 
 if ($selection->files() === []) {
     fwrite(STDOUT, "No test reaches the changed code.\n");
 
-    exit(0);
+    exit(finishChangedFileRules($rules));
 }
 
 fwrite(STDOUT, sprintf(
@@ -149,7 +150,89 @@ foreach ($selection->filters() as $filter) {
 }
 
 @unlink($configuration);
-exit($exitCode);
+exit(max($exitCode, finishChangedFileRules($rules)));
+
+/**
+ * Starts judging the changed files by the architecture rules, beside the tests: every rule that reads one of them, and
+ * the proofs of the rules and tools that changed themselves.
+ *
+ * @param  list<string>  $files
+ * @param  array<string, string>  $environment
+ * @param  string  $root
+ * @return array{process: resource, output: string}
+ */
+function startChangedFileRules(array $files, array $environment, string $root): array
+{
+    $output = (string) tempnam(sys_get_temp_dir(), 'affected-rules-');
+    $filter = '/test_the_changed_files_keep_every_rule'.changedProofsOf($files).'/';
+
+    $process = proc_open(
+        ['php', 'vendor/bin/phpunit', "--filter={$filter}", 'tests/Architecture/ArchitectureTest.php'],
+        [
+            1 => ['file', $output, 'a'],
+            // The progress lines of the rules stay in their own file, CodeValidatorRegistry::progressFile().
+            2 => ['file', '/dev/null', 'w'],
+        ],
+        $pipes,
+        $root,
+        $environment,
+    );
+
+    if (! is_resource($process)) {
+        fwrite(STDERR, "Could not start the architecture rules.\n");
+
+        exit(2);
+    }
+
+    return [
+        'process' => $process,
+        'output' => $output,
+    ];
+}
+
+/**
+ * Waits for the architecture rules, shows what they found and answers their exit code.
+ *
+ * @param  array{process: resource, output: string}  $rules
+ * @return int
+ */
+function finishChangedFileRules(array $rules): int
+{
+    $exitCode = proc_close($rules['process']);
+
+    fwrite(STDOUT, "\nArchitecture rules on the changed files:\n".file_get_contents($rules['output']));
+
+    @unlink($rules['output']);
+
+    return $exitCode;
+}
+
+/**
+ * The part of the filter that has each changed rule and tool prove itself, or all of them when code they share or a
+ * fixture changed; empty when neither did.
+ *
+ * @param  list<string>  $files
+ * @return string
+ */
+function changedProofsOf(array $files): string
+{
+    $shared = '~^(tests/(Architecture/(Engine|Support)|Support/ScanCache|Fixtures)|tools/refactoring/PHP/(Support|Steps))/~';
+
+    if (preg_grep($shared, $files) !== []) {
+        return '|proves_itself';
+    }
+
+    $rules = preg_filter('~^tests/Architecture/Validators/.*/(\w+)\.php$~', '$1', $files);
+    $classes = preg_filter('~^tools/refactoring/PHP/Tools/.*/(\w+)\.php$~', '$1', $files);
+    $tools = array_filter(RefactorToolRegistry::ALL, static fn (string $tool): bool => in_array(class_basename($tool), $classes, true));
+    $names = [...array_values($rules), ...array_keys($tools)];
+
+    if ($names === []) {
+        return '';
+    }
+
+    return '|proves_itself.*"('.implode('|', $names).')"';
+}
 
 /**
  * The branch the main checkout holds, which a worker's worktree was cut from.

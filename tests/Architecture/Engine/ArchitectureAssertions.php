@@ -30,7 +30,7 @@ trait ArchitectureAssertions
      */
     protected function assertNoResults(string|array $results, string $message = ''): void
     {
-        $changed = array_values(array_filter(explode("\n", (string) getenv(self::CHANGED_FILES))));
+        $changed = self::changedFiles();
 
         if (is_string($results)) {
             $lines = array_filter(explode("\n", $results), self::namesAny(?, $changed));
@@ -40,13 +40,37 @@ trait ArchitectureAssertions
             return;
         }
 
-        $kept = $changed === [] ? $results : array_filter(
+        $this->assertSame([], self::resultsNaming($results, $changed), $message);
+    }
+
+    /**
+     * The files an affected run names as changed, by their path in the project; none in any other run.
+     *
+     * @return list<string>
+     */
+    protected static function changedFiles(): array
+    {
+        return array_values(array_filter(explode("\n", (string) getenv(self::CHANGED_FILES))));
+    }
+
+    /**
+     * The results that name one of the changed files, or every result when no file is named as changed.
+     *
+     * @param  array<array-key, mixed>  $results
+     * @param  list<string>  $changed
+     * @return array<array-key, mixed>
+     */
+    protected static function resultsNaming(array $results, array $changed): array
+    {
+        if ($changed === []) {
+            return $results;
+        }
+
+        return array_filter(
             $results,
-            fn (mixed $result, int|string $key) => self::namesAny((string) json_encode([$key, $result]), $changed),
+            static fn (mixed $result, int|string $key): bool => self::namesAny((string) json_encode([$key, $result]), $changed),
             ARRAY_FILTER_USE_BOTH,
         );
-
-        $this->assertSame([], $kept, $message);
     }
 
     /**
@@ -226,6 +250,16 @@ trait ArchitectureAssertions
     {
         $result = str_replace('\\/', '/', $result);
 
-        return array_any($paths, str_contains($result, ?));
+        return array_any($paths, static fn (string $path): bool => self::isNamedIn($result, $path));
+    }
+
+    /**
+     * Whether the text names the file, by its path or, as some rules name a class, by the name of the file.
+     */
+    private static function isNamedIn(string $text, string $path): bool
+    {
+        $name = preg_quote(pathinfo($path, PATHINFO_FILENAME), '/');
+
+        return str_contains($text, $path) || preg_match("/\\b{$name}\\b/", $text) === 1;
     }
 }

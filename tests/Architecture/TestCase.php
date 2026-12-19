@@ -39,7 +39,7 @@ abstract class TestCase extends Testing\TestCase
         if (! CodeValidatorRegistry::hasWalked()) {
             TestAlarm::disarm();
 
-            CodeValidatorRegistry::walk();
+            CodeValidatorRegistry::walk(array_map(base_path(...), self::changedFiles()));
         }
     }
 }
