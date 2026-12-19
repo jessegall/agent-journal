@@ -16,7 +16,10 @@ main() {
     load_installer
     case "$STEP" in
         clear) clear_chosen_folder "$RELEASE" "$CHOSEN_FOLDER" ;;
-        replace) clear_chosen_folder "$RELEASE" "$CHOSEN_FOLDER" && replace_confirmed_journal "$CHOSEN_FOLDER" ;;
+        replace)
+            INSTALL_WORK=$HOME/work
+            clear_chosen_folder "$RELEASE" "$CHOSEN_FOLDER" && replace_confirmed_journal "$CHOSEN_FOLDER"
+            ;;
         where)
             choose_machine "$RELEASE" "$CHOSEN_FOLDER" localhost:1 || exit 1
             place=$(choose_install_location "$RELEASE" "$CHOSEN_FOLDER" "$(jq -r '.address' "$(print_location_file)")")
@@ -66,7 +69,7 @@ main() {
 
 load_installer() {
     local library
-    for library in settings random ports networks lock installation; do
+    for library in settings random ports networks lock installation updater-removal; do
         . "$RELEASE/scripts/lib/$library.sh"
     done
     . "$RELEASE/resources/terminal/lib/texts.sh"

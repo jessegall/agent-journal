@@ -192,6 +192,7 @@ final class ModelSectionReader
         $start = self::startOf($method);
         $lineStart = strrpos(substr($source, 0, $start), "\n") + 1;
         $text = substr($source, $lineStart, $method->getEndFilePos() + 1 - $lineStart);
+
         $lines = array_filter(
             explode("\n", $text),
             fn (string $line) => preg_match(SectionFaultFinder::MARKER, $line) !== 1,
@@ -232,6 +233,7 @@ final class ModelSectionReader
             fn (ClassMethod $method) => $method->name->toString(),
             self::constructorsOf($source, $class),
         );
+
         $callers = [];
 
         foreach ($class->getMethods() as $caller) {

@@ -114,11 +114,39 @@ find_installation_name() {
     if [ -n "$name" ]; then printf '%s\n' "$name"; else read_project_name "$1"; fi
 }
 
+# Where this user's installations are listed, one "name<TAB>folder" a line.
+print_installation_list() {
+    printf '%s\n' "${XDG_STATE_HOME:-$HOME/.local/state}/journal/installations"
+}
+
+# Lists the installation that moved from one folder to another at its new one, under the Compose name it has.
+relist_installation() {
+    local from=$1 to=$2 name
+    name=$(find_installation_name "$to")
+    unlist_installation "$from" || return 1
+    unlist_installation "$to"
+    printf '%s\t%s\n' "$name" "$to" >> "$(print_installation_list)"
+}
+
+# Takes the folder's installation out of the list, which frees its Compose name.
+unlist_installation() {
+    local list name folder tab
+    list=$(print_installation_list)
+    tab=$(printf '\t')
+    mkdir -p "$(dirname "$list")" && : >> "$list" || return 1
+    until acquire_lock "$list.lock"; do sleep 1; done
+    while IFS=$tab read -r name folder || [ -n "$name" ]; do
+        [ "$folder" = "$1" ] || printf '%s\t%s\n' "$name" "$folder"
+    done < "$list" > "$list.new"
+    mv "$list.new" "$list"
+    drop_lock "$list.lock"
+}
+
 # Gives the folder a Compose name of its own, its folder's name with a number when another installation has it, and
 # keeps it in the list of installations of this user. The list is read and written under a lock.
 name_installation() {
     local folder=$1 list lock name
-    list="${XDG_STATE_HOME:-$HOME/.local/state}/journal/installations"
+    list=$(print_installation_list)
     lock="$list.lock"
     mkdir -p "$(dirname "$list")" && : >> "$list" || return 1
     until acquire_lock "$lock"; do sleep 1; done

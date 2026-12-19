@@ -23,6 +23,16 @@
     "arguments": [
       "compose",
       "down",
+      "--remove-orphans"
+    ],
+    "output": "",
+    "error": " Container journal-fake-web-1  Stopping\n Container journal-fake-web-1  Removed\n Network journal-fake_default  Removed\n",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "compose",
+      "down",
       "--volumes",
       "--remove-orphans"
     ],

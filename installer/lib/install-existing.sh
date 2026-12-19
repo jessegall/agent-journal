@@ -1,10 +1,13 @@
-# Looks at the folder chosen for the journal: a journal already there is only deleted after the user looked at it and
-# said so, and never when it changed since. Sourced by install.sh after the installer's screens.
+# Looks at the folder chosen for the journal: a journal already there is only replaced after the user looked at it and
+# said so, and never when it changed since. It is kept beside its folder until the new one is installed, and put back
+# when that fails. Sourced by install.sh after the installer's screens.
 
 # Makes the folder free for the new journal, or keeps a journal the user confirmed to replace until every later check
 # passed. Ends with 1 when the user goes back to choose another folder, and 2 when Docker cannot say which journal it is.
 clear_chosen_folder() {
     local release=$1 folder=$2 notice= facts INSTALL_RELEASE=$1
+    # A replacement that was cut off, such as by a machine that went down, is ended first.
+    end_replacement "$folder" > /dev/null || :
     while :; do
         is_folder_free "$folder" && return 0
         if is_unfinished_journal "$folder"; then
@@ -204,15 +207,15 @@ remember_replacement() {
     printf '%s\n' "$2" > "$folder/replaced-facts"
 }
 
-# Deletes the journal the user confirmed for this folder, when it is still as the user saw it; ends with 1 when the user
-# confirmed none here, and stops when it changed since.
+# Sets the journal the user confirmed for this folder aside, when it is still as the user saw it; ends with 1 when the
+# user confirmed none here, and stops when it changed since.
 replace_confirmed_journal() {
     local folder
     folder=$(print_replacement_folder)
     [ "$(cat "$folder/replaced-folder" 2> /dev/null)" = "$1" ] || return 1
     [ "$(list_journal_facts "$1")" = "$(cat "$folder/replaced-facts")" ] ||
         fail "$(print_text existing.changed_after folder "$1")"
-    remove_journal "$1" || fail "$(print_text existing.undeleted folder "$1")"
+    set_journal_aside "$1" || fail "$(print_text existing.not_stopped folder "$1")"
 }
 
 print_replacement_folder() {
@@ -221,8 +224,67 @@ print_replacement_folder() {
     mkdir -p "$folder" && chmod 700 "$folder" && printf '%s\n' "$folder"
 }
 
-# Deletes the journal with its containers and volumes.
-remove_journal() {
-    (cd "$1" && docker compose down --volumes --remove-orphans) > /dev/null 2>&1 || return 1
-    rm -rf -- "$1"
+# Where the journal of the folder is kept until the new one is installed.
+print_aside_folder() {
+    printf '%s.replaced\n' "$1"
 }
+
+# Stops the journal and moves it beside its folder with its data; the new one gets another Compose name, so their
+# containers and volumes stay apart. Ends with 1 when it cannot be stopped or moved.
+set_journal_aside() {
+    local folder=$1 aside
+    aside=$(print_aside_folder "$folder")
+    [ ! -e "$aside" ] || return 1
+    mkdir -p "$INSTALL_WORK" && printf '%s\n' "$folder" > "$INSTALL_WORK/replaced"
+    (cd "$folder" && docker compose down --remove-orphans) > /dev/null 2>&1 || return 1
+    remove_updater_service "journal-updater-$(find_installation_name "$folder")"
+    mv -- "$folder" "$aside" && relist_installation "$folder" "$aside"
+}
+
+# Ends the replacement this run started and did not end.
+end_started_replacement() {
+    [ ! -f "$INSTALL_WORK/replaced" ] || end_replacement "$(cat "$INSTALL_WORK/replaced")"
+}
+
+# Deletes the journal that was set aside once the new one in the folder is installed, and puts it back otherwise;
+# nothing when none is being replaced. Ends with 1 when it could not be deleted.
+end_replacement() {
+    local folder=$1 aside status=0
+    aside=$(print_aside_folder "$folder")
+    is_journal_folder "$aside" || [ -f "${INSTALL_WORK:-}/replaced" ] || return 0
+    if is_journal_folder "$aside" && is_journal_folder "$folder"; then
+        delete_replaced_journal "$aside" || status=1
+    else
+        return_replaced_journal "$folder" "$aside"
+    fi
+    rm -f -- "${INSTALL_WORK:-}/replaced"
+    return "$status"
+}
+
+# Deletes the journal with its containers, its volumes and the images it built.
+delete_replaced_journal() {
+    local name
+    name=$(find_installation_name "$1")
+    (cd "$1" && docker compose down --volumes --remove-orphans) > /dev/null 2>&1 || return 1
+    docker image rm -f "$name-app" "$name-credentials" "$name-web" > /dev/null 2>&1 || :
+    rm -rf -- "$1" && unlist_installation "$1"
+}
+
+# Puts the journal back in its folder, in place of what the install left there, and starts it again.
+return_replaced_journal() {
+    local folder=$1 aside=$2
+    print_text existing.returning folder "$folder"
+    if is_journal_folder "$aside"; then
+        [ ! -e "$folder" ] || remove_unfinished_journal "$folder" || rm -rf -- "${folder:?}"
+        mv -- "$aside" "$folder" && relist_installation "$aside" "$folder"
+    fi
+    start_returned_journal "$folder" || print_text existing.not_started folder "$folder"
+}
+
+# Starts the journal with its own settings, whatever was chosen for the new one, and its updater with it.
+start_returned_journal() (
+    unset APP_PORT JOURNAL_NAME JOURNAL_SYSTEM_BRIDGE JOURNAL_REACH JOURNAL_DOMAIN
+    cd "$1" || exit 1
+    docker compose up -d --no-build > /dev/null 2>&1 || exit 1
+    install_updater "$1" > /dev/null 2>&1 || :
+)

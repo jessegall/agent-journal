@@ -10,6 +10,7 @@ use App\Engine\Testing\RecordedDocker;
 use App\Engine\Testing\ShellRun;
 use Illuminate\Support\Str;
 use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Process\Process;
 use Tests\Support\TimeLimits\TimeLimit;
 
@@ -308,6 +309,114 @@ final class InstallScriptTest extends EngineTestCase
         $this->assertContains(self::SAMPLE_COMPOSE_DOWN_VOLUMES, $docker->calls());
         $this->assertFileDoesNotExist($this->folder($docker).'/old.txt');
         $this->assertContains(self::SAMPLE_COMPOSE_UP_D, $docker->calls());
+    }
+
+    public function test_the_new_journal_gets_a_compose_name_apart_from_the_one_it_replaces(): void
+    {
+        $docker = $this->installedDocker();
+
+        $this->writeOldInstallation($docker);
+
+        $run = $this->install($docker, [
+            'APP_PORT' => (string) $this->freePort(),
+            'JOURNAL_REPLACE' => 'yes',
+        ]);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertNotSame('journal-journal', $this->composeNameOf($this->folder($docker)));
+        $this->assertDirectoryDoesNotExist($this->folder($docker).'.replaced');
+
+        $calls = $docker->calls();
+        $migrated = array_search(self::SAMPLE_COMPOSE_MIGRATE, $calls, true);
+        $deleted = array_search(self::SAMPLE_COMPOSE_DOWN_VOLUMES, $calls, true);
+
+        $this->assertGreaterThan($migrated, $deleted);
+    }
+
+    /**
+     * The calls of the new install that can fail, each with the recording that holds such a failure and its call there.
+     *
+     * @return array<string, array{string, string, string}>
+     */
+    public static function failingCalls(): array
+    {
+        return [
+            'the download of the services' => [
+                'compose pull --ignore-buildable',
+                'pull-failed',
+                'compose pull --ignore-buildable',
+            ],
+            'the database' => [
+                self::SAMPLE_COMPOSE_MIGRATE,
+                'migration-failed',
+                'compose run --rm app php artisan migrate --force',
+            ],
+        ];
+    }
+
+    #[DataProvider('failingCalls')]
+    public function test_the_old_journal_comes_back_with_its_data_when_the_new_install_fails(
+        string $call,
+        string $recording,
+        string $recordedCall,
+    ): void {
+        $docker = $this->installedDocker();
+
+        $docker->respondOnceAs($this->recording($recording), $recordedCall, $call);
+
+        $this->writeOldInstallation($docker);
+
+        $run = $this->install($docker, [
+            'APP_PORT' => (string) $this->freePort(),
+            'JOURNAL_REPLACE' => 'yes',
+        ]);
+
+        $this->assertFalse($run->hasSucceeded());
+        $this->assertOldJournalRuns($docker);
+    }
+
+    public function test_the_old_journal_comes_back_when_the_install_is_stopped_with_control_c(): void
+    {
+        $docker = $this->installedDocker();
+
+        $this->writeOldInstallation($docker);
+
+        // The keys of the new journal are made after the old one was set aside; the user stops the install there.
+        $docker->addProgram(
+            'base64',
+            (string) file_get_contents(dirname(__DIR__).'/Fixtures/Install/stop-installer.sh'),
+        );
+
+        $run = $this->install($docker, [
+            'APP_PORT' => (string) $this->freePort(),
+            'JOURNAL_REPLACE' => 'yes',
+        ]);
+
+        $this->assertFalse($run->hasSucceeded());
+        $this->assertOldJournalRuns($docker);
+    }
+
+    public function test_a_replacement_that_was_cut_off_puts_the_old_journal_back_at_the_next_run(): void
+    {
+        $docker = $this->installedDocker();
+        $folder = $this->folder($docker);
+
+        $this->writeOldInstallation($docker);
+
+        rename($folder, "{$folder}.replaced");
+        mkdir($folder);
+
+        file_put_contents("{$folder}/compose.yaml", "services: {}\n");
+
+        file_put_contents(
+            "{$folder}/.env",
+            "COMPOSE_PROJECT_NAME=journal-journal-2\nJOURNAL_REPOSITORY=https://github.com/jessegall/agent-journal\n",
+        );
+
+        $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort()]);
+
+        $this->assertStringContainsString('JOURNAL_REPLACE=yes', $run->errorOutput);
+        $this->assertOldJournalRuns($docker);
     }
 
     public function test_an_unfinished_install_goes_on_with_its_settings_and_takes_the_new_files(): void
@@ -891,6 +1000,22 @@ final class InstallScriptTest extends EngineTestCase
             'JOURNAL_NAMESPACE_LIMIT' => $docker->home.'/limit',
             'JOURNAL_APPARMOR_FOLDER' => $docker->home.'/apparmor',
         ];
+    }
+
+    /**
+     * Asserts that the installation made before is in its folder again with its name and data, and was started.
+     */
+    private function assertOldJournalRuns(RecordedDocker $docker): void
+    {
+        $folder = $this->folder($docker);
+
+        $this->assertFileExists("{$folder}/old.txt");
+        $this->assertDirectoryDoesNotExist("{$folder}.replaced");
+        $this->assertSame('journal-journal', $this->composeNameOf($folder));
+
+        $composeCalls = array_filter($docker->calls(), str_starts_with(?, 'compose '));
+
+        $this->assertSame(self::SAMPLE_COMPOSE_UP_D, array_last($composeCalls));
     }
 
     /**

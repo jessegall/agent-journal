@@ -401,6 +401,7 @@ final class UpdaterScriptTest extends EngineTestCase
         copy(dirname(__DIR__, 2).'/scripts/uninstall.sh', "{$folder}/scripts/uninstall.sh");
         copy(dirname(__DIR__, 2).'/scripts/lib/settings.sh', "{$folder}/scripts/lib/settings.sh");
         copy(dirname(__DIR__, 2).'/scripts/lib/docker-removal.sh', "{$folder}/scripts/lib/docker-removal.sh");
+        copy(dirname(__DIR__, 2).'/scripts/lib/updater-removal.sh', "{$folder}/scripts/lib/updater-removal.sh");
 
         file_put_contents("{$folder}/.env", "COMPOSE_PROJECT_NAME=journal-fake\n");
         file_put_contents("{$folder}/compose.yaml", "services: {}\n");

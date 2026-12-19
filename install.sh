@@ -25,6 +25,8 @@ main() {
     # A choice on a screen runs a step or shows a screen of the release, which the steps load their libraries from.
     JOURNAL_COMMANDS=$private/release
     export JOURNAL_TEXTS JOURNAL_COMMANDS
+    # shellcheck disable=SC2064
+    trap "clean_up_install '$private'" EXIT
     command -v jq > /dev/null 2>&1 || print_text install.getting_jq >&2
     tools=$(provide_jq "$private")
     [ -z "$tools" ] || PATH=$tools:$PATH
@@ -84,6 +86,7 @@ main() {
     else
         run_install_steps
     fi
+    end_replacement "$folder" || keep_warning "$(print_text existing.undeleted folder "$(print_aside_folder "$folder")")"
     clear_install_location
     port=$(read_setting APP_PORT)
     if [ "$shown" = yes ]; then
@@ -322,8 +325,10 @@ require_free_port() {
     ! is_port_taken "$1" || fail "$(print_text install.port_taken port "$1")"
 }
 
-# An installation already in the folder is removed, with its containers and volumes, only when JOURNAL_REPLACE=yes.
+# An installation already in the folder is replaced, with its containers and volumes, only when JOURNAL_REPLACE=yes; it is
+# kept beside the folder until the new one is installed.
 offer_replacement() {
+    end_replacement "$1" || :
     [ -e "$1" ] || [ -L "$1" ] || return 0
     ! replace_confirmed_journal "$1" || return 0
     # An install that did not finish goes on in its folder, with its settings and data.
@@ -332,8 +337,7 @@ offer_replacement() {
     [ ! -L "$1" ] || fail "$(print_text install.folder_link folder "$1")"
     is_journal_folder "$1" || fail "$(print_text install.folder_foreign folder "$1")"
     confirm_storage_loss "$1"
-    [ ! -f "$1/compose.yaml" ] || (cd "$1" && docker compose down --volumes --remove-orphans)
-    rm -rf "$1"
+    set_journal_aside "$1" || fail "$(print_text existing.not_stopped folder "$1")"
 }
 
 # What agents made lies in the installation's agent volume and in its projects folder; losing it takes a second yes.
@@ -547,6 +551,14 @@ fail() {
     exit 1
 }
 
+# Puts back the journal an install that did not finish was replacing, and deletes what the installer downloaded.
+clean_up_install() {
+    local INSTALL_WORK=$1/work
+    cd /
+    end_started_replacement
+    rm -rf -- "$1"
+}
+
 # The exit of an install shown on screens: stops its work, gives the screen back and takes away what a stopped install
 # made. It runs after main ended, so the values main kept are set again from the private folder.
 clean_up_shown_install() {
@@ -555,6 +567,8 @@ clean_up_shown_install() {
     stop_install_worker
     release_menu
     remove_made_folder
+    cd /
+    end_started_replacement
     remove_installed_docker
     [ ! -f "$1/failure" ] || cat "$1/failure" >&2
     rm -rf -- "$1"

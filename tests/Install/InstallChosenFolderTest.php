@@ -345,7 +345,7 @@ final class InstallChosenFolderTest extends EngineTestCase
         $this->assertDirectoryExists($folder);
     }
 
-    public function test_a_journal_goes_only_after_it_was_looked_at_and_confirmed(): void
+    public function test_a_journal_is_set_aside_only_after_it_was_looked_at_and_confirmed(): void
     {
         $docker = $this->recordedDocker();
         $folder = $this->journalIn($docker);
@@ -361,8 +361,10 @@ final class InstallChosenFolderTest extends EngineTestCase
             'install-replace',
         ], $this->shownScreens($docker));
 
-        $this->assertContains(self::DOWN, $docker->calls());
+        $this->assertContains('compose down --remove-orphans', $docker->calls());
+        $this->assertNotContains(self::DOWN, $docker->calls());
         $this->assertDirectoryDoesNotExist($folder);
+        $this->assertFileExists("{$folder}.replaced/.env");
     }
 
     public function test_work_of_agents_is_named_and_needs_a_second_confirmation(): void

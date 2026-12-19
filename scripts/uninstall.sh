@@ -15,6 +15,7 @@ main() {
     remove_services
     [ "$removes_docker" != yes ] || remove_docker "$project"
     remove_folder "$folder"
+    # Last, as stopping the service ends this script.
     remove_updater_service "journal-updater-$project"
 }
 
@@ -23,6 +24,8 @@ load_libraries() {
     . scripts/lib/settings.sh
     # shellcheck disable=SC1091
     . scripts/lib/docker-removal.sh
+    # shellcheck disable=SC1091
+    . scripts/lib/updater-removal.sh
 }
 
 # Only a folder the installer made is removed: it holds the commit it installed and the services it runs.
@@ -54,38 +57,6 @@ remove_docker() {
 remove_folder() {
     cd /
     rm -rf -- "$1"
-}
-
-# Removes the updater's service last, as stopping it ends this script.
-remove_updater_service() {
-    if [ "$(uname -s)" = Darwin ]; then
-        remove_launchd_updater "$1"
-    else
-        remove_systemd_updater "$1"
-    fi
-}
-
-remove_launchd_updater() {
-    local plist
-    plist=$HOME/Library/LaunchAgents/nl.agent-journal.$1.plist
-    rm -f -- "$plist"
-    launchctl remove "nl.agent-journal.$1" > /dev/null 2>&1 || :
-}
-
-remove_systemd_updater() {
-    local units scope
-    if [ "$(id -u)" -eq 0 ]; then
-        units=${JOURNAL_SYSTEMD_SYSTEM:-/etc/systemd/system}
-        scope=--system
-    else
-        units=${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user
-        scope=--user
-    fi
-    # Disabled while its file is there, as its link in the start-up folder stays otherwise.
-    systemctl "$scope" disable "$1.service" > /dev/null 2>&1 || :
-    rm -f -- "$units/$1.service"
-    systemctl "$scope" daemon-reload > /dev/null 2>&1 || :
-    systemctl "$scope" stop "$1.service" > /dev/null 2>&1 || :
 }
 
 main "$@"
