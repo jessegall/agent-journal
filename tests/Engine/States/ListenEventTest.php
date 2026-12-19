@@ -16,7 +16,7 @@ final class ListenEventTest extends TestDomainTestCase
 {
     public function test_an_event_reaches_the_states_that_handle_it_and_what_they_yield_is_pushed(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $this->dispatch(new PushRootStatesCommand($actorId));
         $this->dispatch(new ListenEventCommand($actorId, new BoxStocked('box-1')));

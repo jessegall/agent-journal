@@ -37,7 +37,7 @@ final class LockFolderOfTerminalTest extends EngineTestCase
         $runId = $this->startTerminal($terminal, $project);
 
         $this->assertDatabaseHas('storage_locks', [
-            'actor_id' => $terminal->getKey(),
+            'actor_id' => $terminal->actorId(),
             'holder_name' => $terminal->name(),
         ]);
 
@@ -51,7 +51,7 @@ final class LockFolderOfTerminalTest extends EngineTestCase
 
         $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
 
-        $this->assertDatabaseMissing('storage_locks', ['actor_id' => $terminal->getKey()]);
+        $this->assertDatabaseMissing('storage_locks', ['actor_id' => $terminal->actorId()]);
     }
 
     public function test_an_agent_is_refused_the_folder_with_the_terminals_name_while_it_runs(): void
@@ -67,7 +67,7 @@ final class LockFolderOfTerminalTest extends EngineTestCase
         $this->expectExceptionObject(ProjectRefused::folderLockedBy($terminal->name()));
 
         $this->dispatch(
-            new CreateStorageLockCommand($project->id, $project->getFolderStorage()->id, $agent->getKey(), $data),
+            new CreateStorageLockCommand($project->id, $project->getFolderStorage()->id, $agent->actorId(), $data),
         );
     }
 
@@ -79,7 +79,7 @@ final class LockFolderOfTerminalTest extends EngineTestCase
         $driver = $this->app->make(AccountProviderRegistry::class)->all()[0]->terminalDriver();
 
         return $this->dispatch(new CreateDriverRunCommand(
-            $actor->getKey(),
+            $actor->actorId(),
             Str::random(),
             DriverRun::hashOf(Str::random()),
             $driver,

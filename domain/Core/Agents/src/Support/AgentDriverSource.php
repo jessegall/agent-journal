@@ -18,7 +18,7 @@ final readonly class AgentDriverSource implements ActorDriverSource
     #[Override]
     public function driverOf(Actor $actor): Option
     {
-        $agent = Agent::query()->forActorIds([$actor->getKey()])->option();
+        $agent = Agent::query()->forActorIds([$actor->actorId()])->option();
 
         return $agent->map(static fn (Agent $found): string => $found->driver);
     }

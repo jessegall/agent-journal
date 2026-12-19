@@ -31,9 +31,9 @@ final class ProfileDockerAccessTest extends EngineTestCase
     {
         $agent = $this->agentActor();
 
-        $this->dispatch(new AddProfileAgentCommand($this->profile()->id, $agent->getKey()));
+        $this->dispatch(new AddProfileAgentCommand($this->profile()->id, $agent->actorId()));
 
-        $this->assertTrue($this->docker()->allowsDocker($agent->getKey()));
+        $this->assertTrue($this->docker()->allowsDocker($agent->actorId()));
     }
 
     public function test_an_agent_held_to_some_folders_is_refused(): void
@@ -41,9 +41,9 @@ final class ProfileDockerAccessTest extends EngineTestCase
         $access = ProfileAccessData::from(['folders' => ['src']]);
         $agent = $this->agentActor();
 
-        $this->dispatch(new AddProfileAgentCommand($this->profile(['access' => $access])->id, $agent->getKey()));
+        $this->dispatch(new AddProfileAgentCommand($this->profile(['access' => $access])->id, $agent->actorId()));
 
-        $this->assertFalse($this->docker()->allowsDocker($agent->getKey()));
+        $this->assertFalse($this->docker()->allowsDocker($agent->actorId()));
     }
 
     public function test_an_agent_that_cannot_run_commands_is_refused(): void
@@ -51,9 +51,9 @@ final class ProfileDockerAccessTest extends EngineTestCase
         $access = ProfileAccessData::from(['tools' => [ToolType::Write]]);
         $agent = $this->agentActor();
 
-        $this->dispatch(new AddProfileAgentCommand($this->profile(['access' => $access])->id, $agent->getKey()));
+        $this->dispatch(new AddProfileAgentCommand($this->profile(['access' => $access])->id, $agent->actorId()));
 
-        $this->assertFalse($this->docker()->allowsDocker($agent->getKey()));
+        $this->assertFalse($this->docker()->allowsDocker($agent->actorId()));
     }
 
     public function test_an_actor_on_no_profile_is_refused(): void

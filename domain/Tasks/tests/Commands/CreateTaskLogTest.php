@@ -35,7 +35,7 @@ final class CreateTaskLogTest extends EngineTestCase
         );
 
         $this->assertSame([1, 2, 1], [$first->number, $second->number, $elsewhere->number]);
-        $this->assertSame([true, $actor->getKey()], [$second->isImportant, $second->actorId]);
+        $this->assertSame([true, $actor->actorId()], [$second->isImportant, $second->actorId]);
         $this->assertRaised(TaskLogCreated::class);
     }
 

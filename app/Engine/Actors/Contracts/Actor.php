@@ -12,7 +12,7 @@ interface Actor
     /**
      * The id that names the actor in every table that records it.
      */
-    public function getKey(): string;
+    public function actorId(): string;
 
     /**
      * The name the actor goes by.

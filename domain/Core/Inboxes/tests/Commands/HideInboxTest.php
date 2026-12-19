@@ -25,7 +25,7 @@ final class HideInboxTest extends EngineTestCase
         $this->dispatch(new HideInboxCommand($inbox->id));
 
         $this->assertDatabaseHas('inbox_members', [
-            'actor_id' => $actor->getKey(),
+            'actor_id' => $actor->actorId(),
             'is_hidden' => true,
         ]);
 

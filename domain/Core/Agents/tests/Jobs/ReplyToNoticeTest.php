@@ -38,7 +38,7 @@ final class ReplyToNoticeTest extends EngineTestCase
 
         $this->dispatch(
             new CreateAgentCommand(
-                $agent->getKey(),
+                $agent->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
@@ -46,12 +46,12 @@ final class ReplyToNoticeTest extends EngineTestCase
 
         $inbox = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $agent]);
 
-        $this->app->call([new ReplyToNotice($agent->getKey(), $inbox->id, self::NOTICE), 'handle']);
+        $this->app->call([new ReplyToNotice($agent->actorId(), $inbox->id, self::NOTICE), 'handle']);
 
         $messages = $this->messagesIn($inbox->id);
 
         $this->assertCount(1, $messages);
-        $this->assertSame($agent->getKey(), $messages[0]->actorId);
+        $this->assertSame($agent->actorId(), $messages[0]->actorId);
         $this->assertSame('apple', $messages[0]->body);
         $this->assertTrue($messages[0]->repliesToMessageId->isEmpty());
     }

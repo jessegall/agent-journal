@@ -43,7 +43,7 @@ trait SeedsProfiles
         array $values = [],
         Option $agentActorId = new None(),
     ): ProfileResource {
-        $agentId = $agentActorId->getOrCall(fn (): string => $this->newActor()->getKey());
+        $agentId = $agentActorId->getOrCall(fn (): string => $this->newActor()->actorId());
 
         return $this->dispatch(new AddHiddenProfileAgentCommand($key, $agentId, self::profileData($values)));
     }

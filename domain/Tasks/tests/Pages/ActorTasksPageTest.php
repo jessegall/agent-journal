@@ -23,7 +23,7 @@ final class ActorTasksPageTest extends EngineTestCase
 
         $this->taskOf($this->actor());
 
-        $this->get("/tasks/actors/{$owner->getKey()}")->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get("/tasks/actors/{$owner->actorId()}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
             ->has('results.items', 1)
             ->where('results.items.0.key', $assignedTask->id));

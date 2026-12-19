@@ -64,7 +64,7 @@ final readonly class RecordActorSign
      */
     private function recordSign(Actor $actor): void
     {
-        $actorId = (string) $actor->getKey();
+        $actorId = (string) $actor->actorId();
         $isFirstInMinute = $this->cache->add("actor-sign:{$actorId}", true, self::SIGN_SECONDS_LIMIT);
 
         if ($isFirstInMinute) {

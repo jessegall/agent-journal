@@ -65,7 +65,7 @@ final class StartSubagentCheckoutTest extends EngineTestCase
         $this->createCheckout($runId, $child, $inboxId, DispatchMode::Direct);
 
         $this->assertDatabaseHas('project_checkouts', [
-            'actor_id' => $child->getKey(),
+            'actor_id' => $child->actorId(),
             'role' => CheckoutRole::Reader->value,
             'shared_from_id' => $checkout->id,
             'storage_id' => $checkout->storage_id,
@@ -87,7 +87,7 @@ final class StartSubagentCheckoutTest extends EngineTestCase
         $this->createCheckout($runId, $child, $inboxId, DispatchMode::Worktree);
 
         $this->assertDatabaseHas('project_checkouts', [
-            'actor_id' => $child->getKey(),
+            'actor_id' => $child->actorId(),
             'project_id' => $checkout->project_id,
             'mode' => FolderMode::Worktree->value,
             'role' => CheckoutRole::Ordinary->value,
@@ -190,7 +190,7 @@ final class StartSubagentCheckoutTest extends EngineTestCase
             DispatchMode::Worktree,
         );
 
-        return ProjectCheckout::query()->activeOf($child->getKey())->firstOrFail();
+        return ProjectCheckout::query()->activeOf($child->actorId())->firstOrFail();
     }
 
     /**
@@ -218,6 +218,6 @@ final class StartSubagentCheckoutTest extends EngineTestCase
     {
         $data = StartSubagentCheckoutData::new($mode);
 
-        $this->dispatch(new StartSubagentCheckoutCommand($runId, $child->getKey(), $inboxId, $data));
+        $this->dispatch(new StartSubagentCheckoutCommand($runId, $child->actorId(), $inboxId, $data));
     }
 }

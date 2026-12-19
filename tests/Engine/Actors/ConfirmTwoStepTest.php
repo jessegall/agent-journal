@@ -22,7 +22,7 @@ final class ConfirmTwoStepTest extends EngineTestCase
 
         $this->asActor($user, fn (): mixed => $this->dispatch(new ConfirmTwoStepCommand()));
 
-        $this->assertNotNull(User::query()->findOrFail($user->getKey())->two_factor_confirmed_at);
+        $this->assertNotNull(User::query()->findOrFail($user->actorId())->two_factor_confirmed_at);
         $this->assertRaised(UserTwoStepConfirmed::class);
     }
 }

@@ -20,7 +20,7 @@ final readonly class UserStorePanelDataResolver extends ActorStorePanelDataResol
     #[Override]
     protected function actorId(): string
     {
-        return $this->current->actor()->getKey();
+        return $this->current->actor()->actorId();
     }
 
     /**

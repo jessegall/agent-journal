@@ -104,7 +104,7 @@ final class SkillsRootStateTest extends EngineTestCase
     {
         $agent = $this->agent();
 
-        ActorFrame::query()->forActor($agent->getKey())->forTypes(['skills.root'])->update(['data' => json_encode([
+        ActorFrame::query()->forActor($agent->actorId())->forTypes(['skills.root'])->update(['data' => json_encode([
             'requiredSkillIds' => ['01JSKILLAAAAAAAAAAAAAAAAAA'],
             'readSkillIds' => [],
             'toolUses' => 3,
@@ -130,7 +130,7 @@ final class SkillsRootStateTest extends EngineTestCase
             toolSummary: None::create(),
         );
 
-        return $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
+        return $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
     }
 
     /**
@@ -174,6 +174,6 @@ final class SkillsRootStateTest extends EngineTestCase
             toolSummary: None::create(),
         );
 
-        return $this->dispatch(new ListenHookCommand($agent->getKey(), $call))->decision;
+        return $this->dispatch(new ListenHookCommand($agent->actorId(), $call))->decision;
     }
 }

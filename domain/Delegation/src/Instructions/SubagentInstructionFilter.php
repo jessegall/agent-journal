@@ -24,7 +24,7 @@ final readonly class SubagentInstructionFilter implements InstructionFilter
     #[Override]
     public function refusedKeys(Actor $actor): array
     {
-        if ($this->profiles->journalDispatchRefusal($actor->getKey())->isDefined()) {
+        if ($this->profiles->journalDispatchRefusal($actor->actorId())->isDefined()) {
             return [self::DISPATCH];
         }
 

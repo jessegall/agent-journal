@@ -26,7 +26,7 @@ final class ActorProgramReaderTest extends EngineTestCase
 
         $this->dispatch(
             new CreateAgentCommand(
-                $agent->getKey(),
+                $agent->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
@@ -49,7 +49,7 @@ final class ActorProgramReaderTest extends EngineTestCase
 
         $this->dispatch(
             new CreateAgentCommand(
-                $inContainer->getKey(),
+                $inContainer->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low'),
             ),
@@ -57,7 +57,7 @@ final class ActorProgramReaderTest extends EngineTestCase
 
         $this->dispatch(
             new CreateAgentCommand(
-                $onMachine->getKey(),
+                $onMachine->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: TerminalDriver::class, model: 'haiku', effort: 'low'),
             ),

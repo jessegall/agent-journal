@@ -142,6 +142,6 @@ final class MemoryWorkStateTest extends EngineTestCase
             toolSummary: None::create(),
         );
 
-        return $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
+        return $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
     }
 }

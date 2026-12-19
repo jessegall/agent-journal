@@ -39,7 +39,9 @@ abstract class NotificationsPageLayout extends ListPageLayout
     #[Override]
     final protected function query(): ListSource
     {
-        return new ListQuery(Notification::query()->addressedTo($this->current->actor()->getKey())->newestNumberFirst());
+        $actorId = $this->current->actor()->actorId();
+
+        return new ListQuery(Notification::query()->addressedTo($actorId)->newestNumberFirst());
     }
 
     #[Override]
@@ -75,7 +77,7 @@ abstract class NotificationsPageLayout extends ListPageLayout
     #[Override]
     final protected function landingLine(): Option
     {
-        $count = Notification::query()->unreadFor($this->current->actor()->getKey())->count();
+        $count = Notification::query()->unreadFor($this->current->actor()->actorId())->count();
 
         return new Some(trans_choice('notifications.landing.line', $count, ['count' => $count]));
     }

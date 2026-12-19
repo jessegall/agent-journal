@@ -37,18 +37,18 @@ final class ClearAgentActivityTest extends EngineTestCase
 
         $agentRunId = $this->startChatRun($agent, $chatId);
         $secondRunId = $this->startChatRun($other, $chatId, 'other');
-        $secondOrigin = new RunOrigin($secondRunId, $other->getKey(), $subject);
+        $secondOrigin = new RunOrigin($secondRunId, $other->actorId(), $subject);
 
         $feed->add(
-            new RunOrigin($agentRunId, $agent->getKey(), $subject),
-            ChatAgentActivityData::ofLine('call-1', $agent->getKey(), $line),
+            new RunOrigin($agentRunId, $agent->actorId(), $subject),
+            ChatAgentActivityData::ofLine('call-1', $agent->actorId(), $line),
         );
 
-        $feed->add($secondOrigin, ChatAgentActivityData::ofLine('call-2', $other->getKey(), $line));
+        $feed->add($secondOrigin, ChatAgentActivityData::ofLine('call-2', $other->actorId(), $line));
 
         $this->startChatRun($agent, $chatId, 'next');
 
-        $newest = $runs->newestOriginOf($agent->getKey(), $subject)->get();
+        $newest = $runs->newestOriginOf($agent->actorId(), $subject)->get();
 
         $this->assertSame([], $feed->recentOf($newest));
         $this->assertCount(1, $feed->recentOf($secondOrigin));

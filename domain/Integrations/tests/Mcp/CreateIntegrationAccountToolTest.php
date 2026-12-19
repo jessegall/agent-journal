@@ -25,7 +25,7 @@ final class CreateIntegrationAccountToolTest extends EngineTestCase
             ->assertDontSee('/integrations/github/');
 
         $this->assertDatabaseHas('integration_accounts', [
-            'actor_id' => $actor->getKey(),
+            'actor_id' => $actor->actorId(),
             'status' => 'waiting',
         ]);
     }

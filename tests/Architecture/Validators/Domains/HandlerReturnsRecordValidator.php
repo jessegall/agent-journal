@@ -15,6 +15,7 @@ use PhpParser\Node\Stmt\Return_;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\IdParameterReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -75,7 +76,7 @@ final readonly class HandlerReturnsRecordValidator extends CodeValidator
     }
 
     /**
-     * Whether the node returns an id: a property named id or ending in Id, or a getKey() call.
+     * Whether the node returns an id: a property named id or ending in Id, or a getKey() or actorId() call.
      */
     private static function returnsId(Node $node): bool
     {
@@ -91,7 +92,7 @@ final readonly class HandlerReturnsRecordValidator extends CodeValidator
 
         $isKeyCall = $value instanceof MethodCall
             && $value->name instanceof Identifier
-            && $value->name->name === 'getKey';
+            && in_array($value->name->name, IdParameterReader::ID_METHODS, true);
 
         return $isIdProperty || $isKeyCall;
     }

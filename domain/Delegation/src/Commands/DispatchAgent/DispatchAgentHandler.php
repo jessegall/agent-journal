@@ -47,13 +47,13 @@ final readonly class DispatchAgentHandler extends CommandHandler
         DispatchAgentData $data,
     ): DispatchedAgentData {
         $origin = $this->current->origin()->getOrThrow(DelegationRefused::noLiveRun());
-        $parent = $this->agents->findMany(AgentFilters::forActors($actor->getKey()))->sole();
+        $parent = $this->agents->findMany(AgentFilters::forActors($actor->actorId()))->sole();
 
-        $refusal = $this->profiles->journalDispatchRefusal($actor->getKey());
+        $refusal = $this->profiles->journalDispatchRefusal($actor->actorId());
         $request = DispatchRequest::of($origin, $command->profileId, $data, $refusal);
 
         $previousAssignment = $this->agents->previousAssignment(
-            $actor->getKey(),
+            $actor->actorId(),
             $request->requestDigest,
             $request->inputDigest,
         );

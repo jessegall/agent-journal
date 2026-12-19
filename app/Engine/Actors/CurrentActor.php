@@ -49,7 +49,7 @@ final readonly class CurrentActor implements Contracts\CurrentActor
     #[Override]
     public function actAs(Actor $actor): void
     {
-        $this->context->addHidden(self::ACTOR_ID, $actor->getKey());
+        $this->context->addHidden(self::ACTOR_ID, $actor->actorId());
     }
 
     /**

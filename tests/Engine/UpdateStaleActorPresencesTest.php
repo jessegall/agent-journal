@@ -19,8 +19,8 @@ final class UpdateStaleActorPresencesTest extends EngineTestCase
 {
     public function test_an_actor_without_a_sign_for_the_minutes_goes_offline_and_a_recent_one_stays(): void
     {
-        $staleActorId = $this->newActor()->getKey();
-        $recentActorId = $this->newActor()->getKey();
+        $staleActorId = $this->newActor()->actorId();
+        $recentActorId = $this->newActor()->actorId();
 
         $this->dispatch(new RecordActorPresenceCommand($staleActorId));
         $this->travel(10)->minutes();
@@ -45,7 +45,7 @@ final class UpdateStaleActorPresencesTest extends EngineTestCase
 
     public function test_an_agent_on_the_users_machine_goes_offline_without_asking_for_a_container(): void
     {
-        $actorId = $this->newActor()->getKey();
+        $actorId = $this->newActor()->actorId();
         $tokenHash = DriverRun::hashOf('terminal-token');
 
         $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', $tokenHash, TerminalDriver::class, workingFolder: None::create()));

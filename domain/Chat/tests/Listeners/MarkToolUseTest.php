@@ -69,7 +69,7 @@ final class MarkToolUseTest extends EngineTestCase
 
     public function test_a_tool_call_of_an_inbox_run_draws_a_using_mark(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $this->app->make(Dispatcher::class)->dispatch(
             new HookCalled(
@@ -99,7 +99,7 @@ final class MarkToolUseTest extends EngineTestCase
 
     public function test_a_shell_call_draws_no_line_as_its_process_shows(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
         $shell = ShellCall::requested(self::REQUEST_ID, 'npm test');
 
         $this->hookCalled(
@@ -168,7 +168,7 @@ final class MarkToolUseTest extends EngineTestCase
 
     public function test_a_stopped_run_draws_nothing(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $this->hookCalled(
             new HookCalled(

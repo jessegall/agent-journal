@@ -110,7 +110,7 @@ final class ReadSkillsStateTest extends EngineTestCase
         $this->asActor($agent, fn () => $this->dispatch(new ReadSkillCommand($first->id)));
         $this->beginSession($agent);
 
-        $readings = ActorFrame::query()->forActor($agent->getKey())->forTypes(['skills.read'])->get();
+        $readings = ActorFrame::query()->forActor($agent->actorId())->forTypes(['skills.read'])->get();
 
         $this->assertCount(1, $readings);
         $this->assertSame([$first->id], $readings->first()->data['unreadIds']);
@@ -155,7 +155,7 @@ final class ReadSkillsStateTest extends EngineTestCase
             toolSummary: None::create(),
         );
 
-        return $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
+        return $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
     }
 
     /**
@@ -199,6 +199,6 @@ final class ReadSkillsStateTest extends EngineTestCase
             toolSummary: None::create(),
         );
 
-        return $this->dispatch(new ListenHookCommand($agent->getKey(), $call))->decision;
+        return $this->dispatch(new ListenHookCommand($agent->actorId(), $call))->decision;
     }
 }

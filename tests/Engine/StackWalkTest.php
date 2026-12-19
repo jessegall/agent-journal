@@ -102,7 +102,7 @@ final class StackWalkTest extends TestDomainTestCase
 
         ActorFrame::query()->forTypes(['boxes.root'])->delete();
 
-        $this->dispatch(new PushRootStatesCommand($this->someone->getKey()));
+        $this->dispatch(new PushRootStatesCommand($this->someone->actorId()));
 
         $this->assertSame(['boxes.check', 'boxes.root'], $this->stackTypes());
     }
@@ -194,7 +194,7 @@ final class StackWalkTest extends TestDomainTestCase
     {
         $call = new HookCall($event, [], ToolType::Other, toolName: new Some($toolName), shellCall: None::create(), toolSummary: None::create());
 
-        return $this->dispatch(new ListenHookCommand($this->someone->getKey(), $call));
+        return $this->dispatch(new ListenHookCommand($this->someone->actorId(), $call));
     }
 
     /**
@@ -232,6 +232,6 @@ final class StackWalkTest extends TestDomainTestCase
      */
     private function stackTypes(): array
     {
-        return array_map(static fn (ActorFrame $frame): string => $frame->type, ActorFrame::query()->forActor($this->someone->getKey())->topFirst()->get()->all());
+        return array_map(static fn (ActorFrame $frame): string => $frame->type, ActorFrame::query()->forActor($this->someone->actorId())->topFirst()->get()->all());
     }
 }

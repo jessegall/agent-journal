@@ -64,7 +64,7 @@ final readonly class StopRequestedTrigger extends HookTrigger
     #[Override]
     public function valuesFor(object $occurrence, Actor $actor): Option
     {
-        $changedFiles = $this->runs->changedFilesOfActor($actor->getKey());
+        $changedFiles = $this->runs->changedFilesOfActor($actor->actorId());
 
         return new Some(StopPayload::from($occurrence, $changedFiles));
     }

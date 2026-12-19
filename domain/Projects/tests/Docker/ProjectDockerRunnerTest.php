@@ -95,7 +95,7 @@ final class ProjectDockerRunnerTest extends EngineTestCase
 
         $this->assertCount(1, $this->startsNamed($docker, 'journal-project-docker-'));
 
-        $this->app->make(DockerProgramLauncher::class)->stopAgentContainer($agent->getKey());
+        $this->app->make(DockerProgramLauncher::class)->stopAgentContainer($agent->actorId());
 
         $this->assertTrue($docker->inspectNamed($daemonStart->name)->isEmpty());
         $this->assertSame(0, $this->dockerStores()->heldBy($agentId)->count());

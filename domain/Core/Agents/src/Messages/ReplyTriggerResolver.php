@@ -55,7 +55,7 @@ final readonly class ReplyTriggerResolver
      */
     public function triggersFor(Actor $actor): array
     {
-        $assignment = AgentAssignment::query()->forChildActor($actor->getKey())->option();
+        $assignment = AgentAssignment::query()->forChildActor($actor->actorId())->option();
         $isActive = $assignment->filter($this->isActive(...))->isDefined();
         $newestPerInbox = [];
 

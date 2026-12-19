@@ -142,9 +142,10 @@ public function assignMessage(Message $message): void
     $this->raise(new UploadAttached($this->inbox_id, $this->id, $message->id));
 }
 ```
-- An actor is passed as the engine's `Actor`; a table stores its `getKey()` in `actor_id`.
-- Only the `Actor` contract's method is called `getKey()`, as Laravel names a model's key; everything else says id:
-  `actorId`, `memberId`, `memberIds`, `readerId`, the column `actor_id`. Never `actorKey` or `memberKey`.
+- An agent and a user are actors: both implement the engine's `Actor` and pass its methods on to their `actor()`. A
+  method that takes an actor is handed the agent or the user itself; a table stores its `actorId()` in `actor_id`.
+- Every id of an actor says id: `actorId()`, `memberId`, `memberIds`, `readerId`, the column `actor_id`. Never `actorKey` or
+  `memberKey`.
 - A condition on a model's rows is a scope the model declares; outside the model a query only chains scopes and ends
   in a read or an aggregate. No `where`, `orderBy`, `join`, `with` or raw clause anywhere else; a relation a read needs
   is loaded on the records read (`->get()->load('members')`). A scope or an API read is named for what it selects by,
@@ -245,7 +246,7 @@ public function assignMessage(Message $message): void
   such as one folder of a project, is a plain parameter that the action fills from the value named after it (`storage`
   for `storageId`), as a tool does.
 - A handler reads an id the command carries from the command, never from the record the bus bound for it
-  (`$actor->getKey()` where the command has the actor's id): `CommandIdReadValidator`, fixed by
+  (`$actor->actorId()` where the command has the actor's id): `CommandIdReadValidator`, fixed by
   `php tools/refactor command-id-reads --apply`.
 - A handler is marked `#[Handles(...)]`; the bus binds the targets (loaded and locked), the actor, the Data and the
   command into `handle()`. A target may be an `Option` of an id: `#[Target(Comment::class)] public Option

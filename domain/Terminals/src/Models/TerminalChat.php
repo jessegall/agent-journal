@@ -153,7 +153,7 @@ final class TerminalChat extends RootModel
 
         $chat->fillFromData($data);
 
-        $chat->owner_id = $owner->getKey();
+        $chat->owner_id = $owner->actorId();
 
         $chat->connected_until = now()->addMinutes(self::QUIET_MINUTES);
 

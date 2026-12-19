@@ -40,7 +40,7 @@ final class RecordChangeBroadcasterTest extends TestDomainTestCase
 
         Event::assertDispatched(
             RecordsChanged::class,
-            static fn (RecordsChanged $change): bool => $change->userId === $user->getKey() && $change->group === 'BoxEvent',
+            static fn (RecordsChanged $change): bool => $change->userId === $user->actorId() && $change->group === 'BoxEvent',
         );
     }
 

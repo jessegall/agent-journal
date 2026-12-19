@@ -21,6 +21,6 @@ final class CreateNoteTool extends CommandTool
     {
         $data = CreateNoteData::from($request);
 
-        return new CreateNoteCommand($actor->getKey(), $data);
+        return new CreateNoteCommand($actor->actorId(), $data);
     }
 }

@@ -36,7 +36,7 @@ final readonly class CreateAccountController
     public function __invoke(CreateAccountRequest $request): RedirectResponse
     {
         $data = $request->account();
-        $actorId = $this->current->actor()->getKey();
+        $actorId = $this->current->actor()->actorId();
 
         /**
          * @var AccountResource $account

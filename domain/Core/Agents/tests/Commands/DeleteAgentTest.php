@@ -35,7 +35,7 @@ final class DeleteAgentTest extends EngineTestCase
 
         $agent = $this->dispatch(
             new CreateAgentCommand(
-                $participant->getKey(),
+                $participant->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
@@ -46,14 +46,14 @@ final class DeleteAgentTest extends EngineTestCase
         $this->dispatch(new DeleteAgentCommand($agent->id, DeleteAgentData::new()));
 
         $this->assertDatabaseMissing('agents', ['id' => $agent->id]);
-        $this->assertTrue($this->domain(ActorsApi::class)->find($participant->getKey())->isDefined());
+        $this->assertTrue($this->domain(ActorsApi::class)->find($participant->actorId())->isDefined());
 
         $this->assertRaised(
             AgentDeleted::class,
-            fn (AgentDeleted $event) => $event->actorId === $participant->getKey(),
+            fn (AgentDeleted $event) => $event->actorId === $participant->actorId(),
         );
 
-        $this->assertDatabaseHas('actor_frames', ['actor_id' => $participant->getKey()]);
+        $this->assertDatabaseHas('actor_frames', ['actor_id' => $participant->actorId()]);
     }
 
     public function test_an_unknown_agent_is_not_found(): void
@@ -115,14 +115,14 @@ final class DeleteAgentTest extends EngineTestCase
 
         $agent = $this->dispatch(
             new CreateAgentCommand(
-                $participant->getKey(),
+                $participant->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: TerminalDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
         );
 
         $run = new CreateDriverRunCommand(
-            $participant->getKey(),
+            $participant->actorId(),
             'chat',
             DriverRun::hashOf('terminal-token'),
             TerminalDriver::class,

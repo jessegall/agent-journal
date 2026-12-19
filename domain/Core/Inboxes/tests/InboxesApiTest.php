@@ -24,7 +24,7 @@ final class InboxesApiTest extends EngineTestCase
         $inboxes->create('Third', $stranger);
 
         $this->assertEqualsCanonicalizing(
-            [$actor->getKey(), $friend->getKey()],
+            [$actor->actorId(), $friend->actorId()],
             $inboxes->sharedMemberIds($actor),
         );
 

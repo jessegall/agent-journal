@@ -21,6 +21,6 @@ final class CreateRemovedTextTest extends EngineTestCase
         $removed = RemovedText::query()->firstOrFail();
 
         $this->assertSame('rules/one', $removed->key);
-        $this->assertSame($actor->getKey(), $removed->actor_id);
+        $this->assertSame($actor->actorId(), $removed->actor_id);
     }
 }

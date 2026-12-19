@@ -31,7 +31,7 @@ final class ScratchVolumeResolverTest extends EngineTestCase
     {
         parent::setUp();
 
-        $this->actorId = $this->newActor()->getKey();
+        $this->actorId = $this->newActor()->actorId();
     }
 
     public function test_the_first_call_makes_the_actor_s_scratch_volume_and_the_second_gives_the_same(): void

@@ -51,7 +51,7 @@ final class AddMessageReactionTest extends EngineTestCase
         $this->assertDatabaseCount('message_receipts', 1);
 
         $this->assertDatabaseMissing('message_receipts', [
-            'actor_id' => $reader->getKey(),
+            'actor_id' => $reader->actorId(),
             'settled_at' => null,
         ]);
     }

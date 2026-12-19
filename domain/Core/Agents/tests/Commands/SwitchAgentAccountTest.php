@@ -203,7 +203,7 @@ final class SwitchAgentAccountTest extends EngineTestCase
 
         return $this->asActor(
             $actor,
-            fn (): string => $this->dispatch(new ListenHookCommand($actor->getKey(), $call))->context->getOrElse(''),
+            fn (): string => $this->dispatch(new ListenHookCommand($actor->actorId(), $call))->context->getOrElse(''),
         );
     }
 
@@ -225,7 +225,7 @@ final class SwitchAgentAccountTest extends EngineTestCase
 
         return $this->dispatch(
             new CreateAgentCommand(
-                $actor->getKey(),
+                $actor->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
@@ -242,7 +242,7 @@ final class SwitchAgentAccountTest extends EngineTestCase
 
         return $this->dispatch(
             new CreateAgentCommand(
-                $actor->getKey(),
+                $actor->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: TerminalDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),

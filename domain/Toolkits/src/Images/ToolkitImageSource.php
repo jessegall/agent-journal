@@ -33,7 +33,7 @@ final readonly class ToolkitImageSource implements AgentImageSource
             return $pin->filter(self::isMadeHere(...));
         }
 
-        return $this->choices->pinsOfActor($actor->getKey())->flatMap($this->programs->imageOf(?, $provider));
+        return $this->choices->pinsOfActor($actor->actorId())->flatMap($this->programs->imageOf(?, $provider));
     }
 
     /**

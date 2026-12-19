@@ -27,7 +27,7 @@ final class DeleteScriptStoreValuesTest extends EngineTestCase
         $this->dispatch(
             new SetScriptStoreValueCommand(
                 new Some($scriptId),
-                new Some($actor->getKey()),
+                new Some($actor->actorId()),
                 None::create(),
                 self::valueOf('stops'),
             ),

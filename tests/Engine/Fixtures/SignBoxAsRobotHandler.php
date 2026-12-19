@@ -16,6 +16,6 @@ final readonly class SignBoxAsRobotHandler extends CommandHandler
      */
     public function handle(Actor $actor): string
     {
-        return $actor->getKey();
+        return $actor->actorId();
     }
 }

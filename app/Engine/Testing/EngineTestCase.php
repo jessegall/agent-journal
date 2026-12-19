@@ -140,7 +140,7 @@ abstract class EngineTestCase extends TestCase
      */
     protected function asActor(Actor|string $actor, Closure $work): mixed
     {
-        $actorId = $actor instanceof Actor ? $actor->getKey() : $actor;
+        $actorId = $actor instanceof Actor ? $actor->actorId() : $actor;
 
         return $this->current()->actingAs($actorId, $work);
     }
@@ -174,7 +174,7 @@ abstract class EngineTestCase extends TestCase
         Option $receipt = new None(),
     ): AgentSessionResource {
         $run = new CreateDriverRunCommand(
-            $actor->getKey(),
+            $actor->actorId(),
             'session',
             DriverRun::hashOf(Str::random()),
             driver: $driver,
@@ -184,7 +184,7 @@ abstract class EngineTestCase extends TestCase
 
         $runId = $this->dispatch($run)->id;
 
-        return $this->dispatch(new RecordAgentSessionCommand($actor->getKey(), $driver, $providerSessionId, $runId));
+        return $this->dispatch(new RecordAgentSessionCommand($actor->actorId(), $driver, $providerSessionId, $runId));
     }
 
     /**
@@ -195,7 +195,7 @@ abstract class EngineTestCase extends TestCase
         $driver = $this->app->make(AccountProviderRegistry::class)->all()[0]->agentDriver();
 
         $command = new CreateDriverRunCommand(
-            $actor->getKey(),
+            $actor->actorId(),
             $inboxId,
             DriverRun::hashOf(Str::random()),
             driver: $driver,

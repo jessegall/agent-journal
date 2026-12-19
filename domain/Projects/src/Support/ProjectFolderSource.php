@@ -56,7 +56,7 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
     #[Override]
     public function folderFor(Actor $actor): Option
     {
-        $checkouts = ProjectCheckout::query()->activeOf($actor->getKey())->get();
+        $checkouts = ProjectCheckout::query()->activeOf($actor->actorId())->get();
         $others = $checkouts->skip(1)->filter(self::isReady(...))->values()->all();
 
         $folder = Option::fromValue($checkouts->first())->map($this->folderOf($actor, ?));
@@ -70,7 +70,7 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
     #[Override]
     public function readableFolderFor(Actor $actor): Option
     {
-        $checkout = ProjectCheckout::query()->activeOf($actor->getKey())->option()->filter(self::isReady(...));
+        $checkout = ProjectCheckout::query()->activeOf($actor->actorId())->option()->filter(self::isReady(...));
 
         return $checkout->map($this->mountedFolderOf(...));
     }
@@ -134,7 +134,7 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
 
         $isWrittenInByOthers = StorageLock::queryUnder(Project::query())
             ->heldNear($checkout->storage)
-            ->heldByOthersThan($actor->getKey())
+            ->heldByOthersThan($actor->actorId())
             ->exists();
 
         if ($isWrittenInByOthers) {
@@ -282,7 +282,7 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
     private function lockProjectFolder(Actor $actor, ProjectCheckout $checkout): void
     {
         $data = CreateStorageLockData::new($actor->name());
-        $command = new CreateStorageLockCommand($checkout->project_id, $checkout->storage_id, $actor->getKey(), $data);
+        $command = new CreateStorageLockCommand($checkout->project_id, $checkout->storage_id, $actor->actorId(), $data);
 
         $this->commands->dispatch($command);
     }

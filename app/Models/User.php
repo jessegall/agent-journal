@@ -81,7 +81,7 @@ final class User extends Auth\User implements Actor, EventRaiser
 
         $user->save();
 
-        $user->raise(new UserCreated($user->getKey()));
+        $user->raise(new UserCreated($user->actorId()));
 
         return $user;
     }
@@ -97,7 +97,7 @@ final class User extends Auth\User implements Actor, EventRaiser
 
         $this->save();
 
-        $this->raise(new UserTwoStepConfirmed($this->getKey()));
+        $this->raise(new UserTwoStepConfirmed($this->actorId()));
     }
 
     // ----------[ Getters ]----------
@@ -115,9 +115,9 @@ final class User extends Auth\User implements Actor, EventRaiser
      * {@inheritDoc}
      */
     #[Override]
-    public function getKey(): string
+    public function actorId(): string
     {
-        return (string) parent::getKey();
+        return (string) $this->getKey();
     }
 
     /**
@@ -125,7 +125,7 @@ final class User extends Auth\User implements Actor, EventRaiser
      */
     public static function ofActor(Actor $actor): self
     {
-        return self::query()->findOrFail($actor->getKey());
+        return self::query()->findOrFail($actor->actorId());
     }
 
     /**

@@ -26,7 +26,7 @@ final class ReceiveHookCallTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->agentActor();
-        $run = $this->dispatch(new CreateDriverRunCommand($agent->getKey(), '01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf('a-token'), driver: StreamJsonDriver::class, workingFolder: None::create()));
+        $run = $this->dispatch(new CreateDriverRunCommand($agent->actorId(), '01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf('a-token'), driver: StreamJsonDriver::class, workingFolder: None::create()));
         $call = HookCall::ofHookType(HookType::SessionStarted);
 
         $response = $this->dispatch(new ReceiveHookCallCommand($run->id, $call));

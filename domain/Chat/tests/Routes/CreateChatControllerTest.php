@@ -66,7 +66,7 @@ final class CreateChatControllerTest extends EngineTestCase
         $this->assertSame($profile->id, Profile::query()->forAgent($agent->actorId)->sole()->id);
 
         $this->assertEqualsCanonicalizing(
-            [$viewer->getKey(), $agent->actorId],
+            [$viewer->actorId(), $agent->actorId],
             $this->domain(InboxesApi::class)->findOrFail($chat->id, InboxFilters::all()->withMembers())->memberActorIds(),
         );
 

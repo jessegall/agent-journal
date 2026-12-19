@@ -23,7 +23,7 @@ final class BindAuthenticatedActorMiddlewareTest extends TestDomainTestCase
     {
         $actor = $this->actor();
 
-        $this->assertSame($actor->getKey(), $this->dispatch(new SignBoxCommand()));
+        $this->assertSame($actor->actorId(), $this->dispatch(new SignBoxCommand()));
     }
 
     public function test_a_command_is_refused_while_nobody_is_signed_in(): void
@@ -35,7 +35,7 @@ final class BindAuthenticatedActorMiddlewareTest extends TestDomainTestCase
     {
         $user = $this->actor();
 
-        $this->assertSame($user->getKey(), $this->dispatch(new SignBoxAsUserCommand()));
+        $this->assertSame($user->actorId(), $this->dispatch(new SignBoxAsUserCommand()));
     }
 
     public function test_a_command_for_one_type_of_actor_is_refused_for_another_type(): void
@@ -56,7 +56,7 @@ final class BindAuthenticatedActorMiddlewareTest extends TestDomainTestCase
             $this->asActor($second, fn () => $this->dispatch($command)),
         ];
 
-        $this->assertSame([$first->getKey(), $second->getKey()], $signed);
+        $this->assertSame([$first->actorId(), $second->actorId()], $signed);
     }
 
     public function test_a_request_s_command_runs_as_the_actor_that_request_signed_in(): void
@@ -68,7 +68,7 @@ final class BindAuthenticatedActorMiddlewareTest extends TestDomainTestCase
 
         $signed = $request->make(CommandBus::class)->dispatch(new SignBoxCommand());
 
-        $this->assertSame($user->getKey(), $signed);
+        $this->assertSame($user->actorId(), $signed);
         $this->assertTrue($this->current()->acting()->isEmpty());
     }
 

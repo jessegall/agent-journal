@@ -131,8 +131,8 @@ final class ScriptsRootStateTest extends EngineTestCase
             fn () => $this->domain(InboxesApi::class)->send($inbox->id, self::SAMPLE_TASK),
         );
 
-        $this->assertSame([self::SAMPLE_SEEN], $this->bodiesWrittenBy($inbox->id, $reader->getKey()));
-        $this->assertNotContains(self::SAMPLE_SEEN, $this->bodiesWrittenBy($inbox->id, $writer->getKey()));
+        $this->assertSame([self::SAMPLE_SEEN], $this->bodiesWrittenBy($inbox->id, $reader->actorId()));
+        $this->assertNotContains(self::SAMPLE_SEEN, $this->bodiesWrittenBy($inbox->id, $writer->actorId()));
     }
 
     public function test_a_send_on_a_message_reaches_the_agent_once_at_its_next_tool_call(): void
@@ -163,8 +163,8 @@ final class ScriptsRootStateTest extends EngineTestCase
             toolSummary: None::create(),
         );
 
-        $firstContext = $this->dispatch(new ListenHookCommand($reader->getKey(), $call))->context->getOrElse('');
-        $nextContext = $this->dispatch(new ListenHookCommand($reader->getKey(), $call))->context->getOrElse('');
+        $firstContext = $this->dispatch(new ListenHookCommand($reader->actorId(), $call))->context->getOrElse('');
+        $nextContext = $this->dispatch(new ListenHookCommand($reader->actorId(), $call))->context->getOrElse('');
 
         $this->assertSame(1, substr_count($firstContext, self::SAMPLE_SEEN));
         $this->assertStringNotContainsString(self::SAMPLE_SEEN, $nextContext);
@@ -200,7 +200,7 @@ final class ScriptsRootStateTest extends EngineTestCase
         $notifications = $this->notificationsCreated();
 
         $this->assertCount(1, $notifications);
-        $this->assertSame($writer->getKey(), $notifications[0]->recipient);
+        $this->assertSame($writer->actorId(), $notifications[0]->recipient);
         $this->assertSame(self::URGENT_SCRIPT, $notifications[0]->title);
     }
 
@@ -218,8 +218,8 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->domain(InboxesApi::class)->send($inbox->id, self::SAMPLE_TASK);
 
-        $this->assertContains(self::HOW_IT_WORKS, $this->bodiesWrittenBy($inbox->id, $starter->getKey()));
-        $this->assertNotContains(self::HOW_IT_WORKS, $this->bodiesWrittenBy($inbox->id, $member->getKey()));
+        $this->assertContains(self::HOW_IT_WORKS, $this->bodiesWrittenBy($inbox->id, $starter->actorId()));
+        $this->assertNotContains(self::HOW_IT_WORKS, $this->bodiesWrittenBy($inbox->id, $member->actorId()));
     }
 
     public function test_a_script_for_agents_never_sends_a_user_a_notice(): void
@@ -269,7 +269,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         Event::assertDispatched(ScriptPageOpened::class, fn (
             ScriptPageOpened $opened,
-        ): bool => $opened->userId === $user->getKey()
+        ): bool => $opened->userId === $user->actorId()
             && $opened->address === $address);
     }
 
@@ -326,9 +326,9 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->asActor($colleague, fn () => $this->domain(InboxesApi::class)->send($inbox->id, $unfinished));
 
         $this->assertSame(self::UNFINISHED, $refusal?->getMessage());
-        $this->assertNotContains(self::TODO_BODY, $this->bodiesWrittenBy($inbox->id, $writer->getKey()));
-        $this->assertContains(self::SAMPLE_TASK, $this->bodiesWrittenBy($inbox->id, $writer->getKey()));
-        $this->assertContains(self::TODO_BODY, $this->bodiesWrittenBy($inbox->id, $colleague->getKey()));
+        $this->assertNotContains(self::TODO_BODY, $this->bodiesWrittenBy($inbox->id, $writer->actorId()));
+        $this->assertContains(self::SAMPLE_TASK, $this->bodiesWrittenBy($inbox->id, $writer->actorId()));
+        $this->assertContains(self::TODO_BODY, $this->bodiesWrittenBy($inbox->id, $colleague->actorId()));
     }
 
     public function test_a_finished_plan_gives_everybody_its_line_and_only_agents_the_second(): void
@@ -359,10 +359,10 @@ final class ScriptsRootStateTest extends EngineTestCase
             toolSummary: None::create(),
         );
 
-        $agentContext = $this->dispatch(new ListenHookCommand($agent->getKey(), $call))->context->getOrElse('');
+        $agentContext = $this->dispatch(new ListenHookCommand($agent->actorId(), $call))->context->getOrElse('');
 
-        $this->assertContains($done, $this->notificationTextsFor($user->getKey()));
-        $this->assertNotContains(self::TIDY_UP, $this->notificationTextsFor($user->getKey()));
+        $this->assertContains($done, $this->notificationTextsFor($user->actorId()));
+        $this->assertNotContains(self::TIDY_UP, $this->notificationTextsFor($user->actorId()));
         $this->assertStringContainsString($done, $agentContext);
         $this->assertStringContainsString(self::TIDY_UP, $agentContext);
     }
@@ -395,7 +395,7 @@ final class ScriptsRootStateTest extends EngineTestCase
             toolSummary: None::create(),
         );
 
-        $agentContext = $this->dispatch(new ListenHookCommand($agent->getKey(), $call))->context->getOrElse('');
+        $agentContext = $this->dispatch(new ListenHookCommand($agent->actorId(), $call))->context->getOrElse('');
 
         $authorLine = str_replace(['{event.number}', '{event.title}'], [
             (string) $task->number,
@@ -405,7 +405,7 @@ final class ScriptsRootStateTest extends EngineTestCase
         $open = str_replace('{event.title}', $task->title, self::OPEN_LINE);
 
         $this->assertStringContainsString($authorLine, $agentContext);
-        $this->assertContains($open, $this->notificationTextsFor($user->getKey()));
+        $this->assertContains($open, $this->notificationTextsFor($user->actorId()));
     }
 
     public function test_a_question_in_a_chat_gives_its_title_and_moves_the_page_to_that_chat(): void
@@ -435,7 +435,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $address = route('chats.show', $inbox->id);
 
-        $this->assertContains(self::QUESTION_TITLE, $this->notificationTextsFor($user->getKey()));
+        $this->assertContains(self::QUESTION_TITLE, $this->notificationTextsFor($user->actorId()));
 
         Event::assertDispatched(
             ScriptPageOpened::class,
@@ -464,7 +464,7 @@ final class ScriptsRootStateTest extends EngineTestCase
             ),
         );
 
-        $this->assertNotContains(self::QUESTION_TITLE, $this->notificationTextsFor($user->getKey()));
+        $this->assertNotContains(self::QUESTION_TITLE, $this->notificationTextsFor($user->actorId()));
     }
 
     #[TimeLimit(seconds: 10, reason: 'Two agents and their scripts write twenty messages before the chain stops.')]
@@ -486,7 +486,7 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->domain(InboxesApi::class)->send($inbox->id, 'start');
 
         $this->assertCount(1 + ScriptChain::LIMIT * 2, $this->messagesIn($inbox->id));
-        $this->assertCount(1, $this->notificationTextsFor($writer->getKey()));
+        $this->assertCount(1, $this->notificationTextsFor($writer->actorId()));
     }
 
     public function test_a_user_gets_the_scripts_root_alone_while_an_agent_keeps_its_roots(): void
@@ -495,27 +495,27 @@ final class ScriptsRootStateTest extends EngineTestCase
         $agent = $this->agentActor();
 
         $this->assertDatabaseHas('actor_frames', [
-            'actor_id' => $user->getKey(),
+            'actor_id' => $user->actorId(),
             'type' => 'scripts.root',
         ]);
 
         $this->assertDatabaseMissing('actor_frames', [
-            'actor_id' => $user->getKey(),
+            'actor_id' => $user->actorId(),
             'type' => 'agents.messages',
         ]);
 
         $this->assertDatabaseMissing('actor_frames', [
-            'actor_id' => $user->getKey(),
+            'actor_id' => $user->actorId(),
             'type' => 'tasks.root',
         ]);
 
         $this->assertDatabaseHas('actor_frames', [
-            'actor_id' => $agent->getKey(),
+            'actor_id' => $agent->actorId(),
             'type' => 'scripts.root',
         ]);
 
         $this->assertDatabaseHas('actor_frames', [
-            'actor_id' => $agent->getKey(),
+            'actor_id' => $agent->actorId(),
             'type' => 'agents.messages',
         ]);
     }
@@ -542,20 +542,20 @@ final class ScriptsRootStateTest extends EngineTestCase
             toolSummary: None::create(),
         );
 
-        $this->dispatch(new ListenHookCommand($first->getKey(), $stopCall));
-        $this->dispatch(new ListenHookCommand($second->getKey(), $stopCall));
+        $this->dispatch(new ListenHookCommand($first->actorId(), $stopCall));
+        $this->dispatch(new ListenHookCommand($second->actorId(), $stopCall));
 
-        $cleared = $this->dispatch(new ListenHookCommand($first->getKey(), $newCall));
+        $cleared = $this->dispatch(new ListenHookCommand($first->actorId(), $newCall));
 
         $this->assertStringContainsString('stops=0', $cleared->context->getOrElse(''));
 
         $this->assertDatabaseMissing('script_store_values', [
-            'actor_id' => $first->getKey(),
+            'actor_id' => $first->actorId(),
             'name' => 'stops',
         ]);
 
         $this->assertDatabaseHas('script_store_values', [
-            'actor_id' => $second->getKey(),
+            'actor_id' => $second->actorId(),
             'name' => 'stops',
             'value' => '{"value":1}',
         ]);
@@ -581,7 +581,7 @@ final class ScriptsRootStateTest extends EngineTestCase
             toolSummary: None::create(),
         );
 
-        $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
+        $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
 
         $this->assertDatabaseHas('script_store_values', [
             'script_id' => null,
@@ -608,9 +608,9 @@ final class ScriptsRootStateTest extends EngineTestCase
             toolSummary: None::create(),
         );
 
-        $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
+        $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
 
-        $second = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
+        $second = $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
 
         $this->assertStringContainsString('counted=2', $second->context->getOrElse(''));
 
@@ -643,7 +643,7 @@ final class ScriptsRootStateTest extends EngineTestCase
             toolSummary: None::create(),
         );
 
-        $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
+        $response = $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
 
         $this->assertStringContainsString('counted=2', $response->context->getOrElse(''));
 
@@ -681,8 +681,8 @@ final class ScriptsRootStateTest extends EngineTestCase
             toolSummary: None::create(),
         );
 
-        $this->dispatch(new ListenHookCommand($agent->getKey(), $promptCall));
-        $this->dispatch(new ListenHookCommand($agent->getKey(), $promptCall));
+        $this->dispatch(new ListenHookCommand($agent->actorId(), $promptCall));
+        $this->dispatch(new ListenHookCommand($agent->actorId(), $promptCall));
 
         $startCall = new HookCall(
             'SessionStart',
@@ -694,7 +694,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->assertStringContainsString(
             'reviews=2',
-            $this->dispatch(new ListenHookCommand($agent->getKey(), $startCall))->context->getOrElse(''),
+            $this->dispatch(new ListenHookCommand($agent->actorId(), $startCall))->context->getOrElse(''),
         );
 
         $this->assertDatabaseHas('script_store_values', [
@@ -745,7 +745,7 @@ final class ScriptsRootStateTest extends EngineTestCase
             toolSummary: None::create(),
         );
 
-        $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
+        $response = $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
 
         $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context->getOrElse(''));
     }
@@ -769,7 +769,7 @@ final class ScriptsRootStateTest extends EngineTestCase
             toolSummary: None::create(),
         );
 
-        $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
+        $response = $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
 
         $this->assertNotSame(self::SAMPLE_READ_THE_DIFF, $response->context->getOrElse(''));
     }
@@ -791,7 +791,7 @@ final class ScriptsRootStateTest extends EngineTestCase
             toolSummary: None::create(),
         );
 
-        $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
+        $response = $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
 
         $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context->getOrElse(''));
     }
@@ -801,7 +801,7 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->agentActor();
-        $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.PromptSubmitted AS hook\n  IF actor.type IS \"Journal.Actors.Scope.Agent\" AND actor.id IS \"{$agent->getKey()}\"\n    SEND \"Read the diff.\"\n  END\nEND\n";
+        $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.PromptSubmitted AS hook\n  IF actor.type IS \"Journal.Actors.Scope.Agent\" AND actor.id IS \"{$agent->actorId()}\"\n    SEND \"Read the diff.\"\n  END\nEND\n";
 
         $this->dispatch(new CreateScriptCommand(None::create(), CreateScriptData::new(name: 'Actor', source: $source)));
 
@@ -813,7 +813,7 @@ final class ScriptsRootStateTest extends EngineTestCase
             toolSummary: None::create(),
         );
 
-        $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
+        $response = $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
 
         $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context->getOrElse(''));
     }
@@ -841,14 +841,14 @@ final class ScriptsRootStateTest extends EngineTestCase
             toolSummary: None::create(),
         );
 
-        $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
+        $response = $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
 
         $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context->getOrElse(''));
     }
 
     public function test_a_stack_saved_before_the_split_gets_its_hook_and_stop_states(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         ActorFrame::query()->forActor($actorId)->forTypes(['scripts.hooks', 'scripts.stop'])->delete();
 

@@ -14,7 +14,7 @@ final class ReserveScratchVolumeTest extends EngineTestCase
 {
     public function test_an_actor_gets_one_volume_however_often_it_is_asked_for(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $this->recordEvents();
 

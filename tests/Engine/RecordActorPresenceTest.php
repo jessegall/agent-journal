@@ -15,7 +15,7 @@ final class RecordActorPresenceTest extends EngineTestCase
 {
     public function test_an_actors_first_sign_brings_it_online(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $this->recordEvents();
 
@@ -31,7 +31,7 @@ final class RecordActorPresenceTest extends EngineTestCase
 
     public function test_a_later_sign_moves_the_time_on_without_raising_the_actor_online_again(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $this->dispatch(new RecordActorPresenceCommand($actorId));
         $this->travel(5)->minutes();

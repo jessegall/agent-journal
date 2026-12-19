@@ -66,7 +66,7 @@ final class RunningWorkReaderTest extends EngineTestCase
         $run = $this->workInRun($actor, '1');
 
         $this->record($run->id, 'PreToolUse', HookResponse::neutral());
-        $this->dispatch(new MarkActorOfflineCommand($actor->getKey()));
+        $this->dispatch(new MarkActorOfflineCommand($actor->actorId()));
 
         $this->assertSame([], $this->app->make(RunningWorkReader::class)->lines());
     }
@@ -77,7 +77,7 @@ final class RunningWorkReaderTest extends EngineTestCase
         $driver = $this->app->make(AccountProviderRegistry::class)->all()[0]->terminalDriver();
 
         $command = new CreateDriverRunCommand(
-            $actor->getKey(),
+            $actor->actorId(),
             '1',
             DriverRun::hashOf(Str::random()),
             $driver,

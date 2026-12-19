@@ -109,7 +109,7 @@ final class ProfileShowPageTest extends EngineTestCase
     public function test_the_preview_shows_what_an_agent_of_the_profile_reads(): void
     {
         $profile = $this->profile();
-        $agent = $this->agentActor()->getKey();
+        $agent = $this->agentActor()->actorId();
 
         $this->domain(ProfilesApi::class)->addAgent($profile->id, $agent);
 
@@ -216,7 +216,7 @@ final class ProfileShowPageTest extends EngineTestCase
      */
     private function behindActor(): string
     {
-        $actorId = $this->agentActor()->getKey();
+        $actorId = $this->agentActor()->actorId();
         $data = CreatePublicationVersionData::new([]);
 
         $this->dispatch(new RecordActorPresenceCommand($actorId));

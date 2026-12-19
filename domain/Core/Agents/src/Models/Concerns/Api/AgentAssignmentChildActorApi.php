@@ -43,7 +43,7 @@ trait AgentAssignmentChildActorApi
      */
     protected function setChildActor(Contracts\Actor $actor): void
     {
-        $this->child_actor_id = $actor->getKey();
+        $this->child_actor_id = $actor->actorId();
     }
 
     /**

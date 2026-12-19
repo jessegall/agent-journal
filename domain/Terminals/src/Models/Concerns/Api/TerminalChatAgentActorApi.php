@@ -43,7 +43,7 @@ trait TerminalChatAgentActorApi
      */
     protected function setAgentActor(Contracts\Actor $actor): void
     {
-        $this->agent_actor_id = $actor->getKey();
+        $this->agent_actor_id = $actor->actorId();
     }
 
     /**

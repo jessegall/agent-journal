@@ -22,10 +22,10 @@ final class NotificationBellPropsDataTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        $this->notificationFor($actor->getKey());
-        $this->notificationFor($actor->getKey());
+        $this->notificationFor($actor->actorId());
+        $this->notificationFor($actor->actorId());
 
-        $read = $this->notificationFor($actor->getKey());
+        $read = $this->notificationFor($actor->actorId());
 
         $this->dispatch(
             new UpdateNotificationCommand([$read->id], UpdateNotificationData::new(status: NotificationStatus::Read)),
@@ -49,7 +49,7 @@ final class NotificationBellPropsDataTest extends EngineTestCase
         $this->get('/notifications')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('unreadNotifications', 0));
 
-        $this->notificationFor($actor->getKey());
+        $this->notificationFor($actor->actorId());
 
         $this->get('/notifications')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('unreadNotifications', 1));

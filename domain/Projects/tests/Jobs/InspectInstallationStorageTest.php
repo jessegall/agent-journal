@@ -120,8 +120,8 @@ final class InspectInstallationStorageTest extends EngineTestCase
 
         $docker = $this->agentsDocker();
         $actor = $this->agentActor();
-        $name = $this->app->make(ScratchVolumeResolver::class)->volumeOf($actor->getKey());
-        $agent = $this->domain(AgentsApi::class)->findMany(AgentFilters::forActors($actor->getKey()))->sole();
+        $name = $this->app->make(ScratchVolumeResolver::class)->volumeOf($actor->actorId());
+        $agent = $this->domain(AgentsApi::class)->findMany(AgentFilters::forActors($actor->actorId()))->sole();
 
         $this->inspection();
         $this->assertDatabaseCount('unused_volumes', 0);
@@ -131,7 +131,7 @@ final class InspectInstallationStorageTest extends EngineTestCase
         $this->inspection();
 
         $volume = UnusedVolume::query()->sole();
-        $agentName = $this->app->make(ActorNameReader::class)->nameOf($actor->getKey());
+        $agentName = $this->app->make(ActorNameReader::class)->nameOf($actor->actorId());
 
         $this->assertSame($name, $volume->name);
         $this->assertSame(VolumeFault::AgentDeleted, $volume->fault);

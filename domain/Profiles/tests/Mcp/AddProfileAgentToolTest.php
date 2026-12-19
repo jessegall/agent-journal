@@ -24,12 +24,12 @@ final class AddProfileAgentToolTest extends EngineTestCase
 
         JournalServer::tool(AddProfileAgentTool::class, [
             'profile' => $profile->id,
-            'actor' => $agent->getKey(),
+            'actor' => $agent->actorId(),
         ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('agent_profiles', [
             'profile_id' => $profile->id,
-            'actor_id' => $agent->getKey(),
+            'actor_id' => $agent->actorId(),
         ]);
     }
 
@@ -43,9 +43,9 @@ final class AddProfileAgentToolTest extends EngineTestCase
 
         JournalServer::tool(AddProfileAgentTool::class, [
             'profile' => $hidden->id,
-            'actor' => $agent->getKey(),
+            'actor' => $agent->actorId(),
         ])->assertHasErrors([__('profiles.refused.added_to_hidden')]);
 
-        $this->assertDatabaseMissing('agent_profiles', ['actor_id' => $agent->getKey()]);
+        $this->assertDatabaseMissing('agent_profiles', ['actor_id' => $agent->actorId()]);
     }
 }

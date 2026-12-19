@@ -26,7 +26,7 @@ final class ActAsDriverRunTest extends EngineTestCase
 
     public function test_a_run_s_token_reaches_the_journal_s_tools(): void
     {
-        $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), '01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
+        $this->dispatch(new CreateDriverRunCommand($this->actor()->actorId(), '01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
 
         $this->withToken(self::TOKEN)->postJson('/agent/mcp/v1', self::LIST_TOOLS)
             ->assertOk()
@@ -37,7 +37,7 @@ final class ActAsDriverRunTest extends EngineTestCase
     {
         $this->withExceptionHandling();
 
-        $run = $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), '01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
+        $run = $this->dispatch(new CreateDriverRunCommand($this->actor()->actorId(), '01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
 
         $bodies = [
             '/agent/mcp/v1' => self::LIST_TOOLS,
@@ -62,7 +62,7 @@ final class ActAsDriverRunTest extends EngineTestCase
     public function test_a_run_is_refused_at_the_address_of_another_program(): void
     {
         $this->withExceptionHandling();
-        $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), '01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
+        $this->dispatch(new CreateDriverRunCommand($this->actor()->actorId(), '01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
 
         $this->withToken(self::TOKEN)->postJson('/hooks/codex', ['hook_event_name' => 'SessionStart'])->assertUnauthorized();
     }

@@ -19,8 +19,8 @@ final class PublishAgentFilesTest extends EngineTestCase
     {
         Bus::fake([InstallAgentPublication::class]);
 
-        $actorId = $this->actor()->getKey();
-        $neverStarted = $this->newActor()->getKey();
+        $actorId = $this->actor()->actorId();
+        $neverStarted = $this->newActor()->actorId();
         $data = CreatePublicationVersionData::new([]);
 
         $this->dispatch(new CreatePublicationVersionCommand($actorId, 0, $data));

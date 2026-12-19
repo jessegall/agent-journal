@@ -28,7 +28,7 @@ final class CreateProjectCheckoutTest extends EngineTestCase
 
     public function test_the_project_folder_is_given_and_prepared_after_the_commit(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
         $project = $this->readyProject();
 
         $checkout = $this->createCheckoutFor($project, FolderMode::ProjectFolder);
@@ -101,7 +101,7 @@ final class CreateProjectCheckoutTest extends EngineTestCase
             new CreateStorageLockCommand(
                 $project->id,
                 $project->getFolderStorage()->id,
-                $this->newActor()->getKey(),
+                $this->newActor()->actorId(),
                 CreateStorageLockData::new('Ada'),
             ),
         );

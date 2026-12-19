@@ -92,7 +92,7 @@ final class SwitchProjectStorageTest extends EngineTestCase
         $data = CreateStorageLockData::new('Ada');
 
         $this->dispatch(
-            new CreateStorageLockCommand($project->id, $folder->id, $this->newActor()->getKey(), $data),
+            new CreateStorageLockCommand($project->id, $folder->id, $this->newActor()->actorId(), $data),
         );
 
         $this->expectExceptionObject(ProjectRefused::folderLockedBy('Ada'));

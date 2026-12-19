@@ -30,7 +30,7 @@ final class OpenScriptPageTest extends EngineTestCase
 
         Event::assertDispatched(ScriptPageOpened::class, fn (
             ScriptPageOpened $opened,
-        ): bool => $opened->userId === $user->getKey()
+        ): bool => $opened->userId === $user->actorId()
             && $opened->address === self::ADDRESS);
     }
 

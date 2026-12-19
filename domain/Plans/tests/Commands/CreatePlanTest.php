@@ -18,7 +18,7 @@ final class CreatePlanTest extends EngineTestCase
     {
         $this->recordEvents();
 
-        $authenticatedActorId = $this->actor()->getKey();
+        $authenticatedActorId = $this->actor()->actorId();
 
         $first = $this->dispatch(new CreatePlanCommand(CreatePlanData::new('Ship it', 'Release 6.')));
 

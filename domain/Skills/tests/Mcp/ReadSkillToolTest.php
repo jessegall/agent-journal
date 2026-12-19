@@ -42,7 +42,7 @@ final class ReadSkillToolTest extends EngineTestCase
 
         $this->assertDatabaseHas('skill_readers', [
             'skill_id' => $skill->id,
-            'actor_id' => $actor->getKey(),
+            'actor_id' => $actor->actorId(),
         ]);
     }
 

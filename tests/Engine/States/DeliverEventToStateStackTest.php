@@ -44,7 +44,7 @@ final class DeliverEventToStateStackTest extends TestDomainTestCase
 
         $this->app->make(RootStatePusher::class)->handle($actor);
 
-        return $actor->getKey();
+        return $actor->actorId();
     }
 
     /**

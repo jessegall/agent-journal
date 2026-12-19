@@ -73,7 +73,7 @@ final class ChatActivityPageTest extends EngineTestCase
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
         $reason = 'tasks-refused';
-        $origin = new RunOrigin($runId, $actor->getKey(), InboxSubject::of($chat->id));
+        $origin = new RunOrigin($runId, $actor->actorId(), InboxSubject::of($chat->id));
 
         $this->useTool($runId, 'mcp__journal__tasks_create', ToolType::Journal, 'Fix the socket');
 

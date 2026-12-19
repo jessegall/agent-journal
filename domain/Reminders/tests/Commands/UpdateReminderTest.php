@@ -41,7 +41,7 @@ final class UpdateReminderTest extends EngineTestCase
     public function test_an_ended_reminder_stays_ended(): void
     {
         $reminder = $this->reminder();
-        $actor = $this->actor()->getKey();
+        $actor = $this->actor()->actorId();
 
         $this->dispatch(
             new UpdateReminderCommand($reminder->id, UpdateReminderData::fromReminderStatus(ReminderStatus::Done)),

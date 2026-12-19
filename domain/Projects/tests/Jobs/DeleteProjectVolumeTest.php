@@ -98,7 +98,7 @@ final class DeleteProjectVolumeTest extends EngineTestCase
         $docker = $this->agentsDocker();
         $copy = $this->readyCopy($project, $docker);
         $data = CreateStorageLockData::new('Ada');
-        $actorId = $this->newActor()->getKey();
+        $actorId = $this->newActor()->actorId();
 
         $this->dispatch(new CreateStorageLockCommand($project->id, $copy->id, $actorId, $data));
 

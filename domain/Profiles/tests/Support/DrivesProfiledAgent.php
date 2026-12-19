@@ -66,7 +66,7 @@ trait DrivesProfiledAgent
     {
         $profile = $this->profile($values);
 
-        $this->dispatch(new AddProfileAgentCommand($profile->id, $this->agent->getKey()));
+        $this->dispatch(new AddProfileAgentCommand($profile->id, $this->agent->actorId()));
 
         return $profile;
     }
@@ -78,7 +78,7 @@ trait DrivesProfiledAgent
     {
         $call = new HookCall('PostToolUse', [], ToolType::Write, ['src/Task.php'], toolName: new Some('Edit'));
 
-        $this->dispatch(new ListenHookCommand($this->agent->getKey(), $call));
+        $this->dispatch(new ListenHookCommand($this->agent->actorId(), $call));
     }
 
     /**
@@ -86,9 +86,9 @@ trait DrivesProfiledAgent
      */
     private function recordChange(): void
     {
-        $event = new FileChangesRecorded('run', $this->agent->getKey(), 'inbox:chat');
+        $event = new FileChangesRecorded('run', $this->agent->actorId(), 'inbox:chat');
 
-        $this->dispatch(new ListenEventCommand($this->agent->getKey(), $event));
+        $this->dispatch(new ListenEventCommand($this->agent->actorId(), $event));
     }
 
     /**
@@ -103,9 +103,9 @@ trait DrivesProfiledAgent
 
         $runner = $actor ?? $this->agent;
 
-        $this->app->make(ShellSegmentCache::class)->register($runner->getKey(), (string) Str::ulid(), [$segment]);
+        $this->app->make(ShellSegmentCache::class)->register($runner->actorId(), (string) Str::ulid(), [$segment]);
 
-        $this->dispatch(new ListenEventCommand($this->agent->getKey(), new ShellSegmentStopped($segment->id, $exitCode)));
+        $this->dispatch(new ListenEventCommand($this->agent->actorId(), new ShellSegmentStopped($segment->id, $exitCode)));
     }
 
     /**
@@ -115,7 +115,7 @@ trait DrivesProfiledAgent
     {
         $call = new HookCall('Stop', [], ToolType::Other);
 
-        return $this->dispatch(new ListenHookCommand($this->agent->getKey(), $call));
+        return $this->dispatch(new ListenHookCommand($this->agent->actorId(), $call));
     }
 
     /**
@@ -130,6 +130,6 @@ trait DrivesProfiledAgent
     {
         $call = new HookCall('PreToolUse', [], $type, $files, toolName: new Some($toolName));
 
-        return $this->dispatch(new ListenHookCommand($this->agent->getKey(), $call));
+        return $this->dispatch(new ListenHookCommand($this->agent->actorId(), $call));
     }
 }

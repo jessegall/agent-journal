@@ -37,7 +37,7 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
 
     public function test_a_separate_copy_is_cloned_into_its_volume_on_a_new_branch_and_confirmed(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
         $project = $this->readyProject();
         $checkout = $this->createCheckoutFor($project, FolderMode::SeparateCopy);
         $branch = $this->branchOf($project, $actorId);

@@ -18,7 +18,7 @@ final readonly class ProfileInstructionFilter implements InstructionFilter
     public function refusedKeys(Actor $actor): array
     {
         return Profile::query()
-            ->forAgent($actor->getKey())
+            ->forAgent($actor->actorId())
             ->option()
             ->map(static fn (Profile $profile): array => $profile->excluded_instructions)
             ->getOrElse([]);

@@ -156,7 +156,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SequentialR
 
         $message->save();
 
-        $writerId = $actor->getKey();
+        $writerId = $actor->actorId();
         $repliesToMessageId = $repliesTo->map(self::idOf(...));
 
         $message->raise(new MessageCreated(
@@ -216,7 +216,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SequentialR
 
         $this->createReader($actor);
 
-        $this->raise(new MessageRead($this->inbox_id, $this->id, $actor->getKey()));
+        $this->raise(new MessageRead($this->inbox_id, $this->id, $actor->actorId()));
     }
 
     /**
@@ -234,7 +234,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SequentialR
         foreach ($messages as $message) {
             $reader = [
                 'message_id' => $message->id,
-                'actor_id' => $actor->getKey(),
+                'actor_id' => $actor->actorId(),
             ];
 
             $readers[] = $reader;
@@ -244,7 +244,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SequentialR
                 'first_read_at' => Date::now(),
             ];
 
-            $message->raise(new MessageRead($message->inbox_id, $message->id, $actor->getKey()));
+            $message->raise(new MessageRead($message->inbox_id, $message->id, $actor->actorId()));
         }
 
         new MessageReader()->newQuery()->fillAndInsert($readers);
@@ -263,7 +263,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SequentialR
 
         $this->readingsBy($actor)->delete();
 
-        $this->raise(new MessageReaderRemoved($this->inbox_id, $this->id, $actor->getKey()));
+        $this->raise(new MessageReaderRemoved($this->inbox_id, $this->id, $actor->actorId()));
     }
 
     /**
@@ -281,7 +281,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SequentialR
             $this->receiptOf($actor)->acknowledge();
         }
 
-        $this->raise(new MessageReactionAdded($this->inbox_id, $this->id, $actor->getKey(), $data->reaction));
+        $this->raise(new MessageReactionAdded($this->inbox_id, $this->id, $actor->actorId(), $data->reaction));
     }
 
     /**
@@ -292,7 +292,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SequentialR
         $removed = $this->reactionsFrom($actor, $data->reaction)->delete();
 
         if ($removed > 0) {
-            $this->raise(new MessageReactionRemoved($this->inbox_id, $this->id, $actor->getKey(), $data->reaction));
+            $this->raise(new MessageReactionRemoved($this->inbox_id, $this->id, $actor->actorId(), $data->reaction));
         }
     }
 
@@ -453,7 +453,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SequentialR
      */
     public function isWrittenBy(Actor $actor): bool
     {
-        return $this->actor_id === $actor->getKey();
+        return $this->actor_id === $actor->actorId();
     }
 
     /**
@@ -551,7 +551,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SequentialR
     #[Scope]
     protected function unreadFirstFor(Builder $query, Actor $actor): void
     {
-        $actorId = $actor->getKey();
+        $actorId = $actor->actorId();
 
         $readings = $query->getQuery()->newQuery()->from('message_readers')
             ->whereColumn('message_readers.message_id', 'unread.id')
@@ -598,7 +598,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SequentialR
     #[Scope]
     protected function writtenByOthersThan(Builder $query, Actor $actor): void
     {
-        $query->whereNot('actor_id', $actor->getKey());
+        $query->whereNot('actor_id', $actor->actorId());
     }
 
     /**
@@ -650,7 +650,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SequentialR
     {
         $memberships = $query->getQuery()->getConnection()->table('inbox_members')
             ->whereColumn('inbox_members.inbox_id', 'messages.inbox_id')
-            ->where('inbox_members.actor_id', $actor->getKey())
+            ->where('inbox_members.actor_id', $actor->actorId())
             ->whereColumn('inbox_members.created_at', '<=', 'messages.created_at');
 
         $query->whereExists($memberships);
@@ -665,7 +665,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SequentialR
     #[Scope]
     protected function unreadBy(Builder $query, Actor $actor): void
     {
-        $actorId = $actor->getKey();
+        $actorId = $actor->actorId();
 
         $query->where('actor_id', '!=', $actorId)
             ->whereDoesntHave('readers', static fn (Builder $readers) => $readers->where('actor_id', $actorId));

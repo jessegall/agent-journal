@@ -38,7 +38,7 @@ final readonly class ProfileScriptBinding implements ScriptBinding
     #[Override]
     public function recordsOf(Actor $actor): array
     {
-        $profile = $this->profiles->findMany(ProfileFilters::forAgent($actor->getKey()));
+        $profile = $this->profiles->findMany(ProfileFilters::forAgent($actor->actorId()));
 
         return $profile->map(self::referenceOf(...))->values()->all();
     }

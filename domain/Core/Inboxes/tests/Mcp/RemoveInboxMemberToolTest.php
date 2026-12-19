@@ -22,9 +22,9 @@ final class RemoveInboxMemberToolTest extends EngineTestCase
 
         JournalServer::tool(RemoveInboxMemberTool::class, [
             'inbox' => $inbox->id,
-            'member' => $member->getKey(),
+            'member' => $member->actorId(),
         ])->assertHasNoErrors();
 
-        $this->assertDatabaseMissing('inbox_members', ['actor_id' => $member->getKey()]);
+        $this->assertDatabaseMissing('inbox_members', ['actor_id' => $member->actorId()]);
     }
 }

@@ -35,7 +35,7 @@ final class DuplicateProfileTest extends EngineTestCase
 
         $this->dispatch(new UpdateProfileCommand($profile->id, $data));
 
-        $profiles->addAgent($profile->id, $this->agentActor()->getKey());
+        $profiles->addAgent($profile->id, $this->agentActor()->actorId());
 
         $this->recordEvents();
 

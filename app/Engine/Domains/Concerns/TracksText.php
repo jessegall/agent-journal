@@ -36,6 +36,6 @@ trait TracksText
 
         $actor = Container::getInstance()->make(CurrentActor::class)->actor();
 
-        $this->text_actor_id = new Some($actor->getKey());
+        $this->text_actor_id = new Some($actor->actorId());
     }
 }

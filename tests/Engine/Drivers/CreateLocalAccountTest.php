@@ -33,7 +33,7 @@ final class CreateLocalAccountTest extends EngineTestCase
         $account = Account::query()->findOrFail($accountId);
 
         $this->assertEquals(new ClaudeAccountProvider(), $account->provider);
-        $this->assertSame($actor->getKey(), $account->actor_id->get());
+        $this->assertSame($actor->actorId(), $account->actor_id->get());
         $this->assertRaised(AccountCreated::class);
     }
 }

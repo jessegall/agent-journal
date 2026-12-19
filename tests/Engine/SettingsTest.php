@@ -16,7 +16,7 @@ final class SettingsTest extends TestDomainTestCase
     public function test_a_setting_returns_its_default_its_value_and_its_default_again(): void
     {
         $settings = $this->app->make(Settings::class);
-        $actor = $this->actor()->getKey();
+        $actor = $this->actor()->actorId();
 
         $this->assertSame('Box', $settings->valueOf('boxes.label_prefix'));
 
@@ -29,7 +29,7 @@ final class SettingsTest extends TestDomainTestCase
 
     public function test_an_undeclared_key_and_a_wrong_type_are_refused(): void
     {
-        $actor = $this->actor()->getKey();
+        $actor = $this->actor()->actorId();
 
         $this->assertThrows(fn () => $this->dispatch(new UpdateSettingCommand('nothing.here', 'x')), SettingRefused::class);
         $this->assertThrows(fn () => $this->dispatch(new UpdateSettingCommand('boxes.label_prefix', 3)), SettingRefused::class);

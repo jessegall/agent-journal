@@ -29,7 +29,7 @@ final class UpdatePlanTest extends EngineTestCase
     public function test_an_ended_plan_stays_ended(): void
     {
         $plan = $this->plan();
-        $actor = $this->actor()->getKey();
+        $actor = $this->actor()->actorId();
 
         $this->recordEvents();
 

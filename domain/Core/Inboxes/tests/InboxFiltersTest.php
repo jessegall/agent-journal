@@ -114,7 +114,7 @@ final class InboxFiltersTest extends EngineTestCase
         $inbox = $inboxes->create(label: 'Talk', members: [$actor]);
         $found = $inboxes->findOrFail($inbox->id, InboxFilters::all()->withMembers());
 
-        $this->assertSame([$actor->getKey()], $found->memberActorIds());
+        $this->assertSame([$actor->actorId()], $found->memberActorIds());
 
         $this->expectException(RelationNotSelected::class);
 

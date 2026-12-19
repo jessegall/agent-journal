@@ -32,7 +32,7 @@ final class ReadMessageToolTest extends EngineTestCase
 
         $this->assertDatabaseHas('message_readers', [
             'message_id' => $message->id,
-            'actor_id' => $actor->getKey(),
+            'actor_id' => $actor->actorId(),
         ]);
     }
 

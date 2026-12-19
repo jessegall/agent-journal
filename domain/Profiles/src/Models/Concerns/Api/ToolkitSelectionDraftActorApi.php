@@ -44,7 +44,7 @@ trait ToolkitSelectionDraftActorApi
     protected function setDraftActor(Contracts\Actor|Option $actor): void
     {
         $this->draft_actor_id = Option::ensure($actor)
-            ->map(static fn (Contracts\Actor $given): string => $given->getKey())
+            ->map(static fn (Contracts\Actor $given): string => $given->actorId())
             ->getOrElse(null);
     }
 

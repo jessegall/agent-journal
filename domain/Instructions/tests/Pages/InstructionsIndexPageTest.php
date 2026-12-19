@@ -57,9 +57,9 @@ final class InstructionsIndexPageTest extends EngineTestCase
             ->where('frame.dialogs.0.dialog.key', DialogReferenceData::to(InstructionPreviewData::class)->key)
             ->missing('preview'));
 
-        $this->get("/instructions?agent={$grace->getKey()}")->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get("/instructions?agent={$grace->actorId()}")->assertInertia(fn (AssertableInertia $page) => $page
             ->reloadOnly('preview', fn (AssertableInertia $reload) => $reload
-                ->where('preview.agentId', $grace->getKey())
+                ->where('preview.agentId', $grace->actorId())
                 ->where('preview.agents', fn (
                     Collection $agents,
                 ): bool => $agents->pluck('label')->sort()->values()->all() === ['Ada', 'Grace'])
@@ -67,7 +67,7 @@ final class InstructionsIndexPageTest extends EngineTestCase
                 ->where('preview.pieces.0.label', 'Access')
                 ->where('preview.pieces.0.source', __('core.instructions.section.journal'))));
 
-        $this->assertNotSame($ada->getKey(), $grace->getKey());
+        $this->assertNotSame($ada->actorId(), $grace->actorId());
     }
 
     /**
@@ -80,7 +80,7 @@ final class InstructionsIndexPageTest extends EngineTestCase
 
         $this->dispatch(
             new CreateAgentCommand(
-                $agent->getKey(),
+                $agent->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: $name),
             ),

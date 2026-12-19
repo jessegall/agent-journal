@@ -30,7 +30,7 @@ final class ActorStoreNode extends StoreNode
     #[Override]
     public function actorIdFor(Actor $actor): Option
     {
-        return new Some($actor->getKey());
+        return new Some($actor->actorId());
     }
 
     /**

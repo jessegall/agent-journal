@@ -24,7 +24,7 @@ final class DockerFilePublisherTest extends EngineTestCase
 
         config(['journal.publishing.root' => $root]);
 
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
         $publisher = $this->app->make(FilePublisher::class);
         $folder = $publisher->folderOf($actorId);
 

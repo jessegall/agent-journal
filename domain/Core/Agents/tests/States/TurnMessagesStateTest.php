@@ -163,7 +163,7 @@ final class TurnMessagesStateTest extends EngineTestCase
         $this->startTurnIn($this->inboxId);
 
         $this->write($this->inboxId);
-        $this->dispatch(new RemoveInboxMemberCommand($this->inboxId, $this->agent->getKey()));
+        $this->dispatch(new RemoveInboxMemberCommand($this->inboxId, $this->agent->actorId()));
 
         $response = $this->listen(HookType::StopRequested);
 
@@ -180,7 +180,7 @@ final class TurnMessagesStateTest extends EngineTestCase
     {
         $this->dispatch(
             new CreateDriverRunCommand(
-                $this->agent->getKey(),
+                $this->agent->actorId(),
                 $inboxId,
                 DriverRun::hashOf('token'),
                 StreamJsonDriver::class,
@@ -216,7 +216,7 @@ final class TurnMessagesStateTest extends EngineTestCase
 
         return $this->asActor(
             $this->agent,
-            fn () => $this->dispatch(new ListenHookCommand($this->agent->getKey(), $call)),
+            fn () => $this->dispatch(new ListenHookCommand($this->agent->actorId(), $call)),
         );
     }
 

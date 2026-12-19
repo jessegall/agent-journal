@@ -37,7 +37,7 @@ final class UpdateTaskTest extends EngineTestCase
     public function test_an_ended_task_keeps_its_outcome_and_only_reopens(): void
     {
         $task = $this->task();
-        $actor = $this->actor()->getKey();
+        $actor = $this->actor()->actorId();
 
         $data = UpdateTaskData::new(status: TaskStatus::Completed, outcome: 'Fixed.');
 

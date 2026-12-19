@@ -187,7 +187,7 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     {
         $this->assertNotMember($actor);
         $this->createMember($actor);
-        $this->raise(new InboxMemberAdded($this->id, $actor->getKey()));
+        $this->raise(new InboxMemberAdded($this->id, $actor->actorId()));
     }
 
     /**
@@ -197,7 +197,7 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     {
         $this->assertMember($actor);
         $this->members()->forActor($actor)->delete();
-        $this->raise(new InboxMemberRemoved($this->id, $actor->getKey()));
+        $this->raise(new InboxMemberRemoved($this->id, $actor->actorId()));
     }
 
     /**
@@ -263,7 +263,7 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     public function addTaggedReply(Actor $actor, Message $target, CreateMessageData $data): Message
     {
         foreach ($target->firstRepliesBy($actor) as $reply) {
-            $this->raise(new TaggedReplyDropped($this->id, $target->id, $target->number, $actor->getKey()));
+            $this->raise(new TaggedReplyDropped($this->id, $target->id, $target->number, $actor->actorId()));
 
             return $reply;
         }
@@ -516,7 +516,7 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     public function assertMember(Actor $actor): void
     {
         if (! $this->hasMember($actor)) {
-            throw InboxRefused::notMember($this->id, $actor->getKey());
+            throw InboxRefused::notMember($this->id, $actor->actorId());
         }
     }
 
@@ -526,7 +526,7 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     private function assertNotMember(Actor $actor): void
     {
         if ($this->hasMember($actor)) {
-            throw InboxRefused::alreadyMember($this->id, $actor->getKey());
+            throw InboxRefused::alreadyMember($this->id, $actor->actorId());
         }
     }
 
@@ -537,7 +537,7 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
      */
     private function membershipOf(Actor $actor): InboxMember
     {
-        return $this->firstMembershipsOf($actor)->getOrThrow(InboxRefused::notMember($this->id, $actor->getKey()));
+        return $this->firstMembershipsOf($actor)->getOrThrow(InboxRefused::notMember($this->id, $actor->actorId()));
     }
 
     /**
@@ -594,7 +594,7 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     #[Scope]
     protected function withMember(Builder $query, Actor $actor): void
     {
-        $query->whereHas('members', static fn (Builder $members) => $members->where('actor_id', $actor->getKey()));
+        $query->whereHas('members', static fn (Builder $members) => $members->where('actor_id', $actor->actorId()));
     }
 
     /**
@@ -629,7 +629,7 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     protected function shownTo(Builder $query, Actor $actor): void
     {
         $query->whereHas('members', static fn (Builder $members) => $members
-            ->where('actor_id', $actor->getKey())
+            ->where('actor_id', $actor->actorId())
             ->where('is_hidden', false));
     }
 

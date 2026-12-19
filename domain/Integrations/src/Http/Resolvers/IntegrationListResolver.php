@@ -63,7 +63,7 @@ final readonly class IntegrationListResolver implements PageResolver
     {
         $key = $this->request->listKey();
 
-        if ($account->actor_id !== $this->current->actor()->getKey()) {
+        if ($account->actor_id !== $this->current->actor()->actorId()) {
             throw new NotFoundHttpException();
         }
 

@@ -32,7 +32,7 @@ final class RecordAgentSessionTest extends EngineTestCase
 
         $session = AgentSession::query()->firstOrFail();
 
-        $this->assertSame([$actor->getKey(), StreamJsonDriver::class, 'session-one', 1], [
+        $this->assertSame([$actor->actorId(), StreamJsonDriver::class, 'session-one', 1], [
             $session->actor_id,
             $session->driver,
             $session->provider_session_id,
@@ -62,7 +62,7 @@ final class RecordAgentSessionTest extends EngineTestCase
         $runId = $this->runWith($actor, StreamJsonDriver::class);
 
         $this->dispatch(new EndDriverRunCommand($runId));
-        $this->dispatch(new RecordAgentSessionCommand($actor->getKey(), StreamJsonDriver::class, 'after-end', $runId));
+        $this->dispatch(new RecordAgentSessionCommand($actor->actorId(), StreamJsonDriver::class, 'after-end', $runId));
 
         $this->assertTrue(AgentSession::query()->firstOrFail()->program_image->isEmpty());
 
@@ -91,7 +91,7 @@ final class RecordAgentSessionTest extends EngineTestCase
      */
     private function runWith(Actor $actor, string $driver): string
     {
-        $command = new CreateDriverRunCommand($actor->getKey(), 'session', DriverRun::hashOf(Str::random()), $driver, workingFolder: None::create(), programImage: new Some($this->receipt()));
+        $command = new CreateDriverRunCommand($actor->actorId(), 'session', DriverRun::hashOf(Str::random()), $driver, workingFolder: None::create(), programImage: new Some($this->receipt()));
 
         return $this->dispatch($command)->id;
     }

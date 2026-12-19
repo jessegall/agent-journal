@@ -111,6 +111,6 @@ final class MessageReaction extends ChildModel
     #[Scope]
     protected function forActorAndReaction(Builder $query, Actor $actor, Reaction $reaction): void
     {
-        $query->where('actor_id', $actor->getKey())->where('reaction', $reaction->value);
+        $query->where('actor_id', $actor->actorId())->where('reaction', $reaction->value);
     }
 }

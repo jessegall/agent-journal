@@ -58,7 +58,7 @@ final class SkillsIndexPageTest extends EngineTestCase
             ->where('pendingAction.dialog.key', DialogReferenceData::to(PublicationReviewData::class)->key)
             ->reloadOnly('review', fn (AssertableInertia $reload) => $reload
                 ->has('review.agents', 1)
-                ->where('review.agents.0.actorId', $actor->getKey())
+                ->where('review.agents.0.actorId', $actor->actorId())
                 ->where('review.agents.0.files.0.path', 'skills/deploy/SKILL.md')
                 ->has('review.publish')));
     }

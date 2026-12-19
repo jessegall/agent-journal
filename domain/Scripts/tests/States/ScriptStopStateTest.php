@@ -65,24 +65,24 @@ final class ScriptStopStateTest extends EngineTestCase
         $call = new HookCall('Stop', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
         $firstStops = [
-            $this->dispatch(new ListenHookCommand($first->getKey(), $call)),
-            $this->dispatch(new ListenHookCommand($first->getKey(), $call)),
-            $this->dispatch(new ListenHookCommand($first->getKey(), $call)),
+            $this->dispatch(new ListenHookCommand($first->actorId(), $call)),
+            $this->dispatch(new ListenHookCommand($first->actorId(), $call)),
+            $this->dispatch(new ListenHookCommand($first->actorId(), $call)),
         ];
 
-        $this->dispatch(new ListenHookCommand($second->getKey(), $call));
+        $this->dispatch(new ListenHookCommand($second->actorId(), $call));
 
         $this->assertNotSame(HookDecision::Deny, $firstStops[1]->decision);
         $this->assertSame(HookDecision::Deny, $firstStops[2]->decision);
 
         $this->assertDatabaseHas('script_store_values', [
-            'actor_id' => $first->getKey(),
+            'actor_id' => $first->actorId(),
             'name' => 'stops',
             'value' => '{"value":3}',
         ]);
 
         $this->assertDatabaseHas('script_store_values', [
-            'actor_id' => $second->getKey(),
+            'actor_id' => $second->actorId(),
             'name' => 'stops',
             'value' => '{"value":1}',
         ]);
@@ -111,7 +111,7 @@ final class ScriptStopStateTest extends EngineTestCase
 
         $this->dispatch(new RecordFileChangesCommand($runId, RecordFileChangesData::new($changes)));
 
-        $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $this->stopCall()));
+        $response = $this->dispatch(new ListenHookCommand($agent->actorId(), $this->stopCall()));
         $given = $response->context->getOrElse('').$response->reason->getOrElse('');
 
         $orderLine = str_replace('{file}', 'app/Order.php', self::LOOK_AGAIN);
@@ -136,7 +136,7 @@ final class ScriptStopStateTest extends EngineTestCase
 
         $this->openRunOf($agent);
 
-        $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $this->stopCall()));
+        $response = $this->dispatch(new ListenHookCommand($agent->actorId(), $this->stopCall()));
 
         $this->assertNotSame(HookDecision::Deny, $response->decision);
         $this->assertTrue($response->context->isEmpty());
@@ -152,8 +152,8 @@ final class ScriptStopStateTest extends EngineTestCase
         $this->dispatch(new CreateScriptCommand(None::create(), CreateScriptData::new(name: 'Tests', source: $source)));
 
         $call = new HookCall('Stop', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
-        $first = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
-        $second = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
+        $first = $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
+        $second = $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
 
         $this->assertSame(HookDecision::Deny, $first->decision);
         $this->assertNotSame(HookDecision::Deny, $second->decision);
@@ -165,7 +165,7 @@ final class ScriptStopStateTest extends EngineTestCase
     private function openRunOf(ActorContract $agent): string
     {
         $command = new CreateDriverRunCommand(
-            $agent->getKey(),
+            $agent->actorId(),
             'stop',
             DriverRun::hashOf('token'),
             StreamJsonDriver::class,

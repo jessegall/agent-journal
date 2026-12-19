@@ -20,7 +20,7 @@ final class CreateMemoryTest extends EngineTestCase
     {
         $this->recordEvents();
 
-        $authenticatedActorId = $this->actor()->getKey();
+        $authenticatedActorId = $this->actor()->actorId();
 
         $first = $this->dispatch(new CreateMemoryCommand(CreateMemoryData::new(self::SAMPLE_RUN_ONLY_THE, 9)));
 

@@ -86,12 +86,12 @@ final class ProjectFolderSourceTest extends EngineTestCase
         $this->assertSame(ProjectFolderSource::FOLDER, $folder->path);
         $this->assertFalse($this->mountAt($folder, $besidePath)->isReadOnly);
 
-        $this->dispatch(new DeleteStorageLocksCommand($actor->getKey()));
+        $this->dispatch(new DeleteStorageLocksCommand($actor->actorId()));
 
         $this->dispatch(new CreateStorageLockCommand(
             $atlas->id,
             $atlas->getFolderStorage()->id,
-            $this->newActor()->getKey(),
+            $this->newActor()->actorId(),
             CreateStorageLockData::new('Ada'),
         ));
 

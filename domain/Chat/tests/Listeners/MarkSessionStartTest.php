@@ -43,7 +43,7 @@ final class MarkSessionStartTest extends EngineTestCase
 
         $this->dispatch(
             new CreateDriverRunCommand(
-                $agent->getKey(),
+                $agent->actorId(),
                 $inboxId,
                 DriverRun::hashOf(self::TOKEN),
                 driver: StreamJsonDriver::class,
@@ -76,7 +76,7 @@ final class MarkSessionStartTest extends EngineTestCase
 
         $this->dispatch(
             new CreateDriverRunCommand(
-                $agent->getKey(),
+                $agent->actorId(),
                 $inboxId,
                 DriverRun::hashOf(self::TOKEN),
                 driver: StreamJsonDriver::class,
@@ -107,7 +107,7 @@ final class MarkSessionStartTest extends EngineTestCase
 
         $this->dispatch(
             new CreateDriverRunCommand(
-                $agent->getKey(),
+                $agent->actorId(),
                 $inboxId,
                 DriverRun::hashOf(self::TOKEN),
                 driver: StreamJsonDriver::class,
@@ -137,7 +137,7 @@ final class MarkSessionStartTest extends EngineTestCase
 
         $this->dispatch(
             new CreateDriverRunCommand(
-                $agent->getKey(),
+                $agent->actorId(),
                 $inboxId,
                 DriverRun::hashOf(self::TOKEN),
                 driver: StreamJsonDriver::class,
@@ -169,7 +169,7 @@ final class MarkSessionStartTest extends EngineTestCase
 
         $this->dispatch(
             new CreateDriverRunCommand(
-                $agent->getKey(),
+                $agent->actorId(),
                 $inboxId,
                 DriverRun::hashOf(self::TOKEN),
                 driver: StreamJsonDriver::class,

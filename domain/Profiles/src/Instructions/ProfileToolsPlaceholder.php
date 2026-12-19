@@ -43,7 +43,7 @@ final readonly class ProfileToolsPlaceholder implements InstructionPlaceholder
     public function valueFor(Actor $actor): Option
     {
         $names = Profile::query()
-            ->forAgent($actor->getKey())
+            ->forAgent($actor->actorId())
             ->option()
             ->map(self::toolsOf(...))
             ->filter(self::namesAny(...))

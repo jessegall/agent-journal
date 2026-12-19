@@ -19,7 +19,7 @@ final class CreateSkillTest extends EngineTestCase
     {
         $this->recordEvents();
 
-        $authenticatedActorId = $this->actor()->getKey();
+        $authenticatedActorId = $this->actor()->actorId();
 
         $first = $this->dispatch(
             new CreateSkillCommand(CreateSkillData::new('Messages', 'Read before answering messages.', '# Messages')),

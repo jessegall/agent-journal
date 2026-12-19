@@ -21,6 +21,6 @@ final readonly class OpenScriptPageHandler extends CommandHandler
      */
     public function handle(Actor $actor, OpenScriptPageData $data): void
     {
-        $this->events->dispatch(new ScriptPageOpened($actor->getKey(), $data->address));
+        $this->events->dispatch(new ScriptPageOpened($actor->actorId(), $data->address));
     }
 }

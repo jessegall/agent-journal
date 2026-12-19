@@ -697,7 +697,7 @@ final class DriverRun extends RootModel
      */
     private function isActorsOpenRun(Actor $actor, string $driver): bool
     {
-        return ! $this->is_ended && $this->actor_id === $actor->getKey() && $this->driver === $driver;
+        return ! $this->is_ended && $this->actor_id === $actor->actorId() && $this->driver === $driver;
     }
 
     /**

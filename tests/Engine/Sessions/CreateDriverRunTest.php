@@ -18,7 +18,7 @@ final class CreateDriverRunTest extends EngineTestCase
 {
     public function test_a_run_opens_for_the_actor_under_the_hash_of_its_token(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $this->recordEvents();
 

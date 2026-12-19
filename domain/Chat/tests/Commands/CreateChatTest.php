@@ -63,7 +63,7 @@ final class CreateChatTest extends EngineTestCase
         $this->assertSame(self::LABEL, $chat->label);
 
         $this->assertEqualsCanonicalizing(
-            [$viewer->getKey(), $agent->actor_id],
+            [$viewer->actorId(), $agent->actor_id],
             $this->domain(InboxesApi::class)->findOrFail($chat->id, InboxFilters::all()->withMembers())->memberActorIds(),
         );
 
@@ -146,7 +146,7 @@ final class CreateChatTest extends EngineTestCase
 
         $agent = $this->domain(ActorsApi::class)->findOrFail(Agent::query()->firstOrFail()->actor_id);
 
-        $this->assertSame($profile->id, Profile::query()->forAgent($agent->getKey())->sole()->id);
+        $this->assertSame($profile->id, Profile::query()->forAgent($agent->actorId())->sole()->id);
     }
 
     public function test_a_profile_the_journal_uses_itself_is_refused_and_creates_nothing(): void

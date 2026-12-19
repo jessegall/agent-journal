@@ -99,7 +99,7 @@ final class ShellSegmentControllerTest extends EngineTestCase
 
         $other = $this->newActor();
 
-        $this->dispatch(new CreateDriverRunCommand($other->getKey(), 'other', DriverRun::hashOf('other-token'), StreamJsonDriver::class, workingFolder: None::create()));
+        $this->dispatch(new CreateDriverRunCommand($other->actorId(), 'other', DriverRun::hashOf('other-token'), StreamJsonDriver::class, workingFolder: None::create()));
 
         $this->postJson('/shell-segments/'.self::SEGMENT_ID, ['signal' => 'started'], ['Authorization' => 'Bearer other-token'])->assertUnauthorized();
     }
@@ -113,7 +113,7 @@ final class ShellSegmentControllerTest extends EngineTestCase
 
     public function test_a_background_process_reports_only_with_the_token_made_for_it(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $this->app->make(ShellSegmentCache::class)->registerProcess($actorId, 'process_1', 'npm', 'process-token');
 
@@ -155,7 +155,7 @@ final class ShellSegmentControllerTest extends EngineTestCase
      */
     private function runWithSegment(string $segmentId): string
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf(self::TOKEN), StreamJsonDriver::class, workingFolder: None::create()));
 

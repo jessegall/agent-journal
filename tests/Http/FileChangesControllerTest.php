@@ -19,7 +19,7 @@ final class FileChangesControllerTest extends EngineTestCase
 
     public function test_a_scan_report_is_recorded_under_the_run_its_token_names(): void
     {
-        $run = $this->dispatch(new CreateDriverRunCommand($this->actor()->getKey(), 'chat', DriverRun::hashOf(self::TOKEN), StreamJsonDriver::class, workingFolder: None::create()));
+        $run = $this->dispatch(new CreateDriverRunCommand($this->actor()->actorId(), 'chat', DriverRun::hashOf(self::TOKEN), StreamJsonDriver::class, workingFolder: None::create()));
 
         $report = [
             'folder' => '/projects/scratch',

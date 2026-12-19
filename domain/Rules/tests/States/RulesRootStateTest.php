@@ -47,7 +47,7 @@ final class RulesRootStateTest extends EngineTestCase
             toolSummary: None::create(),
         );
 
-        $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
+        $response = $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
 
         $firstLine = __('rules.to_context_line.text', [
             'number' => $first->number,

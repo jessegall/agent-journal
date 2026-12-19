@@ -34,7 +34,7 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
 
         $this->dispatch(
             new CreateAgentCommand(
-                $agent->getKey(),
+                $agent->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
@@ -88,7 +88,7 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
             $inboxes->create(label: "Idle {$number}", members: [$user, $agent]);
         }
 
-        $this->app->make(ReplyAfterCommandsEnded::class)->handle(new ProcessFinished('process', $agent->getKey()));
+        $this->app->make(ReplyAfterCommandsEnded::class)->handle(new ProcessFinished('process', $agent->actorId()));
 
         Queue::assertPushed(
             ReplyToMessage::class,
@@ -107,7 +107,7 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
 
         $this->asActor($fellow, fn () => $inboxes->send($inbox->id, 'Done'));
 
-        $this->app->make(ReplyAfterCommandsEnded::class)->handle(new ProcessFinished('process', $agent->getKey()));
+        $this->app->make(ReplyAfterCommandsEnded::class)->handle(new ProcessFinished('process', $agent->actorId()));
 
         Queue::assertNotPushed(ReplyToMessage::class);
     }
@@ -122,7 +122,7 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
 
         $this->dispatch(
             new CreateAgentCommand(
-                $agent->getKey(),
+                $agent->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),

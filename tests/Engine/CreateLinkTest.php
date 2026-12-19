@@ -15,7 +15,7 @@ final class CreateLinkTest extends EngineTestCase
 {
     public function test_two_records_are_linked_once_either_way(): void
     {
-        $authenticatedActorId = $this->actor()->getKey();
+        $authenticatedActorId = $this->actor()->actorId();
 
         $this->recordEvents();
 

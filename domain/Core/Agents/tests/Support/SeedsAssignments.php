@@ -74,7 +74,7 @@ trait SeedsAssignments
         $type = DriverRunType::Terminal;
 
         $this->dispatch(
-            new CreateDriverRunCommand($actor->getKey(), $inboxId, $tokenHash, AppServerDriver::class, $type),
+            new CreateDriverRunCommand($actor->actorId(), $inboxId, $tokenHash, AppServerDriver::class, $type),
         );
     }
 
@@ -87,7 +87,7 @@ trait SeedsAssignments
 
         return $this->asActor(
             $actor,
-            fn (): HookResponse => $this->dispatch(new ListenHookCommand($actor->getKey(), $call)),
+            fn (): HookResponse => $this->dispatch(new ListenHookCommand($actor->actorId(), $call)),
         );
     }
 
@@ -100,7 +100,7 @@ trait SeedsAssignments
 
         return $this->asActor(
             $actor,
-            fn (): HookResponse => $this->dispatch(new ListenHookCommand($actor->getKey(), $call)),
+            fn (): HookResponse => $this->dispatch(new ListenHookCommand($actor->actorId(), $call)),
         );
     }
 }

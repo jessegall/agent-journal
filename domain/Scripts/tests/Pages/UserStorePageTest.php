@@ -40,7 +40,7 @@ final class UserStorePageTest extends EngineTestCase
         $data = SetScriptStoreValueData::new('visits', StoreValueData::from(['value' => 1]));
 
         $this->dispatch(
-            new SetScriptStoreValueCommand(new Some($script->id), new Some($you->getKey()), None::create(), $data),
+            new SetScriptStoreValueCommand(new Some($script->id), new Some($you->actorId()), None::create(), $data),
         );
 
         $this->dispatch(

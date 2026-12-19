@@ -33,7 +33,7 @@ final class StopRequestedTurnTest extends AgentContainerTestCase
 
     public function test_a_requested_stop_of_a_terminal_run_leaves_the_container_alone(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
         $tokenHash = DriverRun::hashOf('terminal-token');
         $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', $tokenHash, TerminalDriver::class, workingFolder: None::create()));
 

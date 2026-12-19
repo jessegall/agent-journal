@@ -38,7 +38,7 @@ final class HeldNoticesStateTest extends EngineTestCase
 
     public function test_held_work_wakes_the_program_once_and_comes_at_its_next_tool(): void
     {
-        $actorId = $this->agentActor()->getKey();
+        $actorId = $this->agentActor()->actorId();
 
         $data = HoldAgentNoticeData::new('message:7', 'Message 7 waits for you.');
 
@@ -58,7 +58,7 @@ final class HeldNoticesStateTest extends EngineTestCase
 
     public function test_a_wake_the_program_never_took_is_sent_again_after_a_minute(): void
     {
-        $actorId = $this->agentActor()->getKey();
+        $actorId = $this->agentActor()->actorId();
 
         $data = HoldAgentNoticeData::new('message:7', 'Message 7 waits for you.');
 
@@ -88,13 +88,13 @@ final class HeldNoticesStateTest extends EngineTestCase
 
         $data = HoldAgentNoticeData::new("message:{$message->id}", 'A message waits for you.', $inbox->id, 1);
 
-        $this->dispatch(new HoldAgentNoticeCommand($agent->getKey(), $data));
+        $this->dispatch(new HoldAgentNoticeCommand($agent->actorId(), $data));
 
         $state = $this->app->make(StateBuilder::class)->build(HeldNoticesState::class, [
             'heldNotices' => [$data->source => $data->text],
             'heldInboxIds' => [$data->source => $inbox->id],
             'heldVersions' => [$data->source => 1],
-        ], $agent->getKey());
+        ], $agent->actorId());
 
         $refusingState = new BoxValidationState();
 
@@ -119,20 +119,20 @@ final class HeldNoticesStateTest extends EngineTestCase
         $source = "message:{$message->id}";
 
         $this->dispatch(
-            new HoldAgentNoticeCommand($agent->getKey(), HoldAgentNoticeData::new($source, 'Hello', $inbox->id, 1)),
+            new HoldAgentNoticeCommand($agent->actorId(), HoldAgentNoticeData::new($source, 'Hello', $inbox->id, 1)),
         );
 
         $this->dispatch(new UpdateMessageCommand($inbox->id, $message->id, UpdateMessageData::new('Goodbye')));
 
-        $this->asActor($agent, fn (): HookResponse => $this->toolRequestOf($agent->getKey()));
+        $this->asActor($agent, fn (): HookResponse => $this->toolRequestOf($agent->actorId()));
 
         $this->assertSame([$message->id], $inboxes->messageHeaders($unread)->keys()->all());
 
         $this->dispatch(
-            new HoldAgentNoticeCommand($agent->getKey(), HoldAgentNoticeData::new($source, 'Goodbye', $inbox->id, 2)),
+            new HoldAgentNoticeCommand($agent->actorId(), HoldAgentNoticeData::new($source, 'Goodbye', $inbox->id, 2)),
         );
 
-        $response = $this->asActor($agent, fn (): HookResponse => $this->toolRequestOf($agent->getKey()));
+        $response = $this->asActor($agent, fn (): HookResponse => $this->toolRequestOf($agent->actorId()));
 
         $this->assertStringContainsString('Goodbye', $response->context->getOrElse(''));
 
@@ -150,12 +150,12 @@ final class HeldNoticesStateTest extends EngineTestCase
 
         $data = HoldAgentNoticeData::new("message:{$message->id}", 'A message waits for you.', $inbox->id, 1);
 
-        $this->dispatch(new HoldAgentNoticeCommand($agent->getKey(), $data));
+        $this->dispatch(new HoldAgentNoticeCommand($agent->actorId(), $data));
         $this->dispatch(new DeleteMessageCommand($inbox->id, $message->id));
 
         $this->assertStringNotContainsString(
             $data->text,
-            $this->toolRequestOf($agent->getKey())->context->getOrElse(''),
+            $this->toolRequestOf($agent->actorId())->context->getOrElse(''),
         );
     }
 
@@ -170,13 +170,13 @@ final class HeldNoticesStateTest extends EngineTestCase
 
         $data = HoldAgentNoticeData::new("message:{$message->id}", 'A message waits for you.', $inbox->id, 1);
 
-        $this->dispatch(new HoldAgentNoticeCommand($agent->getKey(), $data));
+        $this->dispatch(new HoldAgentNoticeCommand($agent->actorId(), $data));
 
-        $this->dispatch(new RemoveInboxMemberCommand($inbox->id, $agent->getKey()));
+        $this->dispatch(new RemoveInboxMemberCommand($inbox->id, $agent->actorId()));
 
         $this->assertStringNotContainsString(
             $data->text,
-            $this->toolRequestOf($agent->getKey())->context->getOrElse(''),
+            $this->toolRequestOf($agent->actorId())->context->getOrElse(''),
         );
     }
 

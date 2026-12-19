@@ -45,7 +45,7 @@ final readonly class InstructionFileSource implements AgentFileSource
         $pieces = $this->composer->readingOrderFor($request->actor);
 
         if ($request->isAutomatic()) {
-            $textInUse = $this->published->read($request->actor->getKey(), $path);
+            $textInUse = $this->published->read($request->actor->actorId(), $path);
 
             $fileInUse = $textInUse->map(PublishedInstructionFile::fromText(...))
                 ->getOrElse(PublishedInstructionFile::empty());

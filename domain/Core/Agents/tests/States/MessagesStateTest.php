@@ -129,7 +129,7 @@ final class MessagesStateTest extends EngineTestCase
         $this->inboxes()->addReaction($this->inboxId, $agentMessageId, Reaction::ThumbsUp);
 
         $values = [
-            'name' => $this->domain(ActorNameReader::class)->nameOf($this->actor()->getKey()),
+            'name' => $this->domain(ActorNameReader::class)->nameOf($this->actor()->actorId()),
             'reaction' => Reaction::ThumbsUp->value,
             'number' => $number,
         ];
@@ -152,7 +152,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $this->dispatch(
             new CreateAgentCommand(
-                $agentActor->getKey(),
+                $agentActor->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
@@ -166,14 +166,14 @@ final class MessagesStateTest extends EngineTestCase
 
         $question = $inboxes->send($inbox->id, self::QUESTION);
 
-        $replies = $this->messagesWrittenBy($inbox->id, $agentActor->getKey());
+        $replies = $this->messagesWrittenBy($inbox->id, $agentActor->actorId());
 
         $this->assertCount(1, $replies);
         $this->assertSame('apple', $replies[0]->body);
         $this->assertSame($question->id, $replies[0]->repliesToMessageId->get());
 
         $this->assertDatabaseHas('agent_sessions', [
-            'actor_id' => $agentActor->getKey(),
+            'actor_id' => $agentActor->actorId(),
             'driver' => StreamJsonDriver::key(),
         ]);
 
@@ -182,7 +182,7 @@ final class MessagesStateTest extends EngineTestCase
             $inboxes->messageHeaders(MessageFilters::inInbox($inbox->id)->unreadBy($agentActor))->keys()->all(),
         );
 
-        $owed = ActorFrame::query()->forActor($agentActor->getKey())->forTypes(['agents.reply_to_message'])->count();
+        $owed = ActorFrame::query()->forActor($agentActor->actorId())->forTypes(['agents.reply_to_message'])->count();
 
         $this->assertSame(0, $owed);
     }
@@ -206,7 +206,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $this->asActor($agent, fn () => $inboxes->findMessages(MessageFilters::inInbox($inbox->id)->unreadBy($agent)));
 
-        $this->app->call([new ReplyToMessage($agent->getKey(), $inbox->id, $message->id), 'handle']);
+        $this->app->call([new ReplyToMessage($agent->actorId(), $inbox->id, $message->id), 'handle']);
 
         $this->assertSame([], $launcher->starts);
     }
@@ -241,7 +241,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $this->dispatch(new DeleteInboxCommand($inbox->id));
 
-        $this->app->call([new ReplyToMessage($agent->getKey(), $inbox->id, $message->id), 'handle']);
+        $this->app->call([new ReplyToMessage($agent->actorId(), $inbox->id, $message->id), 'handle']);
 
         $this->assertSame([], $launcher->starts);
     }
@@ -263,9 +263,9 @@ final class MessagesStateTest extends EngineTestCase
         $inbox = $inboxes->create(label: 'Talk', members: [$this->actor(), $agent]);
         $message = $inboxes->send($inbox->id, 'Hello');
 
-        $this->dispatch(new RemoveInboxMemberCommand($inbox->id, $agent->getKey()));
+        $this->dispatch(new RemoveInboxMemberCommand($inbox->id, $agent->actorId()));
 
-        $this->app->call([new ReplyToMessage($agent->getKey(), $inbox->id, $message->id), 'handle']);
+        $this->app->call([new ReplyToMessage($agent->actorId(), $inbox->id, $message->id), 'handle']);
 
         $this->assertSame([], $launcher->starts);
     }
@@ -281,7 +281,7 @@ final class MessagesStateTest extends EngineTestCase
         $this->app->instance(ProgramLauncher::class, $launcher);
 
         foreach (array_reverse($messageIds) as $messageId) {
-            $this->app->call([new ReplyToMessage($agent->getKey(), $inboxId, $messageId), 'handle']);
+            $this->app->call([new ReplyToMessage($agent->actorId(), $inboxId, $messageId), 'handle']);
         }
 
         $this->assertCount(1, $launcher->starts);
@@ -296,7 +296,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $replyTargets = array_map(
             static fn (MessageContract $message): string => $message->repliesToMessageId->getOrElse(''),
-            $this->messagesWrittenBy($inboxId, $agent->getKey()),
+            $this->messagesWrittenBy($inboxId, $agent->actorId()),
         );
 
         $this->assertContains($messageIds[1], $replyTargets);
@@ -318,7 +318,7 @@ final class MessagesStateTest extends EngineTestCase
         [$agent, $inboxId, $messageIds] = $this->agentWithTwoMessages();
 
         $this->assertThrows(fn () => $this->app->call([
-            new ReplyToMessage($agent->getKey(), $inboxId, $messageIds[1]),
+            new ReplyToMessage($agent->actorId(), $inboxId, $messageIds[1]),
             'handle',
         ]), RuntimeException::class);
 
@@ -349,9 +349,9 @@ final class MessagesStateTest extends EngineTestCase
             TurnDeliveryStatus::Sending,
         );
 
-        $this->dispatch(new RecordTurnDeliveryCommand($agent->getKey(), $inboxId, $observation));
+        $this->dispatch(new RecordTurnDeliveryCommand($agent->actorId(), $inboxId, $observation));
 
-        $this->app->call([new ReplyToMessage($agent->getKey(), $inboxId, $messageIds[1]), 'handle']);
+        $this->app->call([new ReplyToMessage($agent->actorId(), $inboxId, $messageIds[1]), 'handle']);
 
         $this->assertCount(0, $launcher->starts);
 
@@ -381,7 +381,7 @@ final class MessagesStateTest extends EngineTestCase
             new WorkingLauncher($this->programForTwoMessages($inboxId), $work),
         );
 
-        $this->app->call([new ReplyToMessage($agent->getKey(), $inboxId, $messageIds[0]), 'handle']);
+        $this->app->call([new ReplyToMessage($agent->actorId(), $inboxId, $messageIds[0]), 'handle']);
 
         $waitingIds = $inboxes->messageHeaders(MessageFilters::inInbox($inboxId)->unreadBy($agent))->keys()->all();
 
@@ -428,7 +428,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $this->dispatch(
             new CreateAgentCommand(
-                $agent->getKey(),
+                $agent->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
@@ -452,7 +452,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $this->dispatch(
             new CreateAgentCommand(
-                $agentActor->getKey(),
+                $agentActor->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
@@ -464,7 +464,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $this->travel(1)->seconds();
 
-        $this->dispatch(new AddInboxMemberCommand($inbox->id, $agentActor->getKey()));
+        $this->dispatch(new AddInboxMemberCommand($inbox->id, $agentActor->actorId()));
 
         $quoted = '> Which fruit?'."\n\n".self::QUESTION;
         $prompt = self::presented($inbox->id, 2, $quoted);
@@ -473,7 +473,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $inboxes->send($inbox->id, self::QUESTION, $replied->id);
 
-        $this->assertContains('apple', $this->bodiesWrittenBy($inbox->id, $agentActor->getKey()));
+        $this->assertContains('apple', $this->bodiesWrittenBy($inbox->id, $agentActor->actorId()));
     }
 
     /**

@@ -34,7 +34,7 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
 
         $project = $this->readyProject();
         $agent = $this->newActor();
-        $agentActorId = $agent->getKey();
+        $agentActorId = $agent->actorId();
         $inboxId = $this->domain(InboxesApi::class)->create(label: 'Atlas', members: [$agent])->id;
 
         $event = new ChatStartedInProject(
@@ -61,7 +61,7 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
         $data = CreateStorageLockData::new('Ada');
         $storageId = $project->getFolderStorage()->id;
 
-        $this->dispatch(new CreateStorageLockCommand($project->id, $storageId, $this->newActor()->getKey(), $data));
+        $this->dispatch(new CreateStorageLockCommand($project->id, $storageId, $this->newActor()->actorId(), $data));
 
         $agent = $this->newActor();
         $inboxes = $this->domain(InboxesApi::class);
@@ -69,7 +69,7 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
 
         $event = new ChatStartedInProject(
             $inboxId,
-            $agent->getKey(),
+            $agent->actorId(),
             $project->id,
             new Some(FolderMode::ProjectFolder->value),
         );
@@ -79,7 +79,7 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
         $written = $inboxes->findMessages(MessageFilters::inInbox($inboxId)->last(1))->values()->sole();
 
         $this->assertSame(ProjectRefused::folderLockedBy('Ada')->getMessage(), $written->body);
-        $this->assertSame($agent->getKey(), $written->actorId);
+        $this->assertSame($agent->actorId(), $written->actorId);
         $this->assertSame(0, $project->countCheckouts());
     }
 
@@ -95,7 +95,7 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
 
         $event = new ChatStartedInProject(
             $inboxId,
-            $agent->getKey(),
+            $agent->actorId(),
             $project->id,
             new Some(FolderMode::SeparateCopy->value),
         );

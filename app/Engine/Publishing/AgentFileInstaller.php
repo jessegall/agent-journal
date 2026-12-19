@@ -38,10 +38,10 @@ final readonly class AgentFileInstaller
      */
     public function folderInUseOf(Actor $agent): string
     {
-        $publication = AgentPublication::query()->forActor($agent->getKey())->option();
+        $publication = AgentPublication::query()->forActor($agent->actorId())->option();
 
         if ($publication->filter(self::hasVersionInUse(...))->isDefined()) {
-            return $this->publisher->folderOf($agent->getKey());
+            return $this->publisher->folderOf($agent->actorId());
         }
 
         return $this->install($agent, $publication->map(self::requestNumberOf(...))->getOrElse(0));
@@ -55,17 +55,17 @@ final readonly class AgentFileInstaller
         $files = $this->gatherer->filesFor(PublicationRequest::inMode($agent, $mode));
         $data = CreatePublicationVersionData::new($files);
 
-        $this->publisher->write($agent->getKey(), $data->digest(), $files);
+        $this->publisher->write($agent->actorId(), $data->digest(), $files);
 
-        $command = new CreatePublicationVersionCommand($agent->getKey(), $requestNumber, $data, $mode);
+        $command = new CreatePublicationVersionCommand($agent->actorId(), $requestNumber, $data, $mode);
 
         $this->commands->dispatch($command);
 
-        $lock = $this->cache->lock("publication-select:{$agent->getKey()}", self::SELECT_LOCK_SECONDS);
+        $lock = $this->cache->lock("publication-select:{$agent->actorId()}", self::SELECT_LOCK_SECONDS);
 
-        $lock->block(self::SELECT_LOCK_SECONDS, fn (): Option => $this->selectChosenVersion($agent->getKey()));
+        $lock->block(self::SELECT_LOCK_SECONDS, fn (): Option => $this->selectChosenVersion($agent->actorId()));
 
-        return $this->publisher->folderOf($agent->getKey());
+        return $this->publisher->folderOf($agent->actorId());
     }
 
     /**

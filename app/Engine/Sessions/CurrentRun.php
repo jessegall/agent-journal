@@ -54,7 +54,7 @@ final readonly class CurrentRun
     public function subject(): Option
     {
         $runActorId = $this->context->getHidden(self::ACTOR_ID);
-        $acting = $this->current->acting()->filter(static fn (Actor $actor): bool => $actor->getKey() === $runActorId);
+        $acting = $this->current->acting()->filter(static fn (Actor $actor): bool => $actor->actorId() === $runActorId);
 
         return $acting->flatMap(fn (): Option => Option::fromValue($this->context->getHidden(self::SUBJECT)));
     }
@@ -78,7 +78,7 @@ final readonly class CurrentRun
     private function originOf(string $subject): Option
     {
         $runId = Option::fromValue($this->context->getHidden(self::RUN_ID));
-        $actorId = $this->current->actor()->getKey();
+        $actorId = $this->current->actor()->actorId();
 
         return $runId->map(static fn (string $id): RunOrigin => new RunOrigin($id, $actorId, $subject));
     }

@@ -45,7 +45,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
     {
         parent::setUp();
 
-        $this->actorId = $this->newActor()->getKey();
+        $this->actorId = $this->newActor()->actorId();
     }
 
     public function test_an_agents_turns_run_in_one_container_of_its_provider_that_outlives_each_turn(): void
@@ -132,7 +132,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         );
 
         $codex = new ProgramStartOptions(
-            $this->newActor()->getKey(),
+            $this->newActor()->actorId(),
             'codex',
             ['exec'],
             '/projects/atlas',
@@ -222,7 +222,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $launcher = $this->app->make(DockerProgramLauncher::class);
 
         $scratchStart = new ProgramStartOptions(
-            $actor->getKey(),
+            $actor->actorId(),
             'claude',
             ['--print'],
             '/projects/scratch',
@@ -243,7 +243,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $this->dispatch(new CreateBackgroundProcessCommand($data));
 
         $siteStart = new ProgramStartOptions(
-            $actor->getKey(),
+            $actor->actorId(),
             'claude',
             ['--print'],
             '/projects/site',

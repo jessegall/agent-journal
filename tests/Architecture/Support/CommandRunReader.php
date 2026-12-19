@@ -110,7 +110,7 @@ final class CommandRunReader
     }
 
     /**
-     * A key for a value that names a record by its id, such as $task->id, $taskId or $actor->getKey(); empty for any
+     * A key for a value that names a record by its id, such as $task->id, $taskId or $actor->actorId(); empty for any
      * other value.
      */
     private static function idKeyOf(Expr $value): string
@@ -127,10 +127,10 @@ final class CommandRunReader
         }
 
         $isKey = $value instanceof MethodCall && $value->var instanceof Variable && is_string($value->var->name)
-            && $value->name instanceof Identifier && $value->name->toString() === 'getKey';
+            && $value->name instanceof Identifier && in_array($value->name->toString(), IdParameterReader::ID_METHODS, true);
 
         if ($isKey) {
-            return '$'.$value->var->name.'->getKey()';
+            return '$'.$value->var->name.'->'.$value->name->toString().'()';
         }
 
         return '';

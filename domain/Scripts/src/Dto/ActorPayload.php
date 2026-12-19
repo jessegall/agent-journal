@@ -30,6 +30,6 @@ final class ActorPayload extends JournalDto
      */
     public static function ofActor(Actor $actor, RegisteredScope $type): self
     {
-        return new self($actor->getKey(), $actor->name(), $type->name());
+        return new self($actor->actorId(), $actor->name(), $type->name());
     }
 }

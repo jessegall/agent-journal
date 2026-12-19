@@ -75,7 +75,7 @@ trait SeedsDockerWriters
     {
         $agent = $this->agentActor();
 
-        $this->dispatch(new AddProfileAgentCommand($this->profile($profile)->id, $agent->getKey()));
+        $this->dispatch(new AddProfileAgentCommand($this->profile($profile)->id, $agent->actorId()));
 
         return $agent;
     }
@@ -109,7 +109,7 @@ trait SeedsDockerWriters
 
         config(['journal.accounts.driver_stdio_root' => $stdioRoot]);
 
-        File::ensureDirectoryExists(new AgentContainer($agent->getKey())->sharedFolderIn($stdioRoot));
+        File::ensureDirectoryExists(new AgentContainer($agent->actorId())->sharedFolderIn($stdioRoot));
 
         $this->app->make(DockerProgramLauncher::class)->start($this->startOf($agent));
 
@@ -121,11 +121,11 @@ trait SeedsDockerWriters
      */
     private function startOf(Actor $agent): ProgramStartOptions
     {
-        $folder = Mount::writable("/srv/journal/projects/{$agent->getKey()}", ProjectFolderSource::FOLDER);
+        $folder = Mount::writable("/srv/journal/projects/{$agent->actorId()}", ProjectFolderSource::FOLDER);
         $mask = Mount::mask(ProjectFolderSource::FOLDER.'/.journal/server');
 
         return new ProgramStartOptions(
-            $agent->getKey(),
+            $agent->actorId(),
             'claude',
             ['--print'],
             ProjectFolderSource::FOLDER,
@@ -138,7 +138,7 @@ trait SeedsDockerWriters
      */
     private function grantOf(ProjectCheckout $checkout, string $containerId, Actor $agent): GrantProjectDockerCommand
     {
-        $actorId = $agent->getKey();
+        $actorId = $agent->actorId();
 
         return new GrantProjectDockerCommand($checkout->project_id, $checkout->storage_id, $containerId, $actorId);
     }
@@ -158,6 +158,6 @@ trait SeedsDockerWriters
      */
     private function checkoutOf(Actor $agent): ProjectCheckout
     {
-        return ProjectCheckout::query()->activeOf($agent->getKey())->firstOrFail();
+        return ProjectCheckout::query()->activeOf($agent->actorId())->firstOrFail();
     }
 }

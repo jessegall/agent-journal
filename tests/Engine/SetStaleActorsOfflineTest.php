@@ -39,7 +39,7 @@ final class SetStaleActorsOfflineTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        $this->dispatch(new RecordActorPresenceCommand($actor->getKey()));
+        $this->dispatch(new RecordActorPresenceCommand($actor->actorId()));
 
         return $actor;
     }
@@ -62,6 +62,6 @@ final class SetStaleActorsOfflineTest extends EngineTestCase
 
     private function isOnline(Actor $actor): bool
     {
-        return $this->app->make(PresenceReader::class)->isOnline($actor->getKey());
+        return $this->app->make(PresenceReader::class)->isOnline($actor->actorId());
     }
 }

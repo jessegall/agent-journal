@@ -30,7 +30,7 @@ final class ReadMessageTest extends EngineTestCase
         $this->asActor($reader, fn () => $this->dispatch(new ReadMessageCommand($inbox->id, $message->id)));
 
         $this->assertDatabaseCount('message_readers', 1);
-        $this->assertRaised(MessageRead::class, fn (MessageRead $event) => $event->readerId === $reader->getKey());
+        $this->assertRaised(MessageRead::class, fn (MessageRead $event) => $event->readerId === $reader->actorId());
     }
 
     public function test_someone_outside_the_inbox_reads_it_too(): void
@@ -45,7 +45,7 @@ final class ReadMessageTest extends EngineTestCase
         $this->asActor($stranger, fn () => $this->dispatch(new ReadMessageCommand($inbox->id, $message->id)));
 
         $this->assertDatabaseCount('message_readers', 1);
-        $this->assertRaised(MessageRead::class, fn (MessageRead $event) => $event->readerId === $stranger->getKey());
+        $this->assertRaised(MessageRead::class, fn (MessageRead $event) => $event->readerId === $stranger->actorId());
     }
 
     public function test_a_message_of_another_inbox_is_not_found(): void

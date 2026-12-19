@@ -89,7 +89,7 @@ final class SubagentStateTest extends EngineTestCase
 
         Queue::assertNotPushed(
             ReplyToMessage::class,
-            static fn (ReplyToMessage $reply): bool => $reply->actorId === $parent->getKey(),
+            static fn (ReplyToMessage $reply): bool => $reply->actorId === $parent->actorId(),
         );
     }
 
@@ -129,7 +129,7 @@ final class SubagentStateTest extends EngineTestCase
 
         $this->dispatch(
             new DeleteAgentCommand(
-                $agents->findMany(AgentFilters::forActors($parent->getKey()))->sole()->id,
+                $agents->findMany(AgentFilters::forActors($parent->actorId()))->sole()->id,
                 DeleteAgentData::new(),
             ),
         );
@@ -148,22 +148,22 @@ final class SubagentStateTest extends EngineTestCase
         $agents = $this->domain(AgentsApi::class);
         $triggers = $this->app->make(ReplyTriggerResolver::class);
 
-        $this->assertTrue($triggers->isTriggeredBy($parent->getKey(), $inboxId, $child->getKey()));
+        $this->assertTrue($triggers->isTriggeredBy($parent->actorId(), $inboxId, $child->actorId()));
         $this->assertSame([$briefId], array_column($triggers->triggersFor($child), 'id'));
 
         $this->dispatch(
             new DeleteAgentCommand(
-                $agents->findMany(AgentFilters::forActors($parent->getKey()))->sole()->id,
+                $agents->findMany(AgentFilters::forActors($parent->actorId()))->sole()->id,
                 DeleteAgentData::new(),
             ),
         );
 
-        $this->assertFalse($triggers->isTriggeredBy($parent->getKey(), $inboxId, $child->getKey()));
+        $this->assertFalse($triggers->isTriggeredBy($parent->actorId(), $inboxId, $child->actorId()));
         $this->assertSame([], $triggers->triggersFor($child));
 
         $this->dispatch(
             new CreateAgentCommand(
-                $parent->getKey(),
+                $parent->actorId(),
                 $this->codexAccount('New'),
                 CreateAgentData::new(driver: AppServerDriver::class, model: 'gpt-6-luna', effort: 'low'),
             ),
@@ -176,7 +176,7 @@ final class SubagentStateTest extends EngineTestCase
 
         $this->assertDatabaseMissing('actor_frames', [
             'type' => 'agents.subagent_results',
-            'actor_id' => $parent->getKey(),
+            'actor_id' => $parent->actorId(),
         ]);
     }
 

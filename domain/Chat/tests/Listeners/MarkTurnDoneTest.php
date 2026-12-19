@@ -92,7 +92,7 @@ final class MarkTurnDoneTest extends EngineTestCase
     public function test_a_reply_sent_again_writes_no_second_done_mark(): void
     {
         $runId = $this->startChatRun($this->agent, $this->chatId);
-        $origin = new RunOrigin($runId, $this->agent->getKey(), InboxSubject::of($this->chatId));
+        $origin = new RunOrigin($runId, $this->agent->actorId(), InboxSubject::of($this->chatId));
         $messageId = $this->replyOfTurn($runId, $this->chatId, 'Done it');
 
         $this->app->make(Dispatcher::class)->dispatch(new TurnReplyWritten($this->chatId, $origin, $messageId));
@@ -115,7 +115,7 @@ final class MarkTurnDoneTest extends EngineTestCase
      */
     private function replyOfTurn(string $runId, string $chatId, string $body): string
     {
-        $origin = new RunOrigin($runId, $this->agent->getKey(), InboxSubject::of($this->chatId));
+        $origin = new RunOrigin($runId, $this->agent->actorId(), InboxSubject::of($this->chatId));
 
         return $this->asActor(
             $this->agent,

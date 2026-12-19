@@ -28,7 +28,7 @@ final class AgentsRootStateTest extends EngineTestCase
 
     public function test_an_agent_starts_with_its_shell_line_messages_and_published_text_states(): void
     {
-        $actorId = $this->agentActor()->getKey();
+        $actorId = $this->agentActor()->actorId();
 
         foreach (['agents.shell_line', 'agents.messages', 'agents.published_text'] as $type) {
             $this->assertDatabaseHas('actor_frames', [
@@ -40,7 +40,7 @@ final class AgentsRootStateTest extends EngineTestCase
 
     public function test_a_stack_saved_before_the_split_answers_its_next_hooks_as_before(): void
     {
-        $actorId = $this->agentActor()->getKey();
+        $actorId = $this->agentActor()->actorId();
         $notice = 'message-7-waits';
 
         ActorFrame::query()->forActor($actorId)->forTypes(['agents.published_text'])->delete();
@@ -96,7 +96,7 @@ final class AgentsRootStateTest extends EngineTestCase
 
         $notice = __('agents.states.root.reply_dropped', ['number' => $question->number]);
 
-        $this->assertStringContainsString($notice, $this->toolRequestOf($agent->getKey())->context->getOrElse(''));
+        $this->assertStringContainsString($notice, $this->toolRequestOf($agent->actorId())->context->getOrElse(''));
     }
 
     /**

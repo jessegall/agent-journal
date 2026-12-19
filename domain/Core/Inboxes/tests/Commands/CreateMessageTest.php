@@ -29,7 +29,7 @@ final class CreateMessageTest extends EngineTestCase
         $second = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::new('Two')));
 
         $this->assertSame([1, 2], [$first->number, $second->number]);
-        $this->assertSame($writer->getKey(), $second->actorId);
+        $this->assertSame($writer->actorId(), $second->actorId);
         $this->assertRaised(MessageCreated::class, fn (MessageCreated $event) => $event->number === 2);
     }
 
@@ -47,7 +47,7 @@ final class CreateMessageTest extends EngineTestCase
 
         $message = $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::new('Hi')));
 
-        $this->assertSame($writer->getKey(), $message->actorId);
+        $this->assertSame($writer->actorId(), $message->actorId);
     }
 
     public function test_a_message_that_replies_on_purpose_answers_its_target_for_its_writer(): void
@@ -65,7 +65,7 @@ final class CreateMessageTest extends EngineTestCase
 
         $this->assertDatabaseHas('message_receipts', [
             'message_id' => $question->id,
-            'actor_id' => $writer->getKey(),
+            'actor_id' => $writer->actorId(),
             'reply_id' => $reply->id,
         ]);
 

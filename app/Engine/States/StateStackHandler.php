@@ -99,7 +99,7 @@ abstract readonly class StateStackHandler extends CommandHandler
                 continue;
             }
 
-            $root = $this->builder->build($class, [], $actor->getKey());
+            $root = $this->builder->build($class, [], $actor->actorId());
 
             yield from $this->enterState($actor, $root, $this->pushedUnder(...));
         }
@@ -167,7 +167,7 @@ abstract readonly class StateStackHandler extends CommandHandler
                 continue;
             }
 
-            $started->state->actorId = $actor->getKey();
+            $started->state->actorId = $actor->actorId();
 
             $name = $this->types->nameOf($started->state);
             $values = $this->builder->valuesOf($started->state);
@@ -193,7 +193,7 @@ abstract readonly class StateStackHandler extends CommandHandler
             return;
         }
 
-        $state->actorId = $actor->getKey();
+        $state->actorId = $actor->actorId();
 
         yield from $this->enterState(
             $actor,

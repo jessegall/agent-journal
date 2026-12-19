@@ -33,7 +33,7 @@ final readonly class RecentNotificationItemsDataResolver implements PageResolver
     #[Override]
     public function resolve(): array
     {
-        $actorId = $this->current->actor()->getKey();
+        $actorId = $this->current->actor()->actorId();
         $newest = Notification::query()->addressedTo($actorId)->newestNumberFirst()->limit(self::SHOWN_LIMIT)->get();
 
         return $newest->map(self::itemOf(...))->values()->all();

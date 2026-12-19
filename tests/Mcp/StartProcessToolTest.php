@@ -105,7 +105,7 @@ final class StartProcessToolTest extends AgentContainerTestCase
 
     public function test_a_terminal_agents_process_goes_to_the_waiter_beside_its_chat_and_ends_with_what_it_reported(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
         $token = 'token-of-the-terminal-run';
 
         $command = new CreateDriverRunCommand(

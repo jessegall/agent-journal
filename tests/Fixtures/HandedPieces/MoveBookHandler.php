@@ -16,7 +16,7 @@ final readonly class MoveBookHandler extends CommandHandler
     public function handle(MoveBookCommand $command, Shelf $shelf, Actor $actor, MoveBookData $data): Book
     {
         $width = $this->widths->widthOf($data->row);
-        $shelf->moveBook($data->row, $actor->getKey(), $command->bookId);
+        $shelf->moveBook($data->row, $actor->actorId(), $command->bookId);
         $book = $shelf->getBook($command->bookId);
 
         return $shelf->place($book, $actor, $width, $data);

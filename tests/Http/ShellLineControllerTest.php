@@ -113,7 +113,7 @@ final class ShellLineControllerTest extends EngineTestCase
      */
     private function runWithRewrite(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf(self::TOKEN), StreamJsonDriver::class, workingFolder: None::create()));
 

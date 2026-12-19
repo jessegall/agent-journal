@@ -29,7 +29,7 @@ final class RecordTurnDeliveryTest extends EngineTestCase
 
     public function test_a_delivery_moves_from_sending_to_accepted_one_version_at_a_time(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $this->dispatch(
             new RecordTurnDeliveryCommand($actorId, $this->inboxId(), $this->observed(TurnDeliveryStatus::Sending)),
@@ -49,7 +49,7 @@ final class RecordTurnDeliveryTest extends EngineTestCase
 
     public function test_messages_the_program_refused_wait_again_with_the_reason(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
         $sending = $this->observed(TurnDeliveryStatus::Sending);
 
         $refused = new DeliveryObservation(
@@ -70,7 +70,7 @@ final class RecordTurnDeliveryTest extends EngineTestCase
 
     public function test_an_accepted_delivery_starts_anew_for_a_message_marked_unread_again(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $this->dispatch(
             new RecordTurnDeliveryCommand($actorId, $this->inboxId(), $this->observed(TurnDeliveryStatus::Accepted)),
@@ -88,12 +88,13 @@ final class RecordTurnDeliveryTest extends EngineTestCase
         $reader = $this->actor();
         $writer = $this->newActor();
         $inboxes = $this->domain(InboxesApi::class);
-        $message = $this->asActor($writer, fn () => $inboxes->send($this->inboxId(), 'First'));
+        $sent = $this->asActor($writer, fn () => $inboxes->send($this->inboxId(), 'First'));
+        $message = $this->asActor($writer, fn () => $inboxes->findMessage($sent->id)->get());
         $accepted = $this->observedOf([$message->id], TurnDeliveryStatus::Accepted);
         $unread = MessageFilters::inInbox($this->inboxId())->unreadBy($reader);
 
         $taken = new RecordTurnDeliveryCommand(
-            $reader->getKey(),
+            $reader->actorId(),
             $this->inboxId(),
             $accepted,
             [$message->id => $message->version],
@@ -111,7 +112,7 @@ final class RecordTurnDeliveryTest extends EngineTestCase
 
     public function test_a_retry_holds_only_the_messages_still_waiting(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
         $waitingObservation = $this->observedOf(['message-1', 'message-2'], TurnDeliveryStatus::Waiting);
         $sendingObservation = $this->observedOf(['message-2'], TurnDeliveryStatus::Sending);
 
@@ -123,8 +124,8 @@ final class RecordTurnDeliveryTest extends EngineTestCase
 
     public function test_two_agents_given_the_same_messages_each_keep_their_own_delivery(): void
     {
-        $firstActorId = $this->actor()->getKey();
-        $secondActorId = $this->newActor()->getKey();
+        $firstActorId = $this->actor()->actorId();
+        $secondActorId = $this->newActor()->actorId();
 
         $this->dispatch(
             new RecordTurnDeliveryCommand(
@@ -147,7 +148,7 @@ final class RecordTurnDeliveryTest extends EngineTestCase
 
     public function test_a_taken_batch_keeps_a_waiting_delivery_to_the_messages_it_did_not_take(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
         $waitingObservation = $this->observedOf(['message-1', 'message-2'], TurnDeliveryStatus::Waiting);
         $takenObservation = $this->observedOf(['message-2', 'message-3'], TurnDeliveryStatus::Accepted);
 
@@ -170,7 +171,7 @@ final class RecordTurnDeliveryTest extends EngineTestCase
 
     public function test_a_batch_that_took_every_waiting_message_ends_the_wait(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
         $waitingObservation = $this->observedOf(['message-1'], TurnDeliveryStatus::Waiting);
         $takenObservation = $this->observedOf(['message-1', 'message-2'], TurnDeliveryStatus::Accepted);
 

@@ -24,6 +24,6 @@ trait HasAuthenticatedActor
      */
     public function withAuthenticatedActor(Actor $actor): static
     {
-        return clone ($this, ['authenticatedActorId' => $actor->getKey()]);
+        return clone ($this, ['authenticatedActorId' => $actor->actorId()]);
     }
 }

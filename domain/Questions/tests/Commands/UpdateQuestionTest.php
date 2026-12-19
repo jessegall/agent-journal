@@ -35,7 +35,7 @@ final class UpdateQuestionTest extends EngineTestCase
     public function test_an_ended_question_stays_ended(): void
     {
         $question = $this->question();
-        $actor = $this->actor()->getKey();
+        $actor = $this->actor()->actorId();
 
         $this->dispatch(
             new UpdateQuestionCommand($question->id, UpdateQuestionData::fromQuestionStatus(QuestionStatus::Revoked)),

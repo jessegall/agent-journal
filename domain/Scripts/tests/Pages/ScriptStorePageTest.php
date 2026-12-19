@@ -39,7 +39,7 @@ final class ScriptStorePageTest extends EngineTestCase
         $this->dispatch(
             new SetScriptStoreValueCommand(
                 new Some($script->id),
-                new Some($actor->getKey()),
+                new Some($actor->actorId()),
                 None::create(),
                 self::valueOf('stops', 3),
             ),

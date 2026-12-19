@@ -19,12 +19,12 @@ final class UpdateUnreadNotificationsControllerTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        $this->notificationFor($actor->getKey());
-        $this->notificationFor($actor->getKey());
+        $this->notificationFor($actor->actorId());
+        $this->notificationFor($actor->actorId());
 
         $this->from('/notifications')->post('/notifications/unread')->assertRedirect('/notifications');
 
         $this->assertDatabaseMissing('notifications', ['status' => 'unread']);
-        $this->assertSame(0, Notification::query()->unreadFor($actor->getKey())->count());
+        $this->assertSame(0, Notification::query()->unreadFor($actor->actorId())->count());
     }
 }

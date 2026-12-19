@@ -183,7 +183,7 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
             $this->createReader($actor);
         }
 
-        $this->raise(new SkillRead($this->id, $actor->getKey(), $this->name));
+        $this->raise(new SkillRead($this->id, $actor->actorId(), $this->name));
     }
 
     /**

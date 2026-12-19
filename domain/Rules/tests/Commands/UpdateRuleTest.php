@@ -37,7 +37,7 @@ final class UpdateRuleTest extends EngineTestCase
     public function test_an_ended_rule_stays_ended(): void
     {
         $rule = $this->rule();
-        $actor = $this->actor()->getKey();
+        $actor = $this->actor()->actorId();
 
         $this->dispatch(new UpdateRuleCommand($rule->id, UpdateRuleData::fromRuleStatus(RuleStatus::Refused)));
 

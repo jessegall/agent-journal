@@ -136,7 +136,7 @@ final readonly class SessionRunner
         $newSessionId = (string) Str::uuid();
 
         return new DriverStartOptions(
-            $agent->getKey(),
+            $agent->actorId(),
             $settings->model,
             $settings->workingFolder,
             $newSessionId,
@@ -164,7 +164,7 @@ final readonly class SessionRunner
         Option $programImage = new None(),
     ): DriverRunResource {
         $command = new CreateDriverRunCommand(
-            $agent->getKey(),
+            $agent->actorId(),
             $settings->inboxId,
             DriverRun::hashOf($token),
             $settings->driver,
@@ -275,7 +275,7 @@ final readonly class SessionRunner
      */
     private function recordSession(Actor $agent, SessionSettings $settings, string $sessionId, string $runId): void
     {
-        $agentId = $agent->getKey();
+        $agentId = $agent->actorId();
         $command = new RecordAgentSessionCommand($agentId, $settings->driver, $sessionId, $runId);
 
         $this->commands->dispatch($command);

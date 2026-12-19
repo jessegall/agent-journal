@@ -537,7 +537,7 @@ final class ChatMark extends RootModel
     private function isSameSource(Actor $actor, InboxContract $inbox, MarkWrite $write): bool
     {
         return $this->isOfAction($write->owner, $write->key)
-            && $this->actor_id === $actor->getKey()
+            && $this->actor_id === $actor->actorId()
             && $this->inbox_id === $inbox->id;
     }
 

@@ -76,7 +76,7 @@ final class StopOfflineAgentContainerTest extends EngineTestCase
     public function test_a_command_whose_container_is_gone_keeps_no_agent_online(): void
     {
         $docker = $this->seenDocker();
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $this->startCommandOf($actorId);
         $this->travel(1)->minutes();
@@ -103,7 +103,7 @@ final class StopOfflineAgentContainerTest extends EngineTestCase
 
     private function agentWithContainer(): string
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $this->startContainerOf($actorId);
 

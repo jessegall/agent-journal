@@ -80,7 +80,7 @@ final class CommandBusTest extends TestDomainTestCase
 
     public function test_a_state_of_the_acting_actor_refuses_a_command_before_it_runs(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $this->dispatch(new PushRootStatesCommand($actorId));
 

@@ -55,7 +55,7 @@ final class ReplyToMessageStateTest extends EngineTestCase
     {
         $second = $this->agentActor();
 
-        $this->dispatch(new AddInboxMemberCommand($this->inboxId, $second->getKey()));
+        $this->dispatch(new AddInboxMemberCommand($this->inboxId, $second->actorId()));
 
         $this->write();
 
@@ -87,7 +87,7 @@ final class ReplyToMessageStateTest extends EngineTestCase
     {
         $this->write();
 
-        $this->dispatch(new RemoveInboxMemberCommand($this->inboxId, $this->agent->getKey()));
+        $this->dispatch(new RemoveInboxMemberCommand($this->inboxId, $this->agent->actorId()));
 
         $this->assertSame(0, $this->owedCountOf($this->agent));
     }
@@ -105,7 +105,7 @@ final class ReplyToMessageStateTest extends EngineTestCase
      */
     private function owedCountOf(Actor $agent): int
     {
-        return ActorFrame::query()->forActor($agent->getKey())->forTypes(['agents.reply_to_message'])->count();
+        return ActorFrame::query()->forActor($agent->actorId())->forTypes(['agents.reply_to_message'])->count();
     }
 
     /**

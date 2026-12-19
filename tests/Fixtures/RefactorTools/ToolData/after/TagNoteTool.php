@@ -21,6 +21,6 @@ final class TagNoteTool extends CommandTool
     {
         $data = TagNoteData::from($request);
 
-        return new TagNoteCommand($actor->getKey(), $data);
+        return new TagNoteCommand($actor->actorId(), $data);
     }
 }

@@ -27,7 +27,7 @@ final class ProjectFolderPlaceholderTest extends EngineTestCase
         $tokenHash = DriverRun::hashOf('terminal-token');
         $workingFolder = Some::create(self::MACHINE_FOLDER);
 
-        $this->dispatch(new CreateDriverRunCommand($actor->getKey(), 'chat', $tokenHash, TerminalDriver::class, workingFolder: $workingFolder));
+        $this->dispatch(new CreateDriverRunCommand($actor->actorId(), 'chat', $tokenHash, TerminalDriver::class, workingFolder: $workingFolder));
 
         $this->assertSame(self::MACHINE_FOLDER, $this->app->make(ProjectFolderPlaceholder::class)->valueFor($actor)->get());
     }
@@ -38,7 +38,7 @@ final class ProjectFolderPlaceholderTest extends EngineTestCase
         $tokenHash = DriverRun::hashOf('run-token');
         $workingFolder = Some::create(self::MACHINE_FOLDER);
 
-        $this->dispatch(new CreateDriverRunCommand($actor->getKey(), 'chat', $tokenHash, StreamJsonDriver::class, workingFolder: $workingFolder));
+        $this->dispatch(new CreateDriverRunCommand($actor->actorId(), 'chat', $tokenHash, StreamJsonDriver::class, workingFolder: $workingFolder));
 
         $this->assertTrue($this->app->make(ProjectFolderPlaceholder::class)->valueFor($actor)->isEmpty());
     }

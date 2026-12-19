@@ -37,7 +37,7 @@ final class Lamp extends RootModel
     {
         $lamp = new self();
         $lamp->room_id = $room->id;
-        $lamp->actor_id = $actor->getKey();
+        $lamp->actor_id = $actor->actorId();
         $lamp->shelf_id = $shelf->id;
         $lamp->room_id = $roomId;
         $lamp->save();

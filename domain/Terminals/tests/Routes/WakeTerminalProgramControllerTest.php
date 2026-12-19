@@ -30,7 +30,7 @@ final class WakeTerminalProgramControllerTest extends EngineTestCase
 
     public function test_the_waiter_gets_the_wake_line_once_work_waits_and_nothing_before(): void
     {
-        $actorId = $this->agentActor()->getKey();
+        $actorId = $this->agentActor()->actorId();
 
         $this->dispatch(
             new CreateDriverRunCommand(
@@ -70,7 +70,7 @@ final class WakeTerminalProgramControllerTest extends EngineTestCase
 
     public function test_a_stopped_turn_notifies_the_waiter_to_interrupt_the_program_once(): void
     {
-        $actorId = $this->agentActor()->getKey();
+        $actorId = $this->agentActor()->actorId();
 
         $run = $this->dispatch(
             new CreateDriverRunCommand(

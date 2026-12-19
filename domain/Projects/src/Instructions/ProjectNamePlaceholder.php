@@ -30,7 +30,7 @@ final readonly class ProjectNamePlaceholder implements InstructionPlaceholder
     #[Override]
     public function valueFor(Actor $actor): Option
     {
-        $checkout = ProjectCheckout::query()->activeOf($actor->getKey())->option();
+        $checkout = ProjectCheckout::query()->activeOf($actor->actorId())->option();
 
         return $checkout->map(static fn (ProjectCheckout $active): string => $active->project->name);
     }

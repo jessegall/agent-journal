@@ -23,7 +23,7 @@ final class CreateStorageLockTest extends EngineTestCase
         $this->actor();
 
         $project = $this->readyProject();
-        $writerId = $this->newActor()->getKey();
+        $writerId = $this->newActor()->actorId();
 
         $first = $this->lock($project, $writerId, 'Ada');
         $again = $this->lock($project, $writerId, 'Ada');
@@ -38,11 +38,11 @@ final class CreateStorageLockTest extends EngineTestCase
 
         $project = $this->readyProject();
 
-        $this->lock($project, $this->newActor()->getKey(), 'Ada');
+        $this->lock($project, $this->newActor()->actorId(), 'Ada');
 
         $this->expectExceptionObject(ProjectRefused::folderLockedBy('Ada'));
 
-        $this->lock($project, $this->newActor()->getKey(), 'Grace');
+        $this->lock($project, $this->newActor()->actorId(), 'Grace');
     }
 
     public function test_a_folder_inside_a_locked_folder_is_refused_and_a_folder_beside_it_is_not(): void
@@ -53,15 +53,15 @@ final class CreateStorageLockTest extends EngineTestCase
         $beside = $this->readyProject('/projects/beacon');
         $inner = $this->readyProject('/projects/atlas/web');
 
-        $this->lock($outer, $this->newActor()->getKey(), 'Ada');
+        $this->lock($outer, $this->newActor()->actorId(), 'Ada');
 
-        $besideLock = $this->lock($beside, $this->newActor()->getKey(), 'Grace');
+        $besideLock = $this->lock($beside, $this->newActor()->actorId(), 'Grace');
 
         $this->assertSame('/projects/beacon', $besideLock->location);
 
         $this->expectExceptionObject(ProjectRefused::folderLockedBy('Ada'));
 
-        $this->lock($inner, $this->newActor()->getKey(), 'Linus');
+        $this->lock($inner, $this->newActor()->actorId(), 'Linus');
     }
 
     /**

@@ -91,9 +91,9 @@ final class MemoryRootStateTest extends EngineTestCase
 
         $this->remember($agent, 'Keep the diff small.', 5);
 
-        ActorFrame::query()->forActor($agent->getKey())->forTypes(['memory.work', 'memory.marks'])->delete();
+        ActorFrame::query()->forActor($agent->actorId())->forTypes(['memory.work', 'memory.marks'])->delete();
 
-        ActorFrame::query()->forActor($agent->getKey())->forTypes(['memory.root'])->update(['data' => json_encode([
+        ActorFrame::query()->forActor($agent->actorId())->forTypes(['memory.root'])->update(['data' => json_encode([
             'toolUses' => 0,
             'wasStopRefused' => false,
             'highestPercentPassed' => 55,
@@ -152,6 +152,6 @@ final class MemoryRootStateTest extends EngineTestCase
             toolSummary: None::create(),
         );
 
-        return $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
+        return $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
     }
 }

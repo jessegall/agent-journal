@@ -41,7 +41,7 @@ final class UpdateDocumentTest extends EngineTestCase
     public function test_a_text_change_keeps_a_revision_and_a_status_change_does_not(): void
     {
         $document = $this->document();
-        $authenticatedActorId = $this->actor()->getKey();
+        $authenticatedActorId = $this->actor()->actorId();
         $revisedData = UpdateDocumentData::new(body: self::SAMPLE_DOMAIN_BLUEPRINT_REVISED);
         $settledData = UpdateDocumentData::fromDocumentStatus(DocumentStatus::Settled);
 

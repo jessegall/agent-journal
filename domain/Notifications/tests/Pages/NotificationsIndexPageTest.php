@@ -19,9 +19,9 @@ final class NotificationsIndexPageTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        $this->notificationFor($actor->getKey());
+        $this->notificationFor($actor->actorId());
 
-        $newest = $this->notificationFor($actor->getKey());
+        $newest = $this->notificationFor($actor->actorId());
 
         $this->get('/notifications')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
@@ -32,7 +32,7 @@ final class NotificationsIndexPageTest extends EngineTestCase
 
     public function test_the_landing_counts_the_unread_and_leaves_mark_all_as_read_to_the_header(): void
     {
-        $this->notificationFor($this->actor()->getKey());
+        $this->notificationFor($this->actor()->actorId());
 
         $this->get('/notifications')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.actions.primary.label', __('notifications.actions.label'))
@@ -46,7 +46,7 @@ final class NotificationsIndexPageTest extends EngineTestCase
 
         $other = $this->newActor();
 
-        $this->notificationFor($other->getKey());
+        $this->notificationFor($other->actorId());
 
         $this->get('/notifications')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 0)

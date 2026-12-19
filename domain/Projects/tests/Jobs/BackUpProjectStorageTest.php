@@ -186,7 +186,7 @@ final class BackUpProjectStorageTest extends EngineTestCase
         $storageId = Project::query()->findOrFail($project->id)->getFolderStorage()->id;
         $data = CreateStorageLockData::new('Ada');
 
-        $this->dispatch(new CreateStorageLockCommand($project->id, $storageId, $this->newActor()->getKey(), $data));
+        $this->dispatch(new CreateStorageLockCommand($project->id, $storageId, $this->newActor()->actorId(), $data));
 
         [, $backup] = $this->startedBackupOf($project);
         $docker = $this->agentsDocker();
@@ -210,7 +210,7 @@ final class BackUpProjectStorageTest extends EngineTestCase
 
         $this->expectExceptionObject(ProjectRefused::backupRunning());
 
-        $this->dispatch(new CreateStorageLockCommand($project->id, $storageId, $this->newActor()->getKey(), $data));
+        $this->dispatch(new CreateStorageLockCommand($project->id, $storageId, $this->newActor()->actorId(), $data));
     }
 
     public function test_a_backup_that_breaks_off_on_an_unforeseen_error_goes_on_later_and_says_so(): void

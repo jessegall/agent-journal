@@ -23,7 +23,7 @@ final class CreatePhaseTest extends EngineTestCase
     public function test_phases_line_up_at_the_plan_s_end(): void
     {
         $plan = $this->plan();
-        $actor = $this->actor()->getKey();
+        $actor = $this->actor()->actorId();
 
         $this->recordEvents();
 

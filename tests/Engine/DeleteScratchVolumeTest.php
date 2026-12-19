@@ -48,7 +48,7 @@ final class DeleteScratchVolumeTest extends EngineTestCase
     public function test_the_folder_goes_once_it_holds_what_was_agreed_and_the_next_start_makes_a_new_one(): void
     {
         $docker = $this->dockerWith(self::CONTENTS);
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
         $volume = $this->scratchVolumeOf($actorId);
 
         $this->deleteFolder();
@@ -62,7 +62,7 @@ final class DeleteScratchVolumeTest extends EngineTestCase
     {
         $docker = $this->dockerWith(self::CHANGED_CONTENTS);
 
-        $this->scratchVolumeOf($this->actor()->getKey());
+        $this->scratchVolumeOf($this->actor()->actorId());
 
         $this->assertRefused(ScratchVolumeRefused::filesChangedSinceLooked(), $this->deleteFolder(...));
         $this->assertSame([], $docker->removedVolumes);
@@ -72,7 +72,7 @@ final class DeleteScratchVolumeTest extends EngineTestCase
     public function test_the_folder_of_an_agent_that_still_works_is_kept(): void
     {
         $docker = $this->dockerWith(self::CONTENTS);
-        $volume = $this->scratchVolumeOf($this->actor()->getKey());
+        $volume = $this->scratchVolumeOf($this->actor()->actorId());
 
         $docker->volumesInUse = [$volume];
 
@@ -86,7 +86,7 @@ final class DeleteScratchVolumeTest extends EngineTestCase
 
         $docker = $this->dockerWith(self::CONTENTS);
 
-        $this->scratchVolumeOf($this->actor()->getKey());
+        $this->scratchVolumeOf($this->actor()->actorId());
 
         $this->deleteFolder();
 

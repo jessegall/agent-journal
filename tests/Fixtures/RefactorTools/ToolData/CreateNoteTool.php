@@ -22,6 +22,6 @@ final class CreateNoteTool extends CommandTool
         $title = $request->string('title')->toString();
         $data = CreateNoteData::validateAndCreate(['title' => $title, 'body' => $request->get('body')]);
 
-        return new CreateNoteCommand($actor->getKey(), $data);
+        return new CreateNoteCommand($actor->actorId(), $data);
     }
 }

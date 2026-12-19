@@ -32,7 +32,7 @@ final class DeleteStorageLockOfIdleActorTest extends EngineTestCase
         $this->lockFolderOf($actor);
         $this->dispatch(new EndDriverRunCommand($run->id));
 
-        $this->assertDatabaseMissing('storage_locks', ['actor_id' => $actor->getKey()]);
+        $this->assertDatabaseMissing('storage_locks', ['actor_id' => $actor->actorId()]);
     }
 
     public function test_a_command_that_goes_on_after_the_turn_keeps_the_folder_until_it_finished(): void
@@ -55,11 +55,11 @@ final class DeleteStorageLockOfIdleActorTest extends EngineTestCase
 
         $this->dispatch(new EndDriverRunCommand($run->id));
 
-        $this->assertDatabaseHas('storage_locks', ['actor_id' => $actor->getKey()]);
+        $this->assertDatabaseHas('storage_locks', ['actor_id' => $actor->actorId()]);
 
         $this->dispatch(new FinishProcessCommand($process->id, FinishProcessData::new()));
 
-        $this->assertDatabaseMissing('storage_locks', ['actor_id' => $actor->getKey()]);
+        $this->assertDatabaseMissing('storage_locks', ['actor_id' => $actor->actorId()]);
     }
 
     /**
@@ -71,7 +71,7 @@ final class DeleteStorageLockOfIdleActorTest extends EngineTestCase
         $data = CreateStorageLockData::new($actor->name());
 
         $this->dispatch(
-            new CreateStorageLockCommand($project->id, $project->getFolderStorage()->id, $actor->getKey(), $data),
+            new CreateStorageLockCommand($project->id, $project->getFolderStorage()->id, $actor->actorId(), $data),
         );
     }
 }

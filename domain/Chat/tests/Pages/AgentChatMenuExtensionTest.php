@@ -104,7 +104,7 @@ final class AgentChatMenuExtensionTest extends EngineTestCase
 
         return $this->dispatch(
             new CreateAgentCommand(
-                $participant->getKey(),
+                $participant->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),

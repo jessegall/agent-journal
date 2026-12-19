@@ -29,7 +29,7 @@ final class WriteChatMessageControllerTest extends EngineTestCase
             ->post("/chats/{$chat->id}/messages", ['body' => 'Hello'])
             ->assertRedirect("/chats/{$chat->id}");
 
-        $this->assertSame(['Hello'], $this->bodiesWrittenBy($chat->id, $actor->getKey()));
+        $this->assertSame(['Hello'], $this->bodiesWrittenBy($chat->id, $actor->actorId()));
     }
 
     public function test_files_sent_with_a_message_show_on_it_and_download(): void
@@ -89,7 +89,7 @@ final class WriteChatMessageControllerTest extends EngineTestCase
 
         $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/messages", ['body' => 'First']);
 
-        $firstId = $this->messagesWrittenBy($chat->id, $this->app->make(CurrentActor::class)->actor()->getKey())[0]->id;
+        $firstId = $this->messagesWrittenBy($chat->id, $this->app->make(CurrentActor::class)->actor()->actorId())[0]->id;
 
         $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/messages", [
             'body' => 'Second',

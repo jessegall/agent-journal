@@ -20,7 +20,7 @@ final class CreateNotificationTest extends EngineTestCase
     {
         $this->recordEvents();
 
-        $authenticatedActorId = $this->actor()->getKey();
+        $authenticatedActorId = $this->actor()->actorId();
 
         $first = $this->dispatch(
             new CreateNotificationCommand(

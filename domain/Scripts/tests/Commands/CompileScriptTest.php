@@ -50,7 +50,7 @@ final class CompileScriptTest extends EngineTestCase
 
         $this->assertSame([EchoKeyword::words()], Script::query()->findOrFail($scriptId)->missing);
         $this->assertCount(1, $this->notificationsCreated());
-        $this->assertCount(1, $this->notificationTextsFor($writer->getKey()));
+        $this->assertCount(1, $this->notificationTextsFor($writer->actorId()));
     }
 
     public function test_the_job_leaves_a_script_whose_words_did_not_change(): void

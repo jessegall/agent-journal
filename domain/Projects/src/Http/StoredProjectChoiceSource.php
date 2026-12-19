@@ -467,7 +467,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
     {
         return StorageLock::queryUnder(Project::query())
             ->heldNear($project->checkoutSource())
-            ->heldByOthersThan($actor->getKey())
+            ->heldByOthersThan($actor->actorId())
             ->exists();
     }
 

@@ -35,7 +35,7 @@ final class CreateIntegrationAccountTest extends EngineTestCase
 
         $this->assertDatabaseHas('integration_accounts', [
             'id' => $account->id,
-            'actor_id' => $actor->getKey(),
+            'actor_id' => $actor->actorId(),
         ]);
 
         $this->assertRaised(

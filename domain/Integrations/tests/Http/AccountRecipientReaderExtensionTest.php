@@ -28,7 +28,7 @@ final class AccountRecipientReaderExtensionTest extends EngineTestCase
         $fields = $this->extend($record)->fields;
 
         $this->assertSame([__('integrations.account.recipient')], array_column($fields, 'label'));
-        $this->assertSame($this->app->make(ActorNameReader::class)->nameOf($agent->getKey()), $fields[0]->value);
+        $this->assertSame($this->app->make(ActorNameReader::class)->nameOf($agent->actorId()), $fields[0]->value);
     }
 
     public function test_any_other_record_s_reader_is_left_as_it_is(): void

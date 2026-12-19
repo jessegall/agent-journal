@@ -499,7 +499,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     {
         $this->assertLockableBy($storage, $actor);
 
-        return $this->firstStorageLocksHeldOn($storage->id, $actor->getKey())
+        return $this->firstStorageLocksHeldOn($storage->id, $actor->actorId())
             ->getOrCall(fn (): StorageLock => $this->createStorageLock($storage, $actor, $data));
     }
 
@@ -511,7 +511,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function releaseLocksOf(Actor $actor): array
     {
-        $locks = $this->getStorageLocksOfActor($actor->getKey())->values()->all();
+        $locks = $this->getStorageLocksOfActor($actor->actorId())->values()->all();
 
         foreach ($locks as $lock) {
             $lock->delete();
@@ -626,14 +626,14 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         int $neededBytes,
         Option $parent = new None(),
     ): ProjectCheckout {
-        $this->endCheckoutsOf($actor->getKey());
+        $this->endCheckoutsOf($actor->actorId());
 
         $source = $parent
             ->map(static fn (ProjectCheckout $checkout): ProjectStorage => $checkout->repositoryStorage())
             ->getOrCall($this->checkoutSource(...));
 
         $operation = match ($data->mode) {
-            FolderMode::ProjectFolder => $this->folderCheckoutFor($actor->getKey(), $source),
+            FolderMode::ProjectFolder => $this->folderCheckoutFor($actor->actorId(), $source),
             FolderMode::SeparateCopy => $this->volumeCheckoutFor(
                 $installation,
                 $space,
@@ -1606,13 +1606,13 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     private function assertLockableBy(ProjectStorage $storage, Actor $actor): void
     {
-        if ($this->hasStorageLocksHeldOn($storage->id, $actor->getKey())) {
+        if ($this->hasStorageLocksHeldOn($storage->id, $actor->actorId())) {
             return;
         }
 
         $this->assertNoBackupRunningOn($storage);
 
-        self::assertNotHeldByOthers($storage, $actor->getKey());
+        self::assertNotHeldByOthers($storage, $actor->actorId());
     }
 
     /**

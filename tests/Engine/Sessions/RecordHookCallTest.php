@@ -204,7 +204,7 @@ final class RecordHookCallTest extends EngineTestCase
      */
     private function startRun(DriverRunType $type = DriverRunType::Turn): string
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $command = new CreateDriverRunCommand(
             $actorId,

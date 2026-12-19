@@ -40,7 +40,7 @@ final class DocumentRevisionPageTest extends EngineTestCase
             'revision' => 1,
         ]);
 
-        $name = $this->app->make(ActorNameReader::class)->nameOf($actor->getKey());
+        $name = $this->app->make(ActorNameReader::class)->nameOf($actor->actorId());
 
         $this->get(route('documents.show', $document->id))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.factSections.0.lines.1.href', $first)

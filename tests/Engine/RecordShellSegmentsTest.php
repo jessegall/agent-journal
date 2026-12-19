@@ -21,7 +21,7 @@ final class RecordShellSegmentsTest extends EngineTestCase
 
     public function test_a_tool_calls_segments_are_kept_for_the_actor_none_started(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $segments = [
             WrappedSegmentData::from([

@@ -19,7 +19,7 @@ final class CreateFirstUserTest extends EngineTestCase
 
         $user = $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
 
-        $stored = User::query()->findOrFail($user->getKey());
+        $stored = User::query()->findOrFail($user->actorId());
 
         $this->assertSame(['Ada', 'Lovelace', 'ada@example.com'], [
             $stored->first_name,

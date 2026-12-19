@@ -25,7 +25,7 @@ final class InstallAgentPublicationTest extends EngineTestCase
 
         config(['journal.publishing.root' => $root]);
 
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $this->app->call([new InstallAgentPublication($actorId, 0), 'handle']);
 

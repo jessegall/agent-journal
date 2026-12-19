@@ -27,7 +27,7 @@ final class IndexMemoriesTool extends IndexTool
     #[Override]
     protected function query(Request $request): Builder
     {
-        $actorId = $this->current->actor()->getKey();
+        $actorId = $this->current->actor()->actorId();
 
         return Memory::query()->forActor($actorId)->heaviestFirst();
     }

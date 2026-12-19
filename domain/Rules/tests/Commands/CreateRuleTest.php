@@ -20,7 +20,7 @@ final class CreateRuleTest extends EngineTestCase
     {
         $this->recordEvents();
 
-        $authenticatedActorId = $this->actor()->getKey();
+        $authenticatedActorId = $this->actor()->actorId();
 
         $first = $this->dispatch(new CreateRuleCommand(CreateRuleData::new(self::SAMPLE_WRITE_PLAIN_ENGLISH)));
 

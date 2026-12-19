@@ -20,6 +20,6 @@ final readonly class RootStatePusher
      */
     public function handle(Actor $actor): void
     {
-        $this->commands->dispatchAfterCommit(new PushRootStatesCommand($actor->getKey()));
+        $this->commands->dispatchAfterCommit(new PushRootStatesCommand($actor->actorId()));
     }
 }

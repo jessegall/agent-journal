@@ -17,7 +17,7 @@ final class AgentPublicationTest extends EngineTestCase
 {
     public function test_the_numbers_shown_take_one_read_of_the_version_in_use_and_one_of_the_newest(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $this->dispatch(new CreatePublicationVersionCommand($actorId, 0, self::filesOf('aaaa')));
         $this->dispatch(new CreatePublicationVersionCommand($actorId, 0, self::filesOf('bbbb')));
@@ -36,7 +36,7 @@ final class AgentPublicationTest extends EngineTestCase
 
     public function test_the_files_in_use_come_from_one_read_and_none_before_a_version_is_selected(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
         $reader = $this->app->make(PublishedFileReader::class);
 
         $this->assertTrue($reader->snapshotInUse($actorId)->isEmpty());

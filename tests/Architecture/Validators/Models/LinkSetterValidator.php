@@ -24,6 +24,7 @@ use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\IdParameterReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -53,11 +54,6 @@ final readonly class LinkSetterValidator extends CodeValidator
      * The relation of a child to its root, which gets no setter.
      */
     private const string ROOT_RELATION = 'root';
-
-    /**
-     * The method of a record that gives its id, beside its id property.
-     */
-    private const string KEY_METHOD = 'getKey';
 
     // ----------[ Rule ]----------
 
@@ -325,7 +321,7 @@ final readonly class LinkSetterValidator extends CodeValidator
             && $value->name->toString() === 'id';
 
         $isKeyCall = $value instanceof MethodCall && $value->var instanceof Variable && $value->name instanceof Identifier
-            && $value->name->toString() === self::KEY_METHOD && $value->getArgs() === [];
+            && in_array($value->name->toString(), IdParameterReader::ID_METHODS, true) && $value->getArgs() === [];
 
         return $isIdProperty || $isKeyCall || self::optionIdCallOf($value) !== null;
     }

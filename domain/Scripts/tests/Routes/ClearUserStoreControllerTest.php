@@ -27,7 +27,7 @@ final class ClearUserStoreControllerTest extends EngineTestCase
         $data = SetScriptStoreValueData::new('visits', StoreValueData::from(['value' => 1]));
 
         $this->dispatch(
-            new SetScriptStoreValueCommand(None::create(), new Some($you->getKey()), None::create(), $data),
+            new SetScriptStoreValueCommand(None::create(), new Some($you->actorId()), None::create(), $data),
         );
 
         $this->dispatch(

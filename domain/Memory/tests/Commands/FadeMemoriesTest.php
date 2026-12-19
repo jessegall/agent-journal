@@ -25,7 +25,7 @@ final class FadeMemoriesTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $this->dispatch(new FadeMemoriesCommand($actor->getKey()));
+        $this->dispatch(new FadeMemoriesCommand($actor->actorId()));
 
         $this->assertDatabaseHas('memories', [
             'id' => $heavy->id,
@@ -47,7 +47,7 @@ final class FadeMemoriesTest extends EngineTestCase
         $different = $this->memory($this->actor(), 4);
         $actor = $this->actor();
 
-        $this->dispatch(new FadeMemoriesCommand($actor->getKey()));
+        $this->dispatch(new FadeMemoriesCommand($actor->actorId()));
 
         $this->assertDatabaseHas('memories', [
             'id' => $different->id,

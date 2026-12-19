@@ -104,7 +104,7 @@ final class SkillFileSourceTest extends EngineTestCase
             'path' => '.claude/skills/Code Review/SKILL.md',
         ]);
 
-        $this->get("/instructions?agent={$agent->getKey()}")->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get("/instructions?agent={$agent->actorId()}")->assertInertia(fn (AssertableInertia $page) => $page
             ->reloadOnly('preview', fn (AssertableInertia $reload) => $reload->where('preview.notes', [$note])));
     }
 
@@ -148,14 +148,14 @@ final class SkillFileSourceTest extends EngineTestCase
 
         $deployByItself = $this->bodyOf(
             $published->read(
-                $agent->getKey(),
+                $agent->actorId(),
                 PublicationPath::of(PublicationRoot::ProgramHome, 'skills/deploy/SKILL.md'),
             ),
         );
 
         $reviewByItself = $this->bodyOf(
             $published->read(
-                $agent->getKey(),
+                $agent->actorId(),
                 PublicationPath::of(PublicationRoot::ProgramHome, 'skills/review/SKILL.md'),
             ),
         );
@@ -164,7 +164,7 @@ final class SkillFileSourceTest extends EngineTestCase
 
         $deployByHand = $this->bodyOf(
             $published->read(
-                $agent->getKey(),
+                $agent->actorId(),
                 PublicationPath::of(PublicationRoot::ProgramHome, 'skills/deploy/SKILL.md'),
             ),
         );
@@ -212,16 +212,16 @@ final class SkillFileSourceTest extends EngineTestCase
         $published = $this->app->make(PublishedFileReader::class);
         $deployPath = PublicationPath::of(PublicationRoot::ProgramHome, 'skills/deploy/SKILL.md');
         $reviewPath = PublicationPath::of(PublicationRoot::ProgramHome, 'skills/review/SKILL.md');
-        $deployByItself = $this->bodyOf($published->read($agent->getKey(), $deployPath));
-        $reviewByItself = $published->read($agent->getKey(), $reviewPath);
+        $deployByItself = $this->bodyOf($published->read($agent->actorId(), $deployPath));
+        $reviewByItself = $published->read($agent->actorId(), $reviewPath);
 
         $installer->install($agent, 0);
 
-        $deployByHand = $published->read($agent->getKey(), $deployPath);
+        $deployByHand = $published->read($agent->actorId(), $deployPath);
 
         $installer->install($agent, 0, PublicationMode::Automatically);
 
-        $deployAfterReview = $published->read($agent->getKey(), $deployPath);
+        $deployAfterReview = $published->read($agent->actorId(), $deployPath);
 
         File::deleteDirectory($root);
 
@@ -253,7 +253,7 @@ final class SkillFileSourceTest extends EngineTestCase
 
         $this->dispatch(
             new CreateAgentCommand(
-                $agent->getKey(),
+                $agent->actorId(),
                 $accountId,
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
@@ -302,7 +302,7 @@ final class SkillFileSourceTest extends EngineTestCase
 
         $this->dispatch(
             new CreateAgentCommand(
-                $agent->getKey(),
+                $agent->actorId(),
                 $accountId,
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),

@@ -36,7 +36,7 @@ final class StartConversationTest extends EngineTestCase
             ->findOrFail($conversation->inbox->id, InboxFilters::all()->withMembers())
             ->memberActorIds();
 
-        $this->assertEqualsCanonicalizing([$user->getKey(), $conversation->agentActorId], $members);
+        $this->assertEqualsCanonicalizing([$user->actorId(), $conversation->agentActorId], $members);
 
         $this->assertCount(
             1,

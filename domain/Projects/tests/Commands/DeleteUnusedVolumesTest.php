@@ -29,7 +29,7 @@ final class DeleteUnusedVolumesTest extends EngineTestCase
         $actor = $this->actor();
         $docker = $this->agentsDocker();
         $left = $this->volumeOfInstallation('journal-left');
-        $scratch = $this->dispatch(new ReserveScratchVolumeCommand($actor->getKey()));
+        $scratch = $this->dispatch(new ReserveScratchVolumeCommand($actor->actorId()));
 
         $docker->volumes = [$left];
 

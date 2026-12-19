@@ -29,7 +29,7 @@ final readonly class DraftReader implements DialogDraftReader
     #[Override]
     public function find(Actor $actor, string $id): Option
     {
-        return Draft::query()->ownedBy($actor->getKey())->whereKey($id)->option()->map(self::dialogDraftOf(...));
+        return Draft::query()->ownedBy($actor->actorId())->whereKey($id)->option()->map(self::dialogDraftOf(...));
     }
 
     /**

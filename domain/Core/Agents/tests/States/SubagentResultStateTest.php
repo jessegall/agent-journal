@@ -46,7 +46,7 @@ final class SubagentResultStateTest extends EngineTestCase
 
         $this->assertDatabaseHas('message_readers', [
             'message_id' => $replyId,
-            'actor_id' => $parent->getKey(),
+            'actor_id' => $parent->actorId(),
         ]);
     }
 
@@ -78,7 +78,7 @@ final class SubagentResultStateTest extends EngineTestCase
 
         $this->asActor($child, fn (): string => $this->write($inboxId, self::REPLY));
 
-        $this->dispatch(new RemoveInboxMemberCommand($inboxId, $parent->getKey()));
+        $this->dispatch(new RemoveInboxMemberCommand($inboxId, $parent->actorId()));
 
         $this->openRun($parent, self::INBOX_ID);
 

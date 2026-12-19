@@ -42,7 +42,7 @@ final readonly class IntegrationListReader
         $tool = $service->tool($key);
         $missing = IntegrationAccountRefused::missing($service->name);
 
-        $account = IntegrationAccount::query()->forActor($actor->getKey())->forProvider($provider)->option()
+        $account = IntegrationAccount::query()->forActor($actor->actorId())->forProvider($provider)->option()
             ->getOrThrow($missing);
 
         return $this->itemsOf(IntegrationReadAccess::of($account), $tool, $words);

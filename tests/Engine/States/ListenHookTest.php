@@ -22,7 +22,7 @@ final class ListenHookTest extends TestDomainTestCase
 {
     public function test_the_first_hook_of_an_actor_puts_its_root_state_on_its_stack(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $response = $this->listen($actorId, 'SessionStart');
 
@@ -32,7 +32,7 @@ final class ListenHookTest extends TestDomainTestCase
 
     public function test_the_response_of_the_stack_is_given_back(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $this->listen($actorId, 'SessionStart');
 
@@ -47,7 +47,7 @@ final class ListenHookTest extends TestDomainTestCase
 
     public function test_a_hook_the_journal_does_not_know_gets_a_neutral_response(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $response = $this->listen($actorId, 'NoSuchHook');
 

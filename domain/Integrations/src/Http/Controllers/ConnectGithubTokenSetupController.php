@@ -70,7 +70,7 @@ final readonly class ConnectGithubTokenSetupController
             return None::create();
         }
 
-        $actorId = $this->current->actor()->getKey();
+        $actorId = $this->current->actor()->actorId();
 
         return IntegrationAccount::query()->forActor($actorId)->forProvider(IntegrationManifestData::GITHUB)->option()
             ->map(fn (IntegrationAccount $account): IntegrationAccountResource => $this->commands->dispatch(

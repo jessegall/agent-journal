@@ -28,7 +28,7 @@ final readonly class SubmitAccountLoginCodeController
     public function __invoke(AccountLoginCodeRequest $request): RedirectResponse
     {
         $loginId = $request->recordId();
-        $actorId = $this->current->actor()->getKey();
+        $actorId = $this->current->actor()->actorId();
         $code = $request->code();
 
         $this->commands->dispatch(new SubmitAccountLoginCodeCommand($loginId, $code));

@@ -608,7 +608,7 @@ final class Agent extends RootModel implements ActionableRecord, AddressedRecord
     private static function assertActorFree(Actor $actor): void
     {
         if (self::query()->forActor($actor)->exists()) {
-            throw AgentRefused::actorAlreadyUsed($actor->getKey());
+            throw AgentRefused::actorAlreadyUsed($actor->actorId());
         }
     }
 

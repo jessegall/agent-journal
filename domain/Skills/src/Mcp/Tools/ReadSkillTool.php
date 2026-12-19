@@ -44,7 +44,7 @@ final class ReadSkillTool extends CommandTool
     {
         assert($result instanceof SkillResource);
 
-        $reading = $this->pinnedSkills->readingOf($this->current->actor()->getKey(), $result);
+        $reading = $this->pinnedSkills->readingOf($this->current->actor()->actorId(), $result);
 
         $this->readings->offer($reading);
 

@@ -49,7 +49,7 @@ final class ScriptHooksStateTest extends EngineTestCase
             toolSummary: None::create(),
         );
 
-        $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
+        $response = $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
 
         $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context->getOrElse(''));
     }
@@ -85,7 +85,7 @@ final class ScriptHooksStateTest extends EngineTestCase
                 toolSummary: None::create(),
             );
 
-            $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $callCall));
+            $response = $this->dispatch(new ListenHookCommand($agent->actorId(), $callCall));
             $given .= $response->context->getOrElse('').$response->reason->getOrElse('');
         }
 
@@ -98,7 +98,7 @@ final class ScriptHooksStateTest extends EngineTestCase
             toolSummary: None::create(),
         );
 
-        $given .= $this->dispatch(new ListenHookCommand($agent->getKey(), $nextCall))->context->getOrElse('');
+        $given .= $this->dispatch(new ListenHookCommand($agent->actorId(), $nextCall))->context->getOrElse('');
 
         foreach ($programHooks as $hookType) {
             $this->assertStringContainsString($hookType->name, $given, $hookType->name);

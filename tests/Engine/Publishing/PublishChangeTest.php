@@ -23,7 +23,7 @@ final class PublishChangeTest extends EngineTestCase
     {
         Bus::fake([InstallAgentPublication::class]);
 
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $this->dispatch(
             new CreatePublicationVersionCommand($actorId, 0, CreatePublicationVersionData::new([])),

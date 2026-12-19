@@ -67,7 +67,7 @@ final class ProfileToolkitChoiceSourceTest extends EngineTestCase
 
         $this->agent = $actors->findOrFail($actors->create()->id);
 
-        $this->dispatch(new AddProfileAgentCommand($this->profile->id, $this->agent->getKey()));
+        $this->dispatch(new AddProfileAgentCommand($this->profile->id, $this->agent->actorId()));
     }
 
     public function test_an_agent_starts_on_the_checked_image_of_its_profile_with_the_names_that_passed(): void

@@ -30,7 +30,7 @@ final class StackLockTest extends EngineTestCase
 
         $actor = $this->newRecordActor();
 
-        $this->dispatch(new PushRootStatesCommand($actor->getKey()));
+        $this->dispatch(new PushRootStatesCommand($actor->actorId()));
 
         $database = $this->secondConnection();
 
@@ -62,11 +62,11 @@ final class StackLockTest extends EngineTestCase
 
         new StackLock($database)->acquire($this->strangerActor());
 
-        $this->dispatch(new PushRootStatesCommand($actor->getKey()));
+        $this->dispatch(new PushRootStatesCommand($actor->actorId()));
 
         $database->rollBack();
 
-        $this->assertDatabaseHas('actor_frames', ['actor_id' => $actor->getKey()]);
+        $this->assertDatabaseHas('actor_frames', ['actor_id' => $actor->actorId()]);
     }
 
     /**

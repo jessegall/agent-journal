@@ -74,7 +74,7 @@ final class ComparePublicationTest extends EngineTestCase
      */
     private function published(PublicationMode $mode): array
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $digest = $this->publish($actorId, $mode);
 

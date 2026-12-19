@@ -169,7 +169,7 @@ final class ProfileRootStateTest extends EngineTestCase
         $this->changeFile();
         $this->recordChange();
 
-        $frames = ActorFrame::query()->forActor($this->agent->getKey())->forTypes(['profiles.validate_changes'])->get();
+        $frames = ActorFrame::query()->forActor($this->agent->actorId())->forTypes(['profiles.validate_changes'])->get();
 
         $this->assertCount(1, $frames);
     }

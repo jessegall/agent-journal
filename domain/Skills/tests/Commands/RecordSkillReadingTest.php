@@ -140,7 +140,7 @@ final class RecordSkillReadingTest extends EngineTestCase
 
         $this->assertDatabaseHas('skill_readers', [
             'skill_id' => $skill->id,
-            'actor_id' => $this->agent->getKey(),
+            'actor_id' => $this->agent->actorId(),
         ]);
 
         $this->get("/chats/{$this->chatId}")->assertInertia(

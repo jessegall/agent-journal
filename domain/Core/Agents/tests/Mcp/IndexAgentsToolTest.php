@@ -46,7 +46,7 @@ final class IndexAgentsToolTest extends EngineTestCase
 
         $this->dispatch(
             new CreateAgentCommand(
-                $actor->getKey(),
+                $actor->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: TerminalDriver::class, model: 'haiku', effort: 'low'),
             ),

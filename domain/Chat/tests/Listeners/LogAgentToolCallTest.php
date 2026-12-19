@@ -69,7 +69,7 @@ final class LogAgentToolCallTest extends EngineTestCase
 
         Event::assertDispatched(ChatAgentActivityShown::class, fn (
             ChatAgentActivityShown $shown,
-        ) => $shown->userId === $this->owner->getKey()
+        ) => $shown->userId === $this->owner->actorId()
             && $shown->inboxId === $this->chatId
             && $shown->broadcastWith() === []);
     }
@@ -104,7 +104,7 @@ final class LogAgentToolCallTest extends EngineTestCase
 
         Event::assertNotDispatched(
             ChatAgentActivityShown::class,
-            static fn (ChatAgentActivityShown $shown): bool => $shown->userId === $outsider->getKey(),
+            static fn (ChatAgentActivityShown $shown): bool => $shown->userId === $outsider->actorId(),
         );
     }
 
@@ -198,7 +198,7 @@ final class LogAgentToolCallTest extends EngineTestCase
      */
     private function recentOf(string $runId, string $chatId): array
     {
-        $origin = new RunOrigin($runId, $this->agent->getKey(), InboxSubject::of($chatId));
+        $origin = new RunOrigin($runId, $this->agent->actorId(), InboxSubject::of($chatId));
 
         return $this->app->make(AgentActivityFeed::class)->recentOf($origin);
     }

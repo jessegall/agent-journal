@@ -17,6 +17,6 @@ final readonly class NameReadersHandler extends CommandHandler
      */
     public function handle(array $readers): array
     {
-        return array_map(static fn (Actor $reader) => $reader->getKey(), $readers);
+        return array_map(static fn (Actor $reader) => $reader->actorId(), $readers);
     }
 }

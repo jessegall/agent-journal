@@ -19,10 +19,10 @@ final class CreateInboxToolTest extends EngineTestCase
 
         JournalServer::tool(CreateInboxTool::class, [
             'label' => 'Team',
-            'members' => [$member->getKey()],
+            'members' => [$member->actorId()],
         ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('inboxes', ['label' => 'Team']);
-        $this->assertDatabaseHas('inbox_members', ['actor_id' => $member->getKey()]);
+        $this->assertDatabaseHas('inbox_members', ['actor_id' => $member->actorId()]);
     }
 }

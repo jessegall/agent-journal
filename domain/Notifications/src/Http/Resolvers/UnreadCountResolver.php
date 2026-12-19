@@ -24,6 +24,6 @@ final readonly class UnreadCountResolver implements PageResolver
     #[Override]
     public function resolve(): int
     {
-        return Notification::query()->unreadFor($this->current->actor()->getKey())->count();
+        return Notification::query()->unreadFor($this->current->actor()->actorId())->count();
     }
 }

@@ -98,7 +98,7 @@ final class LogAgentShellSegmentTest extends EngineTestCase
 
         Event::assertDispatched(ChatAgentActivityShown::class, fn (
             ChatAgentActivityShown $shown,
-        ) => $shown->userId === $this->owner->getKey()
+        ) => $shown->userId === $this->owner->actorId()
             && $shown->inboxId === $this->chatId
             && $shown->broadcastWith() === []);
     }
@@ -112,7 +112,7 @@ final class LogAgentShellSegmentTest extends EngineTestCase
             'text' => 'ls',
         ])];
 
-        $this->dispatch(new RecordShellSegmentsCommand($this->agent->getKey(), 'toolu_unknown', 'ls', 'ls', $segments));
+        $this->dispatch(new RecordShellSegmentsCommand($this->agent->actorId(), 'toolu_unknown', 'ls', 'ls', $segments));
 
         $this->dispatch(
             new RecordShellSegmentSignalCommand(
@@ -146,7 +146,7 @@ final class LogAgentShellSegmentTest extends EngineTestCase
         ])];
 
         $this->dispatch(
-            new RecordShellSegmentsCommand($this->agent->getKey(), $request->id, $command, $command, $segments),
+            new RecordShellSegmentsCommand($this->agent->actorId(), $request->id, $command, $command, $segments),
         );
 
         $this->dispatch(
@@ -165,7 +165,7 @@ final class LogAgentShellSegmentTest extends EngineTestCase
      */
     private function recentOf(string $runId): array
     {
-        $origin = new RunOrigin($runId, $this->agent->getKey(), InboxSubject::of($this->chatId));
+        $origin = new RunOrigin($runId, $this->agent->actorId(), InboxSubject::of($this->chatId));
 
         return $this->app->make(AgentActivityFeed::class)->recentOf($origin);
     }

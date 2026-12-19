@@ -139,7 +139,7 @@ final class InstructionComposerTest extends EngineTestCase
 
         $this->dispatch(
             new CreateAgentCommand(
-                $agent->getKey(),
+                $agent->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: $driver, model: 'haiku', effort: 'low', name: 'Ada'),
             ),

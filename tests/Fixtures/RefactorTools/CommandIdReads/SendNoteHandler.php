@@ -28,6 +28,6 @@ final readonly class SendNoteHandler
      */
     private function noteOf(Actor $writer, string $text): string
     {
-        return $writer->getKey().': '.$text;
+        return $writer->actorId().': '.$text;
     }
 }

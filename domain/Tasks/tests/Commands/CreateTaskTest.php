@@ -21,7 +21,7 @@ final class CreateTaskTest extends EngineTestCase
     {
         $this->recordEvents();
 
-        $authenticatedActorId = $this->actor()->getKey();
+        $authenticatedActorId = $this->actor()->actorId();
 
         $first = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(' Fix the socket ', 'It drops.')));
 

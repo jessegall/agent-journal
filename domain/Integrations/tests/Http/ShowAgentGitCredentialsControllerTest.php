@@ -78,7 +78,7 @@ final class ShowAgentGitCredentialsControllerTest extends EngineTestCase
         $agent = $this->agentOfConnectedOwner();
         $chat = $this->domain(InboxesApi::class)->findMany(InboxFilters::forActor($agent))->sole();
 
-        $this->dispatch(new RemoveInboxMemberCommand($chat->id, $agent->getKey()));
+        $this->dispatch(new RemoveInboxMemberCommand($chat->id, $agent->actorId()));
 
         $this->loginResponseFor($agent, 'github.com')->assertNotFound();
     }
@@ -160,7 +160,7 @@ final class ShowAgentGitCredentialsControllerTest extends EngineTestCase
 
         $this->dispatch(
             new CreateDriverRunCommand(
-                $agent->getKey(),
+                $agent->actorId(),
                 'none',
                 $tokenHash,
                 driver: StreamJsonDriver::class,
@@ -185,6 +185,6 @@ final class ShowAgentGitCredentialsControllerTest extends EngineTestCase
      */
     private function tokenOf(Actor $agent): string
     {
-        return self::TOKEN.$agent->getKey();
+        return self::TOKEN.$agent->actorId();
     }
 }

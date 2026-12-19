@@ -22,12 +22,12 @@ final class AddInboxMemberToolTest extends EngineTestCase
 
         JournalServer::tool(AddInboxMemberTool::class, [
             'inbox' => $inbox->id,
-            'member' => $member->getKey(),
+            'member' => $member->actorId(),
         ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('inbox_members', [
             'inbox_id' => $inbox->id,
-            'actor_id' => $member->getKey(),
+            'actor_id' => $member->actorId(),
         ]);
     }
 }

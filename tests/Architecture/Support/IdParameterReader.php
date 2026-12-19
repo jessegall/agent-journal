@@ -29,6 +29,11 @@ use Tests\Support\ScanCache\NodeIndex;
 final readonly class IdParameterReader
 {
     /**
+     * The methods that give the id of a record or of an actor.
+     */
+    public const array ID_METHODS = ['getKey', 'actorId'];
+
+    /**
      * The types of a parameter that can hold an id: a plain value, an Option of one, or none written.
      */
     private const array ID_TYPES = ['', 'string', 'int', 'array', 'Option'];
@@ -100,7 +105,7 @@ final readonly class IdParameterReader
     private static function idColumnOf(Expr $expression): string
     {
         $isIdCall = $expression instanceof MethodCall && $expression->name instanceof Identifier
-            && $expression->name->toString() === 'getKey';
+            && in_array($expression->name->toString(), self::ID_METHODS, true);
 
         if ($isIdCall) {
             return 'getKey()';

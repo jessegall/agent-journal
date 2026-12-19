@@ -43,7 +43,7 @@ trait NativeOccurrenceHostActorApi
      */
     protected function setHostActor(Contracts\Actor $actor): void
     {
-        $this->host_actor_id = $actor->getKey();
+        $this->host_actor_id = $actor->actorId();
     }
 
     /**

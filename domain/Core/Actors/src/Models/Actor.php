@@ -63,7 +63,7 @@ final class Actor extends RootModel implements ApiRecordProvider, Contracts\Acto
 
         $actor->save();
 
-        $actor->raise(new ActorCreated($actor->getKey()));
+        $actor->raise(new ActorCreated($actor->actorId()));
 
         return $actor;
     }
@@ -77,7 +77,7 @@ final class Actor extends RootModel implements ApiRecordProvider, Contracts\Acto
     {
         $this->fillFromData($data);
         $this->save();
-        $this->raise(new ActorUpdated($this->getKey()));
+        $this->raise(new ActorUpdated($this->actorId()));
     }
 
     // ----------[ Getters ]----------
@@ -86,9 +86,9 @@ final class Actor extends RootModel implements ApiRecordProvider, Contracts\Acto
      * {@inheritDoc}
      */
     #[Override]
-    public function getKey(): string
+    public function actorId(): string
     {
-        return (string) parent::getKey();
+        return (string) $this->getKey();
     }
 
     /**

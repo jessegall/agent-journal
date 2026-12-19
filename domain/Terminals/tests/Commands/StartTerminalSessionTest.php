@@ -109,7 +109,7 @@ final class StartTerminalSessionTest extends EngineTestCase
 
         $this->assertDatabaseHas('accounts', [
             'id' => self::LOCAL_ACCOUNT,
-            'actor_id' => $owner->getKey(),
+            'actor_id' => $owner->actorId(),
             'provider' => 'codex',
         ]);
     }
@@ -169,7 +169,7 @@ final class StartTerminalSessionTest extends EngineTestCase
 
         sort($members);
 
-        $expected = [$owner->getKey(), $first->actorId];
+        $expected = [$owner->actorId(), $first->actorId];
 
         sort($expected);
 

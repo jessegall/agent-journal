@@ -219,6 +219,6 @@ final class AccountLogin extends RootModel
     #[Scope]
     protected function forActorNewestFirst(Builder $query, Actor $actor): void
     {
-        $query->where('actor_id', $actor->getKey())->orderByDesc('created_at')->orderByDesc('id');
+        $query->where('actor_id', $actor->actorId())->orderByDesc('created_at')->orderByDesc('id');
     }
 }

@@ -31,8 +31,8 @@ final class TasksRootStateTest extends EngineTestCase
     {
         $agent = $this->agentWithStartedTask();
 
-        $refused = $this->dispatch(new ListenHookCommand($agent->getKey(), $this->stopCall(false)));
-        $passed = $this->dispatch(new ListenHookCommand($agent->getKey(), $this->stopCall(true)));
+        $refused = $this->dispatch(new ListenHookCommand($agent->actorId(), $this->stopCall(false)));
+        $passed = $this->dispatch(new ListenHookCommand($agent->actorId(), $this->stopCall(true)));
 
         $this->assertSame(HookDecision::Deny, $refused->decision);
         $this->assertNotSame(HookDecision::Deny, $passed->decision);
@@ -44,7 +44,7 @@ final class TasksRootStateTest extends EngineTestCase
 
         $agent = $this->agentActor();
 
-        $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $this->stopCall(false)));
+        $response = $this->dispatch(new ListenHookCommand($agent->actorId(), $this->stopCall(false)));
 
         $this->assertNotSame(HookDecision::Deny, $response->decision);
     }
@@ -57,7 +57,7 @@ final class TasksRootStateTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->agentActor();
-        $actor = $this->domain(ActorsApi::class)->findOrFail($agent->getKey());
+        $actor = $this->domain(ActorsApi::class)->findOrFail($agent->actorId());
         $tasks = $this->domain(TasksApi::class);
 
         $task = $this->asActor(

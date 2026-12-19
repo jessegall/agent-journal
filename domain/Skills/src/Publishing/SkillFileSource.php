@@ -131,7 +131,7 @@ final readonly class SkillFileSource implements AgentFileSource
             return array_map(static fn (EditedText $edited): string => $edited->text, $current);
         }
 
-        $actorId = $request->actor->getKey();
+        $actorId = $request->actor->actorId();
 
         return $this->agentEdits->textsGiven($current, $this->publishedSkill($actorId, ?));
     }

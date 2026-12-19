@@ -22,6 +22,6 @@ final class TagNoteTool extends CommandTool
         $isPinned = $request->boolean('pinned');
         $data = TagNoteData::validateAndCreate(['isPinned' => $isPinned]);
 
-        return new TagNoteCommand($actor->getKey(), $data);
+        return new TagNoteCommand($actor->actorId(), $data);
     }
 }

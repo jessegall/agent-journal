@@ -28,7 +28,7 @@ final class AgentsIndexPageTest extends EngineTestCase
 
         $this->dispatch(
             new CreateAgentCommand(
-                $first->getKey(),
+                $first->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
@@ -36,7 +36,7 @@ final class AgentsIndexPageTest extends EngineTestCase
 
         $newest = $this->dispatch(
             new CreateAgentCommand(
-                $second->getKey(),
+                $second->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Grace'),
             ),

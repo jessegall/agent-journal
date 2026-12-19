@@ -108,7 +108,7 @@ final class SaveToolkitSelectionTest extends EngineTestCase
 
         $this->assertSame(1, $selection->applied_version);
         $this->assertNotContains('rg', $selection->applied_keys);
-        $this->assertSame($this->current()->actor()->getKey(), $selection->draft_actor_id->get());
+        $this->assertSame($this->current()->actor()->actorId(), $selection->draft_actor_id->get());
         $this->assertSame(['search@1'], $this->pinsOfChosen($selection->draft->get()->chosen));
 
         $this->save('discard', 2, []);

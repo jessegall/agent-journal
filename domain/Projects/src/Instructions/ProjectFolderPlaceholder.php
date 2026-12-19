@@ -44,9 +44,9 @@ final readonly class ProjectFolderPlaceholder implements InstructionPlaceholder
     #[Override]
     public function valueFor(Actor $actor): Option
     {
-        $run = $this->runs->openRunOfActor($actor->getKey());
+        $run = $this->runs->openRunOfActor($actor->actorId());
         $machineFolder = $run->filterNot(self::worksInAgentContainer(...))->flatMap(self::workingFolderOf(...));
-        $checkout = ProjectCheckout::query()->activeOf($actor->getKey())->option();
+        $checkout = ProjectCheckout::query()->activeOf($actor->actorId())->option();
         $containerFolder = $checkout->map(static fn (): string => ProjectFolderSource::FOLDER);
 
         return $machineFolder->orElse($containerFolder);

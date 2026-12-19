@@ -20,7 +20,7 @@ final class CreateQuestionTest extends EngineTestCase
     {
         $this->recordEvents();
 
-        $authenticatedActorId = $this->actor()->getKey();
+        $authenticatedActorId = $this->actor()->actorId();
 
         $first = $this->dispatch(
             new CreateQuestionCommand(CreateQuestionData::new(self::SAMPLE_WHICH_DATABASE, 'Postgres or SQLite.')),

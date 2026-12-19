@@ -52,7 +52,7 @@ final readonly class WriteQuestionAnswer implements Job
                 ->map(static fn (InboxContract $inbox): array => $inbox->memberActorIds())
                 ->getOrElse([]);
 
-            if (in_array($current->actor()->getKey(), $memberIds, true)) {
+            if (in_array($current->actor()->actorId(), $memberIds, true)) {
                 $chat->writeReply($inboxId, $record, self::messageOf($this->number, $this->answer));
 
                 continue;
@@ -105,6 +105,6 @@ final readonly class WriteQuestionAnswer implements Job
         $members = array_map($actors->actorOf(...), $memberIds);
 
         return Option::fromValue(array_find($members, new UserActorType()->includes(...)))
-            ->map(static fn (Actor $user): string => $user->getKey());
+            ->map(static fn (Actor $user): string => $user->actorId());
     }
 }

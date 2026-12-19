@@ -27,7 +27,7 @@ final readonly class PublishAgentFilesHandler extends CommandHandler
         $publications = [];
 
         foreach ($actors as $actor) {
-            $publication = $existing->get($actor->getKey()) ?? AgentPublication::create($actor);
+            $publication = $existing->get($actor->actorId()) ?? AgentPublication::create($actor);
 
             $publications[] = $publication;
 

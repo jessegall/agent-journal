@@ -19,7 +19,7 @@ trait BelongsToOneActor
      */
     protected function setActor(Actor $actor): void
     {
-        $this->setAttribute('actor_id', $actor->getKey());
+        $this->setAttribute('actor_id', $actor->actorId());
     }
 
     /**
@@ -42,7 +42,7 @@ trait BelongsToOneActor
     #[Scope]
     protected function forActor(Builder $query, Actor $actor): void
     {
-        $query->where('actor_id', $actor->getKey());
+        $query->where('actor_id', $actor->actorId());
     }
 
     /**

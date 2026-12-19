@@ -40,6 +40,6 @@ final class ReadSkillTest extends EngineTestCase
 
         $this->assertSame(self::BODY, $opened->body);
         $this->assertDatabaseCount('skill_readers', 1);
-        $this->assertRaised(SkillRead::class, fn (SkillRead $event) => $event->readerId === $reader->getKey());
+        $this->assertRaised(SkillRead::class, fn (SkillRead $event) => $event->readerId === $reader->actorId());
     }
 }

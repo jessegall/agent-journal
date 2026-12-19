@@ -142,7 +142,7 @@ final class AgentSession extends RootModel
      */
     private function assertShownTo(Actor $actor, SessionVersionData $data): void
     {
-        if ($this->actor_id !== $actor->getKey() || $this->version !== $data->version) {
+        if ($this->actor_id !== $actor->actorId() || $this->version !== $data->version) {
             throw ProgramStartRefused::sessionChanged();
         }
     }

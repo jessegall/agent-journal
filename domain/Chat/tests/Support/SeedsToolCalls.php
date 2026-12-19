@@ -33,7 +33,7 @@ trait SeedsToolCalls
     protected function startChatRun(Actor $actor, string $inboxId, string $token = 'token'): string
     {
         $command = new CreateDriverRunCommand(
-            $actor->getKey(),
+            $actor->actorId(),
             $inboxId,
             DriverRun::hashOf($token),
             StreamJsonDriver::class,

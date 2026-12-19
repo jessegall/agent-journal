@@ -99,7 +99,7 @@ final class MessageTextWriterTest extends EngineTestCase
 
         $this->dispatch(
             new CreateAgentCommand(
-                $agentActor->getKey(),
+                $agentActor->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: $driver, model: 'haiku', effort: 'low', name: 'Ada'),
             ),

@@ -30,7 +30,7 @@ final readonly class UserRecipient implements ScriptRecipient
     #[Override]
     public function includes(Actor $actor): bool
     {
-        return User::query()->whereKey($actor->getKey())->exists();
+        return User::query()->whereKey($actor->actorId())->exists();
     }
 
     #[Override]

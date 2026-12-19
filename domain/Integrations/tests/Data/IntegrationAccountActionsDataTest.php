@@ -22,7 +22,7 @@ final class IntegrationAccountActionsDataTest extends EngineTestCase
 
         $actor = $this->actor();
         $account = IntegrationAccount::query()->findOrFail($this->connectedAccount($actor)->id);
-        $recipient = $this->app->make(ActorNameReader::class)->nameOf($actor->getKey());
+        $recipient = $this->app->make(ActorNameReader::class)->nameOf($actor->actorId());
 
         $actions = IntegrationAccountActionsData::from($account);
 

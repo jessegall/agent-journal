@@ -127,7 +127,7 @@ final readonly class ChatEntryReader
 
         return new ChatEntryFactory(
             $this->authorsOf($actorIds),
-            $viewer->getKey(),
+            $viewer->actorId(),
             $this->chatAgents->isAgentAway($inbox),
             $this->cards->cardsOf($records),
             $this->summaries,
@@ -146,7 +146,7 @@ final readonly class ChatEntryReader
         $authors = [];
 
         foreach (User::query()->findMany($actorIds) as $user) {
-            $authors[$user->getKey()] = ChatAuthorData::ofUser($user->name);
+            $authors[$user->actorId()] = ChatAuthorData::ofUser($user->name);
         }
 
         foreach ($this->agents->findMany(AgentFilters::forActors($actorIds)) as $agent) {

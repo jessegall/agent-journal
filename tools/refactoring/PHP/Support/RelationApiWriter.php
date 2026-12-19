@@ -701,17 +701,17 @@ final class RelationApiWriter
     }
 
     /**
-     * The line that sets an actor's link from the actor's key, or none when an Option of an actor holds none.
+     * The line that sets an actor's link from the actor's id, or none when an Option of an actor holds none.
      */
     private function actorKeySetting(string $column, string $variable, bool $canBeEmpty): string
     {
         if ($canBeEmpty) {
             return "\$this->{$column} = Option::ensure(\${$variable})\n"
-                ."            ->map(static fn (Contracts\\Actor \$given): string => \$given->getKey())\n"
+                ."            ->map(static fn (Contracts\\Actor \$given): string => \$given->actorId())\n"
                 .'            ->getOrElse(null);';
         }
 
-        return "\$this->{$column} = \${$variable}->getKey();";
+        return "\$this->{$column} = \${$variable}->actorId();";
     }
 
     /**

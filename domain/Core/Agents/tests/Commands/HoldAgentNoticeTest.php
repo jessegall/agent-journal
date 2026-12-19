@@ -15,7 +15,7 @@ final class HoldAgentNoticeTest extends EngineTestCase
 {
     public function test_the_notice_is_raised_for_the_actor(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $this->recordEvents();
 

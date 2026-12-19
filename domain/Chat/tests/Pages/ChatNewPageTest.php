@@ -49,7 +49,7 @@ final class ChatNewPageTest extends EngineTestCase
     {
         config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
 
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $data = CreateAccountData::new(new ClaudeAccountProvider(), 'a-setup-token', 'Main');
 
@@ -106,7 +106,7 @@ final class ChatNewPageTest extends EngineTestCase
         $data = CreateStorageLockData::new('Ada');
         $storageId = $busy->getFolderStorage()->id;
 
-        $this->dispatch(new CreateStorageLockCommand($busy->id, $storageId, $this->newActor()->getKey(), $data));
+        $this->dispatch(new CreateStorageLockCommand($busy->id, $storageId, $this->newActor()->actorId(), $data));
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('form.projects', fn (
@@ -224,7 +224,7 @@ final class ChatNewPageTest extends EngineTestCase
 
         $this->dispatch(
             new CreateDriverRunCommand(
-                $agent->getKey(),
+                $agent->actorId(),
                 $oldInbox->id,
                 DriverRun::hashOf('earlier'),
                 driver: StreamJsonDriver::class,
@@ -268,7 +268,7 @@ final class ChatNewPageTest extends EngineTestCase
     {
         $this->dispatch(
             new CreateDriverRunCommand(
-                $agent->getKey(),
+                $agent->actorId(),
                 $inboxId,
                 DriverRun::hashOf($inboxId),
                 StreamJsonDriver::class,

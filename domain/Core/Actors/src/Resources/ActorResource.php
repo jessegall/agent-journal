@@ -37,7 +37,7 @@ final class ActorResource extends JournalResource implements ActorContract
      * {@inheritDoc}
      */
     #[Override]
-    public function getKey(): string
+    public function actorId(): string
     {
         return $this->id;
     }

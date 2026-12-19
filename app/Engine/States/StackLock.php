@@ -21,6 +21,6 @@ final readonly class StackLock
      */
     public function acquire(Actor $actor): void
     {
-        TransactionLock::named($this->database, "actor-stack:{$actor->getKey()}")->acquire();
+        TransactionLock::named($this->database, "actor-stack:{$actor->actorId()}")->acquire();
     }
 }

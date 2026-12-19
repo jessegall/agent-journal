@@ -38,7 +38,7 @@ final class RestoreBackupIntoVolumeTest extends EngineTestCase
         $docker = $this->agentsDocker();
         $operation = $this->dispatch(new RestoreProjectBackupCommand($project->id, $backup->id));
 
-        $this->dispatch(new CreateStorageLockCommand($project->id, $folder->id, $this->newActor()->getKey(), $data));
+        $this->dispatch(new CreateStorageLockCommand($project->id, $folder->id, $this->newActor()->actorId(), $data));
 
         $docker->output = 'restore unpacked';
 

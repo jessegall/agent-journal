@@ -62,7 +62,7 @@ final class RemoveProjectLeftoverTest extends EngineTestCase
 
         $this->dispatch(
             new CreateDriverRunCommand(
-                $actor->getKey(),
+                $actor->actorId(),
                 '1',
                 $tokenHash,
                 driver: $driver,

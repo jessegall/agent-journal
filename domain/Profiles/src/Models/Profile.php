@@ -249,7 +249,7 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
 
         $this->createAgent($agent);
 
-        $this->raise(new ProfileAgentAdded($this->id, $this->number, $agent->getKey()));
+        $this->raise(new ProfileAgentAdded($this->id, $this->number, $agent->actorId()));
     }
 
     /**
@@ -259,7 +259,7 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     {
         $this->createAgent($agent);
 
-        $this->raise(new ProfileAgentAdded($this->id, $this->number, $agent->getKey()));
+        $this->raise(new ProfileAgentAdded($this->id, $this->number, $agent->actorId()));
     }
 
     /**

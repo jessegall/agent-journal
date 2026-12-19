@@ -184,7 +184,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->dispatch(
             new CreateAgentCommand(
-                $participant->getKey(),
+                $participant->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
@@ -202,7 +202,7 @@ final class ChatShowPageTest extends EngineTestCase
         $startedData = RecordShellSegmentSignalData::new(ShellSegmentSignal::Started, 1.0);
 
         $this->dispatch(
-            new RecordShellSegmentsCommand($participant->getKey(), 'toolu_1', 'npm test', 'npm test', $segments),
+            new RecordShellSegmentsCommand($participant->actorId(), 'toolu_1', 'npm test', 'npm test', $segments),
         );
 
         $this->dispatch(new RecordShellSegmentSignalCommand('01JSEGMENTAAAAAAAAAAAAAAAA', $startedData));
@@ -218,7 +218,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $call = HookCall::ofHookType(HookType::SessionStarted);
 
-        $this->dispatch(new ListenHookCommand($participant->getKey(), $call));
+        $this->dispatch(new ListenHookCommand($participant->actorId(), $call));
 
         $this->get("/chats/{$chat->id}")->assertInertia(
             fn (AssertableInertia $page) => $page->where('agentBar.waitingFor', null),
@@ -233,7 +233,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->dispatch(
             new CreateAgentCommand(
-                $participant->getKey(),
+                $participant->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
@@ -267,7 +267,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->dispatch(
             new CreateAgentCommand(
-                $participant->getKey(),
+                $participant->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
@@ -277,7 +277,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $offline = $this->get("/chats/{$chat->id}");
 
-        $this->dispatch(new RecordActorPresenceCommand($participant->getKey()));
+        $this->dispatch(new RecordActorPresenceCommand($participant->actorId()));
 
         $offline->assertInertia(fn (AssertableInertia $page) => $page->where('agentBar.restingLabel', 'Offline'));
 
@@ -294,7 +294,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->dispatch(
             new CreateAgentCommand(
-                $participant->getKey(),
+                $participant->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: TerminalDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
@@ -310,7 +310,7 @@ final class ChatShowPageTest extends EngineTestCase
                 'model' => 'haiku',
             ])));
 
-        $this->dispatch(new RecordActorPresenceCommand($participant->getKey()));
+        $this->dispatch(new RecordActorPresenceCommand($participant->actorId()));
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('layout.tabs.0.isOnline', true)
@@ -325,7 +325,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->dispatch(
             new CreateAgentCommand(
-                $participant->getKey(),
+                $participant->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
@@ -347,7 +347,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->dispatch(
             new CreateAgentCommand(
-                $participant->getKey(),
+                $participant->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
@@ -404,7 +404,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->dispatch(
             new CreateAgentCommand(
-                $participant->getKey(),
+                $participant->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
@@ -457,7 +457,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $inboxes->send($chat->id, 'Hello');
 
-        $this->dispatch(new RemoveInboxMemberCommand($chat->id, $viewer->getKey()));
+        $this->dispatch(new RemoveInboxMemberCommand($chat->id, $viewer->actorId()));
 
         $this->get("/chats/{$chat->id}")->assertOk();
 
@@ -500,7 +500,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->dispatch(
             new CreateAgentCommand(
-                $participant->getKey(),
+                $participant->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
@@ -679,7 +679,7 @@ final class ChatShowPageTest extends EngineTestCase
         $runId = $this->startChatRun($actor, $workChat->id);
         $toolCallId = $this->useTool($runId, 'Bash', ToolType::Other);
 
-        $this->dispatch(new RecordShellSegmentsCommand($actor->getKey(), $toolCallId, 'npm ci', 'npm ci', $segments));
+        $this->dispatch(new RecordShellSegmentsCommand($actor->actorId(), $toolCallId, 'npm ci', 'npm ci', $segments));
 
         $this->dispatch(
             new CreateChatMarkCommand(
@@ -912,7 +912,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->dispatch(
             new CreateAgentCommand(
-                $participant->getKey(),
+                $participant->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: $driver, model: 'haiku', effort: 'low', name: 'Ada'),
             ),

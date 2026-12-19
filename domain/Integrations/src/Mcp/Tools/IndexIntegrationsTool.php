@@ -39,7 +39,7 @@ final class IndexIntegrationsTool extends JournalTool implements SensitiveTool
             return Response::error(__('integrations.mcp.tools.index.no_arguments'));
         }
 
-        $actorId = $current->actor()->getKey();
+        $actorId = $current->actor()->actorId();
         $accounts = IntegrationAccount::query()->forActor($actorId)->get()->keyBy('provider');
         $offers = [];
 

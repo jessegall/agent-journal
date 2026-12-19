@@ -14,7 +14,7 @@ final class MarkActorOfflineTest extends EngineTestCase
 {
     public function test_an_online_actor_goes_offline_at_once(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $this->dispatch(new RecordActorPresenceCommand($actorId));
         $this->dispatch(new MarkActorOfflineCommand($actorId));
@@ -27,7 +27,7 @@ final class MarkActorOfflineTest extends EngineTestCase
 
     public function test_an_actor_that_never_gave_a_sign_gets_no_presence(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $this->dispatch(new MarkActorOfflineCommand($actorId));
 

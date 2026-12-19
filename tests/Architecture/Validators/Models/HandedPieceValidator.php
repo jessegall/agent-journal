@@ -16,6 +16,7 @@ use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\IdParameterReader;
 use Tests\Architecture\Validators\Domains\HandlerAssertValidator;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -178,7 +179,7 @@ final readonly class HandedPieceValidator extends CodeValidator
         $isPiece = match (true) {
             str_ends_with($type, 'Command') => str_ends_with($read, 'Id') && self::regexMatch(self::FINDING_CALL, $called) !== 1,
             str_ends_with($type, 'Data') => $value instanceof PropertyFetch,
-            default => in_array($read, ['id', 'getKey'], true),
+            default => in_array($read, ['id', ...IdParameterReader::ID_METHODS], true),
         };
 
         if ($isPiece) {
@@ -210,7 +211,7 @@ final readonly class HandedPieceValidator extends CodeValidator
                         ['tests/Fixtures/HandedPieces'],
                         [
                             "19\tMoveBookHandler hands \$data->row to moveBook",
-                            "19\tMoveBookHandler hands \$actor->getKey to moveBook",
+                            "19\tMoveBookHandler hands \$actor->actorId to moveBook",
                             "19\tMoveBookHandler hands \$command->bookId to moveBook",
                         ],
                     ),

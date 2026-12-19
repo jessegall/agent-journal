@@ -89,7 +89,7 @@ final class ServicesSettingsPageTest extends EngineTestCase
     {
         $user = $this->actor();
         $docker = new SeenDocker();
-        $label = [ContainerStart::ACTOR_LABEL => $user->getKey()];
+        $label = [ContainerStart::ACTOR_LABEL => $user->actorId()];
 
         $docker->startContainer(ContainerStart::shortLived('journal-program', new EnvironmentVariableBag(), [])->withLabels($label));
 
@@ -98,7 +98,7 @@ final class ServicesSettingsPageTest extends EngineTestCase
         $this->writeReport(time());
 
         $this->get(route('settings.services'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('services.agents.0.owner', $this->app->make(ActorNameReader::class)->nameOf($user->getKey()))
+            ->where('services.agents.0.owner', $this->app->make(ActorNameReader::class)->nameOf($user->actorId()))
             ->etc());
     }
 

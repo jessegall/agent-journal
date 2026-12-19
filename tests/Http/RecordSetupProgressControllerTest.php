@@ -19,7 +19,7 @@ final class RecordSetupProgressControllerTest extends EngineTestCase
         $this->post(route('setups.update', 'welcome'), ['change' => 'skip'])->assertRedirect(route('home'));
 
         $this->assertDatabaseHas('setup_runs', [
-            'actor_id' => $user->getKey(),
+            'actor_id' => $user->actorId(),
             'status' => SetupRunStatus::Skipped->value,
         ]);
     }

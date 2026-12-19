@@ -56,7 +56,7 @@ trait SeedsAccounts
 
         return $this->dispatch(
             new CreateAgentCommand(
-                $actor->getKey(),
+                $actor->actorId(),
                 $accountId,
                 CreateAgentData::new(driver: AppServerDriver::class, model: 'gpt-6-luna', effort: 'low'),
             ),

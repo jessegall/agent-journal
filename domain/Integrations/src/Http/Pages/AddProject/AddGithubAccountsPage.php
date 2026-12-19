@@ -61,7 +61,7 @@ final class AddGithubAccountsPage extends AddProjectStepPageLayout
     #[Override]
     protected function stepOptions(): array
     {
-        $actorId = $this->current->actor()->getKey();
+        $actorId = $this->current->actor()->actorId();
 
         $accounts = IntegrationAccount::query()->forActor($actorId)->forProvider(IntegrationManifestData::GITHUB)
             ->withStatus(IntegrationAccountStatus::Connected)->get()->all();

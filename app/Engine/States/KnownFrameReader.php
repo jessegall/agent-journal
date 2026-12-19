@@ -28,7 +28,7 @@ final readonly class KnownFrameReader
      */
     public function framesOf(Actor $actor): array
     {
-        $frames = ActorFrame::query()->forActor($actor->getKey())->topFirst()->get()->reverse();
+        $frames = ActorFrame::query()->forActor($actor->actorId())->topFirst()->get()->reverse();
 
         return $this->knownAmong($frames->values()->all());
     }
@@ -42,7 +42,7 @@ final readonly class KnownFrameReader
      */
     public function childCountsOf(Actor $actor): array
     {
-        $frames = ActorFrame::query()->forActor($actor->getKey())->get();
+        $frames = ActorFrame::query()->forActor($actor->actorId())->get();
         $parentIds = $frames->flatMap(self::parentIdsOf(...))->all();
         $none = array_fill_keys($frames->modelKeys(), 0);
 
@@ -54,7 +54,7 @@ final readonly class KnownFrameReader
      */
     public function positionOnTop(Actor $actor): FramePosition
     {
-        $top = ActorFrame::query()->forActor($actor->getKey())->max('depth');
+        $top = ActorFrame::query()->forActor($actor->actorId())->max('depth');
 
         return FramePosition::above(Option::fromValue($top)->filter(is_int(...)));
     }
@@ -64,7 +64,7 @@ final readonly class KnownFrameReader
      */
     public function positionUnder(Actor $actor): FramePosition
     {
-        $bottom = ActorFrame::query()->forActor($actor->getKey())->min('depth');
+        $bottom = ActorFrame::query()->forActor($actor->actorId())->min('depth');
 
         return FramePosition::below(Option::fromValue($bottom)->filter(is_int(...)));
     }

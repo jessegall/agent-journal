@@ -18,10 +18,10 @@ final class CurrentActorTest extends EngineTestCase
         $user = $this->actor();
         $agent = $this->newActor();
 
-        $during = $this->current()->actingAs($agent->getKey(), fn () => $this->current()->actor()->getKey());
+        $during = $this->current()->actingAs($agent->actorId(), fn () => $this->current()->actor()->actorId());
 
-        $this->assertSame($agent->getKey(), $during);
-        $this->assertSame($user->getKey(), $this->current()->actor()->getKey());
+        $this->assertSame($agent->actorId(), $during);
+        $this->assertSame($user->actorId(), $this->current()->actor()->actorId());
     }
 
     public function test_nobody_acts_again_after_work_that_fails(): void
@@ -29,7 +29,7 @@ final class CurrentActorTest extends EngineTestCase
         $agent = $this->newActor();
 
         $this->assertThrows(
-            fn () => $this->current()->actingAs($agent->getKey(), fn () => throw new RuntimeException('The work failed.')),
+            fn () => $this->current()->actingAs($agent->actorId(), fn () => throw new RuntimeException('The work failed.')),
             RuntimeException::class,
         );
 
@@ -46,6 +46,6 @@ final class CurrentActorTest extends EngineTestCase
 
         $context->hydrate($queued);
 
-        $this->assertSame($requester->getKey(), $this->current()->actor()->getKey());
+        $this->assertSame($requester->actorId(), $this->current()->actor()->actorId());
     }
 }

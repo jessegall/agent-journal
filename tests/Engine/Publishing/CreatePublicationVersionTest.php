@@ -18,7 +18,7 @@ final class CreatePublicationVersionTest extends EngineTestCase
 {
     public function test_the_same_files_keep_their_version_and_a_changed_file_makes_the_next(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $this->dispatch(new CreatePublicationVersionCommand($actorId, 0, self::filesOf('aaaa')));
         $this->dispatch(new CreatePublicationVersionCommand($actorId, 0, self::filesOf('aaaa')));
@@ -36,7 +36,7 @@ final class CreatePublicationVersionTest extends EngineTestCase
     {
         Bus::fake([InstallAgentPublication::class]);
 
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $first = $this->dispatch(
             new CreatePublicationVersionCommand($actorId, 0, self::filesOf('aaaa')),
@@ -58,7 +58,7 @@ final class CreatePublicationVersionTest extends EngineTestCase
 
     public function test_text_that_comes_back_takes_its_version_again(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $first = $this->dispatch(
             new CreatePublicationVersionCommand($actorId, 0, self::filesOf('aaaa')),
@@ -78,7 +78,7 @@ final class CreatePublicationVersionTest extends EngineTestCase
     {
         Bus::fake([InstallAgentPublication::class]);
 
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $this->dispatch(new PublishAgentFilesCommand([$actorId]));
         $this->dispatch(new PublishAgentFilesCommand([$actorId]));

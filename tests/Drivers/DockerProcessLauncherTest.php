@@ -42,7 +42,7 @@ final class DockerProcessLauncherTest extends AgentContainerTestCase
         $actorId = $this->workingAgent();
 
         $this->assertTrue($this->launcher()->refusalFor($actorId)->isEmpty());
-        $this->assertTrue($this->launcher()->refusalFor($this->newActor()->getKey())->isDefined());
+        $this->assertTrue($this->launcher()->refusalFor($this->newActor()->actorId())->isDefined());
     }
 
     public function test_a_stop_ends_the_process_in_the_agents_container(): void

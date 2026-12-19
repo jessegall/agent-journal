@@ -68,7 +68,7 @@ final class HookControllerTest extends EngineTestCase
     {
         $this->dispatch(
             new CreateDriverRunCommand(
-                $this->actor()->getKey(),
+                $this->actor()->actorId(),
                 '01JAAAAAAAAAAAAAAAAAAAAAAA',
                 DriverRun::hashOf(self::TOKEN),
                 driver: StreamJsonDriver::class,
@@ -98,7 +98,7 @@ final class HookControllerTest extends EngineTestCase
 
             $this->dispatch(
                 new CreateDriverRunCommand(
-                    $this->actor()->getKey(),
+                    $this->actor()->actorId(),
                     '01JAAAAAAAAAAAAAAAAAAAAAAA',
                     DriverRun::hashOf($token),
                     driver: $driver,
@@ -145,7 +145,7 @@ final class HookControllerTest extends EngineTestCase
 
         $this->dispatch(
             new CreateDriverRunCommand(
-                $agent->getKey(),
+                $agent->actorId(),
                 '01JAAAAAAAAAAAAAAAAAAAAAAA',
                 DriverRun::hashOf(self::TOKEN),
                 driver: StreamJsonDriver::class,
@@ -178,7 +178,7 @@ final class HookControllerTest extends EngineTestCase
 
         $this->dispatch(
             new CreateDriverRunCommand(
-                $agent->getKey(),
+                $agent->actorId(),
                 '01JAAAAAAAAAAAAAAAAAAAAAAA',
                 DriverRun::hashOf(self::TOKEN),
                 driver: StreamJsonDriver::class,
@@ -200,7 +200,7 @@ final class HookControllerTest extends EngineTestCase
     {
         $this->dispatch(
             new CreateDriverRunCommand(
-                $this->actor()->getKey(),
+                $this->actor()->actorId(),
                 self::CHAT_INBOX_ID,
                 DriverRun::hashOf(self::TOKEN),
                 driver: StreamJsonDriver::class,
@@ -229,7 +229,7 @@ final class HookControllerTest extends EngineTestCase
 
     public function test_a_shell_command_requested_after_its_run_was_stopped_starts_nothing_while_another_run_goes_on(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $stopped = $this->dispatch(
             new CreateDriverRunCommand(

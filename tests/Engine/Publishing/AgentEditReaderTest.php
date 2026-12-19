@@ -37,7 +37,7 @@ final class AgentEditReaderTest extends EngineTestCase
         $user = $this->actor();
         $reads = 0;
 
-        $edited = new EditedText('now', new Some($user->getKey()));
+        $edited = new EditedText('now', new Some($user->actorId()));
 
         $given = $this->app->make(AgentEditReader::class)->textsGiven(['skills/one' => $edited], static function (string $key) use (&$reads): Option {
             $reads++;

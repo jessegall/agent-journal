@@ -20,7 +20,7 @@ final class RecordRunStartSignTest extends EngineTestCase
 {
     public function test_a_started_run_in_the_agents_container_brings_its_actor_online(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $this->startRun($actorId, StreamJsonDriver::class, 'first');
 
@@ -32,7 +32,7 @@ final class RecordRunStartSignTest extends EngineTestCase
 
     public function test_a_run_on_the_users_machine_waits_for_its_own_sign(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $this->startRun($actorId, TerminalDriver::class, 'first');
 
@@ -41,7 +41,7 @@ final class RecordRunStartSignTest extends EngineTestCase
 
     public function test_a_later_run_moves_the_last_sign_on(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $this->startRun($actorId, StreamJsonDriver::class, 'first');
         $this->travel(5)->minutes();

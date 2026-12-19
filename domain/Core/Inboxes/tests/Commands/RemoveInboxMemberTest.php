@@ -23,9 +23,9 @@ final class RemoveInboxMemberTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $this->dispatch(new RemoveInboxMemberCommand($inbox->id, $member->getKey()));
+        $this->dispatch(new RemoveInboxMemberCommand($inbox->id, $member->actorId()));
 
-        $this->assertDatabaseMissing('inbox_members', ['actor_id' => $member->getKey()]);
+        $this->assertDatabaseMissing('inbox_members', ['actor_id' => $member->actorId()]);
         $this->assertRaised(InboxMemberRemoved::class);
     }
 
@@ -34,7 +34,7 @@ final class RemoveInboxMemberTest extends EngineTestCase
         $inbox = $this->inboxWith();
 
         $this->assertThrows(
-            fn () => $this->dispatch(new RemoveInboxMemberCommand($inbox->id, $this->newActor()->getKey())),
+            fn () => $this->dispatch(new RemoveInboxMemberCommand($inbox->id, $this->newActor()->actorId())),
             InboxRefused::class,
         );
     }

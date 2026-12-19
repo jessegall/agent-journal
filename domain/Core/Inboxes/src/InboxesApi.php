@@ -81,7 +81,7 @@ final readonly class InboxesApi implements Contracts\InboxesApi
     public function create(string $label, Actor|array ...$members): InboxContract
     {
         $actors = ArgumentReader::itemsOf($members);
-        $memberIds = array_map(static fn (Actor $member): string => $member->getKey(), $actors);
+        $memberIds = array_map(static fn (Actor $member): string => $member->actorId(), $actors);
 
         return $this->commands->dispatch(new CreateInboxCommand(CreateInboxData::new($label), $memberIds));
     }
@@ -312,7 +312,7 @@ final readonly class InboxesApi implements Contracts\InboxesApi
     #[Override]
     public function prepareUploadFolders(Actor $member): array
     {
-        return $this->commands->dispatch(new PrepareUploadFoldersCommand($member->getKey()));
+        return $this->commands->dispatch(new PrepareUploadFoldersCommand($member->actorId()));
     }
 
     // ----------[ Internals ]----------

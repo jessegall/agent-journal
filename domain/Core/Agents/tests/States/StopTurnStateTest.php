@@ -30,7 +30,7 @@ final class StopTurnStateTest extends EngineTestCase
 
     public function test_a_stopped_turn_ends_at_its_next_tool_call_once(): void
     {
-        $actorId = $this->agentActor()->getKey();
+        $actorId = $this->agentActor()->actorId();
         $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('token'), driver: StreamJsonDriver::class, workingFolder: None::create()));
 
         $this->dispatch(new StopDriverRunCommand($run->id));
@@ -43,7 +43,7 @@ final class StopTurnStateTest extends EngineTestCase
 
     public function test_a_new_turn_forgets_a_stop_requested_for_before_it(): void
     {
-        $actorId = $this->agentActor()->getKey();
+        $actorId = $this->agentActor()->actorId();
         $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('token'), driver: StreamJsonDriver::class, workingFolder: None::create()));
 
         $this->dispatch(new StopDriverRunCommand($run->id));
@@ -59,7 +59,7 @@ final class StopTurnStateTest extends EngineTestCase
 
     public function test_a_stopped_turn_of_a_terminal_is_interrupted_at_the_waiters_next_question_once(): void
     {
-        $actorId = $this->agentActor()->getKey();
+        $actorId = $this->agentActor()->actorId();
         $run = $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('token'), driver: TerminalDriver::class, workingFolder: None::create(), type: DriverRunType::Terminal));
 
         $this->dispatch(new StopDriverRunCommand($run->id));

@@ -18,6 +18,7 @@ use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\HandledCommandReader;
+use Tests\Architecture\Support\IdParameterReader;
 use Tests\Architecture\Support\ProjectNameReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -212,11 +213,12 @@ final readonly class CommandIdReadValidator extends CodeValidator
     }
 
     /**
-     * Whether the node reads an id: getKey() or ->id.
+     * Whether the node reads an id: getKey(), actorId() or ->id.
      */
     private static function isIdRead(Node $node): bool
     {
-        $isGetKey = $node instanceof MethodCall && $node->name instanceof Node\Identifier && $node->name->toString() === 'getKey';
+        $isGetKey = $node instanceof MethodCall && $node->name instanceof Node\Identifier
+            && in_array($node->name->toString(), IdParameterReader::ID_METHODS, true);
         $isId = $node instanceof PropertyFetch && $node->name instanceof Node\Identifier && $node->name->toString() === 'id';
 
         return $isGetKey || $isId;

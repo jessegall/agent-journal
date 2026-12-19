@@ -18,7 +18,7 @@ final class CompareChangeTest extends EngineTestCase
     {
         Bus::fake();
 
-        $this->app->make(CompareChange::class)->handle(new FileChangesRecorded('run', $this->actor()->getKey(), 'inbox:chat'));
+        $this->app->make(CompareChange::class)->handle(new FileChangesRecorded('run', $this->actor()->actorId(), 'inbox:chat'));
 
         Bus::assertDispatched(CompareEachPublication::class);
     }

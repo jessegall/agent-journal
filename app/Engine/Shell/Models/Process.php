@@ -225,7 +225,7 @@ final class Process extends RootModel
      */
     private static function assertStartableIn(Actor $actor, DriverRun $run, ProcessReadiness $readiness): void
     {
-        if ($run->actor_id !== $actor->getKey()) {
+        if ($run->actor_id !== $actor->actorId()) {
             throw ProcessRefused::noActiveRun();
         }
 

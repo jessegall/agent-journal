@@ -31,7 +31,7 @@ final class PublishedTextStateTest extends EngineTestCase
         $journalText = $this->app->make(InstructionComposer::class)->textFor($agent);
 
         $start = $this->dispatch(
-            new ListenHookCommand($agent->getKey(), HookCall::ofHookType(HookType::SessionStarted)),
+            new ListenHookCommand($agent->actorId(), HookCall::ofHookType(HookType::SessionStarted)),
         );
 
         $call = new HookCall(
@@ -43,7 +43,7 @@ final class PublishedTextStateTest extends EngineTestCase
             toolSummary: None::create(),
         );
 
-        $next = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
+        $next = $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
 
         $this->assertStringNotContainsString($journalText, $start->context->getOrElse(''));
         $this->assertStringNotContainsString($journalText, $next->context->getOrElse(''));
@@ -58,7 +58,7 @@ final class PublishedTextStateTest extends EngineTestCase
 
         $this->dispatch(
             new CreateAgentCommand(
-                $agent->getKey(),
+                $agent->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: TerminalDriver::class, model: 'haiku', effort: 'low'),
             ),
@@ -67,7 +67,7 @@ final class PublishedTextStateTest extends EngineTestCase
         $journalText = $this->app->make(InstructionComposer::class)->textFor($agent);
 
         $start = $this->dispatch(
-            new ListenHookCommand($agent->getKey(), HookCall::ofHookType(HookType::SessionStarted)),
+            new ListenHookCommand($agent->actorId(), HookCall::ofHookType(HookType::SessionStarted)),
         );
 
         $this->assertStringContainsString($journalText, $start->context->getOrElse(''));

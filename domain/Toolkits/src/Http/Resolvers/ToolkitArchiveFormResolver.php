@@ -26,7 +26,7 @@ final readonly class ToolkitArchiveFormResolver implements PageResolver
     #[Override]
     public function resolve(): ToolkitArchiveFormData
     {
-        $actorId = $this->current->actor()->getKey();
+        $actorId = $this->current->actor()->actorId();
         $newest = ToolkitArchive::query()->forActor($actorId)->latest('id')->option();
         $unsaved = $newest->filter(self::isUnsaved(...));
 

@@ -61,7 +61,7 @@ final class StartScriptChatControllerTest extends EngineTestCase
         $agentIds = array_values(array_diff($this->domain(InboxesApi::class)->findOrFail(
             $chat->id,
             InboxFilters::all()->withMembers(),
-        )->memberActorIds(), [$actor->getKey()]));
+        )->memberActorIds(), [$actor->actorId()]));
 
         $profile = Profile::query()->forAgent($agentIds[0])->sole();
         $agent = Agent::query()->forActorIds([$agentIds[0]])->sole();

@@ -34,7 +34,7 @@ final class WriteQuestionAnswerTest extends EngineTestCase
         $messages = $this->messagesIn($chat->id);
 
         $this->assertCount(1, $messages);
-        $this->assertSame($actor->getKey(), $messages[0]->actorId);
+        $this->assertSame($actor->actorId(), $messages[0]->actorId);
         $this->assertSame($body, $messages[0]->body);
     }
 

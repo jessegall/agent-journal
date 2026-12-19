@@ -17,7 +17,7 @@ final class DeleteNotificationToolTest extends EngineTestCase
 
     public function test_the_notification_goes(): void
     {
-        $notification = $this->notificationFor($this->actor()->getKey());
+        $notification = $this->notificationFor($this->actor()->actorId());
 
         JournalServer::tool(DeleteNotificationTool::class, ['notification' => $notification->id])->assertHasNoErrors();
 

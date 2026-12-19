@@ -23,14 +23,14 @@ final class AddInboxMemberTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $this->dispatch(new AddInboxMemberCommand($inbox->id, $member->getKey()));
+        $this->dispatch(new AddInboxMemberCommand($inbox->id, $member->actorId()));
 
         $this->assertDatabaseHas('inbox_members', [
             'inbox_id' => $inbox->id,
-            'actor_id' => $member->getKey(),
+            'actor_id' => $member->actorId(),
         ]);
 
-        $this->assertRaised(InboxMemberAdded::class, fn (InboxMemberAdded $event) => $event->memberId === $member->getKey());
+        $this->assertRaised(InboxMemberAdded::class, fn (InboxMemberAdded $event) => $event->memberId === $member->actorId());
     }
 
     public function test_a_member_is_not_added_twice(): void
@@ -39,7 +39,7 @@ final class AddInboxMemberTest extends EngineTestCase
         $inbox = $this->inboxWith($member);
 
         $this->assertThrows(
-            fn () => $this->dispatch(new AddInboxMemberCommand($inbox->id, $member->getKey())),
+            fn () => $this->dispatch(new AddInboxMemberCommand($inbox->id, $member->actorId())),
             InboxRefused::class,
         );
     }

@@ -41,7 +41,7 @@ final class ClassifyCommandsStateTest extends EngineTestCase
 
     public function test_a_command_the_journal_cannot_classify_is_requested_once(): void
     {
-        $actorId = $this->agentActor()->getKey();
+        $actorId = $this->agentActor()->actorId();
 
         $this->app->make(ShapeClassificationSchemaBuilder::class)->rebuild();
 
@@ -60,7 +60,7 @@ final class ClassifyCommandsStateTest extends EngineTestCase
 
     public function test_tools_are_refused_once_the_allowed_uses_pass_without_a_classification(): void
     {
-        $actorId = $this->agentActor()->getKey();
+        $actorId = $this->agentActor()->actorId();
 
         $this->app->make(ShapeClassificationSchemaBuilder::class)->rebuild();
 
@@ -79,7 +79,7 @@ final class ClassifyCommandsStateTest extends EngineTestCase
 
     public function test_tools_pass_again_once_the_command_is_classified(): void
     {
-        $actorId = $this->agentActor()->getKey();
+        $actorId = $this->agentActor()->actorId();
 
         $this->app->make(ShapeClassificationSchemaBuilder::class)->rebuild();
 

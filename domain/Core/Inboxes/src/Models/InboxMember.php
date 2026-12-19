@@ -184,7 +184,7 @@ final class InboxMember extends ChildModel
             ->whereColumn('message_readers.actor_id', 'inbox_members.actor_id');
 
         $query->whereColumn('inbox_members.actor_id', '!=', 'messages.actor_id')
-            ->whereNot('inbox_members.actor_id', $viewer->getKey())
+            ->whereNot('inbox_members.actor_id', $viewer->actorId())
             ->whereNotExists($readings);
     }
 }

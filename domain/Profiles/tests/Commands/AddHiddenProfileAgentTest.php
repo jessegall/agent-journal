@@ -80,13 +80,13 @@ final class AddHiddenProfileAgentTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $hidden = $this->hiddenProfile(self::KEY, agentActorId: new Some($agent->getKey()));
+        $hidden = $this->hiddenProfile(self::KEY, agentActorId: new Some($agent->actorId()));
 
-        $this->assertSame($hidden->id, Profile::query()->forAgent($agent->getKey())->sole()->id);
+        $this->assertSame($hidden->id, Profile::query()->forAgent($agent->actorId())->sole()->id);
 
         $this->assertRaised(
             ProfileAgentAdded::class,
-            static fn (ProfileAgentAdded $event): bool => $event->actorId === $agent->getKey(),
+            static fn (ProfileAgentAdded $event): bool => $event->actorId === $agent->actorId(),
         );
     }
 }

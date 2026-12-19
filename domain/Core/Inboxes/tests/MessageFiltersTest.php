@@ -112,7 +112,7 @@ final class MessageFiltersTest extends EngineTestCase
 
         $this->assertDatabaseHas('message_receipts', [
             'message_id' => $message->id,
-            'actor_id' => $reader->getKey(),
+            'actor_id' => $reader->actorId(),
         ]);
     }
 
@@ -229,7 +229,7 @@ final class MessageFiltersTest extends EngineTestCase
 
         $this->travel(1)->minutes();
 
-        $this->dispatch(new AddInboxMemberCommand($inbox->id, $agent->getKey()));
+        $this->dispatch(new AddInboxMemberCommand($inbox->id, $agent->actorId()));
 
         $first = $inboxes->send($inbox->id, 'First');
         $second = $inboxes->send($inbox->id, 'Second');

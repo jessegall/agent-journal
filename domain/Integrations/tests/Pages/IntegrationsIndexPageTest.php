@@ -29,7 +29,7 @@ final class IntegrationsIndexPageTest extends EngineTestCase
         $model = IntegrationAccount::query()->findOrFail($account->id);
 
         $line = __('integrations.account_list_item.line', [
-            'recipient' => $this->app->make(ActorNameReader::class)->nameOf($actor->getKey()),
+            'recipient' => $this->app->make(ActorNameReader::class)->nameOf($actor->actorId()),
             'state' => IntegrationReadiness::ApprovalNeeded->label(),
         ]);
 

@@ -29,7 +29,7 @@ final class AgentTasksMenuExtensionTest extends EngineTestCase
 
         $agent = $this->dispatch(
             new CreateAgentCommand(
-                $participant->getKey(),
+                $participant->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
@@ -39,6 +39,6 @@ final class AgentTasksMenuExtensionTest extends EngineTestCase
         $groups = $this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'];
         $tasks = array_find($groups, static fn (array $group): bool => $group['key'] === 'tasks');
 
-        $this->assertSame(route('tasks.actor', $participant->getKey()), $tasks['items'][0]['action']['page']['href']);
+        $this->assertSame(route('tasks.actor', $participant->actorId()), $tasks['items'][0]['action']['page']['href']);
     }
 }

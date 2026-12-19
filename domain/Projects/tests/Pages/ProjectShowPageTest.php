@@ -573,8 +573,8 @@ final class ProjectShowPageTest extends EngineTestCase
         $writer = $actors->findOrFail($actors->create()->id);
         $reader = $actors->findOrFail($actors->create()->id);
 
-        $actors->rename($writer->getKey(), 'Ada');
-        $actors->rename($reader->getKey(), 'Grace');
+        $actors->rename($writer->actorId(), 'Ada');
+        $actors->rename($reader->actorId(), 'Grace');
 
         $checkoutData = CreateProjectCheckoutData::fromFolderMode(FolderMode::ProjectFolder);
 
@@ -601,7 +601,7 @@ final class ProjectShowPageTest extends EngineTestCase
         $this->confirmCheckout($stored, $confirmData);
         $this->confirmCheckout($readerStored, $confirmData);
 
-        $this->dispatch(new CreateStorageLockCommand($project->id, $stored->storage_id, $writer->getKey(), $lockData));
+        $this->dispatch(new CreateStorageLockCommand($project->id, $stored->storage_id, $writer->actorId(), $lockData));
 
         $docker = $this->agentsDocker();
 

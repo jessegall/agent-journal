@@ -27,7 +27,7 @@ final class PrepareUploadFoldersTest extends EngineTestCase
 
         $inboxes->send($withFile->id, 'Read this', files: UploadedFile::fake()->create('notes.txt', 2));
 
-        $folders = $this->dispatch(new PrepareUploadFoldersCommand($member->getKey()));
+        $folders = $this->dispatch(new PrepareUploadFoldersCommand($member->actorId()));
 
         $this->assertCount(2, $folders);
         $this->assertSame(Upload::SHARED_FOLDER, $folders[0]->name);

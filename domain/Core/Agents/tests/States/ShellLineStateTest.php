@@ -151,7 +151,7 @@ final class ShellLineStateTest extends EngineTestCase
 
     public function test_a_shell_line_of_a_program_that_cannot_run_a_rewritten_line_is_left_as_requested(): void
     {
-        $actorId = $this->agentActor()->getKey();
+        $actorId = $this->agentActor()->actorId();
 
         $reply = $this->shellRequestOf($actorId, 'toolu_1', self::SAMPLE_NPM_TEST);
 
@@ -170,13 +170,13 @@ final class ShellLineStateTest extends EngineTestCase
 
         $this->dispatch(
             new CreateAgentCommand(
-                $agent->getKey(),
+                $agent->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low'),
             ),
         );
 
-        return $agent->getKey();
+        return $agent->actorId();
     }
 
     /**

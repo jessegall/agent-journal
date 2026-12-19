@@ -25,21 +25,21 @@ final class ActorNameReaderTest extends EngineTestCase
 
         $this->dispatch(
             new CreateAgentCommand(
-                $participant->getKey(),
+                $participant->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Grace'),
             ),
         );
 
         $names = $this->app->make(ActorNameReader::class)->namesOf([
-            $user->getKey(),
-            $participant->getKey(),
+            $user->actorId(),
+            $participant->actorId(),
             'unknown',
         ]);
 
         $this->assertSame([
-            $user->getKey() => $user->name,
-            $participant->getKey() => 'Grace',
+            $user->actorId() => $user->name,
+            $participant->actorId() => 'Grace',
         ], $names);
     }
 
@@ -48,7 +48,7 @@ final class ActorNameReaderTest extends EngineTestCase
         $user = $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
         $names = $this->app->make(ActorNameReader::class);
 
-        $this->assertSame($user->name, $names->nameOf($user->getKey()));
+        $this->assertSame($user->name, $names->nameOf($user->actorId()));
         $this->assertSame('unknown', $names->nameOf('unknown'));
     }
 }

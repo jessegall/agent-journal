@@ -52,7 +52,7 @@ final class MarkRegistryTest extends EngineTestCase
 
         $runId = $this->startChatRun($this->user, $this->chatId);
 
-        $this->origin = new RunOrigin($runId, $this->user->getKey(), InboxSubject::of($this->chatId));
+        $this->origin = new RunOrigin($runId, $this->user->actorId(), InboxSubject::of($this->chatId));
     }
 
     public function test_one_occurrence_written_twice_stands_once_with_its_first_time_and_content(): void

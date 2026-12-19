@@ -47,6 +47,6 @@ final readonly class MeScope implements ScriptScope
     #[Override]
     public function includes(Actor $actor, string $writerId): bool
     {
-        return $actor->getKey() === $writerId;
+        return $actor->actorId() === $writerId;
     }
 }

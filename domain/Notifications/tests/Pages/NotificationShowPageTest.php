@@ -18,7 +18,7 @@ final class NotificationShowPageTest extends EngineTestCase
 
     public function test_the_notification_shows_beside_the_list_with_the_name_of_who_it_is_for(): void
     {
-        $notification = $this->notificationFor($this->actor()->getKey());
+        $notification = $this->notificationFor($this->actor()->actorId());
 
         $this->get("/notifications/{$notification->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')

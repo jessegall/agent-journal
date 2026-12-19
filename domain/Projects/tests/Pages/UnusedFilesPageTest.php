@@ -177,7 +177,7 @@ final class UnusedFilesPageTest extends EngineTestCase
         $docker->output = "file\nsome-digest\n2048 notes.txt\n";
 
         $actor = $this->actor();
-        $scratch = $this->dispatch(new ReserveScratchVolumeCommand($actor->getKey()));
+        $scratch = $this->dispatch(new ReserveScratchVolumeCommand($actor->actorId()));
 
         $data = RecordUnusedVolumesData::new([
             [

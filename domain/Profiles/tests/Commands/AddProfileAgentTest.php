@@ -30,13 +30,13 @@ final class AddProfileAgentTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $this->dispatch(new AddProfileAgentCommand($profile->id, $agent->getKey()));
+        $this->dispatch(new AddProfileAgentCommand($profile->id, $agent->actorId()));
 
-        $this->assertSame($profile->id, Profile::query()->forAgent($agent->getKey())->sole()->id);
+        $this->assertSame($profile->id, Profile::query()->forAgent($agent->actorId())->sole()->id);
 
         $this->assertRaised(
             ProfileAgentAdded::class,
-            static fn (ProfileAgentAdded $event): bool => $event->actorId === $agent->getKey(),
+            static fn (ProfileAgentAdded $event): bool => $event->actorId === $agent->actorId(),
         );
     }
 
@@ -46,13 +46,13 @@ final class AddProfileAgentTest extends EngineTestCase
 
         $agent = $this->agentActor();
 
-        $this->dispatch(new AddProfileAgentCommand($this->profile()->id, $agent->getKey()));
+        $this->dispatch(new AddProfileAgentCommand($this->profile()->id, $agent->actorId()));
 
         $reviewer = $this->profile(['name' => 'Reviewer']);
 
-        $this->dispatch(new AddProfileAgentCommand($reviewer->id, $agent->getKey()));
+        $this->dispatch(new AddProfileAgentCommand($reviewer->id, $agent->actorId()));
 
-        $this->assertSame($reviewer->id, Profile::query()->forAgent($agent->getKey())->sole()->id);
+        $this->assertSame($reviewer->id, Profile::query()->forAgent($agent->actorId())->sole()->id);
         $this->assertDatabaseCount('agent_profiles', 1);
     }
 
@@ -62,11 +62,11 @@ final class AddProfileAgentTest extends EngineTestCase
 
         $agent = $this->agentActor();
 
-        $this->hiddenProfile('editor', agentActorId: new Some($agent->getKey()));
+        $this->hiddenProfile('editor', agentActorId: new Some($agent->actorId()));
 
         $this->expectExceptionObject(ProfileRefused::agentOfHidden());
 
-        $this->dispatch(new AddProfileAgentCommand($this->profile()->id, $agent->getKey()));
+        $this->dispatch(new AddProfileAgentCommand($this->profile()->id, $agent->actorId()));
     }
 
     public function test_an_agent_is_not_put_on_a_profile_the_journal_uses_itself(): void
@@ -79,7 +79,7 @@ final class AddProfileAgentTest extends EngineTestCase
 
         $this->expectExceptionObject(ProfileRefused::addedToHidden());
 
-        $this->dispatch(new AddProfileAgentCommand($hidden->id, $agent->getKey()));
+        $this->dispatch(new AddProfileAgentCommand($hidden->id, $agent->actorId()));
     }
 
     public function test_a_deleted_profile_leaves_its_agents_without_one(): void
@@ -89,11 +89,11 @@ final class AddProfileAgentTest extends EngineTestCase
         $profile = $this->profile();
         $agent = $this->agentActor();
 
-        $this->dispatch(new AddProfileAgentCommand($profile->id, $agent->getKey()));
+        $this->dispatch(new AddProfileAgentCommand($profile->id, $agent->actorId()));
 
         $this->dispatch(new DeleteProfileCommand($profile->id));
 
-        $this->assertTrue(Profile::query()->forAgent($agent->getKey())->doesntExist());
+        $this->assertTrue(Profile::query()->forAgent($agent->actorId())->doesntExist());
     }
 
     public function test_an_unknown_profile_is_refused(): void
@@ -103,7 +103,7 @@ final class AddProfileAgentTest extends EngineTestCase
         $agent = $this->agentActor();
 
         $this->assertThrows(
-            fn () => $this->dispatch(new AddProfileAgentCommand((string) Str::ulid(), $agent->getKey())),
+            fn () => $this->dispatch(new AddProfileAgentCommand((string) Str::ulid(), $agent->actorId())),
             ModelNotFoundException::class,
         );
     }

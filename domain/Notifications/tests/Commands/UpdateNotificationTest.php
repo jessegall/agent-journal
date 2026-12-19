@@ -21,7 +21,7 @@ final class UpdateNotificationTest extends EngineTestCase
 
     public function test_the_segments_given_change(): void
     {
-        $notification = $this->notificationFor($this->actor()->getKey());
+        $notification = $this->notificationFor($this->actor()->actorId());
 
         $this->recordEvents();
 
@@ -38,8 +38,8 @@ final class UpdateNotificationTest extends EngineTestCase
 
     public function test_the_chosen_notifications_change_each_raising_an_event(): void
     {
-        $first = $this->notificationFor($this->actor()->getKey());
-        $second = $this->notificationFor($this->actor()->getKey());
+        $first = $this->notificationFor($this->actor()->actorId());
+        $second = $this->notificationFor($this->actor()->actorId());
 
         $this->recordEvents();
 

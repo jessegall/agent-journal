@@ -28,7 +28,7 @@ final class AddPhaseTaskTest extends EngineTestCase
         $build = $this->phaseOf($plan);
         $ship = $this->phaseOf($plan);
         $first = $this->task();
-        $actor = $this->actor()->getKey();
+        $actor = $this->actor()->actorId();
 
         $this->recordEvents();
 

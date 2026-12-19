@@ -24,11 +24,11 @@ final class ProfileAgentsPageTest extends EngineTestCase
 
         $profile = $this->profile();
         $agentActor = $this->agentActor();
-        $agent = $this->domain(AgentsApi::class)->findMany(AgentFilters::forActors($agentActor->getKey()))->sole();
+        $agent = $this->domain(AgentsApi::class)->findMany(AgentFilters::forActors($agentActor->actorId()))->sole();
 
         $this->agentActor();
 
-        $this->domain(ProfilesApi::class)->addAgent($profile->id, $agentActor->getKey());
+        $this->domain(ProfilesApi::class)->addAgent($profile->id, $agentActor->actorId());
 
         $this->get(route('profiles.agents', $profile->id))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')

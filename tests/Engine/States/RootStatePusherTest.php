@@ -16,7 +16,7 @@ final class RootStatePusherTest extends TestDomainTestCase
     {
         $actor = $this->actor();
 
-        $this->assertSame(['boxes.root'], $this->stackTypes($actor->getKey()));
+        $this->assertSame(['boxes.root'], $this->stackTypes($actor->actorId()));
     }
 
     public function test_the_root_state_is_not_pushed_twice(): void
@@ -27,7 +27,7 @@ final class RootStatePusherTest extends TestDomainTestCase
         $pusher->handle($actor);
         $pusher->handle($actor);
 
-        $this->assertSame(['boxes.root'], $this->stackTypes($actor->getKey()));
+        $this->assertSame(['boxes.root'], $this->stackTypes($actor->actorId()));
     }
 
     /**

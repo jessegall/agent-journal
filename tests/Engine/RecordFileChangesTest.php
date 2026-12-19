@@ -24,7 +24,7 @@ final class RecordFileChangesTest extends EngineTestCase
 {
     public function test_each_reported_change_is_kept_under_the_run(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $run = $this->dispatch(
             new CreateDriverRunCommand(
@@ -69,7 +69,7 @@ final class RecordFileChangesTest extends EngineTestCase
     {
         Queue::fake([CompareEachPublication::class]);
 
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $run = $this->dispatch(
             new CreateDriverRunCommand(

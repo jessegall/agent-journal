@@ -85,7 +85,7 @@ final class ResumeTurnDeliveryTest extends EngineTestCase
         ], TurnDeliveryStatus::Waiting, Option::fromValue('The folder is not ready.'));
 
         $id = $this->dispatch(
-            new RecordTurnDeliveryCommand($this->actor()->getKey(), $this->inboxId(), $observation),
+            new RecordTurnDeliveryCommand($this->actor()->actorId(), $this->inboxId(), $observation),
         )->id;
 
         return TurnDelivery::query()->findOrFail($id);

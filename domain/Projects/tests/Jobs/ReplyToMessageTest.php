@@ -47,14 +47,14 @@ final class ReplyToMessageTest extends EngineTestCase
         $inbox = $inboxes->create(label: 'Talk', members: [$user, $agentActor]);
         $message = $inboxes->send($inbox->id, 'Run the tests');
 
-        $this->assertSame([], $this->bodiesWrittenBy($inbox->id, $agentActor->getKey()));
+        $this->assertSame([], $this->bodiesWrittenBy($inbox->id, $agentActor->actorId()));
 
         $this->assertSame(
             [$message->id],
             $inboxes->messageHeaders(MessageFilters::inInbox($inbox->id)->unreadBy($agentActor))->keys()->all(),
         );
 
-        $this->assertDatabaseMissing('agent_sessions', ['actor_id' => $agentActor->getKey()]);
+        $this->assertDatabaseMissing('agent_sessions', ['actor_id' => $agentActor->actorId()]);
     }
 
     public function test_a_reply_refused_while_the_folder_is_prepared_is_tried_again_without_a_line_in_the_chat(): void
@@ -69,8 +69,8 @@ final class ReplyToMessageTest extends EngineTestCase
         $inbox = $inboxes->create(label: 'Talk', members: [$user, $agentActor]);
         $message = $inboxes->send($inbox->id, 'Run the tests');
 
-        $this->app->call([new ReplyToMessage($agentActor->getKey(), $inbox->id, $message->id), 'handle']);
-        $this->app->call([new ReplyToMessage($agentActor->getKey(), $inbox->id, $message->id, 1), 'handle']);
+        $this->app->call([new ReplyToMessage($agentActor->actorId(), $inbox->id, $message->id), 'handle']);
+        $this->app->call([new ReplyToMessage($agentActor->actorId(), $inbox->id, $message->id, 1), 'handle']);
 
         Queue::assertPushed(ReplyToMessage::class, static fn (ReplyToMessage $job): bool => $job->attempt === 2);
 
@@ -93,7 +93,7 @@ final class ReplyToMessageTest extends EngineTestCase
         $message = $inboxes->send($inbox->id, 'Run the tests');
 
         foreach ([12, 39] as $attempt) {
-            $this->app->call([new ReplyToMessage($agentActor->getKey(), $inbox->id, $message->id, $attempt), 'handle']);
+            $this->app->call([new ReplyToMessage($agentActor->actorId(), $inbox->id, $message->id, $attempt), 'handle']);
         }
 
         $tried = Queue::pushed(ReplyToMessage::class, static fn (ReplyToMessage $job): bool => $job->attempt > 0);
@@ -121,7 +121,7 @@ final class ReplyToMessageTest extends EngineTestCase
 
         $this->assertSame(
             [ProjectRefused::emptyRepository()->getMessage()],
-            $this->bodiesWrittenBy($inbox->id, $agentActor->getKey()),
+            $this->bodiesWrittenBy($inbox->id, $agentActor->actorId()),
         );
 
         $this->assertSame(ProjectCheckoutStatus::Preparing, $checkout->fresh()->status);
@@ -137,7 +137,7 @@ final class ReplyToMessageTest extends EngineTestCase
 
         $this->dispatch(
             new CreateAgentCommand(
-                $agentActor->getKey(),
+                $agentActor->actorId(),
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),

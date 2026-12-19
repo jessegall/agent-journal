@@ -19,7 +19,7 @@ final class RecordSetupStepTest extends EngineTestCase
         $this->get(route('setup.accounts'))->assertOk();
 
         $this->assertDatabaseHas('setup_runs', [
-            'actor_id' => $user->getKey(),
+            'actor_id' => $user->actorId(),
             'setup' => 'welcome',
             'status' => SetupRunStatus::InProgress->value,
             'stage' => 4,
@@ -34,7 +34,7 @@ final class RecordSetupStepTest extends EngineTestCase
         $this->get(route('setup.done'))->assertOk();
 
         $this->assertDatabaseHas('setup_runs', [
-            'actor_id' => $user->getKey(),
+            'actor_id' => $user->actorId(),
             'setup' => 'first-account',
             'status' => SetupRunStatus::Completed->value,
         ]);

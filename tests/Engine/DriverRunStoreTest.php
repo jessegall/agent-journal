@@ -132,7 +132,7 @@ final class DriverRunStoreTest extends EngineTestCase
      */
     private function startRun(string $inboxId, string $token): string
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         return $this->dispatch(new CreateDriverRunCommand($actorId, $inboxId, DriverRun::hashOf($token), StreamJsonDriver::class, workingFolder: None::create()))->id;
     }

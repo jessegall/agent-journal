@@ -22,7 +22,7 @@ final class RecordShellSegmentSignalTest extends EngineTestCase
 
     public function test_a_segment_records_its_start_then_its_stop_and_exit_code(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
         $cache = $this->app->make(ShellSegmentCache::class);
 
         $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_1', 'npm test', 'npm test', [WrappedSegmentData::from([

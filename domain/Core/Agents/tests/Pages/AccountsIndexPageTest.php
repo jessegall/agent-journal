@@ -36,7 +36,7 @@ final class AccountsIndexPageTest extends EngineTestCase
     {
         config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
 
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $data = CreateAccountData::new(new CodexAccountProvider(), 'an-api-key', 'Work');
 
@@ -65,7 +65,7 @@ final class AccountsIndexPageTest extends EngineTestCase
 
         $this->dispatch(
             new CreateAgentCommand(
-                $agentActor->getKey(),
+                $agentActor->actorId(),
                 $accountId,
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
@@ -76,7 +76,7 @@ final class AccountsIndexPageTest extends EngineTestCase
         );
 
         $command = new CreateDriverRunCommand(
-            $agentActor->getKey(),
+            $agentActor->actorId(),
             'chat',
             DriverRun::hashOf('token'),
             StreamJsonDriver::class,

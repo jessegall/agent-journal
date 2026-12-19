@@ -21,6 +21,7 @@ use PhpParser\NodeFinder;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\HandledCommandReader;
+use Tests\Architecture\Support\IdParameterReader;
 use Tests\Architecture\Validators\Domains\CommandIdReadValidator;
 use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
@@ -212,7 +213,7 @@ final class CommandIdReadWriter extends RefactorTool
         $parent = $variable->getAttribute('parent');
 
         $isGetKey = $parent instanceof MethodCall && $parent->var === $variable && $parent->name instanceof Identifier
-            && $parent->name->toString() === 'getKey';
+            && in_array($parent->name->toString(), IdParameterReader::ID_METHODS, true);
 
         $isId = $parent instanceof PropertyFetch && $parent->var === $variable && $parent->name instanceof Identifier
             && $parent->name->toString() === 'id';

@@ -38,7 +38,7 @@ final class SignInControllerTest extends EngineTestCase
 
         $this->actingAs($user)->get('/inboxes');
 
-        $this->assertSame($user->getKey(), $this->app->make(CurrentActor::class)->actor()->getKey());
+        $this->assertSame($user->actorId(), $this->app->make(CurrentActor::class)->actor()->actorId());
     }
 
     public function test_a_user_with_two_step_on_gives_the_code_before_signing_in(): void

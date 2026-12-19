@@ -19,7 +19,7 @@ final class UpdateNotificationToolTest extends EngineTestCase
 
     public function test_the_notification_changes(): void
     {
-        $notification = $this->notificationFor($this->actor()->getKey());
+        $notification = $this->notificationFor($this->actor()->actorId());
 
         JournalServer::tool(UpdateNotificationTool::class, [
             'notifications' => [$notification->id],

@@ -15,7 +15,7 @@ final class DeleteLinkTest extends EngineTestCase
 {
     public function test_the_link_goes(): void
     {
-        $authenticatedActorId = $this->actor()->getKey();
+        $authenticatedActorId = $this->actor()->actorId();
         $link = $this->dispatch(new CreateLinkCommand('task:01JAAAAAAAAAAAAAAAAAAAAAAA', 'plan:01JBBBBBBBBBBBBBBBBBBBBBBB'));
 
         $this->recordEvents();

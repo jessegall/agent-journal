@@ -26,7 +26,7 @@ final readonly class ClearUserStoreController
      */
     public function __invoke(): RedirectResponse
     {
-        $actorId = $this->current->actor()->getKey();
+        $actorId = $this->current->actor()->actorId();
 
         $this->commands->dispatch(new DeleteActorScriptStoreValuesCommand($actorId));
 

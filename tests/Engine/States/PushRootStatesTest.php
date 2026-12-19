@@ -14,7 +14,7 @@ final class PushRootStatesTest extends TestDomainTestCase
 {
     public function test_the_root_of_the_actors_type_goes_to_the_bottom_of_its_stack(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $this->dispatch(new PushRootStatesCommand($actorId));
 
@@ -23,7 +23,7 @@ final class PushRootStatesTest extends TestDomainTestCase
 
     public function test_a_root_that_is_already_there_is_not_pushed_again(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->actor()->actorId();
 
         $this->dispatch(new PushRootStatesCommand($actorId));
         $this->dispatch(new PushRootStatesCommand($actorId));

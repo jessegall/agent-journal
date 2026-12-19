@@ -41,7 +41,7 @@ final class OpenInboxTest extends EngineTestCase
         $this->dispatch(new OpenInboxCommand($inbox->id));
 
         $this->assertDatabaseHas('inbox_members', [
-            'actor_id' => $reader->getKey(),
+            'actor_id' => $reader->actorId(),
             'is_hidden' => false,
         ]);
 

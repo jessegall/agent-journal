@@ -42,7 +42,7 @@ final class MemoryShowPageTest extends EngineTestCase
         $this->actor();
 
         $agentActor = $this->agentActor();
-        $agent = $this->domain(AgentsApi::class)->findMany(AgentFilters::forActors($agentActor->getKey()))->sole();
+        $agent = $this->domain(AgentsApi::class)->findMany(AgentFilters::forActors($agentActor->actorId()))->sole();
 
         $memory = $this->asActor(
             $agentActor,

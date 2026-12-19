@@ -30,7 +30,7 @@ final class RecordActorSignTest extends EngineTestCase
         $this->get('/');
 
         $this->assertDatabaseHas('actor_presences', [
-            'actor_id' => $user->getKey(),
+            'actor_id' => $user->actorId(),
             'is_online' => true,
         ]);
     }
@@ -39,7 +39,7 @@ final class RecordActorSignTest extends EngineTestCase
     {
         $user = $this->actor();
         $response = $this->get(route('agents.index'));
-        $firstSign = $this->lastSignOf($user->getKey());
+        $firstSign = $this->lastSignOf($user->actorId());
 
         $this->travel(2)->minutes();
 
@@ -47,7 +47,7 @@ final class RecordActorSignTest extends EngineTestCase
 
         $response->assertInertia(fn (AssertableInertia $page) => $page->reloadOnly('results', fn (AssertableInertia $reload) => $reload->has('results')));
 
-        $this->assertGreaterThan($firstSign, $this->lastSignOf($user->getKey()));
+        $this->assertGreaterThan($firstSign, $this->lastSignOf($user->actorId()));
     }
 
     public function test_a_request_no_user_made_is_no_sign(): void
@@ -56,7 +56,7 @@ final class RecordActorSignTest extends EngineTestCase
 
         $this->get(route('agents.index'));
 
-        $firstSign = $this->lastSignOf($user->getKey());
+        $firstSign = $this->lastSignOf($user->actorId());
 
         $this->travel(2)->minutes();
 
@@ -64,14 +64,14 @@ final class RecordActorSignTest extends EngineTestCase
 
         $this->withHeader('Journal-Request-Cause', 'automatic')->get(route('agents.index'))->assertOk();
 
-        $this->assertSame($firstSign, $this->lastSignOf($user->getKey()));
+        $this->assertSame($firstSign, $this->lastSignOf($user->actorId()));
     }
 
     public function test_an_agents_hook_call_brings_its_actor_online(): void
     {
         $this->actor();
 
-        $actorId = $this->newActor()->getKey();
+        $actorId = $this->newActor()->actorId();
 
         $this->dispatch(new CreateDriverRunCommand($actorId, '01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
 

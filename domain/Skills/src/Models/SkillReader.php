@@ -100,6 +100,6 @@ final class SkillReader extends ChildModel
     #[Scope]
     protected function forActor(Builder $query, Actor $actor): void
     {
-        $query->where('actor_id', $actor->getKey());
+        $query->where('actor_id', $actor->actorId());
     }
 }

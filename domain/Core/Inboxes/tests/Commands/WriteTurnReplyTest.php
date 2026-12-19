@@ -52,7 +52,7 @@ final class WriteTurnReplyTest extends EngineTestCase
 
         $this->assertDatabaseHas('message_receipts', [
             'message_id' => $questionIds[1],
-            'actor_id' => $agent->getKey(),
+            'actor_id' => $agent->actorId(),
             'reply_id' => $reply->id,
         ]);
 
@@ -86,7 +86,7 @@ final class WriteTurnReplyTest extends EngineTestCase
 
         $this->assertDatabaseMissing('messages', [
             'inbox_id' => $inbox->id,
-            'actor_id' => $agent->getKey(),
+            'actor_id' => $agent->actorId(),
         ]);
     }
 
@@ -112,7 +112,7 @@ final class WriteTurnReplyTest extends EngineTestCase
 
         $this->assertRaised(
             TaggedReplyDropped::class,
-            fn (TaggedReplyDropped $event) => $event->writerId === $agent->getKey(),
+            fn (TaggedReplyDropped $event) => $event->writerId === $agent->actorId(),
         );
     }
 
