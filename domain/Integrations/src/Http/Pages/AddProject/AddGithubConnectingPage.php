@@ -64,7 +64,7 @@ final class AddGithubConnectingPage extends AddProjectStepPageLayout
      */
     #[Computed]
     public string $nextHref {
-        get => route('projects.add.connected');
+        get => route('projects.add.connected', $this->setup->import()->project_id->get());
     }
 
     /**

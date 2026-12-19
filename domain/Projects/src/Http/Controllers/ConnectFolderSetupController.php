@@ -36,9 +36,9 @@ final readonly class ConnectFolderSetupController
 
         $data = CreateProjectData::new(basename($folder), folder: $folder);
 
-        $this->commands->dispatch(new CreateProjectCommand($data));
+        $project = $this->commands->dispatch(new CreateProjectCommand($data));
 
-        return $this->redirect->to($request->nextAddress());
+        return $this->redirect->to($request->nextAddressFor($project->id));
     }
 
     /**

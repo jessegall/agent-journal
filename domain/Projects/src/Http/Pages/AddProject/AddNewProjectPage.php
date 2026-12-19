@@ -10,6 +10,7 @@ use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Screens\Attributes\Route;
 use Domain\Projects\Data\NewProjectFormData;
 use Domain\Projects\Http\Layouts\AddProjectStepPageLayout;
+use Domain\Projects\Http\Requests\CreateNewProjectRequest;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Lazy;
@@ -44,7 +45,7 @@ final class AddNewProjectPage extends AddProjectStepPageLayout
      */
     #[Computed]
     public string $createdHref {
-        get => route('projects.add.connected', absolute: false);
+        get => route('projects.add.connected', ['project' => CreateNewProjectRequest::MADE_RECORD], absolute: false);
     }
 
     /**

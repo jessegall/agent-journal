@@ -8,6 +8,7 @@ use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Data\LinkCommandData;
 use Domain\Projects\Http\Pages\AddProject\AddLocalProjectPage;
+use Domain\Projects\Models\Project;
 use Inertia\Testing\AssertableInertia;
 
 #[PageTest(AddLocalProjectPage::class)]
@@ -21,6 +22,8 @@ final class AddLocalProjectPageTest extends EngineTestCase
 
         $this->post(route('setup.connect.local.store'), ['next' => $next])->assertRedirect(route('projects.add.local'));
 
+        $project = Project::query()->firstOrFail();
+
         $this->get(route('projects.add.local'))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('dialog/Index')
             ->where('dialog.title', __('projects.add_project_dialog.title'))
@@ -29,6 +32,6 @@ final class AddLocalProjectPageTest extends EngineTestCase
             ->where('layout.back.href', route('projects.add.folder').'?back=1')
             ->where('linkCommand.command', str_contains(?, '/projects/link/'))
             ->where('isLinked', false)
-            ->where('nextHref', route('projects.add.connected')));
+            ->where('nextHref', route('projects.add.connected', $project->id)));
     }
 }

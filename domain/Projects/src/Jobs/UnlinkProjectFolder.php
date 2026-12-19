@@ -13,7 +13,7 @@ use Illuminate\Container\Container;
 use Override;
 
 /**
- * Ends the journal's access to a folder: drops its request, has the server take the folder away and waits until it did.
+ * Ends the journal's access to a folder once the other work in it is done: drops its request, has the server take the folder away and waits until it did.
  * Nothing in the folder is touched.
  */
 final class UnlinkProjectFolder extends StorageJob
@@ -24,7 +24,21 @@ final class UnlinkProjectFolder extends StorageJob
     #[Override]
     protected function steps(): array
     {
-        return [$this->requestRemoval(...), $this->awaitRemoval(...)];
+        return [$this->awaitRunningWork(...), $this->requestRemoval(...), $this->awaitRemoval(...)];
+    }
+
+    /**
+     * Goes on once no other work runs in the folder, such as a backup; waits while it does.
+     */
+    private function awaitRunningWork(Project $project, StorageOperation $operation): StorageStepResultData
+    {
+        $running = $project->getRunningOperationsOn($operation->storage_id);
+
+        if ($running->contains(static fn (StorageOperation $other): bool => $other->id !== $operation->id)) {
+            throw StorageWorkWaiting::forRunningWork();
+        }
+
+        return StorageStepResultData::nothing();
     }
 
     /**

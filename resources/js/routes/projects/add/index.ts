@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../wayfinder'
 import githubF226c8 from './github'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
@@ -122,41 +122,59 @@ local.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/projects/add/connected'
+* @route '/projects/add/connected/{project}'
 */
-export const connected = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: connected.url(options),
+export const connected = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: connected.url(args, options),
     method: 'get',
 })
 
 connected.definition = {
     methods: ["get","head"],
-    url: '/projects/add/connected',
+    url: '/projects/add/connected/{project}',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/projects/add/connected'
+* @route '/projects/add/connected/{project}'
 */
-connected.url = (options?: RouteQueryOptions) => {
-    return connected.definition.url + queryParams(options)
+connected.url = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { project: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            project: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        project: args.project,
+    }
+
+    return connected.definition.url
+            .replace('{project}', parsedArgs.project.toString())
+            .replace(/\/+$/, '') + queryParams(options)
 }
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/projects/add/connected'
+* @route '/projects/add/connected/{project}'
 */
-connected.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: connected.url(options),
+connected.get = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: connected.url(args, options),
     method: 'get',
 })
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/projects/add/connected'
+* @route '/projects/add/connected/{project}'
 */
-connected.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: connected.url(options),
+connected.head = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: connected.url(args, options),
     method: 'head',
 })
 

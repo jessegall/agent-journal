@@ -54,7 +54,7 @@ final class AddLocalProjectPage extends AddProjectStepPageLayout
      */
     #[Computed]
     public string $nextHref {
-        get => route('projects.add.connected');
+        get => route('projects.add.connected', $this->setupProject->project()->id);
     }
 
     /**

@@ -9,6 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Data\FolderPickerData;
 use Domain\Projects\Enums\FolderLinkWay;
 use Domain\Projects\Http\Pages\AddProject\AddFolderProjectPage;
+use Domain\Projects\Http\Requests\ConnectFolderRequest;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SharesHomeFolder;
 use Inertia\Testing\AssertableInertia;
@@ -33,7 +34,10 @@ final class AddFolderProjectPageTest extends EngineTestCase
             ->where('layout.options.1.choice', FolderLinkWay::Command->value)
             ->where('layout.back.href', route('projects.add').'?back=1')
             ->where('folder.isBridgeOn', true)
-            ->where('connectedHref', route('projects.add.connected', absolute: false))
+            ->where(
+                'connectedHref',
+                route('projects.add.connected', ['project' => ConnectFolderRequest::MADE_RECORD], absolute: false),
+            )
             ->where('commandStepHref', route('projects.add.local', absolute: false))
             ->missing('folderListing'));
     }
@@ -55,15 +59,18 @@ final class AddFolderProjectPageTest extends EngineTestCase
         $this->actor();
 
         $home = $this->shareHomeFolder();
-        $next = route('projects.add.connected', absolute: false);
+        $next = route('projects.add.connected', ['project' => ConnectFolderRequest::MADE_RECORD], absolute: false);
 
-        $this->post(route('setup.connect.folder.store'), [
+        $response = $this->post(route('setup.connect.folder.store'), [
             'folder' => $home.'/code/site',
             'next' => $next,
-        ])
-            ->assertRedirect(route('projects.add.connected'));
+        ]);
 
-        $this->assertSame('site', Project::query()->firstOrFail()->name);
+        $project = Project::query()->firstOrFail();
+
+        $response->assertRedirect(route('projects.add.connected', $project->id));
+
+        $this->assertSame('site', $project->name);
     }
 
     public function test_a_next_address_on_another_site_is_refused(): void

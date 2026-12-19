@@ -39,7 +39,7 @@ final class AddGithubConnectingPageTest extends EngineTestCase
                 ->where('body.path', 'components/setups/GithubConnectingStep')
                 ->where('layout.line', self::READABLE_REPOSITORY)
                 ->where('importStatus', 'cloning')
-                ->where('nextHref', route('projects.add.connected'))
+                ->where('nextHref', route('projects.add.connected', $import->projectId->get()))
                 ->where('retryHref', route('projects.add.github.repositories')));
     }
 }

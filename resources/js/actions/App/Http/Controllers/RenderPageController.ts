@@ -2813,41 +2813,59 @@ RenderPageControllerb9daf8c182ed17522fc6fb1094c5ea0e.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/projects/add/connected'
+* @route '/projects/add/connected/{project}'
 */
-const RenderPageControllerf4ab8fbd63f40fb32f78cfeb0267b313 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: RenderPageControllerf4ab8fbd63f40fb32f78cfeb0267b313.url(options),
+const RenderPageController48a0350bbc251e449cd9bd2a570593db = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController48a0350bbc251e449cd9bd2a570593db.url(args, options),
     method: 'get',
 })
 
-RenderPageControllerf4ab8fbd63f40fb32f78cfeb0267b313.definition = {
+RenderPageController48a0350bbc251e449cd9bd2a570593db.definition = {
     methods: ["get","head"],
-    url: '/projects/add/connected',
+    url: '/projects/add/connected/{project}',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/projects/add/connected'
+* @route '/projects/add/connected/{project}'
 */
-RenderPageControllerf4ab8fbd63f40fb32f78cfeb0267b313.url = (options?: RouteQueryOptions) => {
-    return RenderPageControllerf4ab8fbd63f40fb32f78cfeb0267b313.definition.url + queryParams(options)
+RenderPageController48a0350bbc251e449cd9bd2a570593db.url = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { project: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            project: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        project: args.project,
+    }
+
+    return RenderPageController48a0350bbc251e449cd9bd2a570593db.definition.url
+            .replace('{project}', parsedArgs.project.toString())
+            .replace(/\/+$/, '') + queryParams(options)
 }
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/projects/add/connected'
+* @route '/projects/add/connected/{project}'
 */
-RenderPageControllerf4ab8fbd63f40fb32f78cfeb0267b313.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: RenderPageControllerf4ab8fbd63f40fb32f78cfeb0267b313.url(options),
+RenderPageController48a0350bbc251e449cd9bd2a570593db.get = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController48a0350bbc251e449cd9bd2a570593db.url(args, options),
     method: 'get',
 })
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/projects/add/connected'
+* @route '/projects/add/connected/{project}'
 */
-RenderPageControllerf4ab8fbd63f40fb32f78cfeb0267b313.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: RenderPageControllerf4ab8fbd63f40fb32f78cfeb0267b313.url(options),
+RenderPageController48a0350bbc251e449cd9bd2a570593db.head = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController48a0350bbc251e449cd9bd2a570593db.url(args, options),
     method: 'head',
 })
 
@@ -5991,7 +6009,7 @@ const RenderPageController = {
     '/projects/add/folder': RenderPageController75daae67c49092cf467f1e8a458957ac,
     '/projects/add/new': RenderPageController16d683c1a997696f14055fd52fe349b1,
     '/projects/add/local': RenderPageControllerb9daf8c182ed17522fc6fb1094c5ea0e,
-    '/projects/add/connected': RenderPageControllerf4ab8fbd63f40fb32f78cfeb0267b313,
+    '/projects/add/connected/{project}': RenderPageController48a0350bbc251e449cd9bd2a570593db,
     '/projects/agents/{agent}': RenderPageControllerc620f09728cd0e7f6ee8b9238bb1c8b6,
     '/projects/unused-files': RenderPageControllerce0798642cb657a33c3d6a85c36b4757,
     '/projects/deleted': RenderPageController5ce9d438cc9c6afe4f3f4ccd15cdeac3,

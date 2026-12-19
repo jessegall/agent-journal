@@ -25,8 +25,8 @@ final readonly class CreateNewProjectController
      */
     public function __invoke(CreateNewProjectRequest $request): RedirectResponse
     {
-        $this->commands->dispatch(new CreateProjectCommand($request->projectData()));
+        $project = $this->commands->dispatch(new CreateProjectCommand($request->projectData()));
 
-        return $this->redirect->to($request->nextAddress());
+        return $this->redirect->to($request->nextAddressFor($project->id));
     }
 }

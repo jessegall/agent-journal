@@ -9,9 +9,12 @@ use App\Engine\Options\Some;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Screens\Attributes\Route;
 use Domain\Projects\Http\Layouts\AddProjectStepPageLayout;
+use Domain\Projects\Http\Requests\ProjectRequest;
 use Domain\Projects\Models\Project;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -21,22 +24,25 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * another one and Done.
  */
 #[TypeScript]
-#[Route('/projects/add/connected', 'projects.add.connected')]
+#[Route('/projects/add/connected/{project}', 'projects.add.connected')]
 final class ProjectAddedPage extends AddProjectStepPageLayout
 {
+    #[Hidden, FromContainer(ProjectRequest::class)]
+    public ProjectRequest $request;
+
     #[Computed]
     public string $anotherLabel {
         get => __('projects.pages.add_project.another_label');
     }
 
     /**
-     * The name of the project added last.
+     * The name of the project that was added.
      *
      * @var ClosureLazy|list<string>
      */
     #[Computed]
     public ClosureLazy|array $projectNames {
-        get => Lazy::closure($this->namesOfNewestProject(...));
+        get => Lazy::closure(fn (): array => [$this->addedProject()->name]);
     }
 
     /**
@@ -101,42 +107,19 @@ final class ProjectAddedPage extends AddProjectStepPageLayout
     }
 
     /**
-     * The name of the newest project, the one just added; none before any is.
-     *
-     * @return list<string>
-     */
-    private function namesOfNewestProject(): array
-    {
-        $newestName = Project::query()->newestNumberFirst()->option()->map(self::nameOf(...));
-
-        return [...$newestName];
-    }
-
-    /**
      * The project just added is chosen on the page behind the dialog.
      */
     #[Override]
     protected function closeValues(): array
     {
-        return Project::query()->newestNumberFirst()->option()->map(self::chosenProjectOf(...))->getOrElse([]);
+        return ['project' => $this->addedProject()->id];
     }
 
     /**
-     * The value that chooses the project.
-     *
-     * @param  Project  $project
-     * @return array<string, string>
+     * The project the address names, or the one that held its folder already.
      */
-    private static function chosenProjectOf(Project $project): array
+    private function addedProject(): Project
     {
-        return ['project' => $project->id];
-    }
-
-    /**
-     * The project's name.
-     */
-    private static function nameOf(Project $project): string
-    {
-        return $project->name;
+        return $this->request->record()->holdingProject();
     }
 }

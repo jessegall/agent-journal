@@ -7,6 +7,7 @@ namespace Domain\Projects\Tests\Pages;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Http\Pages\AddProject\AddNewProjectPage;
+use Domain\Projects\Http\Requests\CreateNewProjectRequest;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 
@@ -22,7 +23,10 @@ final class AddNewProjectPageTest extends EngineTestCase
             ->where('layout.primary.label', __('projects.pages.setups.new.create_label'))
             ->where('form.nameLabel', __('projects.pages.setups.new.name_label'))
             ->where('createHref', route('projects.new.store'))
-            ->where('createdHref', route('projects.add.connected', absolute: false))
+            ->where(
+                'createdHref',
+                route('projects.add.connected', ['project' => CreateNewProjectRequest::MADE_RECORD], absolute: false),
+            )
             ->where('body.path', 'components/setups/NewProjectStep')
             ->etc());
     }
@@ -32,11 +36,17 @@ final class AddNewProjectPageTest extends EngineTestCase
         $this->actor();
 
         $this->get(route('projects.add'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('addProject.options', fn (Collection $options): bool => $options->contains('href', route('projects.add.new')))
+            ->where(
+                'addProject.options',
+                fn (Collection $options): bool => $options->contains('href', route('projects.add.new')),
+            )
             ->etc());
 
         $this->get(route('chats.new'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('form.projects', fn (Collection $choices): bool => $choices->contains('option.href', route('projects.add.new')))
+            ->where(
+                'form.projects',
+                fn (Collection $choices): bool => $choices->contains('option.href', route('projects.add.new')),
+            )
             ->etc());
     }
 }

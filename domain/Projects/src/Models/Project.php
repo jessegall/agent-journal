@@ -561,15 +561,13 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     /**
-     * Starts ending the journal's access to a folder; run again, it gives the work already running. The folder and its
-     * files stay where they are.
+     * Starts ending the journal's access to a folder, also while other work runs in it; run again, it gives the unlinking
+     * already started. The folder and its files stay where they are.
      */
     public function unlinkStorage(ProjectStorage $storage): StorageOperation
     {
-        $running = $this->runningOperationOn($storage->id);
-
-        if ($running->isDefined()) {
-            return $running->get();
+        foreach ($this->getRunningUnlinkOf($storage->id) as $started) {
+            return $started;
         }
 
         $storage->unlink($this);
@@ -1056,6 +1054,17 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     public function runningOperationsOn(string $storageId): HasMany
     {
         return $this->hasMany(StorageOperation::class, 'project_id')->forStorage($storageId)->running();
+    }
+
+    /**
+     * The work still going on that ends the journal's access to the storage.
+     *
+     * @param  string  $storageId
+     * @return HasMany<StorageOperation, $this>
+     */
+    public function runningUnlinkOf(string $storageId): HasMany
+    {
+        return $this->hasMany(StorageOperation::class, 'project_id')->forStorage($storageId)->unlinking()->running();
     }
 
     /**
@@ -1739,25 +1748,6 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     {
         return $this->firstDockerStoreOf($storage->id, $storage->generation)
             ->getOrCall(fn (): FolderDocker => $this->createDockerStore($storage));
-    }
-
-    /**
-     * The running work on the storage; none while nothing runs on it.
-     *
-     * @param  string  $storageId
-     * @return Option<StorageOperation>
-     */
-    private function runningOperationOn(string $storageId): Option
-    {
-        foreach ($this->allOperations() as $operation) {
-            $isRunningOnStorage = $operation->storage_id === $storageId && $operation->isRunning();
-
-            if ($isRunningOnStorage) {
-                return Option::fromValue($operation);
-            }
-        }
-
-        return new None();
     }
 
     /**

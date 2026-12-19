@@ -20,6 +20,14 @@ final class StorageWorkWaiting extends RuntimeException
     }
 
     /**
+     * The wait of an unlink while other work runs in the folder, such as a backup.
+     */
+    public static function forRunningWork(): self
+    {
+        return new self(__('projects.storage_work_waiting.for_running_work'));
+    }
+
+    /**
      * The wait of a backup while an agent writes in the folder; it goes on once the agent is done.
      */
     public static function forWriter(string $holderName): self

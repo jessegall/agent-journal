@@ -8,6 +8,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Http\Controllers\CreateNewProjectController;
+use Domain\Projects\Http\Requests\CreateNewProjectRequest;
 use Domain\Projects\Jobs\PrepareProjectRepository;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsStorage;
@@ -26,14 +27,16 @@ final class CreateNewProjectControllerTest extends EngineTestCase
 
         Queue::fake([PrepareProjectRepository::class]);
 
-        $next = route('projects.add.connected', absolute: false);
+        $next = route('projects.add.connected', ['project' => CreateNewProjectRequest::MADE_RECORD], absolute: false);
 
-        $this->post(route('projects.new.store'), [
+        $response = $this->post(route('projects.new.store'), [
             'name' => 'Garden planner',
             'next' => $next,
-        ])->assertRedirect($next);
+        ]);
 
         $project = Project::query()->newestNumberFirst()->option()->get();
+
+        $response->assertRedirect(route('projects.add.connected', $project->id));
 
         $this->assertSame('Garden planner', $project->name);
         $this->assertSame(StorageOperationType::PrepareRepository, $project->allOperations()->sole()->type);
@@ -47,7 +50,11 @@ final class CreateNewProjectControllerTest extends EngineTestCase
             ->from(route('projects.add.new'))
             ->post(route('projects.new.store'), [
                 'name' => '',
-                'next' => route('projects.add.connected', absolute: false),
+                'next' => route(
+                    'projects.add.connected',
+                    ['project' => CreateNewProjectRequest::MADE_RECORD],
+                    absolute: false,
+                ),
             ])
             ->assertRedirect(route('projects.add.new'))
             ->assertSessionHasErrors('name');

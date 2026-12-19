@@ -560,6 +560,7 @@ return [
 
     // ----------[ Storage Work Waiting ]----------
 
+    'storage_work_waiting.for_running_work' => 'Waiting for other work in this folder to finish.',
     'storage_work_waiting.for_writer' => 'Waiting for :name to finish working in this folder.',
 
     // ----------[ Terminal Texts ]----------

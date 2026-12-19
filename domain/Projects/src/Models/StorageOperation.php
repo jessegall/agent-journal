@@ -332,6 +332,17 @@ final class StorageOperation extends ChildModel
     }
 
     /**
+     * Limits the records to those whose type is unlink.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function unlinking(Builder $query): void
+    {
+        $query->where('type', StorageOperationType::Unlink);
+    }
+
+    /**
      * Limits the records to those whose type is fill.
      *
      * @param  Builder<self>  $query

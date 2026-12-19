@@ -16,11 +16,24 @@ trait HasNextAddress
     public const string NEXT = 'next';
 
     /**
+     * What stands in the address for the id of the record the form makes.
+     */
+    public const string MADE_RECORD = ':record';
+
+    /**
      * The address the form goes on to.
      */
     public function nextAddress(): string
     {
         return $this->string(self::NEXT)->toString();
+    }
+
+    /**
+     * The address the form goes on to, with the id of the record it made in its place.
+     */
+    public function nextAddressFor(string $recordId): string
+    {
+        return str_replace(self::MADE_RECORD, $recordId, $this->nextAddress());
     }
 
     /**

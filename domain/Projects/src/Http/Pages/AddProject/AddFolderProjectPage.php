@@ -10,6 +10,7 @@ use App\Http\Screens\Attributes\Route;
 use Domain\Projects\Data\FolderListingData;
 use Domain\Projects\Data\FolderPickerData;
 use Domain\Projects\Http\Layouts\AddProjectStepPageLayout;
+use Domain\Projects\Http\Requests\ConnectFolderRequest;
 use Domain\Projects\Http\Resolvers\FolderListingResolver;
 use Inertia\OptionalProp;
 use Override;
@@ -66,7 +67,7 @@ final class AddFolderProjectPage extends AddProjectStepPageLayout
      */
     #[Computed]
     public string $connectedHref {
-        get => route('projects.add.connected', absolute: false);
+        get => route('projects.add.connected', ['project' => ConnectFolderRequest::MADE_RECORD], absolute: false);
     }
 
     /**
