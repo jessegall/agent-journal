@@ -271,6 +271,19 @@ it("turns the separate copy off with its reason for a project without Git", asyn
     expect(posts[0]).toMatchObject({ folder: "project-folder" });
 });
 
+it("starts in a project just made once its files are ready", async () => {
+    const making = projectChoice("atlas", true, true);
+    const preparing = { ...making, option: { ...making.option, isUnavailable: true }, folders: [] };
+    const view = page({ projects: [preparing], defaultProject: "atlas" });
+
+    expect(propOf(view, "[data-new-chat-start]", "disabled")).toBe(true);
+
+    await view.setProps({ form: { ...(view.props("form") as NewChatFormData), projects: [making] } });
+
+    expect(propOf(view, "[data-new-chat-start]", "disabled")).toBe(false);
+    expect(workspaceItems(view)).toHaveLength(2);
+});
+
 it("shows the command that starts the chat for a project on the user's machine, in place of Start chat", () => {
     const local = { ...projectChoice("p7", true, false), startCommand: "cd '/Users/someone/site' && journal" };
     const view = page({ projects: [local], defaultProject: "p7" } as Partial<NewChatFormData>);

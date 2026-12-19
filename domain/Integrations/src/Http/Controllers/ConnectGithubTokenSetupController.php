@@ -9,6 +9,7 @@ use App\Engine\Bus\CommandBus;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
+use Domain\Integrations\Commands\RenewConnectCode\RenewConnectCodeCommand;
 use Domain\Integrations\Data\CreateIntegrationAccountData;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\SetupGithubData;
@@ -57,7 +58,8 @@ final readonly class ConnectGithubTokenSetupController
     }
 
     /**
-     * The actor's GitHub account from an earlier try, for the command way; none with a token, which makes its own.
+     * The actor's GitHub account from an earlier try with a command that works, for the command way; none with a token,
+     * which makes its own.
      *
      * @param  Option<string>  $token
      * @return Option<IntegrationAccountResource>
@@ -71,7 +73,9 @@ final readonly class ConnectGithubTokenSetupController
         $actorId = $this->current->actor()->getKey();
 
         return IntegrationAccount::query()->forActor($actorId)->forProvider(IntegrationManifestData::GITHUB)->option()
-            ->map(static fn (IntegrationAccount $account): IntegrationAccountResource => $account->asResource());
+            ->map(fn (IntegrationAccount $account): IntegrationAccountResource => $this->commands->dispatch(
+                new RenewConnectCodeCommand($account->id),
+            ));
     }
 
     /**

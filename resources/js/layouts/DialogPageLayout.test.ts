@@ -44,6 +44,26 @@ it("closes back to the page it was opened from, with the values the dialog gives
     expect(visits).toEqual([{ url: "/notes/new", options: { data: { project: "01p" } } }]);
 });
 
+it("closes by itself onto a page that takes the project it made", () => {
+    const page = defineComponent({ template: "<div />" });
+
+    dialogBackdrop.value = { component: page, props: { dialogValues: ["project"] }, url: "/notes/new" };
+
+    layout();
+
+    expect(visits).toEqual([{ url: "/notes/new", options: { data: { project: "01p" } } }]);
+});
+
+it("stays open over a page that takes none of its values", () => {
+    const page = defineComponent({ template: "<div />" });
+
+    dialogBackdrop.value = { component: page, props: { dialogValues: ["account"] }, url: "/notes/new" };
+
+    layout();
+
+    expect(visits).toEqual([]);
+});
+
 it("closes to its own address when it was opened on its own", () => {
     layout().getComponent({ name: "Dialog" }).vm.$emit("close");
 

@@ -132,10 +132,12 @@ return [
     'choices.local_start_command_line' => 'Run this in your project\'s folder. It links the folder and starts the chat there.',
     'choices.local_start_label' => 'Start chat for local project',
     'choices.local_start_line' => 'Run one command in your project\'s folder',
+    'choices.preparing_line' => 'Preparing the files',
     'choices.source.git' => 'Git · :repository',
     'choices.source.journal' => 'In the journal',
     'choices.source.machine' => 'On your machine · :folder',
     'choices.source.server' => 'On this server · :folder',
+    'choices.unready_line' => 'The files are not ready. Open the project to see why.',
 
     // ----------[ Controllers ]----------
 

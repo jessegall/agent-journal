@@ -10,6 +10,7 @@ use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Http\Controllers\ConnectGithubTokenSetupController;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Http;
+use Inertia\Testing\AssertableInertia;
 
 #[Tests(ConnectGithubTokenSetupController::class)]
 final class ConnectGithubTokenSetupControllerTest extends EngineTestCase
@@ -37,7 +38,10 @@ final class ConnectGithubTokenSetupControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->post(route('setup.connect.github.account.store'), ['next' => '/setup/github/command'])->assertRedirect(route('setup.connect.github.command'));
+        $this->post(
+            route('setup.connect.github.account.store'),
+            ['next' => '/setup/github/command'],
+        )->assertRedirect(route('setup.connect.github.command'));
 
         $this->assertDatabaseHas('integration_accounts', ['status' => IntegrationAccountStatus::Waiting->value]);
     }
@@ -46,8 +50,34 @@ final class ConnectGithubTokenSetupControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->post(route('setup.connect.github.account.store'), ['next' => '/setup/github/command'])->assertRedirect(route('setup.connect.github.command'));
-        $this->post(route('setup.connect.github.account.store'), ['next' => '/setup/github/command'])->assertRedirect(route('setup.connect.github.command'));
+        $this->post(
+            route('setup.connect.github.account.store'),
+            ['next' => '/setup/github/command'],
+        )->assertRedirect(route('setup.connect.github.command'));
+
+        $this->post(
+            route('setup.connect.github.account.store'),
+            ['next' => '/setup/github/command'],
+        )->assertRedirect(route('setup.connect.github.command'));
+
+        $this->assertDatabaseCount('integration_accounts', 1);
+    }
+
+    public function test_the_command_way_chosen_again_after_the_command_ran_out_shows_a_new_command(): void
+    {
+        $this->actor();
+
+        $next = ['next' => route('projects.add.github.command', absolute: false)];
+
+        $this->post(route('setup.connect.github.account.store'), $next);
+
+        $this->travel(11)->minutes();
+
+        $this->post(route('setup.connect.github.account.store'), $next);
+
+        $this->get(route('projects.add.github.command'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('githubCommand.command', fn (string $command) => $command !== '')
+            ->etc());
 
         $this->assertDatabaseCount('integration_accounts', 1);
     }

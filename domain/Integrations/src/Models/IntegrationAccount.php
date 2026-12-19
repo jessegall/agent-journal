@@ -35,6 +35,7 @@ use Domain\Integrations\Dto\IntegrationIdentity;
 use Domain\Integrations\Dto\SealedIntegrationToken;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Enums\IntegrationReadiness;
+use Domain\Integrations\Events\ConnectCodeRenewed;
 use Domain\Integrations\Events\IntegrationAccountCreated;
 use Domain\Integrations\Events\IntegrationAccountDeleted;
 use Domain\Integrations\Events\IntegrationAccountEvent;
@@ -214,8 +215,8 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
 
         $account->provider = $service->key;
         $account->connection_hash = $service->connectionHash();
-        $account->code_expires_at = now()->addMinutes(self::CODE_MINUTES)->startOfSecond();
-        $account->code_digest = self::digestOf($account->codeValue());
+
+        $account->giveNewCode();
 
         $account->saveAsTheOnlyOne($service);
 
@@ -225,6 +226,22 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Gives the account a new one-time code when it still waits and the code it had ran out; nothing otherwise.
+     */
+    public function renewConnectCode(): void
+    {
+        if ($this->status->isNot(IntegrationAccountStatus::Waiting) || $this->isWaitingOnCode()) {
+            return;
+        }
+
+        $this->giveNewCode();
+
+        $this->save();
+
+        $this->raise(new ConnectCodeRenewed($this->id, $this->number, $this->actor_id));
+    }
 
     /**
      * Connects the account with the identity of its token and the reference of the sealed token, and spends its code.
@@ -747,6 +764,15 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     private static function nameOf(IntegrationManifestData $service): string
     {
         return $service->name;
+    }
+
+    /**
+     * A one-time code that is valid from now on.
+     */
+    private function giveNewCode(): void
+    {
+        $this->code_expires_at = now()->addMinutes(self::CODE_MINUTES)->startOfSecond();
+        $this->code_digest = self::digestOf($this->codeValue());
     }
 
     /**

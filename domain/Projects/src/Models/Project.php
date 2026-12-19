@@ -158,6 +158,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> unlinkedWithoutReadySource()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingOnLinkCode(string $code)
  * @method static \App\Engine\Domains\ModelQuery<static> withFolderAt(string $location)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
@@ -2125,6 +2126,19 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     protected function withReadySource(Builder $query): void
     {
         $query->whereHas('readySources');
+    }
+
+    /**
+     * Keeps the projects of the journal itself whose files are not ready yet, or could not be prepared.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function unlinkedWithoutReadySource(Builder $query): void
+    {
+        $query->whereNull('joined_project_id')
+            ->whereDoesntHave('readySources')
+            ->whereDoesntHave('link');
     }
 
     /**

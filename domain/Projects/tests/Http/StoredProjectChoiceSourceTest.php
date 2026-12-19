@@ -9,9 +9,15 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
 use Domain\Chat\Data\ProjectChoiceData;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Http\StoredProjectChoiceSource;
+use Domain\Projects\Jobs\PrepareProjectRepository;
+use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsStorage;
+use Illuminate\Support\Facades\Queue;
 
 #[Tests(StoredProjectChoiceSource::class)]
 final class StoredProjectChoiceSourceTest extends EngineTestCase
@@ -33,7 +39,12 @@ final class StoredProjectChoiceSourceTest extends EngineTestCase
 
         $this->assertSame($local->id, $choice->option->value);
         $this->assertFalse($choice->option->isUnavailable);
-        $this->assertSame(__('projects.choices.source.machine', ['folder' => '~/journal']), $choice->option->note->get());
+
+        $this->assertSame(
+            __('projects.choices.source.machine', ['folder' => '~/journal']),
+            $choice->option->note->get(),
+        );
+
         $this->assertSame(Icon::Laptop, $choice->option->icon->get());
         $this->assertSame("cd '/Users/someone/journal' && journal", $choice->startCommand->get());
     }
@@ -46,10 +57,48 @@ final class StoredProjectChoiceSourceTest extends EngineTestCase
 
         $choice = $this->choicesFor($actor)[0];
 
-        $this->assertSame(__('projects.choices.source.server', ['folder' => '/projects/atlas']), $choice->option->note->get());
+        $this->assertSame(
+            __('projects.choices.source.server', ['folder' => '/projects/atlas']),
+            $choice->option->note->get(),
+        );
+
         $this->assertSame(Icon::Project, $choice->option->icon->get());
         $this->assertSame(['project-folder', 'separate-copy'], array_column($choice->folders, 'value'));
         $this->assertSame([false, false], array_column($choice->folders, 'isUnavailable'));
+    }
+
+    public function test_a_project_whose_files_are_being_prepared_is_listed_but_cannot_be_used_yet(): void
+    {
+        $actor = $this->actor();
+
+        Queue::fake([PrepareProjectRepository::class]);
+
+        $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::newRepository('Garden planner')));
+
+        $choice = $this->choicesFor($actor)[0];
+
+        $this->assertSame($project->id, $choice->option->value);
+        $this->assertTrue($choice->option->isUnavailable);
+        $this->assertSame(__('projects.choices.preparing_line'), $choice->option->note->get());
+        $this->assertFalse($this->app->make(StoredProjectChoiceSource::class)->offers($project->id));
+    }
+
+    public function test_a_project_whose_files_could_not_be_prepared_says_so(): void
+    {
+        $actor = $this->actor();
+
+        Queue::fake([PrepareProjectRepository::class]);
+
+        $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::newRepository('Garden planner')));
+
+        $operation = Project::query()->findOrFail($project->id)->allOperations()->sole();
+
+        $operation->forceFill(['status' => StorageOperationStatus::Failed])->save();
+
+        $choice = $this->choicesFor($actor)[0];
+
+        $this->assertTrue($choice->option->isUnavailable);
+        $this->assertSame(__('projects.choices.unready_line'), $choice->option->note->get());
     }
 
     /**

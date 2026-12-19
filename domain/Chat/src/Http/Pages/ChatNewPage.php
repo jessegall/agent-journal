@@ -39,6 +39,8 @@ use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -81,6 +83,16 @@ final class ChatNewPage extends PageObject implements Screen
     #[Computed]
     public string $title {
         get => __('chat.pages.new.title');
+    }
+
+    /**
+     * The values of a dialog this page opens with, so a dialog that has one closes onto it at once.
+     *
+     * @var ClosureLazy|list<string>
+     */
+    #[Computed]
+    public ClosureLazy|array $dialogValues {
+        get => Lazy::closure(static fn (): array => ['project']);
     }
 
     /**

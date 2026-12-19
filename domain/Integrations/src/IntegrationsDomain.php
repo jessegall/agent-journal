@@ -25,6 +25,7 @@ use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccou
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\CreateRepositoryPublication\CreateRepositoryPublicationCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
+use Domain\Integrations\Commands\RenewConnectCode\RenewConnectCodeCommand;
 use Domain\Integrations\Commands\RenewIntegrationAccount\RenewIntegrationAccountCommand;
 use Domain\Integrations\Commands\StartCloneAttempt\StartCloneAttemptCommand;
 use Domain\Integrations\Commands\StartPushAttempt\StartPushAttemptCommand;
@@ -105,6 +106,7 @@ final readonly class IntegrationsDomain implements Domain, ExtensionProvider, Me
         return [
             CreateIntegrationAccountCommand::class,
             UpdateIntegrationAccountCommand::class,
+            RenewConnectCodeCommand::class,
             RenewIntegrationAccountCommand::class,
             DeleteIntegrationAccountCommand::class,
             CreateRepositoryImportCommand::class,
@@ -200,7 +202,13 @@ final readonly class IntegrationsDomain implements Domain, ExtensionProvider, Me
     public function navigation(): Navigation
     {
         return Navigation::of(
-            new NavigationItem('integrations.index', __('integrations.navigation.label'), Icon::Connections, section: NavigationSection::Projects, position: 30),
+            new NavigationItem(
+                'integrations.index',
+                __('integrations.navigation.label'),
+                Icon::Connections,
+                section: NavigationSection::Projects,
+                position: 30,
+            ),
         );
     }
 

@@ -86,12 +86,13 @@ const localWays = computed(() =>
 
 const chosenName = computed(() => props.form.chatNames.find((name) => (name.project ?? "") === values.project));
 const isProjectChosen = computed(() => chosenProjectValue.value !== null && !isPickingProject.value);
-const isWorkspaceShown = computed(() => isProjectChosen.value && values.project !== "" && !startCommand.value);
+const isWorkspaceShown = computed(() => isProjectChosen.value && workspaceItems.value.length > 0 && !startCommand.value);
 const chosenProject = computed(() => props.form.projects.find((choice) => choice.option.value === values.project));
 const connecting = computed(findConnectingStart);
 const shownStart = computed(() => connecting.value ?? (isAwaitingChat.value ? props.form.localStarts[0] : undefined));
 const startCommand = computed(() => chosenProject.value?.startCommand ?? null);
 const workspaceItems = computed(() => (chosenProject.value?.folders ?? []).map(workspaceItemOf));
+const isStartable = computed(() => props.form.accounts.length > 0 && !chosenProject.value?.option.isUnavailable);
 const refusal = computed(() => Object.values(values.errors)[0]);
 
 // ----------[ Watchers ]----------
@@ -252,7 +253,7 @@ function start(): void {
                         :label="form.startLabel"
                         :refusal="refusal"
                         :pending="values.processing"
-                        :disabled="form.accounts.length === 0"
+                        :disabled="!isStartable"
                     />
                 </template>
             </form>

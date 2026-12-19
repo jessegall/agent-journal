@@ -116,7 +116,8 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
     }
 
     /**
-     * The projects the actor can work in, those with Git first and the taken ones last.
+     * The projects the actor can work in, those with Git first, and last the taken ones and those whose files are not
+     * ready.
      *
      * @param  Actor  $actor
      * @return list<ProjectChoiceData>
@@ -128,11 +129,14 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
         usort($projects, self::gitFirst(...));
 
         $localProjects = Project::query()->linkedWithoutReadySource()->get()->all();
+        $unreadyProjects = Project::query()->unlinkedWithoutReadySource()->get()->all();
 
         $readyChoices = array_map($this->choiceOf(?, $actor), $projects);
         $localChoices = array_map(self::localChoiceOf(...), $localProjects);
 
-        $choices = [...$readyChoices, ...$localChoices];
+        $unreadyChoices = array_map(self::unreadyChoiceOf(...), $unreadyProjects);
+
+        $choices = [...$readyChoices, ...$localChoices, ...$unreadyChoices];
 
         usort($choices, self::usableFirst(...));
 
@@ -258,6 +262,29 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
         $startCommand = self::startCommandIn($folder);
 
         return ProjectChoiceData::withStartCommand($option, $startCommand);
+    }
+
+    /**
+     * The project whose files are not ready as a choice that cannot be used yet, with whether they are being prepared.
+     */
+    private static function unreadyChoiceOf(Project $project): ProjectChoiceData
+    {
+        $line = self::unreadyLineOf($project);
+        $option = self::optionOf($project, $line, true, Icon::Project);
+
+        return ProjectChoiceData::withFolders($option, []);
+    }
+
+    /**
+     * Whether the files of the project are being prepared, or why it cannot be used.
+     */
+    private static function unreadyLineOf(Project $project): string
+    {
+        if ($project->hasRunningOperations()) {
+            return __('projects.choices.preparing_line');
+        }
+
+        return __('projects.choices.unready_line');
     }
 
     /**
