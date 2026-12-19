@@ -32,6 +32,30 @@ final class RemindersIndexPageTest extends EngineTestCase
             ->where('frame.forms.0.fields.1.name', 'dueAt'));
     }
 
+    public function test_a_due_time_is_taken_with_its_offset(): void
+    {
+        $this->actor();
+
+        $this->post(ReaderActionAddress::withoutRecord(CreateReminderCommand::class), [
+            'title' => 'Check the release',
+            'dueAt' => '2026-12-24T09:00:00+01:00',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('reminders', ['due_at' => CarbonImmutable::parse('2026-12-24T08:00:00')]);
+    }
+
+    public function test_a_due_time_nobody_can_read_is_refused_at_its_field(): void
+    {
+        $this->actor();
+
+        $this->withExceptionHandling()->post(ReaderActionAddress::withoutRecord(CreateReminderCommand::class), [
+            'title' => 'Check the release',
+            'dueAt' => 'tomorrow at ten',
+        ])->assertSessionHasErrors('dueAt');
+
+        $this->assertDatabaseCount('reminders', 0);
+    }
+
     public function test_the_reminders_show_newest_number_first(): void
     {
         $this->reminder();

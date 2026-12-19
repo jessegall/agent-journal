@@ -24,7 +24,6 @@ return [
 
     'creation_forms.label.due' => 'Due',
     'creation_forms.label.title' => 'Reminder',
-    'creation_forms.placeholder.due' => '2026-12-24 09:00',
     'creation_forms.placeholder.title' => 'What to do',
     'creation_forms.submit' => 'Create reminder',
     'creation_forms.title' => 'New reminder',
@@ -41,12 +40,12 @@ return [
     // ----------[ Mcp ]----------
 
     'mcp.tools.create.description' => 'Creates a reminder with the next reminder number.',
-    'mcp.tools.create.due_at.description' => 'When it is due, as an ISO 8601 time.',
+    'mcp.tools.create.due_at.description' => 'When it is due, as an ISO 8601 time with its offset, such as 2026-12-24T09:00:00+01:00.',
     'mcp.tools.create.title.description' => 'What to do, in one line.',
     'mcp.tools.delete.description' => 'Deletes a reminder.',
     'mcp.tools.delete.reminder.description' => 'The number of the reminder.',
     'mcp.tools.update.description' => 'Changes a reminder; what is left out stays.',
-    'mcp.tools.update.due_at.description' => 'When it is due, as an ISO 8601 time.',
+    'mcp.tools.update.due_at.description' => 'When it is due, as an ISO 8601 time with its offset, such as 2026-12-24T09:00:00+01:00.',
     'mcp.tools.update.reminder.description' => 'The number of the reminder.',
     'mcp.tools.update.status.description' => 'The new status.',
     'mcp.tools.update.title.description' => 'What to do, in one line.',

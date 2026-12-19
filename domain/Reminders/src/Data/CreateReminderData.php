@@ -9,9 +9,8 @@ use App\Engine\Data\CommandData;
 use Carbon\CarbonImmutable;
 use Laravel\Mcp\Request;
 use Override;
+use Spatie\LaravelData\Attributes\Validation\DateFormat;
 use Spatie\LaravelData\Attributes\Validation\Max;
-use Spatie\LaravelData\Attributes\WithCast;
-use Spatie\LaravelData\Casts\DateTimeInterfaceCast;
 
 /**
  * What a new reminder is made with.
@@ -22,7 +21,7 @@ final class CreateReminderData extends CommandData
         #[Trimmed]
         #[Max(400)]
         public readonly string $title,
-        #[WithCast(DateTimeInterfaceCast::class, format: ['Y-m-d\\TH:i:sP', 'Y-m-d H:i'])]
+        #[DateFormat(DATE_ATOM, 'Y-m-d\\TH:i:sp')]
         public readonly CarbonImmutable $dueAt,
     ) {}
 

@@ -13,6 +13,7 @@ use App\Http\Menus\Contracts\Contextual;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Support\SafeMarkdown;
+use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Data;
@@ -138,12 +139,7 @@ class RecordReaderData extends JournalData implements Contextual
      */
     public function withField(string $label, string $value): static
     {
-        $field = ReaderFieldData::from([
-            'label' => $label,
-            'value' => $value,
-        ]);
-
-        return $this->withAppended('fields', $field);
+        return $this->withFieldOf($label, $value);
     }
 
     /**
@@ -162,13 +158,15 @@ class RecordReaderData extends JournalData implements Contextual
      */
     public function withCopyableField(string $label, string $value): static
     {
-        $field = ReaderFieldData::from([
-            'label' => $label,
-            'value' => $value,
-            'isCopyable' => true,
-        ]);
+        return $this->withFieldOf($label, $value, ['isCopyable' => true]);
+    }
 
-        return $this->withAppended('fields', $field);
+    /**
+     * The reader with one more labelled time, shown in the viewer's own time zone.
+     */
+    public function withTimeField(string $label, CarbonImmutable $time): static
+    {
+        return $this->withFieldOf($label, $time->toAtomString(), ['isTime' => true]);
     }
 
     /**
@@ -374,5 +372,24 @@ class RecordReaderData extends JournalData implements Contextual
     private function withAppended(string $list, Data $item): static
     {
         return clone ($this, [$list => [...$this->{$list}, $item]]);
+    }
+
+    /**
+     * The reader with one more labelled value, drawn as its traits say.
+     *
+     * @param  string  $label
+     * @param  string  $value
+     * @param  array{isCopyable?: true, isTime?: true}  $traits
+     * @return static
+     */
+    private function withFieldOf(string $label, string $value, array $traits = []): static
+    {
+        $field = ReaderFieldData::from([
+            'label' => $label,
+            'value' => $value,
+            ...$traits,
+        ]);
+
+        return $this->withAppended('fields', $field);
     }
 }

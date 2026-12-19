@@ -6,6 +6,7 @@ import FileField from "@components/form/FileField.vue";
 import MarkdownField from "@components/form/MarkdownField.vue";
 import Select from "@components/form/Select.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
+import TimeField from "@components/form/TimeField.vue";
 import Toggle from "@components/form/Toggle.vue";
 import { FIELD_DISABLED, type CreationValue } from "@components/dialog/creationValues";
 import { pageComponent } from "@layouts/pageComponents";
@@ -112,6 +113,15 @@ const isDisabled = inject(FIELD_DISABLED, () => false);
                 v-model="value as File[]"
                 :label="field.label"
                 :accepted="field.placeholder ?? undefined"
+                :hint="field.hint"
+                :error="error"
+                :data-creation-field="field.name"
+            />
+        </template>
+        <template #time>
+            <TimeField
+                v-model="value as string"
+                :label="field.label"
                 :hint="field.hint"
                 :error="error"
                 :data-creation-field="field.name"

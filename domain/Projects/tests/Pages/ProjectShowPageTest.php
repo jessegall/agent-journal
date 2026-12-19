@@ -351,6 +351,7 @@ final class ProjectShowPageTest extends EngineTestCase
             'label' => __('projects.reader_open_line'),
             'value' => ProjectConnection::OPEN_LINE,
             'isCopyable' => true,
+            'isTime' => false,
         ];
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page

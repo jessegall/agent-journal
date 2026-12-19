@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Data;
 
-use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
@@ -29,7 +29,12 @@ final class ReminderActionsData extends RecordActionsData
     {
         return self::withMarkDone($reminder)
             ->withForm(__('reminders.actions.edit_due'), self::dueFormOf($reminder))
-            ->withDelete(DeleteReminderCommand::class, $reminder->id, __('reminders.actions.delete_question'), __('reminders.actions.deleted'));
+            ->withDelete(
+                DeleteReminderCommand::class,
+                $reminder->id,
+                __('reminders.actions.delete_question'),
+                __('reminders.actions.deleted'),
+            );
     }
 
     /**
@@ -37,14 +42,15 @@ final class ReminderActionsData extends RecordActionsData
      */
     private static function dueFormOf(Reminder $reminder): CreationFormData
     {
-        $address = ReaderActionAddress::of(UpdateReminderCommand::class, $reminder->id);
-        $due = $reminder->due_at->format('Y-m-d H:i');
+        $due = CreationFieldData::time('dueAt', __('reminders.creation_forms.label.due'), new Some($reminder->due_at));
 
-        $fields = [
-            CreationFieldData::text('dueAt', __('reminders.creation_forms.label.due'), __('reminders.creation_forms.placeholder.due'), Option::fromValue($due)),
-        ];
-
-        return CreationFormData::of(DialogReferenceData::to(UpdateReminderCommand::class), __('reminders.actions.edit_due'), $fields, __('reminders.actions.save_due'), $address);
+        return CreationFormData::of(
+            DialogReferenceData::to(UpdateReminderCommand::class),
+            __('reminders.actions.edit_due'),
+            [$due],
+            __('reminders.actions.save_due'),
+            ReaderActionAddress::of(UpdateReminderCommand::class, $reminder->id),
+        );
     }
 
     /**
@@ -68,8 +74,20 @@ final class ReminderActionsData extends RecordActionsData
             'notice' => __('reminders.actions.snoozed'),
         ];
 
-        return $actions
-            ->withPrimaryAction(PageActionData::ofCommand(__('reminders.actions.mark_done'), UpdateReminderCommand::class, $reminder->id, $values))
-            ->withAction(PageActionData::ofCommand(__('reminders.actions.snooze'), UpdateReminderCommand::class, $reminder->id, $snooze));
+        $markDone = PageActionData::ofCommand(
+            __('reminders.actions.mark_done'),
+            UpdateReminderCommand::class,
+            $reminder->id,
+            $values,
+        );
+
+        $snoozeHour = PageActionData::ofCommand(
+            __('reminders.actions.snooze'),
+            UpdateReminderCommand::class,
+            $reminder->id,
+            $snooze,
+        );
+
+        return $actions->withPrimaryAction($markDone)->withAction($snoozeHour);
     }
 }

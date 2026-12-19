@@ -400,7 +400,7 @@ readonly addLabel: string | null,
 readonly parentName: string | null,
 readonly component: PageComponentData | null,
 };
-export type CreationFieldType = 'text' | 'multiline' | 'choice' | 'choices' | 'entries' | 'component' | 'markdown' | 'files' | 'toggle';
+export type CreationFieldType = 'text' | 'multiline' | 'choice' | 'choices' | 'entries' | 'component' | 'markdown' | 'files' | 'toggle' | 'time';
 export type CreationFormData = {
 readonly dialog: DialogReferenceData,
 readonly title: string,
@@ -1479,6 +1479,7 @@ export type ReaderFieldData = {
 readonly label: string,
 readonly value: string,
 readonly isCopyable: boolean,
+readonly isTime: boolean,
 };
 export type ReaderLineData = {
 readonly text: string,

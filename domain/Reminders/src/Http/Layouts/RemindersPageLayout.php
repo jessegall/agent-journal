@@ -51,7 +51,10 @@ abstract class RemindersPageLayout extends ListPageLayout
     #[Override]
     final protected function actions(): PageActionSetData
     {
-        $primary = PageActionData::dialog(__('reminders.actions.label'), DialogReferenceData::to(CreateReminderCommand::class));
+        $primary = PageActionData::dialog(
+            __('reminders.actions.label'),
+            DialogReferenceData::to(CreateReminderCommand::class),
+        );
 
         return PageActionSetData::withPrimary($primary);
     }
@@ -60,8 +63,12 @@ abstract class RemindersPageLayout extends ListPageLayout
     final protected function creationForms(): array
     {
         $fields = [
-            CreationFieldData::text('title', __('reminders.creation_forms.label.title'), __('reminders.creation_forms.placeholder.title')),
-            CreationFieldData::text('dueAt', __('reminders.creation_forms.label.due'), __('reminders.creation_forms.placeholder.due')),
+            CreationFieldData::text(
+                'title',
+                __('reminders.creation_forms.label.title'),
+                __('reminders.creation_forms.placeholder.title'),
+            ),
+            CreationFieldData::time('dueAt', __('reminders.creation_forms.label.due')),
         ];
 
         $title = __('reminders.creation_forms.title');

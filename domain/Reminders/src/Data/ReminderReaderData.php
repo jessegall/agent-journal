@@ -21,7 +21,7 @@ final class ReminderReaderData extends RecordReaderData
         return self::titled(__('reminders.from_reminder.title', ['number' => $reminder->number]))
             ->withIcon(Icon::Reminder)
             ->withSubtitle($reminder->title)
-            ->withField(__('reminders.reader_status'), $reminder->status->value)
-            ->withField(__('reminders.reader_due'), $reminder->due_at->toIso8601String());
+            ->withField(__('reminders.reader_status'), $reminder->status->label())
+            ->withTimeField(__('reminders.reader_due'), $reminder->due_at);
     }
 }

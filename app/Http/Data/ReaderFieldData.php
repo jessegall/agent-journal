@@ -9,7 +9,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One labelled value of a record a reader shows, such as a record's status; a copyable one, such as a line to run, is
- * drawn with a copy button beside it.
+ * drawn with a copy button beside it, and a time is shown in the viewer's own time zone.
  */
 #[TypeScript]
 final class ReaderFieldData extends JournalData
@@ -18,5 +18,6 @@ final class ReaderFieldData extends JournalData
         public readonly string $label,
         public readonly string $value,
         public readonly bool $isCopyable,
+        public readonly bool $isTime,
     ) {}
 }

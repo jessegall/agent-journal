@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Data\Validation;
 
 use App\Engine\Options\Option;
+use DateTimeInterface;
 use Illuminate\Validation\ValidationException;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\DataCollection;
@@ -117,13 +118,14 @@ final readonly class DataValidator
     }
 
     /**
-     * The value with every Data in it as its values; any other value as it is.
+     * The value with every Data in it as its values and a time as the text it is sent as; any other value as it is.
      */
     private function plainValueOf(mixed $value): mixed
     {
         return match (true) {
             $value instanceof Data, $value instanceof Dto => $this->valuesOf($value),
             $value instanceof Option => $this->plainValueOf($value->get()),
+            $value instanceof DateTimeInterface => $value->format(DATE_ATOM),
             $value instanceof DataCollection => array_map($this->plainValueOf(...), $value->items()),
             is_array($value) => array_map($this->plainValueOf(...), $value),
             default => $value,

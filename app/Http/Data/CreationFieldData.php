@@ -9,6 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Enums\CreationFieldType;
+use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -102,6 +103,21 @@ final class CreationFieldData extends JournalData
     }
 
     /**
+     * A field of a date and time, picked and shown in the viewer's own time zone and sent with its offset.
+     *
+     * @param  string  $name
+     * @param  string  $label
+     * @param  Option<CarbonImmutable>  $value
+     * @return self
+     */
+    public static function time(string $name, string $label, Option $value = new None()): self
+    {
+        $shownTime = $value->map(static fn (CarbonImmutable $at): string => $at->toAtomString());
+
+        return new self($name, $label, CreationFieldType::Time, new None(), $shownTime);
+    }
+
+    /**
      * A field of one text that a component of a domain draws, such as one that picks a folder.
      *
      * @param  string  $name
@@ -138,8 +154,13 @@ final class CreationFieldData extends JournalData
      * @param  list<CreationOptionData>  $placeholders
      * @return self
      */
-    public static function markdown(string $name, string $label, string $placeholder, Option $value = new None(), array $placeholders = []): self
-    {
+    public static function markdown(
+        string $name,
+        string $label,
+        string $placeholder,
+        Option $value = new None(),
+        array $placeholders = [],
+    ): self {
         return new self(
             $name,
             $label,

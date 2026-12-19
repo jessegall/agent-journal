@@ -27,6 +27,8 @@ final class ReminderShowPageTest extends EngineTestCase
             ->where('selectedKey', $reminder->id)
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
             ->where('reader.subtitle', 'Check the release')
+            ->where('reader.fields.1.value', '2026-12-11T09:00:00+00:00')
+            ->where('reader.fields.1.isTime', true)
             ->where('reader.menu.groups.0.items.0.label', __('reminders.actions.mark_done')));
     }
 
@@ -57,12 +59,9 @@ final class ReminderShowPageTest extends EngineTestCase
             )->key,
         );
 
-        $this->assertSame(
-            CarbonImmutable::parse('2026-12-11T09:00:00')->format('Y-m-d H:i'),
-            $due['fields'][0]['value'],
-        );
+        $this->assertSame('2026-12-11T09:00:00+00:00', $due['fields'][0]['value']);
 
-        $this->from("/reminders/{$reminder->id}")->post($due['url'], ['dueAt' => '2026-12-12 08:30']);
+        $this->from("/reminders/{$reminder->id}")->post($due['url'], ['dueAt' => '2026-12-12T09:30:00+01:00']);
 
         $this->assertDatabaseHas('reminders', [
             'id' => $reminder->id,

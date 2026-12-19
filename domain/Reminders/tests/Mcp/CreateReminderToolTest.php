@@ -25,4 +25,21 @@ final class CreateReminderToolTest extends EngineTestCase
 
         $this->assertDatabaseHas('reminders', ['title' => self::SAMPLE_VALIDATE_THE_RELEASE]);
     }
+
+    public function test_a_due_time_in_utc_is_taken_and_one_nobody_can_read_is_refused(): void
+    {
+        $this->actor();
+
+        JournalServer::tool(CreateReminderTool::class, [
+            'title' => self::SAMPLE_VALIDATE_THE_RELEASE,
+            'due_at' => '2026-12-11T09:00:00Z',
+        ])->assertHasNoErrors();
+
+        JournalServer::tool(CreateReminderTool::class, [
+            'title' => self::SAMPLE_VALIDATE_THE_RELEASE,
+            'due_at' => 'tomorrow at ten',
+        ])->assertHasErrors();
+
+        $this->assertDatabaseCount('reminders', 1);
+    }
 }
