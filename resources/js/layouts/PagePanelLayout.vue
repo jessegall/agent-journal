@@ -121,7 +121,7 @@ function visit(href: string | undefined): void {
                     class="flex h-[38px] flex-none items-center gap-1 border-b border-border bg-bg pr-2"
                     :data-context-menu="panel.menu ? panelTarget.mark : undefined"
                 >
-                    <template v-if="panel.tabs.length > 0">
+                    <template v-if="panel.tabs.length > 1">
                         <Tabs
                             :model-value="panel.openKey ?? ''"
                             class="relative z-10 -mb-px h-[calc(100%+1px)] min-w-0 self-start"

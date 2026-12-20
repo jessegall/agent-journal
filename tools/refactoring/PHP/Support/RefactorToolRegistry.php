@@ -129,6 +129,7 @@ use Tools\Refactoring\PHP\Tools\Models\InverseRelationWriter;
 use Tools\Refactoring\PHP\Tools\Models\LinkAssignmentWriter;
 use Tools\Refactoring\PHP\Tools\Models\LinkSetterWriter;
 use Tools\Refactoring\PHP\Tools\Models\LooseValueMover;
+use Tools\Refactoring\PHP\Tools\Models\MigrationLister;
 use Tools\Refactoring\PHP\Tools\Models\ModelAttributeDefaultWriter;
 use Tools\Refactoring\PHP\Tools\Models\ModelResourceWriter;
 use Tools\Refactoring\PHP\Tools\Models\ModelSectionSorter;
@@ -295,6 +296,7 @@ final class RefactorToolRegistry
         'private-steps' => PrivateStepInliner::class,
         'model-reads' => RelationReadMover::class,
         'relation-api' => RelationApi::class,
+        'list-migrations' => MigrationLister::class,
         'model-sections' => ModelSectionSorter::class,
         'model-attribute-defaults' => ModelAttributeDefaultWriter::class,
         'enum-arguments' => EnumArgumentWriter::class,

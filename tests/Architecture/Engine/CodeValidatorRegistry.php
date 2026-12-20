@@ -236,6 +236,7 @@ use Tests\Architecture\Validators\Infrastructure\HookAttributeValidator;
 use Tests\Architecture\Validators\Infrastructure\ImageInstructionValidator;
 use Tests\Architecture\Validators\Infrastructure\ShellFunctionCallValidator;
 use Tests\Architecture\Validators\Infrastructure\ShellScriptValidator;
+use Tests\Architecture\Validators\Infrastructure\ShippedMigrationValidator;
 use Tests\Architecture\Validators\Models\AccessorReadValidator;
 use Tests\Architecture\Validators\Models\ArrayCastValidator;
 use Tests\Architecture\Validators\Models\ChangeEventValidator;
@@ -583,6 +584,7 @@ final class CodeValidatorRegistry
         TemplateDepthValidator::class,
         ScriptShapeValidator::class,
         ShellScriptValidator::class,
+        ShippedMigrationValidator::class,
         AwkUseValidator::class,
         TerminalMenuComponentValidator::class,
         HandWrittenScreenValidator::class,
