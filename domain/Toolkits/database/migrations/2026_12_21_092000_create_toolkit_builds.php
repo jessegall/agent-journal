@@ -13,10 +13,14 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Creates the build, attempt and check tables.
+     * Creates the build, attempt and check tables; a journal whose older release made them keeps its own.
      */
     public function up(): void
     {
+        if (Schema::hasTable('toolkit_builds')) {
+            return;
+        }
+
         Schema::create('toolkit_builds', static function (Blueprint $table): void {
             $table->ulid('id')->primary();
 

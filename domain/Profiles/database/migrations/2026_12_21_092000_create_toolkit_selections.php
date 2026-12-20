@@ -13,10 +13,14 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Creates the selection and choice tables.
+     * Creates the selection and choice tables; a journal whose older release made them keeps its own.
      */
     public function up(): void
     {
+        if (Schema::hasTable('toolkit_selections')) {
+            return;
+        }
+
         Schema::create('toolkit_selections', static function (Blueprint $table): void {
             $table->ulid('id')->primary();
 

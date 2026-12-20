@@ -231,6 +231,8 @@ public function assignMessage(Message $message): void
 - A model makes its Resource with `asResource()`, which is `XResource::from($this)`; every Resource extends Spatie's
   `Resource` and maps its input from snake case.
 - A root's `delete()` removes its children in the same transaction, through cascading foreign keys.
+- A migration that was pushed keeps its file name and what it makes, as servers remember it by that name; it may move to
+  another folder. A change of a table is a new migration, and a migration is never split, joined or renamed.
 
 ## Commands and handlers
 
