@@ -2066,7 +2066,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     private static function linkCommandFor(string $code): string
     {
-        return self::shellCommandOf(route('projects.link-script', $code));
+        return ProjectLink::scriptCommand(route('projects.link-script', $code));
     }
 
     /**
@@ -2079,15 +2079,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
             ShowProjectLinkScriptController::OPENS => 1,
         ]);
 
-        return self::shellCommandOf($address);
-    }
-
-    /**
-     * The line that fetches the script at the address and runs it.
-     */
-    private static function shellCommandOf(string $address): string
-    {
-        return 'curl -fsSL "'.$address.'" | sh';
+        return ProjectLink::scriptCommand($address);
     }
 
     // ----------[ Scopes ]----------

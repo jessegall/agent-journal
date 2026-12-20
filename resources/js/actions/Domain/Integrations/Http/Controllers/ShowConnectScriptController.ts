@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Integrations\Http\Controllers\ShowConnectScriptController::__invoke
-* @route '/integrations/github/{code}.sh'
+* @route '/github/{code}'
 */
 const ShowConnectScriptController = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: ShowConnectScriptController.url(args, options),
@@ -10,12 +10,12 @@ const ShowConnectScriptController = (args: { code: string | number } | [code: st
 
 ShowConnectScriptController.definition = {
     methods: ["get","head"],
-    url: '/integrations/github/{code}.sh',
+    url: '/github/{code}',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
 * @see \Domain\Integrations\Http\Controllers\ShowConnectScriptController::__invoke
-* @route '/integrations/github/{code}.sh'
+* @route '/github/{code}'
 */
 ShowConnectScriptController.url = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
@@ -41,7 +41,7 @@ ShowConnectScriptController.url = (args: { code: string | number } | [code: stri
 
 /**
 * @see \Domain\Integrations\Http\Controllers\ShowConnectScriptController::__invoke
-* @route '/integrations/github/{code}.sh'
+* @route '/github/{code}'
 */
 ShowConnectScriptController.get = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: ShowConnectScriptController.url(args, options),
@@ -50,7 +50,7 @@ ShowConnectScriptController.get = (args: { code: string | number } | [code: stri
 
 /**
 * @see \Domain\Integrations\Http\Controllers\ShowConnectScriptController::__invoke
-* @route '/integrations/github/{code}.sh'
+* @route '/github/{code}'
 */
 ShowConnectScriptController.head = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: ShowConnectScriptController.url(args, options),

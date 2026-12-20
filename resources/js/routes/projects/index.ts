@@ -54,7 +54,7 @@ link.post = (args: { project: string | number } | [project: string | number ] | 
 
 /**
 * @see \Domain\Projects\Http\Controllers\ShowProjectLinkScriptController::__invoke
-* @route '/projects/link/{code}.sh'
+* @route '/link/{code}'
 */
 export const linkScript = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: linkScript.url(args, options),
@@ -63,12 +63,12 @@ export const linkScript = (args: { code: string | number } | [code: string | num
 
 linkScript.definition = {
     methods: ["get","head"],
-    url: '/projects/link/{code}.sh',
+    url: '/link/{code}',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
 * @see \Domain\Projects\Http\Controllers\ShowProjectLinkScriptController::__invoke
-* @route '/projects/link/{code}.sh'
+* @route '/link/{code}'
 */
 linkScript.url = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
@@ -94,7 +94,7 @@ linkScript.url = (args: { code: string | number } | [code: string | number ] | s
 
 /**
 * @see \Domain\Projects\Http\Controllers\ShowProjectLinkScriptController::__invoke
-* @route '/projects/link/{code}.sh'
+* @route '/link/{code}'
 */
 linkScript.get = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: linkScript.url(args, options),
@@ -103,7 +103,7 @@ linkScript.get = (args: { code: string | number } | [code: string | number ] | s
 
 /**
 * @see \Domain\Projects\Http\Controllers\ShowProjectLinkScriptController::__invoke
-* @route '/projects/link/{code}.sh'
+* @route '/link/{code}'
 */
 linkScript.head = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: linkScript.url(args, options),

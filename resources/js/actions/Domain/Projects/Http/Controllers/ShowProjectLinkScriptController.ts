@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Projects\Http\Controllers\ShowProjectLinkScriptController::__invoke
-* @route '/projects/link/{code}.sh'
+* @route '/link/{code}'
 */
 const ShowProjectLinkScriptController = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: ShowProjectLinkScriptController.url(args, options),
@@ -10,12 +10,12 @@ const ShowProjectLinkScriptController = (args: { code: string | number } | [code
 
 ShowProjectLinkScriptController.definition = {
     methods: ["get","head"],
-    url: '/projects/link/{code}.sh',
+    url: '/link/{code}',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
 * @see \Domain\Projects\Http\Controllers\ShowProjectLinkScriptController::__invoke
-* @route '/projects/link/{code}.sh'
+* @route '/link/{code}'
 */
 ShowProjectLinkScriptController.url = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
@@ -41,7 +41,7 @@ ShowProjectLinkScriptController.url = (args: { code: string | number } | [code: 
 
 /**
 * @see \Domain\Projects\Http\Controllers\ShowProjectLinkScriptController::__invoke
-* @route '/projects/link/{code}.sh'
+* @route '/link/{code}'
 */
 ShowProjectLinkScriptController.get = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: ShowProjectLinkScriptController.url(args, options),
@@ -50,7 +50,7 @@ ShowProjectLinkScriptController.get = (args: { code: string | number } | [code: 
 
 /**
 * @see \Domain\Projects\Http\Controllers\ShowProjectLinkScriptController::__invoke
-* @route '/projects/link/{code}.sh'
+* @route '/link/{code}'
 */
 ShowProjectLinkScriptController.head = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: ShowProjectLinkScriptController.url(args, options),

@@ -4,7 +4,7 @@ import publications from './publications'
 import git from './git'
 /**
 * @see \Domain\Integrations\Http\Controllers\ShowConnectScriptController::__invoke
-* @route '/integrations/github/{code}.sh'
+* @route '/github/{code}'
 */
 export const script = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: script.url(args, options),
@@ -13,12 +13,12 @@ export const script = (args: { code: string | number } | [code: string | number 
 
 script.definition = {
     methods: ["get","head"],
-    url: '/integrations/github/{code}.sh',
+    url: '/github/{code}',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
 * @see \Domain\Integrations\Http\Controllers\ShowConnectScriptController::__invoke
-* @route '/integrations/github/{code}.sh'
+* @route '/github/{code}'
 */
 script.url = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
@@ -44,7 +44,7 @@ script.url = (args: { code: string | number } | [code: string | number ] | strin
 
 /**
 * @see \Domain\Integrations\Http\Controllers\ShowConnectScriptController::__invoke
-* @route '/integrations/github/{code}.sh'
+* @route '/github/{code}'
 */
 script.get = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: script.url(args, options),
@@ -53,7 +53,7 @@ script.get = (args: { code: string | number } | [code: string | number ] | strin
 
 /**
 * @see \Domain\Integrations\Http\Controllers\ShowConnectScriptController::__invoke
-* @route '/integrations/github/{code}.sh'
+* @route '/github/{code}'
 */
 script.head = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: script.url(args, options),

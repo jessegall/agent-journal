@@ -809,17 +809,13 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     }
 
     /**
-     * The line that fetches the script of the code from the journal's public address and runs it only once it arrived
-     * whole with a good answer.
+     * The line that connects the account with the script of the code, at the journal's public address.
      */
     private static function connectCommandFor(string $code): string
     {
         $address = Container::getInstance()->make(InstallationAddress::class);
-        $script = escapeshellarg($address->route('integrations.script', ['code' => $code]));
-        $refused = escapeshellarg(__('integrations.connect_line.refused'));
 
-        return "reply=$(curl -q -fsS --noproxy '*' --max-time 20 -w '%{http_code}' {$script})"
-            ." && case \"\$reply\" in *200) printf '%s\\n' \"\${reply%200}\" | sh ;; *) echo {$refused} >&2 ;; esac";
+        return self::scriptCommand($address->route('integrations.script', ['code' => $code]));
     }
 
     /**

@@ -220,10 +220,6 @@ return [
 
     'running_work' => 'Clones :repository',
 
-    // ----------[ Connect Line ]----------
-
-    'connect_line.refused' => 'Download refused',
-
     // ----------[ Approve ]----------
 
     'approve.action' => 'Approve reads',

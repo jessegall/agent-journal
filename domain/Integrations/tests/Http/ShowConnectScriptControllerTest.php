@@ -7,6 +7,7 @@ namespace Domain\Integrations\Tests\Http;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Http\Controllers\ShowConnectScriptController;
+use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 
 #[Tests(ShowConnectScriptController::class)]
@@ -32,10 +33,23 @@ final class ShowConnectScriptControllerTest extends EngineTestCase
             ->assertSee($authorization, false);
     }
 
+    public function test_the_command_is_one_short_line_with_the_code(): void
+    {
+        $account = $this->waitingAccount($this->actor());
+        $code = $this->codeOf($account->id);
+
+        $address = config('app.url')."/github/{$code}";
+
+        $this->assertSame(
+            "curl -fsSL \"{$address}\" | sh",
+            IntegrationAccount::query()->findOrFail($account->id)->connect_command->get(),
+        );
+    }
+
     public function test_any_different_code_is_not_found(): void
     {
         $this->withExceptionHandling();
 
-        $this->get(route('integrations.script', str_repeat('a', 64)))->assertNotFound();
+        $this->get(route('integrations.script', str_repeat('a', 12)))->assertNotFound();
     }
 }

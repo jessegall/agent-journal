@@ -16,6 +16,11 @@ use App\Engine\Secrets\Dto\PendingCode;
 trait HoldsOneTimeCode
 {
     /**
+     * The length of a code: short enough to read, and far too long to guess in the minutes it is open.
+     */
+    private const int CODE_LENGTH = 12;
+
+    /**
      * The code the user enters while the model waits on it; none once it no longer waits.
      *
      * @return Option<string>
@@ -46,6 +51,14 @@ trait HoldsOneTimeCode
     }
 
     /**
+     * The line a user runs on their own machine: it fetches the script at the address and runs it.
+     */
+    public static function scriptCommand(string $address): string
+    {
+        return 'curl -fsSL "'.$address.'" | sh';
+    }
+
+    /**
      * Whether the model still waits on its code and the code is open.
      */
     abstract protected function isWaitingOnCode(): bool;
@@ -57,7 +70,9 @@ trait HoldsOneTimeCode
     {
         $source = "{$this->id}|{$this->code_expires_at->getTimestamp()}";
 
-        return hash_hmac('sha256', $source, (string) config('app.key'));
+        $digest = hash_hmac('sha256', $source, (string) config('app.key'));
+
+        return substr($digest, 0, self::CODE_LENGTH);
     }
 
     /**

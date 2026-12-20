@@ -30,8 +30,8 @@ Route::post(
 )->name('projects.checkouts.switch');
 
 // The link script runs in a folder of the user's machine with no session: the one-time code is its only way in.
-Route::get('/projects/link/{code}.sh', ShowProjectLinkScriptController::class)
-    ->where('code', '[0-9a-f]{64}')
+Route::get('/link/{code}', ShowProjectLinkScriptController::class)
+    ->where('code', '[0-9a-f]{12}')
     ->withoutMiddleware(['auth'])
     ->middleware('throttle:30,1')
     ->name('projects.link-script');

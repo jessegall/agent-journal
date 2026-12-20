@@ -17,8 +17,8 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 
 // The connect script runs on the user's own machine with no session: the one-time code is its only way in.
-Route::get('/integrations/github/{code}.sh', ShowConnectScriptController::class)
-    ->where('code', '[0-9a-f]{64}')
+Route::get('/github/{code}', ShowConnectScriptController::class)
+    ->where('code', '[0-9a-f]{12}')
     ->withoutMiddleware(['auth'])
     ->middleware('throttle:30,1')
     ->defaults(SensitiveRoute::DEFAULT, true)
