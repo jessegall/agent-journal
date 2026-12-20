@@ -33,6 +33,7 @@ function draw(entry: ChatEntryData) {
             turn: { entry, marks: [entry], showsName: false, showsReplyTo: true },
             conversation: conversation as never,
             openMark: null,
+            isNewest: false,
         },
         global: { stubs: { SwitchCase: false, ChatDivider: false, IconText: false } },
     });

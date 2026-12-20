@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Drivers\Claude;
 
 use App\Drivers\JsonLine;
+use App\Engine\Drivers\Accounts\Data\UsageLimitData;
 use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Options\Option;
+use Illuminate\Support\Str;
 
 /**
  * One event Claude wrote in stream-json mode, read through its own methods.
@@ -94,6 +96,29 @@ final readonly class StreamJsonEvent
     private const array TEXT_TYPES = [
         self::THINKING_BLOCK => DriverTextType::Thinking,
         self::TEXT_BLOCK => DriverTextType::Reply,
+    ];
+
+    /**
+     * The name of the subscription of the signed-in account, in the answer to the start of a session.
+     */
+    private const array SUBSCRIPTION = ['response', 'response', 'account', 'subscriptionType'];
+
+    /**
+     * The name the program gives in place of a subscription when the login does not say which one it is on.
+     */
+    private const string UNKNOWN_SUBSCRIPTION = 'API';
+
+    /**
+     * How much of each limit of the subscription is used, by the name of its window.
+     */
+    private const array LIMITS = ['rate_limit_info', 'unifiedWindows'];
+
+    /**
+     * The length of each window of a subscription in minutes, by its name.
+     */
+    private const array WINDOW_MINUTES = [
+        'five_hour' => 300,
+        'seven_day' => 10080,
     ];
 
     public function __construct(private JsonLine $line) {}
@@ -202,6 +227,40 @@ final readonly class StreamJsonEvent
     }
 
     /**
+     * The name of the subscription of the signed-in account; none when the event does not say it.
+     *
+     * @return Option<string>
+     */
+    public function subscription(): Option
+    {
+        return $this->line->text(...self::SUBSCRIPTION)
+            ->map(self::nameWithoutProgram(...))
+            ->reject(self::UNKNOWN_SUBSCRIPTION);
+    }
+
+    /**
+     * The limits of the subscription the event reports; none for any other event.
+     *
+     * @return list<UsageLimitData>
+     */
+    public function usageLimits(): array
+    {
+        $limits = [];
+
+        foreach (self::WINDOW_MINUTES as $window => $minutes) {
+            $path = [...self::LIMITS, $window];
+            $resetsAt = $this->line->number(...$path, ...['resetsAt']);
+            $utilization = $this->line->decimal(...$path, ...['utilization']);
+
+            if ($resetsAt > 0) {
+                $limits[] = UsageLimitData::ofReport($minutes, $utilization * 100, $resetsAt);
+            }
+        }
+
+        return $limits;
+    }
+
+    /**
      * Whether the turn's result is an error.
      */
     public function isError(): bool
@@ -235,5 +294,13 @@ final readonly class StreamJsonEvent
     public function resultText(): Option
     {
         return $this->line->text(self::RESULT);
+    }
+
+    /**
+     * The name of a subscription without the name of the program before it, such as Max for Claude Max.
+     */
+    private static function nameWithoutProgram(string $subscription): string
+    {
+        return Str::afterLast($subscription, ' ');
     }
 }

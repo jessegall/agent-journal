@@ -122,7 +122,11 @@ final readonly class ReferenceStringValidator extends CodeValidator
      */
     private static function nameOf(Param $parameter): string
     {
-        return is_string($parameter->var->name ?? null) ? $parameter->var->name : '';
+        if (is_string($parameter->var->name ?? null)) {
+            return $parameter->var->name;
+        }
+
+        return '';
     }
 
     // ----------[ Tests ]----------

@@ -103,7 +103,11 @@ final class SessionRunnerTest extends EngineTestCase
 
         $this->app->make(SessionRunner::class)->request($this->actor(), $settings, 'Reply with exactly the word: apple', PromptDelivery::unfollowed());
 
-        $this->assertSame(18818, Account::query()->findOrFail($accountId)->currentWeekTokens());
+        $account = Account::query()->findOrFail($accountId);
+
+        $this->assertSame(18818, $account->currentWeekTokens());
+        $this->assertSame('Max', $account->subscription->get());
+        $this->assertSame(99, $account->usage_limits->toCollection()->sole()->usedPercent);
     }
 
     public function test_a_turn_stopped_while_its_program_starts_never_gets_the_prompt(): void

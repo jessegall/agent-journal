@@ -3,10 +3,10 @@ import { ref } from "vue";
 import DriverMark from "@components/icon/DriverMark.vue";
 import Icon from "@components/icon/Icon.vue";
 import Popover from "@components/menu/Popover.vue";
-import UsageBar from "@components/feedback/UsageBar.vue";
 import ReaderSettingSelect from "@components/reader/ReaderSettingSelect.vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import ChatAgentMenuHead from "./ChatAgentMenuHead.vue";
+import ChatAgentUsage from "./ChatAgentUsage.vue";
 import type { ChatAgentMenuData } from "@generated/types/chat";
 
 /**
@@ -26,7 +26,7 @@ const isOpen = ref(false);
 </script>
 
 <template>
-    <Popover v-model:open="isOpen" :label="menu.label" align="right" side="above" :width="300">
+    <Popover v-model:open="isOpen" :label="menu.label" align="right" side="above" :width="320">
         <template #trigger="{ open, toggle }">
             <GhostButton
                 size="small"
@@ -42,10 +42,8 @@ const isOpen = ref(false);
         </template>
         <div class="flex flex-col" data-agent-menu>
             <ChatAgentMenuHead :agent="menu.agent" />
-            <template v-if="menu.agent.context">
-                <div class="px-3 pt-2.5 pb-1" data-agent-context>
-                    <UsageBar v-bind="menu.agent.context" />
-                </div>
+            <template v-if="menu.agent.context || menu.agent.accountLimits">
+                <ChatAgentUsage :context="menu.agent.context" :account-limits="menu.agent.accountLimits" />
             </template>
             <template v-if="menu.agent.settings.length > 0">
                 <div class="flex flex-col px-3 py-1" data-agent-settings>

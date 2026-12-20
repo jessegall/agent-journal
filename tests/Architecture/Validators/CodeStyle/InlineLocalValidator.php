@@ -206,7 +206,11 @@ final readonly class InlineLocalValidator extends CodeValidator
             if (! $isLocalOfCall || ! isset($statements[$index + 1])) {
                 $usesPassed = array_all($passed, static fn (string $local): bool => self::usesOf([$target], $local) === 1);
 
-                return $usesPassed ? $target : $next;
+                if ($usesPassed) {
+                    return $target;
+                }
+
+                return $next;
             }
 
             $passed[] = self::assignedNameOf($assign);

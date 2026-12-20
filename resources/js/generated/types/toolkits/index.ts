@@ -1,4 +1,4 @@
-import { PageActionData, ReaderStateData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, CreationFormData, Icon, IconStatus, MenuReferenceData, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
+import { PageActionData, ReaderStateData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
 export type AddableToolkitsData = {
 readonly title: string,
 readonly openToolkits: PageActionData,
@@ -418,7 +418,6 @@ readonly iconStatus: IconStatus | null,
 readonly iconStatusLabel: string | null,
 readonly contextMenu: MenuReferenceData | null,
 readonly actions: PageActionData[],
-readonly usageBar?: UsageData,
 readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,

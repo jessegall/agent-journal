@@ -9,7 +9,7 @@ use Domain\Core\Agents\Http\Layouts\AccountsPageLayout;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The accounts alone, before one is opened.
+ * Every account.
  */
 #[TypeScript]
 #[Route('/accounts', 'accounts.index')]

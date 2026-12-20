@@ -449,8 +449,8 @@ final class ProjectReaderData extends RecordReaderData
         ]);
 
         $usage = UsageData::from([
-            'fraction' => ($total - $free) / $total,
             'label' => $space,
+            'percent' => (int) round(($total - $free) / $total * 100),
         ]);
 
         return new Some($usage);

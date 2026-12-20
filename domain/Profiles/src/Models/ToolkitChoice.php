@@ -35,7 +35,6 @@ use Override;
  * @property Carbon|null $updated_at
  * @property-read ToolkitSelection $root
  *
- * @method static \App\Engine\Domains\ModelQuery<static> containingToolkitNamed(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()

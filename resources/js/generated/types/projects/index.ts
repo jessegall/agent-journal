@@ -1,4 +1,4 @@
-import { SetupStepLayoutData, DialogPageData, PageComponentData, DialogChoiceData, ReaderLineData, SetupHeaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, Mount, VolumeInspectionData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconStatus, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, DeletionData } from '../core';
+import { SetupStepLayoutData, DialogPageData, PageComponentData, DialogChoiceData, ReaderLineData, SetupHeaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, Mount, VolumeInspectionData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconStatus, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, DeletionData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
 export type AddFolderProjectPage = {
 folderListing?: FolderListingData,
@@ -461,7 +461,6 @@ readonly iconStatus: IconStatus | null,
 readonly iconStatusLabel: string | null,
 readonly contextMenu: MenuReferenceData | null,
 readonly actions: PageActionData[],
-readonly usageBar?: UsageData,
 readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,
@@ -782,7 +781,6 @@ readonly iconStatus: IconStatus | null,
 readonly iconStatusLabel: string | null,
 readonly contextMenu: MenuReferenceData | null,
 readonly actions: PageActionData[],
-readonly usageBar?: UsageData,
 readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,

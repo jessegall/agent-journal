@@ -75,6 +75,23 @@ final class AppServerDriverTest extends EngineTestCase
         $this->assertSame([DriverOutputType::TurnFailed], $events->turnEnds);
     }
 
+    public function test_the_subscription_of_the_account_and_how_much_of_its_limits_is_used_are_passed_on(): void
+    {
+        $events = new EventRecorder();
+
+        $run = new AppServerDriver($this->recordedCodex())->start(
+            new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Luna, 'fake-cwd', 'unused'),
+            $events,
+        );
+
+        $run->send('Reply with exactly the word: apple', PromptDelivery::unfollowed());
+
+        $limit = $events->usageLimits[0][0];
+
+        $this->assertSame('fake-planType', $events->subscriptions[0]);
+        $this->assertSame([10080, 69, 1797124613], [$limit->windowMinutes, $limit->usedPercent, $limit->resetsAt->getTimestamp()]);
+    }
+
     public function test_two_turns_are_replied_and_a_third_is_stopped(): void
     {
         $events = new EventRecorder();

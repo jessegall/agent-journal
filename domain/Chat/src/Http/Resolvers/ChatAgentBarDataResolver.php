@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Resolvers;
 
 use App\Engine\Domains\Contracts\DomainRegistry;
+use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -12,6 +13,7 @@ use App\Engine\Presence\Contracts\PresenceReader;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Http\Data\AccountLimitsData;
 use App\Http\Data\ReaderSettingData;
 use App\Http\Data\UsageData;
 use App\Http\Menus\RecordMenu;
@@ -173,17 +175,23 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
 
         $context = $this->runs->contextPercentOf([$agent->actorId])->map(UsageData::ofContext(...));
 
-        return ChatAgentData::from([
-            'actorId' => $agent->actorId,
-            'name' => $agent->name,
-            'mark' => $mark,
-            'line' => $line,
-            'href' => $href,
-            'settings' => $settings,
-            'contextMenu' => RecordMenu::referenceTo(RecordReference::to(Agent::class, $agent->id)),
-            'settingsNote' => $agent->driver::settingsNote(),
-            'context' => $context,
-        ]);
+        $account = Account::query()->whereKey($agent->accountId)->option();
+
+        $contextMenu = RecordMenu::referenceTo(RecordReference::to(Agent::class, $agent->id));
+        $accountLimits = $account->flatMap(AccountLimitsData::ofAccount(...));
+
+        return ChatAgentData::builder()
+            ->actorId($agent->actorId)
+            ->name($agent->name)
+            ->mark($mark)
+            ->line($line)
+            ->href($href)
+            ->settings($settings)
+            ->contextMenu($contextMenu)
+            ->settingsNote($agent->driver::settingsNote())
+            ->context($context)
+            ->accountLimits($accountLimits)
+            ->build();
     }
 
     /**

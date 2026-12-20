@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Codex;
 
 use App\Drivers\JsonLine;
+use App\Engine\Drivers\Accounts\Data\UsageLimitData;
 use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Drivers\Enums\PromptOutcome;
 use App\Engine\Options\Option;
@@ -113,6 +114,26 @@ final readonly class AppServerMessage
      * The phase of a message in which the agent says what it is doing, before its answer.
      */
     private const string COMMENTARY = 'commentary';
+
+    /**
+     * The limits of the account's subscription changed.
+     */
+    private const string LIMITS_UPDATED = 'account/rateLimits/updated';
+
+    /**
+     * How much of each limit of the subscription is used.
+     */
+    private const array LIMITS = ['params', 'rateLimits'];
+
+    /**
+     * The names of the limits: the one that ends first, and the other.
+     */
+    private const array LIMIT_NAMES = ['primary', 'secondary'];
+
+    /**
+     * The name of the subscription the limits belong to.
+     */
+    private const array SUBSCRIPTION = [...self::LIMITS, 'planType'];
 
     public function __construct(private JsonLine $line) {}
 
@@ -234,6 +255,42 @@ final readonly class AppServerMessage
     }
 
     /**
+     * Whether the message reports the limits of the account's subscription.
+     */
+    public function isUsageLimits(): bool
+    {
+        return $this->line->isTextAt(self::LIMITS_UPDATED, self::METHOD);
+    }
+
+    /**
+     * The name of the subscription the message reports; none for an API key.
+     *
+     * @return Option<string>
+     */
+    public function subscription(): Option
+    {
+        return $this->line->text(...self::SUBSCRIPTION);
+    }
+
+    /**
+     * The limits of the subscription the message reports.
+     *
+     * @return list<UsageLimitData>
+     */
+    public function usageLimits(): array
+    {
+        $limits = [];
+
+        foreach (self::LIMIT_NAMES as $name) {
+            foreach ($this->usageLimitNamed($name) as $limit) {
+                $limits[] = $limit;
+            }
+        }
+
+        return $limits;
+    }
+
+    /**
      * Whether the message says the turn is over.
      */
     public function isTurnCompleted(): bool
@@ -247,5 +304,21 @@ final readonly class AppServerMessage
     public function isTurnSuccessful(): bool
     {
         return $this->line->isTextAt(self::COMPLETED_STATUS, ...self::TURN_STATUS);
+    }
+
+    /**
+     * The limit of this name in the message; none when the message does not report it.
+     *
+     * @param  string  $name
+     * @return Option<UsageLimitData>
+     */
+    private function usageLimitNamed(string $name): Option
+    {
+        $path = [...self::LIMITS, $name];
+        $minutes = $this->line->number(...$path, ...['windowDurationMins']);
+        $usedPercent = $this->line->decimal(...$path, ...['usedPercent']);
+        $resetsAt = $this->line->number(...$path, ...['resetsAt']);
+
+        return Option::when($minutes > 0, static fn (): UsageLimitData => UsageLimitData::ofReport($minutes, $usedPercent, $resetsAt));
     }
 }

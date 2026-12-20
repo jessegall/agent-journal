@@ -1,3 +1,8 @@
+export type AccountLimitsData = {
+readonly title: string,
+readonly limits: UsageData[],
+readonly reportedAt: string,
+};
 export type AccountLoginResource = {
 readonly id: string,
 readonly actorId: string,
@@ -980,7 +985,6 @@ readonly iconStatus: IconStatus | null,
 readonly iconStatusLabel: string | null,
 readonly contextMenu: MenuReferenceData | null,
 readonly actions: PageActionData[],
-readonly usageBar?: UsageData,
 readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,
@@ -1594,6 +1598,10 @@ readonly signal: ShellSegmentSignal,
 readonly at: number,
 readonly exitCode: number,
 };
+export type RecordUsageLimitsData = {
+readonly usageLimits: UsageLimitData[],
+readonly subscription?: string,
+};
 export type RecordedCall = {
 readonly arguments: string[],
 readonly output: string,
@@ -2104,7 +2112,7 @@ readonly name: string,
 readonly choice: string,
 type: string,
 };
-export type StreamJsonEventType = 'assistant' | 'result' | 'control_response' | 'stream_event';
+export type StreamJsonEventType = 'assistant' | 'result' | 'control_response' | 'stream_event' | 'rate_limit_event';
 export type SwitchedDomain = {
 readonly label: string,
 readonly isCore: boolean,
@@ -2200,8 +2208,15 @@ readonly requested: undefined | null,
 };
 export type UpdateStep = 'build' | 'install' | 'restart';
 export type UsageData = {
-readonly fraction: number,
 readonly label: string,
+readonly percent: number,
+readonly resetsAt?: string,
+};
+export type UsageLimitData = {
+readonly windowMinutes: number,
+readonly usedPercent: number,
+readonly resetsAt: string,
+readonly reportedAt: string,
 };
 export type VersionData = {
 readonly fields: ReaderFieldData[],

@@ -141,6 +141,16 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
     abstract public function models(): array;
 
     /**
+     * The names of the models its accounts can run, such as Sonnet.
+     *
+     * @return list<string>
+     */
+    final public function modelNames(): array
+    {
+        return array_column($this->models(), 'name');
+    }
+
+    /**
      * How hard an agent on the provider may think, from the least to the most.
      *
      * @return list<DriverEffort>

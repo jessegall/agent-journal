@@ -359,6 +359,12 @@ return [
     'frontend.reader.pdf_preview.next' => 'Next page',
     'frontend.reader.pdf_preview.previous' => 'Previous page',
     'frontend.reader.record_close.close' => 'Close',
+    'frontend.usage.last_report' => 'Last report :time ago',
+    'frontend.usage.limit_reached' => 'Limit reached, :reset',
+    'frontend.usage.resets_in' => 'resets in :time',
+    'frontend.usage.resets_on' => 'resets :day',
+    'frontend.shared.format.hours_short' => ':hours h',
+    'frontend.shared.format.minutes_short' => ':minutes min',
     'frontend.shared.format.minutes' => ':minutes min :seconds s',
     'frontend.shared.format.today' => 'Today :time',
     'frontend.shared.format.yesterday' => 'Yesterday :time',
@@ -1023,5 +1029,8 @@ return [
 
     // ----------[ Usage ]----------
 
-    'usage.context' => 'Context :percent%',
+    'usage.context' => 'Context',
+    'usage.days' => '{1} 1 day|[2,*] :count days',
+    'usage.hours' => '{1} 1 hour|[2,*] :count hours',
+    'usage.limits_of' => 'Limits of :label',
 ];

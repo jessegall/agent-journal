@@ -23,8 +23,7 @@ use Domain\Core\Agents\Data\AddAccountDialogData;
 use Override;
 
 /**
- * The menu of one account: Sign in again, Show agents, Rename, and Remove, last and asking first; none for an
- * account that is gone.
+ * The menu of one account: Sign in again, Rename, and Delete, last and asking first; none for an account that is gone.
  */
 final readonly class AccountMenu implements ContextMenu, LazyMenu
 {
@@ -64,20 +63,18 @@ final readonly class AccountMenu implements ContextMenu, LazyMenu
     }
 
     /**
-     * Signing in to the account again, for a login the journal holds, and showing the agents on it.
+     * Signing in to the account again, for a login the journal holds.
      *
      * @param  Account  $account
      * @return list<PageActionData>
      */
     private static function actionsOf(Account $account): array
     {
-        $agents = PageActionData::visit(__('agents.account.show_agents'), route('agents.account', $account->id));
-
         if ($account->isLocal()) {
-            return [$agents];
+            return [];
         }
 
-        return [AddAccountDialogData::signInAgainAction(), $agents];
+        return [AddAccountDialogData::signInAgainAction()];
     }
 
     /**
@@ -111,8 +108,23 @@ final readonly class AccountMenu implements ContextMenu, LazyMenu
             ['notice' => __('agents.account.removed')],
         );
 
-        return PageActionData::post(__('agents.account.remove'), $href)->withConfirm(
-            __('agents.account.removal_of.with_confirm', ['label' => $account->label]),
-        );
+        $confirm = __('agents.account.removal_of.with_confirm', [
+            'label' => $account->label,
+            'consequence' => self::consequenceOf($account),
+        ]);
+
+        return PageActionData::post(__('agents.account.remove'), $href)->withConfirm($confirm);
+    }
+
+    /**
+     * What the agents on the account do once it is deleted: they go on with the newest other account of the provider.
+     */
+    private static function consequenceOf(Account $account): string
+    {
+        $accounts = Account::query()->heldFor($account->provider)->newestFirst()->get();
+
+        return Option::fromValue($accounts->reject($account->is(...))->first())
+            ->map(static fn (Account $next): string => __('agents.account.consequence_of', ['label' => $next->label]))
+            ->getOrElse(__('agents.account.consequence_of.get_or_else', ['label' => $account->provider->label()]));
     }
 }

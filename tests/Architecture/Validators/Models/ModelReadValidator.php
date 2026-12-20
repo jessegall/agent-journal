@@ -204,7 +204,11 @@ final readonly class ModelReadValidator extends CodeValidator
 
         $column = $value->name->toString();
 
-        return str_ends_with($column, '_id') ? $column : null;
+        if (str_ends_with($column, '_id')) {
+            return $column;
+        }
+
+        return null;
     }
 
     /**
@@ -306,7 +310,11 @@ final readonly class ModelReadValidator extends CodeValidator
         $isQuery = $start instanceof StaticCall && $start->name instanceof Identifier
             && $start->name->toString() === self::QUERY;
 
-        return $isQuery ? $start : null;
+        if ($isQuery) {
+            return $start;
+        }
+
+        return null;
     }
 
     /**

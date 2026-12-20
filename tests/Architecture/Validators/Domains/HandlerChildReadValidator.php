@@ -166,12 +166,20 @@ final readonly class HandlerChildReadValidator extends CodeValidator
     private static function idGivenTo(MethodCall $call): Node|null
     {
         if (! $call->isFirstClassCallable()) {
-            return count($call->args) === 1 ? $call->getArgs()[0]->value : null;
+            if (count($call->args) === 1) {
+                return $call->getArgs()[0]->value;
+            }
+
+            return null;
         }
 
         $mapping = $call->getAttribute('parent')?->getAttribute('parent');
 
-        return $mapping instanceof MethodCall ? $mapping->var : null;
+        if ($mapping instanceof MethodCall) {
+            return $mapping->var;
+        }
+
+        return null;
     }
 
     /**

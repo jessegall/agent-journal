@@ -13,7 +13,6 @@ use App\Http\Enums\IconStatus;
 use App\Http\Menus\Contracts\Contextual;
 use App\Http\Menus\Data\MenuReferenceData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -34,7 +33,6 @@ class ListPageItemData extends JournalData implements Contextual
      * @param  Option<string>  $iconStatusLabel
      * @param  Option<MenuReferenceData>  $contextMenu
      * @param  list<PageActionData>  $actions
-     * @param  UsageData|Optional  $usageBar
      * @param  Option<string>  $href
      * @param  bool  $isUnread
      */
@@ -48,7 +46,6 @@ class ListPageItemData extends JournalData implements Contextual
         public readonly Option $contextMenu = new None(),
         #[DataCollectionOf(PageActionData::class)]
         public readonly array $actions = [],
-        public readonly UsageData|Optional $usageBar = new Optional(),
         public readonly Option $href = new None(),
         public readonly bool $isUnread = false,
         public readonly Option $lineType = new None(),
@@ -150,14 +147,6 @@ class ListPageItemData extends JournalData implements Contextual
     public function withActions(array $actions): static
     {
         return clone ($this, ['actions' => $actions]);
-    }
-
-    /**
-     * The item with a bar of how much of something it uses, such as how full its agent's context is.
-     */
-    public function withUsageBar(UsageData $usageBar): static
-    {
-        return clone ($this, ['usageBar' => $usageBar]);
     }
 
     /**

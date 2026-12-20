@@ -61,7 +61,11 @@ enum JournalCommandWorld: string
             return null;
         }
 
-        return $visit === 1 ? $screen->move($moves[$screen->key]) : $screen->exitMove();
+        if ($visit === 1) {
+            return $screen->move($moves[$screen->key]);
+        }
+
+        return $screen->exitMove();
     }
 
     /**

@@ -32,7 +32,7 @@ final class AccountMenuTest extends EngineTestCase
         $this->assertNotNull($removal['confirm']);
     }
 
-    public function test_an_account_offers_sign_in_again_and_its_agents(): void
+    public function test_an_account_the_journal_holds_offers_to_sign_in_again(): void
     {
         $actor = $this->actor();
         $accountId = $this->codexAccount('Work');
@@ -40,12 +40,22 @@ final class AccountMenuTest extends EngineTestCase
         $groups = $this->open($accountId, $actor)->get()->toArray()['groups'];
         $items = array_merge(...array_column($groups, 'items'));
         $signInLabel = __('agents.add_account_dialog.sign_in_again_action.label');
-        $agentsLabel = __('agents.account.show_agents');
         $signIn = array_find($items, static fn (array $item): bool => $item['label'] === $signInLabel);
-        $agents = array_find($items, static fn (array $item): bool => $item['label'] === $agentsLabel);
 
         $this->assertSame(AddAccountDialogData::addAction()->dialog->get()->key, $signIn['action']['page']['dialog']['key']);
-        $this->assertSame(route('agents.account', $accountId), $agents['action']['page']['href']);
+    }
+
+    public function test_the_question_before_a_delete_names_the_account_the_agents_go_on_with(): void
+    {
+        $actor = $this->actor();
+
+        $this->codexAccount('Home');
+
+        $accountId = $this->codexAccount('Work');
+        $groups = $this->open($accountId, $actor)->get()->toArray()['groups'];
+        $consequence = __('agents.account.consequence_of', ['label' => 'Home']);
+
+        $this->assertStringContainsString($consequence, end($groups)['items'][0]['action']['page']['confirm']);
     }
 
     public function test_the_rename_form_gives_the_account_the_name_it_was_sent(): void

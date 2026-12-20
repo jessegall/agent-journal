@@ -94,6 +94,14 @@ final class StreamJsonRun extends JsonLinesRun
                 $this->passOn($event);
             }
 
+            if ($event->is(StreamJsonEventType::ControlResponse)) {
+                $event->subscription()->forAll($this->events->nameSubscription(...));
+            }
+
+            if ($event->is(StreamJsonEventType::RateLimit)) {
+                $this->events->addUsageLimits($event->usageLimits());
+            }
+
             if ($event->isAssistant()) {
                 $this->deliverTexts($event);
             }

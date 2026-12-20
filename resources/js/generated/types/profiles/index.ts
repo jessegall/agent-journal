@@ -1,4 +1,4 @@
-import { ReaderStateData, ToolType, PageActionData, CreationFormData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, Icon, IconStatus, MenuReferenceData, UsageData, RecordReaderData, PublicationReviewData, InstructionPreviewData, PagePanelData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
+import { ReaderStateData, ToolType, PageActionData, CreationFormData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, Icon, IconStatus, MenuReferenceData, RecordReaderData, PublicationReviewData, InstructionPreviewData, PagePanelData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
 import { ImageRepairData, ImageBlockData, ToolkitImage, AddableToolkitsData, ToolkitManifestData } from '../toolkits';
 import { AddAccountDialogData } from '../agents';
 export type AgentProfileResource = {
@@ -105,7 +105,6 @@ readonly iconStatus: IconStatus | null,
 readonly iconStatusLabel: string | null,
 readonly contextMenu: MenuReferenceData | null,
 readonly actions: PageActionData[],
-readonly usageBar?: UsageData,
 readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,

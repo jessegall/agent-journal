@@ -17,4 +17,6 @@ enum StreamJsonEventType: string
     case ControlResponse = 'control_response';
 
     case Stream = 'stream_event';
+
+    case RateLimit = 'rate_limit_event';
 }

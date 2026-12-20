@@ -88,7 +88,11 @@ final readonly class HandedActorValidator extends CodeValidator
      */
     private static function parameterName(Param $parameter): string
     {
-        return $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
+        if ($parameter->var instanceof Variable && is_string($parameter->var->name)) {
+            return $parameter->var->name;
+        }
+
+        return '';
     }
 
     /**
@@ -118,9 +122,11 @@ final readonly class HandedActorValidator extends CodeValidator
      */
     private static function variableName(Node $value): string
     {
-        return $value instanceof Variable && is_string($value->name) && $value->name !== 'this'
-            ? $value->name
-            : '';
+        if ($value instanceof Variable && is_string($value->name) && $value->name !== 'this') {
+            return $value->name;
+        }
+
+        return '';
     }
 
     /**
@@ -131,7 +137,11 @@ final readonly class HandedActorValidator extends CodeValidator
         $isActorRead = ($value instanceof PropertyFetch || $value instanceof MethodCall)
             && $value->name instanceof Identifier && in_array($value->name->toString(), self::ACTOR_READS, true);
 
-        return $isActorRead ? self::variableName($value->var) : '';
+        if ($isActorRead) {
+            return self::variableName($value->var);
+        }
+
+        return '';
     }
 
     // ----------[ Tests ]----------

@@ -3,6 +3,7 @@ import { router, useForm } from "@inertiajs/vue3";
 import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
 import PageScroll from "@components/list/PageScroll.vue";
 import { useFollowBottom } from "@shared/useFollowBottom";
+import { useReplySpace } from "../composables/useReplySpace";
 import { useAgentText } from "../composables/useAgentText";
 import { useChatEntries } from "../composables/useChatEntries";
 import ChatAgentText from "../components/display/ChatAgentText.vue";
@@ -79,7 +80,9 @@ const selectedMarkId = ref<string | null>(null);
 const revision = ref(0);
 const pendingText = ref<string | null>(null);
 const refused = ref<RefusedMessage | null>(null);
+const hasSent = ref(false);
 const messageLog = useTemplateRef<HTMLElement>("messageLog");
+const replySpace = useTemplateRef<HTMLElement>("replySpace");
 const composer = useTemplateRef<InstanceType<typeof ChatComposer>>("composer");
 
 const form = useForm({
@@ -92,7 +95,7 @@ const form = useForm({
 
 const { entries: shownEntries, generation, arrivedIds } = useChatEntries(props);
 const { thought, reply } = useAgentText(props, newestOthersIdOf);
-const { followAgain } = useFollowBottom(messageLog, () => [newestEntryIdOf(), thought.value, reply.value].join());
+const { followAgain } = useFollowBottom(messageLog, shownTextOf);
 
 // ----------[ Computed ]----------
 
@@ -138,6 +141,7 @@ const pendingTimeLine = computed(() => {
 });
 
 const newestViewerMessageId = computed(() => shownEntries.value.findLast((entry) => entry.isByViewer)?.id);
+const newestMessageId = computed(() => shownEntries.value.findLast(({ type }) => type === "message")?.id);
 const selectedMark = computed(() => shownEntries.value.find((entry) => entry.id === selectedMarkId.value) ?? null);
 
 // ----------[ Watchers ]----------
@@ -157,12 +161,26 @@ watch(newestViewerMessageId, forgetPendingText);
 
 // ----------[ Lifecycle ]----------
 
+useReplySpace(messageLog, replySpace, sentTurnOf, shownTextOf);
 onMounted(openChat);
 
 // ----------[ Methods ]----------
 
 function newestEntryIdOf(): string | undefined {
     return shownEntries.value.at(-1)?.id;
+}
+
+function shownTextOf(): string {
+    return [newestEntryIdOf(), pendingText.value, thought.value, reply.value].join();
+}
+
+function sentTurnOf(): HTMLElement | null {
+    if (!hasSent.value || messageLog.value === null) return null;
+
+    const pending = messageLog.value.querySelector<HTMLElement>("[data-turn-pending]");
+    const sent = messageLog.value.querySelector(`[id="message-${newestViewerMessageId.value}"]`);
+
+    return pending ?? sent?.closest<HTMLElement>("[data-turn]") ?? null;
 }
 
 function newestOthersIdOf(): string | undefined {
@@ -172,6 +190,7 @@ function newestOthersIdOf(): string | undefined {
 function writeMessage(): void {
     const sent: SentMessage = { body: form.body, files: form.files, replyTo: replyingTo.value };
 
+    hasSent.value = true;
     sendMessage(sent);
     form.body = "";
     form.files = [];
@@ -305,8 +324,10 @@ function isReplyTo(previousMessage: ChatEntryData | undefined, entry: ChatEntryD
     return entry.replyTo !== null && previousMessage?.id === entry.replyTo.id;
 }
 
-function isContinuedAt(index: number): boolean {
-    return turns.value[index + 1]?.continuesRun === true;
+function spaceBelow(index: number): string {
+    if (turns.value[index]?.entry.type !== "message") return "mb-6";
+
+    return turns.value[index + 1]?.continuesRun === true ? "mb-0" : "mb-2";
 }
 
 async function openAtFirstUnread(): Promise<void> {
@@ -324,6 +345,7 @@ async function openAtFirstUnread(): Promise<void> {
 }
 
 async function openChat(): Promise<void> {
+    hasSent.value = false;
     await openAtFirstUnread();
     useForm({}).post(openedChat(props.conversation.key).url, {
         async: true,
@@ -365,16 +387,14 @@ async function openChat(): Promise<void> {
                     </template>
                     <div
                         class="flex flex-col gap-2"
-                        :class="[
-                            isContinuedAt(index) ? 'mb-2' : 'mb-6',
-                            { 'chat-message-land': arrivedIds.has(turn.entry.id) },
-                        ]"
+                        :class="[spaceBelow(index), { 'chat-message-land': arrivedIds.has(turn.entry.id) }]"
                         data-turn
                     >
                         <ChatTurn
                             v-model:open-mark="selectedMarkId"
                             :turn="turn"
                             :conversation="conversation"
+                            :is-newest="turn.entry.id === newestMessageId"
                             @read-again="readAgain"
                             @reply-to="replyTo"
                             @quote="quote"
@@ -386,12 +406,12 @@ async function openChat(): Promise<void> {
                     <template v-if="pendingTimeLine">
                         <ChatDivider class="mb-6" :text="pendingTimeLine" data-chat-time-line />
                     </template>
-                    <div class="mb-6 flex flex-col" data-turn-pending>
+                    <div class="mb-9 flex flex-col" data-turn-pending>
                         <ChatPendingMessage :text="pendingText" />
                     </div>
                 </template>
                 <template v-if="thought || reply">
-                    <div class="mb-6 flex flex-col" data-turn-writing>
+                    <div class="mb-9 flex flex-col" data-turn-writing>
                         <ChatAgentText :thought="thought" :reply="reply" />
                     </div>
                 </template>
@@ -407,6 +427,7 @@ async function openChat(): Promise<void> {
                     </div>
                 </template>
             </PageScroll>
+            <div ref="replySpace" aria-hidden="true" data-reply-space />
         </div>
         <div class="flex flex-col gap-1.5" :class="agentBar || agentMenu ? 'pb-1.5' : 'pb-3.5'" data-chat-footer>
             <template v-if="dock">

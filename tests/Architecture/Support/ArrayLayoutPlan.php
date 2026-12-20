@@ -150,7 +150,11 @@ final class ArrayLayoutPlan
 
         $text .= substr($this->code, $cursor, $item->getEndFilePos() + 1 - $cursor);
 
-        return str_contains($text, "\n") ? null : $text;
+        if (str_contains($text, "\n")) {
+            return null;
+        }
+
+        return $text;
     }
 
     /**
@@ -286,7 +290,11 @@ final class ArrayLayoutPlan
      */
     private static function childrenOf(Node $node): array
     {
-        return $node instanceof Array_ ? $node->items : [$node];
+        if ($node instanceof Array_) {
+            return $node->items;
+        }
+
+        return [$node];
     }
 
     /**

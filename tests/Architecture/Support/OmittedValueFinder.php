@@ -375,10 +375,14 @@ final class OmittedValueFinder
             return self::itemFactsOf($name, $given);
         }
 
-        return $given !== null && self::isOfRequest($given) ? [[
-            'type' => 'incoming',
-            'name' => $name,
-        ]] : [];
+        if ($given !== null && self::isOfRequest($given)) {
+            return [[
+                'type' => 'incoming',
+                'name' => $name,
+            ]];
+        }
+
+        return [];
     }
 
     /**
@@ -407,7 +411,11 @@ final class OmittedValueFinder
             }
         }
 
-        return count($facts) === count($array->items) ? [] : $facts;
+        if (count($facts) === count($array->items)) {
+            return [];
+        }
+
+        return $facts;
     }
 
     /**
@@ -448,7 +456,11 @@ final class OmittedValueFinder
 
         $isBuilder = $start instanceof StaticCall && $start->name instanceof Identifier && $start->name->toString() === 'builder';
 
-        return $isBuilder && $start->class instanceof Name ? self::classNamed($start->class, $start) : null;
+        if ($isBuilder && $start->class instanceof Name) {
+            return self::classNamed($start->class, $start);
+        }
+
+        return null;
     }
 
     /**
@@ -458,7 +470,11 @@ final class OmittedValueFinder
     {
         $isNothing = $value instanceof ConstFetch && $value->name->toLowerString() === self::NOTHING;
 
-        return $isNothing ? self::NOTHING : LeftOutValue::writtenBy($value)?->name;
+        if ($isNothing) {
+            return self::NOTHING;
+        }
+
+        return LeftOutValue::writtenBy($value)?->name;
     }
 
     /**

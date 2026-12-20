@@ -250,10 +250,10 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->assertFileDoesNotExist($apt);
     }
 
-    #[TestWith(['uninstall-shared'], 'a container of another project')]
     #[TestWith(['uninstall-other-image'], 'an image of no project')]
     #[TestWith(['uninstall-other-volume'], 'a volume of no project')]
     #[TestWith(['image-list-failed'], 'images that cannot be listed')]
+    #[TestWith(['uninstall-shared'], 'a container of another project')]
     public function test_docker_is_kept_and_not_offered_while_it_may_hold_more_than_the_journal(string $recording): void
     {
         $this->docker = self::dockerOfUninstall($recording);

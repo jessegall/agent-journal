@@ -9,8 +9,10 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Domains\Contracts\DomainRegistry;
 use App\Engine\Drivers\Accounts\Commands\RecordAccountUsage\RecordAccountUsageCommand;
+use App\Engine\Drivers\Accounts\Commands\RecordUsageLimits\RecordUsageLimitsCommand;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Data\RecordAccountUsageData;
+use App\Engine\Drivers\Accounts\Data\RecordUsageLimitsData;
 use App\Engine\Drivers\AgentImageResolver;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverRegistry;
@@ -33,6 +35,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use Illuminate\Support\Str;
 use Override;
+use Spatie\LaravelData\Optional;
 
 /**
  * Sends a prompt to an actor's program: starts the actor's driver, resuming the actor's session on that driver when it
@@ -89,6 +92,8 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         $this->runTurn($agent, $start, $settings, $prompt, $delivery, $collector);
 
         $this->recordUsage($settings, $collector);
+
+        $this->recordUsageLimits($settings, $collector);
 
         return $collector->turnReply();
     }
@@ -290,6 +295,23 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         $data = RecordAccountUsageData::new($collector->usedTokens);
 
         $this->commands->dispatch(new RecordAccountUsageCommand($settings->accountId, $data));
+    }
+
+    /**
+     * Stores what the program reported in the turn of its account's subscription; a turn without a report stores nothing.
+     */
+    private function recordUsageLimits(SessionSettings $settings, TurnCollector $collector): void
+    {
+        $hasReport = $collector->subscription->isDefined() || $collector->usageLimits !== [];
+
+        if (! $hasReport) {
+            return;
+        }
+
+        $subscription = $collector->subscription->getOrCall(Optional::create(...));
+        $data = RecordUsageLimitsData::new($collector->usageLimits, $subscription);
+
+        $this->commands->dispatch(new RecordUsageLimitsCommand($settings->accountId, $data));
     }
 
     /**

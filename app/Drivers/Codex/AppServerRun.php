@@ -119,6 +119,12 @@ final class AppServerRun extends JsonLinesRun
                 $this->notifyThreadTokens($message);
             }
 
+            if ($message->isUsageLimits()) {
+                $message->subscription()->forAll($this->events->nameSubscription(...));
+
+                $this->events->addUsageLimits($message->usageLimits());
+            }
+
             $message->startedText()->forAll($this->events->startText(...));
 
             $message->addedWords()->forAll($this->events->addWords(...));

@@ -20,6 +20,7 @@ import type { ChatEntryData, ChatShowPage } from "@generated/types/chat";
 const props = defineProps<{
     turn: { entry: ChatEntryData; marks: ChatEntryData[]; showsName: boolean; showsReplyTo: boolean };
     conversation: NonNullable<ChatShowPage["conversation"]>;
+    isNewest: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -61,11 +62,12 @@ const isWaiting = computed(() => props.turn.entry.delivery.state === "waiting");
             <ChatDivider :text="turn.entry.text" :data-context-menu="turn.entry.contextMenu?.mark" data-chat-boundary />
         </template>
         <template #ownMessage>
-            <div class="group/own relative flex max-w-[78%] flex-col items-end gap-[3px] self-end">
+            <div class="flex max-w-[78%] flex-col items-end gap-[3px] self-end">
                 <ChatMessage
                     :message="turn.entry"
                     :shows-name="false"
                     :shows-reply-to="turn.showsReplyTo"
+                    :is-newest="isNewest"
                     @reply="emit('replyTo', turn.entry)"
                     @quote="emit('quote', turn.entry)"
                     :controls="conversation.messageControls"
@@ -86,6 +88,7 @@ const isWaiting = computed(() => props.turn.entry.delivery.state === "waiting");
                 :message="turn.entry"
                 :shows-name="turn.showsName"
                 :shows-reply-to="turn.showsReplyTo"
+                :is-newest="isNewest"
                 @reply="emit('replyTo', turn.entry)"
                 :controls="conversation.messageControls"
                 @quote="emit('quote', turn.entry)"

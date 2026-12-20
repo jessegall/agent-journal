@@ -4,46 +4,45 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Http\Layouts;
 
-use App\Engine\Domains\Contracts\ListSource;
-use App\Engine\Domains\ListQuery;
 use App\Engine\Drivers\Accounts\Events\AccountEvent;
 use App\Engine\Drivers\Accounts\Events\AccountLoginEvent;
-use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
-use App\Engine\Options\Option;
-use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Events\DriverRunEvent;
-use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
-use App\Http\Data\ListPageItemData;
-use App\Http\Data\PageActionSetData;
-use App\Http\Data\PageNoticeData;
-use App\Http\Data\UsageData;
-use App\Http\Layouts\ListPageLayout;
-use App\Http\Menus\Data\MenuReferenceData;
+use App\Http\Data\PageActionData;
+use App\Http\Menus\Data\MenuGroupData;
+use App\Http\Pages\PageObject;
+use App\Http\Screens\Contracts\Screen;
+use Domain\Core\Agents\Data\AccountCardData;
 use Domain\Core\Agents\Data\AddAccountDialogData;
 use Domain\Core\Agents\Data\ConnectedAccountData;
-use Domain\Core\Agents\Http\Menus\AccountMenu;
+use Domain\Core\Agents\Events\AgentEvent;
+use Domain\Core\Agents\Http\Resolvers\AccountCardsResolver;
 use Domain\Core\Agents\Http\Resolvers\AccountLoginsResolver;
 use Domain\Core\Agents\Http\Resolvers\AddAccountDialogDataResolver;
 use Domain\Core\Agents\Http\Resolvers\ConnectedAccountsResolver;
-use Domain\Core\Agents\Models\Agent;
 use Inertia\LiveProp;
 use Override;
+use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Attributes\FromContainer;
-use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
- * The page object every accounts page extends: the accounts agents run on and the Add account action in the header.
- *
- * @extends ListPageLayout<Account>
+ * The accounts agents work on, a card for each, and a card that adds one.
  */
-abstract class AccountsPageLayout extends ListPageLayout
+abstract class AccountsPageLayout extends PageObject implements Screen
 {
-    #[Hidden, FromContainer(DriverRunStore::class)]
-    public DriverRunStore $runs;
+    /**
+     * @var list<AccountCardData>
+     */
+    #[DataCollectionOf(AccountCardData::class)]
+    #[DataResolver(AccountCardsResolver::class, reloadSignals: [
+        AccountEvent::class,
+        AgentEvent::class,
+        DriverRunEvent::class,
+    ])]
+    public LiveProp|array $accounts;
 
     /**
      * The sign-in this tab started, which the add account dialog follows; none before it started one.
@@ -64,13 +63,43 @@ abstract class AccountsPageLayout extends ListPageLayout
     public LiveProp|array $connectedAccounts;
 
     /**
-     * The add account dialog the header's Add account action opens.
+     * The add account dialog the last card opens.
      */
     #[DataResolver(AddAccountDialogDataResolver::class)]
     public ClosureLazy|AddAccountDialogData $addAccount;
 
+    #[Computed]
+    public string $title {
+        get => $this->title();
+    }
+
     /**
-     * The title of the accounts list.
+     * The action of the last card, which opens the add account dialog.
+     */
+    #[Computed]
+    public ClosureLazy|PageActionData $addAction {
+        get => Lazy::closure(fn (): PageActionData => AddAccountDialogData::addAction());
+    }
+
+    /**
+     * What the last card says below its name.
+     */
+    #[Computed]
+    public string $addLine {
+        get => __('agents.accounts.add_line');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final public function component(): string
+    {
+        return 'accounts/Index';
+    }
+
+    /**
+     * {@inheritDoc}
      */
     #[Override]
     final public function title(): string
@@ -82,104 +111,8 @@ abstract class AccountsPageLayout extends ListPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    final protected function query(): ListSource
+    final public function menuGroups(): array
     {
-        return new ListQuery(Account::query()->newestFirst());
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    final protected function resultReloadSignals(): array
-    {
-        return [AccountEvent::class, AccountLoginEvent::class, DriverRunEvent::class];
-    }
-
-    /**
-     * Draws an account as a list item with its name and provider, and how full the context is of the agent working on it.
-     *
-     * @param  Account  $record
-     * @return ListPageItemData
-     */
-    #[Override]
-    final protected function itemOf(object $record): ListPageItemData
-    {
-        $href = route('accounts.show', $record->id);
-        $line = $record->provider->label();
-
-        $item = ListPageItemData::from([
-            'key' => $record->id,
-            'label' => $record->label,
-            'line' => $line,
-            'href' => $href,
-            'icon' => Icon::Accounts,
-        ]);
-
-        $shown = $this->contextUsageOf($record)->map($item->withUsageBar(...))->getOrElse($item);
-
-        return $shown->withContextMenu(MenuReferenceData::to(AccountMenu::class, $record->id));
-    }
-
-    /**
-     * How full the context is of the newest working agent on the account; none while no agent on it reports one.
-     *
-     * @param  Account  $account
-     * @return Option<UsageData>
-     */
-    private function contextUsageOf(Account $account): Option
-    {
-        $actorIds = Agent::query()->onAccount($account->id)->pluck('actor_id')->map(strval(...))->values()->all();
-
-        return $this->runs->contextPercentOf($actorIds)->map(UsageData::ofContext(...));
-    }
-
-    /**
-     * The notice shown when there are no accounts.
-     */
-    #[Override]
-    final protected function emptyNotice(): PageNoticeData
-    {
-        return PageNoticeData::from([
-            'icon' => Icon::Accounts,
-            'title' => __('agents.accounts.empty_notice.title'),
-            'text' => __('agents.accounts.empty_notice.text'),
-        ]);
-    }
-
-    /**
-     * Adding an account, in the header's top right.
-     */
-    #[Override]
-    final protected function actions(): PageActionSetData
-    {
-        return AddAccountDialogData::headerActions();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    final protected function listHref(): string
-    {
-        return route('accounts.index');
-    }
-
-    /**
-     * The dialog that signs in to a new account.
-     */
-    #[Override]
-    final protected function dialogs(): array
-    {
-        return [AddAccountDialogData::pageDialog()];
-    }
-
-    /**
-     * What the card for the primary action says it does.
-     */
-    #[Override]
-    final protected function wayLine(): string
-    {
-        return __('agents.accounts.way_line');
+        return [MenuGroupData::ofActions('new', [AddAccountDialogData::addAction()])];
     }
 }

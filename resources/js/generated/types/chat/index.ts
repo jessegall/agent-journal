@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, DriverMarkData, ReaderSettingData, MenuReferenceData, UsageData, DriverTextType, MenuItemData, TextBlockData, DriverRunFileChangeResource, PagePanelData, IconStatus, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderStateData, PageComponentData, CreationOptionData } from '../core';
+import { PageActionData, CreationFormData, Icon, DriverMarkData, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, DriverTextType, MenuItemData, TextBlockData, DriverRunFileChangeResource, PagePanelData, IconStatus, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderStateData, PageComponentData, CreationOptionData } from '../core';
 export type CardSupport = {
 readonly types: string[],
 };
@@ -59,6 +59,7 @@ readonly settings: ReaderSettingData[],
 readonly contextMenu: MenuReferenceData | null,
 readonly settingsNote: string | null,
 readonly context: UsageData | null,
+readonly accountLimits: AccountLimitsData | null,
 };
 export type ChatAgentMarkData = {
 readonly mark: DriverMarkData,
@@ -191,7 +192,6 @@ readonly iconStatus: IconStatus | null,
 readonly iconStatusLabel: string | null,
 readonly contextMenu: MenuReferenceData | null,
 readonly actions: PageActionData[],
-readonly usageBar?: UsageData,
 readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,
@@ -515,7 +515,6 @@ readonly iconStatus: IconStatus | null,
 readonly iconStatusLabel: string | null,
 readonly contextMenu: MenuReferenceData | null,
 readonly actions: PageActionData[],
-readonly usageBar?: UsageData,
 readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,

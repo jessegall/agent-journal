@@ -6,7 +6,6 @@ import PageActionButton from "@components/button/PageActionButton.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import ListItem from "@components/list/ListItem.vue";
 import ListItemIcon from "@components/list/ListItemIcon.vue";
-import UsageBar from "@components/feedback/UsageBar.vue";
 import type { ListPageItemData } from "@/generated/types/core";
 
 /**
@@ -62,9 +61,6 @@ const offersActions = computed(() => props.item.contextMenu !== null || props.it
                 </template>
                 <template #subline>
                     <slot name="subline"><TypeLine :type="item.lineType" :text="item.line" /></slot>
-                </template>
-                <template v-if="item.usageBar" #extra>
-                    <UsageBar class="mt-1.5" v-bind="item.usageBar" data-list-item-usage />
                 </template>
                 <template v-if="$slots.trail || offersActions" #trail>
                     <slot name="trail">

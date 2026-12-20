@@ -6,17 +6,21 @@ namespace App\Engine\Drivers\Accounts\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Data\DataCollection;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Drivers\Accounts\Data\RecordAccountUsageData;
+use App\Engine\Drivers\Accounts\Data\RecordUsageLimitsData;
 use App\Engine\Drivers\Accounts\Data\UpdateAccountData;
+use App\Engine\Drivers\Accounts\Data\UsageLimitData;
 use App\Engine\Drivers\Accounts\Dto\DefaultAccountLabel;
 use App\Engine\Drivers\Accounts\Dto\LoginFilePresence;
 use App\Engine\Drivers\Accounts\Events\AccountCreated;
 use App\Engine\Drivers\Accounts\Events\AccountDeleted;
 use App\Engine\Drivers\Accounts\Events\AccountRenewed;
 use App\Engine\Drivers\Accounts\Events\AccountUpdated;
+use App\Engine\Drivers\Accounts\Events\AccountUsageLimitsRecorded;
 use App\Engine\Drivers\Accounts\Events\AccountUsageRecorded;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
@@ -46,6 +50,8 @@ use Override;
  * @property ClearableOption<DeliveryMethod> $delivery_method
  * @property ClearableOption<string> $usage_week
  * @property int $used_tokens
+ * @property ClearableOption<string> $subscription
+ * @property DataCollection<int, UsageLimitData> $usage_limits
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -67,7 +73,11 @@ final class Account extends RootModel
 {
     use BelongsToOneActor;
 
-    protected $attributes = ['used_tokens' => 0];
+    protected $attributes = [
+        'used_tokens' => 0,
+        'subscription' => Option::NONE,
+        'usage_limits' => '[]',
+    ];
 
     /**
      * {@inheritDoc}
@@ -83,6 +93,8 @@ final class Account extends RootModel
             'delivery_method' => ClearableOption::asCast(DeliveryMethod::class),
             'usage_week' => ClearableOption::class,
             'used_tokens' => 'integer',
+            'subscription' => ClearableOption::class,
+            'usage_limits' => DataCollection::asCast(UsageLimitData::class),
         ];
     }
 
@@ -192,6 +204,18 @@ final class Account extends RootModel
         $this->save();
 
         $this->raise(new AccountUsageRecorded($this->id, $this->provider, $this->used_tokens));
+    }
+
+    /**
+     * Stores the subscription and the newest report of each of its limits; a limit the report leaves out stays as it was.
+     */
+    public function recordUsageLimits(RecordUsageLimitsData $data): void
+    {
+        $this->fillFromData($data, $this->valueWithStoredLimits(...));
+
+        $this->save();
+
+        $this->raise(new AccountUsageLimitsRecorded($this->id, $this->provider));
     }
 
     /**
@@ -310,6 +334,18 @@ final class Account extends RootModel
     private function addedToCurrentWeek(int $tokens): int
     {
         return $tokens + $this->currentWeekTokens();
+    }
+
+    /**
+     * The value as given; the limits together with those reported earlier.
+     */
+    private function valueWithStoredLimits(mixed $value, string $property): mixed
+    {
+        if ($property === 'usageLimits') {
+            return UsageLimitData::newestOf(...$this->usage_limits->all(), ...$value);
+        }
+
+        return $value;
     }
 
     /**

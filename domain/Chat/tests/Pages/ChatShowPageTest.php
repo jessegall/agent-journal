@@ -881,7 +881,7 @@ final class ChatShowPageTest extends EngineTestCase
         $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
 
         $this->get("/chats/{$chat['chat']}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('agentBar.agent.context.fraction', 0.42)
+            ->where('agentBar.agent.context.percent', 42)
             ->where('agentBar.agent.context.label', UsageData::ofContext(42)->label));
     }
 

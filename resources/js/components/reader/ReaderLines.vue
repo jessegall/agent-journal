@@ -36,7 +36,7 @@ defineProps<{
                         <p class="text-small text-text-3" data-line-under v-text="line.line" />
                     </template>
                     <template v-if="line.usage">
-                        <UsageBar class="mt-1.5" v-bind="line.usage" />
+                        <UsageBar class="mt-1.5" v-bind="line.usage" small />
                     </template>
                 </div>
                 <template v-if="line.note">

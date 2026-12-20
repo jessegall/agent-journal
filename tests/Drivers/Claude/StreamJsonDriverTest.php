@@ -68,6 +68,24 @@ final class StreamJsonDriverTest extends EngineTestCase
         $this->assertSame([DriverTextType::Reply, 'apple'], $events->written[0]);
     }
 
+    public function test_the_subscription_of_the_account_and_how_much_of_its_limits_is_used_are_passed_on(): void
+    {
+        $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json.jsonl'));
+        $events = new EventRecorder();
+
+        $run = new StreamJsonDriver($launcher)->start(
+            new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Haiku, '/work', self::SESSION),
+            $events,
+        );
+
+        $run->send('Reply with exactly the word: apple', PromptDelivery::unfollowed());
+
+        $limit = $events->usageLimits[0][0];
+
+        $this->assertSame(['Max'], $events->subscriptions);
+        $this->assertSame([10080, 76, 1797109200], [$limit->windowMinutes, $limit->usedPercent, $limit->resetsAt->getTimestamp()]);
+    }
+
     public function test_each_prompt_is_taken_once_after_it_was_written(): void
     {
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json.jsonl'));

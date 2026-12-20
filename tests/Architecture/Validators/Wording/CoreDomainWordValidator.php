@@ -51,6 +51,7 @@ final readonly class CoreDomainWordValidator extends CodeValidator
         'TASK_NOTIFICATION',
         'auto-fill',
         'task_name',
+        'planType',
     ];
 
     /**
@@ -76,7 +77,7 @@ final readonly class CoreDomainWordValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'core-domain-word:6:'.sha1(implode(',', $this->words()));
+        return 'core-domain-word:7:'.sha1(implode(',', $this->words()));
     }
 
     /**

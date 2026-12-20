@@ -270,7 +270,11 @@ final readonly class ResourceShapeValidator extends CodeValidator
     {
         $text = self::typeText($type);
 
-        return $text === 'Option|Optional' ? 'Option' : $text;
+        if ($text === 'Option|Optional') {
+            return 'Option';
+        }
+
+        return $text;
     }
 
     /**

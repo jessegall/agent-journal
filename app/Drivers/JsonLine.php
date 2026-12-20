@@ -116,6 +116,21 @@ final readonly class JsonLine
     }
 
     /**
+     * The number at this path, whole or with a part behind the point; zero when there is none.
+     */
+    public function decimal(string ...$path): float
+    {
+        $value = $this->at($path);
+        $isNumber = is_int($value) || is_float($value);
+
+        if ($isNumber) {
+            return (float) $value;
+        }
+
+        return 0.0;
+    }
+
+    /**
      * The value at this path as indented JSON text; null as JSON when there is none.
      */
     public function jsonText(string ...$path): string

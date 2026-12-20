@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions;
 
+use App\Engine\Drivers\Accounts\Data\UsageLimitData;
 use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\Enums\DriverOutputType;
@@ -44,6 +45,20 @@ final class TurnCollector implements DriverListener
     public int $usedTokens = 0;
 
     /**
+     * The name of the subscription of the program's account, once the program reported it.
+     *
+     * @var Option<string>
+     */
+    public private(set) Option $subscription;
+
+    /**
+     * The limits of the subscription the program reported in the turn, the newest report last.
+     *
+     * @var list<UsageLimitData>
+     */
+    public private(set) array $usageLimits = [];
+
+    /**
      * The run the turn works in, once it is opened.
      *
      * @var Option<RunOrigin>
@@ -62,6 +77,7 @@ final class TurnCollector implements DriverListener
         $this->origin = None::create();
         $this->texts = None::create();
         $this->finalText = None::create();
+        $this->subscription = None::create();
     }
 
     /**
@@ -118,7 +134,7 @@ final class TurnCollector implements DriverListener
     }
 
     /**
-     * Answers a hook call with no decision.
+     * {@inheritDoc}
      */
     #[Override]
     public function addTokens(int $tokens): void
@@ -128,6 +144,24 @@ final class TurnCollector implements DriverListener
 
     /**
      * {@inheritDoc}
+     */
+    #[Override]
+    public function nameSubscription(string $subscription): void
+    {
+        $this->subscription = new Some($subscription);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function addUsageLimits(array $limits): void
+    {
+        $this->usageLimits = UsageLimitData::newestOf(...$this->usageLimits, ...$limits);
+    }
+
+    /**
+     * Answers a hook call with no decision.
      */
     #[Override]
     public function hook(): HookResponse

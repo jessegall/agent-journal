@@ -80,9 +80,9 @@ describe("ChatMessage", () => {
         const yours = draw({ message: { ...agentMessage, isByViewer: true }, showsName: false });
 
         expect(theirs.find("strong").text()).toBe("Done");
-        expect(theirs.classes()).not.toContain("bg-(--bubble)");
+        expect(theirs.get("[data-chat-bubble]").classes()).not.toContain("bg-(--bubble)");
         expect(yours.text()).toContain("**Done**");
-        expect(yours.classes()).toContain("bg-(--bubble)");
+        expect(yours.get("[data-chat-bubble]").classes()).toContain("bg-(--bubble)");
     });
 
     it("names its author only where the page asks for it", () => {
@@ -93,15 +93,23 @@ describe("ChatMessage", () => {
         expect(unnamed.find("[data-chat-author]").exists()).toBe(false);
     });
 
-    it("shows its time first in its controls and in its name, never in its text", () => {
+    it("shows its time in the line below it and in its name, never in its text", () => {
         const message = draw({ message: agentMessage, showsName: true });
         const time = messageTime(agentMessage.at, new Date());
         const actions = message.get("[data-chat-message-actions]");
 
-        expect(actions.element.firstElementChild?.hasAttribute("data-chat-time")).toBe(true);
         expect(actions.get("[data-chat-time]").text()).toBe(time);
         expect(message.attributes("aria-label")).toContain(time);
         expect(message.get("[data-chat-author]").text()).not.toContain(time);
+    });
+
+    it("keeps the room of its controls while they are hidden, and always shows those of the newest message", () => {
+        const older = draw({ message: agentMessage, showsName: false }).get("[data-chat-message-actions]");
+        const newest = draw({ message: agentMessage, showsName: false, isNewest: true });
+
+        expect(older.classes()).toContain("opacity-0");
+        expect(older.classes()).toContain("h-6");
+        expect(newest.get("[data-chat-message-actions]").classes()).toContain("opacity-100");
     });
 
     it("shows the message it answers above its text, and asks to reply or quote from its actions", async () => {

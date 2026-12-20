@@ -190,7 +190,11 @@ final readonly class HandedModelValidator extends CodeValidator
         $type = CodebaseTree::resolvedNameOf($parameter->type);
         $isModel = ! in_array($type, self::MODEL_BASES, true) && $isBelow($type, DomainModel::class);
 
-        return $isModel ? $type : null;
+        if ($isModel) {
+            return $type;
+        }
+
+        return null;
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Contracts;
 
+use App\Engine\Drivers\Accounts\Data\UsageLimitData;
 use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Drivers\HookResponse;
@@ -37,6 +38,18 @@ interface DriverListener
      * Receives the tokens the program used for its model since it last reported some.
      */
     public function addTokens(int $tokens): void;
+
+    /**
+     * Receives the name of the subscription the program's account is on.
+     */
+    public function nameSubscription(string $subscription): void;
+
+    /**
+     * Receives how much of the limits of the account's subscription is used, for the windows the program reported.
+     *
+     * @param  list<UsageLimitData>  $limits
+     */
+    public function addUsageLimits(array $limits): void;
 
     /**
      * Answers a hook call of the program.

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Drivers;
 
+use App\Engine\Drivers\Accounts\Data\UsageLimitData;
 use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\Enums\DriverOutputType;
@@ -32,6 +33,20 @@ class EventRecorder implements DriverListener
      * @var list<int>
      */
     public array $tokens = [];
+
+    /**
+     * The name of the subscription each report gave, in order.
+     *
+     * @var list<string>
+     */
+    public array $subscriptions = [];
+
+    /**
+     * The limits each report gave, in order.
+     *
+     * @var list<list<UsageLimitData>>
+     */
+    public array $usageLimits = [];
 
     /**
      * Each text the program wrote word by word: its type, then its pieces.
@@ -73,6 +88,18 @@ class EventRecorder implements DriverListener
     public function addTokens(int $tokens): void
     {
         $this->tokens[] = $tokens;
+    }
+
+    #[Override]
+    public function nameSubscription(string $subscription): void
+    {
+        $this->subscriptions[] = $subscription;
+    }
+
+    #[Override]
+    public function addUsageLimits(array $limits): void
+    {
+        $this->usageLimits[] = $limits;
     }
 
     #[Override]

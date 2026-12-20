@@ -10,26 +10,33 @@ return [
 
     // ----------[ Account ]----------
 
-    'account.agents' => 'Agents on this account',
-    'account.connected' => 'Connected',
+    'account.agent_count' => '{0} None|{1} :working working, 1 in all|[2,*] :working working, :count in all',
+    'account.local' => 'On your own machine',
+    'account.subscription_line' => ':provider · :subscription plan',
+    'account.removal_of.with_confirm' => 'Delete :label? :consequence',
+    'account.remove' => 'Delete',
+    'account.removed' => 'Account deleted.',
+    'account.signed_in' => 'Signed in',
     'account.consequence_of' => 'Its agents will keep using :label.',
     'account.consequence_of.get_or_else' => 'Its agents wait until you connect another :label account.',
-    'account.held' => 'Stored in the journal',
-    'account.local' => 'On your own machine',
-    'account.used_this_week' => 'Used this week',
     'account.used_tokens' => '{0} No tokens yet|{1} 1 token|[2,*] :count tokens',
-    'account.login' => 'Login',
     'account.name_label' => 'Name',
     'account.name_placeholder' => 'Work account',
-    'account.no_agents' => 'No agents use this account yet.',
     'account.rename' => 'Rename',
     'account.renamed' => 'Account renamed.',
-    'account.once_removed' => 'After removal',
-    'account.program' => 'Driver',
-    'account.removal_of.with_confirm' => 'Remove :label from the journal?',
-    'account.remove' => 'Remove',
-    'account.removed' => 'Account removed.',
-    'account.show_agents' => 'Show agents',
+
+    // ----------[ Accounts ]----------
+
+    'accounts.add_line' => 'Claude or Codex, with a plan or an API key',
+    'accounts.way_line' => 'Sign in with a Claude or Codex account.',
+    'accounts.title' => 'Accounts',
+
+    // ----------[ Frontend ]----------
+
+    'frontend.account_card.agents' => 'Agents',
+    'frontend.account_card.models' => 'Models',
+    'frontend.account_card.more_agents' => ':count more',
+    'frontend.account_card.this_week' => 'This week',
 
     // ----------[ Account Form ]----------
 
@@ -37,13 +44,6 @@ return [
     'account_form.fields.label.effort' => 'Effort',
     'account_form.fields.label.model' => 'Model',
     'account_form.label' => 'Change driver',
-
-    // ----------[ Accounts ]----------
-
-    'accounts.empty_notice.text' => 'Connect an account so your agents can start.',
-    'accounts.empty_notice.title' => 'No accounts yet',
-    'accounts.title' => 'Accounts',
-    'accounts.way_line' => 'Sign in with a Claude or Codex account.',
 
     // ----------[ Actions ]----------
 

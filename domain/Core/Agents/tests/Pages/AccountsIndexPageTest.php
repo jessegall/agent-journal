@@ -6,94 +6,132 @@ namespace Domain\Core\Agents\Tests\Pages;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Codex\CodexAccountProvider;
-use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
-use App\Engine\Drivers\Accounts\Data\CreateAccountData;
-use App\Engine\Drivers\Enums\ToolType;
-use App\Engine\Drivers\HookCall;
-use App\Engine\Drivers\HookResponse;
+use App\Engine\Drivers\Accounts\Commands\RecordAccountUsage\RecordAccountUsageCommand;
+use App\Engine\Drivers\Accounts\Commands\RecordUsageLimits\RecordUsageLimitsCommand;
+use App\Engine\Drivers\Accounts\Data\RecordAccountUsageData;
+use App\Engine\Drivers\Accounts\Data\RecordUsageLimitsData;
+use App\Engine\Drivers\Accounts\Data\UsageLimitData;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
-use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Data\DialogReferenceData;
-use App\Http\Data\UsageData;
 use App\Http\Menus\Data\MenuReferenceData;
-use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\AddAccountDialogData;
-use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
 use Domain\Core\Agents\Http\Pages\AccountsIndexPage;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Inertia\Testing\AssertableInertia;
 
 #[PageTest(AccountsIndexPage::class)]
 final class AccountsIndexPageTest extends EngineTestCase
 {
-    public function test_the_accounts_show_with_their_provider_and_the_add_account_action(): void
+    use SeedsAccounts;
+
+    public function test_each_account_is_a_card_and_the_last_card_adds_one(): void
     {
-        config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
+        $this->actor();
 
-        $actorId = $this->actor()->actorId();
-
-        $data = CreateAccountData::new(new CodexAccountProvider(), 'an-api-key', 'Work');
-
-        $this->dispatch(new CreateAccountCommand('01JAAAAAAAAAAAAAAAAAAAAAAA', $data));
+        $accountId = $this->codexAccount('Work');
 
         $this->get('/accounts')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('frame.title', 'Accounts')
-            ->where('results.items.0.label', 'Work')
-            ->where(
-                'results.items.0.contextMenu.mark',
-                MenuReferenceData::to(AccountMenu::class, '01JAAAAAAAAAAAAAAAAAAAAAAA')->mark,
-            )
-            ->where('results.items.0.line', new CodexAccountProvider()->label())
-            ->where('landing.ways.0.line', __('agents.accounts.way_line'))
-            ->where('frame.actions.primary.dialog.key', DialogReferenceData::to(AddAccountDialogData::class)->key)
+            ->component('accounts/Index')
+            ->has('accounts', 1)
+            ->where('accounts.0.name', 'Work')
+            ->where('accounts.0.line', new CodexAccountProvider()->label())
+            ->where('accounts.0.state', __('agents.account.signed_in'))
+            ->where('accounts.0.accountLimits', null)
+            ->where('accounts.0.contextMenu.mark', MenuReferenceData::to(AccountMenu::class, $accountId)->mark)
+            ->where('addAction.dialog.key', DialogReferenceData::to(AddAccountDialogData::class)->key)
             ->has('addAccount.providers', 2));
     }
 
-    public function test_an_account_shows_how_full_the_context_is_of_the_agent_working_on_it(): void
+    public function test_a_card_shows_the_subscription_and_how_much_of_each_limit_is_used(): void
     {
-        config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
+        $this->actor();
 
-        $accountId = $this->accountId();
+        $accountId = $this->codexAccount('Work');
 
-        $agentActor = $this->dispatch(
-            new CreateAgentCommand(
-                $accountId,
-                CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
+        $this->recordLimits(
+            $accountId,
+            UsageLimitData::ofReport(300, 62, now()->addHours(2)->getTimestamp()),
+            UsageLimitData::ofReport(10080, 31, now()->addDays(3)->getTimestamp()),
+        );
+
+        $provider = new CodexAccountProvider()->label();
+
+        $line = __('agents.account.subscription_line', [
+            'provider' => $provider,
+            'subscription' => 'Plus',
+        ]);
+
+        $this->get('/accounts')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('accounts.0.line', $line)
+            ->where('accounts.0.accountLimits.limits.0.label', trans_choice('core.usage.hours', 5))
+            ->where('accounts.0.accountLimits.limits.0.percent', 62)
+            ->has('accounts.0.accountLimits.limits.0.resetsAt')
+            ->where('accounts.0.accountLimits.limits.1.label', trans_choice('core.usage.days', 7))
+            ->where('accounts.0.accountLimits.limits.1.percent', 31));
+    }
+
+    public function test_nothing_is_used_of_a_limit_that_started_again_since_its_report(): void
+    {
+        $this->actor();
+
+        $accountId = $this->codexAccount('Work');
+        $resetsAt = now()->addHour()->getTimestamp();
+
+        $this->recordLimits($accountId, UsageLimitData::ofReport(300, 62, $resetsAt));
+
+        $this->travel(2)->hours();
+
+        $this->get('/accounts')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('accounts.0.accountLimits.limits.0.percent', 0)
+            ->missing('accounts.0.accountLimits.limits.0.resetsAt'));
+    }
+
+    public function test_a_card_names_the_agents_at_work_and_the_tokens_of_this_week(): void
+    {
+        $this->actor();
+
+        $accountId = $this->codexAccount('Work');
+        $working = $this->agentOn($accountId);
+
+        $this->agentOn($accountId);
+
+        $this->dispatch(
+            new CreateDriverRunCommand(
+                $working->actorId(),
+                'chat',
+                DriverRun::hashOf('token'),
+                StreamJsonDriver::class,
+                DriverRunType::Turn,
+                workingFolder: None::create(),
             ),
         );
 
-        $this->get('/accounts')->assertInertia(
-            fn (AssertableInertia $page) => $page->missing('results.items.0.usageBar'),
-        );
-
-        $command = new CreateDriverRunCommand(
-            $agentActor->actorId(),
-            'chat',
-            DriverRun::hashOf('token'),
-            StreamJsonDriver::class,
-            DriverRunType::Turn,
-            workingFolder: None::create(),
-        );
-
-        $runId = $this->dispatch($command)->id;
-
-        $call = new HookCall(
-            'PreToolUse',
-            ['journal_context_percent' => 64],
-            ToolType::Other,
-            shellCall: None::create(),
-            toolSummary: None::create(),
-        );
-
-        $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
+        $this->dispatch(new RecordAccountUsageCommand($accountId, RecordAccountUsageData::new(4_100_000)));
 
         $this->get('/accounts')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('results.items.0.usageBar.fraction', 0.64)
-            ->where('results.items.0.usageBar.label', UsageData::ofContext(64)->label));
+            ->where('accounts.0.agents.label', trans_choice('agents.account.agent_count', 2, ['working' => 1]))
+            ->where('accounts.0.agents.href', route('agents.account', $accountId))
+            ->has('accounts.0.workingAgents', 1)
+            ->where('accounts.0.workingAgents.0.label', $working->name)
+            ->where(
+                'accounts.0.weeklyTokens',
+                trans_choice('agents.account.used_tokens', 4_100_000, ['count' => '4.1M']),
+            ));
+    }
+
+    /**
+     * Records the limits of the account, on the Plus subscription.
+     */
+    private function recordLimits(string $accountId, UsageLimitData ...$limits): void
+    {
+        $data = RecordUsageLimitsData::new(array_values($limits), 'plus');
+
+        $this->dispatch(new RecordUsageLimitsCommand($accountId, $data));
     }
 }

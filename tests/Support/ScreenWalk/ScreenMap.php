@@ -89,7 +89,11 @@ final class ScreenMap
 
         $towards = $this->moveTowardsUntaken($screen);
 
-        return $towards === null ? $screen->exitMove() : $moves[$towards];
+        if ($towards === null) {
+            return $screen->exitMove();
+        }
+
+        return $moves[$towards];
     }
 
     /**
