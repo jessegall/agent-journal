@@ -55,22 +55,20 @@ final class MountConfigData extends JournalData
     }
 
     /**
-     * The options of a volume mount that shows one folder of the volume, none for any other mount.
+     * The options of a volume mount that shows one folder of the volume and copies nothing into it, none for any other
+     * mount.
      */
     private static function volumeOptionsOf(Mount $mount): VolumeOptionData|Optional
     {
-        return $mount->subpath->map(self::volumeOptionsFor(...))->getOrElse(Optional::create());
-    }
+        $driver = $mount->folder->map(VolumeDriverData::forFolder(...))->getOrElse(Optional::create());
 
-    /**
-     * The options that show the folder of a volume and copy nothing into it.
-     */
-    private static function volumeOptionsFor(string $subpath): VolumeOptionData
-    {
-        return VolumeOptionData::from([
-            'subpath' => $subpath,
-            'isNoCopy' => true,
-        ]);
+        return $mount->subpath
+            ->map(static fn (string $subpath): VolumeOptionData => VolumeOptionData::from([
+                'subpath' => $subpath,
+                'isNoCopy' => true,
+                'driver' => $driver,
+            ]))
+            ->getOrElse(Optional::create());
     }
 
     /**

@@ -6,9 +6,10 @@ namespace Domain\Projects\Tests\Support;
 
 use App\Engine\Docker\Data\MountConfigData;
 use App\Engine\Docker\Dto\Mount;
+use Domain\Projects\Dto\GitFolder;
+use Domain\Projects\Support\WorktreeLayout;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Projects\Support\WorktreeLayout;
 
 #[Tests(WorktreeLayout::class)]
 final class WorktreeLayoutTest extends EngineTestCase
@@ -35,6 +36,28 @@ final class WorktreeLayoutTest extends EngineTestCase
     {
         [, $common] = WorktreeLayout::mountsOf('/projects/atlas', 'journal-copy-2', 's2', true);
 
-        $this->assertEquals(Mount::readOnly('/projects/atlas/.git', WorktreeLayout::COMMON_FOLDER), $common);
+        $configured = MountConfigData::fromMount($common)->toArray();
+
+        $this->assertStringStartsWith('journal-folder-', $configured['Source']);
+        $this->assertTrue($configured['ReadOnly']);
+
+        $this->assertEquals([
+            'Subpath' => '.git',
+            'NoCopy' => true,
+            'DriverConfig' => [
+                'Options' => [
+                    'type' => 'none',
+                    'o' => 'bind',
+                    'device' => '/projects/atlas',
+                ],
+            ],
+        ], $configured['VolumeOptions']);
+    }
+
+    public function test_the_git_folder_of_a_folder_stays_that_one_when_its_worktree_is_changed(): void
+    {
+        $folder = GitFolder::worktree('/projects/atlas', 'journal-copy-2', 's2', 'journal/1/s2')->writable();
+
+        $this->assertEquals(WorktreeLayout::mountsOf('/projects/atlas', 'journal-copy-2', 's2', false), $folder->mounts);
     }
 }

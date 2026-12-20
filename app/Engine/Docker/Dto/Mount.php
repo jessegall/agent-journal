@@ -12,7 +12,8 @@ use App\Engine\Options\Some;
 
 /**
  * What a container sees at one path, read-only or writable: a folder of the daemon's machine (an absolute source), a
- * named volume (any other source) or one folder inside it, or an empty folder that hides what lies beneath it. A bind never includes the mounts
+ * named volume (any other source), one folder inside a volume or inside a folder of the machine, or an empty folder that
+ * hides what lies beneath it. A bind never includes the mounts
  * under its source, so a container sees exactly the folder it was given.
  */
 final class Mount extends JournalDto
@@ -37,6 +38,11 @@ final class Mount extends JournalDto
      */
     public const string PROMPT_FOLDER = '/prompt';
 
+    /**
+     * How the name of a volume that stands for a folder of the daemon's machine starts.
+     */
+    private const string FOLDER_VOLUME_PREFIX = 'journal-folder-';
+
     public readonly MountType $type;
 
     /**
@@ -45,6 +51,7 @@ final class Mount extends JournalDto
      * @param  Option<MountType>  $type
      * @param  Option<string>  $subpath  the folder inside a volume the container sees; none for the whole volume
      * @param  Option<string>  $source  the folder or volume the container sees; none for a tmpfs, which has no source
+     * @param  Option<string>  $folder  the folder of the machine the volume stands for; none for a volume of its own
      */
     public function __construct(
         public readonly string $target,
@@ -52,6 +59,7 @@ final class Mount extends JournalDto
         Option $type = new None(),
         public readonly Option $subpath = new None(),
         public readonly Option $source = new None(),
+        public readonly Option $folder = new None(),
     ) {
         $this->type = $type->getOrCall(fn () => $this->typeOfSource());
     }
@@ -89,8 +97,7 @@ final class Mount extends JournalDto
      */
     public function seenAt(string $target, bool $isReadOnly): self
     {
-        return self::from([
-            'source' => $this->source,
+        return clone ($this, [
             'target' => $target,
             'isReadOnly' => $isReadOnly,
         ]);
@@ -102,6 +109,17 @@ final class Mount extends JournalDto
     public static function volumeFolder(string $volume, string $subpath, string $target, bool $isReadOnly): self
     {
         return new self($target, $isReadOnly, new Some(MountType::Volume), new Some($subpath), new Some($volume));
+    }
+
+    /**
+     * One folder inside a folder of the daemon's machine that others may write in. It goes through a volume that stands for
+     * the outer folder, as Docker then refuses an inner one that is a link out of it, which a plain path would follow.
+     */
+    public static function innerFolder(string $folder, string $subpath, string $target, bool $isReadOnly): self
+    {
+        $volume = self::FOLDER_VOLUME_PREFIX.hash('xxh128', $folder);
+
+        return clone (self::volumeFolder($volume, $subpath, $target, $isReadOnly), ['folder' => new Some($folder)]);
     }
 
     /**

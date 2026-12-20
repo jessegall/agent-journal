@@ -61,12 +61,13 @@ final readonly class WorktreeLayout
     }
 
     /**
-     * The repository of the source: the .git folder of its volume, or of its folder on the machine.
+     * The repository of the source: the .git folder of its volume, or of its folder on the machine. Agents write in both, so
+     * neither is mounted by its path, which a link in place of .git would lead elsewhere.
      */
     private static function commonMountOf(string $source, bool $isReadOnly): Mount
     {
         if (str_starts_with($source, '/')) {
-            return Mount::at("{$source}/.git", self::COMMON_FOLDER, $isReadOnly);
+            return Mount::innerFolder($source, '.git', self::COMMON_FOLDER, $isReadOnly);
         }
 
         return Mount::volumeFolder($source, '.git', self::COMMON_FOLDER, $isReadOnly);

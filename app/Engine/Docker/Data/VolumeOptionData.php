@@ -6,10 +6,11 @@ namespace App\Engine\Docker\Data;
 
 use App\Engine\Data\JournalData;
 use Spatie\LaravelData\Attributes\MapOutputName;
+use Spatie\LaravelData\Optional;
 
 /**
- * The options of a volume mount that shows one folder of the volume: the folder, and that Docker copies nothing of the
- * image into it.
+ * The options of a volume mount that shows one folder of the volume: the folder, that Docker copies nothing of the image
+ * into it, and the folder of the machine the volume stands for, when it does.
  */
 final class VolumeOptionData extends JournalData
 {
@@ -18,5 +19,7 @@ final class VolumeOptionData extends JournalData
         public readonly string $subpath,
         #[MapOutputName('NoCopy')]
         public readonly bool $isNoCopy,
+        #[MapOutputName('DriverConfig')]
+        public readonly VolumeDriverData|Optional $driver,
     ) {}
 }
