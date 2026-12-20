@@ -93,7 +93,7 @@ final class UpdateStatusTest extends EngineTestCase
     {
         $now = CarbonImmutable::now();
 
-        $this->writeStatus("running=no\nstep=restart\nstarted=".$now->subMinutes(22)->getTimestamp());
+        $this->writeStatus("running=no\ntarget=2222222222222222222222222222222222222222\nstep=restart\nstarted=".$now->subMinutes(22)->getTimestamp());
 
         $folder = $this->app->make(UpdateFolder::class);
 
@@ -103,6 +103,7 @@ final class UpdateStatusTest extends EngineTestCase
 
         $this->assertTrue($status->step->isEmpty());
         $this->assertSame($status->requested->get()->getTimestamp(), $status->started->get()->getTimestamp());
+        $this->assertTrue($status->target->isEmpty());
     }
 
     private function writeStatus(string $lines): void

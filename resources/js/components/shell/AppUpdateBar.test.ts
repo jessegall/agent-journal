@@ -2,6 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { reactive } from "vue";
+import { versionReloader } from "@/framework/versionReloader";
 import AppUpdateBar from "./AppUpdateBar.vue";
 import type { UpdateBarData } from "@/generated/types/core";
 
@@ -41,6 +42,21 @@ describe("the update bar above every page", () => {
 
         expect(shown.find("[data-app-update-bar]").exists()).toBe(false);
         expect(poll.start).not.toHaveBeenCalled();
+    });
+
+    it("offers to reload the page in place of the update while typed text keeps it from being loaded anew", async () => {
+        props.updateBar = bar("working");
+        versionReloader.isWaiting.value = true;
+
+        const reload = vi.spyOn(versionReloader, "reload").mockImplementation(() => undefined);
+        const shown = mount(AppUpdateBar);
+
+        await shown.get("[data-reload-notice] button").trigger("click");
+
+        expect(shown.find("[data-app-update-bar]").exists()).toBe(false);
+        expect(reload).toHaveBeenCalledOnce();
+
+        versionReloader.isWaiting.value = false;
     });
 
     it("reads the update again while it works, and stops once it finished", async () => {

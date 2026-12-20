@@ -106,6 +106,8 @@ final class UpdateStatus extends JournalDto
         $startedBefore = Option::fromArraysValue($values, 'started')->flatMap(self::timeOf(...));
         $started = $requested->orElse($startedBefore);
         $runStep = $requested->isDefined() ? None::create() : $step;
+        $targetBefore = self::commitAt($values, 'target');
+        $target = $requested->isDefined() ? None::create() : $targetBefore;
         $finished = Option::fromArraysValue($values, 'finished')->flatMap(self::timeOf(...));
         $heartbeat = Option::fromArraysValue($values, 'beat')->flatMap(self::timeOf(...));
 
@@ -117,7 +119,7 @@ final class UpdateStatus extends JournalDto
             $runStep,
             $started,
             $finished,
-            self::commitAt($values, 'target'),
+            $target,
             $heartbeat,
             $requested,
         );

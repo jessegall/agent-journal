@@ -9,6 +9,7 @@ import { watchRequestBursts } from "@/framework/requestBursts";
 import { watchBrowserErrors } from "@/framework/browserErrors";
 import { pressedControlRegistry } from "@/framework/pressedControls";
 import { maintenanceWait } from "@/framework/maintenanceWait";
+import { versionReloader } from "@/framework/versionReloader";
 import AppSidebarLayout from "@layouts/AppSidebarLayout.vue";
 
 // Signing in and the first-run setup come before anyone has signed in: they draw no frame.
@@ -24,6 +25,7 @@ ignoreMissingReloads();
 markLiveReloadsAutomatic();
 pressedControlRegistry.watch();
 maintenanceWait.watch();
+versionReloader.watch();
 
 function layoutOf(name: string): DefineComponent | null {
     if (PAGE_PREFIXES_WITHOUT_FRAME.some((prefix) => name.startsWith(prefix))) return null;

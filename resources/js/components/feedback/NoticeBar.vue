@@ -2,7 +2,8 @@
 import Icon from "@components/icon/Icon.vue";
 
 /**
- * A bar across the whole page that says what keeps it from working now and what to do, in amber.
+ * A bar across the whole page that says what keeps it from working now and what to do, in amber, with the
+ * button that does it in its slot.
  */
 
 // ----------[ Setup ]----------
@@ -20,5 +21,6 @@ defineProps<{
     >
         <span class="flex flex-none text-tone-warn"><Icon name="help" :size="16" /></span>
         <span class="min-w-0">{{ text }}</span>
+        <slot />
     </div>
 </template>

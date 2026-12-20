@@ -124,6 +124,8 @@ export const texts = {
     "core.frontend.shared.text_edits.paste_refused": "Your browser keeps the clipboard closed here. Paste with Ctrl+V, or ⌘V on a Mac.",
     "core.frontend.shared.use_copy.could_not_copy_try": "Could not copy. Try again.",
     "core.frontend.shell.app_sidebar.sidebar": "Sidebar",
+    "core.frontend.shell.app_update_bar.reload": "Reload",
+    "core.frontend.shell.app_update_bar.reload_notice": "The journal was updated. Send or copy what you typed, then reload.",
     "core.frontend.shell.keyboard_help.keyboard_shortcuts": "Keyboard shortcuts",
     "core.frontend.shell.navigation_list.more_pages": "More pages",
     "core.frontend.shell.navigation_list.pages": "Pages",

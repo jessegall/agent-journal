@@ -91,7 +91,9 @@ is_automatic() {
 # Runs update.sh in the background, with what it prints kept for the Updates page, its step written to the status each
 # second while it runs, and its outcome and finish written when it ends.
 run_update() {
-    local folder=$1 updates=$2 installed=$3 newest=$4 result=updated started target=$4 pid phase step= reported
+    local folder=$1 updates=$2 installed=$3 newest=$4 result=updated started target= pid phase step= reported
+    # Right after a push the newest commit known is still the installed one: the version shows once update.sh names it.
+    [ "$newest" = "$installed" ] || target=$newest
     started=$(date +%s)
     write_status "$updates" "$installed" "$newest" yes running "" "$started" "$target"
     notify_update "$folder"
@@ -171,7 +173,7 @@ print_step_of_phase() {
 # The commit a phase names, or the commit given when the phase names none.
 tip_of_phase() {
     case $1 in
-        *' '*) printf '%s\n' "${1#* }" ;;
+        *' '*) printf '%s\n' "${1##* }" ;;
         *) printf '%s\n' "$2" ;;
     esac
 }

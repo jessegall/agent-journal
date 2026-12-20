@@ -97,7 +97,7 @@ final class UpdaterScriptTest extends EngineTestCase
         $folder = $this->installation();
         $updates = "{$folder}/storage/installation/updates";
 
-        $update = "mkdir -p .update/lock\necho 'build ".self::NEWEST."' > .update/lock/phase\nsleep 2\n"
+        $update = "mkdir -p .update/lock\necho 'swap to ".self::NEWEST."' > .update/lock/phase\nsleep 2\n"
             ."cp {$updates}/status seen\necho ".self::NEWEST." > .installed-commit\n";
 
         file_put_contents("{$folder}/update.sh", $update);
@@ -111,7 +111,7 @@ final class UpdaterScriptTest extends EngineTestCase
 
         $this->assertStringContainsString('running=yes', $seen);
         $this->assertStringContainsString('step=build', $seen);
-        $this->assertStringContainsString('target='.self::NEWEST, $seen);
+        $this->assertMatchesRegularExpression('/^target='.self::NEWEST.'$/m', $seen);
         $this->assertMatchesRegularExpression('/^started=\d+$/m', $seen);
         $this->assertStringContainsString('result=updated', $status);
         $this->assertMatchesRegularExpression('/^finished=\d+$/m', $status);
