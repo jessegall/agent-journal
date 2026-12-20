@@ -35,7 +35,6 @@ use Domain\Core\Agents\Commands\StartConversation\StartConversationCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
-use Domain\Core\Agents\Http\Pages\AccountAgentsPage;
 use Domain\Core\Agents\Http\Pages\AccountShowPage;
 use Domain\Core\Agents\Http\Pages\AccountSignInPage;
 use Domain\Core\Agents\Http\Pages\AccountsIndexPage;
@@ -194,7 +193,6 @@ final readonly class AgentsDomain implements CoreDomain, ExtensionProvider, Scre
             AccountsIndexPage::class,
             AccountSignInPage::class,
             AccountShowPage::class,
-            AccountAgentsPage::class,
             AccountsSetupPage::class,
         ];
     }

@@ -971,64 +971,6 @@ RenderPageControllere130108836210f9a67d38ae76f50612b.head = (args: { account: st
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/agents/accounts/{account}'
-*/
-const RenderPageController2b56a1f5e280e87edcff965005895f11 = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: RenderPageController2b56a1f5e280e87edcff965005895f11.url(args, options),
-    method: 'get',
-})
-
-RenderPageController2b56a1f5e280e87edcff965005895f11.definition = {
-    methods: ["get","head"],
-    url: '/agents/accounts/{account}',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/agents/accounts/{account}'
-*/
-RenderPageController2b56a1f5e280e87edcff965005895f11.url = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions) => {
-    if (typeof args === 'string' || typeof args === 'number') {
-        args = { account: args }
-    }
-
-    if (Array.isArray(args)) {
-        args = {
-            account: args[0],
-        }
-    }
-
-    args = applyUrlDefaults(args)
-
-    const parsedArgs = {
-        account: args.account,
-    }
-
-    return RenderPageController2b56a1f5e280e87edcff965005895f11.definition.url
-            .replace('{account}', parsedArgs.account.toString())
-            .replace(/\/+$/, '') + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/agents/accounts/{account}'
-*/
-RenderPageController2b56a1f5e280e87edcff965005895f11.get = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: RenderPageController2b56a1f5e280e87edcff965005895f11.url(args, options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/agents/accounts/{account}'
-*/
-RenderPageController2b56a1f5e280e87edcff965005895f11.head = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: RenderPageController2b56a1f5e280e87edcff965005895f11.url(args, options),
-    method: 'head',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/setup/accounts'
 */
 const RenderPageControllercac0c90e1cc3104a927ba448b49c6e16 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -5931,7 +5873,6 @@ const RenderPageController = {
     '/accounts': RenderPageController577f898b9efe99e2813f63fd231bd8c7,
     '/accounts/sign-in': RenderPageControllerd1f9ecc18f1db3f2394f7f464c916efa,
     '/accounts/{account}': RenderPageControllere130108836210f9a67d38ae76f50612b,
-    '/agents/accounts/{account}': RenderPageController2b56a1f5e280e87edcff965005895f11,
     '/setup/accounts': RenderPageControllercac0c90e1cc3104a927ba448b49c6e16,
     '/inboxes': RenderPageController7b2eda49dbab55e777d154efbde5f8c5,
     '/inboxes/{inbox}': RenderPageController8a029ea37b546119e74bd8424e069293,

@@ -108,7 +108,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
- * @method static \App\Engine\Domains\ModelQuery<static> onAccount(string $accountId)
  * @method static \App\Engine\Domains\ModelQuery<static> onDrivers(list<string> $driverKeys)
  * @method static \App\Engine\Domains\ModelQuery<static> outsideAccounts(list<string> $accountIds)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -736,17 +735,5 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     protected function outsideAccounts(Builder $query, array $accountIds): void
     {
         $query->whereNotIn('account_id', $accountIds);
-    }
-
-    /**
-     * Limits the query to the agents on the account.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $accountId
-     */
-    #[Scope]
-    protected function onAccount(Builder $query, string $accountId): void
-    {
-        $query->where('account_id', $accountId);
     }
 }

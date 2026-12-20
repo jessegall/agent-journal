@@ -7,7 +7,6 @@ namespace Domain\Core\Agents\Http\Layouts;
 use App\Engine\Drivers\Accounts\Events\AccountEvent;
 use App\Engine\Drivers\Accounts\Events\AccountLoginEvent;
 use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
-use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageActionData;
 use App\Http\Menus\Data\MenuGroupData;
@@ -16,7 +15,6 @@ use App\Http\Screens\Contracts\Screen;
 use Domain\Core\Agents\Data\AccountCardData;
 use Domain\Core\Agents\Data\AddAccountDialogData;
 use Domain\Core\Agents\Data\ConnectedAccountData;
-use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Http\Resolvers\AccountCardsResolver;
 use Domain\Core\Agents\Http\Resolvers\AccountLoginsResolver;
 use Domain\Core\Agents\Http\Resolvers\AddAccountDialogDataResolver;
@@ -37,11 +35,7 @@ abstract class AccountsPageLayout extends PageObject implements Screen
      * @var list<AccountCardData>
      */
     #[DataCollectionOf(AccountCardData::class)]
-    #[DataResolver(AccountCardsResolver::class, reloadSignals: [
-        AccountEvent::class,
-        AgentEvent::class,
-        DriverRunEvent::class,
-    ])]
+    #[DataResolver(AccountCardsResolver::class, reloadSignals: [AccountEvent::class])]
     public LiveProp|array $accounts;
 
     /**

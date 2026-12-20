@@ -10,7 +10,6 @@ return [
 
     // ----------[ Account ]----------
 
-    'account.agent_count' => '{0} None|[1,*] :count',
     'account.local' => 'On your own machine',
     'account.subscription_line' => ':provider · :subscription plan',
     'account.removal_of.with_confirm' => 'Delete :label? :consequence',
@@ -33,9 +32,7 @@ return [
 
     // ----------[ Frontend ]----------
 
-    'frontend.account_card.agents' => 'Agents',
     'frontend.account_card.models' => 'Models',
-    'frontend.account_card.more_agents' => ':count more',
     'frontend.account_card.this_week' => 'This week',
 
     // ----------[ Account Form ]----------

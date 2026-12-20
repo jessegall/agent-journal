@@ -4,8 +4,6 @@ import DriverMark from "@components/icon/DriverMark.vue";
 import IconTile from "@components/icon/IconTile.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import { translate } from "@shared/translate";
-import TextLink from "@components/text/TextLink.vue";
-import AccountAgents from "./AccountAgents.vue";
 import AccountFact from "./AccountFact.vue";
 import type { AccountCardData } from "@generated/types/agents";
 
@@ -49,18 +47,12 @@ defineProps<{
             </template>
         </div>
         <div class="grid content-start border-t border-line pt-2">
-            <AccountFact :label="translate('agents.frontend.account_card.agents')">
-                <TextLink variant="quiet" :href="account.agents.href">{{ account.agents.label }}</TextLink>
-            </AccountFact>
             <AccountFact :label="translate('agents.frontend.account_card.models')" :title="account.models">
                 {{ account.models }}
             </AccountFact>
             <AccountFact :label="translate('agents.frontend.account_card.this_week')">
                 {{ account.weeklyTokens }}
             </AccountFact>
-            <template v-if="account.workingAgents.length > 0">
-                <AccountAgents :account="account" />
-            </template>
         </div>
     </article>
 </template>

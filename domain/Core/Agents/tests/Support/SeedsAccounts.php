@@ -40,9 +40,7 @@ trait SeedsAccounts
      */
     protected function agentActor(): Actor
     {
-        $agent = $this->agentOn($this->codexAccount('Agent'));
-
-        return $agent;
+        return $this->agentOn($this->codexAccount('Agent'));
     }
 
     /**

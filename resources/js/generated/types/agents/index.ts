@@ -1,15 +1,4 @@
-import { ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, DriverMarkData, AccountLimitsData, PageLinkData, MenuReferenceData, AccountSignInData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, DialogReferenceData, CreationFormData, Icon, IconStatus, RecordReaderData, DeletionData, PagePanelData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
-export type AccountAgentsPage = {
-addAccount?: AddAccountDialogData,
-results?: ListResultsData,
-frame?: ListFrameData,
-landing?: ListLandingData | null,
-filters?: ListFiltersData,
-dialogDraft?: DialogDraftData | null,
-pendingAction?: PageActionData | null,
-selectedKey: string | null,
-hasTopBar: boolean,
-};
+import { DriverMarkData, AccountLimitsData, MenuReferenceData, AccountSignInData, AccountLoginResource, PageActionData, SetupStepLayoutData, SetupHeaderData, DialogReferenceData, CreationFormData, Icon, IconStatus, RecordReaderData, DeletionData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
 export type AccountCardData = {
 readonly id: string,
 readonly name: string,
@@ -17,8 +6,6 @@ readonly mark: DriverMarkData,
 readonly line: string,
 readonly state: string,
 readonly accountLimits: AccountLimitsData | null,
-readonly agents: PageLinkData,
-readonly workingAgents: PageLinkData[],
 readonly models: string,
 readonly weeklyTokens: string,
 readonly contextMenu: MenuReferenceData | null,

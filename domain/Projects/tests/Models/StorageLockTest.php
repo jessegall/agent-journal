@@ -28,14 +28,13 @@ final class StorageLockTest extends EngineTestCase
     {
         $actor = $this->actor();
         $project = $this->readyProject('/projects/atlas');
-        $lockData = CreateStorageLockData::new('Ada');
 
         $this->dispatch(
             new CreateStorageLockCommand(
                 $project->id,
                 $project->allReadySources()->sole()->id,
                 $actor->actorId(),
-                $lockData,
+                CreateStorageLockData::new('Ada'),
             ),
         );
 

@@ -241,11 +241,9 @@ final class SkillFileSourceTest extends EngineTestCase
      */
     private function agentOnClaude(): Actor
     {
-        $accountId = $this->accountId();
-
         $agent = $this->dispatch(
             new CreateAgentCommand(
-                $accountId,
+                $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
         );
@@ -287,11 +285,9 @@ final class SkillFileSourceTest extends EngineTestCase
      */
     private function agentWithCheckout(): Actor
     {
-        $accountId = $this->accountId();
-
         $agent = $this->dispatch(
             new CreateAgentCommand(
-                $accountId,
+                $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
         );

@@ -134,9 +134,7 @@ final class DisposableAgentTest extends AgentContainerTestCase
      */
     private function ask(): Option
     {
-        $agent = $this->app->make(Contracts\DisposableAgent::class);
-
-        return $agent->ask(self::PROMPT, NamedReply::class);
+        return $this->app->make(Contracts\DisposableAgent::class)->ask(self::PROMPT, NamedReply::class);
     }
 
     /**

@@ -4,17 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Pages;
 
-use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Drivers\Accounts\Commands\RecordAccountUsage\RecordAccountUsageCommand;
 use App\Engine\Drivers\Accounts\Commands\RecordUsageLimits\RecordUsageLimitsCommand;
 use App\Engine\Drivers\Accounts\Data\RecordAccountUsageData;
 use App\Engine\Drivers\Accounts\Data\RecordUsageLimitsData;
 use App\Engine\Drivers\Accounts\Data\UsageLimitData;
-use App\Engine\Options\None;
-use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
-use App\Engine\Sessions\Enums\DriverRunType;
-use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Data\DialogReferenceData;
@@ -52,10 +47,8 @@ final class AccountsIndexPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $accountId = $this->codexAccount('Work');
-
         $this->recordLimits(
-            $accountId,
+            $this->codexAccount('Work'),
             UsageLimitData::ofReport(300, 62, now()->addHours(2)->getTimestamp()),
             UsageLimitData::ofReport(10080, 31, now()->addDays(3)->getTimestamp()),
         );
@@ -92,37 +85,19 @@ final class AccountsIndexPageTest extends EngineTestCase
             ->missing('accounts.0.accountLimits.limits.0.resetsAt'));
     }
 
-    public function test_a_card_names_the_agents_at_work_and_the_tokens_of_this_week(): void
+    public function test_a_card_shows_the_tokens_of_this_week(): void
     {
         $this->actor();
 
         $accountId = $this->codexAccount('Work');
-        $working = $this->agentOn($accountId);
-
-        $this->agentOn($accountId);
-
-        $this->dispatch(
-            new CreateDriverRunCommand(
-                $working->actorId(),
-                'chat',
-                DriverRun::hashOf('token'),
-                StreamJsonDriver::class,
-                DriverRunType::Turn,
-                workingFolder: None::create(),
-            ),
-        );
 
         $this->dispatch(new RecordAccountUsageCommand($accountId, RecordAccountUsageData::new(4_100_000)));
 
-        $this->get('/accounts')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('accounts.0.agents.label', '2')
-            ->where('accounts.0.agents.href', route('agents.account', $accountId))
-            ->has('accounts.0.workingAgents', 1)
-            ->where('accounts.0.workingAgents.0.label', $working->name)
-            ->where(
-                'accounts.0.weeklyTokens',
-                trans_choice('agents.account.used_tokens', 4_100_000, ['count' => '4.1M']),
-            ));
+        $used = trans_choice('agents.account.used_tokens', 4_100_000, ['count' => '4.1M']);
+
+        $this->get('/accounts')->assertInertia(
+            fn (AssertableInertia $page) => $page->where('accounts.0.weeklyTokens', $used),
+        );
     }
 
     /**

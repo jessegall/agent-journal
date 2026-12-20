@@ -1,8 +1,6 @@
 /** Written by php tools/refactor frontend-texts from the language files; change a text there. */
 export const texts = {
-    "agents.frontend.account_card.agents": "Agents",
     "agents.frontend.account_card.models": "Models",
-    "agents.frontend.account_card.more_agents": ":count more",
     "agents.frontend.account_card.this_week": "This week",
     "chat.frontend.dialog.mark.close": "Close",
     "chat.frontend.dialog.mark.reading": "Loading",
