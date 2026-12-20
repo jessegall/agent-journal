@@ -29,9 +29,9 @@ use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\RemoveMessageReaction\RemoveMessageReactionCommand;
 use Domain\Core\Inboxes\Commands\RemoveMessageReader\RemoveMessageReaderCommand;
+use Domain\Core\Inboxes\Commands\RenameInbox\RenameInboxCommand;
 use Domain\Core\Inboxes\Commands\UnarchiveInbox\UnarchiveInboxCommand;
 use Domain\Core\Inboxes\Commands\UnpinInboxMember\UnpinInboxMemberCommand;
-use Domain\Core\Inboxes\Commands\UpdateInbox\UpdateInboxCommand;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
 use Domain\Core\Inboxes\Commands\WriteTurnReply\WriteTurnReplyCommand;
@@ -49,7 +49,7 @@ use Domain\Core\Inboxes\Mcp\Tools\ReadUploadTool;
 use Domain\Core\Inboxes\Mcp\Tools\RemoveInboxMemberTool;
 use Domain\Core\Inboxes\Mcp\Tools\RemoveMessageReactionTool;
 use Domain\Core\Inboxes\Mcp\Tools\RemoveMessageReaderTool;
-use Domain\Core\Inboxes\Mcp\Tools\UpdateInboxTool;
+use Domain\Core\Inboxes\Mcp\Tools\RenameInboxTool;
 use Domain\Core\Inboxes\Mcp\Tools\UpdateMessageTool;
 use Domain\Core\Inboxes\Mcp\Tools\UpdateUploadTool;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -107,7 +107,7 @@ final readonly class InboxesDomain implements CoreDomain, ExtensionProvider, Scr
         return [
             DeleteUploadCommand::class,
             CreateInboxCommand::class,
-            UpdateInboxCommand::class,
+            RenameInboxCommand::class,
             DeleteInboxCommand::class,
             ArchiveInboxCommand::class,
             UnarchiveInboxCommand::class,
@@ -141,7 +141,7 @@ final readonly class InboxesDomain implements CoreDomain, ExtensionProvider, Scr
         return [
             IndexMessagesTool::class,
             CreateInboxTool::class,
-            UpdateInboxTool::class,
+            RenameInboxTool::class,
             DeleteInboxTool::class,
             AddInboxMemberTool::class,
             RemoveInboxMemberTool::class,

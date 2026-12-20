@@ -1,0 +1,19 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'classify_command' => 'The journal could not classify the command `:text`. Classify it with :tool (the command as shown here and every action it takes) within your next :limit tool uses.',
+    'classify_commands_first' => 'Classify these shell commands with :tool first, each as shown: :commands.',
+    'command_ended' => 'The command you waited for, :title (:command), ended with exit code :exit_code. Read its output and carry on.',
+    'message_at_a_stop' => 'A new message came in. Work on it before you stop. The user gets what you just wrote, so do not repeat it.',
+    'message_waiting' => 'A message is waiting for you in the journal. Read your messages with the journal\'s tool and answer them.',
+    'message_while_working' => 'A new message came in while you work. Take it into account from here on and cover it in your reply.',
+    'new_message' => "A new message came in:\n\n:message\n\nAnswer it here: your answer is sent to whoever wrote it.",
+    'reacted' => ':name reacted :reaction to your message :number.',
+    'reply_dropped' => 'You had already replied to message :number, so the answer you gave with the reply command was not sent. A message has one reply.',
+    'subagent_answer' => "Your subagent :name answered in its inbox [inbox=:inbox, message=:number]:\n\n:body",
+    'subagent_brief' => 'You work as a subagent for the agent that started you. Your work is in inbox :inbox, its newest part in message :number. When it is done, answer there with what you found or changed.',
+    'turn_stopped' => 'Your turn was stopped. Stop working now and wait for the next message.',
+    'unnamed_subagent_answer' => "Your subagent answered in its inbox [inbox=:inbox, message=:number]:\n\n:body",
+];

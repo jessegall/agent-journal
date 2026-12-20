@@ -44,7 +44,7 @@ final readonly class StateResponse
      */
     public static function refuseStop(string $reason): self
     {
-        return self::deny("{$reason} ".__('core.engine.states.response.words_are_kept'));
+        return self::deny("{$reason} ".__('core.prompts.words_are_kept'));
     }
 
     /**

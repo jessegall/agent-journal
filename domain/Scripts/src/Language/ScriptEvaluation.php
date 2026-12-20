@@ -152,7 +152,7 @@ final class ScriptEvaluation implements ScriptRun
         try {
             return $this->commandWith($registered->get(), $values);
         } catch (DomainRefusal|ValidationException|CannotCreateData $failure) {
-            return new ContextLine(__('scripts.language.evaluation.command_of.failure', [
+            return new ContextLine(__('scripts.prompts.command_failed', [
                 'name' => $name,
                 'reason' => $failure->getMessage(),
             ]));

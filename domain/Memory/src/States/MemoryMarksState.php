@@ -94,7 +94,7 @@ final class MemoryMarksState extends ActorState
 
                 $child = $this->states->build(WeighMemoriesState::class, [], $this->actorId);
 
-                yield new ContextLine(__('memory.states.marks.review_at_mark.text', ['percent' => $percent]));
+                yield new ContextLine(__('memory.prompts.weigh_at_mark', ['percent' => $percent]));
                 yield new StartWithHook($child);
             }
         }

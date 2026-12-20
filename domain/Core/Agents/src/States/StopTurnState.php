@@ -138,6 +138,6 @@ final class StopTurnState extends ActorState
 
         $this->isDone = true;
 
-        return [StateResponse::stop(__('agents.states.stop_turn.stopped'))];
+        return [StateResponse::stop(__('agents.prompts.turn_stopped'))];
     }
 }

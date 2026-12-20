@@ -99,7 +99,7 @@ final class MemoryMarksStateTest extends EngineTestCase
         $held = $this->hook($agent, 'Stop');
 
         $this->assertSame(HookDecision::Deny, $held->decision);
-        $this->assertStringStartsWith(__('memory.states.weigh.hold_until_weighed'), $held->reason->get());
+        $this->assertStringStartsWith(__('memory.prompts.weigh_before_stop'), $held->reason->get());
     }
 
     /**

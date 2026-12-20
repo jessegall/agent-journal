@@ -202,13 +202,13 @@ final class SubagentResultState extends ActorState
         ];
 
         foreach ($writer as $agent) {
-            return __('agents.states.subagent_results.answer', [
+            return __('agents.prompts.subagent_answer', [
                 'name' => $agent->familyLabel(),
                 ...$values,
             ]);
         }
 
-        return __('agents.states.subagent_results.unnamed_answer', $values);
+        return __('agents.prompts.unnamed_subagent_answer', $values);
     }
 
     /**

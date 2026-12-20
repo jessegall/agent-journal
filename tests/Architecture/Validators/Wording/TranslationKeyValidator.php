@@ -181,7 +181,7 @@ final readonly class TranslationKeyValidator extends CodeValidator
         }
 
         if (str_contains("/{$path}", '/lang/')) {
-            $owner = basename($path, '.php');
+            $owner = LanguageFile::keyStartOf($path);
             $keys = array_keys(LanguageFile::of($file->statements)->texts);
 
             return array_map(static fn (string $key): array => self::factOf(self::KNOWN, "{$owner}.{$key}", $path), $keys);

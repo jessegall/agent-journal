@@ -134,7 +134,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $call = new HookCall(
             'UserPromptSubmit',
-            ['prompt' => JournalPrompt::of(__('agents.states.held_notices.wake'))],
+            ['prompt' => JournalPrompt::of(__('agents.prompts.message_waiting'))],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),
@@ -179,7 +179,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $call = new HookCall(
             'UserPromptSubmit',
-            ['prompt' => JournalPrompt::of(__('agents.states.held_notices.wake'))],
+            ['prompt' => JournalPrompt::of(__('agents.prompts.message_waiting'))],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),

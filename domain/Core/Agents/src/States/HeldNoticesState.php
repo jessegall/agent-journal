@@ -146,7 +146,7 @@ final class HeldNoticesState extends ActorState
 
         $this->wakeSentAt = new Some(CarbonImmutable::now()->toIso8601String());
 
-        return [new ContextLine(JournalPrompt::of(__('agents.states.held_notices.wake')))];
+        return [new ContextLine(JournalPrompt::of(__('agents.prompts.message_waiting')))];
     }
 
     // ----------[ Events ]----------

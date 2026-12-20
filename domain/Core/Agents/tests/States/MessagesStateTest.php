@@ -181,7 +181,7 @@ final class MessagesStateTest extends EngineTestCase
             'number' => $number,
         ];
 
-        $notice = __('agents.states.messages.reacted', $values);
+        $notice = __('agents.prompts.reacted', $values);
 
         Queue::assertPushed(
             ReplyToNotice::class,

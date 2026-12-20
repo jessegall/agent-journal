@@ -131,7 +131,7 @@ final class MessagesState extends ActorState
                 'number' => $message->number,
             ];
 
-            yield new ReplyToNotice($this->actorId, $event->inboxId, __('agents.states.messages.reacted', $values));
+            yield new ReplyToNotice($this->actorId, $event->inboxId, __('agents.prompts.reacted', $values));
         }
     }
 

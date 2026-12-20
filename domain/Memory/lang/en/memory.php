@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 return [
-    // ----------[ Domain ]----------
+    // ----------[ Actions ]----------
 
-    'domain.description' => 'Agents remember what matters between conversations, and you can read and weigh what they keep.',
-    'domain.title' => 'Memory',
+    'actions.delete_question' => 'Delete this memory?',
+    'actions.deleted' => 'Memory deleted.',
 
     // ----------[ Card ]----------
 
@@ -14,15 +14,21 @@ return [
     'card.from_memory.label' => 'Memory :number',
     'card.from_memory.weight' => 'Weight :weight',
 
-    // ----------[ Actions ]----------
+    // ----------[ Domain ]----------
 
-    'actions.delete_question' => 'Delete this memory?',
-    'actions.deleted' => 'Memory deleted.',
+    'domain.description' => 'Agents remember what matters between conversations, and you can read and weigh what they keep.',
+    'domain.title' => 'Memory',
 
     // ----------[ Empty Notice ]----------
 
     'empty_notice.text' => 'A memory is something an agent must not forget, however long its conversation gets.',
     'empty_notice.title' => 'No memories yet',
+
+    // ----------[ Filters ]----------
+
+    'filters.list.label.active' => 'Active',
+    'filters.list.label.all' => 'All',
+    'filters.list.label.faded' => 'Faded',
 
     // ----------[ From Memory ]----------
 
@@ -33,6 +39,15 @@ return [
     'list_item.from_memory.line' => 'Memory :number · :standing',
     'list_item.from_memory.standing' => 'Weight :weight',
 
+    // ----------[ Mark ]----------
+
+    'mark.count' => '{1} 1 memory|[2,*] :count memories',
+    'mark.edited' => 'Edited memory',
+    'mark.number' => 'Memory :number',
+    'mark.saved' => 'Saved memory',
+    'mark.text' => 'Memory',
+    'mark.weighed' => 'Weighed memories',
+
     // ----------[ Mcp ]----------
 
     'mcp.tools.create.description' => 'Creates a memory with the next memory number.',
@@ -40,6 +55,7 @@ return [
     'mcp.tools.create.weight.description' => 'How long it lasts, from 0 to 9.',
     'mcp.tools.delete.description' => 'Deletes a memory.',
     'mcp.tools.delete.memory.description' => 'The number of the memory.',
+    'mcp.tools.index.description' => 'Lists your memories a page at a time, heaviest first, with their number, text, weight and status; only the active ones unless the filter asks for others.',
     'mcp.tools.update.description' => 'Changes a memory; what is left out stays.',
     'mcp.tools.update.memory.description' => 'The number of the memory.',
     'mcp.tools.update.status.description' => 'The new status.',
@@ -49,7 +65,6 @@ return [
     'mcp.tools.weigh_memories.memories.description' => 'The memories to weigh, each with its new weight.',
     'mcp.tools.weigh_memories.number.description' => 'The number of the memory.',
     'mcp.tools.weigh_memories.weight.description' => 'The new weight, from 0 to 9.',
-    'mcp.tools.index.description' => 'Lists your memories a page at a time, heaviest first, with their number, text, weight and status; only the active ones unless the filter asks for others.',
 
     // ----------[ Reader Status ]----------
 
@@ -79,13 +94,6 @@ return [
     'settings.unit.percent_full' => '% full',
     'settings.unit.steps' => 'steps',
 
-    // ----------[ States ]----------
-
-    'states.work.hold_until_kept' => 'Make a memory of what you must still know, or weigh the ones you have, before you stop.',
-    'states.weigh.hold_until_weighed' => 'Weigh every memory you hold with memory_weigh before you stop.',
-    'states.root.line_of' => 'Memory :number (weight :weight): :memory',
-    'states.marks.review_at_mark.text' => 'Your context is :percent% full. Weigh every memory you hold now with memory_weigh: a weight from 0 to 9 each, 0 for one you no longer need.',
-
     // ----------[ Status ]----------
 
     'status.label.active' => 'Active',
@@ -94,19 +102,4 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Memories',
-
-    // ----------[ Mark ]----------
-
-    'mark.count' => '{1} 1 memory|[2,*] :count memories',
-    'mark.edited' => 'Edited memory',
-    'mark.number' => 'Memory :number',
-    'mark.saved' => 'Saved memory',
-    'mark.text' => 'Memory',
-    'mark.weighed' => 'Weighed memories',
-
-    // ----------[ Filters ]----------
-
-    'filters.list.label.active' => 'Active',
-    'filters.list.label.faded' => 'Faded',
-    'filters.list.label.all' => 'All',
 ];

@@ -7,9 +7,12 @@ namespace Tests\Engine;
 use App\Engine\Sessions\TurnDispatcher;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
+use App\Engine\Updates\Contracts\UpdateFolder;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Queue;
 use Illuminate\Process\PendingProcess;
 use Illuminate\Queue\RedisQueue;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
@@ -62,6 +65,38 @@ final class TurnDispatcherTest extends EngineTestCase
         $this->dispatcher()->dispatch(self::ignoreOutput(...));
 
         Process::assertRanTimes(self::isTurnWorker(...), 3);
+    }
+
+    public function test_no_turn_starts_from_the_moment_an_update_is_asked_for_until_it_ended(): void
+    {
+        Process::fake(['*' => Process::describe()->runsFor(self::LONG_RUN)]);
+
+        $folder = sys_get_temp_dir().'/journal-updates-'.Str::random(8);
+
+        File::ensureDirectoryExists($folder);
+
+        config(['journal.updates.folder' => $folder]);
+
+        $this->turns->pending = 1;
+
+        $dispatcher = $this->dispatcher();
+
+        $this->app->make(UpdateFolder::class)->requestUpdate(CarbonImmutable::now());
+
+        $dispatcher->dispatch(self::ignoreOutput(...));
+
+        File::delete("{$folder}/request");
+        File::put("{$folder}/status", "running=yes\nbeat=".time()."\n");
+
+        $dispatcher->dispatch(self::ignoreOutput(...));
+
+        Process::assertNothingRan();
+
+        File::put("{$folder}/status", "running=no\nresult=updated\n");
+
+        $dispatcher->dispatch(self::ignoreOutput(...));
+
+        Process::assertRanTimes(self::isTurnWorker(...), 1);
     }
 
     public function test_what_a_worker_prints_reaches_the_output_handler(): void

@@ -1612,6 +1612,11 @@ readonly exit: number,
 readonly serves: boolean,
 readonly stops: boolean,
 };
+export type RecordedLine = {
+readonly direction: string,
+readonly generation: string,
+readonly line: string,
+};
 export type Redirect = {
 readonly type: RedirectType,
 readonly descriptor: number | null,

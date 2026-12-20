@@ -80,7 +80,7 @@ final class DisposableAgentTest extends AgentContainerTestCase
         $this->assertContains('--disable-slash-commands', $start->command);
         $this->assertContains('--no-session-persistence', $start->command);
         $this->assertJsonStringEqualsJsonString(json_encode(NamedReply::schema()), $this->valueAfter('--json-schema', $start));
-        $this->assertSame(__('core.drivers.disposable_agent.instruction'), $this->valueAfter('--system-prompt', $start));
+        $this->assertSame(__('core.prompts.disposable_agent'), $this->valueAfter('--system-prompt', $start));
         $this->assertDirectoryDoesNotExist($start->mounts[0]->source->get());
     }
 

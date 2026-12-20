@@ -185,7 +185,18 @@ final class EngineServiceProvider extends ServiceProvider
     {
         $this->registerDomains();
         $this->registerReflection();
+        $this->registerTexts();
         $this->registerBus();
+    }
+
+    /**
+     * Has the language files loaded with the prompts beside them.
+     */
+    private function registerTexts(): void
+    {
+        $this->app->extend('translation.loader', function (FileLoader $loader): TextFileLoader {
+            return new TextFileLoader($this->app->make(Filesystem::class), $loader->paths());
+        });
     }
 
     /**

@@ -140,7 +140,7 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent
 
         $this->files->put("{$folder}/prompt.json", $input);
         $this->files->put("{$folder}/schema.json", self::jsonOf($schema));
-        $this->files->put("{$folder}/instruction.md", self::instruction());
+        $this->files->put("{$folder}/instruction.md", self::replyPrompt());
     }
 
     /**
@@ -168,7 +168,7 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent
         $image = $this->images->providerImage($provider);
         $model = $this->settings->modelFor($provider);
         $effort = $this->settings->effortFor($provider);
-        $command = $driver->command($model, $effort, self::instruction(), self::jsonOf($schema));
+        $command = $driver->command($model, $effort, self::replyPrompt(), self::jsonOf($schema));
 
         return new ContainerStart(
             image: $image->digest,
@@ -197,8 +197,8 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent
     /**
      * The one line the driver is given beside the prompt.
      */
-    private static function instruction(): string
+    private static function replyPrompt(): string
     {
-        return __('core.drivers.disposable_agent.instruction');
+        return __('core.prompts.disposable_agent');
     }
 }

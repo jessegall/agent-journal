@@ -2,6 +2,7 @@
 import { computed, watch } from "vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import type { ChatAgentActivityData, ChatAgentBarData } from "@generated/types/chat";
+import RollTransition from "./RollTransition.vue";
 import { useActivityQueue } from "../../composables/useActivityQueue";
 
 /**
@@ -86,7 +87,7 @@ function queueNew(activities: ChatAgentActivityData[]): void {
                 :pulses="bar.isWorking"
                 data-chat-state
             />
-            <Transition name="roll" mode="out-in">
+            <RollTransition>
                 <span
                     v-if="command"
                     :key="command.key"
@@ -101,32 +102,7 @@ function queueNew(activities: ChatAgentActivityData[]): void {
                 <span v-else-if="waitingFor" class="min-w-0 truncate text-small text-text-4" data-chat-waiting-for>
                     {{ waitingFor }}
                 </span>
-            </Transition>
+            </RollTransition>
         </div>
     </div>
 </template>
-
-<style scoped>
-/* A new command rolls up into place: the old one leaves upward, then the new one rises from below. */
-.roll-enter-active {
-    transition:
-        opacity 180ms ease,
-        transform 180ms cubic-bezier(0.22, 0.7, 0.3, 1);
-}
-
-.roll-leave-active {
-    transition:
-        opacity 150ms ease,
-        transform 150ms cubic-bezier(0.22, 0.7, 0.3, 1);
-}
-
-.roll-enter-from {
-    opacity: 0;
-    transform: translateY(10px);
-}
-
-.roll-leave-to {
-    opacity: 0;
-    transform: translateY(-10px);
-}
-</style>

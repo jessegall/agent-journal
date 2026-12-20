@@ -98,7 +98,7 @@ final class NameChat implements Job, ShouldBeUnique, ShouldQueue
      */
     private static function promptOf(MessageContract $message): string
     {
-        return __('chat.name_prompt', [
+        return __('chat.prompts.name', [
             'message' => Str::limit($message->body, self::MESSAGE_LENGTH_LIMIT),
             'files' => $message->attachedUploads()->pluck('name')->implode(', '),
         ]);

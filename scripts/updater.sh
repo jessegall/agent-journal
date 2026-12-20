@@ -1,6 +1,7 @@
 #!/bin/sh
-# Keeps the journal of this folder up to date: runs update.sh when the journal asks for it, and hourly when updating
-# automatically is switched on; writes what it knows to the folder the journal reads. Runs as a service; once runs a round.
+# Keeps the journal of this folder up to date: runs update.sh when the journal asks for it, and at most once an hour when
+# updating automatically is switched on; writes what it knows to the folder the journal reads. Runs as a service; once
+# runs a round.
 set -eu
 
 main() {
@@ -25,15 +26,17 @@ restart_when_replaced() {
     [ "$(cksum < "$1/scripts/updater.sh")" = "$2" ] || exec sh "$1/scripts/updater.sh"
 }
 
-# One round: looks for a newer commit when an hour passed or an update was asked for, then runs an uninstall or a factory
+# One round: looks for a newer commit when a minute passed or an update was asked for, then runs an uninstall or a factory
 # reset when asked, else updates when asked, or when updating automatically is on and a newer commit exists.
 run_round() {
-    local folder=$1 updates=$2 installed newest requested=no
+    local folder=$1 updates=$2 installed known newest requested=no
     installed=$(cat "$folder/.installed-commit" 2> /dev/null || printf 'unknown')
     [ ! -f "$updates/request" ] || requested=yes
+    known=$(read_status_value "$updates" newest)
     newest=$(newest_commit "$folder" "$updates" "$requested")
     write_status "$updates" "$installed" "$newest" no "$(read_status_value "$updates" result)" "$(read_status_value "$updates" step)" \
         "$(read_status_value "$updates" started)" "$(read_status_value "$updates" target)" "$(read_status_value "$updates" finished)"
+    [ "$newest" = "$known" ] || notify_update "$folder"
     write_services "$folder" "$updates"
     write_docker_alone "$folder" "$updates"
     if [ -f "$updates/uninstall" ]; then
@@ -47,34 +50,46 @@ run_round() {
     if [ "$requested" = yes ]; then
         rm -f -- "$updates/request"
         run_update "$folder" "$updates" "$installed" "$newest"
-    elif is_automatic "$updates" && [ -n "$newest" ] && [ "$newest" != "$installed" ]; then
+    elif is_automatic "$updates" && is_hour_past "$updates" && [ -n "$newest" ] && [ "$newest" != "$installed" ]; then
         run_update "$folder" "$updates" "$installed" "$newest"
     fi
 }
 
-# The newest commit of the installed branch, read again when an hour passed or an update was asked for; the one read
-# before otherwise.
+# The newest commit of the installed branch, read again when a minute passed or an update was asked for; the one read
+# before otherwise, also when GitHub does not answer.
 newest_commit() {
-    local folder=$1 updates=$2 requested=$3 checked now
+    local folder=$1 updates=$2 requested=$3 checked now tip
     checked=$(cat "$updates/checked" 2> /dev/null || printf '0')
     now=$(date +%s)
-    if [ "$requested" = no ] && [ $((now - ${checked:-0})) -lt 3600 ]; then
+    if [ "$requested" = no ] && [ $((now - ${checked:-0})) -lt 60 ]; then
         cat "$updates/newest" 2> /dev/null || :
         return
     fi
-    branch_tip "$folder" > "$updates/newest"
+    tip=$(branch_tip "$folder")
+    [ -z "$tip" ] || printf '%s\n' "$tip" > "$updates/newest"
     printf '%s\n' "$now" > "$updates/checked"
-    cat "$updates/newest"
+    cat "$updates/newest" 2> /dev/null || :
 }
 
-# Asks GitHub for the commit at the tip of the branch the journal was installed from.
+# Reads the commit at the tip of the branch the journal was installed from, the way git fetches one: GitHub counts no such
+# reads, while its API allows 60 an hour.
 branch_tip() {
-    local repository branch path
+    local repository reference
     repository=$(read_installation_setting "$1" JOURNAL_REPOSITORY "https://github.com/jessegall/agent-journal")
-    branch=$(read_installation_setting "$1" JOURNAL_BRANCH "version-6")
-    path=${repository#https://github.com/}
-    curl -fsS --max-time 20 -H 'Accept: application/vnd.github.sha' \
-        "${JOURNAL_UPDATES_API:-https://api.github.com}/repos/$path/commits/$branch" 2> /dev/null || :
+    reference=refs/heads/$(read_installation_setting "$1" JOURNAL_BRANCH "version-6")
+    {
+        print_git_line "command=ls-refs"
+        printf '0001'
+        print_git_line "ref-prefix $reference"
+        printf '0000'
+    } | curl -fsS --max-time 20 -H 'Git-Protocol: version=2' -H 'Content-Type: application/x-git-upload-pack-request' \
+        --data-binary @- "$repository/git-upload-pack" 2> /dev/null \
+        | sed -n "s#^....\\([0-9a-f]\\{40\\}\\) $reference\$#\\1#p"
+}
+
+# One line as git sends it: its length in four hexadecimal digits, these and the line end included, then the line.
+print_git_line() {
+    printf '%04x%s\n' $((${#1} + 5)) "$1"
 }
 
 # A value of the installation's settings, or the default when it has none.
@@ -86,6 +101,13 @@ read_installation_setting() {
 
 is_automatic() {
     [ "$(cat "$1/auto" 2> /dev/null)" = on ]
+}
+
+# Whether the last update ended an hour ago, or none ran yet.
+is_hour_past() {
+    local finished
+    finished=$(read_status_value "$1" finished)
+    [ $(($(date +%s) - ${finished:-0})) -ge 3600 ]
 }
 
 # Runs update.sh in the background, with what it prints kept for the Updates page, its step written to the status each

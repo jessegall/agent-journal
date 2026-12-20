@@ -47,12 +47,12 @@ final class RulesRootStateTest extends EngineTestCase
 
         $response = $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
 
-        $firstLine = __('rules.to_context_line.text', [
+        $firstLine = __('rules.prompts.rule', [
             'number' => $first->number,
             'text' => $first->text,
         ]);
 
-        $secondLine = __('rules.to_context_line.text', [
+        $secondLine = __('rules.prompts.rule', [
             'number' => $second->number,
             'text' => $second->text,
         ]);

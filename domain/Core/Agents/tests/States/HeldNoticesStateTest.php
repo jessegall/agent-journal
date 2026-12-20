@@ -47,7 +47,7 @@ final class HeldNoticesStateTest extends EngineTestCase
         $this->dispatch(new HoldAgentNoticeCommand($actorId, $data));
 
         $this->assertSame(
-            JournalPrompt::of(__('agents.states.held_notices.wake')),
+            JournalPrompt::of(__('agents.prompts.message_waiting')),
             $this->wakeOf($actorId)->context->getOrElse(''),
         );
 
@@ -64,7 +64,7 @@ final class HeldNoticesStateTest extends EngineTestCase
 
         $this->dispatch(new HoldAgentNoticeCommand($actorId, $data));
 
-        $wake = JournalPrompt::of(__('agents.states.held_notices.wake'));
+        $wake = JournalPrompt::of(__('agents.prompts.message_waiting'));
 
         $this->assertSame($wake, $this->wakeOf($actorId)->context->getOrElse(''));
 

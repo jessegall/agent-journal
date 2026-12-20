@@ -7,11 +7,11 @@ namespace Domain\Core\Inboxes\Tests\Mcp;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Core\Inboxes\Mcp\Tools\UpdateInboxTool;
+use Domain\Core\Inboxes\Mcp\Tools\RenameInboxTool;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 
-#[ToolTest(UpdateInboxTool::class)]
-final class UpdateInboxToolTest extends EngineTestCase
+#[ToolTest(RenameInboxTool::class)]
+final class RenameInboxToolTest extends EngineTestCase
 {
     use SeedsInbox;
 
@@ -19,7 +19,7 @@ final class UpdateInboxToolTest extends EngineTestCase
     {
         $inbox = $this->inboxWith($this->actor());
 
-        JournalServer::tool(UpdateInboxTool::class, [
+        JournalServer::tool(RenameInboxTool::class, [
             'inbox' => $inbox->id,
             'label' => 'Renamed',
         ])->assertHasNoErrors();

@@ -4,36 +4,23 @@
 set -eu
 
 main() {
-    local folder installed tip work lock stopped config rebuilt
+    local folder scripts installed tip work lock config rebuilt
     umask 077
-    folder=$(find_installation_folder "$0")
+    scripts=$(find_script_folder "$0")
+    folder=${JOURNAL_UPDATE_FOLDER:-$scripts}
     cd "$folder"
-    load_libraries
+    load_libraries "$scripts"
     require_tools
     installed=$(read_installed_commit) || fail "$(print_text update.no_installed_commit)"
     work=$folder/.update/work
     lock=$folder/.update/lock
-    mkdir -p "$folder/.update"
-    stopped=$(cat "$lock/phase" 2>/dev/null || true)
-    acquire_lock "$lock" || busy "$lock"
-    # shellcheck disable=SC2064
-    trap "drop_lock '$lock'" EXIT
-    trap 'exit 130' INT
-    trap 'exit 143' TERM
-    trap 'exit 129' HUP
-    recover_interrupted_update "$work" "$installed" "$stopped"
-    clear_work "$work"
-    mark_phase "$lock" download
-    tip=$(fetch_tip "$work/branch.tar.gz") || fail "$(print_text update.download_failed)"
-    if [ "$tip" = "$installed" ]; then
-        print_text update.already_newest commit "$installed"
-        clear_work "$work"
-        exit 0
+    if [ -z "${JOURNAL_UPDATE_FOLDER:-}" ]; then
+        begin_update "$work" "$lock" "$installed"
+        download_candidate "$work" "$lock" "$installed"
+        hand_over_to_candidate "$work" "$folder"
     fi
-    [ -n "$tip" ] || fail "$(print_text update.download_empty)"
-    print_text update.updating installed "$installed" tip "$tip"
-    unpack_release "$work/branch.tar.gz" "$work/candidate"
-    echo "$tip" > "$work/target"
+    drop_lock_at_exit "$lock"
+    tip=$(cat "$work/target")
     mark_phase "$lock" "swap to $tip"
     swap_in_candidate "$work"
     allow_live_origins
@@ -60,6 +47,49 @@ main() {
     clear_work "$work"
     print_text update.updated tip "$tip"
     exit 0
+}
+
+# Takes the lock, puts right what an update that was cut off left, and drops the lock however this update ends.
+begin_update() {
+    local stopped
+    mkdir -p "$(dirname "$2")"
+    stopped=$(cat "$2/phase" 2>/dev/null || true)
+    acquire_lock "$2" || busy "$2"
+    drop_lock_at_exit "$2"
+    recover_interrupted_update "$1" "$3" "$stopped"
+    clear_work "$1"
+}
+
+drop_lock_at_exit() {
+    # shellcheck disable=SC2064
+    trap "drop_lock '$1'" EXIT
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+    trap 'exit 129' HUP
+}
+
+# Unpacks the branch's newest release beside the installed one and notes its commit; ends here when it runs already.
+download_candidate() {
+    local tip
+    mark_phase "$2" download
+    tip=$(fetch_tip "$1/branch.tar.gz") || fail "$(print_text update.download_failed)"
+    if [ "$tip" = "$3" ]; then
+        print_text update.already_newest commit "$3"
+        clear_work "$1"
+        exit 0
+    fi
+    [ -n "$tip" ] || fail "$(print_text update.download_empty)"
+    print_text update.updating installed "$3" tip "$tip"
+    unpack_release "$1/branch.tar.gz" "$1/candidate"
+    echo "$tip" > "$1/target"
+}
+
+# Goes on with the new release's own update script, so what it changed about updating holds for this update already; a
+# release whose script takes no update over is installed by this one.
+hand_over_to_candidate() {
+    grep -q JOURNAL_UPDATE_FOLDER "$1/candidate/update.sh" 2>/dev/null || return 0
+    export JOURNAL_UPDATE_FOLDER="$2"
+    exec sh "$1/candidate/update.sh"
 }
 
 # Ends the update with a reason unless no work runs within the given seconds; nothing has changed when it does.
@@ -98,20 +128,20 @@ release_new_work() {
     docker compose exec -T app php artisan up >/dev/null 2>&1 || true
 }
 
-# The installation folder is where this script lies.
-find_installation_folder() {
+# The folder this script lies in: the installation's, or the new release's once it took the update over.
+find_script_folder() {
     (cd "$(dirname "$1")" && pwd)
 }
 
-# The shell code the update shares with the installer comes from the installation's own scripts.
+# The shell code the update shares with the installer, from the release this script belongs to.
 load_libraries() {
     local library
     for library in settings installation release lock fingerprint; do
         # shellcheck disable=SC1090
-        . "scripts/lib/$library.sh"
+        . "$1/scripts/lib/$library.sh"
     done
     # shellcheck disable=SC1091
-    . resources/terminal/lib/texts.sh
+    . "$1/resources/terminal/lib/texts.sh"
 }
 
 require_tools() {

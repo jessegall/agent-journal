@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions;
 
+use App\Engine\Updates\Contracts\UpdateFolder;
+use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Queue;
 use Illuminate\Process;
@@ -12,7 +14,7 @@ use Illuminate\Queue\RedisQueue;
 
 /**
  * Starts a worker process for each turn ready on the turns queue, one turn per worker, never more running at once than
- * the installation allows.
+ * the installation allows, and none while the journal updates: those turns wait for the new release.
  */
 final class TurnDispatcher
 {
@@ -46,11 +48,13 @@ final class TurnDispatcher
         private readonly Queue\Factory $queues,
         #[Config('journal.turns.most')]
         private readonly int $most,
+        private readonly UpdateFolder $updates,
     ) {}
 
     /**
      * Forgets the workers that ended, then starts one worker for each turn ready now and not taken by a worker just
-     * started, while fewer than the allowed number run; what a worker prints goes to the output handler.
+     * started, while fewer than the allowed number run and no update is requested or runs; what a worker prints goes to
+     * the output handler.
      *
      * @param  callable(string, string): void  $writeOutput
      */
@@ -59,8 +63,23 @@ final class TurnDispatcher
         $this->round++;
         $this->workers = array_values(array_filter($this->workers, self::isRunning(...)));
 
+        if ($this->isHeldByUpdate()) {
+            return;
+        }
+
         $ready = $this->readyTurns() - $this->claimingWorkers();
 
+        $this->startWorkers($ready, $writeOutput);
+    }
+
+    /**
+     * Starts a worker for each of the ready turns, up to the number that may run at once.
+     *
+     * @param  int  $ready
+     * @param  callable(string, string): void  $writeOutput
+     */
+    private function startWorkers(int $ready, callable $writeOutput): void
+    {
         while ($ready > 0 && count($this->workers) < $this->most) {
             $process = $this->processes->newPendingProcess()->start(self::WORKER_COMMAND, $writeOutput);
 
@@ -98,6 +117,14 @@ final class TurnDispatcher
         }
 
         $this->workers = [];
+    }
+
+    /**
+     * Whether an update is requested or runs, for which new turns wait.
+     */
+    private function isHeldByUpdate(): bool
+    {
+        return $this->updates->status()->isUpdating(CarbonImmutable::now());
     }
 
     /**

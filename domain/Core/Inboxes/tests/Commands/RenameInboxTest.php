@@ -6,13 +6,13 @@ namespace Domain\Core\Inboxes\Tests\Commands;
 
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Inboxes\Commands\UpdateInbox\UpdateInboxCommand;
-use Domain\Core\Inboxes\Data\UpdateInboxData;
-use Domain\Core\Inboxes\Events\InboxUpdated;
+use Domain\Core\Inboxes\Commands\RenameInbox\RenameInboxCommand;
+use Domain\Core\Inboxes\Data\RenameInboxData;
+use Domain\Core\Inboxes\Events\InboxRenamed;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 
-#[CommandTest(UpdateInboxCommand::class)]
-final class UpdateInboxTest extends EngineTestCase
+#[CommandTest(RenameInboxCommand::class)]
+final class RenameInboxTest extends EngineTestCase
 {
     use SeedsInbox;
 
@@ -22,13 +22,13 @@ final class UpdateInboxTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $this->dispatch(new UpdateInboxCommand($inbox->id, UpdateInboxData::new('Renamed')));
+        $this->dispatch(new RenameInboxCommand($inbox->id, RenameInboxData::new('Renamed')));
 
         $this->assertDatabaseHas('inboxes', [
             'id' => $inbox->id,
             'label' => 'Renamed',
         ]);
 
-        $this->assertRaised(InboxUpdated::class);
+        $this->assertRaised(InboxRenamed::class);
     }
 }

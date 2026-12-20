@@ -42,7 +42,7 @@ final class SubagentStateTest extends EngineTestCase
     {
         [, $child, $inboxId] = $this->assignedFamily();
 
-        $brief = __('agents.states.subagent.brief', [
+        $brief = __('agents.prompts.subagent_brief', [
             'inbox' => $inboxId,
             'number' => 1,
         ]);
@@ -56,7 +56,7 @@ final class SubagentStateTest extends EngineTestCase
     {
         [, $child, $inboxId] = $this->assignedFamily();
 
-        $brief = __('agents.states.subagent.brief', [
+        $brief = __('agents.prompts.subagent_brief', [
             'inbox' => $inboxId,
             'number' => 1,
         ]);
@@ -71,7 +71,7 @@ final class SubagentStateTest extends EngineTestCase
         [$parent, $child, $inboxId] = $this->assignedFamily();
         $followUpId = $this->asActor($parent, fn (): string => $this->write($inboxId, 'Also read the tests.'));
 
-        $followUp = __('agents.states.subagent.brief', [
+        $followUp = __('agents.prompts.subagent_brief', [
             'inbox' => $inboxId,
             'number' => 2,
         ]);
@@ -99,7 +99,7 @@ final class SubagentStateTest extends EngineTestCase
 
         $this->openRun($child, $inboxId);
 
-        $this->assertStringContainsString(__('agents.states.subagent.brief', [
+        $this->assertStringContainsString(__('agents.prompts.subagent_brief', [
             'inbox' => $inboxId,
             'number' => 2,
         ]), $this->sessionStartOf($child)->context->getOrElse(''));
@@ -113,7 +113,7 @@ final class SubagentStateTest extends EngineTestCase
 
         $this->openRun($child, $inboxId);
 
-        $this->assertStringNotContainsString(__('agents.states.subagent.brief', [
+        $this->assertStringNotContainsString(__('agents.prompts.subagent_brief', [
             'inbox' => $inboxId,
             'number' => 1,
         ]), $this->sessionStartOf($child)->context->getOrElse(''));
@@ -133,7 +133,7 @@ final class SubagentStateTest extends EngineTestCase
 
         $this->openRun($child, $inboxId);
 
-        $this->assertStringNotContainsString(__('agents.states.subagent.brief', [
+        $this->assertStringNotContainsString(__('agents.prompts.subagent_brief', [
             'inbox' => $inboxId,
             'number' => 1,
         ]), $this->sessionStartOf($child)->context->getOrElse(''));

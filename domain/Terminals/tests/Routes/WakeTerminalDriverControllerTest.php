@@ -50,7 +50,7 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
 
         $this->withToken(self::TOKEN)->post(route('terminals.wake'))
             ->assertOk()
-            ->assertContent(JournalPrompt::of(__('agents.states.held_notices.wake')));
+            ->assertContent(JournalPrompt::of(__('agents.prompts.message_waiting')));
 
         $this->withToken(self::TOKEN)->post(route('terminals.wake'))->assertNoContent();
     }

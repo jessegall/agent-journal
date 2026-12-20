@@ -44,8 +44,8 @@ const version: VersionData = {
 };
 
 /** The version summary as the System section shows it. */
-function mounted(updateLog?: string) {
-    return mount(hosted(VersionSummary), { props: { version, updateLog }, attachTo: document.body });
+function mounted(updateLog?: string, shown: VersionData = version) {
+    return mount(hosted(VersionSummary), { props: { version: shown, updateLog }, attachTo: document.body });
 }
 
 /** The button of Update now. */
@@ -65,6 +65,16 @@ describe("VersionSummary", () => {
         await nextTick();
 
         expect(updateButton(view)?.attributes("aria-busy")).toBeUndefined();
+        view.unmount();
+    });
+
+    it("turns Update now off with the reason while the newest version runs", () => {
+        page.props.system = { version: "1111111", isUpdating: false };
+
+        const reason = "You have the newest version";
+        const view = mounted(undefined, { ...version, updateAction: { ...updateNow, disabledReason: reason } });
+
+        expect(updateButton(view)?.attributes()).toMatchObject({ disabled: "", title: reason });
         view.unmount();
     });
 

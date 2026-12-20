@@ -170,6 +170,9 @@ readonly root: InboxResource | null,
 readonly uploads: UploadResource[] | null,
 };
 export type Reaction = '👍' | '❤️' | '😂' | '🎉' | '👀' | '✅';
+export type RenameInboxData = {
+readonly label: string,
+};
 export type TaggedReplyBody = {
 readonly inboxId: string,
 readonly messageNumber: number,
@@ -179,9 +182,6 @@ readonly written: string,
 export type TaggedReplyText = {
 readonly lead: string,
 readonly replies: TaggedReplyBody[],
-};
-export type UpdateInboxData = {
-readonly label: string,
 };
 export type UpdateMessageData = {
 readonly body: string,

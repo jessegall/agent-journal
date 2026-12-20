@@ -3,24 +3,29 @@
 declare(strict_types=1);
 
 return [
-    // ----------[ Domain ]----------
-
-    'domain.description' => 'Give agents work to do, and follow it from open to done.',
-    'domain.title' => 'Tasks',
-
-    // ----------[ Card ]----------
-
-    'card.from_task.label' => 'Task :number',
-
     // ----------[ Actions ]----------
 
     'actions.delete_question' => 'Delete this task?',
     'actions.deleted' => 'Task deleted.',
     'actions.label' => 'New task',
 
+    // ----------[ Addressed Record ]----------
+
+    'addressed_record.open_label' => 'Open task',
+
     // ----------[ Agent Tasks ]----------
 
     'agent_tasks.show_tasks' => 'Show tasks',
+
+    // ----------[ Card ]----------
+
+    'card.from_task.label' => 'Task :number',
+
+    // ----------[ Chat Panel ]----------
+
+    'chat_panel.empty_notice.text' => 'Tasks docked in this chat show here.',
+    'chat_panel.empty_notice.title' => 'No tasks here',
+    'chat_panel.label' => 'Tasks',
 
     // ----------[ Creation Forms ]----------
 
@@ -30,6 +35,11 @@ return [
     'creation_forms.placeholder.what_needs_doing' => 'What needs doing',
     'creation_forms.submit' => 'Create task',
     'creation_forms.title' => 'New task',
+
+    // ----------[ Domain ]----------
+
+    'domain.description' => 'Give agents work to do, and follow it from open to done.',
+    'domain.title' => 'Tasks',
 
     // ----------[ Empty Notice ]----------
 
@@ -76,13 +86,13 @@ return [
     'mcp.tools.create_log.text.description' => 'Where the work stands.',
     'mcp.tools.delete.description' => 'Deletes a task with its log.',
     'mcp.tools.delete.task.description' => 'The number of the task.',
+    'mcp.tools.index.description' => 'Lists the tasks a page at a time, newest first, with their number, title and status.',
     'mcp.tools.update.brief.description' => 'The new brief.',
     'mcp.tools.update.description' => 'Changes a task\'s title, brief, status or outcome; what is left out stays.',
     'mcp.tools.update.outcome.description' => 'What was done, when the status ends the task.',
     'mcp.tools.update.status.description' => 'The new status.',
     'mcp.tools.update.task.description' => 'The number of the task.',
     'mcp.tools.update.title.description' => 'The new title.',
-    'mcp.tools.index.description' => 'Lists the tasks a page at a time, newest first, with their number, title and status.',
 
     // ----------[ Navigation ]----------
 
@@ -97,10 +107,10 @@ return [
     'reader.important' => 'Important',
     'reader.important_only' => 'Important only',
     'reader.last_log' => 'Last log :time',
+    'reader.more_log' => 'Show older lines',
+    'reader.time_format' => 'D MMMM, HH:mm',
     'reader.today' => 'Today',
     'reader.yesterday' => 'Yesterday',
-    'reader.time_format' => 'D MMMM, HH:mm',
-    'reader.more_log' => 'Show older lines',
 
     // ----------[ Reader Cancel Reason ]----------
 
@@ -123,10 +133,12 @@ return [
     'resource.action_notice' => 'Task :number updated.',
     'resource.created_notice' => 'Task :number created.',
 
-    // ----------[ States ]----------
+    // ----------[ Scripting ]----------
 
-    'states.root.refusal_for.task' => 'task :number',
-    'states.root.refusal_for.you_still_have' => 'You still have :named started: log where it stands and close it, or block it with the reason, before you stop.',
+    'scripting.task_created_payload.author_id' => 'Who created the task.',
+    'scripting.task_created_payload.number' => 'The number of the task.',
+    'scripting.task_created_payload.status' => 'The status of the task, such as Journal.Tasks.Enums.Status.Open.',
+    'scripting.task_created_payload.title' => 'The title of the task.',
 
     // ----------[ Status ]----------
 
@@ -148,28 +160,11 @@ return [
     'status_action.outcome_placeholder.what_was_done' => 'What was done',
     'status_action.outcome_placeholder.why_it_is' => 'Reason for cancelling',
 
-    // ----------[ Title ]----------
-
-    'title' => 'Tasks',
-
-    // ----------[ Scripting ]----------
-
-    'scripting.task_created_payload.author_id' => 'Who created the task.',
-    'scripting.task_created_payload.number' => 'The number of the task.',
-    'scripting.task_created_payload.status' => 'The status of the task, such as Journal.Tasks.Enums.Status.Open.',
-    'scripting.task_created_payload.title' => 'The title of the task.',
-
     // ----------[ Timeline ]----------
 
     'timeline.day_format' => 'D MMMM',
 
-    // ----------[ Addressed Record ]----------
+    // ----------[ Title ]----------
 
-    'addressed_record.open_label' => 'Open task',
-
-    // ----------[ Chat Panel ]----------
-
-    'chat_panel.label' => 'Tasks',
-    'chat_panel.empty_notice.title' => 'No tasks here',
-    'chat_panel.empty_notice.text' => 'Tasks docked in this chat show here.',
+    'title' => 'Tasks',
 ];

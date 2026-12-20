@@ -110,8 +110,14 @@ final class TextKeyMover extends RefactorTool implements ArgumentReceiver
      */
     private static function keysUnder(array $languages, string $start): array
     {
-        $owner = explode('.', $start, 2)[0];
-        $keys = array_map(static fn (string $key): string => "{$owner}.{$key}", array_keys(self::textsOf($languages, $owner)));
+        $keys = [];
+
+        foreach ($languages as $owner => $file) {
+            foreach (array_keys(LanguageFile::of($file->statements)->texts) as $key) {
+                $keys[] = "{$owner}.{$key}";
+            }
+        }
+
         $found = array_values(array_filter($keys, str_starts_with(?, $start)));
 
         if ($found === []) {
@@ -131,8 +137,12 @@ final class TextKeyMover extends RefactorTool implements ArgumentReceiver
         $added = [];
 
         foreach ($this->moves as $old => $new) {
-            [$oldOwner, $oldKey] = explode('.', $old, 2);
-            [$newOwner, $newKey] = explode('.', $new, 2);
+            [$oldOwner, $oldKey] = LanguageFile::splitKey($old);
+            [$newOwner, $newKey] = LanguageFile::splitKey($new);
+
+            if (LanguageFile::isPrompt($new)) {
+                $languages[$newOwner] ??= self::promptsFileOf($tree, $languages, $newOwner);
+            }
 
             $texts = self::textsOf($languages, $oldOwner);
 
@@ -171,11 +181,27 @@ final class TextKeyMover extends RefactorTool implements ArgumentReceiver
 
         foreach ($tree->files('return [') as $file) {
             if (basename(dirname($file->path, 2)) === 'lang') {
-                $languages[basename($file->path, '.php')] = $file;
+                $languages[LanguageFile::keyStartOf($file->path)] = $file;
             }
         }
 
         return $languages;
+    }
+
+    /**
+     * The new file for the first prompts of an owner, beside its language file.
+     *
+     * @param  CodebaseTree  $tree
+     * @param  array<string, TreeFile>  $languages
+     * @param  string  $start
+     * @return TreeFile
+     */
+    private static function promptsFileOf(CodebaseTree $tree, array $languages, string $start): TreeFile
+    {
+        $owner = explode('.', $start, 2)[0];
+        $file = $languages[$owner] ?? throw new InvalidArgumentException("No language file holds the texts of {$owner}.");
+
+        return $tree->textFile(dirname($file->path).'/'.LanguageFile::PROMPTS.'.php');
     }
 
     /**
@@ -257,6 +283,14 @@ final class TextKeyMover extends RefactorTool implements ArgumentReceiver
                             'tests/Fixtures/RefactorTools/TextKeyMover/lang/en/shelves.php',
                             'tests/Fixtures/RefactorTools/TextKeyMover/lang/en/readers.php',
                             'tests/Fixtures/RefactorTools/TextKeyMover/ImageTexts.php',
+                        ],
+                    ),
+                    new ToolFixtureCase(
+                        'the first prompt of an owner makes its prompts file',
+                        TextKeyMover::fromArguments(['lamps.states.root.lit:lamps.prompts.lit']),
+                        [
+                            'tests/Fixtures/RefactorTools/PromptTexts/domain/Lamps/lang/en/lamps.php',
+                            'tests/Fixtures/RefactorTools/PromptTexts/domain/Lamps/LampState.php',
                         ],
                     ),
                     new ToolFixtureCase(

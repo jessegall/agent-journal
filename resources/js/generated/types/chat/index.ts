@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, DriverMarkData, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, DriverTextType, MenuItemData, TextBlockData, DriverRunFileChangeResource, PagePanelData, IconStatus, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderStateData, PageComponentData, CreationOptionData } from '../core';
+import { PageActionData, CreationFormData, Icon, DriverMarkData, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, TextBlockData, MenuItemData, DriverRunFileChangeResource, PagePanelData, IconStatus, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderStateData, PageComponentData, CreationOptionData, DriverTextType } from '../core';
 export type CardSupport = {
 readonly types: string[],
 };
@@ -74,10 +74,11 @@ readonly agent: ChatAgentData,
 };
 export type ChatAgentStatus = 'working' | 'idle' | 'offline';
 export type ChatAgentTextData = {
-readonly type: DriverTextType,
 readonly number: number,
 readonly position: number,
-readonly words: string,
+readonly thought: string | null,
+readonly from: number,
+readonly blocks: TextBlockData[],
 };
 export type ChatAttachmentData = {
 contextMenu: MenuReferenceData | null,
@@ -733,4 +734,10 @@ readonly value: string,
 export type UpdateDockItemData = {
 readonly version: number,
 readonly state: DockItemPinData,
+};
+export type WrittenTextData = {
+readonly type: DriverTextType,
+readonly number: number,
+readonly position: number,
+readonly words: string,
 };

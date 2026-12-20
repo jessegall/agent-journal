@@ -25,9 +25,9 @@ use Domain\Core\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use Domain\Core\Inboxes\Commands\PinInboxMember\PinInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Commands\RemoveMessageReaction\RemoveMessageReactionCommand;
+use Domain\Core\Inboxes\Commands\RenameInbox\RenameInboxCommand;
 use Domain\Core\Inboxes\Commands\UnarchiveInbox\UnarchiveInboxCommand;
 use Domain\Core\Inboxes\Commands\UnpinInboxMember\UnpinInboxMemberCommand;
-use Domain\Core\Inboxes\Commands\UpdateInbox\UpdateInboxCommand;
 use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
 use Domain\Core\Inboxes\Commands\WriteTurnReply\WriteTurnReplyCommand;
 use Domain\Core\Inboxes\Contracts\InboxContract;
@@ -38,7 +38,7 @@ use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\MessageHeaderData;
 use Domain\Core\Inboxes\Data\MessageReactionData;
-use Domain\Core\Inboxes\Data\UpdateInboxData;
+use Domain\Core\Inboxes\Data\RenameInboxData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
@@ -85,7 +85,7 @@ final readonly class InboxesApi implements Contracts\InboxesApi
     #[Override]
     public function rename(string $inboxId, string $label): void
     {
-        $this->commands->dispatch(new UpdateInboxCommand($inboxId, UpdateInboxData::new($label)));
+        $this->commands->dispatch(new RenameInboxCommand($inboxId, RenameInboxData::new($label)));
     }
 
     /**

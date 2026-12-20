@@ -70,7 +70,7 @@ final class MemoryRootStateTest extends EngineTestCase
 
         $lines = $this->hook($agent, 'SessionStart', ['source' => 'compact'])->context->getOrElse('');
 
-        $expected = __('memory.states.root.line_of', [
+        $expected = __('memory.prompts.memory', [
             'number' => $kept->number,
             'weight' => 3,
             'memory' => $text,
@@ -105,7 +105,7 @@ final class MemoryRootStateTest extends EngineTestCase
         $held = $this->hook($agent, 'Stop');
 
         $this->assertSame(HookDecision::Deny, $held->decision);
-        $this->assertStringStartsWith(__('memory.states.weigh.hold_until_weighed'), $held->reason->get());
+        $this->assertStringStartsWith(__('memory.prompts.weigh_before_stop'), $held->reason->get());
     }
 
     /**

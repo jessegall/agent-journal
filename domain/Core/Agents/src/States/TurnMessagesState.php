@@ -92,7 +92,7 @@ final class TurnMessagesState extends ActorState
         if ($messageIds !== []) {
             $written = $this->written($messageIds);
 
-            yield new ContextLine(self::textAfter(__('agents.states.turn_messages.while_working'), $written));
+            yield new ContextLine(self::textAfter(__('agents.prompts.message_while_working'), $written));
             yield new OnDelivery(fn (): Generator => $this->read($written->versions));
         }
     }
@@ -111,7 +111,7 @@ final class TurnMessagesState extends ActorState
 
         if ($messageIds !== []) {
             $written = $this->written($messageIds);
-            $reason = StateResponse::deny(self::textAfter(__('agents.states.turn_messages.at_a_stop'), $written));
+            $reason = StateResponse::deny(self::textAfter(__('agents.prompts.message_at_a_stop'), $written));
 
             yield $reason;
             yield new OnDelivery(fn (): Generator => $this->read($written->versions), Option::fromValue($reason));

@@ -105,7 +105,7 @@ final class ClassifyCommandsState extends ActorState implements ToolUseCounter
         $tool = LearnShellClassificationTool::NAME;
 
         foreach ($this->unannounced as $text) {
-            yield new ContextLine(__('agents.states.classify_commands.on_tool_finished.text', [
+            yield new ContextLine(__('agents.prompts.classify_command', [
                 'text' => $text,
                 'tool' => $tool,
                 'limit' => $limit,
@@ -140,7 +140,7 @@ final class ClassifyCommandsState extends ActorState implements ToolUseCounter
         $tool = LearnShellClassificationTool::NAME;
         $commands = implode(', ', array_map(self::quoted(...), array_values($this->unclassified)));
 
-        return __('agents.states.classify_commands.refusal', [
+        return __('agents.prompts.classify_commands_first', [
             'tool' => $tool,
             'commands' => $commands,
         ]);

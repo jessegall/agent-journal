@@ -7,7 +7,7 @@ namespace Domain\Core\Inboxes\Data;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\RecordActionsData;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
-use Domain\Core\Inboxes\Commands\UpdateInbox\UpdateInboxCommand;
+use Domain\Core\Inboxes\Commands\RenameInbox\RenameInboxCommand;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Resources\InboxResource;
 
@@ -38,6 +38,6 @@ final class InboxActionsData extends RecordActionsData
      */
     private static function renameForm(InboxResource $inbox): CreationFormData
     {
-        return CreationFormData::renameThrough($inbox->label, 'label', UpdateInboxCommand::class, $inbox->id);
+        return CreationFormData::renameThrough($inbox->label, 'label', RenameInboxCommand::class, $inbox->id);
     }
 }

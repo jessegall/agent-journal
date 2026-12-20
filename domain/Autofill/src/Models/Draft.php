@@ -203,7 +203,7 @@ final class Draft extends RootModel
         $lines = array_map(static fn (DraftFieldData $field): string => "- {$field->name}: {$field->label}", $this->fields->all());
         $fields = implode("\n", $lines);
 
-        return __('autofill.draft.prompt', [
+        return __('autofill.prompts.draft', [
             'id' => $this->id,
             'fields' => $fields,
             'sentence' => $this->sentence,

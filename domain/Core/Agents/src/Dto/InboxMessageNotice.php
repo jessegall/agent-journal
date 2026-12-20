@@ -63,7 +63,7 @@ final class InboxMessageNotice extends JournalDto implements AgentNotice
     #[Override]
     public function text(): string
     {
-        return __('agents.notices.message', ['message' => $this->messageText]);
+        return __('agents.prompts.new_message', ['message' => $this->messageText]);
     }
 
     /**

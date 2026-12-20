@@ -134,14 +134,6 @@ return [
     'choices.preparing_line' => 'Preparing the files',
     'choices.unready_line' => 'The files are not ready. Open the project to see why.',
 
-    // ----------[ Source ]----------
-
-    'source.git' => 'Git',
-    'source.journal' => 'Journal',
-    'source.line' => ':type · :location',
-    'source.local' => 'Local',
-    'source.server' => 'Server',
-
     // ----------[ Controllers ]----------
 
     'controllers.start_local_setup.new_project_name' => 'New project',
@@ -472,9 +464,9 @@ return [
 
     // ----------[ Resource ]----------
 
-    'resource.no_copy' => 'No copy yet',
     'resource.created_notice' => 'Project :number created.',
     'resource.link_line_notice' => 'Link for project :number is ready. Run it in your folder.',
+    'resource.no_copy' => 'No copy yet',
 
     // ----------[ Running Storage Work ]----------
 
@@ -497,6 +489,14 @@ return [
     'setups.new_option.new_chat_label' => 'New project',
     'setups.new_option.option.line' => 'An empty project with its own Git repository.',
     'setups.new_option.option.title' => 'New project',
+
+    // ----------[ Source ]----------
+
+    'source.git' => 'Git',
+    'source.journal' => 'Journal',
+    'source.line' => ':type · :location',
+    'source.local' => 'Local',
+    'source.server' => 'Server',
 
     // ----------[ Storage ]----------
 
@@ -642,11 +642,4 @@ return [
     'volume_fault.label.not_current' => 'Contains unsaved work. Review it on the project page before deleting.',
     'volume_fault.label.not_recorded' => 'No project uses it',
     'volume_fault.label.other_labels' => 'Does not match its project',
-
-    // ----------[ States ]----------
-
-    'states.root.beside' => 'You also have the project :name, in :folder.',
-    'states.root.changed' => 'Your projects changed. Each has all its files in the folder it has now:',
-    'states.root.current' => 'You work in the project :name, in :folder.',
-    'states.root.none' => 'You have no project now.',
 ];
