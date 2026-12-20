@@ -122,7 +122,7 @@ function connect(): void {
 }
 
 function startLogin(): void {
-    const tab = openSignInTab(props.dialog.openingText);
+    const tab = signIn.value?.opensPage ? openSignInTab(props.dialog.openingText) : null;
 
     isStarting.value = true;
     loginForm.post(props.dialog.loginUrl, {

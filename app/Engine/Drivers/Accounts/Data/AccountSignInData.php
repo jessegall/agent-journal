@@ -20,6 +20,7 @@ final class AccountSignInData extends JournalData
     /**
      * @param  string  $value
      * @param  bool  $isLogin
+     * @param  bool  $opensPage  whether the provider's page opens by itself, as there is nothing to copy first
      * @param  string  $title
      * @param  string  $line
      * @param  string  $aside
@@ -30,6 +31,7 @@ final class AccountSignInData extends JournalData
     public function __construct(
         public readonly string $value,
         public readonly bool $isLogin,
+        public readonly bool $opensPage,
         public readonly string $title,
         public readonly string $line,
         public readonly string $aside,
@@ -60,6 +62,7 @@ final class AccountSignInData extends JournalData
         return new self(
             'secret',
             false,
+            false,
             $title,
             $line,
             $aside,
@@ -70,13 +73,30 @@ final class AccountSignInData extends JournalData
     }
 
     /**
-     * A sign-in by the provider's own login, run for the user.
+     * A sign-in on the provider's page, which opens by itself and gives a code to paste here.
      */
     public static function byLogin(string $title, string $line): self
+    {
+        return self::login($title, $line, true);
+    }
+
+    /**
+     * A sign-in with a code that is copied here first, and entered on the provider's page.
+     */
+    public static function byDeviceCode(string $title, string $line): self
+    {
+        return self::login($title, $line, false);
+    }
+
+    /**
+     * A sign-in by the provider's own login, run for the user.
+     */
+    private static function login(string $title, string $line, bool $opensPage): self
     {
         return new self(
             'login',
             true,
+            $opensPage,
             $title,
             $line,
             __('core.engine.drivers.accounts.sign_in.by_login.aside'),

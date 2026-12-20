@@ -52,6 +52,7 @@ final class AddAccountDialogData extends JournalData
      * @param  string  $openLinkLabel
      * @param  string  $codeStepTitle
      * @param  string  $deviceCodeText
+     * @param  string  $devicePageText
      * @param  string  $codeLabel
      * @param  string  $codeHint
      * @param  string  $sendCodeLabel
@@ -83,6 +84,7 @@ final class AddAccountDialogData extends JournalData
         public readonly string $openLinkLabel,
         public readonly string $codeStepTitle,
         public readonly string $deviceCodeText,
+        public readonly string $devicePageText,
         public readonly string $codeLabel,
         public readonly string $codeHint,
         public readonly string $sendCodeLabel,
@@ -154,6 +156,7 @@ final class AddAccountDialogData extends JournalData
             ->openLinkLabel(__('agents.add_account_dialog.of_providers.open_link_label'))
             ->codeStepTitle(__('agents.add_account_dialog.of_providers.code_step_title'))
             ->deviceCodeText(__('agents.add_account_dialog.of_providers.device_code_text'))
+            ->devicePageText(__('agents.add_account_dialog.of_providers.device_page_text'))
             ->codeLabel(__('agents.add_account_dialog.of_providers.code_label'))
             ->codeHint(__('agents.add_account_dialog.of_providers.code_hint'))
             ->sendCodeLabel(__('agents.add_account_dialog.of_providers.send_code_label'))

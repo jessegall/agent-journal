@@ -40,6 +40,7 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
         'openLinkLabel',
         'codeStepTitle',
         'deviceCodeText',
+        'devicePageText',
         'codeLabel',
         'codeHint',
         'sendCodeLabel',
@@ -278,6 +279,17 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
     public function deviceCodeText(string $deviceCodeText): self
     {
         return $this->with('deviceCodeText', $deviceCodeText);
+    }
+
+    /**
+     * The builder with the device page text set.
+     *
+     * @param  string  $devicePageText
+     * @return self
+     */
+    public function devicePageText(string $devicePageText): self
+    {
+        return $this->with('devicePageText', $devicePageText);
     }
 
     /**

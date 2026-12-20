@@ -22,6 +22,7 @@ const dialog = {
                 {
                     value: "login",
                     isLogin: true,
+                    opensPage: false,
                     title: "Sign in with ChatGPT",
                     line: "Enter a code",
                     aside: "Subscription",
@@ -32,6 +33,7 @@ const dialog = {
                 {
                     value: "secret",
                     isLogin: false,
+                    opensPage: false,
                     title: "API key",
                     line: "Paste a key",
                     aside: "API",
@@ -60,7 +62,8 @@ const dialog = {
     signInStepLine: "It opened in a new tab",
     openLinkLabel: "Open the sign-in page",
     codeStepTitle: "Paste the code",
-    deviceCodeText: "Enter this code",
+    deviceCodeText: "Copy this code",
+    devicePageText: "Enter it there",
     codeLabel: "Code",
     codeHint: "Paste the code",
     sendCodeLabel: "Send code",
@@ -129,7 +132,8 @@ describe("AddAccountDialog", () => {
         view.unmount();
     });
 
-    it("starts the provider's login at once, asking no name, and shows its device code with Copy once it waits, under a heading that runs edge to edge", async () => {
+    it("starts the provider's login at once, asking no name, and shows its device code with Copy once it waits, without opening a tab", async () => {
+        const open = vi.spyOn(window, "open");
         const view = mount(AddAccountDialog, {
             props: { addAccount: dialog, accountLogins: [] as (typeof waitingLogin)[], connectedAccounts: [] },
             attachTo: document.body,
@@ -147,15 +151,21 @@ describe("AddAccountDialog", () => {
         expect(post).toHaveBeenCalledWith("/accounts/logins", expect.anything());
         expect(document.body.querySelector("[data-device-code]")?.textContent?.trim()).toBe("FAKE-CODE1");
         expect(document.body.querySelector("[data-copy-device-code]")).not.toBeNull();
+        expect(document.body.querySelector("[data-open-sign-in]")?.getAttribute("href")).toBe(waitingLogin.challengeUrl);
         expect(document.body.querySelector("[data-sign-in-head]")?.classList).toContain("px-4");
+        expect(open).not.toHaveBeenCalled();
+        open.mockRestore();
         view.unmount();
     });
 
-    it("opens a tab that waits on its own page for the sign-in address", async () => {
+    it("opens a tab that waits on its own page for the sign-in address, when the provider's page opens by itself", async () => {
+        const [codex] = dialog.providers;
+        const [login, secret] = codex.signIns;
+        const withPage = { ...dialog, providers: [{ ...codex, signIns: [{ ...login, opensPage: true }, secret] }] };
         const tab = { location: { replace: vi.fn() }, document: document.implementation.createHTMLDocument() };
         const open = vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
         const view = mount(AddAccountDialog, {
-            props: { addAccount: dialog, accountLogins: [] as (typeof waitingLogin)[], connectedAccounts: [] },
+            props: { addAccount: withPage, accountLogins: [] as (typeof waitingLogin)[], connectedAccounts: [] },
             attachTo: document.body,
         });
         post.mockImplementation(async (url: string, options: { onSuccess?: () => void }) => {

@@ -218,7 +218,7 @@ final readonly class CodexAccountProvider extends AccountProvider
     public function signIns(): array
     {
         return [
-            AccountSignInData::byLogin(
+            AccountSignInData::byDeviceCode(
                 __('core.drivers.codex.account.sign_ins.title.sign_in_with'),
                 __('core.drivers.codex.account.sign_ins.line.enter_a_short'),
             ),

@@ -25,6 +25,7 @@ readonly isLocal: boolean,
 export type AccountSignInData = {
 readonly value: string,
 readonly isLogin: boolean,
+readonly opensPage: boolean,
 readonly title: string,
 readonly line: string,
 readonly aside: string,
