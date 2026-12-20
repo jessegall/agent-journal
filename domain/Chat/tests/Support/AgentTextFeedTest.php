@@ -9,7 +9,9 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Dto\TurnTextPiece;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Data\TextBlockData;
 use Domain\Chat\Broadcasts\ChatAgentWordsWritten;
+use Domain\Chat\Data\ChatAgentTextData;
 use Domain\Chat\Support\AgentTextFeed;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -36,31 +38,75 @@ final class AgentTextFeedTest extends EngineTestCase
         Event::assertDispatched(ChatAgentWordsWritten::class, static fn (ChatAgentWordsWritten $written): bool => (
             $written->userIds === [$owner->actorId()]
                 && $written->inboxId === $chat->id
-                && $written->words->words === 'I read it.'
+                && $written->words->thought->getOrElse(null) === 'I read it.'
         ));
     }
 
     public function test_a_page_that_opens_halfway_gets_the_text_so_far_and_a_new_text_takes_its_place(): void
     {
-        $agent = $this->newActor();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor(), $agent]);
-        $origin = new RunOrigin('run', $agent->actorId(), InboxSubject::of($chat->id));
+        $origin = $this->chatOrigin();
         $feed = $this->feed();
 
-        $feed->receive($origin, new TurnTextPiece(DriverTextType::Thinking, 1, 1, 'I read'));
-        $feed->receive($origin, new TurnTextPiece(DriverTextType::Thinking, 1, 2, ' it.'));
+        $feed->receive($origin, new TurnTextPiece(DriverTextType::Thinking, 1, 1, "**Reading**\n\nI read"));
+        $feed->receive($origin, new TurnTextPiece(DriverTextType::Thinking, 1, 2, ' it. The test'));
 
         $thought = $feed->textOf($origin)->get();
 
-        $this->assertSame('I read it.', $thought->words);
+        $this->assertSame('I read it.', $thought->thought->get());
         $this->assertSame(2, $thought->position);
 
         $feed->receive($origin, new TurnTextPiece(DriverTextType::Reply, 2, 1, 'Done'));
 
         $reply = $feed->textOf($origin)->get();
 
-        $this->assertSame(DriverTextType::Reply, $reply->type);
-        $this->assertSame('Done', $reply->words);
+        $this->assertTrue($reply->thought->isEmpty());
+        $this->assertSame(['<p>Done</p>'], self::htmlOf($reply));
+    }
+
+    public function test_a_reply_is_sent_from_the_first_block_that_changed_as_its_message_will_be_drawn(): void
+    {
+        $origin = $this->chatOrigin();
+
+        Event::fake([ChatAgentWordsWritten::class]);
+
+        $feed = $this->feed();
+
+        $pieces = ['![reply:inbox=01abc,mess', "age=2] Roses\nred\n\nViolets", " **blue**\n\n```\nrun();"];
+
+        foreach ($pieces as $index => $words) {
+            $feed->receive($origin, new TurnTextPiece(DriverTextType::Reply, 1, $index + 1, $words));
+        }
+
+        $written = Event::dispatched(ChatAgentWordsWritten::class)
+            ->map(static fn (array $arguments): ChatAgentTextData => $arguments[0]->words);
+
+        $this->assertSame([0, 0, 1], $written->pluck('from')->all());
+        $this->assertSame([], $written[0]->blocks);
+        $this->assertSame(["<p>Roses<br>\nred</p>", '<p>Violets</p>'], self::htmlOf($written[1]));
+        $this->assertSame(['<p>Violets <strong>blue</strong></p>', ''], self::htmlOf($written[2]));
+        $this->assertSame("run();\n", $written[2]->blocks[1]->code->get()->code);
+    }
+
+    /**
+     * A run of an agent in a chat with the signed-in user.
+     */
+    private function chatOrigin(): RunOrigin
+    {
+        $agent = $this->newActor();
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor(), $agent]);
+
+        return new RunOrigin('run', $agent->actorId(), InboxSubject::of($chat->id));
+    }
+
+    /**
+     * The HTML of each block; empty for a code block.
+     *
+     * @param  ChatAgentTextData  $text
+     * @return list<string>
+     */
+    private static function htmlOf(ChatAgentTextData $text): array
+    {
+        return array_map(static fn (TextBlockData $block): string => trim($block->html->getOrElse('')), $text->blocks);
     }
 
     /**

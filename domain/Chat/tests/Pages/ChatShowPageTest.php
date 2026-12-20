@@ -486,8 +486,8 @@ final class ChatShowPageTest extends EngineTestCase
             ->receive($origin, new TurnTextPiece(DriverTextType::Reply, 1, 1, 'It works'));
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('agentText.words', 'It works')
-            ->where('agentText.type', DriverTextType::Reply->value));
+            ->where('agentText.blocks.0.html', static fn (string $html): bool => trim($html) === '<p>It works</p>')
+            ->where('agentText.thought', null));
 
         $this->dispatch(new EndDriverRunCommand($runId));
 

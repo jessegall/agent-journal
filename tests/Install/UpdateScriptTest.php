@@ -192,6 +192,37 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertDirectoryDoesNotExist($this->folder().'/.update/work');
     }
 
+    public function test_the_update_script_of_the_new_release_does_the_update(): void
+    {
+        $this->installation();
+
+        $script = str_replace("umask 077\n", "umask 077\n    echo new-script\n", $this->projectScript());
+
+        $this->repository()->write('update.sh', $script);
+
+        $tip = $this->publishWebChange();
+
+        $run = $this->update();
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertSame(1, substr_count($run->output, 'new-script'));
+        $this->assertWholeRelease($tip);
+        $this->assertDirectoryDoesNotExist($this->folder().'/.update/lock');
+    }
+
+    public function test_a_release_whose_script_takes_no_update_over_is_installed_by_the_one_that_runs(): void
+    {
+        $this->installation();
+        $this->repository()->write('update.sh', "#!/bin/sh\nexit 9\n");
+
+        $tip = $this->publishWebChange();
+
+        $run = $this->update();
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertWholeRelease($tip);
+    }
+
     public function test_a_new_migration_runs_once_after_a_database_backup_and_before_the_services_restart(): void
     {
         $this->installation();
@@ -636,6 +667,14 @@ final class UpdateScriptTest extends EngineTestCase
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertSame($this->installedCommit, $this->commitFile());
+    }
+
+    /**
+     * The project's own update script.
+     */
+    private function projectScript(): string
+    {
+        return (string) file_get_contents(dirname(__DIR__, 2).'/update.sh');
     }
 
     /**

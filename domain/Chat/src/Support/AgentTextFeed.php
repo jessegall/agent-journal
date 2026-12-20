@@ -10,6 +10,7 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Dto\TurnTextPiece;
 use Domain\Chat\Broadcasts\ChatAgentWordsWritten;
 use Domain\Chat\Data\ChatAgentTextData;
+use Domain\Chat\Data\WrittenTextData;
 use Domain\Core\Agents\InboxSubject;
 use Illuminate\Cache\CacheManager;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -38,11 +39,18 @@ final readonly class AgentTextFeed implements TurnTextReceiver
     #[Override]
     public function receive(RunOrigin $origin, TurnTextPiece $piece): void
     {
-        $words = ChatAgentTextData::from($piece);
-
         foreach (InboxSubject::inboxIdOf($origin->subject) as $inboxId) {
-            $this->keep($origin, $piece, $words);
+            $before = $this->writtenIn($origin);
+            $written = WrittenTextData::following($before, $piece);
 
+            $this->cache->put(self::keyOf($origin), $written->toArray(), self::KEPT_SECONDS_LIMIT);
+
+            $shown = $before
+                ->filterNot(static fn (): bool => $piece->isFirst())
+                ->map(static fn (WrittenTextData $text): array => $text->blocks())
+                ->getOrElse([]);
+
+            $words = ChatAgentTextData::after($written, $shown);
             $userIds = $this->viewers->idsOf($inboxId, $origin->actorId);
 
             $this->events->dispatch(new ChatAgentWordsWritten($userIds, $inboxId, $words));
@@ -57,20 +65,18 @@ final readonly class AgentTextFeed implements TurnTextReceiver
      */
     public function textOf(RunOrigin $origin): Option
     {
-        return Option::fromValue($this->cache->get(self::keyOf($origin)))->map(ChatAgentTextData::from(...));
+        return $this->writtenIn($origin)->map(ChatAgentTextData::from(...));
     }
 
     /**
-     * Keeps the words at the end of their text; the first words of a text take the place of the text before it.
+     * The words the agent wrote in the run so far; none before the first.
+     *
+     * @param  RunOrigin  $origin
+     * @return Option<WrittenTextData>
      */
-    private function keep(RunOrigin $origin, TurnTextPiece $piece, ChatAgentTextData $words): void
+    private function writtenIn(RunOrigin $origin): Option
     {
-        $text = $this->textOf($origin)
-            ->filterNot(static fn (): bool => $piece->isFirst())
-            ->map(static fn (ChatAgentTextData $kept): ChatAgentTextData => $kept->withWords($words))
-            ->getOrElse($words);
-
-        $this->cache->put(self::keyOf($origin), $text->toArray(), self::KEPT_SECONDS_LIMIT);
+        return Option::fromValue($this->cache->get(self::keyOf($origin)))->map(WrittenTextData::from(...));
     }
 
     /**

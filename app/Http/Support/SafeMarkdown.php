@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
-use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Data\OutlineEntryData;
 use League\CommonMark\Environment\Environment;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
@@ -40,9 +40,9 @@ final readonly class SafeMarkdown
     /**
      * The text as safe HTML.
      */
-    public static function htmlOf(string $markdown): string
+    public static function htmlOf(string $markdown, LineBreakStyle $lineBreaks = LineBreakStyle::Joined): string
     {
-        return (string) str($markdown)->markdown(self::OPTIONS, [new HeadingPermalinkExtension()]);
+        return (string) str($markdown)->markdown(self::optionsWith($lineBreaks), [new HeadingPermalinkExtension()]);
     }
 
     /**
@@ -70,81 +70,118 @@ final readonly class SafeMarkdown
     }
 
     /**
-     * The text as blocks, parsed once: the code blocks at its top level apart, with their text, and the safe HTML of
-     * everything between them; one block of HTML for a text without a code block.
+     * The text as blocks: the code blocks at its top level apart, with their text, and the safe HTML of everything between
+     * them; one block of HTML for a text without a code block.
      *
      * @param  string  $markdown
+     * @param  LineBreakStyle  $lineBreaks
      * @return list<MarkdownBlock>
      */
-    public static function blocksOf(string $markdown): array
+    public static function blocksOf(string $markdown, LineBreakStyle $lineBreaks = LineBreakStyle::Joined): array
     {
-        $environment = self::environment();
-        $document = new MarkdownParser($environment)->parse($markdown);
-        $renderer = new HtmlRenderer($environment);
+        $paragraphs = self::paragraphsOf($markdown, $lineBreaks);
 
-        return self::blocksAmong($renderer, $document->children());
+        return self::withJoinedHtml($paragraphs);
     }
 
     /**
-     * The code blocks among the nodes apart, and the safe HTML of the nodes between them.
+     * The blocks with those of HTML that follow each other made one.
      *
-     * @param  HtmlRenderer  $renderer
-     * @param  iterable<Node>  $nodes
+     * @param  list<MarkdownBlock>  $paragraphs
      * @return list<MarkdownBlock>
      */
-    private static function blocksAmong(HtmlRenderer $renderer, iterable $nodes): array
+    private static function withJoinedHtml(array $paragraphs): array
     {
         $blocks = [];
         $between = [];
 
-        foreach ($nodes as $node) {
-            $isCode = $node instanceof FencedCode || $node instanceof IndentedCode;
-
-            if ($isCode) {
-                $blocks = [
-                    ...$blocks,
-                    ...self::htmlBlockOf($renderer, $between),
-                    new MarkdownBlock(code: Option::fromValue($node->getLiteral())),
-                ];
-
-                $between = [];
+        foreach ($paragraphs as $block) {
+            if ($block->code->isEmpty()) {
+                $between[] = $block->html->get();
 
                 continue;
             }
 
-            $between[] = $node;
+            $blocks = [...$blocks, ...self::htmlBlockOf($between), $block];
+            $between = [];
         }
 
-        return [...$blocks, ...self::htmlBlockOf($renderer, $between)];
+        return [...$blocks, ...self::htmlBlockOf($between)];
     }
 
     /**
-     * The safe HTML of the nodes as one block; none for no nodes.
+     * The text as one block for each paragraph, list, heading, table and code block at its top level.
      *
-     * @param  HtmlRenderer  $renderer
-     * @param  list<Node>  $nodes
+     * @param  string  $markdown
+     * @param  LineBreakStyle  $lineBreaks
      * @return list<MarkdownBlock>
      */
-    private static function htmlBlockOf(HtmlRenderer $renderer, array $nodes): array
+    public static function paragraphsOf(string $markdown, LineBreakStyle $lineBreaks = LineBreakStyle::Joined): array
     {
-        if ($nodes === []) {
+        $environment = self::environment($lineBreaks);
+        $document = new MarkdownParser($environment)->parse($markdown);
+        $renderer = new HtmlRenderer($environment);
+        $blocks = [];
+
+        foreach ($document->children() as $node) {
+            $blocks[] = self::blockOf($renderer, $node);
+        }
+
+        return $blocks;
+    }
+
+    /**
+     * The node as a block: the text of a code block, or the safe HTML of any other.
+     */
+    private static function blockOf(HtmlRenderer $renderer, Node $node): MarkdownBlock
+    {
+        if ($node instanceof FencedCode || $node instanceof IndentedCode) {
+            return new MarkdownBlock(code: new Some($node->getLiteral()));
+        }
+
+        return new MarkdownBlock(new Some((string) $renderer->renderNodes([$node])));
+    }
+
+    /**
+     * The pieces of HTML as one block; none for no pieces.
+     *
+     * @param  list<string>  $pieces
+     * @return list<MarkdownBlock>
+     */
+    private static function htmlBlockOf(array $pieces): array
+    {
+        if ($pieces === []) {
             return [];
         }
 
-        return [new MarkdownBlock(Option::fromValue((string) $renderer->renderNodes($nodes)))];
+        return [new MarkdownBlock(new Some(implode("\n", $pieces)))];
     }
 
     /**
      * The parsing setup the HTML and the outline share, with an id on every heading.
      */
-    private static function environment(): Environment
+    private static function environment(LineBreakStyle $lineBreaks = LineBreakStyle::Joined): Environment
     {
-        $environment = new Environment(self::OPTIONS);
+        $environment = new Environment(self::optionsWith($lineBreaks));
 
         $environment->addExtension(new CommonMarkCoreExtension());
         $environment->addExtension(new GithubFlavoredMarkdownExtension());
         $environment->addExtension(new HeadingPermalinkExtension());
 
         return $environment;
+    }
+
+    /**
+     * The options with what a single line break becomes.
+     *
+     * @param  LineBreakStyle  $lineBreaks
+     * @return array<string, mixed>
+     */
+    private static function optionsWith(LineBreakStyle $lineBreaks): array
+    {
+        return [
+            ...self::OPTIONS,
+            'renderer' => ['soft_break' => $lineBreaks->html()],
+        ];
     }
 }

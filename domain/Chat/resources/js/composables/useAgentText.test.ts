@@ -16,14 +16,20 @@ vi.mock("@shared/useViewerEvent", () => ({
 
 beforeEach(() => channel.reload.mockReset());
 
-function write(
-    type: ChatAgentTextData["type"],
-    number: number,
-    position: number,
-    words: string,
-    inboxId = "chat",
-): void {
-    channel.take({ inboxId, words: { type, number, position, words } });
+function think(number: number, position: number, thought: string): void {
+    channel.take({ inboxId: "chat", words: { number, position, thought, from: 0, blocks: [] } });
+}
+
+function write(number: number, position: number, from: number, html: string[], inboxId = "chat"): void {
+    channel.take({ inboxId, words: { number, position, thought: null, from, blocks: html.map(blockOf) } });
+}
+
+function blockOf(html: string): ChatAgentTextData["blocks"][number] {
+    return { html, code: null };
+}
+
+function htmlOf(text: ReturnType<typeof useAgentText>): (string | null)[] {
+    return text.reply.value.map((block) => block.html);
 }
 
 function shown() {
@@ -41,55 +47,74 @@ function shown() {
     return { props, text };
 }
 
-test("the line holds the last whole sentence the agent thinks", () => {
+test("a new thought takes the place of the one before it", () => {
     const { text } = shown();
 
-    write("thinking", 1, 1, "I read the file. The test");
-
-    expect(text.thought.value).toBe("I read the file.");
-
-    write("thinking", 1, 2, " fails.");
+    think(1, 1, "I read the file.");
+    think(1, 2, "The test fails.");
 
     expect(text.thought.value).toBe("The test fails.");
-    expect(text.reply.value).toBe("");
+    expect(text.reply.value).toEqual([]);
 });
 
-test("the reply grows and stays until its message shows", async () => {
+test("the reply grows by the blocks that changed and stays until its message shows", async () => {
     const { props, text } = shown();
 
-    write("thinking", 1, 1, "Ready.");
-    write("reply", 2, 1, "![reply:inbox=1,message=2] It");
-    write("reply", 2, 2, " works.");
+    think(1, 1, "Ready.");
+    write(2, 1, 0, ["<p>One</p>", "<p>Tw</p>"]);
+    write(2, 2, 1, ["<p>Two</p>", "<p>Three</p>"]);
 
     expect(text.thought.value).toBe("");
-    expect(text.reply.value).toBe("It works.");
+    expect(htmlOf(text)).toEqual(["<p>One</p>\n<p>Two</p>\n<p>Three</p>"]);
 
     props.newest = "second";
     await nextTick();
 
-    expect(text.reply.value).toBe("");
+    expect(text.reply.value).toEqual([]);
+    expect([...text.writtenIds.value]).toEqual(["second"]);
+
+    props.newest = "third";
+    await nextTick();
+
+    expect([...text.writtenIds.value]).toEqual(["second"]);
+});
+
+test("words that come late or twice change nothing", () => {
+    const { text } = shown();
+
+    write(1, 2, 0, ["<p>One two</p>"]);
+    write(1, 1, 0, ["<p>One</p>"]);
+    write(1, 2, 0, ["<p>One</p>"]);
+
+    expect(htmlOf(text)).toEqual(["<p>One two</p>"]);
 });
 
 test("a page that missed words reads the text once and adds what came in meanwhile", async () => {
     const { props, text } = shown();
 
-    write("reply", 3, 4, " three");
-    write("reply", 3, 5, " four");
+    write(3, 4, 1, ["<p>two</p>"]);
+    write(3, 5, 1, ["<p>two three</p>"]);
 
     expect(channel.reload).toHaveBeenCalledOnce();
 
-    props.agentText = { type: "reply", number: 3, position: 4, words: "one two three" } as never;
+    props.agentText = {
+        number: 3,
+        position: 4,
+        thought: null,
+        from: 0,
+        blocks: ["<p>one</p>", "<p>two</p>"].map(blockOf),
+    } as never;
     await nextTick();
     channel.reload.mock.calls[0][0].onFinish();
 
-    expect(text.reply.value).toBe("one two three four");
+    expect(htmlOf(text)).toEqual(["<p>one</p>\n<p>two three</p>"]);
     expect(channel.reload).toHaveBeenCalledOnce();
 });
 
 test("words of another chat change nothing", () => {
     const { text } = shown();
 
-    write("reply", 1, 1, "Elsewhere", "other");
+    write(1, 1, 0, ["<p>Elsewhere</p>"], "other");
 
-    expect(text.reply.value).toBe("");
+    expect(text.reply.value).toEqual([]);
 });

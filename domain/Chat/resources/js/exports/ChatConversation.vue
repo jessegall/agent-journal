@@ -94,7 +94,7 @@ const form = useForm({
 // ----------[ Composables ]----------
 
 const { entries: shownEntries, generation, arrivedIds } = useChatEntries(props);
-const { thought, reply } = useAgentText(props, newestOthersIdOf);
+const { thought, reply, writtenIds } = useAgentText(props, newestOthersIdOf);
 const { followAgain } = useFollowBottom(messageLog, shownTextOf);
 
 // ----------[ Computed ]----------
@@ -140,6 +140,7 @@ const pendingTimeLine = computed(() => {
     return timeLineOf(sentAt, shownEntries.value.at(-1)?.at, new Date());
 });
 
+const isBlank = computed(() => shownEntries.value.length === 0 && pendingText.value === null && refused.value === null);
 const newestViewerMessageId = computed(() => shownEntries.value.findLast((entry) => entry.isByViewer)?.id);
 const newestMessageId = computed(() => shownEntries.value.findLast(({ type }) => type === "message")?.id);
 const selectedMark = computed(() => shownEntries.value.find((entry) => entry.id === selectedMarkId.value) ?? null);
@@ -171,7 +172,12 @@ function newestEntryIdOf(): string | undefined {
 }
 
 function shownTextOf(): string {
-    return [newestEntryIdOf(), pendingText.value, thought.value, reply.value].join();
+    return [
+        newestEntryIdOf(),
+        pendingText.value,
+        thought.value,
+        reply.value.map(({ html, code }) => html ?? code?.code),
+    ].join();
 }
 
 function sentTurnOf(): HTMLElement | null {
@@ -324,6 +330,10 @@ function isReplyTo(previousMessage: ChatEntryData | undefined, entry: ChatEntryD
     return entry.replyTo !== null && previousMessage?.id === entry.replyTo.id;
 }
 
+function landsAnew(id: string): boolean {
+    return arrivedIds.value.has(id) && !writtenIds.value.has(id);
+}
+
 function spaceBelow(index: number): string {
     if (turns.value[index]?.entry.type !== "message") return "mb-6";
 
@@ -373,10 +383,10 @@ async function openChat(): Promise<void> {
                 data="entries"
                 :buffer="SCROLL_BUFFER"
                 class="flex flex-col pt-[22px] pb-[18px]"
-                :class="{ 'min-h-full': shownEntries.length === 0 }"
+                :class="{ 'min-h-full': isBlank }"
                 data-chat-entries
             >
-                <template v-if="shownEntries.length === 0">
+                <template v-if="isBlank">
                     <div class="m-auto flex flex-col items-center gap-1 text-center">
                         <p class="text-empty text-text-2">{{ conversation.emptyText }}</p>
                     </div>
@@ -387,7 +397,7 @@ async function openChat(): Promise<void> {
                     </template>
                     <div
                         class="flex flex-col gap-2"
-                        :class="[spaceBelow(index), { 'chat-message-land': arrivedIds.has(turn.entry.id) }]"
+                        :class="[spaceBelow(index), { 'chat-message-land': landsAnew(turn.entry.id) }]"
                         data-turn
                     >
                         <ChatTurn
@@ -407,12 +417,12 @@ async function openChat(): Promise<void> {
                         <ChatDivider class="mb-6" :text="pendingTimeLine" data-chat-time-line />
                     </template>
                     <div class="mb-9 flex flex-col" data-turn-pending>
-                        <ChatPendingMessage :text="pendingText" />
+                        <ChatPendingMessage :text="pendingText" :is-first="shownEntries.length === 0" />
                     </div>
                 </template>
-                <template v-if="thought || reply">
+                <template v-if="thought || reply.length > 0">
                     <div class="mb-9 flex flex-col" data-turn-writing>
-                        <ChatAgentText :thought="thought" :reply="reply" />
+                        <ChatAgentText :label="agentBar?.thinkingLabel ?? ''" :thought="thought" :reply="reply" />
                     </div>
                 </template>
                 <template v-if="refused">

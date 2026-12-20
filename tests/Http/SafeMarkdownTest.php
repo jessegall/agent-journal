@@ -6,6 +6,7 @@ namespace Tests\Http;
 
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Support\LineBreakStyle;
 use App\Http\Support\MarkdownBlock;
 use App\Http\Support\SafeMarkdown;
 
@@ -27,6 +28,27 @@ final class SafeMarkdownTest extends EngineTestCase
 
         $this->assertStringContainsString('Before.', (string) $blocks[0]->html->getOrElse(null));
         $this->assertStringContainsString('After.', (string) $blocks[2]->html->getOrElse(null));
+    }
+
+    public function test_a_line_break_joins_the_lines_of_a_file_and_stays_in_a_message(): void
+    {
+        $poem = "Roses\nViolets";
+        $keptBreak = '<br>'.PHP_EOL;
+        $blocks = SafeMarkdown::blocksOf($poem, LineBreakStyle::Kept);
+
+        $this->assertStringNotContainsString('<br>', SafeMarkdown::htmlOf($poem));
+        $this->assertStringContainsString($keptBreak, SafeMarkdown::htmlOf($poem, LineBreakStyle::Kept));
+        $this->assertStringContainsString($keptBreak, $blocks[0]->html->get());
+    }
+
+    public function test_each_paragraph_is_a_block_of_its_own_when_asked(): void
+    {
+        $markdown = implode("\n", ['One.', '', '- two', '- three', '', '```', 'run();', '```']);
+
+        $blocks = SafeMarkdown::paragraphsOf($markdown);
+
+        $this->assertCount(3, $blocks);
+        $this->assertSame("run();\n", $blocks[2]->code->get());
     }
 
     public function test_a_code_block_inside_a_list_stays_in_the_html(): void

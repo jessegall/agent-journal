@@ -13,6 +13,7 @@ use App\Enums\Icon;
 use App\Http\Data\TextBlockData;
 use App\Http\Menus\Contracts\Contextual;
 use App\Http\Menus\Data\MenuReferenceData;
+use App\Http\Support\LineBreakStyle;
 use App\Http\Support\SafeMarkdown;
 use Domain\Chat\Enums\ChatEntryType;
 use Domain\Chat\Enums\MessageDelivery;
@@ -113,8 +114,8 @@ final class ChatEntryData extends JournalData implements Contextual
         array $attachments,
         array $reactions,
     ): self {
-        $html = SafeMarkdown::htmlOf($message->body);
-        $textBlocks = TextBlockData::listOf($message->body, $message->id);
+        $html = SafeMarkdown::htmlOf($message->body, LineBreakStyle::Kept);
+        $textBlocks = TextBlockData::listOf($message->body, $message->id, LineBreakStyle::Kept);
         $at = $message->createdAt->toIso8601String();
         $position = ChronologicalPosition::at($message->createdAt, $message->id)->toText();
 
