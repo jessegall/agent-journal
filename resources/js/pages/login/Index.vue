@@ -62,7 +62,6 @@ function signIn(): void {
         is-form
         :is-pending="form.processing"
         :pending-label="signingInLabel"
-        :is-disabled="isThrottled"
         @primary="signIn"
     >
         <template v-if="setupNote && !isWrong && !isThrottled">

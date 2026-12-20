@@ -31,6 +31,7 @@ use App\Http\Controllers\SignIn\SignOutController;
 use App\Http\Middleware\ActAsDriverRun;
 use App\Http\Middleware\RedirectWhenSetUp;
 use App\Http\Middleware\SensitiveRoute;
+use App\Http\Middleware\SignInThrottle;
 use App\Http\Responses\NotFoundResponder;
 use Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -38,13 +39,13 @@ use Illuminate\Foundation\Http\Middleware\TrimStrings;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', SignInController::class)
-    ->middleware('guest')
+    ->middleware(['guest', SignInThrottle::class.':email,tries'])
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('login.store');
 
 Route::post('/login/code', ConfirmSignInCodeController::class)->middleware([
     'guest',
-    'throttle:5,1',
+    SignInThrottle::class.':code,code',
 ])->defaults(SensitiveRoute::DEFAULT, true)->name('login.code.store');
 
 Route::post('/logout', SignOutController::class)->middleware('auth')->name('logout');
