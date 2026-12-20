@@ -21,9 +21,13 @@ use App\Http\Layouts\ListPageLayout;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Dto\ManifestDiagnostic;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
+use Domain\Integrations\Enums\IntegrationSource;
 use Domain\Integrations\Http\Dialogs\AccountTokenDialog;
 use Domain\Integrations\Http\Dialogs\AddIntegrationDialog;
 use Domain\Integrations\Http\Dialogs\ReadApprovalDialog;
+use Domain\Integrations\Http\Dialogs\ServiceReviewDialog;
+use Domain\Integrations\Http\Dialogs\ServiceSignInDialog;
+use Domain\Integrations\Http\Dialogs\ServiceSourceDialog;
 use Domain\Integrations\Http\Dialogs\ServiceTokenDialog;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -36,7 +40,15 @@ use Spatie\LaravelData\Attributes\Hidden;
  *
  * @extends ListPageLayout<IntegrationAccount>
  */
-#[Dialog(AddIntegrationDialog::class, ServiceTokenDialog::class, AccountTokenDialog::class, ReadApprovalDialog::class)]
+#[Dialog(
+    AddIntegrationDialog::class,
+    ServiceTokenDialog::class,
+    AccountTokenDialog::class,
+    ReadApprovalDialog::class,
+    ServiceSourceDialog::class,
+    ServiceSignInDialog::class,
+    ServiceReviewDialog::class,
+)]
 abstract class IntegrationsPageLayout extends ListPageLayout
 {
     #[Hidden, FromContainer(IntegrationRegistry::class)]
@@ -79,10 +91,6 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     #[Override]
     final protected function actions(): PageActionSetData
     {
-        if ($this->offeredProviders() === []) {
-            return PageActionSetData::none();
-        }
-
         return PageActionSetData::withPrimary(
             PageActionData::dialog(
                 __('integrations.actions.label'),
@@ -97,7 +105,10 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     #[Override]
     final protected function ways(): array
     {
-        return array_map(self::wayOf(...), $this->offeredProviders());
+        return [
+            ...array_map(self::wayOf(...), $this->services->all()),
+            ...array_map(self::sourceWayOf(...), IntegrationSource::cases()),
+        ];
     }
 
     /**
@@ -151,16 +162,6 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     }
 
     /**
-     * The services a checked service file offers, sorted by key.
-     *
-     * @return list<IntegrationManifestData>
-     */
-    private function offeredProviders(): array
-    {
-        return $this->services->all();
-    }
-
-    /**
      * The diagnostic as a user reads it.
      */
     private static function lineOf(ManifestDiagnostic $diagnostic): string
@@ -182,6 +183,16 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     private static function wayOf(IntegrationManifestData $service): WayData
     {
         return WayData::of($service->icon(), self::connectActionOf($service), $service->line());
+    }
+
+    /**
+     * Describing a service of one's own as a card on the start and landing pages.
+     */
+    private static function sourceWayOf(IntegrationSource $source): WayData
+    {
+        $dialog = DialogReferenceData::forRecord(ServiceSourceDialog::class, $source->value);
+
+        return WayData::of(Icon::Connections, PageActionData::dialog($source->label(), $dialog), $source->line());
     }
 
     /**

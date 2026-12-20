@@ -7,6 +7,7 @@ namespace Domain\Core\Inboxes\Tests\Commands;
 use App\Engine\Options\Some;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Validation\ValidationException;
@@ -38,6 +39,14 @@ final class CreateMessageTest extends EngineTestCase
         $this->expectException(ValidationException::class);
 
         CreateMessageData::new('See this', files: ['notes.txt']);
+    }
+
+    public function test_a_body_with_a_key_is_refused_for_a_new_message_and_for_a_changed_one(): void
+    {
+        $key = 'ghp_'.str_repeat('a1B2', 6);
+
+        $this->assertThrows(static fn () => CreateMessageData::new("Use {$key}"), ValidationException::class);
+        $this->assertThrows(static fn () => UpdateMessageData::new("Use {$key}"), ValidationException::class);
     }
 
     public function test_an_actor_outside_the_inbox_writes_too(): void

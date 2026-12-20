@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Support;
 
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerInspection;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\DockerImage;
@@ -49,6 +50,7 @@ final readonly class RepositoryCloner
 
     public function __construct(
         private DockerService $docker,
+        private ShortLivedContainerRunner $containers,
         #[Config('journal.docker.journal_address')]
         private string $journalAddress,
         #[Config('journal.docker.journal_origin')]
@@ -79,11 +81,14 @@ final readonly class RepositoryCloner
             ->with('LOGIN_TOKEN', $attempt->cloneToken)
             ->with('LOGIN_URL', $this->loginUrlOf('integrations.imports.credentials'));
 
-        return $this->startIn($attempt->containerName, $attempt->volume, $environment);
+        $mount = Mount::writable($attempt->volume, self::CONTAINER_CLONE_FOLDER);
+
+        return $this->startWith($attempt->containerName, $mount, $environment);
     }
 
     /**
-     * Starts the push of the attempt's volume to its new repository, and gives the container's id.
+     * Starts the push of the attempt's volume, which it can only read, to its new repository, and gives the container's
+     * id.
      */
     public function startPush(PushAttempt $attempt): string
     {
@@ -93,7 +98,29 @@ final readonly class RepositoryCloner
             ->with('LOGIN_TOKEN', $attempt->loginToken)
             ->with('LOGIN_URL', $this->loginUrlOf('integrations.publications.credentials'));
 
-        return $this->startIn($attempt->containerName, $attempt->volume, $environment);
+        $mount = Mount::readOnly($attempt->volume, self::CONTAINER_CLONE_FOLDER);
+
+        return $this->startWith($attempt->containerName, $mount, $environment);
+    }
+
+    /**
+     * Makes the repository the origin of the volume that was pushed to it, in a container without a login or a network.
+     */
+    public function followPushed(string $repository, string $volume): void
+    {
+        $environment = new EnvironmentVariableBag()
+            ->with('MODE', 'follow')
+            ->with('REPOSITORY', $repository);
+
+        $mounts = [Mount::writable($volume, self::CONTAINER_CLONE_FOLDER)];
+
+        $this->containers->resultWithoutNetwork(
+            self::CLONE_IMAGE,
+            base_path(self::DOCKERFILE),
+            $environment,
+            $mounts,
+            self::SECONDS_LIMIT,
+        );
     }
 
     /**
@@ -117,14 +144,14 @@ final readonly class RepositoryCloner
     }
 
     /**
-     * Starts the Git container of the name on the volume with the work's settings, and gives its id.
+     * Starts the Git container of the name on the mounted volume with the work's settings, and gives its id.
      *
      * @param  string  $name
-     * @param  string  $volume
+     * @param  Mount  $mount
      * @param  EnvironmentVariableBag  $environment
      * @return string
      */
-    private function startIn(string $name, string $volume, EnvironmentVariableBag $environment): string
+    private function startWith(string $name, Mount $mount, EnvironmentVariableBag $environment): string
     {
         $this->docker->buildImage(new DockerImage(self::CLONE_IMAGE, base_path(self::DOCKERFILE)));
 
@@ -134,7 +161,7 @@ final readonly class RepositoryCloner
             command: [],
             environment: $environment,
             hosts: [self::JOURNAL_HOST => $this->journalAddress],
-            mounts: [Mount::writable($volume, self::CONTAINER_CLONE_FOLDER)],
+            mounts: [$mount],
         );
 
         return $this->docker->startContainer($start)->id;

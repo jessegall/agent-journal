@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import DataTable from "@components/display/DataTable.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
-import type { DataTableColumn } from "@components/display/DataTable.vue";
+import type { DataTableColumn } from "@components/display/DataTableCells.vue";
 import type { AgentContainerItemData, ServicesLabelsData } from "@/generated/types/core";
 import { computed } from "vue";
 import ServicesAgentCell from "./ServicesAgentCell.vue";

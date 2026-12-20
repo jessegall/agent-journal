@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Dialogs;
 
 use App\Http\Data\DialogReferenceData;
+use Domain\Integrations\Enums\IntegrationSource;
 use Domain\Integrations\Http\Dialogs\AddIntegrationDialog;
 use Domain\Integrations\Http\Dialogs\GithubProjectDialog;
 use Inertia\Testing\AssertableInertia;
@@ -24,8 +25,10 @@ final class AddIntegrationDialogTest extends EngineTestCase
             ->where('dialog.dialogTitle', __('integrations.actions.label'))
             ->where('dialog.step.owner', null)
             ->where('dialog.step.path', 'components/dialog/DialogChoice')
-            ->has('dialog.choice.layout.options', 2)
+            ->has('dialog.choice.layout.options', 4)
             ->where('dialog.choice.layout.options.0.dialog.key', DialogReferenceData::to(GithubProjectDialog::class)->key)
-            ->where('dialog.choice.layout.options.1.dialog.recordId', 'linear'));
+            ->where('dialog.choice.layout.options.1.dialog.recordId', 'linear')
+            ->where('dialog.choice.layout.options.2.dialog.recordId', IntegrationSource::OpenApi->value)
+            ->where('dialog.choice.layout.options.3.dialog.recordId', IntegrationSource::Mcp->value));
     }
 }

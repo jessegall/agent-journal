@@ -30,6 +30,7 @@ use App\Engine\Drivers\Contracts\HookLog;
 use App\Engine\Drivers\Events\AgentContainerStopped;
 use App\Engine\Files;
 use App\Engine\Http;
+use App\Engine\Http\Contracts\DnsHostResolver;
 use App\Engine\Instructions;
 use App\Engine\Options\Option;
 use App\Engine\Presence;
@@ -81,6 +82,7 @@ use Illuminate\Queue\Events\Looping;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Translation\FileLoader;
+use Laravel\Mcp\Client\OAuth\AuthServerDiscovery;
 use Override;
 
 /**
@@ -150,7 +152,7 @@ final class EngineServiceProvider extends ServiceProvider
         Drivers\Accounts\Contracts\LoginFileWriter::class => Drivers\Accounts\LoginFileWriter::class,
         Drivers\Contracts\DriverRegistry::class => Drivers\DriverRegistry::class,
         Files\Contracts\JournalFilesystem::class => Files\JournalFilesystem::class,
-        Http\Contracts\DnsHostResolver::class => Http\DnsHostResolver::class,
+        DnsHostResolver::class => Http\DnsHostResolver::class,
         Http\Contracts\PrivateHttpClient::class => Http\PrivateHttpClient::class,
         Instructions\Contracts\InstructionComposer::class => Instructions\InstructionComposer::class,
         Presence\Contracts\PresenceReader::class => Presence\PresenceReader::class,
@@ -274,6 +276,8 @@ final class EngineServiceProvider extends ServiceProvider
 
         $this->callAfterResolving(Schedule::class, $this->scheduleEngineJobs(...));
 
+        AuthServerDiscovery::resolveHostsUsing($this->addressesOf(...));
+
         if ($this->app->runningInConsole()) {
             $this->commands([
                 BuildCacheChoiceWriter::class,
@@ -351,6 +355,17 @@ final class EngineServiceProvider extends ServiceProvider
         foreach ($files as $file) {
             $this->replaceConfigRecursivelyFrom($file, basename($file, '.php'));
         }
+    }
+
+    /**
+     * The addresses of the host, looked up the way every request of the journal to an outside address does.
+     *
+     * @param  string  $host
+     * @return list<string>
+     */
+    private function addressesOf(string $host): array
+    {
+        return $this->app->make(DnsHostResolver::class)->addressesOf($host);
     }
 
     /**

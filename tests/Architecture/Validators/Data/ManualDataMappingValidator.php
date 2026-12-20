@@ -150,7 +150,11 @@ final readonly class ManualDataMappingValidator extends CodeValidator
     /**
      * Whether the node is a call of a map() method.
      *
+     * @param  Node  $node
+     *
      * @phpstan-assert-if-true MethodCall $node
+     *
+     * @return bool
      */
     private static function isMapMethod(Node $node): bool
     {

@@ -2,11 +2,14 @@
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
 import CloseButton from "@components/button/CloseButton.vue";
 import IconButton from "@components/button/IconButton.vue";
+import PageComponent from "@components/layout/PageComponent.vue";
 import Textarea from "@components/form/Textarea.vue";
 import ComposerAttach from "./ComposerAttach.vue";
 import ComposerFiles from "./ComposerFiles.vue";
+import ComposerKeyLine from "./ComposerKeyLine.vue";
 import ComposerLine from "./ComposerLine.vue";
 import type { ChatReplyData, ChatStopData } from "@generated/types/chat";
+import { useMessageKeys } from "../../composables/useMessageKeys";
 import { translate } from "@shared/translate";
 
 /**
@@ -53,6 +56,10 @@ const isHintShown = ref(false);
 const isExpanded = ref(false);
 let readyTimer: number | undefined;
 let hintTimer: number | undefined;
+
+// ----------[ Composables ]----------
+
+const { insertion, foundKey, isInsertionOpen, insert, removeFoundKey } = useMessageKeys(body, field);
 
 // ----------[ Computed ]----------
 
@@ -107,7 +114,7 @@ function focusField(): void {
 }
 
 function send(): void {
-    if (action.value === "send") emit("send");
+    if (action.value === "send" && foundKey.value === null) emit("send");
 }
 
 function holdStop(): void {
@@ -194,11 +201,29 @@ defineExpose({
         <template v-if="isHintShown">
             <ComposerLine class="mx-1 mt-1 mb-2" role="status" data-chat-stop-hint>{{ STOP_HINT }}</ComposerLine>
         </template>
+        <template v-if="foundKey !== null">
+            <ComposerKeyLine
+                class="mx-1 mt-1 mb-2"
+                :is-savable="insertion !== null"
+                @remove="removeFoundKey"
+                @save="isInsertionOpen = true"
+            />
+        </template>
         <template v-if="files.length > 0">
             <ComposerFiles :files="files" @remove-file="removeFile" />
         </template>
         <div class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-1.5" :class="{ 'gap-y-2': isExpanded }">
-            <span class="col-start-1" :class="{ 'row-start-2': isExpanded }"><ComposerAttach @add="addPicked" /></span>
+            <span class="col-start-1 flex items-center" :class="{ 'row-start-2': isExpanded }" @click.stop>
+                <ComposerAttach @add="addPicked" />
+                <template v-if="insertion">
+                    <PageComponent
+                        :named="insertion"
+                        v-model:open="isInsertionOpen"
+                        :found-key="foundKey"
+                        @insert="insert"
+                    />
+                </template>
+            </span>
             <Textarea
                 ref="field"
                 v-model="body"

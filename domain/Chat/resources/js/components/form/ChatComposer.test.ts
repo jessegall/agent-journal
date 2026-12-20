@@ -1,12 +1,18 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, expect, it, vi } from "vitest";
-import ChatComposer from "./ChatComposer.vue";
+
+const page = vi.hoisted(() => ({ props: {} as Record<string, unknown> }));
+
+vi.mock("@inertiajs/vue3", async (load) => ({ ...(await load<object>()), usePage: () => page }));
+
+const { default: ChatComposer } = await import("./ChatComposer.vue");
 
 const props = { modelValue: "", placeholder: "Write a message", sendLabel: "Send", isSending: false };
 
 afterEach(() => {
     document.body.innerHTML = "";
+    page.props = {};
 });
 
 it("takes the keyboard when it is shown", async () => {
@@ -143,4 +149,18 @@ it("sends files alone with Enter, with nothing written", async () => {
     await view.get("textarea").trigger("keydown", { key: "Enter" });
 
     expect(view.emitted("send")).toHaveLength(1);
+});
+
+it("holds a message with a key back until the key is taken out", async () => {
+    const key = "ghp_" + "a".repeat(24);
+    page.props = { composer: { keyPattern: "ghp_[A-Za-z0-9_-]{20,}", insertion: null } };
+    const view = mount(ChatComposer, { props: { ...props, modelValue: `use ${key} here` } });
+
+    await view.get("textarea").trigger("keydown", { key: "Enter" });
+
+    expect(view.emitted("send")).toBeUndefined();
+
+    await view.get("[data-chat-remove-key]").trigger("click");
+
+    expect(view.emitted("update:modelValue")).toEqual([["use  here"]]);
 });

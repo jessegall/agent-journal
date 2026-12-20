@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Data;
 
 use App\Engine\Data\CommandData;
+use App\Engine\Sessions\Attributes\WithoutKey;
 use Spatie\LaravelData\Attributes\Validation\Max;
 
 /**
@@ -13,7 +14,7 @@ use Spatie\LaravelData\Attributes\Validation\Max;
 final class UpdateMessageData extends CommandData
 {
     public function __construct(
-        #[Max(20000)]
+        #[Max(20000), WithoutKey]
         public readonly string $body,
     ) {}
 

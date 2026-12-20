@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Data;
+
+use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
+use Domain\Integrations\Enums\IntegrationSource;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+
+/**
+ * What was read about a service before anyone reviewed it: its name and address, the ways to sign in and every action,
+ * those the journal cannot do included.
+ */
+final class ServiceReadingData extends JournalData
+{
+    /**
+     * @param  IntegrationSource  $source
+     * @param  string  $name
+     * @param  string  $destination
+     * @param  list<SignInChoiceData>  $signIns
+     * @param  list<ReadActionData>  $actions
+     */
+    public function __construct(
+        public readonly IntegrationSource $source,
+        public readonly string $name,
+        public readonly string $destination,
+        #[DataCollectionOf(SignInChoiceData::class)]
+        public readonly array $signIns,
+        #[DataCollectionOf(ReadActionData::class)]
+        public readonly array $actions,
+    ) {}
+
+    /**
+     * The way to sign in with the key.
+     *
+     * @param  string  $key
+     * @return Option<SignInChoiceData>
+     */
+    public function signIn(string $key): Option
+    {
+        return Option::fromArraysValue(array_column($this->signIns, null, 'key'), $key);
+    }
+}

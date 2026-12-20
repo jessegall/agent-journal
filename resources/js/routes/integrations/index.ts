@@ -4,6 +4,9 @@ import publications from './publications'
 import git from './git'
 import approve from './approve'
 import token from './token'
+import services from './services'
+import remoteSignIn from './remote-sign-in'
+import changes from './changes'
 /**
 * @see \Domain\Integrations\Http\Controllers\ShowConnectScriptController::__invoke
 * @route '/github/{code}'
@@ -256,9 +259,12 @@ const integrations = {
     connect: Object.assign(connect, connect),
     approve: Object.assign(approve, approve),
     token: Object.assign(token, token),
+    services: Object.assign(services, services),
+    remoteSignIn: Object.assign(remoteSignIn, remoteSignIn),
     index: Object.assign(index, index),
     list: Object.assign(list, list),
     show: Object.assign(show, show),
+    changes: Object.assign(changes, changes),
 }
 
 export default integrations

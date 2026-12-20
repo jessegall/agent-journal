@@ -25,8 +25,8 @@ use Spatie\LaravelData\Transformers\Transformer;
 
 /**
  * A value that may not be there yet, held as an Option: None while there is nothing. On a model it reads a nullable
- * column and writes an Option or a plain value, a Data as JSON when the cast names its class; on a Data property it builds the Option and sends out its value, or null
- * for None.
+ * column and writes an Option or a plain value, a Data as JSON when the cast names its class; on a Data property it builds the Option, with the Data its class names
+ * when plain values were stored, and sends out its value, or null for None.
  *
  * @implements CastsAttributes<Option<mixed>, Option<mixed>|mixed>
  */
@@ -39,10 +39,20 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
     public bool $withoutObjectCaching = true;
 
     /**
-     * @param  bool  $isClearable
-     * @param  Option<class-string<Data>>  $dataClass  the Data a model's JSON column holds, none for a plain value
+     * The Data or enum of the value, none for a plain value.
+     *
+     * @var Option<class-string<Data>>
      */
-    public function __construct(private bool $isClearable = false, private Option $dataClass = new None()) {}
+    private readonly Option $dataClass;
+
+    /**
+     * @param  Option<class-string<Data>>|class-string<Data>  $dataClass  the Data of the value, none for a plain value
+     * @param  bool  $isClearable
+     */
+    public function __construct(Option|string $dataClass = new None(), private readonly bool $isClearable = false)
+    {
+        $this->dataClass = Option::ensure($dataClass);
+    }
 
     /**
      * The cast of a column whose Option a model can clear: it gives a ClearableOption bound to the column.
@@ -52,7 +62,7 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
      */
     public static function clearable(Option $dataClass = new None()): self
     {
-        return new self(true, $dataClass);
+        return new self($dataClass, isClearable: true);
     }
 
     /**
@@ -135,11 +145,19 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
     #[Override]
     public function cast(DataProperty $property, mixed $value, array $properties, CreationContext $context): Option
     {
-        if ($value instanceof Option) {
-            return $value->map(self::sentValueOf(...));
+        return Option::ensure($value)->map($this->readValueOf(...))->map(self::sentValueOf(...));
+    }
+
+    /**
+     * The value as its Data when it was stored as plain values, and anything else as it is.
+     */
+    private function readValueOf(mixed $value): mixed
+    {
+        if (! is_array($value) || $this->dataClass->isEmpty()) {
+            return $value;
         }
 
-        return Option::fromValue($value)->map(self::sentValueOf(...));
+        return $this->dataClass->get()::from($value);
     }
 
     /**

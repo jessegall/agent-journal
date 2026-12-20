@@ -59,6 +59,47 @@ final class TurnTextStreamTest extends EngineTestCase
         ], $receiver->pieces);
     }
 
+    public function test_a_key_is_never_passed_on_not_even_the_half_of_it_and_the_next_text_is(): void
+    {
+        $this->freezeTime();
+
+        $receiver = $this->receiver();
+        $stream = new TurnTextStream(new RunOrigin('run', 'actor', 'inbox:chat'), [$receiver]);
+
+        $stream->start(DriverTextType::Reply);
+
+        foreach (['Use sk', '-abcdefghijkl', 'mnopqrstuvwxyz', ' for it.', ' Done.'] as $words) {
+            $this->travel(200)->milliseconds();
+
+            $stream->add($words);
+        }
+
+        $stream->finish();
+
+        $stream->start(DriverTextType::Reply);
+        $stream->add('Ready');
+        $stream->finish();
+
+        $this->assertEquals([
+            new TurnTextPiece(DriverTextType::Reply, 1, 1, 'Use '),
+            new TurnTextPiece(DriverTextType::Reply, 2, 1, 'Ready'),
+        ], $receiver->pieces);
+    }
+
+    public function test_the_last_word_of_a_text_that_was_cut_off_is_dropped(): void
+    {
+        $this->freezeTime();
+
+        $receiver = $this->receiver();
+        $stream = new TurnTextStream(new RunOrigin('run', 'actor', 'inbox:chat'), [$receiver]);
+
+        $stream->start(DriverTextType::Thinking);
+        $stream->add('I use sk-abc');
+        $stream->start(DriverTextType::Reply);
+
+        $this->assertEquals([new TurnTextPiece(DriverTextType::Thinking, 1, 1, 'I use ')], $receiver->pieces);
+    }
+
     /**
      * A receiver that keeps every piece it was given.
      */

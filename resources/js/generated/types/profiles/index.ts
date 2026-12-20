@@ -76,6 +76,7 @@ readonly journalTools: string[],
 readonly folders: string[],
 readonly canDispatchSubagents: boolean,
 readonly canDispatchNativeSubagents: boolean,
+readonly grants: Record<string, string[]>,
 };
 export type ProfileActionsData = {
 readonly actions: PageActionData[],

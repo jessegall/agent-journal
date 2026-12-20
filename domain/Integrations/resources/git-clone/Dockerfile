@@ -4,8 +4,9 @@ FROM alpine:3.21
 
 RUN apk add --no-cache git curl su-exec
 
-COPY run.sh clone.sh push.sh credential.sh /opt/git-clone/
-RUN chmod 0755 /opt/git-clone/run.sh /opt/git-clone/clone.sh /opt/git-clone/push.sh /opt/git-clone/credential.sh
+COPY *.sh /opt/git-clone/
+COPY lib /opt/git-clone/lib
+RUN chmod 0755 /opt/git-clone/*.sh
 
 # The agents' own user owns the cloned folder once the clone ends.
 ENV AGENT_OWNER=10001:10001

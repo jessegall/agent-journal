@@ -17,6 +17,7 @@ export * from "./questions";
 export * from "./reminders";
 export * from "./rules";
 export * from "./scripts";
+export * from "./secrets";
 export * from "./skills";
 export * from "./tasks";
 export * from "./terminals";

@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Http\Dialogs;
+
+use App\Http\Attributes\StepComponent;
+use App\Http\Dialogs\StepDialog;
+use App\Http\Requests\DialogRequest;
+use Domain\Integrations\Data\ServiceDraftData;
+use Domain\Integrations\Data\ServiceSignInFormData;
+use Domain\Integrations\Support\ServiceDraftCache;
+use Override;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * Signs a service in before it is reviewed.
+ */
+#[TypeScript]
+#[StepComponent('components/service/ServiceSignInForm')]
+final class ServiceSignInDialog extends StepDialog
+{
+    #[Hidden, FromContainer(DialogRequest::class)]
+    public DialogRequest $request;
+
+    #[Hidden, FromContainer(ServiceDraftCache::class)]
+    public ServiceDraftCache $drafts;
+
+    /**
+     * The ways to sign in.
+     */
+    #[Computed]
+    public ClosureLazy|ServiceSignInFormData $signInForm {
+        get => Lazy::closure(
+            fn (): ServiceSignInFormData => ServiceSignInFormData::fromServiceDraft($this->draft()),
+        );
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function title(): string
+    {
+        return __('integrations.service_sign_in.title', ['name' => $this->draft()->reading->name]);
+    }
+
+    /**
+     * The service the dialog is about.
+     */
+    private function draft(): ServiceDraftData
+    {
+        return $this->drafts->get($this->request->recordId());
+    }
+}

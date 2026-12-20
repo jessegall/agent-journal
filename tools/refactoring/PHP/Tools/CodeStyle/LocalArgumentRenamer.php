@@ -65,7 +65,7 @@ final class LocalArgumentRenamer extends RefactorTool
     /**
      * Whether the method gives back an object of its own class.
      */
-    private static function givesItself(ClassMethod|null $method): bool
+    private static function givesItself(ClassMethod|null $method = null): bool
     {
         $type = $method?->returnType;
 

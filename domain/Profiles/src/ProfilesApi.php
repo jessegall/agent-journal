@@ -46,6 +46,17 @@ final readonly class ProfilesApi implements Contracts\ProfilesApi
      * {@inheritDoc}
      */
     #[Override]
+    public function grantedValues(string $actorId, string $key, string $journalTool): array
+    {
+        return Profile::query()->forAgent($actorId)->option()
+            ->map(static fn (Profile $profile): array => $profile->access->grantedValues($key, $journalTool))
+            ->getOrElse([]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function addAgent(string $profileId, string $actorId): void
     {
         $this->commands->dispatch(new AddProfileAgentCommand($profileId, $actorId));

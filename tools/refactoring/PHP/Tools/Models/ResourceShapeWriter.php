@@ -374,7 +374,7 @@ final class ResourceShapeWriter extends CodeGenerator
 
     /**
      * The constructor's doc comment: an @param line for each parameter, a property's with the type it documents, any
-     * other with the type its old line gave.
+     * other with the type its old line gave. What an old line says about its parameter stays.
      *
      * @param  list<Param>  $parameters
      * @param  list<ResourceProperty>  $properties
@@ -384,11 +384,14 @@ final class ResourceShapeWriter extends CodeGenerator
     private static function documentationOf(array $parameters, array $properties, string|null $old = null): string
     {
         $documented = [];
+        $descriptions = [];
 
-        preg_match_all('/@param\s+(.+?)\s+\$(\w+)/', $old ?? 'none', $oldLines, PREG_SET_ORDER);
+        preg_match_all('/@param\s+(.+?)\s+\$(\w+)([^\n]*)/', $old ?? 'none', $oldLines, PREG_SET_ORDER);
 
-        foreach ($oldLines as [, $type, $name]) {
+        foreach ($oldLines as [, $type, $name, $description]) {
             $documented[$name] = $type;
+
+            $descriptions[$name] = array_filter([trim($description)]);
         }
 
         foreach ($properties as $property) {
@@ -405,7 +408,9 @@ final class ResourceShapeWriter extends CodeGenerator
                 $type .= '|Optional';
             }
 
-            $lines[] = "     * @param  {$type}  \${$name}";
+            $parts = ['     * @param', $type, "\${$name}", ...($descriptions[$name] ?? [])];
+
+            $lines[] = implode('  ', $parts);
         }
 
         $lines[] = '     */';

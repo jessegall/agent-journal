@@ -437,6 +437,8 @@ abstract class EngineTestCase extends TestCase
             DialogRequest::RECORD => $dialog->recordId->getOrElse(null),
         ]);
 
-        return new ReloadRequest($uri, $page['component'], (string) $page['version'], $value)->withHeaders($headers)();
+        return new ReloadRequest($uri, $page['component'], (string) $page['version'], $value)
+            ->withCookies($this->defaultCookies)
+            ->withHeaders($headers)();
     }
 }

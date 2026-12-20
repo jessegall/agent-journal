@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Integrations\Exceptions;
+namespace App\Engine\Http\Exceptions;
 
 use RuntimeException;
 

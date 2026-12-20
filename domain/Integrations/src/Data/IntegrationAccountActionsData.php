@@ -11,11 +11,13 @@ use App\Http\Data\CreationFormData;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
+use App\Http\Dialogs\Contracts\PageDialog;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Http\Dialogs\AccountTokenDialog;
 use Domain\Integrations\Http\Dialogs\ReadApprovalDialog;
+use Domain\Integrations\Http\Dialogs\ServiceSourceDialog;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Resources\IntegrationAccountResource;
 use Illuminate\Container\Container;
@@ -35,7 +37,9 @@ final class IntegrationAccountActionsData extends RecordActionsData
         $actions = self::ofOwner($integrationAccount);
 
         if ($integrationAccount->takesTokenOnPage()) {
-            $actions = $actions->withPrimaryAction(self::connectOf($integrationAccount));
+            $connect = self::openingOf(__('integrations.token.submit'), AccountTokenDialog::class, $integrationAccount);
+
+            $actions = $actions->withPrimaryAction($connect);
         }
 
         if ($integrationAccount->canClone()) {
@@ -58,8 +62,16 @@ final class IntegrationAccountActionsData extends RecordActionsData
 
         $actions = self::of([])->withDeleteAction(self::disconnectOf($integrationAccount));
 
+        if ($integrationAccount->definition->isDefined()) {
+            $replace = self::openingOf(__('integrations.source.replace'), ServiceSourceDialog::class, $integrationAccount);
+
+            return $actions->withPrimaryAction($replace);
+        }
+
         if ($integrationAccount->readiness()->is(IntegrationReadiness::ApprovalNeeded)) {
-            return $actions->withPrimaryAction(self::approveOf($integrationAccount));
+            $approve = self::openingOf(__('integrations.approve.action'), ReadApprovalDialog::class, $integrationAccount);
+
+            return $actions->withPrimaryAction($approve);
         }
 
         return $actions;
@@ -99,23 +111,16 @@ final class IntegrationAccountActionsData extends RecordActionsData
     }
 
     /**
-     * Opens the dialog the account's token is pasted in.
+     * Opens a dialog about the account.
+     *
+     * @param  string  $label
+     * @param  class-string<PageDialog>  $dialog
+     * @param  IntegrationAccount  $account
+     * @return PageActionData
      */
-    private static function connectOf(IntegrationAccount $integrationAccount): PageActionData
+    private static function openingOf(string $label, string $dialog, IntegrationAccount $account): PageActionData
     {
-        $dialog = DialogReferenceData::forRecord(AccountTokenDialog::class, $integrationAccount->id);
-
-        return PageActionData::dialog(__('integrations.token.submit'), $dialog);
-    }
-
-    /**
-     * Opens the dialog the account's reads are approved in.
-     */
-    private static function approveOf(IntegrationAccount $integrationAccount): PageActionData
-    {
-        $dialog = DialogReferenceData::forRecord(ReadApprovalDialog::class, $integrationAccount->id);
-
-        return PageActionData::dialog(__('integrations.approve.action'), $dialog);
+        return PageActionData::dialog($label, DialogReferenceData::forRecord($dialog, $account->id));
     }
 
     /**

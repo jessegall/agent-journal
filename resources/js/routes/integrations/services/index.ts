@@ -1,0 +1,208 @@
+import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults, validateParameters } from './../../../wayfinder'
+/**
+* @see \Domain\Integrations\Http\Controllers\ReadServiceController::__invoke
+* @route '/integrations/services/{source}/read/{integration?}'
+*/
+export const read = (args: { source: string | number, integration?: string | number } | [source: string | number, integration: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: read.url(args, options),
+    method: 'post',
+})
+
+read.definition = {
+    methods: ["post"],
+    url: '/integrations/services/{source}/read/{integration?}',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Integrations\Http\Controllers\ReadServiceController::__invoke
+* @route '/integrations/services/{source}/read/{integration?}'
+*/
+read.url = (args: { source: string | number, integration?: string | number } | [source: string | number, integration: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            source: args[0],
+            integration: args[1],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    validateParameters(args, [
+        "integration",
+    ])
+
+    const parsedArgs = {
+        source: args.source,
+        integration: args.integration,
+    }
+
+    return read.definition.url
+            .replace('{source}', parsedArgs.source.toString())
+            .replace('{integration?}', parsedArgs.integration?.toString() ?? '')
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Integrations\Http\Controllers\ReadServiceController::__invoke
+* @route '/integrations/services/{source}/read/{integration?}'
+*/
+read.post = (args: { source: string | number, integration?: string | number } | [source: string | number, integration: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: read.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Integrations\Http\Controllers\StoreServiceSignInController::__invoke
+* @route '/integrations/services/{draft}/sign-in'
+*/
+export const signIn = (args: { draft: string | number } | [draft: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: signIn.url(args, options),
+    method: 'post',
+})
+
+signIn.definition = {
+    methods: ["post"],
+    url: '/integrations/services/{draft}/sign-in',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Integrations\Http\Controllers\StoreServiceSignInController::__invoke
+* @route '/integrations/services/{draft}/sign-in'
+*/
+signIn.url = (args: { draft: string | number } | [draft: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { draft: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            draft: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        draft: args.draft,
+    }
+
+    return signIn.definition.url
+            .replace('{draft}', parsedArgs.draft.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Integrations\Http\Controllers\StoreServiceSignInController::__invoke
+* @route '/integrations/services/{draft}/sign-in'
+*/
+signIn.post = (args: { draft: string | number } | [draft: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: signIn.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Integrations\Http\Controllers\StartRemoteSignInController::__invoke
+* @route '/integrations/services/{draft}/remote-sign-in'
+*/
+export const remoteSignIn = (args: { draft: string | number } | [draft: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: remoteSignIn.url(args, options),
+    method: 'post',
+})
+
+remoteSignIn.definition = {
+    methods: ["post"],
+    url: '/integrations/services/{draft}/remote-sign-in',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Integrations\Http\Controllers\StartRemoteSignInController::__invoke
+* @route '/integrations/services/{draft}/remote-sign-in'
+*/
+remoteSignIn.url = (args: { draft: string | number } | [draft: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { draft: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            draft: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        draft: args.draft,
+    }
+
+    return remoteSignIn.definition.url
+            .replace('{draft}', parsedArgs.draft.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Integrations\Http\Controllers\StartRemoteSignInController::__invoke
+* @route '/integrations/services/{draft}/remote-sign-in'
+*/
+remoteSignIn.post = (args: { draft: string | number } | [draft: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: remoteSignIn.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Integrations\Http\Controllers\SaveServiceController::__invoke
+* @route '/integrations/services/{draft}/save'
+*/
+export const save = (args: { draft: string | number } | [draft: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: save.url(args, options),
+    method: 'post',
+})
+
+save.definition = {
+    methods: ["post"],
+    url: '/integrations/services/{draft}/save',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Integrations\Http\Controllers\SaveServiceController::__invoke
+* @route '/integrations/services/{draft}/save'
+*/
+save.url = (args: { draft: string | number } | [draft: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { draft: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            draft: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        draft: args.draft,
+    }
+
+    return save.definition.url
+            .replace('{draft}', parsedArgs.draft.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Integrations\Http\Controllers\SaveServiceController::__invoke
+* @route '/integrations/services/{draft}/save'
+*/
+save.post = (args: { draft: string | number } | [draft: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: save.url(args, options),
+    method: 'post',
+})
+
+const services = {
+    read: Object.assign(read, read),
+    signIn: Object.assign(signIn, signIn),
+    remoteSignIn: Object.assign(remoteSignIn, remoteSignIn),
+    save: Object.assign(save, save),
+}
+
+export default services

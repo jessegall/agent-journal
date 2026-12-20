@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import DataTable from "@components/display/DataTable.vue";
-import type { DataTableColumn } from "@components/display/DataTable.vue";
+import type { DataTableColumn } from "@components/display/DataTableCells.vue";
 import QuietLine from "@components/list/QuietLine.vue";
 import RequestLogCell from "./RequestLogCell.vue";
 import type { RequestLogData, RequestLogItemData } from "@/generated/types/core";

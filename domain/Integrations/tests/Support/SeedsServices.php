@@ -1,0 +1,239 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Tests\Support;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Http\Contracts\DnsHostResolver;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use Domain\Integrations\Actions\ActionApprovalGrant;
+use Domain\Integrations\Actions\ActionReference;
+use Domain\Integrations\Actions\ReadActionsGrant;
+use Domain\Integrations\Commands\CreateDescribedAccount\CreateDescribedAccountCommand;
+use Domain\Integrations\Data\ActionChoiceData;
+use Domain\Integrations\Data\SavedSignInData;
+use Domain\Integrations\Data\ServiceDraftData;
+use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Support\ServiceDraftCache;
+use Domain\Integrations\Support\ServiceReader;
+use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
+use Domain\Profiles\Tests\Support\SeedsProfiles;
+use Illuminate\Contracts\Session\Session;
+use Illuminate\Support\Str;
+use Tests\Support\EngineTestCase;
+use Tests\Support\NamedHostResolver;
+
+/**
+ * A weather service its owner described with a spec, and agents whose profile offers its actions.
+ *
+ * @phpstan-require-extends EngineTestCase
+ */
+trait SeedsServices
+{
+    use SeedsProfiles;
+
+    /**
+     * The key the weather service is signed in to with.
+     */
+    protected const string WEATHER_KEY = 'fake-weather-key-for-tests';
+
+    /**
+     * The address of the weather service.
+     */
+    protected const string WEATHER_URL = 'https://api.weather.example/v1';
+
+    /**
+     * The address of an MCP server.
+     */
+    protected const string SERVER_URL = 'https://tools.weather.example/mcp';
+
+    /**
+     * Answers the hosts of the services with addresses, as the DNS would; one of them leads inside.
+     */
+    protected function setUpSeedsServices(): void
+    {
+        $this->app->instance(DnsHostResolver::class, new NamedHostResolver([
+            'api.weather.example' => ['93.184.215.14'],
+            'tools.weather.example' => ['93.184.215.15'],
+            'login.weather.example' => ['93.184.215.16'],
+            'inside.example' => ['93.184.215.14', '10.0.0.5'],
+        ]));
+    }
+
+    /**
+     * The spec of the weather service, with the given values in place of its usual ones.
+     *
+     * @param  array<string, mixed>  $values
+     * @return string
+     */
+    protected function weatherSpecification(array $values = []): string
+    {
+        $city = [
+            'name' => 'city',
+            'in' => 'path',
+            'required' => true,
+            'schema' => [
+                'type' => 'string',
+                'maxLength' => 40,
+            ],
+        ];
+
+        $alert = [
+            'type' => 'object',
+            'required' => ['city'],
+            'properties' => [
+                'city' => ['type' => 'string'],
+                'level' => [
+                    'type' => 'integer',
+                    'minimum' => 1,
+                    'maximum' => 5,
+                ],
+            ],
+        ];
+
+        return json_encode([
+            'openapi' => '3.1.0',
+            'info' => ['title' => 'Weather'],
+            'servers' => [['url' => self::WEATHER_URL]],
+            'security' => [['key' => []]],
+            'components' => [
+                'securitySchemes' => ['key' => [
+                    'type' => 'http',
+                    'scheme' => 'bearer',
+                ]],
+                'schemas' => ['Alert' => $alert],
+            ],
+            'paths' => [
+                '/forecast/{city}' => [
+                    'parameters' => [$city],
+                    'get' => [
+                        'operationId' => 'forecast',
+                        'summary' => 'Read the forecast',
+                        'parameters' => [[
+                            'name' => 'days',
+                            'in' => 'query',
+                            'schema' => ['type' => 'integer'],
+                        ]],
+                    ],
+                ],
+                '/alerts' => ['post' => [
+                    'operationId' => 'createAlert',
+                    'summary' => 'Create an alert',
+                    'requestBody' => [
+                        'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Alert']]],
+                    ],
+                ]],
+                '/pictures' => ['post' => [
+                    'operationId' => 'upload',
+                    'requestBody' => [
+                        'required' => true,
+                        'content' => ['image/png' => ['schema' => ['type' => 'string']]],
+                    ],
+                ]],
+            ],
+            ...$values,
+        ], JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * The sign-in of the weather service.
+     */
+    protected function weatherSignIn(): SavedSignInData
+    {
+        return SavedSignInData::from(['values' => ['key' => self::WEATHER_KEY]]);
+    }
+
+    /**
+     * The actor's account of the weather service, signed in, with everything it can do.
+     */
+    protected function weatherAccount(Actor $actor): IntegrationAccount
+    {
+        $draft = $this->weatherDraft($this->weatherSpecification());
+        $service = $draft->toService('Weather', ActionChoiceData::from(['isAll' => true]));
+
+        $account = $this->asActor($actor, fn () => $this->dispatch(new CreateDescribedAccountCommand($service)));
+
+        return IntegrationAccount::query()->findOrFail($account->id);
+    }
+
+    /**
+     * What was read of the spec, signed in, for a new account or in the place of one.
+     *
+     * @param  string  $specification
+     * @param  Option<IntegrationAccount>  $replaced
+     * @return ServiceDraftData
+     */
+    protected function weatherDraft(string $specification, Option $replaced = new None()): ServiceDraftData
+    {
+        $reading = $this->app->make(ServiceReader::class)->readSpecification($specification);
+        $id = Str::lower((string) Str::ulid());
+
+        return ServiceDraftData::from([
+            'id' => $id,
+            'reading' => $reading,
+            'accountId' => $replaced->map(static fn (IntegrationAccount $account): string => $account->id)->getOrElse($id),
+            'isReplacement' => $replaced->isDefined(),
+            'version' => $replaced->map(static fn (IntegrationAccount $account): int => $account->version)->getOrElse(1),
+        ])->withSignIn($reading->signIns[0]->key, $this->weatherSignIn());
+    }
+
+    /**
+     * The drafts of the signed in browser, which every request of the test comes from.
+     */
+    protected function drafts(): ServiceDraftCache
+    {
+        $session = $this->app->make(Session::class);
+
+        $session->start();
+
+        $this->withCookie($session->getName(), $session->getId());
+
+        return $this->app->make(ServiceDraftCache::class);
+    }
+
+    /**
+     * The name an agent calls the account's action by.
+     */
+    protected function nameOf(IntegrationAccount $account, string $key): string
+    {
+        $action = array_find(
+            $account->describedDefinition()->actions,
+            static fn (object $action): bool => $action->key === $key,
+        );
+
+        return new ActionReference($account->id, $action->version, $key)->text();
+    }
+
+    /**
+     * Puts the agent on a new profile that lets it read without asking and prepare what is asked for.
+     *
+     * @param  Actor  $agent
+     * @param  list<string>  $reads
+     * @param  list<string>  $prepares
+     * @param  array<string, mixed>  $access
+     * @return string
+     */
+    protected function offer(Actor $agent, array $reads = [], array $prepares = [], array $access = []): string
+    {
+        $grants = [
+            ReadActionsGrant::KEY => $reads,
+            ActionApprovalGrant::KEY => $prepares,
+        ];
+
+        return $this->asActor($this->newActor(), function () use ($agent, $access, $grants): string {
+            $profile = $this->profile([
+                'name' => Str::random(8),
+                'access' => [
+                    ...$access,
+                    'grants' => $grants,
+                ],
+            ]);
+
+            $this->dispatch(new AddProfileAgentCommand($profile->id, $agent->actorId()));
+
+            return $profile->id;
+        });
+    }
+}

@@ -1,0 +1,98 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Secrets;
+
+use App\Engine\Domains\Attributes\Registers;
+use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\DependencyDeclaration;
+use App\Engine\Domains\Navigation;
+use App\Engine\Domains\NavigationItem;
+use App\Engine\Domains\NavigationSection;
+use App\Enums\Icon;
+use App\Http\AppContext\Contracts\SharedPropsProvider;
+use Domain\Chat\ChatDomain;
+use Domain\Secrets\Chat\InsertSecret;
+use Domain\Secrets\Commands\CreateSecret\CreateSecretCommand;
+use Domain\Secrets\Commands\DeleteSecret\DeleteSecretCommand;
+use Domain\Secrets\Commands\ReplaceSecret\ReplaceSecretCommand;
+use Domain\Secrets\Data\SecretChoicesPropsData;
+use Domain\Secrets\Http\Pages\SecretShowPage;
+use Domain\Secrets\Http\Pages\SecretsIndexPage;
+use Domain\Secrets\Models\Secret;
+use Override;
+
+/**
+ * The Secrets domain: the keys and passwords a user keeps under a name, sealed in the credentials container.
+ */
+#[Registers(
+    models: ['secret' => Secret::class],
+    commands: [CreateSecretCommand::class, ReplaceSecretCommand::class, DeleteSecretCommand::class],
+    pages: [SecretsIndexPage::class, SecretShowPage::class],
+    extensions: [InsertSecret::class],
+)]
+final readonly class SecretsDomain implements Domain, SharedPropsProvider
+{
+    #[Override]
+    public function title(): string
+    {
+        return __('secrets.domain.title');
+    }
+
+    #[Override]
+    public function description(): string
+    {
+        return __('secrets.domain.description');
+    }
+
+    #[Override]
+    public function dependencies(): DependencyDeclaration
+    {
+        return new DependencyDeclaration(optional: [ChatDomain::class]);
+    }
+
+    #[Override]
+    public function listeners(): array
+    {
+        return [];
+    }
+
+    #[Override]
+    public function migrations(): string
+    {
+        return dirname(__DIR__).'/database/migrations';
+    }
+
+    #[Override]
+    public function routes(): array
+    {
+        return [dirname(__DIR__).'/routes/web.php'];
+    }
+
+    #[Override]
+    public function settings(): array
+    {
+        return [];
+    }
+
+    #[Override]
+    public function navigation(): Navigation
+    {
+        return Navigation::of(
+            new NavigationItem(
+                'secrets.index',
+                __('secrets.navigation.label'),
+                Icon::Lock,
+                section: NavigationSection::Main,
+                position: 60,
+            ),
+        );
+    }
+
+    #[Override]
+    public function sharedProps(): array
+    {
+        return [SecretChoicesPropsData::from([])];
+    }
+}

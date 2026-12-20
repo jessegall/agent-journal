@@ -83,9 +83,28 @@ final readonly class PageActionResponder implements Contracts\PageActionResponde
     #[Override]
     public function backWithDialog(DialogReferenceData $dialog): RedirectResponse
     {
-        $this->inertia->flash(OpenDialogReader::VALUE_NAME, $dialog->toArray());
+        $this->flashDialog($dialog);
 
         return $this->redirect->back();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function redirectWithDialog(string $address, DialogReferenceData $dialog): RedirectResponse
+    {
+        $this->flashDialog($dialog);
+
+        return $this->redirect->to($address);
+    }
+
+    /**
+     * Opens the dialog over the next page.
+     */
+    private function flashDialog(DialogReferenceData $dialog): void
+    {
+        $this->inertia->flash(OpenDialogReader::VALUE_NAME, $dialog->toArray());
     }
 
     /**

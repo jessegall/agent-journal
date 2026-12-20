@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Secrets\Http\Pages;
+
+use App\Http\Attributes\RecordReader;
+use App\Http\Data\RecordReaderData;
+use App\Http\Layouts\Concerns\HasRecordReader;
+use App\Http\Screens\Attributes\Route;
+use Domain\Secrets\Http\Layouts\SecretsPageLayout;
+use Domain\Secrets\Http\Requests\SecretRequest;
+use Inertia\LiveProp;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * One secret of the viewer beside the list. Opening it changes nothing.
+ */
+#[TypeScript]
+#[Route('/secrets/{secret}', 'secrets.show')]
+final class SecretShowPage extends SecretsPageLayout
+{
+    use HasRecordReader;
+
+    #[Hidden, FromContainer(SecretRequest::class)]
+    public SecretRequest $request;
+
+    #[RecordReader(SecretRequest::class)]
+    public LiveProp|RecordReaderData $reader;
+}

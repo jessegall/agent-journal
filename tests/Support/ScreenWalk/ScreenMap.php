@@ -61,7 +61,7 @@ final class ScreenMap
     /**
      * Notes that the move was taken on the screen and which one it led to; none for a move that ended the script.
      */
-    public function note(WalkedScreen $screen, ScreenMove $move, WalkedScreen|null $next): void
+    public function note(WalkedScreen $screen, ScreenMove $move, WalkedScreen|null $next = null): void
     {
         unset($this->untaken[$screen->key][$move->key]);
 

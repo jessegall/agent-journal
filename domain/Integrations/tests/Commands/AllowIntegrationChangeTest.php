@@ -1,0 +1,128 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Tests\Commands;
+
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\MessageFilters;
+use Domain\Integrations\Commands\AllowIntegrationChange\AllowIntegrationChangeCommand;
+use Domain\Integrations\Enums\IntegrationChangeStatus;
+use Domain\Integrations\Events\IntegrationChangeDecided;
+use Domain\Integrations\Exceptions\IntegrationChangeRefused;
+use Domain\Integrations\Tests\Support\SeedsChanges;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
+use Throwable;
+
+#[CommandTest(AllowIntegrationChangeCommand::class)]
+final class AllowIntegrationChangeTest extends EngineTestCase
+{
+    use SeedsChanges;
+
+    public function test_the_owner_has_exactly_what_was_prepared_sent_and_the_agent_is_told(): void
+    {
+        Http::fake(['api.weather.example/*' => Http::response(['made' => true])]);
+
+        $change = $this->preparedChange();
+
+        $this->recordEvents();
+        $this->dispatch(new AllowIntegrationChangeCommand($change->id));
+
+        $this->assertSame(IntegrationChangeStatus::Sent, $change->fresh()->status);
+        $this->assertRaised(IntegrationChangeDecided::class);
+
+        Http::assertSentCount(1);
+
+        Http::assertSent(static fn (Request $request): bool => $request->method() === 'POST'
+            && $request->url() === self::WEATHER_URL.'/alerts'
+            && $request->data() === ['city' => 'Gent']);
+
+        $messages = $this->domain(InboxesApi::class)->findMessages(MessageFilters::inInbox($this->chatId)->last(5));
+
+        $this->assertCount(1, $messages);
+
+        $this->assertSame(
+            __('integrations.change_message.sent', ['title' => $change->title]),
+            $messages->first()->body,
+        );
+    }
+
+    public function test_a_second_press_sends_nothing_more(): void
+    {
+        Http::fake(['api.weather.example/*' => Http::response(['made' => true])]);
+
+        $change = $this->preparedChange();
+
+        $this->dispatch(new AllowIntegrationChangeCommand($change->id));
+
+        $this->assertNotAllowed($change->id, IntegrationChangeRefused::class);
+
+        Http::assertSentCount(1);
+    }
+
+    public function test_only_the_owner_of_the_integration_allows_it_and_only_in_time(): void
+    {
+        Http::fake();
+
+        $change = $this->preparedChange();
+
+        $this->asActor($this->agent, fn () => $this->assertNotAllowed($change->id, Throwable::class));
+
+        $this->travel(61)->minutes();
+
+        $this->assertNotAllowed($change->id, IntegrationChangeRefused::class);
+        $this->assertSame(IntegrationChangeStatus::Expired, $change->fresh()->currentStatus());
+
+        Http::assertNothingSent();
+    }
+
+    public function test_an_action_taken_from_the_agents_profile_meanwhile_is_not_sent(): void
+    {
+        Http::fake();
+
+        $change = $this->preparedChange();
+
+        $this->offer($this->agent);
+        $this->dispatch(new AllowIntegrationChangeCommand($change->id));
+
+        $this->assertSame(IntegrationChangeStatus::NotSent, $change->fresh()->status);
+
+        Http::assertNothingSent();
+    }
+
+    public function test_a_service_that_never_outputs_leaves_the_outcome_unknown_and_is_not_asked_again(): void
+    {
+        Http::fake(['api.weather.example/*' => Http::failedConnection()]);
+
+        $change = $this->preparedChange();
+
+        $this->dispatch(new AllowIntegrationChangeCommand($change->id));
+
+        $this->assertSame(IntegrationChangeStatus::Unknown, $change->fresh()->status);
+
+        Http::assertSentCount(1);
+    }
+
+    /**
+     * Expects allowing the change to be refused.
+     *
+     * @param  string  $changeId
+     * @param  class-string<Throwable>  $expected
+     * @return void
+     */
+    private function assertNotAllowed(string $changeId, string $expected): void
+    {
+        try {
+            $this->dispatch(new AllowIntegrationChangeCommand($changeId));
+        } catch (Throwable $refused) {
+            $this->assertInstanceOf($expected, $refused);
+
+            return;
+        }
+
+        $this->fail('The change was allowed.');
+    }
+}

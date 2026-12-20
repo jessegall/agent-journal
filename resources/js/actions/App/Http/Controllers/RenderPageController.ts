@@ -2315,6 +2315,104 @@ RenderPageControllerccda14571d197a94a30496bf413fa222.head = (args: { rule: strin
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/secrets'
+*/
+const RenderPageControllerd10a50b13719683581da590e5cd9201c = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllerd10a50b13719683581da590e5cd9201c.url(options),
+    method: 'get',
+})
+
+RenderPageControllerd10a50b13719683581da590e5cd9201c.definition = {
+    methods: ["get","head"],
+    url: '/secrets',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/secrets'
+*/
+RenderPageControllerd10a50b13719683581da590e5cd9201c.url = (options?: RouteQueryOptions) => {
+    return RenderPageControllerd10a50b13719683581da590e5cd9201c.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/secrets'
+*/
+RenderPageControllerd10a50b13719683581da590e5cd9201c.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllerd10a50b13719683581da590e5cd9201c.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/secrets'
+*/
+RenderPageControllerd10a50b13719683581da590e5cd9201c.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageControllerd10a50b13719683581da590e5cd9201c.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/secrets/{secret}'
+*/
+const RenderPageController309fc5cd4325e0c29b7342c3ff7b5b07 = (args: { secret: string | number } | [secret: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController309fc5cd4325e0c29b7342c3ff7b5b07.url(args, options),
+    method: 'get',
+})
+
+RenderPageController309fc5cd4325e0c29b7342c3ff7b5b07.definition = {
+    methods: ["get","head"],
+    url: '/secrets/{secret}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/secrets/{secret}'
+*/
+RenderPageController309fc5cd4325e0c29b7342c3ff7b5b07.url = (args: { secret: string | number } | [secret: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { secret: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            secret: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        secret: args.secret,
+    }
+
+    return RenderPageController309fc5cd4325e0c29b7342c3ff7b5b07.definition.url
+            .replace('{secret}', parsedArgs.secret.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/secrets/{secret}'
+*/
+RenderPageController309fc5cd4325e0c29b7342c3ff7b5b07.get = (args: { secret: string | number } | [secret: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController309fc5cd4325e0c29b7342c3ff7b5b07.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/secrets/{secret}'
+*/
+RenderPageController309fc5cd4325e0c29b7342c3ff7b5b07.head = (args: { secret: string | number } | [secret: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController309fc5cd4325e0c29b7342c3ff7b5b07.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/notifications'
 */
 const RenderPageControllerd3f40fab60887a2723ab34bfa72648a2 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2981,6 +3079,64 @@ RenderPageControllerb8747c9ce612cefc7609a1ef6061afe1.get = (args: { integration:
 */
 RenderPageControllerb8747c9ce612cefc7609a1ef6061afe1.head = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: RenderPageControllerb8747c9ce612cefc7609a1ef6061afe1.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/changes/{change}'
+*/
+const RenderPageControllere750b27339ca60f4a843033959adfa53 = (args: { change: string | number } | [change: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllere750b27339ca60f4a843033959adfa53.url(args, options),
+    method: 'get',
+})
+
+RenderPageControllere750b27339ca60f4a843033959adfa53.definition = {
+    methods: ["get","head"],
+    url: '/integrations/changes/{change}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/changes/{change}'
+*/
+RenderPageControllere750b27339ca60f4a843033959adfa53.url = (args: { change: string | number } | [change: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { change: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            change: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        change: args.change,
+    }
+
+    return RenderPageControllere750b27339ca60f4a843033959adfa53.definition.url
+            .replace('{change}', parsedArgs.change.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/changes/{change}'
+*/
+RenderPageControllere750b27339ca60f4a843033959adfa53.get = (args: { change: string | number } | [change: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllere750b27339ca60f4a843033959adfa53.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/changes/{change}'
+*/
+RenderPageControllere750b27339ca60f4a843033959adfa53.head = (args: { change: string | number } | [change: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageControllere750b27339ca60f4a843033959adfa53.url(args, options),
     method: 'head',
 })
 
@@ -5976,6 +6132,8 @@ const RenderPageController = {
     '/chats/{inbox}/plans/{record}': RenderPageController24b885c5819a8c012cf6038b8d688903,
     '/rules': RenderPageController20e331f1c1a0df463f86305a40b59f54,
     '/rules/{rule}': RenderPageControllerccda14571d197a94a30496bf413fa222,
+    '/secrets': RenderPageControllerd10a50b13719683581da590e5cd9201c,
+    '/secrets/{secret}': RenderPageController309fc5cd4325e0c29b7342c3ff7b5b07,
     '/notifications': RenderPageControllerd3f40fab60887a2723ab34bfa72648a2,
     '/notifications/{notification}': RenderPageController5450d3a7178b59f1a6789239cdf277dd,
     '/setup/connect': RenderPageController41b1c8e4b68b40ed629b8c9007c07da6,
@@ -5991,6 +6149,7 @@ const RenderPageController = {
     '/integrations': RenderPageControllercd5d4833a70af27fab980be503914f72,
     '/integrations/{integration}/lists/{tool}': RenderPageControllerc62ac3dca784b6b245dc521f59892ed5,
     '/integrations/{integration}': RenderPageControllerb8747c9ce612cefc7609a1ef6061afe1,
+    '/integrations/changes/{change}': RenderPageControllere750b27339ca60f4a843033959adfa53,
     '/setup/github': RenderPageController35144e75d0ac58218b89ea2dc690ea14,
     '/setup/github/command': RenderPageController5edddc7a0bb3dd4415358ccaa59bc5bf,
     '/setup/github/token': RenderPageControllerd31c5ad855ed998d6333b6ff0a6f008a,

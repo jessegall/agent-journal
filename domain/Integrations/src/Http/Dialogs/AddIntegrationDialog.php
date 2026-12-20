@@ -6,10 +6,13 @@ namespace Domain\Integrations\Http\Dialogs;
 
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Enums\Icon;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\StepProgressData;
 use App\Http\Dialogs\ChoiceDialog;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use Domain\Integrations\Data\IntegrationManifestData;
+use Domain\Integrations\Enums\IntegrationSource;
 use Domain\Integrations\IntegrationRegistry;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -70,7 +73,24 @@ final class AddIntegrationDialog extends ChoiceDialog
     #[Override]
     protected function options(): array
     {
-        return array_map(self::optionOf(...), $this->services->all());
+        return [
+            ...array_map(self::optionOf(...), $this->services->all()),
+            ...array_map(self::sourceOptionOf(...), IntegrationSource::cases()),
+        ];
+    }
+
+    /**
+     * The card that starts reading a service from the source.
+     */
+    private static function sourceOptionOf(IntegrationSource $source): SetupOptionData
+    {
+        return SetupOptionData::opening(
+            DialogReferenceData::forRecord(ServiceSourceDialog::class, $source->value),
+            $source->value,
+            Icon::Connections,
+            $source->label(),
+            $source->line(),
+        );
     }
 
     /**

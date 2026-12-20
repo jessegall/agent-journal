@@ -8,6 +8,7 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
+use Domain\Integrations\Data\IntegrationDefinitionData;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Models\RepositoryImport;
 use Illuminate\Support\Carbon;
@@ -40,6 +41,9 @@ final class IntegrationAccountResource extends JournalResource
      * @param  Carbon  $updatedAt
      * @param  Option<string>  $connectionHash
      * @param  Option<string>  $readsHash
+     * @param  int  $version
+     * @param  Option<string>  $name
+     * @param  Option<IntegrationDefinitionData>  $definition
      * @param  Option<string>  $connectCommand
      * @param  string  $recipientName
      * @param  string  $serviceName
@@ -63,6 +67,9 @@ final class IntegrationAccountResource extends JournalResource
         public readonly Carbon $updatedAt,
         public readonly Option $connectionHash,
         public readonly Option $readsHash,
+        public readonly int $version,
+        public readonly Option $name,
+        public readonly Option $definition,
         public readonly Option $connectCommand,
         public readonly string $recipientName,
         public readonly string $serviceName,

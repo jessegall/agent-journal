@@ -250,4 +250,5 @@ return [
     // ----------[ Turns ]----------
 
     'turns.inbox_turn_runner.prompt_refused' => 'The driver did not take the messages.',
+    'turns.inbox_turn_runner.reply_with_key' => 'This reply was left out, as it holds something that looks like a key.',
 ];

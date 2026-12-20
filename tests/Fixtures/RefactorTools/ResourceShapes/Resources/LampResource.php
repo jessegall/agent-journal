@@ -14,7 +14,7 @@ final class LampResource extends JournalResource
 {
     /**
      * @param  string  $id
-     * @param  string  $name
+     * @param  string  $name  as the shop gives it
      * @param  string  $shownName
      * @param  Option<BulbResource>  $spareBulb
      */

@@ -266,7 +266,7 @@ final readonly class ResourceShapeValidator extends CodeValidator
      * @param  Node|null  $type
      * @return string
      */
-    private static function typeWithoutSelection(Node|null $type): string
+    private static function typeWithoutSelection(Node|null $type = null): string
     {
         $text = self::typeText($type);
 

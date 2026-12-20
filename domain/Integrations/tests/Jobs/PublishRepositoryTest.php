@@ -50,7 +50,7 @@ final class PublishRepositoryTest extends EngineTestCase
 
         $this->runJob($publication);
 
-        $pushes = $this->pushes();
+        $pushes = $this->startedIn('push');
         $filters = ProjectFilters::all()->withRepository();
 
         $volume = $this->domain(ProjectsApi::class)
@@ -66,6 +66,7 @@ final class PublishRepositoryTest extends EngineTestCase
         $this->assertCount(1, $pushes);
         $this->assertSame(self::MADE_REPOSITORY, $pushes[0]->environment->valueOf('REPOSITORY')->get());
         $this->assertSame($volume, $pushes[0]->mounts[0]->source->get());
+        $this->assertTrue($pushes[0]->mounts[0]->isReadOnly);
 
         $entries = implode("\n", $pushes[0]->environment->entries());
 
@@ -76,6 +77,20 @@ final class PublishRepositoryTest extends EngineTestCase
                 Request $request,
             ): bool => $request->method() === 'POST' && $request['name'] === self::NAME && $request['private'] === true,
         );
+    }
+
+    public function test_only_a_container_without_login_and_network_writes_in_the_project_once_it_is_pushed(): void
+    {
+        [, $publication] = $this->publishing(self::NAME);
+
+        $this->runJob($publication);
+
+        $follows = $this->startedIn('follow');
+
+        $this->assertCount(1, $follows);
+        $this->assertTrue($follows[0]->isOffline);
+        $this->assertFalse($follows[0]->mounts[0]->isReadOnly);
+        $this->assertTrue($follows[0]->environment->valueOf('LOGIN_TOKEN')->isEmpty());
     }
 
     public function test_a_name_the_account_has_already_fails_with_why_and_pushes_nothing(): void
@@ -93,7 +108,7 @@ final class PublishRepositoryTest extends EngineTestCase
             $stored->note->get(),
         );
 
-        $this->assertSame([], $this->pushes());
+        $this->assertSame([], $this->startedIn('push'));
         $this->assertTrue(Project::query()->findOrFail($project->id)->remoteAddress()->isEmpty());
     }
 
@@ -127,6 +142,7 @@ final class PublishRepositoryTest extends EngineTestCase
         $this->assertSame(RepositoryPublicationStatus::Failed, $stored->status);
         $this->assertSame(__('integrations.publication.push_failed'), $stored->note->get());
         $this->assertSame(self::MADE_REPOSITORY, $stored->repository->get());
+        $this->assertSame([], $this->startedIn('follow'));
     }
 
     public function test_the_push_script_pushes_the_branch_to_the_new_remote_and_keeps_no_login(): void
@@ -136,7 +152,7 @@ final class PublishRepositoryTest extends EngineTestCase
 
         Process::run(['git', 'init', '--quiet', '--bare', "{$host}/".self::MADE_REPOSITORY.'.git'])->throw();
 
-        $this->runPushScript("file://{$host}", $folder)->throw();
+        $this->runGitScripts("file://{$host}", $folder)->throw();
 
         $pushed = Process::run([
             'git',
@@ -170,7 +186,7 @@ final class PublishRepositoryTest extends EngineTestCase
             Process::path($folder)->run(['git', 'config', $setting, "{$folder}/.git/spy"])->throw();
         }
 
-        $this->runPushScript("file://{$host}", $folder)->throw();
+        $this->runGitScripts("file://{$host}", $folder)->throw();
 
         $upstream = Process::path($folder)->run([
             'git',
@@ -192,7 +208,7 @@ final class PublishRepositoryTest extends EngineTestCase
 
         Process::path($folder)->run(['git', 'init', '--quiet', '-b', 'main'])->throw();
 
-        $this->runPushScript("file://{$host}", $folder)->throw();
+        $this->runGitScripts("file://{$host}", $folder)->throw();
 
         $origin = Process::path($folder)->run(['git', 'remote', 'get-url', 'origin'])->throw()->output();
 
@@ -246,18 +262,19 @@ final class PublishRepositoryTest extends EngineTestCase
     }
 
     /**
-     * The push containers started.
+     * The Git containers started for the work.
      *
+     * @param  string  $mode
      * @return list<ContainerStart>
      */
-    private function pushes(): array
+    private function startedIn(string $mode): array
     {
-        $pushes = array_filter(
+        $started = array_filter(
             $this->docker()->startedContainers,
-            static fn (ContainerStart $start): bool => ($start->environment->valueOf('MODE')->getOrElse('')) === 'push',
+            static fn (ContainerStart $start): bool => $start->environment->valueOf('MODE')->getOrElse('') === $mode,
         );
 
-        return array_values($pushes);
+        return array_values($started);
     }
 
     /**
@@ -300,23 +317,30 @@ final class PublishRepositoryTest extends EngineTestCase
     }
 
     /**
-     * Runs the push script with the environment the image and the job give it.
+     * Runs the push script and, once it pushed, the one that sets the origin, each with the environment the image and the
+     * job give it.
      */
-    private function runPushScript(string $host, string $folder): ProcessResult
+    private function runGitScripts(string $host, string $folder): ProcessResult
     {
         $environment = [
             'HOME' => $this->temporaryFolder(),
             'GIT_HOST' => $host,
             'REPOSITORY' => self::MADE_REPOSITORY,
             'REPOSITORY_FOLDER' => $folder,
-            'LOGIN_TOKEN' => 'a-one-time-push-token',
-            'LOGIN_URL' => 'http://journal.invalid/integrations/publications/credentials',
-            'CREDENTIAL_HELPER' => base_path('domain/Integrations/resources/git-clone/credential.sh'),
             'AGENT_RUNNER' => 'env',
         ];
 
-        $script = base_path('domain/Integrations/resources/git-clone/push.sh');
+        $login = [
+            'LOGIN_TOKEN' => 'a-one-time-push-token',
+            'LOGIN_URL' => 'http://journal.invalid/integrations/publications/credentials',
+            'CREDENTIAL_HELPER' => base_path('domain/Integrations/resources/git-clone/credential.sh'),
+        ];
 
-        return Process::env($environment)->run(['sh', $script]);
+        $scripts = base_path('domain/Integrations/resources/git-clone');
+        $pushEnvironment = [...$environment, ...$login];
+
+        Process::env($pushEnvironment)->run(['sh', "{$scripts}/push.sh"])->throw();
+
+        return Process::env($environment)->run(['sh', "{$scripts}/follow.sh"]);
     }
 }

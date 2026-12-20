@@ -138,6 +138,18 @@ final class ReplyToMessageTest extends AgentContainerTestCase
         $this->assertSame([AgentRefused::turnBroken()->getMessage()], $this->replies());
     }
 
+    public function test_a_reply_with_a_key_is_replaced_by_a_notice(): void
+    {
+        $key = 'ghp_'.str_repeat('a', 24);
+        $recorded = str_replace('apple', $key, $this->recordingNamed(self::RECORDING));
+
+        $recordedPrompt = str_replace('apple', $key, self::QUESTION);
+
+        $this->letAgentReply(self::QUESTION, $this->driverPlaying($recorded, $recordedPrompt, ?));
+
+        $this->assertSame([__('agents.turns.inbox_turn_runner.reply_with_key')], $this->replies());
+    }
+
     /**
      * Sends the message from the chat's page and runs the turn that follows from it.
      *

@@ -1,0 +1,148 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Tests\Support;
+
+use GuzzleHttp\Promise\PromiseInterface;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
+use Tests\Support\EngineTestCase;
+
+/**
+ * Plays an MCP server with two tools, which may want a sign-in on its own page first.
+ *
+ * @phpstan-require-extends EngineTestCase
+ */
+trait PlaysRemoteServer
+{
+    use SeedsServices;
+
+    /**
+     * The token the server gives first.
+     */
+    protected const string FIRST_TOKEN = 'fake-first-token-for-tests';
+
+    /**
+     * The token the server gives when the first one ended.
+     */
+    protected const string NEXT_TOKEN = 'fake-next-token-for-tests';
+
+    /**
+     * The tools of the server, which a test may change.
+     *
+     * @var list<array<string, mixed>>
+     */
+    protected array $tools = [
+        [
+            'name' => 'forecast',
+            'title' => 'Read the forecast',
+            'annotations' => ['readOnlyHint' => true],
+            'inputSchema' => [
+                'type' => 'object',
+                'required' => ['city'],
+                'properties' => ['city' => ['type' => 'string']],
+            ],
+        ],
+        [
+            'name' => 'create_alert',
+            'inputSchema' => ['type' => 'object'],
+        ],
+    ];
+
+    /**
+     * Answers for the server; with a sign-in, only to who brings a token it gave.
+     */
+    protected function playServer(bool $wantsSignIn = false): void
+    {
+        $login = 'https://login.weather.example';
+
+        Http::fake([
+            'tools.weather.example/mcp' => fn (Request $request): PromiseInterface => $wantsSignIn && ! self::isSigned($request)
+                ? Http::response('', 401, ['WWW-Authenticate' => 'Bearer'])
+                : $this->serverResponse($request),
+            'tools.weather.example/.well-known/oauth-protected-resource*' => Http::response([
+                'resource' => self::SERVER_URL,
+                'authorization_servers' => [$login],
+            ]),
+            'login.weather.example/.well-known/*' => Http::response([
+                'issuer' => $login,
+                'authorization_endpoint' => "{$login}/authorize",
+                'token_endpoint' => "{$login}/token",
+                'registration_endpoint' => "{$login}/register",
+                'response_types_supported' => ['code'],
+                'code_challenge_methods_supported' => ['S256'],
+                'token_endpoint_auth_methods_supported' => ['none'],
+            ]),
+            'login.weather.example/register' => Http::response([
+                'client_id' => 'journal-of-the-tests',
+                'token_endpoint_auth_method' => 'none',
+            ], 201),
+            'login.weather.example/token' => static fn (Request $request): PromiseInterface => Http::response([
+                'access_token' => $request['grant_type'] === 'refresh_token' ? self::NEXT_TOKEN : self::FIRST_TOKEN,
+                'token_type' => 'Bearer',
+                'refresh_token' => 'fake-refresh-token-for-tests',
+                'expires_in' => 36_000,
+            ]),
+        ]);
+    }
+
+    /**
+     * Whether the request brings a token the server gave.
+     */
+    private static function isSigned(Request $request): bool
+    {
+        return $request->hasHeader('Authorization', 'Bearer '.self::FIRST_TOKEN)
+            || $request->hasHeader('Authorization', 'Bearer '.self::NEXT_TOKEN);
+    }
+
+    /**
+     * The server's answer to a message.
+     */
+    private function serverResponse(Request $request): PromiseInterface
+    {
+        $message = $request->data();
+
+        $result = match ($message['method']) {
+            'initialize' => [
+                'protocolVersion' => '2025-11-25',
+                'capabilities' => ['tools' => ['listChanged' => false]],
+                'serverInfo' => [
+                    'name' => 'weather-tools',
+                    'title' => 'Weather tools',
+                    'version' => '1.0.0',
+                ],
+            ],
+            'tools/list' => ['tools' => $this->tools],
+            'tools/call' => [
+                'content' => [[
+                    'type' => 'text',
+                    'text' => "Sunny in {$message['params']['arguments']['city']}",
+                ]],
+                'isError' => false,
+            ],
+            default => [],
+        };
+
+        if ($result === []) {
+            if (array_key_exists('id', $message)) {
+                return Http::response([
+                    'jsonrpc' => '2.0',
+                    'id' => $message['id'],
+                    'error' => [
+                        'code' => -32601,
+                        'message' => 'Method not found',
+                    ],
+                ]);
+            }
+
+            return Http::response('', 202);
+        }
+
+        return Http::response([
+            'jsonrpc' => '2.0',
+            'id' => $message['id'],
+            'result' => $result,
+        ]);
+    }
+}

@@ -2,7 +2,7 @@
 import { router } from "@inertiajs/vue3";
 import { computed, ref } from "vue";
 import DataTable from "@components/display/DataTable.vue";
-import type { DataTableColumn } from "@components/display/DataTable.vue";
+import type { DataTableColumn } from "@components/display/DataTableCells.vue";
 import SearchField from "@components/form/SearchField.vue";
 import FilterMenu from "@components/list/FilterMenu.vue";
 import QuietLine from "@components/list/QuietLine.vue";

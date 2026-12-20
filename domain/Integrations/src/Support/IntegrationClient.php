@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
-use App\Engine\Http\Contracts\DnsHostResolver;
 use App\Engine\Http\Contracts\PrivateHttpClient;
 use App\Engine\Http\Exceptions\PublicAddressRefused;
 use App\Engine\Http\Exceptions\TransportFailure;
-use App\Engine\Http\PublicLink;
+use App\Engine\Http\ResponseSizeLimit;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Closure;
@@ -77,11 +76,6 @@ final readonly class IntegrationClient
     private const int SECONDS_LIMIT = 20;
 
     /**
-     * The seconds the journal waits to reach the service.
-     */
-    private const int CONNECT_SECONDS_LIMIT = 5;
-
-    /**
      * The deepest nesting a JSON answer may have.
      */
     private const int JSON_DEPTH_LIMIT = 32;
@@ -101,10 +95,7 @@ final readonly class IntegrationClient
      */
     private const string HIDDEN_CHARACTERS = '/[\p{Cc}\p{Cf}]/u';
 
-    public function __construct(
-        private PrivateHttpClient $http,
-        private DnsHostResolver $hosts,
-    ) {}
+    public function __construct(private PrivateHttpClient $http) {}
 
     /**
      * Who the service says the token belongs to; refused when it does not accept the token or answers without a
@@ -470,27 +461,14 @@ final readonly class IntegrationClient
 
     /**
      * A request to the service's host, tied to the public address it was checked at, that follows no redirect, uses
-     * no proxy or kept connection and stops past the limit.
+     * no proxy or kept connection and stops past the limit; refused when the host does not lead to the public internet.
      */
     private function request(IntegrationManifestData $service, ResponseSizeLimit $limit): PendingRequest
     {
-        return $this->http->toPublicLink($this->linkOf($service))
-            ->acceptJson()
-            ->connectTimeout(self::CONNECT_SECONDS_LIMIT)
-            ->timeout(self::SECONDS_LIMIT)
-            ->withOptions([
-                'decode_content' => true,
-                'progress' => $limit,
-            ]);
-    }
-
-    /**
-     * The service's host as a checked public link; refused as unavailable when it does not lead to the public internet.
-     */
-    private function linkOf(IntegrationManifestData $service): PublicLink
-    {
         try {
-            return PublicLink::of("https://{$service->host}", $this->hosts);
+            return $this->http->toPublicUrl("https://{$service->host}", $limit, self::SECONDS_LIMIT)
+                ->acceptJson()
+                ->withOptions(['decode_content' => true]);
         } catch (PublicAddressRefused $refused) {
             throw IntegrationAccountRefused::notPublic($service->name, $refused);
         }

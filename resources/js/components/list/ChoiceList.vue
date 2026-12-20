@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NameBlock from "@components/text/NameBlock.vue";
 import { vAutoAnimate } from "@formkit/auto-animate/vue";
 import { LIST_MOTION } from "@shared/listMotion";
 import BaseButton from "@components/button/BaseButton.vue";
@@ -58,10 +59,10 @@ const shownChoices = computed(() => (props.isLoading ? [] : props.choices));
                     <template v-if="choice.icon">
                         <IconTile :icon="choice.icon" />
                     </template>
-                    <span class="flex min-w-0 flex-1 flex-col">
-                        <span class="truncate text-field text-text">{{ choice.title }}</span>
-                        <span class="truncate text-small text-text-3">{{ choice.line }}</span>
-                    </span>
+                    <NameBlock>
+                        <template #title>{{ choice.title }}</template>
+                        <template #subline>{{ choice.line }}</template>
+                    </NameBlock>
                     <Icon name="chevron" class="flex-none text-text-4 group-hover/choice:text-text-2" />
                 </BaseButton>
             </li>

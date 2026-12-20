@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Enums\Icon;
 use App\Http\Data\DialogReferenceData;
 use Domain\Integrations\Enums\IntegrationReadiness;
+use Domain\Integrations\Enums\IntegrationSource;
 use Domain\Integrations\Http\Dialogs\AddIntegrationDialog;
 use Domain\Integrations\Http\Dialogs\GithubProjectDialog;
 use Domain\Integrations\Http\Pages\IntegrationsIndexPage;
@@ -77,7 +78,9 @@ final class IntegrationsIndexPageTest extends EngineTestCase
 
         $this->get(route('integrations.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.actions.primary.label', __('integrations.actions.label'))
-            ->has('landing.ways', 2)
+            ->has('landing.ways', 4)
+            ->where('landing.ways.2.title', IntegrationSource::OpenApi->label())
+            ->where('landing.ways.3.title', IntegrationSource::Mcp->label())
             ->where('landing.sections', []));
     }
 }

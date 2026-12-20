@@ -11,23 +11,36 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Enums\Icon;
+use Domain\Chat\ChatDomain;
+use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
+use Domain\Integrations\Actions\ActionApprovalGrant;
+use Domain\Integrations\Actions\ReadActionsGrant;
+use Domain\Integrations\Commands\AllowIntegrationChange\AllowIntegrationChangeCommand;
+use Domain\Integrations\Commands\CreateDescribedAccount\CreateDescribedAccountCommand;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
+use Domain\Integrations\Commands\CreateIntegrationChange\CreateIntegrationChangeCommand;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\CreateRepositoryPublication\CreateRepositoryPublicationCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
+use Domain\Integrations\Commands\FinishIntegrationChange\FinishIntegrationChangeCommand;
+use Domain\Integrations\Commands\RefuseIntegrationChange\RefuseIntegrationChangeCommand;
 use Domain\Integrations\Commands\RenewConnectCode\RenewConnectCodeCommand;
 use Domain\Integrations\Commands\RenewIntegrationAccount\RenewIntegrationAccountCommand;
+use Domain\Integrations\Commands\RenewSignIn\RenewSignInCommand;
 use Domain\Integrations\Commands\StartCloneAttempt\StartCloneAttemptCommand;
 use Domain\Integrations\Commands\StartPushAttempt\StartPushAttemptCommand;
 use Domain\Integrations\Commands\StartRepositoryReimport\StartRepositoryReimportCommand;
+use Domain\Integrations\Commands\UpdateDescribedAccount\UpdateDescribedAccountCommand;
 use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccountCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
 use Domain\Integrations\Commands\UpdateRepositoryPublication\UpdateRepositoryPublicationCommand;
 use Domain\Integrations\Http\AccountRecipientReaderExtension;
+use Domain\Integrations\Http\IntegrationChangeCard;
 use Domain\Integrations\Http\Menus\GithubRepositoriesMenu;
 use Domain\Integrations\Http\Menus\PublishProjectMenuExtension;
 use Domain\Integrations\Http\Menus\RecloneMenuExtension;
+use Domain\Integrations\Http\Pages\IntegrationChangePage;
 use Domain\Integrations\Http\Pages\IntegrationListPage;
 use Domain\Integrations\Http\Pages\IntegrationShowPage;
 use Domain\Integrations\Http\Pages\IntegrationsIndexPage;
@@ -39,15 +52,22 @@ use Domain\Integrations\Http\Pages\Setups\GithubSetupPage;
 use Domain\Integrations\Http\Pages\Setups\GithubTokenSetupPage;
 use Domain\Integrations\Http\RepositoryImportReaderExtension;
 use Domain\Integrations\Http\Setups\GithubSetupOption;
+use Domain\Integrations\Jobs\DeleteOldIntegrationChange;
 use Domain\Integrations\Jobs\ResumeCloneWork;
+use Domain\Integrations\Mcp\Tools\CallIntegrationActionTool;
 use Domain\Integrations\Mcp\Tools\CreateIntegrationAccountTool;
 use Domain\Integrations\Mcp\Tools\CreateRepositoryImportTool;
 use Domain\Integrations\Mcp\Tools\DeleteIntegrationAccountTool;
+use Domain\Integrations\Mcp\Tools\IndexIntegrationActionsTool;
 use Domain\Integrations\Mcp\Tools\IndexIntegrationsTool;
+use Domain\Integrations\Mcp\Tools\ReadIntegrationActionTool;
+use Domain\Integrations\Mcp\Tools\ReadIntegrationChangeTool;
 use Domain\Integrations\Mcp\Tools\ReadIntegrationTool;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\IntegrationChange;
 use Domain\Integrations\Support\RunningCloneWork;
 use Domain\Integrations\Support\ServiceFileValidator;
+use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\ProjectsDomain;
 use Override;
 
@@ -56,13 +76,23 @@ use Override;
  * projects through them.
  */
 #[Registers(
-    models: ['integration' => IntegrationAccount::class],
+    models: [
+        'integration' => IntegrationAccount::class,
+        'integration_change' => IntegrationChange::class,
+    ],
     commands: [
         CreateIntegrationAccountCommand::class,
         UpdateIntegrationAccountCommand::class,
         RenewConnectCodeCommand::class,
         RenewIntegrationAccountCommand::class,
         DeleteIntegrationAccountCommand::class,
+        CreateDescribedAccountCommand::class,
+        UpdateDescribedAccountCommand::class,
+        RenewSignInCommand::class,
+        CreateIntegrationChangeCommand::class,
+        AllowIntegrationChangeCommand::class,
+        RefuseIntegrationChangeCommand::class,
+        FinishIntegrationChangeCommand::class,
         CreateRepositoryImportCommand::class,
         UpdateRepositoryImportCommand::class,
         StartCloneAttemptCommand::class,
@@ -77,11 +107,16 @@ use Override;
         CreateRepositoryImportTool::class,
         IndexIntegrationsTool::class,
         ReadIntegrationTool::class,
+        IndexIntegrationActionsTool::class,
+        ReadIntegrationActionTool::class,
+        CallIntegrationActionTool::class,
+        ReadIntegrationChangeTool::class,
     ],
     pages: [
         IntegrationsIndexPage::class,
         IntegrationListPage::class,
         IntegrationShowPage::class,
+        IntegrationChangePage::class,
         GithubSetupPage::class,
         GithubCommandSetupPage::class,
         GithubTokenSetupPage::class,
@@ -99,6 +134,10 @@ use Override;
         RepositoryImportReaderExtension::class,
         AccountRecipientReaderExtension::class,
         ResumeCloneWork::class,
+        ReadActionsGrant::class,
+        ActionApprovalGrant::class,
+        IntegrationChangeCard::class,
+        DeleteOldIntegrationChange::class,
     ],
 )]
 final readonly class IntegrationsDomain implements Domain
@@ -119,7 +158,8 @@ final readonly class IntegrationsDomain implements Domain
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [InboxesDomain::class, ProjectsDomain::class],
+            required: [InboxesDomain::class, AgentsDomain::class, ProjectsDomain::class],
+            optional: [ProfilesDomain::class, ChatDomain::class],
         );
     }
 

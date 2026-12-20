@@ -13,6 +13,8 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Projects\Contracts\WorkingFolderReader;
 use App\Engine\Sessions\Contracts\SessionRunner;
+use App\Engine\Sessions\Dto\TurnReply;
+use App\Engine\Sessions\MessageKeyFilter;
 use App\Engine\Sessions\SessionSettings;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Dto\DeliveryObservation;
@@ -100,8 +102,20 @@ final readonly class InboxTurnRunner
         $reply = $this->sessions->request($actor, $settings, $prompt, $delivery);
 
         foreach ($reply as $reply) {
-            $this->inboxes->send($inboxId, $reply->text, $newestId, $reply->origin);
+            $this->inboxes->send($inboxId, self::bodyOf($reply), $newestId, $reply->origin);
         }
+    }
+
+    /**
+     * The text of the reply, or a notice in its place when it holds a key.
+     */
+    private static function bodyOf(TurnReply $reply): string
+    {
+        if (! MessageKeyFilter::allows($reply->text)) {
+            return __('agents.turns.inbox_turn_runner.reply_with_key');
+        }
+
+        return $reply->text;
     }
 
     /**

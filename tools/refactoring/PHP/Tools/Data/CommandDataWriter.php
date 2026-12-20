@@ -228,7 +228,7 @@ final class CommandDataWriter extends RefactorTool
     {
         $types = $parameter->type instanceof UnionType ? $parameter->type->types : [$parameter->type];
 
-        return array_values(array_filter($types, static fn (Node|null $type): bool => $type instanceof Name));
+        return array_values(array_filter($types, static fn (Node|null $type = null): bool => $type instanceof Name));
     }
 
     /**

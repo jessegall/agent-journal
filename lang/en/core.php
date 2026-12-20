@@ -57,6 +57,10 @@ return [
     'app_context.shell_menu.unavailable' => 'This item is no longer available.',
     'app_context.shell.with_sign_out.actions_label' => 'Actions',
 
+    // ----------[ Attributes ]----------
+
+    'attributes.without_key.validate' => 'This looks like a key. Take it out and save it as a secret.',
+
     // ----------[ Child Pages ]----------
 
     'child_pages.panel.close_label' => 'Close panel',

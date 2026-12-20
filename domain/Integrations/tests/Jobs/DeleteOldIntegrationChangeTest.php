@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Tests\Jobs;
+
+use Domain\Integrations\Jobs\DeleteOldIntegrationChange;
+use Domain\Integrations\Models\IntegrationChange;
+use Domain\Integrations\Tests\Support\SeedsChanges;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
+
+#[Tests(DeleteOldIntegrationChange::class)]
+final class DeleteOldIntegrationChangeTest extends EngineTestCase
+{
+    use SeedsChanges;
+
+    public function test_a_change_is_kept_for_a_day(): void
+    {
+        $this->preparedChange();
+
+        $this->travel(23)->hours();
+
+        new DeleteOldIntegrationChange()->handle();
+
+        $this->assertSame(1, IntegrationChange::query()->count());
+
+        $this->travel(2)->hours();
+
+        new DeleteOldIntegrationChange()->handle();
+
+        $this->assertSame(0, IntegrationChange::query()->count());
+    }
+}

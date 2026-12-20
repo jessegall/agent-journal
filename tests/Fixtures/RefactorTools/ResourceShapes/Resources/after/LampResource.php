@@ -18,7 +18,7 @@ final class LampResource extends JournalResource
 {
     /**
      * @param  string  $id
-     * @param  string  $name
+     * @param  string  $name  as the shop gives it
      * @param  Option<string>  $label
      * @param  Carbon  $createdAt
      * @param  Collection<int, BulbResource>  $bulbs

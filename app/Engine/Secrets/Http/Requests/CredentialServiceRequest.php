@@ -32,7 +32,7 @@ final class CredentialServiceRequest extends FormRequest
 
         $owner = ['required', 'string', 'max:200'];
 
-        $secret = ['required', 'string', 'max:1000'];
+        $secret = ['required', 'string', 'max:16384'];
 
         return match (true) {
             $this->routeIs(self::SEAL) => [

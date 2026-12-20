@@ -131,6 +131,11 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
         $refusal = RepositoryPublicationRefused::notPublishable();
         $volume = self::projectOf($publication, $projects)->repositoryVolume()->getOrThrow($refusal);
         $exitCode = $this->runAttempt($publication, $volume, $git, $commands);
+
+        if ($exitCode === 0) {
+            $git->followPushed($publication->refresh()->repository->get(), $volume);
+        }
+
         $data = self::outcomeOf($exitCode);
 
         $commands->dispatch(new UpdateRepositoryPublicationCommand($publication->id, $data));

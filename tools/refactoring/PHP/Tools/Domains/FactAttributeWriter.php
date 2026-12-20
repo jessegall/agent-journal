@@ -423,7 +423,7 @@ final class FactAttributeWriter extends RefactorTool implements ArgumentReceiver
      * @param  Attribute|null  $present  the attribute the class has already, whose arguments come first
      * @return Attribute
      */
-    private function attributeOf(TreeFile $file, array $members, Attribute|null $present): Attribute
+    private function attributeOf(TreeFile $file, array $members, Attribute|null $present = null): Attribute
     {
         $this->importAttribute($file);
 
@@ -623,7 +623,7 @@ final class FactAttributeWriter extends RefactorTool implements ArgumentReceiver
     /**
      * Whether the answer is false or an empty list, which the attribute says by leaving it out.
      */
-    private static function saysNothing(Expr|null $fact): bool
+    private static function saysNothing(Expr|null $fact = null): bool
     {
         if ($fact instanceof Array_) {
             return $fact->items === [];

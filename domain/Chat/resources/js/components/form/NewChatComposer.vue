@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, useTemplateRef } from "vue";
 import IconButton from "@components/button/IconButton.vue";
+import PageComponent from "@components/layout/PageComponent.vue";
 import Textarea from "@components/form/Textarea.vue";
 import { translate } from "@shared/translate";
 import ComposerAttach from "./ComposerAttach.vue";
 import ComposerFiles from "./ComposerFiles.vue";
+import ComposerKeyLine from "./ComposerKeyLine.vue";
+import { useMessageKeys } from "../../composables/useMessageKeys";
 
 /**
  * The one field a new chat starts from: the first message, its files, and below it what the chat runs on, with the
@@ -31,10 +34,14 @@ const PLACEHOLDER = translate("chat.frontend.new_chat.placeholder");
 
 const field = useTemplateRef<InstanceType<typeof Textarea>>("field");
 
+// ----------[ Composables ]----------
+
+const { insertion, foundKey, isInsertionOpen, insert, removeFoundKey } = useMessageKeys(body, field);
+
 // ----------[ Computed ]----------
 
 const hasContent = computed(() => body.value.trim() !== "" || files.value.length > 0);
-const isReady = computed(() => hasContent.value && props.isSendable && !props.isSending);
+const isReady = computed(() => hasContent.value && foundKey.value === null && props.isSendable && !props.isSending);
 
 // ----------[ Lifecycle ]----------
 
@@ -69,6 +76,14 @@ defineExpose({
         @submit.prevent="send"
     >
         <template v-if="files.length > 0"><ComposerFiles :files="files" @remove-file="remove" /></template>
+        <template v-if="foundKey !== null">
+            <ComposerKeyLine
+                class="mx-1"
+                :is-savable="insertion !== null"
+                @remove="removeFoundKey"
+                @save="isInsertionOpen = true"
+            />
+        </template>
         <Textarea
             ref="field"
             v-model="body"
@@ -87,6 +102,14 @@ defineExpose({
             <slot />
             <span class="ml-auto flex flex-none items-center gap-0.5">
                 <ComposerAttach @add="files = [...files, ...$event]" />
+                <template v-if="insertion">
+                    <PageComponent
+                        :named="insertion"
+                        v-model:open="isInsertionOpen"
+                        :found-key="foundKey"
+                        @insert="insert"
+                    />
+                </template>
                 <IconButton
                     icon="enter"
                     size="lg"

@@ -7,6 +7,7 @@ namespace Domain\Core\Inboxes\Data;
 use App\Engine\Data\CommandData;
 use App\Engine\Domains\ArgumentReader;
 use App\Engine\Domains\Attributes\ChildValue;
+use App\Engine\Sessions\Attributes\WithoutKey;
 use Domain\Core\Inboxes\Attributes\UploadedFiles;
 use Illuminate\Http\UploadedFile;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -22,7 +23,7 @@ final class CreateMessageData extends CommandData
      * @param  list<UploadedFile>  $files  the files sent with it, stored as uploads of the inbox first
      */
     public function __construct(
-        #[RequiredWithout('files'), Max(20000)]
+        #[RequiredWithout('files'), Max(20000), WithoutKey]
         public readonly string $body,
         #[ChildValue]
         #[UploadedFiles]

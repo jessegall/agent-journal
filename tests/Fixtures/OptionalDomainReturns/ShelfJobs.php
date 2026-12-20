@@ -28,3 +28,12 @@ final class ReadShelf
         return 'books';
     }
 }
+
+#[RequiresOptionalDomain('Domain\Shelf\ShelfDomain')]
+final class ReadShelfTool
+{
+    public function handle(): string
+    {
+        return 'books';
+    }
+}

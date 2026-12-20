@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import RecordReader from "@components/reader/RecordReader.vue";
 import PagePanelLayout from "@layouts/PagePanelLayout.vue";
-import { pageComponent } from "@layouts/pageComponents";
+import PageComponent from "@components/layout/PageComponent.vue";
 import type { PagePanelData, RecordReaderData } from "@/generated/types/core";
 
 /**
@@ -24,7 +24,7 @@ defineOptions({
     <PagePanelLayout :panel="panel">
         <RecordReader :reader="reader" />
         <template v-if="panel.component" #panel>
-            <component :is="pageComponent(panel.component)" v-bind="$attrs" />
+            <PageComponent :named="panel.component" v-bind="$attrs" />
         </template>
     </PagePanelLayout>
 </template>

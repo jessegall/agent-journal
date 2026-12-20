@@ -6,13 +6,18 @@ use Domain\Integrations\Http\Controllers\ChooseGithubAccountSetupController;
 use Domain\Integrations\Http\Controllers\ConnectGithubTokenSetupController;
 use Domain\Integrations\Http\Controllers\CreateRepositoryImportSetupController;
 use Domain\Integrations\Http\Controllers\DeleteIntegrationAccountController;
+use Domain\Integrations\Http\Controllers\FinishRemoteSignInController;
+use Domain\Integrations\Http\Controllers\ReadServiceController;
 use Domain\Integrations\Http\Controllers\RelayGitController;
 use Domain\Integrations\Http\Controllers\RenewConnectCodeController;
 use Domain\Integrations\Http\Controllers\RenewIntegrationAccountController;
+use Domain\Integrations\Http\Controllers\SaveServiceController;
 use Domain\Integrations\Http\Controllers\ShowCloneCredentialsController;
 use Domain\Integrations\Http\Controllers\ShowConnectScriptController;
 use Domain\Integrations\Http\Controllers\ShowPushCredentialsController;
+use Domain\Integrations\Http\Controllers\StartRemoteSignInController;
 use Domain\Integrations\Http\Controllers\StoreIntegrationTokenController;
+use Domain\Integrations\Http\Controllers\StoreServiceSignInController;
 use Domain\Integrations\Http\Controllers\UpdateIntegrationAccountController;
 use Domain\Integrations\Http\Middleware\ActAsGitCaller;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -67,6 +72,23 @@ Route::post('/integrations/connect/{provider}/{integration?}', StoreIntegrationT
     ->middleware(['signed', 'throttle:20,1'])
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('integrations.token.store');
+
+// A service from a spec or an MCP address: read, signed in to, reviewed and then saved. What is typed may hold a key.
+Route::post('/integrations/services/{source}/read/{integration?}', ReadServiceController::class)
+    ->middleware('throttle:30,1')
+    ->name('integrations.services.read');
+Route::post('/integrations/services/{draft}/sign-in', StoreServiceSignInController::class)
+    ->middleware('throttle:20,1')
+    ->defaults(SensitiveRoute::DEFAULT, true)
+    ->name('integrations.services.sign-in');
+Route::post('/integrations/services/{draft}/remote-sign-in', StartRemoteSignInController::class)
+    ->middleware('throttle:20,1')
+    ->name('integrations.services.remote-sign-in');
+Route::post('/integrations/services/{draft}/save', SaveServiceController::class)
+    ->name('integrations.services.save');
+Route::get('/integrations/remote-sign-in/return', FinishRemoteSignInController::class)
+    ->defaults(SensitiveRoute::DEFAULT, true)
+    ->name('integrations.remote-sign-in.return');
 
 Route::post('/setup/github/account', ConnectGithubTokenSetupController::class)
     ->defaults(SensitiveRoute::DEFAULT, true)

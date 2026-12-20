@@ -1,10 +1,38 @@
-import { PageComponentData, StepProgressData, DialogChoiceData, SetupStepLayoutData, PageActionData, NextStepData, SetupHeaderData, BreadcrumbData, Icon, CreationFormData, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderLineData } from '../core';
+import { PageComponentData, StepProgressData, DialogChoiceData, SetupStepLayoutData, PageActionData, NextStepData, SetupHeaderData, BreadcrumbData, Icon, CreationFormData, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, CodeBlockData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderLineData } from '../core';
+import { RecordCardStatus, RecordCardValueData } from '../chat';
 export type AccountTokenDialog = {
 tokenForm?: IntegrationTokenFormData,
 dialogTitle: string,
 step: PageComponentData,
 shownStep: StepProgressData | null,
 closeValues: Record<string, string>,
+};
+export type ActionChoiceData = {
+readonly isAll: boolean,
+readonly except: string[],
+};
+export type ActionFieldData = {
+readonly name: string,
+readonly position: ActionPosition,
+readonly sentName: string,
+readonly isRequired: boolean,
+readonly schema: Record<string, any>,
+};
+export type ActionInput = {
+readonly fields: ActionFieldData[],
+readonly format: BodyFormat,
+};
+export type ActionMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'TOOL';
+export type ActionOutputData = {
+readonly text: string,
+readonly isFailure: boolean,
+readonly isCut: boolean,
+};
+export type ActionPosition = 'path' | 'query' | 'header' | 'body' | 'whole_body';
+export type ActionReference = {
+readonly accountId: string,
+readonly version: number,
+readonly key: string,
 };
 export type AddIntegrationDialog = {
 choice?: DialogChoiceData,
@@ -13,6 +41,7 @@ step: PageComponentData,
 shownStep: StepProgressData | null,
 closeValues: Record<string, string>,
 };
+export type BodyFormat = 'none' | 'json' | 'form';
 export type CloneAttempt = {
 readonly containerName: string,
 readonly repository: string,
@@ -31,6 +60,12 @@ readonly provider: string,
 readonly token: string | null,
 readonly approval?: string,
 };
+export type CreateIntegrationChangeData = {
+readonly title: string,
+readonly action: string,
+readonly request: PreparedRequestData,
+readonly inboxId: string | null,
+};
 export type CreateRepositoryImportData = {
 readonly repository: string,
 readonly commit: string | null,
@@ -38,6 +73,17 @@ readonly commit: string | null,
 export type CreateRepositoryPublicationData = {
 readonly name: string,
 readonly visibility: RepositoryVisibility,
+};
+export type DescribedServiceData = {
+readonly accountId: string,
+readonly name: string,
+readonly definition: IntegrationDefinitionData,
+readonly signIn: SavedSignInData | null,
+readonly version: number,
+};
+export type FinishIntegrationChangeData = {
+readonly outcome: IntegrationChangeStatus,
+readonly output: string,
 };
 export type GitService = 'git-upload-pack' | 'git-receive-pack';
 export type GithubAccountsDialog = {
@@ -264,6 +310,9 @@ readonly createdAt: string,
 readonly updatedAt: string,
 readonly connectionHash: string | null,
 readonly readsHash: string | null,
+readonly version: number,
+readonly name: string | null,
+readonly definition: IntegrationDefinitionData | null,
 readonly connectCommand: string | null,
 readonly recipientName: string,
 readonly serviceName: string,
@@ -272,7 +321,101 @@ readonly newestImports: RepositoryImportResource[],
 readonly waitingImports: RepositoryImportResource[],
 };
 export type IntegrationAccountStatus = 'waiting' | 'connected';
+export type IntegrationActionData = {
+readonly key: string,
+readonly label: string,
+readonly method: ActionMethod,
+readonly target: string,
+readonly format: BodyFormat,
+readonly isRead: boolean,
+readonly fields: ActionFieldData[],
+readonly signIn: SignInCredentialData[],
+readonly version: number,
+readonly description: string | null,
+};
+export type IntegrationChangeActionsData = {
+readonly actions: PageActionData[],
+readonly primaryActions: PageActionData[],
+readonly forms: CreationFormData[],
+readonly delete: PageActionData | null,
+};
+export type IntegrationChangeCardData = {
+readonly decision: IntegrationChangeDecisionData,
+readonly label: string,
+readonly title: string,
+readonly icon: Icon,
+readonly badge: ReaderStateData,
+readonly status: RecordCardStatus,
+readonly href: string,
+readonly body?: PageComponentData,
+readonly contextMenu: MenuReferenceData | null,
+readonly value?: RecordCardValueData,
+readonly iconStatus: IconStatus | null,
+};
+export type IntegrationChangeDecisionData = {
+readonly request: CodeBlockData,
+readonly output: CodeBlockData | null,
+readonly outputLabel: string,
+readonly allow: PageActionData | null,
+readonly refuse: PageActionData | null,
+};
+export type IntegrationChangePage = {
+reader?: RecordReaderData,
+decision?: IntegrationChangeDecisionData,
+results?: ListResultsData,
+frame?: ListFrameData,
+landing?: ListLandingData | null,
+filters?: ListFiltersData,
+dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
+selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type IntegrationChangeReaderData = {
+readonly title: string,
+readonly icon?: Icon,
+readonly meta?: string,
+readonly subtitle?: string,
+readonly facts: string[],
+readonly contextMenu: MenuReferenceData | null,
+readonly menu: MenuData | null,
+readonly fields: ReaderFieldData[],
+readonly settings: ReaderSettingData[],
+readonly body?: string,
+readonly bodyHtml?: string,
+readonly textBlocks: TextBlockData[],
+readonly sections: ReaderSectionData[],
+readonly factSections: ReaderSectionData[],
+readonly notices: ReaderNoticeData[],
+readonly outline?: ReaderOutlineData,
+readonly emptyText?: string,
+readonly foldedFacts?: string,
+readonly iconStatus?: IconStatus,
+};
+export type IntegrationChangeResource = {
+readonly id: string,
+readonly accountId: string,
+readonly actorId: string,
+readonly inboxId: string | null,
+readonly title: string,
+readonly action: string,
+readonly request: PreparedRequestData,
+readonly status: IntegrationChangeStatus,
+readonly output: string | null,
+readonly expiresAt: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly account: IntegrationAccountResource | null,
+};
+export type IntegrationChangeStatus = 'waiting' | 'sending' | 'sent' | 'not_sent' | 'refused' | 'expired' | 'unknown';
 export type IntegrationConnect = 'github_project' | 'token';
+export type IntegrationDefinitionData = {
+readonly source: IntegrationSource,
+readonly destination: string,
+readonly actions: IntegrationActionData[],
+readonly signIn: SignInCredentialData[],
+};
 export type IntegrationFormat = 'bearer_get' | 'key_graphql';
 export type IntegrationIdentity = {
 readonly remoteId: string,
@@ -341,6 +484,7 @@ readonly subject: string,
 readonly login: string,
 readonly cli: boolean,
 };
+export type IntegrationSource = 'openapi' | 'mcp';
 export type IntegrationTokenFormData = {
 readonly line: string,
 readonly reads: ReaderLineData[],
@@ -391,11 +535,45 @@ export type ManifestReading = {
 readonly services: Record<string, IntegrationManifestData>,
 readonly diagnostics: ManifestDiagnostic[],
 };
+export type OAuthGrantData = {
+readonly clientId: string,
+readonly authMethod: undefined,
+readonly clientSecret: string | null,
+readonly refreshToken: string | null,
+readonly expiresAt: number | null,
+readonly scope: string | null,
+};
+export type OfferedAction = {
+readonly accountId: string,
+readonly service: string,
+readonly definition: IntegrationDefinitionData,
+readonly action: IntegrationActionData,
+readonly signInReference: string | null,
+readonly signInOwner: string,
+readonly needsApproval: boolean,
+};
+export type PreparedRequestData = {
+readonly method: ActionMethod,
+readonly target: string,
+readonly format: BodyFormat,
+readonly query: string[],
+readonly headers: Record<string, string>,
+readonly body: Record<string | number, any>,
+};
 export type PushAttempt = {
 readonly containerName: string,
 readonly repository: string,
 readonly volume: string,
 readonly loginToken: string,
+};
+export type ReadActionData = {
+readonly key: string,
+readonly label: string,
+readonly detail: string,
+readonly action: IntegrationActionData | null,
+readonly signIns: string[],
+readonly isPublic: boolean,
+readonly reason: string | null,
 };
 export type ReadApprovalDialog = {
 tokenForm?: IntegrationTokenFormData,
@@ -404,10 +582,22 @@ step: PageComponentData,
 shownStep: StepProgressData | null,
 closeValues: Record<string, string>,
 };
+export type RemoteMessage = {
+readonly id: number | string | null,
+readonly method: string | null,
+};
+export type RemoteToolResult = {
+readonly text: string,
+readonly isFailure: boolean,
+};
 export type RenewIntegrationAccountData = {
 readonly token: string,
 readonly approval: string,
 readonly previous: string,
+};
+export type RenewSignInData = {
+readonly previousReference: string,
+readonly reference: string,
 };
 export type RepositoryImportResource = {
 readonly id: string,
@@ -457,14 +647,105 @@ readonly account: IntegrationAccountResource | null,
 };
 export type RepositoryPublicationStatus = 'creating' | 'pushing' | 'published' | 'failed';
 export type RepositoryVisibility = 'private' | 'public';
+export type ReviewedActionItemData = {
+readonly key: string,
+readonly label: string,
+readonly line: string,
+readonly reason: string | null,
+};
+export type ReviewedActionListData = {
+readonly items: ReviewedActionItemData[],
+readonly line: string,
+};
+export type SavedSignInData = {
+readonly values: Record<string, string>,
+readonly grant: OAuthGrantData | null,
+};
+export type SealedIntegration = {
+readonly service: DescribedServiceData,
+readonly signInReference: string | null,
+};
 export type SealedIntegrationToken = {
 readonly identity: IntegrationIdentity,
 readonly reference: string,
+};
+export type ServiceDraftData = {
+readonly id: string,
+readonly reading: ServiceReadingData,
+readonly accountId: string,
+readonly isReplacement: boolean,
+readonly version: number,
+readonly signInKey: string | null,
+readonly signIn: SavedSignInData | null,
+};
+export type ServiceReadingData = {
+readonly source: IntegrationSource,
+readonly name: string,
+readonly destination: string,
+readonly signIns: SignInChoiceData[],
+readonly actions: ReadActionData[],
 };
 export type ServiceRequest = {
 readonly path: string,
 readonly byteLimit: number,
 readonly query: Record<string, number | string>,
+};
+export type ServiceReviewDialog = {
+reviewForm?: ServiceReviewFormData,
+listing?: ReviewedActionListData,
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
+};
+export type ServiceReviewFormData = {
+readonly nameLabel: string,
+readonly name: string,
+readonly addressLabel: string,
+readonly address: string,
+readonly chosen: ActionChoiceData,
+readonly searchLabel: string,
+readonly allLabel: string,
+readonly noneLabel: string,
+readonly note: string,
+readonly submit: string,
+readonly saveHref: string,
+};
+export type ServiceSignInDialog = {
+signInForm?: ServiceSignInFormData,
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
+};
+export type ServiceSignInFormData = {
+readonly line: string,
+readonly wayLabel: string,
+readonly ways: SignInWayData[],
+readonly storeHref: string,
+readonly submit: string,
+readonly pageHref: string,
+readonly skipLabel: string | null,
+readonly pageLabel: string | null,
+};
+export type ServiceSourceDialog = {
+sourceForm?: ServiceSourceFormData,
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
+};
+export type ServiceSourceFormData = {
+readonly line: string,
+readonly label: string,
+readonly placeholder: string,
+readonly takesSpecification: boolean,
+readonly fileLabel: string,
+readonly addressLabel: string,
+readonly addressHint: string,
+readonly submit: string,
+readonly cancel: string,
+readonly readHref: string,
 };
 export type ServiceTokenDialog = {
 tokenForm?: IntegrationTokenFormData,
@@ -476,6 +757,26 @@ closeValues: Record<string, string>,
 export type SetupGithubData = {
 readonly accountId: string,
 readonly importId: string | null,
+};
+export type SignInChoiceData = {
+readonly key: string,
+readonly credentials: SignInCredentialData[],
+};
+export type SignInCredentialData = {
+readonly name: string,
+readonly type: SignInType,
+readonly field: string | null,
+};
+export type SignInFieldData = {
+readonly name: string,
+readonly label: string,
+readonly isSecret: boolean,
+};
+export type SignInType = 'bearer' | 'basic' | 'header' | 'query';
+export type SignInWayData = {
+readonly key: string,
+readonly label: string,
+readonly fields: SignInFieldData[],
 };
 export type StartCloneAttemptData = {
 readonly tokenDigest: string,

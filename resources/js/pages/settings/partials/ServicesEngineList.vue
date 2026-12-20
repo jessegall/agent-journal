@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import DataTable from "@components/display/DataTable.vue";
-import type { DataTableColumn } from "@components/display/DataTable.vue";
+import type { DataTableColumn } from "@components/display/DataTableCells.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import { dateTime } from "@shared/format";

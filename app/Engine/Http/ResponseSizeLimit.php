@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Domain\Integrations\Support;
+namespace App\Engine\Http;
 
-use Domain\Integrations\Exceptions\ResponseTooLarge;
+use App\Engine\Http\Exceptions\ResponseTooLarge;
 
 /**
- * Stops a download once a service's answer grows past its limit, and says afterwards whether it did.
+ * Stops a download once an answer grows past its limit, and says afterwards whether it did.
  */
 final class ResponseSizeLimit
 {

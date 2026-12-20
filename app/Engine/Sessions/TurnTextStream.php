@@ -14,7 +14,8 @@ use App\Engine\Sessions\Dto\TurnTextPiece;
 use Illuminate\Support\Carbon;
 
 /**
- * Passes the texts an agent writes during one turn to their receivers, several words at a time.
+ * Passes the texts an agent writes during one turn to their receivers, several words at a time. An unfinished word waits
+ * for its end, so a key is recognized whole; the rest of a text that holds one is not passed on.
  */
 final class TurnTextStream
 {
@@ -24,6 +25,16 @@ final class TurnTextStream
     private const int GATHERED_MILLISECONDS = 120;
 
     /**
+     * The characters a word is made of; a key has no others.
+     */
+    private const string WORD_CHARACTERS = 'A..Za..z0..9_-';
+
+    /**
+     * The most bytes of an unfinished word that are held.
+     */
+    private const int HELD_BYTE_LIMIT = 4_096;
+
+    /**
      * The type of the text in hand; none before the first one.
      *
      * @var Option<DriverTextType>
@@ -31,7 +42,7 @@ final class TurnTextStream
     private Option $type;
 
     /**
-     * The words written since the last piece.
+     * The words that were not passed on yet.
      *
      * @var list<string>
      */
@@ -48,6 +59,11 @@ final class TurnTextStream
 
     private int $position = 0;
 
+    /**
+     * Whether the rest of the text in hand is kept from the receivers.
+     */
+    private bool $isHidden = false;
+
     private Carbon $passedAt;
 
     /**
@@ -61,15 +77,17 @@ final class TurnTextStream
     }
 
     /**
-     * Starts a new text of the type, after passing on what is left of the one before it.
+     * Starts a new text of the type, after passing on the whole words of one that did not end.
      */
     public function start(DriverTextType $type): void
     {
-        $this->finish();
+        $this->passOn($this->wholeWords());
 
         $this->type = Some::create($type);
         $this->number++;
         $this->position = 0;
+        $this->words = [];
+        $this->isHidden = false;
     }
 
     /**
@@ -84,7 +102,7 @@ final class TurnTextStream
         }
 
         if ($this->passedAt->diffInMilliseconds() >= self::GATHERED_MILLISECONDS) {
-            $this->finish();
+            $this->passOn($this->wholeWords());
         }
     }
 
@@ -99,26 +117,57 @@ final class TurnTextStream
     }
 
     /**
-     * Passes on the words that were gathered, if any.
+     * Passes on everything that was held, as the text in hand ended.
      */
     public function finish(): void
     {
-        if ($this->words === []) {
+        $this->passOn(implode($this->words));
+    }
+
+    /**
+     * What was written since the last piece, without the word that may not have ended.
+     */
+    private function wholeWords(): string
+    {
+        return rtrim(implode($this->words), self::WORD_CHARACTERS);
+    }
+
+    /**
+     * Passes on the text and holds what was written after it. From a key or an endless word on, the text in hand is
+     * hidden.
+     */
+    private function passOn(string $text): void
+    {
+        $held = substr(implode($this->words), strlen($text));
+
+        $this->words = [$held];
+        $this->passedAt = Carbon::now();
+
+        if (strlen($held) > self::HELD_BYTE_LIMIT || ! MessageKeyFilter::allows($text)) {
+            $this->isHidden = true;
+        }
+
+        if ($this->isHidden) {
             return;
         }
 
-        foreach ($this->type as $type) {
-            $this->position++;
-
-            $piece = new TurnTextPiece($type, $this->number, $this->position, implode($this->words));
-
-            foreach ($this->receivers as $receiver) {
-                $receiver->receive($this->origin, $piece);
-            }
+        foreach (Option::fromValue($text) as $words) {
+            $this->type->forAll($this->send($words, ?));
         }
+    }
 
-        $this->words = [];
-        $this->passedAt = Carbon::now();
+    /**
+     * Gives the words to every receiver, as the next piece of the text in hand.
+     */
+    private function send(string $words, DriverTextType $type): void
+    {
+        $this->position++;
+
+        $piece = new TurnTextPiece($type, $this->number, $this->position, $words);
+
+        foreach ($this->receivers as $receiver) {
+            $receiver->receive($this->origin, $piece);
+        }
     }
 
     /**

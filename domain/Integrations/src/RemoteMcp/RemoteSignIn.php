@@ -1,0 +1,110 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\RemoteMcp;
+
+use Domain\Integrations\Data\SavedSignInData;
+use Domain\Integrations\Data\SignInCredentialData;
+use Domain\Integrations\Exceptions\ActionRefused;
+use Domain\Integrations\Exceptions\RemoteMcpRefused;
+use Domain\Integrations\Support\InstallationAddress;
+use Laravel\Mcp\Client\OAuth\OAuthClient;
+use Laravel\Mcp\Client\OAuth\OAuthConfig;
+use Laravel\Mcp\Exceptions\ClientException;
+
+/**
+ * Signs in to a remote MCP server the way the server itself offers: in its own page, after which the journal holds a
+ * token it can renew.
+ */
+final readonly class RemoteSignIn
+{
+    /**
+     * The name of the token among the credentials of a sign-in.
+     */
+    public const string TOKEN = 'token';
+
+    public function __construct(private InstallationAddress $address) {}
+
+    /**
+     * What a request to a remote server signs in with: a token, pasted or given by the server's own sign-in.
+     */
+    public static function credential(): SignInCredentialData
+    {
+        return SignInCredentialData::token(self::TOKEN);
+    }
+
+    /**
+     * The page of the server's sign-in, for the browser of the request; only that browser can finish it.
+     *
+     * @param  string  $url
+     * @return string
+     *
+     * @throws RemoteMcpRefused when the server offers no sign-in the journal can use
+     */
+    public function pageFor(string $url): string
+    {
+        try {
+            return $this->clientOf($url)->redirect()->getTargetUrl();
+        } catch (ClientException $failed) {
+            throw RemoteMcpRefused::signInFailed($failed);
+        }
+    }
+
+    /**
+     * The sign-in the browser came back with.
+     *
+     * @param  string  $url
+     * @return SavedSignInData
+     *
+     * @throws RemoteMcpRefused when the user refused, or the answer is not of the sign-in that was started
+     */
+    public function finish(string $url): SavedSignInData
+    {
+        try {
+            return SavedSignInData::ofTokens(self::TOKEN, $this->clientOf($url)->exchangeCallback());
+        } catch (ClientException $failed) {
+            throw RemoteMcpRefused::signInFailed($failed);
+        }
+    }
+
+    /**
+     * The sign-in with a new token in the place of the one that ended.
+     *
+     * @param  string  $url
+     * @param  SavedSignInData  $signIn
+     * @return SavedSignInData
+     *
+     * @throws ActionRefused when the server no longer renews it
+     */
+    public function renew(string $url, SavedSignInData $signIn): SavedSignInData
+    {
+        $grant = $signIn->grant->getOrThrow(ActionRefused::signedOut());
+        $refreshToken = $grant->refreshToken->getOrThrow(ActionRefused::signedOut());
+
+        try {
+            $tokens = $this->clientOf($url)->refreshCredentials(
+                $refreshToken,
+                $grant->clientId,
+                $grant->clientSecret->getOrElse(null),
+                $grant->authMethod,
+            );
+        } catch (ClientException $failed) {
+            throw ActionRefused::signedOut($failed);
+        }
+
+        $tokens->refreshToken ??= $refreshToken;
+
+        return SavedSignInData::ofTokens(self::TOKEN, $tokens);
+    }
+
+    /**
+     * The client that signs in at the server.
+     */
+    private function clientOf(string $url): OAuthClient
+    {
+        $config = new OAuthConfig(redirectUri: $this->address->route('integrations.remote-sign-in.return'));
+
+        return new OAuthClient($config, $url);
+    }
+}

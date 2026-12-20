@@ -461,6 +461,13 @@ readonly contextMenu: MenuReferenceData | null,
 readonly value?: RecordCardValueData,
 readonly iconStatus: IconStatus | null,
 };
+export type ComposerData = {
+readonly keyPattern: string,
+readonly insertion: PageComponentData | null,
+};
+export type ComposerPropsData = {
+composer?: ComposerData,
+};
 export type CopyMessageMenuActionData = {
 type: string,
 };

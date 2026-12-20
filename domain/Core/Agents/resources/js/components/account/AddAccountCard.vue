@@ -6,7 +6,7 @@ import { useHostedActions } from "@shared/usePageActions";
 import type { PageActionData } from "@generated/types/core";
 
 /**
- * The last card of the accounts, with a line of dashes: it adds an account.
+ * The last card of the accounts, with a line of dashes: it adds an account. It is as high as the cards beside it.
  */
 
 // ----------[ Setup ]----------
@@ -23,7 +23,7 @@ const { choose } = useHostedActions();
 
 <template>
     <BaseButton
-        class="flex min-h-17 w-full cursor-pointer items-center gap-2.5 self-start rounded-[12px] border border-dashed border-border-3 p-3.5 text-left hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        class="flex min-h-19 w-full cursor-pointer flex-col items-center justify-center gap-2.5 rounded-[12px] border border-dashed border-border-3 p-3.5 text-center hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:row-span-3 sm:min-h-53"
         data-add-account
         @click="choose(action)"
     >

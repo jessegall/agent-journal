@@ -49,4 +49,9 @@ interface PageActionResponder
      * Back to the page, with the dialog open over it.
      */
     public function backWithDialog(DialogReferenceData $dialog): RedirectResponse;
+
+    /**
+     * Goes to another page with the dialog open over it, for a browser that comes back from another site.
+     */
+    public function redirectWithDialog(string $address, DialogReferenceData $dialog): RedirectResponse;
 }

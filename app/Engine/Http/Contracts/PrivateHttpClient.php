@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Http\Contracts;
 
-use App\Engine\Http\PublicLink;
+use App\Engine\Http\Exceptions\PublicAddressRefused;
+use App\Engine\Http\ResponseSizeLimit;
 use Illuminate\Http\Client\PendingRequest;
 
 /**
@@ -18,8 +19,15 @@ interface PrivateHttpClient
     public function request(): PendingRequest;
 
     /**
-     * A new request from the link's address, tied to the public address it was checked at, with no proxy and a connection
-     * of its own.
+     * A new request to an https address on the public internet, tied to the one address it was checked at, with no proxy
+     * and a connection of its own. Looking the address up counts in the seconds.
+     *
+     * @param  string  $url
+     * @param  ResponseSizeLimit  $limit  the most bytes the answer may have
+     * @param  int  $seconds
+     * @return PendingRequest
+     *
+     * @throws PublicAddressRefused
      */
-    public function toPublicLink(PublicLink $link): PendingRequest;
+    public function toPublicUrl(string $url, ResponseSizeLimit $limit, int $seconds): PendingRequest;
 }

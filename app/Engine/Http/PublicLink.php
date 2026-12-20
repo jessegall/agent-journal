@@ -6,6 +6,7 @@ namespace App\Engine\Http;
 
 use App\Engine\Http\Exceptions\PublicAddressRefused;
 use App\Engine\Options\Option;
+use Symfony\Component\HttpFoundation\IpUtils;
 
 /**
  * An https link a user gave, with the one public address its request is sent to, so the name cannot lead to an inner
@@ -22,6 +23,23 @@ final readonly class PublicLink
      * A plain host name, so that this check and curl never read two different hosts in one link.
      */
     private const string HOST_NAME = '/^[a-z0-9-]+(\.[a-z0-9-]+)+$/iD';
+
+    /**
+     * Ranges PHP takes for public that are not: IPv4 addresses written as IPv6, multicast, reserved ones and the address
+     * a cloud answers its own machines at.
+     */
+    private const array INNER_RANGES = [
+        '64:ff9b::/96',
+        '64:ff9b:1::/48',
+        '::/96',
+        '3fff::/20',
+        '5f00::/16',
+        'fec0::/10',
+        'ff00::/8',
+        '224.0.0.0/4',
+        '192.88.99.0/24',
+        '168.63.129.16/32',
+    ];
 
     private function __construct(public string $url, private string $host, private string $address) {}
 
@@ -88,6 +106,8 @@ final readonly class PublicLink
      */
     private static function isPublic(string $address): bool
     {
-        return filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_GLOBAL_RANGE) !== false;
+        $isGlobal = filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_GLOBAL_RANGE) !== false;
+
+        return $isGlobal && ! IpUtils::checkIp($address, self::INNER_RANGES);
     }
 }

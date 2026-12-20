@@ -49,6 +49,7 @@ final class ProfileAccessData extends JournalData
      * @param  list<string>  $folders  the folders whose files it may change, from the root of the project
      * @param  bool  $canDispatchSubagents  whether its agents may start a subagent of the journal
      * @param  bool  $canDispatchNativeSubagents  whether its agents may start a subagent of their own driver, which needs the journal's too
+     * @param  array<string, list<string>>  $grants  what it may use of other parts of the journal, by the key of the grant
      */
     public function __construct(
         public readonly array $tools = [],
@@ -59,7 +60,35 @@ final class ProfileAccessData extends JournalData
         #[AcceptedIf('canDispatchNativeSubagents', true)]
         public readonly bool $canDispatchSubagents = false,
         public readonly bool $canDispatchNativeSubagents = false,
+        public readonly array $grants = [],
     ) {}
+
+    /**
+     * What is chosen of the grant with the key; empty when the journal tool that uses it is refused.
+     *
+     * @param  string  $key
+     * @param  string  $journalTool
+     * @return list<string>
+     */
+    public function grantedValues(string $key, string $journalTool): array
+    {
+        if ($this->refusalOfJournalTool($journalTool)->isDefined()) {
+            return [];
+        }
+
+        return $this->chosenOf($key);
+    }
+
+    /**
+     * What is chosen of the grant with the key, also while no agent can use it.
+     *
+     * @param  string  $key
+     * @return list<string>
+     */
+    public function chosenOf(string $key): array
+    {
+        return Option::fromArraysValue($this->grants, $key)->getOrElse([]);
+    }
 
     /**
      * The refusal of native subagents on a profile without journal subagents, in the profile's words.

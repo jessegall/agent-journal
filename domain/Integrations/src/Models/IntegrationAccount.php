@@ -15,6 +15,7 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
@@ -30,13 +31,19 @@ use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
+use Domain\Integrations\Actions\ActionReference;
+use Domain\Integrations\Actions\OfferedAction;
 use Domain\Integrations\Data\IntegrationAccountActionsData;
 use Domain\Integrations\Data\IntegrationAccountListItemData;
 use Domain\Integrations\Data\IntegrationAccountReaderData;
+use Domain\Integrations\Data\IntegrationActionData;
+use Domain\Integrations\Data\IntegrationDefinitionData;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\RenewIntegrationAccountData;
+use Domain\Integrations\Data\RenewSignInData;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
 use Domain\Integrations\Dto\IntegrationIdentity;
+use Domain\Integrations\Dto\SealedIntegration;
 use Domain\Integrations\Dto\SealedIntegrationToken;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Enums\IntegrationReadiness;
@@ -45,8 +52,10 @@ use Domain\Integrations\Events\IntegrationAccountCreated;
 use Domain\Integrations\Events\IntegrationAccountDeleted;
 use Domain\Integrations\Events\IntegrationAccountEvent;
 use Domain\Integrations\Events\IntegrationAccountRenewed;
+use Domain\Integrations\Events\IntegrationAccountReviewed;
 use Domain\Integrations\Events\IntegrationAccountUpdated;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
+use Domain\Integrations\Exceptions\ServiceDraftRefused;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\Concerns\Api\IntegrationAccountRelationApi;
 use Domain\Integrations\Resources\IntegrationAccountResource;
@@ -82,6 +91,9 @@ use Override;
  * @property ClearableOption<string> $connection_hash
  * @property ClearableOption<string> $reads_hash
  * @property string $owner_actor_id
+ * @property int $version
+ * @property ClearableOption<string> $name
+ * @property ClearableOption<IntegrationDefinitionData> $definition
  * @property-read Option<string> $connect_command
  * @property-read Collection<int, RepositoryImport> $imports
  * @property-read int|null $imports_count
@@ -95,6 +107,7 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> approvedFor(\Domain\Integrations\Data\IntegrationManifestData $service)
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> described()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forProvider(string $provider)
@@ -154,11 +167,19 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     public const string NO_READS = 'none';
 
     /**
+     * What the key of a described service starts with; the id of its account follows.
+     */
+    private const string DESCRIBED = 'i:';
+
+    /**
      * The values a new row starts with.
      *
      * @var array<string, mixed>
      */
-    protected $attributes = ['status' => IntegrationAccountStatus::Waiting];
+    protected $attributes = [
+        'status' => IntegrationAccountStatus::Waiting,
+        'version' => 1,
+    ];
 
     /**
      * @return array<string, mixed>
@@ -175,6 +196,8 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
             'secret_reference' => ClearableOption::class,
             'connection_hash' => ClearableOption::class,
             'reads_hash' => ClearableOption::class,
+            'name' => ClearableOption::class,
+            'definition' => ClearableOption::asCast(IntegrationDefinitionData::class),
         ];
     }
 
@@ -238,7 +261,86 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         return $account;
     }
 
+    /**
+     * A connected account of a service the actor described and reviewed, with the reference of its sealed sign-in.
+     */
+    public static function createDescribed(Actor $actor, SealedIntegration $sealed): self
+    {
+        $service = $sealed->service;
+        $account = new self();
+
+        $account->id = $service->accountId;
+
+        $account->setActor($actor);
+
+        $account->setOwnerActor($actor);
+
+        $account->provider = self::describedProviderOf($service->accountId);
+        $account->status = IntegrationAccountStatus::Connected;
+        $account->code_expires_at = now();
+        $account->name = $service->name;
+        $account->definition = $service->definition;
+
+        foreach ($sealed->signInReference as $reference) {
+            $account->secret_reference = $reference;
+        }
+
+        $account->save();
+
+        $account->raise(new IntegrationAccountCreated($account->id, $account->number, $account->actor_id));
+
+        return $account;
+    }
+
     // ----------[ Mutations ]----------
+
+    /**
+     * Gives the described service what its owner reviewed anew, with a new sign-in when it has one, and gives back the
+     * reference it no longer uses. An action that did not change keeps its version.
+     *
+     * @param  Actor  $actor
+     * @param  SealedIntegration  $sealed
+     * @return Option<string>
+     */
+    public function describeAgain(Actor $actor, SealedIntegration $sealed): Option
+    {
+        $service = $sealed->service;
+
+        $this->assertHeldBy($this->owner_actor_id, $actor);
+        $this->assertVersion($service->version);
+
+        $previous = $this->describedDefinition();
+
+        if ($sealed->signInReference->isEmpty()) {
+            self::assertKeepsSignIn($previous, $service->definition);
+        }
+
+        $this->version++;
+        $this->name = $service->name;
+        $this->definition = $service->definition->replacing($previous, $this->version);
+
+        $unused = $this->replaceSignIn($sealed);
+
+        $this->save();
+
+        $this->raise(new IntegrationAccountReviewed($this->id, $this->number, $this->actor_id));
+
+        return $unused;
+    }
+
+    /**
+     * Puts a renewed sign-in in the place of the one it was renewed from; refused when the account holds another by now.
+     */
+    public function renewSignIn(RenewSignInData $data): void
+    {
+        $this->assertHoldsSignIn($data->previousReference);
+
+        $this->secret_reference = $data->reference;
+
+        $this->save();
+
+        $this->raise(new IntegrationAccountRenewed($this->id, $this->number, $this->actor_id));
+    }
 
     /**
      * Gives the account a new one-time code when it still waits and the code it had ran out; nothing otherwise.
@@ -486,6 +588,30 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     }
 
     /**
+     * The name the sign-in of a described service is sealed under before its account is made.
+     */
+    public static function describedSecretOwner(string $actorId, string $accountId): string
+    {
+        return "{$actorId}|".self::describedProviderOf($accountId);
+    }
+
+    /**
+     * The service its owner described; refused for an account of a service with a file in the journal.
+     */
+    public function describedDefinition(): IntegrationDefinitionData
+    {
+        return $this->definition->getOrThrow(IntegrationAccountRefused::unavailable());
+    }
+
+    /**
+     * The address the described service answers at.
+     */
+    public function describedAddress(): string
+    {
+        return $this->describedDefinition()->destination;
+    }
+
+    /**
      * The service the account was connected under, as its checked file offers it now; none when the file is gone or
      * now connects somewhere else.
      *
@@ -496,6 +622,30 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         $services = Container::getInstance()->make(IntegrationRegistry::class);
 
         return $services->find($this->provider)->filter($this->isGrantedFor(...));
+    }
+
+    /**
+     * The action of the described service the reference names, with what its request needs; none when it changed since.
+     *
+     * @param  ActionReference  $reference
+     * @param  bool  $needsApproval  whether the owner allows each request; always for an action that does more than read
+     * @return Option<OfferedAction>
+     */
+    public function offer(ActionReference $reference, bool $needsApproval): Option
+    {
+        $definition = $this->describedDefinition();
+
+        return $definition->find($reference->key, $reference->version)->map(
+            fn (IntegrationActionData $action): OfferedAction => new OfferedAction(
+                $this->id,
+                $this->service_name,
+                $definition,
+                $action,
+                Option::fromOption($this->secret_reference),
+                $this->secretOwner(),
+                $needsApproval || ! $action->isRead,
+            ),
+        );
     }
 
     /**
@@ -511,6 +661,10 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
      */
     public function readiness(): IntegrationReadiness
     {
+        if ($this->definition->isDefined()) {
+            return IntegrationReadiness::Ready;
+        }
+
         foreach ($this->approvedService() as $service) {
             return $this->readinessUnder($service);
         }
@@ -708,7 +862,71 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         }
     }
 
+    /**
+     * Refuses a change made on another version of the account than it has now.
+     */
+    public function assertVersion(int $version): void
+    {
+        if ($this->version !== $version) {
+            throw IntegrationAccountRefused::approvalChanged();
+        }
+    }
+
+    /**
+     * Refuses when the account signs in with another sign-in than the one the reference names.
+     */
+    private function assertHoldsSignIn(string $reference): void
+    {
+        if (! $this->secret_reference->isSameAs(new Some($reference))) {
+            throw IntegrationAccountRefused::approvalChanged();
+        }
+    }
+
+    /**
+     * Refuses a service at another address, or with another way to sign in, that brings no sign-in of its own.
+     */
+    private static function assertKeepsSignIn(
+        IntegrationDefinitionData $previous,
+        IntegrationDefinitionData $next,
+    ): void {
+        if ($next->signIn !== [] && ! $next->signsInAs($previous)) {
+            throw ServiceDraftRefused::signInMissing();
+        }
+    }
+
     // ----------[ Internals ]----------
+
+    /**
+     * The key of the service the account with the id describes.
+     */
+    private static function describedProviderOf(string $accountId): string
+    {
+        return self::DESCRIBED.$accountId;
+    }
+
+    /**
+     * Takes over the new sign-in, or drops the one there is when the service needs none any more; gives back the
+     * reference that is no longer used.
+     *
+     * @param  SealedIntegration  $sealed
+     * @return Option<string>
+     */
+    private function replaceSignIn(SealedIntegration $sealed): Option
+    {
+        if ($sealed->keepsSignIn()) {
+            return new None();
+        }
+
+        $unused = Option::fromOption($this->secret_reference);
+
+        $this->secret_reference->clear();
+
+        foreach ($sealed->signInReference as $reference) {
+            $this->secret_reference = $reference;
+        }
+
+        return $unused;
+    }
 
     /**
      * Whether it is connected.
@@ -812,6 +1030,10 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
      */
     private function nameOfService(): string
     {
+        foreach ($this->name as $name) {
+            return $name;
+        }
+
         $services = Container::getInstance()->make(IntegrationRegistry::class);
 
         return $services->find($this->provider)->map(self::nameOf(...))->getOrElse($this->provider);
@@ -897,6 +1119,17 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     protected function forActor(Builder $query, string $actorId): void
     {
         $query->where('actor_id', $actorId);
+    }
+
+    /**
+     * Limits the query to the accounts of a service their owner described, by its name.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function described(Builder $query): void
+    {
+        $query->whereNotNull('definition')->orderBy('name')->orderBy('number');
     }
 
     /**

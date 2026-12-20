@@ -10,6 +10,7 @@ use App\Mcp\Contracts\ToolIndex;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\UpdateProfileData;
+use Domain\Profiles\Support\ProfileGrantRegistry;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -23,9 +24,10 @@ final class ProfileFormRequest extends FormRequest
      *
      * @param  AccountProviderRegistry  $providers
      * @param  ToolIndex  $tools
+     * @param  ProfileGrantRegistry  $grants
      * @return array<string, mixed>
      */
-    public function rules(AccountProviderRegistry $providers, ToolIndex $tools): array
+    public function rules(AccountProviderRegistry $providers, ToolIndex $tools, ProfileGrantRegistry $grants): array
     {
         $toolTypes = array_column(ToolType::cases(), 'value');
 
@@ -49,7 +51,28 @@ final class ProfileFormRequest extends FormRequest
             'requirements' => ['array'],
             'requirements.*.name' => ['required', 'string', 'max:60'],
             'requirements.*.command' => ['required', 'string', 'max:500'],
+            ...self::grantRules($grants),
         ];
+    }
+
+    /**
+     * What can be chosen of each grant.
+     *
+     * @param  ProfileGrantRegistry  $grants
+     * @return array<string, mixed>
+     */
+    private static function grantRules(ProfileGrantRegistry $grants): array
+    {
+        $rules = [];
+
+        foreach ($grants->all() as $key => $grant) {
+            $values = array_column($grant->options(), 'value');
+
+            $rules[$key] = ['array'];
+            $rules["{$key}.*"] = [Rule::in($values)];
+        }
+
+        return $rules;
     }
 
     /**
@@ -97,6 +120,7 @@ final class ProfileFormRequest extends FormRequest
     private function access(): ProfileAccessData
     {
         $lines = $this->string('folders')->explode("\n");
+        $grantKeys = array_keys($this->container->make(ProfileGrantRegistry::class)->all());
 
         return ProfileAccessData::from([
             'tools' => $this->array('tools'),
@@ -104,6 +128,7 @@ final class ProfileFormRequest extends FormRequest
             'folders' => $lines->all(),
             'canDispatchSubagents' => $this->boolean('canDispatchSubagents'),
             'canDispatchNativeSubagents' => $this->boolean('canDispatchNativeSubagents'),
+            'grants' => array_filter($this->only($grantKeys)),
         ]);
     }
 }

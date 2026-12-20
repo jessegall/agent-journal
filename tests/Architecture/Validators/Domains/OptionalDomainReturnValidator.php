@@ -17,7 +17,7 @@ use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * A class marked for an optional domain whose handle method gives something back: the bus leaves it out while that
- * domain is off, so no caller may depend on its answer. Each fault is "location<TAB>Class::handle()".
+ * domain is off, so no caller may depend on its answer. A tool may: no agent is offered one that is left out. Each fault is "location<TAB>Class::handle()".
  *
  * @extends CodeValidator<string>
  */
@@ -34,6 +34,11 @@ final readonly class OptionalDomainReturnValidator extends CodeValidator
     private const string METHOD = 'handle';
 
     /**
+     * How the name of every MCP tool ends.
+     */
+    private const string TOOL = 'Tool';
+
+    /**
      * The nothing.
      */
     private const string NOTHING = 'void';
@@ -46,7 +51,7 @@ final readonly class OptionalDomainReturnValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'optional-domain-returns:1';
+        return 'optional-domain-returns:2';
     }
 
     /**
@@ -88,12 +93,12 @@ final readonly class OptionalDomainReturnValidator extends CodeValidator
     }
 
     /**
-     * Whether the class carries the attribute that marks it for an optional domain.
+     * Whether the class is marked for an optional domain, and is no tool.
      */
     private static function isMarked(Class_ $class): bool
     {
         foreach ($class->attrGroups as $group) {
-            if (array_any($group->attrs, self::isMark(...))) {
+            if (array_any($group->attrs, self::isMark(...)) && ! str_ends_with((string) $class->name, self::TOOL)) {
                 return true;
             }
         }
@@ -122,7 +127,7 @@ final readonly class OptionalDomainReturnValidator extends CodeValidator
     // ----------[ Tests ]----------
 
     /**
-     * A marked class whose handle returns a value is found; a marked one returning void and an unmarked one are not.
+     * A marked class whose handle returns a value is found; a tool, a marked one returning void and an unmarked one are not.
      */
     #[Override]
     public function tests(): CodeValidatorTestCase

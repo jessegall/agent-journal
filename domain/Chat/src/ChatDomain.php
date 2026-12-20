@@ -33,6 +33,7 @@ use Domain\Chat\Commands\UndockItems\UndockItemsCommand;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Commands\WriteChatMark\WriteChatMarkCommand;
+use Domain\Chat\Data\ComposerPropsData;
 use Domain\Chat\Data\FloatingDockItemsPropsData;
 use Domain\Chat\Http\CommandCard;
 use Domain\Chat\Http\Menus\AgentChatMenuExtension;
@@ -239,6 +240,6 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
     #[Override]
     public function sharedProps(): array
     {
-        return [FloatingDockItemsPropsData::from([])];
+        return [FloatingDockItemsPropsData::from([]), ComposerPropsData::from([])];
     }
 }

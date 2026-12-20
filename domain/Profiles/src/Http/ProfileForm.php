@@ -20,6 +20,7 @@ use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\ProfileRequirementData;
 use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Support\ProfileGrantRegistry;
 use Domain\Profiles\Support\ProfileStartFieldFactory;
 use Illuminate\Support\Str;
 
@@ -28,7 +29,11 @@ use Illuminate\Support\Str;
  */
 final readonly class ProfileForm
 {
-    public function __construct(private InstructionComposer $composer, private ToolIndex $tools) {}
+    public function __construct(
+        private InstructionComposer $composer,
+        private ToolIndex $tools,
+        private ProfileGrantRegistry $grants,
+    ) {}
 
     /**
      * The form of a new profile.
@@ -232,7 +237,42 @@ final readonly class ProfileForm
                 __('profiles.form.native_dispatch_hint'),
                 new Some('canDispatchSubagents'),
             ),
+            ...$this->grantFields($access),
         ];
+    }
+
+    /**
+     * One field for each grant that has something to choose, with what is chosen of it and still there.
+     *
+     * @param  ProfileAccessData  $access
+     * @return list<CreationFieldData>
+     */
+    private function grantFields(ProfileAccessData $access): array
+    {
+        $fields = [];
+
+        foreach ($this->grants->all() as $key => $grant) {
+            $options = $grant->options();
+
+            if ($options === []) {
+                continue;
+            }
+
+            $values = array_column($options, 'value');
+            $chosen = array_values(array_intersect($access->chosenOf($key), $values));
+            $hint = new Some($grant->hint());
+
+            $fields[] = CreationFieldData::choices(
+                $key,
+                $grant->label(),
+                $grant->emptyText(),
+                $options,
+                $chosen,
+                $hint,
+            );
+        }
+
+        return $fields;
     }
 
     /**

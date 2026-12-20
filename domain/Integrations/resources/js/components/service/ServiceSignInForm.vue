@@ -1,0 +1,94 @@
+<script setup lang="ts">
+import ServiceForm from "./ServiceForm.vue";
+import StepButtons from "@components/layout/StepButtons.vue";
+import { useForm } from "@inertiajs/vue3";
+import { computed } from "vue";
+import GhostButton from "@components/button/GhostButton.vue";
+import PrimaryButton from "@components/button/PrimaryButton.vue";
+import SecondaryButton from "@components/button/SecondaryButton.vue";
+import Field from "@components/form/Field.vue";
+import FieldNote from "@components/form/FieldNote.vue";
+import Select from "@components/form/Select.vue";
+import type { ServiceSignInFormData } from "@generated/types/integrations";
+
+/**
+ * Signs a service in: on its own page, or with the values of one of its ways. What is typed is never kept by the browser.
+ */
+
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    signInForm: ServiceSignInFormData;
+}>();
+
+defineOptions({
+    inheritAttrs: false,
+});
+
+// ----------[ State ]----------
+
+const form = useForm({
+    choice: props.signInForm.ways[0]?.key ?? "",
+    values: {} as Record<string, string>,
+}).dontRemember("values");
+
+const page = useForm({});
+
+// ----------[ Computed ]----------
+
+const ways = computed(() => props.signInForm.ways.map((offered) => ({ value: offered.key, label: offered.label })));
+const way = computed(() => props.signInForm.ways.find((offered) => offered.key === form.choice));
+const isFilled = computed(() => way.value?.fields.every((field) => form.values[field.name]) ?? false);
+
+// ----------[ Methods ]----------
+
+function store(): void {
+    form.post(props.signInForm.storeHref, {
+        only: ["errors"],
+        preserveScroll: true,
+        preserveState: true,
+        onFinish: () => form.reset("values"),
+    });
+}
+
+function skip(): void {
+    form.transform(() => ({ choice: "", values: {} })).post(props.signInForm.storeHref, {
+        only: ["errors"],
+        preserveScroll: true,
+        preserveState: true,
+    });
+}
+
+function openPage(): void {
+    page.post(props.signInForm.pageHref, { preserveState: true });
+}
+</script>
+
+<template>
+    <ServiceForm class="p-4" :line="signInForm.line" data-service-sign-in-form @submit="store">
+        <template v-if="signInForm.pageLabel">
+            <SecondaryButton class="self-start" :pending="page.processing" data-service-sign-in-page @click="openPage">
+                {{ signInForm.pageLabel }}
+            </SecondaryButton>
+        </template>
+        <template v-if="signInForm.ways.length > 1">
+            <Field v-slot="{ id }" :label="signInForm.wayLabel">
+                <Select :id="id" v-model="form.choice" :options="ways" :aria-label="signInForm.wayLabel" />
+            </Field>
+        </template>
+        <template v-for="field in way?.fields" :key="field.name">
+            <Field v-model="form.values[field.name]" :label="field.label" :secret="field.isSecret" @submit="store" />
+        </template>
+        <template v-if="form.errors.values">
+            <FieldNote tone="error" role="alert">{{ form.errors.values }}</FieldNote>
+        </template>
+        <StepButtons class="ml-auto">
+            <template v-if="signInForm.skipLabel">
+                <GhostButton data-service-sign-in-skip @click="skip">{{ signInForm.skipLabel }}</GhostButton>
+            </template>
+            <PrimaryButton :pending="form.processing" :disabled="!isFilled" data-service-sign-in-submit @click="store">
+                {{ signInForm.submit }}
+            </PrimaryButton>
+        </StepButtons>
+    </ServiceForm>
+</template>

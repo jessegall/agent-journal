@@ -14,7 +14,15 @@ use Override;
  */
 final readonly class PrivateHttpClient implements Contracts\PrivateHttpClient
 {
-    public function __construct(private Factory $http) {}
+    /**
+     * The most seconds it takes to reach an address.
+     */
+    private const int CONNECT_SECONDS_LIMIT = 5;
+
+    public function __construct(
+        private Factory $http,
+        private Contracts\DnsHostResolver $hosts,
+    ) {}
 
     #[Override]
     public function request(): PendingRequest
@@ -23,11 +31,18 @@ final readonly class PrivateHttpClient implements Contracts\PrivateHttpClient
     }
 
     #[Override]
-    public function toPublicLink(PublicLink $link): PendingRequest
+    public function toPublicUrl(string $url, ResponseSizeLimit $limit, int $seconds): PendingRequest
     {
+        $startedAt = hrtime(true);
+        $link = PublicLink::of($url, $this->hosts);
+        $resolvingSeconds = (hrtime(true) - $startedAt) / 1_000_000_000;
+
         return $this->request()->setHandler(new CurlHandler())->baseUrl($link->url)->withOptions([
             'verify' => true,
             'proxy' => ['no' => ['*']],
+            'progress' => $limit,
+            'connect_timeout' => self::CONNECT_SECONDS_LIMIT,
+            'timeout' => max(1, $seconds - $resolvingSeconds),
             'curl' => [
                 CURLOPT_RESOLVE => [$link->pinned()],
                 CURLOPT_FRESH_CONNECT => true,

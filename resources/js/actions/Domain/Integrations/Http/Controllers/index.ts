@@ -5,6 +5,11 @@ import RelayGitController from './RelayGitController'
 import UpdateIntegrationAccountController from './UpdateIntegrationAccountController'
 import RenewIntegrationAccountController from './RenewIntegrationAccountController'
 import StoreIntegrationTokenController from './StoreIntegrationTokenController'
+import ReadServiceController from './ReadServiceController'
+import StoreServiceSignInController from './StoreServiceSignInController'
+import StartRemoteSignInController from './StartRemoteSignInController'
+import SaveServiceController from './SaveServiceController'
+import FinishRemoteSignInController from './FinishRemoteSignInController'
 import ConnectGithubTokenSetupController from './ConnectGithubTokenSetupController'
 import CreateRepositoryImportSetupController from './CreateRepositoryImportSetupController'
 import ChooseGithubAccountSetupController from './ChooseGithubAccountSetupController'
@@ -19,6 +24,11 @@ const Controllers = {
     UpdateIntegrationAccountController: Object.assign(UpdateIntegrationAccountController, UpdateIntegrationAccountController),
     RenewIntegrationAccountController: Object.assign(RenewIntegrationAccountController, RenewIntegrationAccountController),
     StoreIntegrationTokenController: Object.assign(StoreIntegrationTokenController, StoreIntegrationTokenController),
+    ReadServiceController: Object.assign(ReadServiceController, ReadServiceController),
+    StoreServiceSignInController: Object.assign(StoreServiceSignInController, StoreServiceSignInController),
+    StartRemoteSignInController: Object.assign(StartRemoteSignInController, StartRemoteSignInController),
+    SaveServiceController: Object.assign(SaveServiceController, SaveServiceController),
+    FinishRemoteSignInController: Object.assign(FinishRemoteSignInController, FinishRemoteSignInController),
     ConnectGithubTokenSetupController: Object.assign(ConnectGithubTokenSetupController, ConnectGithubTokenSetupController),
     CreateRepositoryImportSetupController: Object.assign(CreateRepositoryImportSetupController, CreateRepositoryImportSetupController),
     ChooseGithubAccountSetupController: Object.assign(ChooseGithubAccountSetupController, ChooseGithubAccountSetupController),

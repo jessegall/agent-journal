@@ -1,4 +1,5 @@
 import Chat from './Chat'
+import Secrets from './Secrets'
 import Notifications from './Notifications'
 import Projects from './Projects'
 import Integrations from './Integrations'
@@ -10,6 +11,7 @@ import Autofill from './Autofill'
 
 const Domain = {
     Chat: Object.assign(Chat, Chat),
+    Secrets: Object.assign(Secrets, Secrets),
     Notifications: Object.assign(Notifications, Notifications),
     Projects: Object.assign(Projects, Projects),
     Integrations: Object.assign(Integrations, Integrations),

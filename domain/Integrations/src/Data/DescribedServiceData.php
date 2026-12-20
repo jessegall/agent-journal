@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Data;
+
+use App\Engine\Data\CommandData;
+use App\Engine\Options\Option;
+use SensitiveParameter;
+use Spatie\LaravelData\Attributes\Validation\Filled;
+use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
+
+/**
+ * A service as its owner reviewed it in the dialog, ready to save: for a new account, or for the version of the account
+ * it replaces.
+ */
+final class DescribedServiceData extends CommandData
+{
+    /**
+     * @param  string  $accountId
+     * @param  string  $name
+     * @param  IntegrationDefinitionData  $definition
+     * @param  Option<SavedSignInData>  $signIn  none for a public service, and for one that keeps the sign-in it has
+     * @param  int  $version  the version of the account it replaces
+     */
+    public function __construct(
+        #[Ulid]
+        public readonly string $accountId,
+        #[Filled, Max(80)]
+        public readonly string $name,
+        public readonly IntegrationDefinitionData $definition,
+        #[SensitiveParameter]
+        public readonly Option $signIn,
+        public readonly int $version = 1,
+    ) {}
+
+    /**
+     * Whether a request to the service needs a sign-in.
+     */
+    public function signsIn(): bool
+    {
+        return $this->definition->signIn !== [];
+    }
+}

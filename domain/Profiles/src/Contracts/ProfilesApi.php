@@ -28,6 +28,17 @@ interface ProfilesApi extends ResourceApi
     public function journalDispatchRefusal(string $actorId): Option;
 
     /**
+     * What the agent's profile allows of the grant with the key, for use with the journal tool; empty when it allows none,
+     * refuses the tool, or the agent has no profile.
+     *
+     * @param  string  $actorId
+     * @param  string  $key
+     * @param  string  $journalTool
+     * @return list<string>
+     */
+    public function grantedValues(string $actorId, string $key, string $journalTool): array;
+
+    /**
      * Puts the agent on the profile, in place of the one it had; refused for a hidden profile.
      */
     public function addAgent(string $profileId, string $actorId): void;

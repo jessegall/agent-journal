@@ -9,6 +9,7 @@ const post = vi.fn();
 vi.mock("@inertiajs/vue3", () => ({
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
     router: {},
+    usePage: () => ({ props: {} }),
     useForm: (data: Record<string, unknown>) => reactive({ ...data, errors: {}, processing: false, post }),
 }));
 

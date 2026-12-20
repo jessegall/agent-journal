@@ -1,0 +1,102 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Exceptions;
+
+use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use Domain\Integrations\Enums\IntegrationChangeStatus;
+use Throwable;
+
+/**
+ * Thrown when an agent cannot do an action of a service. Its message says what the agent can do about it, and never what
+ * the service answered.
+ */
+final class ActionRefused extends DomainRefusal
+{
+    /**
+     * What each refusal says about a change that was on its way; every other one means that nothing was done.
+     */
+    private const array OUTCOMES = [
+        'action.unreachable' => IntegrationChangeStatus::Unknown,
+        'action.unsafe_output' => IntegrationChangeStatus::Sent,
+    ];
+
+    /**
+     * What came of a change that ended with this refusal.
+     */
+    public function outcome(): IntegrationChangeStatus
+    {
+        return self::OUTCOMES[$this->refusal] ?? IntegrationChangeStatus::NotSent;
+    }
+
+    /**
+     * An action that is not offered to the agent: unknown, changed since, switched off or of a service that is gone.
+     */
+    public static function unavailable(): self
+    {
+        return new self('action.unavailable', __('integrations.action_refused.unavailable'));
+    }
+
+    /**
+     * An argument that is missing, unknown or does not fit.
+     *
+     * @param  list<array-key>  $path  the names that lead to it
+     * @return self
+     */
+    public static function argument(array $path): self
+    {
+        return new self('action.argument', __('integrations.action_refused.argument', ['name' => implode('.', $path)]));
+    }
+
+    /**
+     * A service that does not answer, or not in time.
+     *
+     * @param  Option<Throwable>|Throwable  $cause
+     * @return self
+     */
+    public static function unreachable(Option|Throwable $cause = new None()): self
+    {
+        return new self('action.unreachable', __('integrations.action_refused.unreachable'), previous: $cause);
+    }
+
+    /**
+     * A service that wants the journal to wait.
+     */
+    public static function throttled(): self
+    {
+        return new self('action.throttled', __('integrations.action_refused.throttled'));
+    }
+
+    /**
+     * A service that no longer accepts the saved sign-in.
+     *
+     * @param  Option<Throwable>|Throwable  $cause
+     * @return self
+     */
+    public static function signedOut(Option|Throwable $cause = new None()): self
+    {
+        return new self('action.signed_out', __('integrations.action_refused.signed_out'), previous: $cause);
+    }
+
+    /**
+     * An answer the journal holds back: too large, not a text, or with something in it that looks like a key.
+     */
+    public static function unsafeOutput(): self
+    {
+        return new self('action.unsafe_output', __('integrations.action_refused.unsafe_output'));
+    }
+
+    /**
+     * An address that does not lead to the public internet.
+     *
+     * @param  Option<Throwable>|Throwable  $cause
+     * @return self
+     */
+    public static function notPublic(Option|Throwable $cause = new None()): self
+    {
+        return new self('action.not_public', __('integrations.action_refused.not_public'), previous: $cause);
+    }
+}

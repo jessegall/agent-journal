@@ -169,7 +169,7 @@ final class ResourceParameterWriter extends RefactorTool
      * @param  string|null  $name
      * @return Arg|null
      */
-    private static function argumentAt(array $arguments, int $position, string|null $name): Arg|null
+    private static function argumentAt(array $arguments, int $position, string|null $name = null): Arg|null
     {
         $named = array_find(
             $arguments,

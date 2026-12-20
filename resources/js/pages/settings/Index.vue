@@ -5,7 +5,7 @@ import BreadcrumbBack from "@components/navigation/BreadcrumbBack.vue";
 import PageHeader from "@components/reader/PageHeader.vue";
 import SectionNavigation from "@components/navigation/SectionNavigation.vue";
 import PagePanelLayout from "@layouts/PagePanelLayout.vue";
-import { pageComponent } from "@layouts/pageComponents";
+import PageComponent from "@components/layout/PageComponent.vue";
 import HeaderSearch from "./partials/HeaderSearch.vue";
 import { provideSettingList } from "./partials/settingList";
 import SectionHeader from "./partials/SectionHeader.vue";
@@ -130,7 +130,7 @@ function clearSearch(): void {
             </div>
         </div>
         <template v-if="panel.component" #panel>
-            <component :is="pageComponent(panel.component)" v-bind="$attrs" />
+            <PageComponent :named="panel.component" v-bind="$attrs" />
         </template>
     </PagePanelLayout>
 </template>
