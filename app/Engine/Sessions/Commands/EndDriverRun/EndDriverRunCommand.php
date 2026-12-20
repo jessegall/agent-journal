@@ -6,6 +6,8 @@ namespace App\Engine\Sessions\Commands\EndDriverRun;
 
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
 
 /**
@@ -15,8 +17,13 @@ use App\Engine\Sessions\Models\DriverRun;
  */
 final readonly class EndDriverRunCommand extends Command
 {
+    /**
+     * @param  string  $runId
+     * @param  Option<int>  $contextPercent  how full the program's context was at the end, when it reported that
+     */
     public function __construct(
         #[Target(DriverRun::class)]
         public string $runId,
+        public Option $contextPercent = new None(),
     ) {}
 }

@@ -4,6 +4,7 @@ import DriverMark from "@components/icon/DriverMark.vue";
 import IconTile from "@components/icon/IconTile.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import { translate } from "@shared/translate";
+import TextLink from "@components/text/TextLink.vue";
 import AccountAgents from "./AccountAgents.vue";
 import AccountFact from "./AccountFact.vue";
 import type { AccountCardData } from "@generated/types/agents";
@@ -23,7 +24,7 @@ defineProps<{
 
 <template>
     <article
-        class="grid min-w-0 content-start gap-3.5 rounded-[12px] border bg-bg p-3.5 transition-colors duration-500"
+        class="row-span-3 grid min-w-0 grid-rows-subgrid gap-3.5 rounded-[12px] border bg-bg p-3.5 transition-colors duration-500"
         :class="isMarked ? 'border-text-3' : 'border-border'"
         :aria-label="account.name"
         :data-context-menu="account.contextMenu?.mark"
@@ -42,17 +43,24 @@ defineProps<{
             </div>
             <span class="flex-none self-start pt-1.25 text-small text-text-3">{{ account.state }}</span>
         </header>
-        <template v-if="account.accountLimits">
-            <UsageLimits :usage="account.accountLimits" />
-        </template>
-        <div class="grid border-t border-line pt-2">
-            <AccountAgents :account="account" />
+        <div class="min-w-0">
+            <template v-if="account.accountLimits">
+                <UsageLimits :usage="account.accountLimits" />
+            </template>
+        </div>
+        <div class="grid content-start border-t border-line pt-2">
+            <AccountFact :label="translate('agents.frontend.account_card.agents')">
+                <TextLink variant="quiet" :href="account.agents.href">{{ account.agents.label }}</TextLink>
+            </AccountFact>
             <AccountFact :label="translate('agents.frontend.account_card.models')" :title="account.models">
                 {{ account.models }}
             </AccountFact>
             <AccountFact :label="translate('agents.frontend.account_card.this_week')">
                 {{ account.weeklyTokens }}
             </AccountFact>
+            <template v-if="account.workingAgents.length > 0">
+                <AccountAgents :account="account" />
+            </template>
         </div>
     </article>
 </template>

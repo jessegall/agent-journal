@@ -8,6 +8,8 @@ use App\Drivers\JsonLinesRun;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\Enums\PromptOutcome;
 use App\Engine\Drivers\PromptDelivery;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Generator;
 use Override;
@@ -89,6 +91,8 @@ final class StreamJsonRun extends JsonLinesRun
      */
     private function readUntil(StreamJsonEventType $type): void
     {
+        $newestMessage = None::create();
+
         foreach ($this->eventsUntil($type) as $event) {
             if ($event->isWriting()) {
                 $this->passOn($event);
@@ -102,12 +106,16 @@ final class StreamJsonRun extends JsonLinesRun
                 $this->events->addUsageLimits($event->usageLimits());
             }
 
+            if ($event->isAgentSpeaking()) {
+                $newestMessage = new Some($event);
+            }
+
             if ($event->isAssistant()) {
                 $this->deliverTexts($event);
             }
 
             if ($event->isResult()) {
-                $this->deliverResult($event);
+                $this->deliverResult($event, $newestMessage);
             }
         }
     }
@@ -162,13 +170,21 @@ final class StreamJsonRun extends JsonLinesRun
     }
 
     /**
-     * Delivers the result event as the turn's completed or failed output.
+     * Delivers the result event as the turn's completed or failed output, with what the turn used.
+     *
+     * @param  StreamJsonEvent  $event
+     * @param  Option<StreamJsonEvent>  $newestMessage  what the agent said last in the turn
+     * @return void
      */
-    private function deliverResult(StreamJsonEvent $event): void
+    private function deliverResult(StreamJsonEvent $event, Option $newestMessage = new None()): void
     {
         $type = $event->isError() ? DriverOutputType::TurnFailed : DriverOutputType::TurnCompleted;
 
         $this->notifyTokens($event->usedTokens());
+
+        $newestMessage
+            ->flatMap(static fn (StreamJsonEvent $message): Option => $message->contextPercentIn($event))
+            ->forAll($this->events->fillContext(...));
 
         $this->deliver($type, $event->resultText());
     }

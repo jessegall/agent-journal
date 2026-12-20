@@ -68,7 +68,7 @@ final class StreamJsonDriverTest extends EngineTestCase
         $this->assertSame([DriverTextType::Reply, 'apple'], $events->written[0]);
     }
 
-    public function test_the_subscription_of_the_account_and_how_much_of_its_limits_is_used_are_passed_on(): void
+    public function test_the_subscription_of_the_account_its_limits_and_the_context_are_passed_on(): void
     {
         $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json.jsonl'));
         $events = new EventRecorder();
@@ -82,6 +82,7 @@ final class StreamJsonDriverTest extends EngineTestCase
 
         $limit = $events->usageLimits[0][0];
 
+        $this->assertSame([2], $events->contextPercents);
         $this->assertSame(['Max'], $events->subscriptions);
         $this->assertSame([10080, 76, 1797109200], [$limit->windowMinutes, $limit->usedPercent, $limit->resetsAt->getTimestamp()]);
     }

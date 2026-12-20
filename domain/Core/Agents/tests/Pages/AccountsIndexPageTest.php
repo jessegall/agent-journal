@@ -115,7 +115,7 @@ final class AccountsIndexPageTest extends EngineTestCase
         $this->dispatch(new RecordAccountUsageCommand($accountId, RecordAccountUsageData::new(4_100_000)));
 
         $this->get('/accounts')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('accounts.0.agents.label', trans_choice('agents.account.agent_count', 2, ['working' => 1]))
+            ->where('accounts.0.agents.label', '2')
             ->where('accounts.0.agents.href', route('agents.account', $accountId))
             ->has('accounts.0.workingAgents', 1)
             ->where('accounts.0.workingAgents.0.label', $working->name)

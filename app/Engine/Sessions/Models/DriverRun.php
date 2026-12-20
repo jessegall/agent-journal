@@ -227,11 +227,16 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Ends the run: its token stops working, and its hook calls stay for what the agent did to be read.
+     * Ends the run: its token stops working, and its hook calls stay for what the agent did to be read. A context fill
+     * the program reported replaces the one its hook calls gave.
+     *
+     * @param  Option<int>  $contextPercent
+     * @return void
      */
-    public function end(): void
+    public function end(Option $contextPercent = new None()): void
     {
         $this->is_ended = true;
+        $this->context_percent = $contextPercent->orElse($this->context_percent);
 
         $this->save();
 

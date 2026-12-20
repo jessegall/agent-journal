@@ -8,7 +8,9 @@ use App\Drivers\JsonLine;
 use App\Engine\Drivers\Accounts\Data\UsageLimitData;
 use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Drivers\Enums\PromptOutcome;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 
 /**
  * One JSON-RPC message the Codex app server wrote, read through its own methods.
@@ -49,6 +51,11 @@ final readonly class AppServerMessage
      * The last tokens.
      */
     private const array LAST_TOKENS = ['params', 'tokenUsage', 'last', 'totalTokens'];
+
+    /**
+     * The size of the model's window in tokens.
+     */
+    private const array CONTEXT_WINDOW = ['params', 'tokenUsage', 'modelContextWindow'];
 
     /**
      * The thread id.
@@ -260,6 +267,23 @@ final readonly class AppServerMessage
     public function isUsageLimits(): bool
     {
         return $this->line->isTextAt(self::LIMITS_UPDATED, self::METHOD);
+    }
+
+    /**
+     * How full the context is after the thread's last model request, in percent of the model's window; none when the
+     * message names no window.
+     *
+     * @return Option<int>
+     */
+    public function contextPercent(): Option
+    {
+        $window = $this->line->number(...self::CONTEXT_WINDOW);
+
+        if ($window === 0) {
+            return None::create();
+        }
+
+        return new Some((int) round($this->lastTokens() / $window * 100));
     }
 
     /**

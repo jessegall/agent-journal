@@ -217,7 +217,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
 
             $collector->refusedStopTexts = $this->textsOfRefusedStops($runId);
         } finally {
-            $this->commands->dispatch(new EndDriverRunCommand($runId));
+            $this->commands->dispatch(new EndDriverRunCommand($runId, $collector->contextPercent));
         }
     }
 

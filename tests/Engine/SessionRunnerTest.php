@@ -106,6 +106,7 @@ final class SessionRunnerTest extends EngineTestCase
         $account = Account::query()->findOrFail($accountId);
 
         $this->assertSame(18818, $account->currentWeekTokens());
+        $this->assertSame(2, DriverRun::query()->sole()->context_percent->get());
         $this->assertSame('Max', $account->subscription->get());
         $this->assertSame(99, $account->usage_limits->toCollection()->sole()->usedPercent);
     }

@@ -7,7 +7,9 @@ namespace App\Drivers\Claude;
 use App\Drivers\JsonLine;
 use App\Engine\Drivers\Accounts\Data\UsageLimitData;
 use App\Engine\Drivers\Enums\DriverTextType;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Illuminate\Support\Str;
 
 /**
@@ -69,6 +71,21 @@ final readonly class StreamJsonEvent
         'cache_read_input_tokens',
         'output_tokens',
     ];
+
+    /**
+     * The model that wrote a message.
+     */
+    private const string MODEL = 'model';
+
+    /**
+     * What each model used in the turn, with the size of its window.
+     */
+    private const string MODEL_USAGE = 'modelUsage';
+
+    /**
+     * The size of a model's window in tokens.
+     */
+    private const string CONTEXT_WINDOW = 'contextWindow';
 
     /**
      * The origin type.
@@ -258,6 +275,43 @@ final readonly class StreamJsonEvent
         }
 
         return $limits;
+    }
+
+    /**
+     * Whether the event is the agent itself speaking, not a subagent of it.
+     */
+    public function isAgentSpeaking(): bool
+    {
+        return $this->isAssistant() && $this->line->text(self::SUBAGENT)->isEmpty();
+    }
+
+    /**
+     * How full the context is after this message of the agent, in percent of the window the turn's result names for its
+     * model; none for a result that names no window.
+     *
+     * @param  self  $result
+     * @return Option<int>
+     */
+    public function contextPercentIn(self $result): Option
+    {
+        $model = $this->line->text(self::MESSAGE, self::MODEL)->getOrElse(self::MODEL);
+        $window = $result->line->number(self::MODEL_USAGE, $model, self::CONTEXT_WINDOW);
+
+        if ($window === 0) {
+            return None::create();
+        }
+
+        return new Some((int) round($this->messageTokens() / $window * 100));
+    }
+
+    /**
+     * The tokens the context holds after this message: what was sent to the model and what it wrote.
+     */
+    private function messageTokens(): int
+    {
+        $counts = array_map($this->line->number(self::MESSAGE, self::USAGE, ?), self::USED_TOKENS);
+
+        return array_sum($counts);
     }
 
     /**

@@ -39,7 +39,7 @@ final class AccountCardData extends JournalData implements Contextual
      * @param  string  $line  the provider with the subscription, when it is known
      * @param  string  $state
      * @param  Option<AccountLimitsData>  $accountLimits  none while no limit was reported
-     * @param  PageLinkData  $agents  how many agents are on the account and work now, linking to them
+     * @param  PageLinkData  $agents  how many agents are on the account, linking to them
      * @param  list<PageLinkData>  $workingAgents
      * @param  string  $models
      * @param  string  $weeklyTokens
@@ -83,7 +83,7 @@ final class AccountCardData extends JournalData implements Contextual
             ->line(self::lineOf($account))
             ->state(self::stateOf($account))
             ->accountLimits(AccountLimitsData::ofAccount($account))
-            ->agents(self::agentsLinkOf($account, $agents->count(), $workingAgents->count()))
+            ->agents(self::agentsLinkOf($account, $agents->count()))
             ->workingAgents($workingAgents->map(self::agentLinkOf(...))->values()->all())
             ->models(implode(', ', $account->provider->modelNames()))
             ->weeklyTokens(self::weeklyTokensOf($account))
@@ -136,11 +136,11 @@ final class AccountCardData extends JournalData implements Contextual
     }
 
     /**
-     * The link to the agents on the account, saying how many there are and how many of them work now.
+     * The link to the agents on the account, saying how many there are.
      */
-    private static function agentsLinkOf(Account $account, int $count, int $workingCount): PageLinkData
+    private static function agentsLinkOf(Account $account, int $count): PageLinkData
     {
-        $label = trans_choice('agents.account.agent_count', $count, ['working' => $workingCount]);
+        $label = trans_choice('agents.account.agent_count', $count);
 
         return PageLinkData::of($label, route('agents.account', $account->id), false);
     }

@@ -40,6 +40,11 @@ interface DriverListener
     public function addTokens(int $tokens): void;
 
     /**
+     * Receives how full the context of the program is, in percent of its model's window.
+     */
+    public function fillContext(int $percent): void;
+
+    /**
      * Receives the name of the subscription the program's account is on.
      */
     public function nameSubscription(string $subscription): void;

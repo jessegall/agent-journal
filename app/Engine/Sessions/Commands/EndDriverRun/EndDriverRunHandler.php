@@ -14,8 +14,8 @@ final readonly class EndDriverRunHandler extends CommandHandler
     /**
      * Ends the driver run: its token stops working and its hook calls stay.
      */
-    public function handle(DriverRun $run): void
+    public function handle(EndDriverRunCommand $command, DriverRun $run): void
     {
-        $run->end();
+        $run->end($command->contextPercent);
     }
 }

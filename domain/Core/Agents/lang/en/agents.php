@@ -10,7 +10,7 @@ return [
 
     // ----------[ Account ]----------
 
-    'account.agent_count' => '{0} None|{1} :working working, 1 in all|[2,*] :working working, :count in all',
+    'account.agent_count' => '{0} None|[1,*] :count',
     'account.local' => 'On your own machine',
     'account.subscription_line' => ':provider · :subscription plan',
     'account.removal_of.with_confirm' => 'Delete :label? :consequence',
@@ -27,7 +27,7 @@ return [
 
     // ----------[ Accounts ]----------
 
-    'accounts.add_line' => 'Claude or Codex, with a plan or an API key',
+    'accounts.add_line' => 'Claude or Codex',
     'accounts.way_line' => 'Sign in with a Claude or Codex account.',
     'accounts.title' => 'Accounts',
 

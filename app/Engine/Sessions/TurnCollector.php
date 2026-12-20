@@ -59,6 +59,13 @@ final class TurnCollector implements DriverListener
     public private(set) array $usageLimits = [];
 
     /**
+     * How full the program's context is, in percent, once the program reported it.
+     *
+     * @var Option<int>
+     */
+    public private(set) Option $contextPercent;
+
+    /**
      * The run the turn works in, once it is opened.
      *
      * @var Option<RunOrigin>
@@ -78,6 +85,7 @@ final class TurnCollector implements DriverListener
         $this->texts = None::create();
         $this->finalText = None::create();
         $this->subscription = None::create();
+        $this->contextPercent = None::create();
     }
 
     /**
@@ -140,6 +148,15 @@ final class TurnCollector implements DriverListener
     public function addTokens(int $tokens): void
     {
         $this->usedTokens += $tokens;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function fillContext(int $percent): void
+    {
+        $this->contextPercent = new Some($percent);
     }
 
     /**
