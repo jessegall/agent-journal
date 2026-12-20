@@ -33,6 +33,7 @@ final class IndexDocumentsTool extends IndexTool
         return [
             'document' => $record->number,
             'title' => $record->title,
+            'abstract' => $record->abstract,
             'status' => $record->status->value,
         ];
     }

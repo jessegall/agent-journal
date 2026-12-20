@@ -64,7 +64,7 @@ const pillCloseClass = computed(() => {
         return "flex h-7 items-center pr-1";
     }
 
-    return "absolute top-0 right-0 flex h-7 w-[34px] items-center justify-end bg-linear-to-r from-transparent to-hover to-30% pr-[7px] opacity-0 group-focus-within/tab:opacity-100 group-hover/tab:opacity-100";
+    return "absolute top-0 right-0 flex h-7 w-[34px] rounded-r-[inherit] items-center justify-end bg-linear-to-r from-transparent to-hover to-30% pr-[7px] opacity-0 group-focus-within/tab:opacity-100 group-hover/tab:opacity-100";
 });
 
 const look = computed(() => {

@@ -1,7 +1,18 @@
 #!/bin/sh
-# Claude's status line: keeps how full the session's context is, as Claude reports it against the window the user set,
-# where the hook relay reads it.
+# Claude's status line: keeps how full the session's context is and how much of the subscription is used, as Claude
+# reports them, where the hook relay reads them.
 set -eu
+
+# The percent and the window of the context, and each limit of the subscription with the length of its window.
+REPORT='{
+    percent: .context_window.used_percentage,
+    window: .context_window.context_window_size,
+    limits: [
+        (.rate_limits.five_hour // empty | . + {minutes: 300}),
+        (.rate_limits.seven_day // empty | . + {minutes: 10080})
+        | select(.resets_at) | {window_minutes: .minutes, used_percent: .used_percentage, resets_at}
+    ]
+}'
 
 main() {
     local input session folder
@@ -10,8 +21,7 @@ main() {
     [ -n "$session" ] || return 0
     folder=$(find_context_folder)
     mkdir -p "$folder"
-    printf '%s' "$input" | jq -c '{percent: .context_window.used_percentage, window: .context_window.context_window_size}' \
-        > "$folder/$session.json"
+    printf '%s' "$input" | jq -c "$REPORT" > "$folder/$session.json"
 }
 
 # The folder the hook relay reads a session's window from.

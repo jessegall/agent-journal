@@ -6,11 +6,12 @@ namespace Domain\Chat\Http\Layouts;
 
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\Contracts\ReloadSignalReader;
+use App\Engine\Records\Events\LinkEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\PageNoticeData;
-use Domain\Chat\Http\Resolvers\DockedRecordItemsDataResolver;
+use Domain\Chat\Http\Resolvers\PanelRecordItemsDataResolver;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
@@ -19,27 +20,28 @@ use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
 /**
- * A tab beside a chat that a domain adds for its records: it lists the records of the domain docked in the chat, and
+ * A tab beside a chat that a domain adds for its records: it lists the records of the domain the chat used, and
  * each opens in the panel on the domain's record page.
  */
 abstract class ChatRecordsPanelPageLayout extends ChatPanelPageLayout
 {
     /**
-     * The records of the tab's type docked in the chat, in the order the dock shows them.
+     * The records of the tab's type the chat used.
      *
      * @var list<ListPageItemData>
      */
     #[Computed]
     #[DataCollectionOf(ListPageItemData::class)]
     public LiveProp|array $items {
-        get => DataResolver::liveReadOf($this->dockedItems->resolve(...), [
+        get => DataResolver::liveReadOf($this->recordItems->resolve(...), [
             ...ChatPageLayout::CONVERSATION_EVENTS,
+            LinkEvent::class,
             ...$this->reloadSignals->signalsOf(static::recordClass()),
         ]);
     }
 
-    #[Hidden, FromContainer(DockedRecordItemsDataResolver::class)]
-    public DockedRecordItemsDataResolver $dockedItems;
+    #[Hidden, FromContainer(PanelRecordItemsDataResolver::class)]
+    public PanelRecordItemsDataResolver $recordItems;
 
     #[Hidden, FromContainer(ReloadSignalReader::class)]
     public ReloadSignalReader $reloadSignals;
@@ -59,7 +61,7 @@ abstract class ChatRecordsPanelPageLayout extends ChatPanelPageLayout
     abstract public static function recordPage(): string;
 
     /**
-     * The title of the tab while no record of its type is docked in the chat.
+     * The title of the tab while it lists nothing.
      */
     abstract public static function emptyNoticeTitle(): string;
 

@@ -13,7 +13,9 @@ use App\Engine\Options\ClearableOption;
 use App\Http\Data\ReaderLineData;
 use Domain\Documents\Models\Concerns\Api\DocumentRevisionRelationApi;
 use Domain\Documents\Resources\DocumentRevisionResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
@@ -125,5 +127,19 @@ final class DocumentRevision extends ChildModel
         ]);
 
         return ReaderLineData::linkingTo($text, $note, $href);
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Limits the query to the revisions any of the actors saved.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $actorIds
+     */
+    #[Scope]
+    protected function forActorIds(Builder $query, array $actorIds): void
+    {
+        $query->whereIn('actor_id', $actorIds);
     }
 }

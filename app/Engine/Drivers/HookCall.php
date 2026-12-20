@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers;
 
+use App\Engine\Drivers\Accounts\Data\RecordUsageLimitsData;
+use App\Engine\Drivers\Accounts\Data\UsageLimitData;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\States\Enums\HookType;
+use Spatie\LaravelData\Optional;
 
 /**
  * A hook a driver called: its event, such as PreToolUse, the tool it is about when it is about one, the shell command
@@ -30,6 +33,16 @@ final readonly class HookCall
      * The context percent.
      */
     private const string CONTEXT_PERCENT = 'journal_context_percent';
+
+    /**
+     * The payload keys the hook relay adds with what the driver reported of the subscription.
+     */
+    private const string SUBSCRIPTION = 'journal_subscription';
+
+    /**
+     * The limits of the subscription.
+     */
+    private const string USAGE_LIMITS = 'journal_usage_limits';
 
     /**
      * The payload key and value a session start carries when it follows a compaction.
@@ -180,6 +193,38 @@ final readonly class HookCall
         $tokenPercent = $this->tokenPercent();
 
         return $this->reportedPercent()->orElse($tokenPercent);
+    }
+
+    /**
+     * How much of the account's subscription is used, as the driver reported it when the agent stopped; none at any other
+     * moment, or without a report.
+     *
+     * @return Option<RecordUsageLimitsData>
+     */
+    public function usageReport(): Option
+    {
+        $limits = $this->payload[self::USAGE_LIMITS] ?? [];
+
+        if (! $this->isOf(HookType::StopRequested) || $limits === []) {
+            return None::create();
+        }
+
+        $subscription = Option::fromValue($this->payload[self::SUBSCRIPTION] ?? null)->getOrCall(Optional::create(...));
+
+        $usageLimits = array_values(array_map(self::usageLimitOf(...), $limits));
+
+        return new Some(RecordUsageLimitsData::new($usageLimits, $subscription));
+    }
+
+    /**
+     * One limit the hook relay read from the driver.
+     *
+     * @param  array{window_minutes: int, used_percent: float|int, resets_at: int}  $limit
+     * @return UsageLimitData
+     */
+    private static function usageLimitOf(array $limit): UsageLimitData
+    {
+        return UsageLimitData::ofReport($limit['window_minutes'], $limit['used_percent'], $limit['resets_at']);
     }
 
     /**

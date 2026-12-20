@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Search\Contracts;
 
+use App\Engine\Search\Dto\SearchQuery;
 use App\Engine\Search\SearchHit;
 
 /**
@@ -12,11 +13,17 @@ use App\Engine\Search\SearchHit;
 interface SearchProvider
 {
     /**
-     * The domain's records that hold the words, at most this many.
+     * The attributes that can be searched, by the type of their record; an attribute of the parts inside a record, such as
+     * the messages of a chat, is written messages.body.
      *
-     * @param  string  $words
-     * @param  int  $limit
+     * @return array<string, list<string>>
+     */
+    public function attributes(): array;
+
+    /**
+     * The domain's records that hold the words where the query looks, each with the places that hold them.
+     *
      * @return list<SearchHit>
      */
-    public function search(string $words, int $limit): array;
+    public function search(SearchQuery $query): array;
 }

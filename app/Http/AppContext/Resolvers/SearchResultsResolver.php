@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\AppContext\Resolvers;
 
+use App\Engine\Search\Dto\SearchQuery;
 use App\Engine\Search\Search;
 use App\Http\AppContext\SearchResultData;
 use App\Http\Pages\Contracts\PageResolver;
@@ -38,7 +39,7 @@ final readonly class SearchResultsResolver implements PageResolver
     public function resolve(): array
     {
         $words = $this->request->string(self::WORDS)->toString();
-        $hits = $this->search->find($words, self::LIMIT);
+        $hits = $this->search->find(new SearchQuery($words, self::LIMIT));
 
         $results = SearchResultData::collect($hits);
 

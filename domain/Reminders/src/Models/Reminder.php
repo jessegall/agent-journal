@@ -146,6 +146,15 @@ final class Reminder extends RootModel implements ActionableRecord, ListedRecord
      * {@inheritDoc}
      */
     #[Override]
+    public static function searchedAttributes(): array
+    {
+        return ['title'];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function searchHit(): SearchHit
     {
         return SearchHit::of($this, 'reminders.show', "#{$this->number} {$this->title}")->withLine($this->status->value);

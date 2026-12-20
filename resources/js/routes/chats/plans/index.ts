@@ -1,27 +1,27 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/chats/{inbox}/plans/{dock}'
+* @route '/chats/{inbox}/plans/{record}'
 */
-export const show = (args: { inbox: string | number, dock: string | number } | [inbox: string | number, dock: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+export const show = (args: { inbox: string | number, record: string | number } | [inbox: string | number, record: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: show.url(args, options),
     method: 'get',
 })
 
 show.definition = {
     methods: ["get","head"],
-    url: '/chats/{inbox}/plans/{dock}',
+    url: '/chats/{inbox}/plans/{record}',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/chats/{inbox}/plans/{dock}'
+* @route '/chats/{inbox}/plans/{record}'
 */
-show.url = (args: { inbox: string | number, dock: string | number } | [inbox: string | number, dock: string | number ], options?: RouteQueryOptions) => {
+show.url = (args: { inbox: string | number, record: string | number } | [inbox: string | number, record: string | number ], options?: RouteQueryOptions) => {
     if (Array.isArray(args)) {
         args = {
             inbox: args[0],
-            dock: args[1],
+            record: args[1],
         }
     }
 
@@ -29,29 +29,29 @@ show.url = (args: { inbox: string | number, dock: string | number } | [inbox: st
 
     const parsedArgs = {
         inbox: args.inbox,
-        dock: args.dock,
+        record: args.record,
     }
 
     return show.definition.url
             .replace('{inbox}', parsedArgs.inbox.toString())
-            .replace('{dock}', parsedArgs.dock.toString())
+            .replace('{record}', parsedArgs.record.toString())
             .replace(/\/+$/, '') + queryParams(options)
 }
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/chats/{inbox}/plans/{dock}'
+* @route '/chats/{inbox}/plans/{record}'
 */
-show.get = (args: { inbox: string | number, dock: string | number } | [inbox: string | number, dock: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+show.get = (args: { inbox: string | number, record: string | number } | [inbox: string | number, record: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: show.url(args, options),
     method: 'get',
 })
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/chats/{inbox}/plans/{dock}'
+* @route '/chats/{inbox}/plans/{record}'
 */
-show.head = (args: { inbox: string | number, dock: string | number } | [inbox: string | number, dock: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+show.head = (args: { inbox: string | number, record: string | number } | [inbox: string | number, record: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: show.url(args, options),
     method: 'head',
 })

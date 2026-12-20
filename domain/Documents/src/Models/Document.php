@@ -217,6 +217,15 @@ final class Document extends RootModel implements ActionableRecord, AddressedRec
      * {@inheritDoc}
      */
     #[Override]
+    public static function searchedAttributes(): array
+    {
+        return ['title', 'abstract', 'body'];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function searchHit(): SearchHit
     {
         return SearchHit::of($this, 'documents.show', "#{$this->number} {$this->title}")->withLine($this->status->value);
@@ -318,6 +327,31 @@ final class Document extends RootModel implements ActionableRecord, AddressedRec
     protected function withStatuses(Builder $query, DocumentStatus ...$statuses): void
     {
         $query->whereIn('status', $statuses);
+    }
+
+    /**
+     * Limits the documents to those with one of the numbers or one of the ids.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<int>  $numbers
+     * @param  list<string>  $ids
+     */
+    #[Scope]
+    protected function named(Builder $query, array $numbers, array $ids): void
+    {
+        $query->where(static fn (Builder $named) => $named->whereIn('number', $numbers)->orWhereIn('id', $ids));
+    }
+
+    /**
+     * Limits the documents to those one of the actors wrote or changed.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $actorIds
+     */
+    #[Scope]
+    protected function writtenBy(Builder $query, array $actorIds): void
+    {
+        $query->whereHas('revisions', static fn (Builder $revisions) => $revisions->forActorIds($actorIds));
     }
 
     /**

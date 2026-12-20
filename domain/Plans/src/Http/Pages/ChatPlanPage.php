@@ -16,7 +16,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[RequiresOptionalDomain(ChatDomain::class)]
-#[ChildAddress('plans/{dock}', 'chats.plans.show')]
+#[ChildAddress('plans/{record}', 'chats.plans.show')]
 final class ChatPlanPage extends ChatRecordPanelPageLayout
 {
     #[Override]

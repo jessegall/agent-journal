@@ -443,8 +443,12 @@ return [
     'mcp.tools.read_process.process.description' => 'The id of the process.',
     'mcp.tools.reset_setting.description' => 'Gives a setting its default back.',
     'mcp.tools.reset_setting.key.description' => 'The setting\'s key.',
-    'mcp.tools.search.description' => 'Finds the records of every domain that hold some words, each written type:id.',
-    'mcp.tools.search.words.description' => 'The words to find.',
+    'mcp.tools.search.attribute.description' => 'The one attribute of the type or record to look in. What can be searched: :attributes.',
+    'mcp.tools.search.description' => 'Finds words in every text of every record: titles, texts, messages of chats and more. Each result names the record as type:id and the places that hold the words, with their attribute and line number. Narrow it to one type, one attribute or one record.',
+    'mcp.tools.search.limit.description' => 'How many records to give at most, 20 when left out and never more than 100.',
+    'mcp.tools.search.record.description' => 'The one record to look inside, by its number or its id, such as document:12 or inbox:01J... Gives up to 50 places.',
+    'mcp.tools.search.type.description' => 'The one type of record to look in.',
+    'mcp.tools.search.words.description' => 'The words to find, as they stand in the text.',
     'mcp.tools.start_process.command.description' => 'The command as you would write it in the shell. It starts in your working folder.',
     'mcp.tools.start_process.description' => 'Starts a command that keeps running while you go on, such as a server, a build or a long test run. It answers at once with the id of the process: read what it prints with processes_read, wait for its end with agents_await and stop it with processes_stop.',
     'mcp.tools.start_process.name.description' => 'A few words on what it is, such as frontend test suite.',
@@ -1064,4 +1068,10 @@ return [
     'filters.system_log.all' => 'All',
     'filters.system_log.errors' => 'Errors',
     'filters.system_log.warnings' => 'Warnings',
+
+    // ----------[ Search Refused ]----------
+
+    'search_refused.attribute_without_type' => 'Name the type of record :attribute belongs to.',
+    'search_refused.unknown_attribute' => 'A :type has no :attribute to search. It has: :offered.',
+    'search_refused.unknown_type' => 'There is no :type to search. There are: :offered.',
 ];

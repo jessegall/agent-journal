@@ -173,8 +173,10 @@ public function assignMessage(Message $message): void
 - The name of a record type, such as `project`, is written once, in its domain's `recordTypes()`. Everyone else names the
   class: `RecordReference::to(Project::class, $id)`, or the subject class the domain offers. A name before a colon, in a
   constant or given to a `new RecordReference` is a fault (`RecordTypeNameValidator`).
-- A record that is searched by its own words implements `SearchableRecord`, which says how it shows as a hit, and its
-  domain gives `new ModelSearch(Task::class)`. Only a search that matches in another way extends `RecordSearch`.
+- A record that is searched implements `SearchableRecord`: `searchedAttributes()` names every text of it that is worth
+  finding, its name first, and a text of the parts inside it as `messages.body`; `searchHit()` says how it shows. Its
+  domain gives `new ModelSearch(Task::class)`, and the one search tool then finds it everywhere, by type, by attribute and
+  inside one record. Only a domain that searches in another way writes a `SearchProvider` of its own.
 - What every model shares comes from the engine, so a model declares only what differs: the `MatchesWords` scope finds
   rows by the column its `WORDS_COLUMN` names, and a status enum that `use StaysEnded` refuses a move once it has ended.
 - Every enum uses the engine's trait `ComparesSelf` and is compared only through it: `$status->is(TaskStatus::Open)`,

@@ -201,6 +201,15 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
      * {@inheritDoc}
      */
     #[Override]
+    public static function searchedAttributes(): array
+    {
+        return ['text'];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function searchHit(): SearchHit
     {
         return SearchHit::of($this, 'memories.show', "#{$this->number} {$this->text}")->withLine($this->status->value);

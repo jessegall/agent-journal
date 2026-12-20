@@ -144,6 +144,15 @@ final class Rule extends RootModel implements ActionableRecord, AddressedRecord,
      * {@inheritDoc}
      */
     #[Override]
+    public static function searchedAttributes(): array
+    {
+        return ['text'];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function searchHit(): SearchHit
     {
         return SearchHit::of($this, 'rules.show', "#{$this->number} {$this->text}")->withLine($this->status->value);

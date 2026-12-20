@@ -3,9 +3,15 @@
 #   journal-hook <hook protocol> <moment>   (the hook's JSON on standard input, JOURNAL_TOKEN in the environment)
 set -eu
 
-# Adds what a driver's context reader found to the hook: a number of tokens, or the tokens with the context's window.
+# Adds what a driver's context reader found to the hook: a number of tokens, or the tokens with the context's window and
+# the limits of the subscription.
 CONTEXT_MERGE='if ($usage | type) == "object"
-    then . + {journal_context_tokens: $usage.tokens} + ({journal_context_window: $usage.window} | with_entries(select(.value)))
+    then . + ({
+        journal_context_tokens: $usage.tokens,
+        journal_context_window: $usage.window,
+        journal_subscription: $usage.subscription,
+        journal_usage_limits: $usage.limits
+    } | with_entries(select(.value)))
     else . + {journal_context_tokens: $usage} end'
 
 main() {
@@ -107,15 +113,19 @@ add_context_usage() {
     jq --argjson usage "$tokens" "$CONTEXT_MERGE" "$1" > "$1.measured" && mv "$1.measured" "$1"
 }
 
-# A driver that reports how full its context is elsewhere, such as Claude in its status line, leaves the percent and
-# the window in a file per session.
+# A driver that reports its context and its limits elsewhere, such as Claude in its status line, leaves them in a file
+# per session.
 add_reported_window() {
     local session window
     session=$(jq -r '.session_id // empty' "$1" 2> /dev/null) || return 0
     window="${JOURNAL_CONTEXT_FOLDER:-$HOME/.journal-context}/$session.json"
     [ -n "$session" ] && [ -f "$window" ] || return 0
     jq --slurpfile reported "$window" \
-        '. + ($reported[0] | {journal_context_percent: .percent, journal_context_window: .window}
+        '. + ($reported[0] | {
+                journal_context_percent: .percent,
+                journal_context_window: .window,
+                journal_usage_limits: .limits
+            }
             | with_entries(select(.value != null)))' "$1" > "$1.windowed" \
         && mv "$1.windowed" "$1"
 }

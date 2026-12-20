@@ -14,6 +14,7 @@ use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Domains\ScheduledJob;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Search\ModelSearch;
 use App\Enums\Icon;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Toolkits\Commands\ArchiveToolkitEntry\ArchiveToolkitEntryCommand;
@@ -196,7 +197,7 @@ final readonly class ToolkitsDomain implements Domain, ExtensionProvider, Runnin
     #[Override]
     public function searchProvider(): SearchProvider
     {
-        return new ToolkitSearch();
+        return new ModelSearch(ToolkitEntry::class);
     }
 
     /**

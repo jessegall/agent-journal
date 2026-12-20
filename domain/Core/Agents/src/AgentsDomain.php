@@ -45,6 +45,7 @@ use Domain\Core\Agents\Instructions\AgentNamePlaceholder;
 use Domain\Core\Agents\Listeners\EndNativeSubagent;
 use Domain\Core\Agents\Listeners\MoveAgentsWithoutAccount;
 use Domain\Core\Agents\Listeners\ObserveNativeSubagent;
+use Domain\Core\Agents\Listeners\RecordUsageLimits;
 use Domain\Core\Agents\Listeners\ReplyAfterCommandsEnded;
 use Domain\Core\Agents\Mcp\Tools\CreateAgentTool;
 use Domain\Core\Agents\Mcp\Tools\DeleteAgentTool;
@@ -158,7 +159,7 @@ final readonly class AgentsDomain implements CoreDomain, ExtensionProvider, Scre
         return [
             AccountEvent::class => [MoveAgentsWithoutAccount::class],
             ProcessFinished::class => [ReplyAfterCommandsEnded::class],
-            HookCalled::class => [ObserveNativeSubagent::class],
+            HookCalled::class => [ObserveNativeSubagent::class, RecordUsageLimits::class],
             DriverRunEnded::class => [EndNativeSubagent::class],
         ];
     }

@@ -246,6 +246,15 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
      * {@inheritDoc}
      */
     #[Override]
+    public static function searchedAttributes(): array
+    {
+        return ['title', 'brief', 'phases.title', 'phases.goal'];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function searchHit(): SearchHit
     {
         return SearchHit::of($this, 'plans.show', "#{$this->number} {$this->title}")->withLine($this->status->value);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Search;
 
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Search\Dto\SearchQuery;
 use Override;
 
 /**
@@ -13,7 +14,13 @@ use Override;
 final readonly class NothingToSearch implements SearchProvider
 {
     #[Override]
-    public function search(string $words, int $limit): array
+    public function attributes(): array
+    {
+        return [];
+    }
+
+    #[Override]
+    public function search(SearchQuery $query): array
     {
         return [];
     }

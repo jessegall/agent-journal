@@ -17,9 +17,12 @@ use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Inboxes\Events\MessageCreated;
+use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\DeleteDocument\DeleteDocumentCommand;
 use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
+use Domain\Documents\Http\ChatDocumentSource;
 use Domain\Documents\Http\DocumentCard;
 use Domain\Documents\Http\DocumentCommentTarget;
 use Domain\Documents\Http\Pages\ChatDocumentPage;
@@ -27,9 +30,11 @@ use Domain\Documents\Http\Pages\ChatDocumentsPage;
 use Domain\Documents\Http\Pages\DocumentRevisionPage;
 use Domain\Documents\Http\Pages\DocumentShowPage;
 use Domain\Documents\Http\Pages\DocumentsIndexPage;
+use Domain\Documents\Listeners\LinkNamedDocuments;
 use Domain\Documents\Mcp\Tools\CreateDocumentTool;
 use Domain\Documents\Mcp\Tools\DeleteDocumentTool;
 use Domain\Documents\Mcp\Tools\IndexDocumentsTool;
+use Domain\Documents\Mcp\Tools\ReadDocumentTool;
 use Domain\Documents\Mcp\Tools\UpdateDocumentTool;
 use Domain\Documents\Models\Document;
 use Override;
@@ -55,7 +60,7 @@ final readonly class DocumentsDomain implements Domain, ExtensionProvider, Scree
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [AgentsDomain::class],
+            required: [AgentsDomain::class, InboxesDomain::class],
             optional: [ChatDomain::class, CommentsDomain::class],
         );
     }
@@ -71,6 +76,7 @@ final readonly class DocumentsDomain implements Domain, ExtensionProvider, Scree
     {
         return [
             IndexDocumentsTool::class,
+            ReadDocumentTool::class,
             CreateDocumentTool::class,
             UpdateDocumentTool::class,
             DeleteDocumentTool::class,
@@ -80,7 +86,7 @@ final readonly class DocumentsDomain implements Domain, ExtensionProvider, Scree
     #[Override]
     public function listeners(): array
     {
-        return [];
+        return [MessageCreated::class => [LinkNamedDocuments::class]];
     }
 
     #[Override]
@@ -140,6 +146,6 @@ final readonly class DocumentsDomain implements Domain, ExtensionProvider, Scree
     #[Override]
     public function extensions(): array
     {
-        return [DocumentCard::class, DocumentCommentTarget::class];
+        return [DocumentCard::class, DocumentCommentTarget::class, ChatDocumentSource::class];
     }
 }

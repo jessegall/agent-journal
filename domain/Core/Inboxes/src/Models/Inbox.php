@@ -478,6 +478,15 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
      * {@inheritDoc}
      */
     #[Override]
+    public static function searchedAttributes(): array
+    {
+        return ['label', 'messages.body', 'uploads.name'];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function searchHit(): SearchHit
     {
         return SearchHit::of($this, 'inboxes.show', $this->label);

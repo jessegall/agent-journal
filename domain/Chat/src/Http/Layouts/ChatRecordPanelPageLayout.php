@@ -11,7 +11,7 @@ use App\Http\Data\PageComponentData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Screens\Contracts\SharedTab;
-use Domain\Chat\Http\Resolvers\DockedRecordReaderResolver;
+use Domain\Chat\Http\Resolvers\PanelRecordReaderResolver;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
@@ -19,7 +19,7 @@ use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
 /**
- * One record docked in a chat, read in the panel beside it under the tab of the records of its domain.
+ * One record of a chat, read in the panel beside it under the tab of the records of its domain.
  */
 abstract class ChatRecordPanelPageLayout extends ChatPanelPageLayout implements SharedTab
 {
@@ -28,14 +28,14 @@ abstract class ChatRecordPanelPageLayout extends ChatPanelPageLayout implements 
      */
     #[Computed]
     public LiveProp|RecordReaderData $record {
-        get => DataResolver::liveReadOf($this->dockedRecord->resolve(...), [
+        get => DataResolver::liveReadOf($this->recordReader->resolve(...), [
             ...ChatPageLayout::CONVERSATION_EVENTS,
             ...$this->reloadSignals->signalsOf(static::listPage()::recordClass()),
         ]);
     }
 
-    #[Hidden, FromContainer(DockedRecordReaderResolver::class)]
-    public DockedRecordReaderResolver $dockedRecord;
+    #[Hidden, FromContainer(PanelRecordReaderResolver::class)]
+    public PanelRecordReaderResolver $recordReader;
 
     #[Hidden, FromContainer(ReloadSignalReader::class)]
     public ReloadSignalReader $reloadSignals;

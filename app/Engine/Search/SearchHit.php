@@ -9,10 +9,11 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
+use App\Engine\Search\Dto\SearchMatch;
 
 /**
  * A record that holds the words searched for: the record, its title, a line about it when it has one and the address
- * of its page.
+ * of its page, with the places in it that hold them.
  */
 final readonly class SearchHit
 {
@@ -21,12 +22,16 @@ final readonly class SearchHit
      * @param  string  $title
      * @param  Option<string>  $line
      * @param  string  $address
+     * @param  list<SearchMatch>  $matches  the places that hold the words
+     * @param  bool  $isNamed  whether the words stand in the name of the record
      */
     public function __construct(
         public RecordReference $record,
         public string $title,
         public string $address,
         public Option $line = new None(),
+        public array $matches = [],
+        public bool $isNamed = false,
     ) {}
 
     /**
@@ -38,6 +43,20 @@ final readonly class SearchHit
         $address = route($route, $record->getKey());
 
         return new self($reference, $title, $address);
+    }
+
+    /**
+     * The same hit with the places that hold the words; a place in the attribute that names the record makes it a named
+     * one.
+     *
+     * @param  list<SearchMatch>  $matches
+     * @param  string  $nameAttribute
+     */
+    public function withMatches(array $matches, string $nameAttribute): self
+    {
+        $isNamed = array_any($matches, static fn (SearchMatch $match): bool => $match->attribute === $nameAttribute);
+
+        return clone ($this, ['matches' => $matches, 'isNamed' => $isNamed]);
     }
 
     /**

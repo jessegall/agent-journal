@@ -13,17 +13,16 @@ use App\Engine\Reflection\Reflector;
 use App\Http\Screens\Contracts\ChildScreenRegistry;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Layouts\ChatRecordsPanelPageLayout;
-use Domain\Chat\Resources\DockItemResource;
 
 /**
- * The tabs the domains add beside a chat for their docked records, and the address a docked card opens in the panel.
+ * The tabs the domains add beside a chat for their records, and the address a record opens at in the panel.
  */
 final readonly class RecordPanelRegistry
 {
     public function __construct(private ChildScreenRegistry $screens, private RecordTypeRegistry $records) {}
 
     /**
-     * The tab the route opens; none for a route of any other page.
+     * The tab the route opens, as its list or with one of its records; none for a route of any other page.
      *
      * @param  string  $route
      * @return Option<class-string<ChatRecordsPanelPageLayout>>
@@ -31,7 +30,7 @@ final readonly class RecordPanelRegistry
     public function listPageOfRoute(string $route): Option
     {
         foreach ($this->listPages() as $page) {
-            if ($page::route() === $route) {
+            if (in_array($route, [$page::route(), $page::recordPage()::route()], true)) {
                 return new Some($page);
             }
         }
@@ -40,21 +39,20 @@ final readonly class RecordPanelRegistry
     }
 
     /**
-     * The address that opens the docked record in the panel of its chat; none for a record no domain gives a tab.
+     * The address that opens the record in the panel of the chat; none for a record no domain gives a tab.
      *
-     * @param  DockItemResource  $item
+     * @param  string  $inboxId
+     * @param  RecordReference  $record
      * @return Option<string>
      */
-    public function addressOf(DockItemResource $item): Option
+    public function addressOf(string $inboxId, RecordReference $record): Option
     {
-        $record = RecordReference::fromText($item->record);
-
         foreach ($this->records->findClassOf($record->type) as $class) {
             foreach ($this->listPages() as $page) {
                 if ($page::recordClass() === $class) {
                     $parameters = [
-                        'inbox' => $item->inboxId,
-                        'dock' => $item->id,
+                        'inbox' => $inboxId,
+                        'record' => $record->id,
                     ];
 
                     return new Some(route($page::recordPage()::route(), $parameters));
@@ -66,7 +64,7 @@ final readonly class RecordPanelRegistry
     }
 
     /**
-     * The tabs beside a chat that list a domain's docked records.
+     * The tabs beside a chat that list a domain's records.
      *
      * @return list<class-string<ChatRecordsPanelPageLayout>>
      */

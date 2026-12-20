@@ -407,6 +407,18 @@ final class DockItem extends RootModel
     }
 
     /**
+     * The cards ever docked in one inbox, closed ones too.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $inboxId
+     */
+    #[Scope]
+    protected function inInbox(Builder $query, string $inboxId): void
+    {
+        $query->where('inbox_id', $inboxId);
+    }
+
+    /**
      * The open cards of one inbox.
      *
      * @param  Builder<self>  $query
@@ -415,7 +427,7 @@ final class DockItem extends RootModel
     #[Scope]
     protected function openIn(Builder $query, string $inboxId): void
     {
-        $query->open()->where('inbox_id', $inboxId);
+        $query->open()->inInbox($inboxId);
     }
 
     /**

@@ -21,4 +21,26 @@ final class DocumentRefused extends DomainRefusal
             'status' => $status,
         ]));
     }
+
+    /**
+     * The refusal for a chapter the document does not have.
+     */
+    public static function chapterMissing(int $number, string $chapter): self
+    {
+        return new self('document.chapter_missing', __('documents.refused.chapter_missing', [
+            'number' => $number,
+            'chapter' => $chapter,
+        ]));
+    }
+
+    /**
+     * The refusal for lines past the end of the document.
+     */
+    public static function linesMissing(int $number, int $lineCount): self
+    {
+        return new self('document.lines_missing', __('documents.refused.lines_missing', [
+            'number' => $number,
+            'count' => $lineCount,
+        ]));
+    }
 }

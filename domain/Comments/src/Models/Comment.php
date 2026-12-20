@@ -186,6 +186,15 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
      * {@inheritDoc}
      */
     #[Override]
+    public static function searchedAttributes(): array
+    {
+        return ['text'];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function searchHit(): SearchHit
     {
         return SearchHit::of($this, 'comments.show', "#{$this->number} {$this->text}");

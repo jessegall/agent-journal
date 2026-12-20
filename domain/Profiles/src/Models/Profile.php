@@ -20,6 +20,8 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Search\Contracts\SearchableRecord;
+use App\Engine\Search\SearchHit;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -101,7 +103,7 @@ use Override;
 #[Table('profiles')]
 #[SequenceNumber('number')]
 #[ReloadSignal(ProfileEvent::class)]
-final class Profile extends RootModel implements ActionableRecord, ApiRecordProvider, ListedRecord, ReadableRecord, SequentialRecord
+final class Profile extends RootModel implements ActionableRecord, ApiRecordProvider, ListedRecord, ReadableRecord, SearchableRecord, SequentialRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
@@ -355,6 +357,24 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
         );
 
         return self::create($actor, $data);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function searchedAttributes(): array
+    {
+        return ['name', 'brief'];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function searchHit(): SearchHit
+    {
+        return SearchHit::of($this, 'profiles.show', "#{$this->number} {$this->name}");
     }
 
     /**

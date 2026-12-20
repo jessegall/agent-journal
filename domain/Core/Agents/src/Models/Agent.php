@@ -449,6 +449,15 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
      * {@inheritDoc}
      */
     #[Override]
+    public static function searchedAttributes(): array
+    {
+        return ['name'];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function searchHit(): SearchHit
     {
         return SearchHit::of($this, 'agents.show', "#{$this->number} {$this->name}");

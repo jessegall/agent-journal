@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Events;
 
+use App\Engine\Drivers\Accounts\Data\RecordUsageLimitsData;
 use App\Engine\Drivers\Data\NativeSubagentData;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\ShellCall;
@@ -35,6 +36,7 @@ final readonly class HookCalled implements DriverRunEvent
      * @param  Option<string>  $workingFolder  the folder the run works in, when it is known
      * @param  Option<string>  $turnId  the turn of the run the call belongs to
      * @param  Option<NativeSubagentData>  $nativeSubagent  the native child the call reported starting or stopping
+     * @param  Option<RecordUsageLimitsData>  $usageReport  how much of the account's subscription is used, at the end of a turn
      */
     public function __construct(
         public string $runId,
@@ -53,6 +55,7 @@ final readonly class HookCalled implements DriverRunEvent
         public Option $workingFolder = new None(),
         public Option $turnId = new None(),
         public Option $nativeSubagent = new None(),
+        public Option $usageReport = new None(),
     ) {}
 
     /**

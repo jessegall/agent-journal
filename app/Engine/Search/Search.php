@@ -4,82 +4,99 @@ declare(strict_types=1);
 
 namespace App\Engine\Search;
 
-use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Options\Option;
+use App\Engine\Search\Dto\SearchQuery;
+use App\Engine\Search\Exceptions\SearchRefused;
 
 /**
- * Search across every listed domain: queries each domain's provider and returns their hits in the order of the domains,
- * at most the limit given.
+ * Search across every running domain: asks each domain's provider and gives the records named by the words first.
  */
 final readonly class Search
 {
     public function __construct(private DomainRegistry $domains) {}
 
     /**
-     * The records that match the words, grouped by the domains that offer them.
+     * The records that hold the words where the query looks, those whose name holds them first, in the order of the domains.
      *
-     * @param  string  $words
-     * @param  int  $limit
      * @return list<SearchHit>
      */
-    public function find(string $words, int $limit = 20): array
+    public function find(SearchQuery $query): array
     {
-        $trimmed = trim($words);
+        $this->assertSearched($query);
 
-        if (Option::fromValue($trimmed)->isEmpty()) {
+        if (Option::fromValue(trim($query->words))->isEmpty()) {
             return [];
         }
 
-        $hits = $this->hitsAcrossDomains($trimmed, $limit);
-
-        return array_slice($hits, 0, $limit);
-    }
-
-    /**
-     * The hits of each enabled domain in turn, until the limit is reached.
-     *
-     * @param  string  $words
-     * @param  int  $limit
-     * @return list<SearchHit>
-     */
-    private function hitsAcrossDomains(string $words, int $limit): array
-    {
-        $hits = [];
+        $named = [];
+        $others = [];
 
         foreach ($this->domains->domains() as $domain) {
-            $hits = [...$hits, ...self::hitsOf($domain, $words, $limit - count($hits))];
+            $provider = $domain->searchProvider();
 
-            if ($this->hasEnoughHits($hits, $limit)) {
-                break;
+            if (! self::isAsked($provider->attributes(), $query)) {
+                continue;
+            }
+
+            foreach ($provider->search($query) as $hit) {
+                $hit->isNamed ? $named[] = $hit : $others[] = $hit;
             }
         }
 
-        return $hits;
+        return array_slice([...$named, ...$others], 0, $query->limit);
     }
 
     /**
-     * The hits of one domain for the words.
+     * The attributes that can be searched, by the type of their record.
      *
-     * @param  Domain  $domain
-     * @param  string  $words
-     * @param  int  $limit
-     * @return list<SearchHit>
+     * @return array<string, list<string>>
      */
-    private static function hitsOf(Domain $domain, string $words, int $limit): array
+    public function attributes(): array
     {
-        return $domain->searchProvider()->search($words, $limit);
+        $attributes = [];
+
+        foreach ($this->domains->domains() as $domain) {
+            $attributes = [...$attributes, ...$domain->searchProvider()->attributes()];
+        }
+
+        return $attributes;
     }
 
     /**
-     * Whether the hits reach the most the search gives back.
+     * Whether the provider has what the query asks for.
      *
-     * @param  array<array-key, mixed>  $hits
-     * @param  int  $limit
-     * @return bool
+     * @param  array<string, list<string>>  $attributes
      */
-    private function hasEnoughHits(array $hits, int $limit): bool
+    private static function isAsked(array $attributes, SearchQuery $query): bool
     {
-        return count($hits) >= $limit;
+        foreach ($query->type as $type) {
+            return array_key_exists($type, $attributes);
+        }
+
+        return $attributes !== [];
+    }
+
+    /**
+     * Refuses a type that is not searched, and an attribute its type does not have.
+     */
+    private function assertSearched(SearchQuery $query): void
+    {
+        $attributes = $this->attributes();
+
+        foreach ($query->attribute as $attribute) {
+            $type = $query->type->getOrThrow(SearchRefused::attributeWithoutType($attribute));
+            $offered = $attributes[$type] ?? [];
+
+            if ($offered !== [] && ! in_array($attribute, $offered, true)) {
+                throw SearchRefused::unknownAttribute($type, $attribute, $offered);
+            }
+        }
+
+        foreach ($query->type as $type) {
+            if (! array_key_exists($type, $attributes)) {
+                throw SearchRefused::unknownType($type, array_keys($attributes));
+            }
+        }
     }
 }

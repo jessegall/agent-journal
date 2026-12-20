@@ -1811,6 +1811,19 @@ export type ScrollListData = {
 readonly title: string,
 readonly items: ReaderLineData[],
 };
+export type SearchMatch = {
+readonly attribute: string,
+readonly lineNumber: number,
+readonly line: string,
+readonly part: number | null,
+};
+export type SearchQuery = {
+readonly words: string,
+readonly limit: number,
+readonly type: string | null,
+readonly attribute: string | null,
+readonly recordId: string | null,
+};
 export type SearchResultData = {
 readonly key: string,
 readonly title: string,

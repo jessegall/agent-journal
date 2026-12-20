@@ -20,11 +20,11 @@ final class ChatPlansPageTest extends EngineTestCase
 {
     public function test_the_tab_lists_the_docked_plans_each_opening_in_the_panel(): void
     {
-        [$chatId, $dockItemId] = $this->dockedChat();
+        [$chatId, $recordId] = $this->dockedChat();
 
         $panelAddress = route('chats.plans.show', [
             'inbox' => $chatId,
-            'dock' => $dockItemId,
+            'record' => $recordId,
         ]);
 
         $this->get(route('chats.plans', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
@@ -44,7 +44,7 @@ final class ChatPlansPageTest extends EngineTestCase
     }
 
     /**
-     * A chat of the signed-in user with a plan docked in it; gives the chat's id and the docked card's id.
+     * A chat of the signed-in user with a plan docked in it; gives the chat's id and the id of its record.
      *
      * @return array{string, string}
      */
@@ -57,8 +57,6 @@ final class ChatPlansPageTest extends EngineTestCase
 
         $this->domain(ChatApi::class)->dock($chatId, RecordReference::to(Plan::class, $plan->id));
 
-        $dockItemId = $this->get(route('chats.show', ['inbox' => $chatId]))->inertiaProps('dock.items.0.key');
-
-        return [$chatId, $dockItemId];
+        return [$chatId, $plan->id];
     }
 }

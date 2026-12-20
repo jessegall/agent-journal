@@ -12,6 +12,7 @@ use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Publishing\Contracts\PublishedChangeProvider;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Search\ModelSearch;
 use App\Enums\Icon;
 use App\Events\UserCreated;
 use App\Http\Screens\Contracts\ScreenProvider;
@@ -174,7 +175,7 @@ final readonly class ProfilesDomain implements Domain, ExtensionProvider, Publis
     #[Override]
     public function searchProvider(): SearchProvider
     {
-        return new ProfileSearch();
+        return new ModelSearch(Profile::class);
     }
 
     /**

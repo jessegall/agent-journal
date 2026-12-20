@@ -159,6 +159,15 @@ final class UserInstruction extends RootModel implements ActionableRecord, Downl
      * {@inheritDoc}
      */
     #[Override]
+    public static function searchedAttributes(): array
+    {
+        return ['name', 'body'];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function searchHit(): SearchHit
     {
         return SearchHit::of($this, 'instructions.index', $this->name);

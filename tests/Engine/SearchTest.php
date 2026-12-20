@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
+use App\Engine\Search\Dto\SearchQuery;
 use App\Engine\Search\ModelSearch;
 use App\Engine\Search\Search;
 use App\Engine\Testing\Attributes\EngineTest;
@@ -28,7 +29,7 @@ final class SearchTest extends EngineTestCase
 
         $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Write the docs', brief: '')));
 
-        $hits = $this->app->make(Search::class)->find('SOCKET');
+        $hits = $this->app->make(Search::class)->find(new SearchQuery('SOCKET', 20));
         $records = array_map(static fn ($hit) => $hit->record->toText(), $hits);
 
         $this->assertEqualsCanonicalizing(["task:{$task->id}", "rule:{$rule->id}"], $records);
@@ -44,8 +45,8 @@ final class SearchTest extends EngineTestCase
 
         $search = $this->app->make(Search::class);
 
-        $this->assertSame([], $search->find('   '));
-        $this->assertCount(1, $search->find('socket', 1));
+        $this->assertSame([], $search->find(new SearchQuery('   ', 20)));
+        $this->assertCount(1, $search->find(new SearchQuery('socket', 1)));
     }
 
     public function test_a_record_says_itself_how_it_shows(): void
@@ -55,6 +56,9 @@ final class SearchTest extends EngineTestCase
         $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: '')));
         $record = Task::query()->findOrFail($task->id);
 
-        $this->assertEquals([$record->searchHit()], new ModelSearch(Task::class)->search('socket', 5));
+        [$hit] = new ModelSearch(Task::class)->search(new SearchQuery('socket', 5));
+
+        $this->assertEquals($record->searchHit()->title, $hit->title);
+        $this->assertTrue($hit->isNamed);
     }
 }

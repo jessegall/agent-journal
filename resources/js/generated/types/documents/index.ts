@@ -54,6 +54,13 @@ readonly contextMenu: MenuReferenceData | null,
 readonly value?: RecordCardValueData,
 readonly iconStatus: IconStatus | null,
 };
+export type DocumentChapterData = {
+readonly chapter: number,
+readonly heading: string,
+readonly level: number,
+readonly fromLine: number,
+readonly toLine: number,
+};
 export type DocumentListFilter = 'all' | 'open' | 'settled';
 export type DocumentListItemData = {
 readonly key: string,
@@ -68,6 +75,7 @@ readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,
 };
+export type DocumentPart = 'abstract' | 'chapters' | 'chapter' | 'lines' | 'whole';
 export type DocumentReaderData = {
 readonly title: string,
 readonly icon?: Icon,
@@ -88,6 +96,17 @@ readonly outline?: ReaderOutlineData,
 readonly emptyText?: string,
 readonly foldedFacts?: string,
 readonly iconStatus?: IconStatus,
+};
+export type DocumentReadingData = {
+readonly document: number,
+readonly title: string,
+readonly status: DocumentStatus,
+readonly lineCount: number,
+readonly abstract: string | null,
+readonly fromLine: number | null,
+readonly toLine: number | null,
+readonly text: string | null,
+readonly chapters: DocumentChapterData[],
 };
 export type DocumentResource = {
 readonly id: string,
@@ -155,6 +174,12 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
 hasTopBar: boolean,
+};
+export type ReadDocumentData = {
+readonly part: DocumentPart,
+readonly chapter: string | null,
+readonly fromLine: number | null,
+readonly toLine: number | null,
 };
 export type UpdateDocumentData = {
 readonly title?: string,

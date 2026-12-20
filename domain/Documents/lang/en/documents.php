@@ -76,7 +76,13 @@ return [
     'mcp.tools.update.document.description' => 'The number of the document.',
     'mcp.tools.update.status.description' => 'The new status.',
     'mcp.tools.update.title.description' => 'The title, in one line.',
-    'mcp.tools.index.description' => 'Lists the documents a page at a time, newest first, with their number, title and status.',
+    'mcp.tools.index.description' => 'Lists every document, whoever wrote it, a page at a time, newest first, with its number, title, summary and status.',
+    'mcp.tools.read.chapter.description' => 'For the part chapter: its number or its heading, as the part chapters gives them.',
+    'mcp.tools.read.description' => 'Reads a document, whoever wrote it: its summary, its chapters, one chapter, some lines or the whole text.',
+    'mcp.tools.read.document.description' => 'The number of the document.',
+    'mcp.tools.read.from_line.description' => 'For the part lines: the first line to read.',
+    'mcp.tools.read.part.description' => 'What to read: abstract for the summary, chapters for the list of chapters with their lines, chapter, lines, or whole for all of it.',
+    'mcp.tools.read.to_line.description' => 'For the part lines: the last line to read. Left out, it reads to the end.',
 
     // ----------[ Navigation ]----------
 
@@ -92,6 +98,8 @@ return [
 
     // ----------[ Refused ]----------
 
+    'refused.chapter_missing' => 'Document :number has no chapter ":chapter". Read its chapters first.',
+    'refused.lines_missing' => 'Document :number has only :count lines.',
     'refused.ended' => 'Document :number is final and cannot be changed to :status.',
 
     // ----------[ Resource ]----------
@@ -136,5 +144,5 @@ return [
 
     'chat_panel.label' => 'Documents',
     'chat_panel.empty_notice.title' => 'No documents here',
-    'chat_panel.empty_notice.text' => 'Documents docked in this chat show here.',
+    'chat_panel.empty_notice.text' => 'Documents used in this chat show here.',
 ];

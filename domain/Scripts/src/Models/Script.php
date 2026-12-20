@@ -321,6 +321,15 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
      * {@inheritDoc}
      */
     #[Override]
+    public static function searchedAttributes(): array
+    {
+        return ['name', 'source'];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function searchHit(): SearchHit
     {
         return SearchHit::of($this, 'scripts.show', $this->name);

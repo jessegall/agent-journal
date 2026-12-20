@@ -145,6 +145,15 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
      * {@inheritDoc}
      */
     #[Override]
+    public static function searchedAttributes(): array
+    {
+        return ['title', 'text'];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function searchHit(): SearchHit
     {
         return SearchHit::of($this, 'notifications.show', "#{$this->number} {$this->title}")->withLine($this->status->value);

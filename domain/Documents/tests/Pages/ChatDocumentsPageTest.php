@@ -7,24 +7,30 @@ namespace Domain\Documents\Tests\Pages;
 use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
+use App\Mcp\JournalServer;
 use Domain\Chat\Contracts\ChatApi;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Http\Pages\ChatDocumentsPage;
+use Domain\Documents\Mcp\Tools\ReadDocumentTool;
 use Domain\Documents\Models\Document;
+use Domain\Documents\Resources\DocumentResource;
 use Inertia\Testing\AssertableInertia;
 
 #[PageTest(ChatDocumentsPage::class)]
 final class ChatDocumentsPageTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     public function test_the_tab_lists_the_docked_documents_each_opening_in_the_panel(): void
     {
-        [$chatId, $dockItemId] = $this->dockedChat();
+        [$chatId, $recordId] = $this->dockedChat();
 
         $panelAddress = route('chats.documents.show', [
             'inbox' => $chatId,
-            'dock' => $dockItemId,
+            'record' => $recordId,
         ]);
 
         $this->get(route('chats.documents', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
@@ -43,8 +49,51 @@ final class ChatDocumentsPageTest extends EngineTestCase
             ->has('items', 0));
     }
 
+    public function test_the_tab_keeps_a_document_whose_card_was_closed(): void
+    {
+        [$chatId, $recordId] = $this->dockedChat();
+
+        $this->domain(ChatApi::class)->undock(RecordReference::to(Document::class, $recordId));
+
+        $this->get(route('chats.documents', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('items', 1)
+            ->where('dock.items', []));
+    }
+
+    public function test_the_tab_lists_what_its_agent_read_or_wrote_and_what_was_mentioned(): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $agent])->id;
+
+        $unused = $this->document('Unused');
+        $read = $this->document('Read');
+        $mentioned = $this->document('Mentioned');
+        $written = $this->asActor($agent, fn (): DocumentResource => $this->document('Written'));
+
+        $this->asActor($agent, fn () => $this->read($read));
+        $this->read($unused);
+
+        $message = "Look at document {$mentioned->number}.";
+        $this->asActor($agent, fn () => $this->domain(InboxesApi::class)->send($chatId, $message));
+
+        $items = $this->get(route('chats.documents', ['inbox' => $chatId]))->inertiaProps('items');
+
+        $this->assertEqualsCanonicalizing([$read->id, $mentioned->id, $written->id], array_column($items, 'key'));
+    }
+
+    private function read(DocumentResource $document): void
+    {
+        JournalServer::tool(ReadDocumentTool::class, ['document' => $document->id, 'part' => 'whole'])->assertHasNoErrors();
+    }
+
+    private function document(string $title): DocumentResource
+    {
+        return $this->dispatch(new CreateDocumentCommand(CreateDocumentData::new(title: $title)));
+    }
+
     /**
-     * A chat of the signed-in user with a document docked in it; gives the chat's id and the docked card's id.
+     * A chat of the signed-in user with a document docked in it; gives the chat's id and the id of its record.
      *
      * @return array{string, string}
      */
@@ -59,8 +108,6 @@ final class ChatDocumentsPageTest extends EngineTestCase
 
         $this->domain(ChatApi::class)->dock($chatId, RecordReference::to(Document::class, $document->id));
 
-        $dockItemId = $this->get(route('chats.show', ['inbox' => $chatId]))->inertiaProps('dock.items.0.key');
-
-        return [$chatId, $dockItemId];
+        return [$chatId, $document->id];
     }
 }

@@ -250,6 +250,15 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
      * {@inheritDoc}
      */
     #[Override]
+    public static function searchedAttributes(): array
+    {
+        return ['name', 'description', 'body'];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function searchHit(): SearchHit
     {
         return SearchHit::of($this, 'skills.show', "#{$this->number} {$this->name}");

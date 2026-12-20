@@ -9,6 +9,8 @@ use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Search\Contracts\SearchableRecord;
+use App\Engine\Search\SearchHit;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
@@ -29,6 +31,7 @@ use Domain\Toolkits\Events\ToolkitEntryEvent;
 use Domain\Toolkits\Events\ToolkitEntryRevisionReleased;
 use Domain\Toolkits\Events\ToolkitEntryUpdated;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
+use Domain\Toolkits\Http\Filters\ToolkitListFilter;
 use Domain\Toolkits\Models\Concerns\Api\ToolkitEntryRelationApi;
 use Domain\Toolkits\Resources\ToolkitEntryResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -81,7 +84,7 @@ use Override;
  */
 #[Table('toolkit_entries')]
 #[ReloadSignal(ToolkitEntryEvent::class)]
-final class ToolkitEntry extends RootModel implements ActionableRecord, ReadableRecord
+final class ToolkitEntry extends RootModel implements ActionableRecord, ReadableRecord, SearchableRecord
 {
     use MatchesWords;
     use ToolkitEntryRelationApi;
@@ -320,6 +323,26 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
             ->map(fn (ToolkitRevision $revision): FrozenEntryData => $revision->frozen($this))
             ->values()
             ->all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function searchedAttributes(): array
+    {
+        return ['name', 'key', 'words'];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function searchHit(): SearchHit
+    {
+        return SearchHit::of($this, 'toolkits.show', $this->name)
+            ->withLine($this->type->label())
+            ->withAddress(ToolkitListFilter::addressOf($this));
     }
 
     /**

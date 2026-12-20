@@ -4,12 +4,21 @@ declare(strict_types=1);
 
 namespace Tests\Mcp;
 
+use App\Engine\Options\Some;
+use App\Engine\Search\Dto\SearchQuery;
+use App\Engine\Search\Exceptions\SearchRefused;
+use App\Engine\Search\Search;
+use App\Engine\Search\SearchHit;
 use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\SearchTool;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
+use Domain\Documents\Data\CreateDocumentData;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Models\Task;
 
 #[ToolTest(SearchTool::class)]
 final class SearchToolTest extends EngineTestCase
@@ -23,5 +32,92 @@ final class SearchToolTest extends EngineTestCase
         JournalServer::tool(SearchTool::class, ['words' => 'socket'])
             ->assertHasNoErrors()
             ->assertSee("task:{$task->id}");
+    }
+
+    public function test_a_named_type_gives_records_of_that_type_only(): void
+    {
+        $this->actor();
+
+        $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: '')));
+        $document = $this->dispatch(new CreateDocumentCommand(CreateDocumentData::new(title: 'Notes', body: 'A socket.')));
+
+        JournalServer::tool(SearchTool::class, ['words' => 'socket', 'type' => 'document'])
+            ->assertSee("document:{$document->id}")
+            ->assertDontSee("task:{$task->id}");
+    }
+
+    public function test_a_named_record_gives_its_lines_that_hold_the_words(): void
+    {
+        $this->actor();
+
+        $body = "First.\nThe Socket closes.\nLast.";
+        $document = $this->dispatch(new CreateDocumentCommand(CreateDocumentData::new(title: 'Notes', body: $body)));
+
+        JournalServer::tool(SearchTool::class, ['words' => 'socket', 'record' => "document:{$document->number}"])
+            ->assertSee(['"attribute":"body","lineNumber":2', 'The Socket closes.'])
+            ->assertDontSee('First.');
+    }
+
+    public function test_a_named_attribute_is_the_only_one_searched(): void
+    {
+        $this->actor();
+
+        $named = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: '')));
+        $briefed = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix it', brief: 'The socket.')));
+
+        JournalServer::tool(SearchTool::class, ['words' => 'socket', 'type' => 'task', 'attribute' => 'brief'])
+            ->assertSee("task:{$briefed->id}")
+            ->assertDontSee("task:{$named->id}");
+    }
+
+    public function test_the_messages_inside_a_chat_are_searched(): void
+    {
+        $inboxes = $this->domain(InboxesApi::class);
+        $actor = $this->actor();
+        $inbox = $inboxes->create(label: 'Talk', members: [$actor]);
+        $other = $inboxes->create(label: 'Else', members: [$actor]);
+
+        $inboxes->send($inbox->id, 'Hello.');
+        $inboxes->send($inbox->id, 'The socket drops.');
+        $inboxes->send($other->id, 'Another socket.');
+
+        JournalServer::tool(SearchTool::class, ['words' => 'socket', 'record' => "inbox:{$inbox->id}"])
+            ->assertSee(['"attribute":"messages.body"', 'The socket drops.', '"part":2'])
+            ->assertDontSee(['Hello.', 'Another socket.']);
+    }
+
+    public function test_a_record_named_by_the_words_comes_before_one_that_only_holds_them(): void
+    {
+        $this->actor();
+
+        $named = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: '')));
+        $holding = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix it', brief: 'The socket.')));
+        $hits = $this->app->make(Search::class)->find(new SearchQuery('socket', 20));
+
+        $this->assertSame([$named->id, $holding->id], array_map(static fn (SearchHit $hit) => $hit->record->id, $hits));
+    }
+
+    public function test_what_is_not_searched_is_refused_with_what_is(): void
+    {
+        $this->actor();
+
+        JournalServer::tool(SearchTool::class, ['words' => 'a', 'type' => 'task', 'attribute' => 'colour'])
+            ->assertHasErrors([SearchRefused::unknownAttribute('task', 'colour', Task::searchedAttributes())->getMessage()]);
+
+        JournalServer::tool(SearchTool::class, ['words' => 'a', 'attribute' => 'title'])
+            ->assertHasErrors([SearchRefused::attributeWithoutType('title')->getMessage()]);
+    }
+
+    public function test_every_attribute_of_every_type_can_be_searched(): void
+    {
+        $this->actor();
+
+        $search = $this->app->make(Search::class);
+
+        foreach ($search->attributes() as $type => $attributes) {
+            foreach ($attributes as $attribute) {
+                $this->assertSame([], $search->find(new SearchQuery('socket', 1, new Some($type), new Some($attribute))));
+            }
+        }
     }
 }

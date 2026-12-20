@@ -22,11 +22,11 @@ final class ChatTasksPageTest extends EngineTestCase
 {
     public function test_the_tab_lists_the_docked_tasks_each_opening_in_the_panel(): void
     {
-        [$chatId, $dockItemId] = $this->dockedChat();
+        [$chatId, $recordId] = $this->dockedChat();
 
         $panelAddress = route('chats.tasks.show', [
             'inbox' => $chatId,
-            'dock' => $dockItemId,
+            'record' => $recordId,
         ]);
 
         $this->get(route('chats.tasks', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
@@ -39,13 +39,13 @@ final class ChatTasksPageTest extends EngineTestCase
 
     public function test_the_tab_and_its_record_are_read_again_when_a_task_changes(): void
     {
-        [$chatId, $dockItemId] = $this->dockedChat();
+        [$chatId, $recordId] = $this->dockedChat();
 
         $list = $this->get(route('chats.tasks', ['inbox' => $chatId]))->viewData('page');
 
         $uri = route('chats.tasks.show', [
             'inbox' => $chatId,
-            'dock' => $dockItemId,
+            'record' => $recordId,
         ]);
 
         $record = $this->get($uri)->viewData('page');
@@ -67,7 +67,7 @@ final class ChatTasksPageTest extends EngineTestCase
     }
 
     /**
-     * A chat of the signed-in user with a task docked in it; gives the chat's id and the docked card's id.
+     * A chat of the signed-in user with a task docked in it; gives the chat's id and the id of its record.
      *
      * @return array{string, string}
      */
@@ -80,8 +80,6 @@ final class ChatTasksPageTest extends EngineTestCase
 
         $this->domain(ChatApi::class)->dock($chatId, RecordReference::to(Task::class, $task->id));
 
-        $dockItemId = $this->get(route('chats.show', ['inbox' => $chatId]))->inertiaProps('dock.items.0.key');
-
-        return [$chatId, $dockItemId];
+        return [$chatId, $task->id];
     }
 }

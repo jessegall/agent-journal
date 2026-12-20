@@ -1160,6 +1160,15 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      * {@inheritDoc}
      */
     #[Override]
+    public static function searchedAttributes(): array
+    {
+        return ['name'];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function searchHit(): SearchHit
     {
         return SearchHit::of($this, 'projects.show', "#{$this->number} {$this->name}");

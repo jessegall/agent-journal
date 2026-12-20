@@ -127,6 +127,7 @@ final class DriverRunHookCall extends ChildModel
             isAfterCompaction: $call->isAfterCompaction(),
             turnId: new Some($data->turnId),
             nativeSubagent: $run->nativeReportOf($hookCall, $call->payload),
+            usageReport: $call->usageReport(),
         ));
 
         return $hookCall;

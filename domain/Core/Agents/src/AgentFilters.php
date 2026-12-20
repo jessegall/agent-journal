@@ -42,6 +42,6 @@ final readonly class AgentFilters extends ResourceFilters
      */
     public static function startedIn(string $subject): self
     {
-        return self::all()->where(static fn (ModelQuery $query): ModelQuery => $query->inSubject($subject));
+        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->inSubject($subject));
     }
 }

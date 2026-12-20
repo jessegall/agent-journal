@@ -381,6 +381,15 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
      * {@inheritDoc}
      */
     #[Override]
+    public static function searchedAttributes(): array
+    {
+        return ['login'];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function searchHit(): SearchHit
     {
         return SearchHit::of($this, 'integrations.show', $this->title());

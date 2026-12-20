@@ -3,7 +3,7 @@ import RecordReader from "@components/reader/RecordReader.vue";
 import type { RecordReaderData } from "@generated/types/core";
 
 /**
- * The panel beside a chat that reads one record docked in it.
+ * The panel beside a chat that reads one record of it.
  */
 
 // ----------[ Setup ]----------

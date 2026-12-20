@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Commands;
 
 use App\Engine\Options\Some;
+use App\Engine\Search\Dto\SearchQuery;
+use App\Engine\Search\ModelSearch;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Commands\AddHiddenProfileAgent\AddHiddenProfileAgentCommand;
@@ -16,7 +18,6 @@ use Domain\Profiles\Events\ProfileAgentAdded;
 use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfileFilters;
-use Domain\Profiles\ProfileSearch;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Inertia\Testing\AssertableInertia;
 
@@ -55,7 +56,7 @@ final class AddHiddenProfileAgentTest extends EngineTestCase
 
         $this->assertCount(0, $profiles->findMany(ProfileFilters::all()->limit(10)));
         $this->assertTrue($profiles->find($hidden->id)->isEmpty());
-        $this->assertSame([], $this->app->make(ProfileSearch::class)->search($hidden->name, 5));
+        $this->assertSame([], new ModelSearch(Profile::class)->search(new SearchQuery($hidden->name, 5)));
     }
 
     public function test_it_is_neither_changed_nor_deleted_by_hand(): void
