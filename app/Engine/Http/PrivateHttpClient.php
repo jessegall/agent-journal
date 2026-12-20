@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Http;
 
+use GuzzleHttp\Handler\CurlHandler;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\PendingRequest;
 use Override;
@@ -24,7 +25,7 @@ final readonly class PrivateHttpClient implements Contracts\PrivateHttpClient
     #[Override]
     public function toPublicLink(PublicLink $link): PendingRequest
     {
-        return $this->request()->baseUrl($link->url)->withOptions([
+        return $this->request()->setHandler(new CurlHandler())->baseUrl($link->url)->withOptions([
             'verify' => true,
             'proxy' => ['no' => ['*']],
             'curl' => [

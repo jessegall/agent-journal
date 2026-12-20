@@ -7,6 +7,7 @@ namespace Domain\Integrations\Support;
 use App\Engine\Http\Contracts\DnsHostResolver;
 use App\Engine\Http\Contracts\PrivateHttpClient;
 use App\Engine\Http\Exceptions\PublicAddressRefused;
+use App\Engine\Http\Exceptions\TransportFailure;
 use App\Engine\Http\PublicLink;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -447,7 +448,7 @@ final readonly class IntegrationClient
         } catch (ConnectionException|RequestException|TransferException $failed) {
             $this->assertWithinLimit($service, $limit);
 
-            throw IntegrationAccountRefused::unreachable($service->name, new Some($failed));
+            throw IntegrationAccountRefused::unreachable($service->name, new Some(TransportFailure::of($failed)));
         }
 
         $this->assertUsable($service, $response, $read->byteLimit);

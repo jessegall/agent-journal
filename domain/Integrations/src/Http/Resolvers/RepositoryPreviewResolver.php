@@ -6,8 +6,7 @@ namespace Domain\Integrations\Http\Resolvers;
 
 use Domain\Integrations\Data\RepositoryPreviewData;
 use Domain\Integrations\Http\Requests\SetupRepositoryRequest;
-use Domain\Integrations\Support\GithubClient;
-use Domain\Integrations\Support\IntegrationSecretReader;
+use Domain\Integrations\Support\RepositoryPreviewReader;
 
 /**
  * The preview of the repository the setup's picker chose, read from GitHub with the setup's account.
@@ -17,8 +16,7 @@ final readonly class RepositoryPreviewResolver
     public function __construct(
         private SetupRepositoryRequest $request,
         private SetupGithubAccountResolver $setup,
-        private IntegrationSecretReader $credentials,
-        private GithubClient $github,
+        private RepositoryPreviewReader $previews,
     ) {}
 
     /**
@@ -27,8 +25,11 @@ final readonly class RepositoryPreviewResolver
     public function preview(): RepositoryPreviewData
     {
         $account = $this->setup->account();
-        $token = $this->credentials->open($account->githubReference(), $account->secretOwner());
 
-        return $this->github->previewOf($token, $this->request->repository());
+        return $this->previews->previewOf(
+            $account->githubReference(),
+            $account->secretOwner(),
+            $this->request->repository(),
+        );
     }
 }

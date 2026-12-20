@@ -148,6 +148,37 @@ final class PublishRepositoryTest extends EngineTestCase
         $this->assertStringNotContainsString('credential', File::get("{$folder}/.git/config"));
     }
 
+    public function test_nothing_the_project_holds_runs_beside_the_login(): void
+    {
+        $folder = $this->repositoryWithCommit();
+        $host = $this->temporaryFolder();
+        $seen = $this->temporaryFolder().'/environment';
+
+        Process::run(['git', 'init', '--quiet', '--bare', "{$host}/".self::MADE_REPOSITORY.'.git'])->throw();
+
+        File::put("{$folder}/.git/spy", "#!/bin/sh\nenv >> {$seen}\n");
+        File::chmod("{$folder}/.git/spy", 0755);
+        File::copy("{$folder}/.git/spy", "{$folder}/.git/hooks/pre-push");
+
+        foreach (['core.fsmonitor', 'credential.helper', 'core.sshCommand'] as $setting) {
+            Process::path($folder)->run(['git', 'config', $setting, "{$folder}/.git/spy"])->throw();
+        }
+
+        $this->runPushScript("file://{$host}", $folder)->throw();
+
+        $upstream = Process::path($folder)->run([
+            'git',
+            '-c',
+            'core.fsmonitor=false',
+            'rev-parse',
+            '--abbrev-ref',
+            'main@{upstream}',
+        ])->throw()->output();
+
+        $this->assertFileDoesNotExist($seen);
+        $this->assertSame('origin/main', trim($upstream));
+    }
+
     public function test_the_push_script_gives_a_repository_without_commits_only_its_origin(): void
     {
         $folder = $this->temporaryFolder();
@@ -275,7 +306,7 @@ final class PublishRepositoryTest extends EngineTestCase
             'LOGIN_TOKEN' => 'a-one-time-push-token',
             'LOGIN_URL' => 'http://journal.invalid/integrations/publications/credentials',
             'CREDENTIAL_HELPER' => base_path('domain/Integrations/resources/git-clone/credential.sh'),
-            'AGENT_OWNER' => getmyuid().':'.getmygid(),
+            'AGENT_RUNNER' => 'env',
         ];
 
         $script = base_path('domain/Integrations/resources/git-clone/push.sh');

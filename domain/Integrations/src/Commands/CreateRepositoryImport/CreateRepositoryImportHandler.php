@@ -11,8 +11,7 @@ use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Jobs\CloneRepository;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\RepositoryImport;
-use Domain\Integrations\Support\GithubClient;
-use Domain\Integrations\Support\IntegrationSecretReader;
+use Domain\Integrations\Support\RepositoryPreviewReader;
 use Domain\Projects\Contracts\ProjectsApi;
 use Generator;
 
@@ -20,8 +19,7 @@ use Generator;
 final readonly class CreateRepositoryImportHandler extends CommandHandler
 {
     public function __construct(
-        private GithubClient $github,
-        private IntegrationSecretReader $credentials,
+        private RepositoryPreviewReader $previews,
         private ProjectsApi $projects,
     ) {}
 
@@ -41,34 +39,23 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
         Actor $actor,
         CreateRepositoryImportData $data,
     ): Generator {
-        $values = $this->confirmedValuesOf($account, $data);
+        $preview = $this->previews
+            ->previewOf($account->githubReference(), $account->secretOwner(), $data->repository)
+            ->at($data->commit);
 
         $confirmed = RepositoryImport::query()
-            ->confirmedAs($command->accountId, $values->repository, $values->commit)
+            ->confirmedAs($command->accountId, $preview->repository, $preview->commit)
             ->option();
 
         foreach ($confirmed as $import) {
             return $import;
         }
 
-        $fill = $this->projects->startImport($values->remote());
-        $import = RepositoryImport::create($account, $actor, $fill, $values);
+        $fill = $this->projects->startImport($preview->remote());
+        $import = RepositoryImport::create($account, $actor, $fill, $preview);
 
         yield new CloneRepository($import->id);
 
         return $import;
-    }
-
-    /**
-     * The repository with the branch the account reads it on now and the commit given, which the import clones.
-     */
-    private function confirmedValuesOf(
-        IntegrationAccount $account,
-        CreateRepositoryImportData $data,
-    ): CreateRepositoryImportData {
-        $token = $this->credentials->open($account->githubReference(), $account->secretOwner());
-        $preview = $this->github->previewOf($token, $data->repository);
-
-        return CreateRepositoryImportData::new($data->repository, $preview->branch, $data->commit);
     }
 }

@@ -1,37 +1,62 @@
 #!/bin/sh
-# Pushes the repository in REPOSITORY_FOLDER to the new REPOSITORY on GIT_HOST as its origin; Git asks the journal for the
-#   login. A repository with no commit yet only gets its origin.
+# Pushes the commits of REPOSITORY_FOLDER to the new REPOSITORY on GIT_HOST, from a clean repository of its own without
+#   hooks. Everything that runs in the project's folder runs as the agents' user, which sees nothing of the login.
+#   A repository with no commit yet only gets its origin.
 set -eu
 
 main() {
-    export GIT_TERMINAL_PROMPT=0
-    trust_folder
-    set_origin
-    push_branch
-    hand_folder_to_agents
+    local remote="${GIT_HOST}/${REPOSITORY}.git" work branch
+    work=$(mktemp -d)
+    set_origin "$remote"
+    has_commit || return 0
+    branch=$(find_branch)
+    export_commits "$branch" > "$work/commits.bundle"
+    make_clean_repository "$work" "$branch"
+    push_branch "$work/repository.git" "$remote" "$branch"
+    follow_origin "$branch"
 }
 
-# The folder belongs to the agents' user; this Git may still work in it.
-trust_folder() {
-    git config --global --add safe.directory "$REPOSITORY_FOLDER"
+# Git in the project's folder: as the agents' user, with nothing of this script's environment.
+run_project_git() {
+    $AGENT_RUNNER env -i PATH="$PATH" HOME=/nonexistent git --no-lazy-fetch -C "$REPOSITORY_FOLDER" \
+        -c safe.directory="$REPOSITORY_FOLDER" -c core.fsmonitor=false -c core.hooksPath=/dev/null "$@"
 }
 
 # The repository's origin is the new remote, with no login in it.
 set_origin() {
-    local remote="${GIT_HOST}/${REPOSITORY}.git"
-    git -C "$REPOSITORY_FOLDER" remote remove origin 2> /dev/null || :
-    git -C "$REPOSITORY_FOLDER" remote add origin "$remote"
+    run_project_git remote remove origin 2> /dev/null || :
+    run_project_git remote add origin "$1"
 }
 
-# The current branch goes to origin and follows it; nothing goes before the first commit.
+has_commit() {
+    run_project_git rev-parse --verify --quiet HEAD > /dev/null
+}
+
+find_branch() {
+    run_project_git symbolic-ref --short HEAD
+}
+
+# The branch's commits as one file, which holds no settings and no hooks.
+export_commits() {
+    run_project_git bundle create --quiet - "refs/heads/$1"
+}
+
+make_clean_repository() {
+    git init --quiet --bare "$1/repository.git"
+    git -C "$1/repository.git" fetch --quiet "$1/commits.bundle" "refs/heads/$2:refs/heads/$2"
+}
+
+# Git asks the journal for the login, only here.
 push_branch() {
-    git -C "$REPOSITORY_FOLDER" rev-parse --verify --quiet HEAD > /dev/null || return 0
-    git -C "$REPOSITORY_FOLDER" -c credential.helper= -c "credential.helper=$CREDENTIAL_HELPER" \
-        -c credential.useHttpPath=true push --quiet --set-upstream origin HEAD
+    GIT_TERMINAL_PROMPT=0 git -C "$1" -c core.hooksPath=/dev/null -c credential.helper= \
+        -c "credential.helper=$CREDENTIAL_HELPER" -c credential.useHttpPath=true \
+        push --quiet "$2" "refs/heads/$3:refs/heads/$3"
 }
 
-hand_folder_to_agents() {
-    chown -R "$AGENT_OWNER" "$REPOSITORY_FOLDER/.git"
+# The branch in the project's folder follows the one just pushed.
+follow_origin() {
+    run_project_git update-ref "refs/remotes/origin/$1" "refs/heads/$1"
+    run_project_git branch --quiet --set-upstream-to="origin/$1" "$1"
 }
 
 main "$@"

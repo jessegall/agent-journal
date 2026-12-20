@@ -95,7 +95,7 @@ final class CreateRepositoryImportTest extends EngineTestCase
 
         $command = new CreateRepositoryImportCommand(
             $account->id,
-            CreateRepositoryImportData::new('someone/private', self::READABLE_BRANCH, self::READABLE_COMMIT),
+            CreateRepositoryImportData::new('someone/private', self::READABLE_COMMIT),
         );
 
         $this->assertThrows(fn () => $this->dispatch($command), RepositoryImportRefused::class);
@@ -114,7 +114,7 @@ final class CreateRepositoryImportTest extends EngineTestCase
 
         $this->assertThrows(fn () => $this->dispatch(new CreateRepositoryImportCommand(
             $account->id,
-            CreateRepositoryImportData::new('../..', self::READABLE_BRANCH, self::READABLE_COMMIT),
+            CreateRepositoryImportData::new('../..', self::READABLE_COMMIT),
         )), ValidationException::class);
     }
 

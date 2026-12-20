@@ -56,7 +56,6 @@ final class CreateRepositoryImportSetupControllerTest extends EngineTestCase
             ->from(route('setup.connect.github.repositories'))
             ->post(route('setup.connect.github.repositories.store'), [
                 'repository' => self::UNREADABLE_REPOSITORY,
-                'branch' => self::READABLE_BRANCH,
                 'commit' => self::READABLE_COMMIT,
                 'next' => '/setup/github/connecting',
             ])

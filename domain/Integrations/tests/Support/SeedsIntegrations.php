@@ -212,7 +212,7 @@ trait SeedsIntegrations
      */
     protected function importData(): CreateRepositoryImportData
     {
-        return CreateRepositoryImportData::new(self::READABLE_REPOSITORY, self::READABLE_BRANCH, self::READABLE_COMMIT);
+        return CreateRepositoryImportData::new(self::READABLE_REPOSITORY, self::READABLE_COMMIT);
     }
 
     /**

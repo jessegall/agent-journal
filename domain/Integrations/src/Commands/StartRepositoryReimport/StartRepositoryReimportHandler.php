@@ -7,11 +7,9 @@ namespace Domain\Integrations\Commands\StartRepositoryReimport;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Jobs\CloneRepository;
 use Domain\Integrations\Models\RepositoryImport;
-use Domain\Integrations\Support\GithubClient;
-use Domain\Integrations\Support\IntegrationSecretReader;
+use Domain\Integrations\Support\RepositoryPreviewReader;
 use Domain\Projects\Contracts\ProjectsApi;
 use Generator;
 
@@ -19,8 +17,7 @@ use Generator;
 final readonly class StartRepositoryReimportHandler extends CommandHandler
 {
     public function __construct(
-        private GithubClient $github,
-        private IntegrationSecretReader $credentials,
+        private RepositoryPreviewReader $previews,
         private ProjectsApi $projects,
     ) {}
 
@@ -37,24 +34,19 @@ final readonly class StartRepositoryReimportHandler extends CommandHandler
     {
         $projectId = $import->project_id->get();
         $account = $import->account;
-        $token = $this->credentials->open($account->githubReference(), $account->secretOwner());
-        $values = $this->newestValuesOf($token, $import->repository);
+
+        $preview = $this->previews->previewOf(
+            $account->githubReference(),
+            $account->secretOwner(),
+            $import->repository,
+        );
+
         $fill = $this->projects->startImportAgain($projectId);
 
-        $again = RepositoryImport::createRetryOf($import, $actor, $fill, $values);
+        $again = RepositoryImport::createRetryOf($import, $actor, $fill, $preview);
 
         yield new CloneRepository($again->id);
 
         return $again;
-    }
-
-    /**
-     * The values of an import of the repository's newest commit.
-     */
-    private function newestValuesOf(string $token, string $repository): CreateRepositoryImportData
-    {
-        $preview = $this->github->previewOf($token, $repository);
-
-        return CreateRepositoryImportData::new($preview->repository, $preview->branch, $preview->commit);
     }
 }

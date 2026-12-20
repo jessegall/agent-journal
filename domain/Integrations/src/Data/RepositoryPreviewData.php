@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -24,6 +25,29 @@ final class RepositoryPreviewData extends JournalData
         public readonly string $branch,
         public readonly string $commit,
     ) {}
+
+    /**
+     * The same repository and branch at the commit given, or at its own when none is given.
+     *
+     * @param  Option<string>  $commit
+     * @return self
+     */
+    public function at(Option $commit): self
+    {
+        return self::from([
+            'repository' => $this->repository,
+            'branch' => $this->branch,
+            'commit' => $commit->getOrElse($this->commit),
+        ]);
+    }
+
+    /**
+     * The address the repository is cloned from.
+     */
+    public function remote(): string
+    {
+        return "https://github.com/{$this->repository}.git";
+    }
 
     /**
      * The title of the step that confirms the clone of the repository.

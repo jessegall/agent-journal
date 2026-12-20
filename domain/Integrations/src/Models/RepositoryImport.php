@@ -12,7 +12,7 @@ use App\Engine\Domains\Contracts\SequentialRecord;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
-use Domain\Integrations\Data\CreateRepositoryImportData;
+use Domain\Integrations\Data\RepositoryPreviewData;
 use Domain\Integrations\Data\StartCloneAttemptData;
 use Domain\Integrations\Data\UpdateRepositoryImportData;
 use Domain\Integrations\Enums\RepositoryImportStatus;
@@ -108,7 +108,7 @@ final class RepositoryImport extends RootModel implements SequentialRecord
         IntegrationAccount $account,
         Actor $actor,
         ImportOperation $fill,
-        CreateRepositoryImportData $data,
+        RepositoryPreviewData $preview,
     ): self {
         $account->assertConnected();
 
@@ -118,7 +118,7 @@ final class RepositoryImport extends RootModel implements SequentialRecord
 
         $import->setAccount($account);
 
-        $import->fillFromData($data);
+        $import->fillFromData($preview);
 
         $import->project_id = $fill->projectId;
 
@@ -138,20 +138,20 @@ final class RepositoryImport extends RootModel implements SequentialRecord
      * @param  RepositoryImport  $failed
      * @param  Actor  $actor
      * @param  ImportOperation  $fill
-     * @param  CreateRepositoryImportData  $data
+     * @param  RepositoryPreviewData  $preview
      * @return self
      */
     public static function createRetryOf(
         RepositoryImport $failed,
         Actor $actor,
         ImportOperation $fill,
-        CreateRepositoryImportData $data,
+        RepositoryPreviewData $preview,
     ): self {
         $newest = self::query()->forProject($failed->project_id->get())->newestNumberFirst()->firstOrFail();
 
         $failed->assertRetryable($newest);
 
-        return self::create($failed->account, $actor, $fill, $data);
+        return self::create($failed->account, $actor, $fill, $preview);
     }
 
     // ----------[ Mutations ]----------

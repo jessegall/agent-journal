@@ -12,10 +12,10 @@ use RuntimeException;
 final class SecretUnreadable extends RuntimeException
 {
     /**
-     * The refusal for a reference that cannot be opened.
+     * The refusal for a reference that cannot be opened, which does not say which one.
      */
-    public static function at(string $reference): self
+    public static function refused(): self
     {
-        return new self("The secret {$reference} cannot be read.");
+        return new self('The secret cannot be read.');
     }
 }

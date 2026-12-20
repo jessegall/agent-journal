@@ -88,7 +88,7 @@ final readonly class SealedFileStorage implements SecretStorage
         $path = $this->pathOf($reference);
 
         if (! $this->files->exists($path)) {
-            throw SecretUnreadable::at($reference);
+            throw SecretUnreadable::refused();
         }
 
         $bytes = $this->files->get($path);
@@ -147,7 +147,7 @@ final readonly class SealedFileStorage implements SecretStorage
         $secret = sodium_crypto_aead_xchacha20poly1305_ietf_decrypt($sealed, $boundTo, $token, $this->keyBytes());
 
         if ($secret === false) {
-            throw SecretUnreadable::at($reference);
+            throw SecretUnreadable::refused();
         }
 
         return $secret;

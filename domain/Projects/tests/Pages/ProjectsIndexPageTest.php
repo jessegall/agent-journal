@@ -6,6 +6,7 @@ namespace Domain\Projects\Tests\Pages;
 
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
+use App\Enums\Icon;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Menus\Actions\OpenSearchMenuActionData;
 use App\Http\Menus\Data\MenuGroupData;
@@ -55,8 +56,8 @@ final class ProjectsIndexPageTest extends EngineTestCase
         );
 
         $this->get('/projects')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('results.items.0.mark', 'github')
-            ->where('results.items.1.mark', 'local'));
+            ->where('results.items.0.icon', Icon::Github->value)
+            ->where('results.items.1.icon', Icon::Laptop->value));
     }
 
     public function test_the_list_reads_the_database_as_often_for_one_project_as_for_three(): void
@@ -166,12 +167,10 @@ final class ProjectsIndexPageTest extends EngineTestCase
                 )
                 ->where(
                     'menuReply.menu.groups',
-                    fn (
-                        Collection $groups,
-                    ): bool => $groups->slice(
-                        -2,
-                        1,
-                    )->first()['items'][0]['action']['type'] === OpenSearchMenuActionData::TYPENAME,
+                    fn (Collection $groups): bool => array_any(
+                        $groups->slice(-2, 1)->first()['items'][0]['items'],
+                        static fn (array $item): bool => $item['action']['type'] === OpenSearchMenuActionData::TYPENAME,
+                    ),
                 )));
     }
 

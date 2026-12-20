@@ -45,7 +45,7 @@ final class FakeSecretStorage implements SecretStorage
         $entry = $this->kept[$reference] ?? null;
 
         if ($this->isMissingOrDifferentOwner($owner, Option::fromValue($entry))) {
-            throw SecretUnreadable::at($reference);
+            throw SecretUnreadable::refused();
         }
 
         return $entry['secret'];

@@ -43,7 +43,7 @@ final readonly class CreateRepositoryImportSetupController
      */
     private function createImport(string $accountId, ConfirmRepositoryRequest $request): RepositoryImportResource
     {
-        $data = CreateRepositoryImportData::new($request->repository(), $request->branch(), $request->commit());
+        $data = CreateRepositoryImportData::new($request->repository(), $request->commit());
 
         $command = new CreateRepositoryImportCommand($accountId, $data);
 

@@ -24,17 +24,8 @@ final class ConfirmRepositoryRequest extends SetupRepositoryRequest
     {
         return [
             ...$this->repositoryAndNextRules(),
-            'branch' => ['required', 'string', 'max:250'],
             'commit' => ['required', 'string', 'regex:/^([0-9a-f]{40}|[0-9a-f]{64})$/'],
         ];
-    }
-
-    /**
-     * The branch the preview showed.
-     */
-    public function branch(): string
-    {
-        return (string) $this->validated('branch');
     }
 
     /**

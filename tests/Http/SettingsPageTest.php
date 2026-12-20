@@ -21,6 +21,7 @@ use App\Engine\Updates\Events\UpdateEvent;
 use App\Engine\Updates\UpdateFolder;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
+use App\Http\Enums\IconStatus;
 use App\Http\Live\LiveGroup;
 use App\Http\Pages\Settings\SettingsPage;
 use Illuminate\Support\Collection;
@@ -163,7 +164,7 @@ final class SettingsPageTest extends EngineTestCase
         $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('setups.title', __('core.pages.settings.setups_index.title'))
             ->where('setups.items.0.key', 'welcome')
-            ->where('setups.items.0.mark', null)
+            ->where('setups.items.0.iconStatus', IconStatus::Open->value)
             ->where('setups.items.0.contextMenu.mark', 'setup/welcome')
             ->where('setups.items.0.actions.0.href', route('setup.connect'))
             ->has('setups.items.0.actions', 1)
@@ -174,7 +175,7 @@ final class SettingsPageTest extends EngineTestCase
         );
 
         $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('setups.items.0.mark', 'ended')
+            ->where('setups.items.0.iconStatus', IconStatus::Cancelled->value)
             ->where('setups.items.0.actions.0.href', route('setup.connect'))
             ->has('setups.items.0.actions', 1)
             ->etc());

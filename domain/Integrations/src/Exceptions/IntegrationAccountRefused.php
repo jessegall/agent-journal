@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace Domain\Integrations\Exceptions;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Http\Exceptions\PublicAddressRefused;
+use App\Engine\Http\Exceptions\TransportFailure;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Secrets\Exceptions\SecretServiceUnreachable;
+use App\Engine\Secrets\Exceptions\SecretUnreadable;
 use Domain\Integrations\Enums\IntegrationReadiness;
 use Throwable;
 
@@ -99,7 +103,7 @@ final class IntegrationAccountRefused extends DomainRefusal
     /**
      * Refuses an account whose saved token can no longer be read, which only connecting it again repairs.
      */
-    public static function reconnect(Throwable $cause): self
+    public static function reconnect(SecretUnreadable $cause): self
     {
         return new self('integration.reconnect', __('integrations.account_refused.reconnect'), previous: $cause);
     }
@@ -107,7 +111,7 @@ final class IntegrationAccountRefused extends DomainRefusal
     /**
      * Refuses for now when the journal's store of secrets cannot be reached.
      */
-    public static function retry(Throwable $cause): self
+    public static function retry(SecretServiceUnreachable $cause): self
     {
         return new self('integration.retry', __('integrations.account_refused.retry'), previous: $cause);
     }
@@ -126,7 +130,7 @@ final class IntegrationAccountRefused extends DomainRefusal
      * Refuses for now when the service cannot be reached or fails to answer.
      *
      * @param  string  $provider
-     * @param  Option<Throwable>  $cause
+     * @param  Option<TransportFailure>  $cause
      * @return self
      */
     public static function unreachable(string $provider, Option $cause = new None()): self
@@ -149,8 +153,10 @@ final class IntegrationAccountRefused extends DomainRefusal
     /**
      * Refuses a service whose host does not lead only to the public internet.
      */
-    public static function notPublic(string $provider, Throwable $cause): self
+    public static function notPublic(string $provider, PublicAddressRefused $cause): self
     {
-        return new self('integration.not_public', __('integrations.account_refused.not_public', ['provider' => $provider]), previous: $cause);
+        $message = __('integrations.account_refused.not_public', ['provider' => $provider]);
+
+        return new self('integration.not_public', $message, previous: $cause);
     }
 }
