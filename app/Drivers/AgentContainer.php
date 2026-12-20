@@ -19,12 +19,12 @@ final readonly class AgentContainer
      */
     public const string PROCESSES = 'processes';
 
-    public function __construct(private string $actorId) {}
-
     /**
      * The name the driver of the agent's running turn is stopped by, beside the processes the agent started.
      */
     public const string TURN_PROCESS = 'turn';
+
+    public function __construct(private string $actorId) {}
 
     /**
      * The container's name in Docker.

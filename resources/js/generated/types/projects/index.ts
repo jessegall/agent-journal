@@ -79,6 +79,9 @@ readonly folderGrants: string[],
 export type CreateProjectStorageData = {
 readonly type: StorageType,
 readonly location: string,
+readonly purpose?: StoragePurpose,
+readonly id?: string,
+readonly generation?: string,
 };
 export type CreateProjectTransferData = {
 readonly direction: TransferDirection,
@@ -209,14 +212,17 @@ layout?: SetupStepLayoutData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type FolderWorkCollection = {
+readonly works: FolderWorkData[],
+};
 export type FolderWorkData = {
 readonly id: string,
 readonly actorId: string,
 readonly command: string,
-readonly input: string,
 readonly status: FolderWorkStatus,
 readonly isStopped: boolean,
 readonly exitCode: number | null,
+readonly input: string | null,
 };
 export type FolderWorkStatus = 'waiting' | 'running' | 'ended' | 'not_run' | 'unknown';
 export type GitFolder = {
@@ -254,8 +260,6 @@ export type LinkCommandData = {
 steps: string[],
 continueLabel: string,
 commandLine: string,
-copyLabel: string,
-copiedLabel: string,
 waitingLabel: string,
 expiresLabel: string,
 readonly command?: string,
@@ -307,9 +311,6 @@ hasTopBar: boolean,
 };
 export type MoveProjectStorageData = {
 readonly location: string,
-};
-export type NameProjectVolumeData = {
-readonly purpose: StoragePurpose,
 };
 export type NewProjectDialog = {
 form?: NewProjectFormData,
@@ -420,6 +421,7 @@ readonly occurrence: string | null,
 readonly sourceGeneration: string,
 readonly chosenAt: string,
 readonly project: ProjectResource | null,
+readonly sharedFrom: ProjectCheckoutResource | null,
 readonly source: ProjectStorageResource | null,
 readonly storage: ProjectStorageResource | null,
 readonly isReadOnly: boolean,

@@ -18,21 +18,6 @@ final class UserInstructionListItemData extends ListPageItemData
      */
     public static function fromUserInstruction(UserInstruction $instruction): ListPageItemData
     {
-        $href = route('instructions.show', $instruction->id);
-
-        return self::of($instruction->id, $instruction->shownTitle(), Icon::Book, $href)
-            ->withLine(self::lineOf($instruction));
-    }
-
-    /**
-     * What stands below its name: that it is a draft, or what it is.
-     */
-    private static function lineOf(UserInstruction $instruction): string
-    {
-        if ($instruction->isDraft()) {
-            return __('core.editor.draft_line');
-        }
-
-        return $instruction->stateLabel();
+        return self::ofWrittenText($instruction, Icon::Book, 'instructions.show', $instruction->stateLabel());
     }
 }

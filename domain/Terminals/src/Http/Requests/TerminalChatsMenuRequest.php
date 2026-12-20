@@ -43,6 +43,6 @@ final class TerminalChatsMenuRequest extends TerminalRequest
             return $named;
         }
 
-        return (string) config('app.timezone');
+        return date_default_timezone_get();
     }
 }

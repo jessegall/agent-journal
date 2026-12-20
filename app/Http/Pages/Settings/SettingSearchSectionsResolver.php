@@ -36,9 +36,9 @@ final readonly class SettingSearchSectionsResolver implements PageResolver
     {
         $sections = SettingsPageLayout::JOURNAL_SECTIONS;
         $journalSections = array_map($this->journalSectionOf(...), array_keys($sections), $sections);
-        $domainSections = collect($this->domains->listed())->map($this->domainSectionOf(...))->sortBy('title');
+        $domainSections = array_map($this->domainSectionOf(...), $this->domains->listedByTitle());
 
-        return [...$journalSections, ...$domainSections->values()->all()];
+        return [...$journalSections, ...$domainSections];
     }
 
     /**

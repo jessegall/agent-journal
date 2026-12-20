@@ -73,7 +73,7 @@ final class StoreChangeRecorder
         $key = self::keyOf($store, $scriptId, $actor);
 
         return Option::fromArraysValue($this->changes, $key)
-            ->map(static fn (StoreChange $changed): mixed => $changed->change->valueAfter($store))
+            ->map(static fn (StoreChange $changed): mixed => $changed->change->valueAfter($store->startValue()))
             ->getOrCall(fn (): mixed => $this->kept[$key]->value());
     }
 

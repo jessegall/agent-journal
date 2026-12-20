@@ -51,6 +51,7 @@ type Turn = {
     marks: ChatEntryData[];
     continuesRun: boolean;
     showsReplyTo: boolean;
+    isNewest: boolean;
     showsName: boolean;
     timeLine: string | null;
 };
@@ -115,6 +116,7 @@ const turns = computed(() => {
                 marks: [entry],
                 continuesRun: timeLine === null && isSameAuthorMessage(previous, entry),
                 showsReplyTo: !isReplyTo(previousMessage, entry),
+                isNewest: entry.id === newestMessageId.value,
                 showsName: isNewSpeaker(previousSpeaker, entry),
                 timeLine,
             });
@@ -416,7 +418,6 @@ async function openChat(): Promise<void> {
                             @open-mark="openMark"
                             :turn="turn"
                             :conversation="conversation"
-                            :is-newest="turn.entry.id === newestMessageId"
                             @read-again="readAgain"
                             @reply-to="replyTo"
                             @quote="quote"

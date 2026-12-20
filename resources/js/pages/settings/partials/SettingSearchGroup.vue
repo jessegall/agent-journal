@@ -14,7 +14,6 @@ import type { SettingSearchGroup } from "./settingSearch";
 
 defineProps<{
     group: SettingSearchGroup;
-    words: string;
     openSectionLabel: string;
 }>();
 </script>
@@ -31,10 +30,10 @@ defineProps<{
         </div>
         <div class="border-t border-line">
             <template v-if="group.showsSwitch && group.section.domainSwitch">
-                <DomainSwitchItem :domain-switch="group.section.domainSwitch" :marked="words" />
+                <DomainSwitchItem :domain-switch="group.section.domainSwitch" />
             </template>
             <template v-for="setting in group.settings" :key="setting.key">
-                <SettingControl :setting="setting" :marked="words" />
+                <SettingControl :setting="setting" />
             </template>
         </div>
     </section>

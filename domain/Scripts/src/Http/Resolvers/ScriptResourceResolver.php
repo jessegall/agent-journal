@@ -24,6 +24,8 @@ final readonly class ScriptResourceResolver implements PageResolver
     #[Override]
     public function resolve(): ScriptResource
     {
-        return $this->request->record()->asResource();
+        $script = $this->request->record();
+
+        return $script->asResource();
     }
 }

@@ -119,8 +119,6 @@ final readonly class InstructionsDomain implements Domain
                 __('instructions.settings.publish_automatically.label'),
                 __('instructions.settings.publish_automatically.description'),
                 SettingGroup::Domain,
-                false,
-                true,
             ),
         ];
     }

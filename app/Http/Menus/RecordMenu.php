@@ -57,7 +57,7 @@ final readonly class RecordMenu implements LazyMenu
         $actions = $record->recordActions();
 
         return MenuData::forSubject(self::KEY, $subject, [
-            MenuGroupData::ofActions('primary', $actions->primaryActions),
+            MenuGroupData::ofActions(MenuGroupData::LEADING, $actions->primaryActions),
             MenuGroupData::ofActions('related', $actions->actions),
             MenuGroupData::ofDelete($actions->delete),
         ], $actions->forms);

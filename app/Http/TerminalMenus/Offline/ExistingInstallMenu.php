@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
-use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
@@ -35,9 +34,7 @@ final class ExistingInstallMenu extends InstallChoiceMenu
     #[Override]
     protected function notices(): array
     {
-        return [
-            Menu::notice(PageNoticeData::withoutText(Icon::Terminal, '{state.existing_notice}'), MenuRole::Warning),
-        ];
+        return [Menu::notice(PageNoticeData::ofTerminal('{state.existing_notice}'), MenuRole::Warning)];
     }
 
     /**

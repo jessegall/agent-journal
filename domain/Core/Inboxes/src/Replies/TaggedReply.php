@@ -168,14 +168,9 @@ final readonly class TaggedReply
             return None::create();
         }
 
-        $words = [
-            'inboxId' => strtolower($values['inbox']),
-            'messageId' => strtolower($values['message']),
-            'body' => $body,
-            'written' => $words,
-        ];
+        $reply = new TaggedReplyBody(strtolower($values['inbox']), strtolower($values['message']), $body, $words);
 
-        return Some::create(TaggedReplyBody::from($words));
+        return Some::create($reply);
     }
 
     /**

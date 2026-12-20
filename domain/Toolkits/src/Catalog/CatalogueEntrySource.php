@@ -52,10 +52,9 @@ final readonly class CatalogueEntrySource
      */
     private function entriesIn(ModelQuery $query, array $pins): array
     {
-        $listed = collect($pins);
-        $keys = $listed->pluck('key')->unique()->values()->all();
-        $numbers = $listed->pluck('version')->unique()->values()->all();
-        $wanted = array_flip($listed->map->pin()->all());
+        $keys = array_column($pins, 'key');
+        $numbers = array_column($pins, 'version');
+        $wanted = array_flip(array_map(static fn (EntryReferenceData $pin): string => $pin->pin(), $pins));
         $entries = $query->withKeys($keys)->loadingRevisions($numbers)->get();
         $found = [];
 

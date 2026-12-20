@@ -38,12 +38,6 @@ abstract class InteractiveRun implements RunningDriver
     private const string ENTER = "\r";
 
     /**
-     * How long the run waits for the driver to paint before it looks at the hook calls again, and how long the
-     * driver must stay quiet before the run takes it to have taken a typed prompt in.
-     */
-    private const float QUIET_SECONDS = 0.5;
-
-    /**
      * The most reads a run waits for a driver to go quiet.
      */
     private const int QUIET_READ_LIMIT = 20;
@@ -164,7 +158,7 @@ abstract class InteractiveRun implements RunningDriver
     private function waitUntilQuiet(TerminalConnection $terminal): void
     {
         for ($read = 0; $read < self::QUIET_READ_LIMIT; $read++) {
-            if ($terminal->readScreen(self::QUIET_SECONDS)->isQuiet()) {
+            if ($terminal->readScreen()->isQuiet()) {
                 return;
             }
         }
@@ -177,7 +171,7 @@ abstract class InteractiveRun implements RunningDriver
     private function readTurn(TerminalConnection $terminal, string $token): void
     {
         do {
-            $screen = $terminal->readScreen(self::QUIET_SECONDS);
+            $screen = $terminal->readScreen();
 
             foreach ($this->hookLog->callsAfter($token, $this->lastCallNumber) as $call) {
                 $this->lastCallNumber = $call->number;
@@ -217,7 +211,7 @@ abstract class InteractiveRun implements RunningDriver
      */
     private function wasRefused(DriverRunHookCallResource $stop, TerminalConnection $terminal, string $token): bool
     {
-        $terminal->readScreen(self::QUIET_SECONDS);
+        $terminal->readScreen();
 
         $calls = $this->hookLog->callsAfter($token, $stop->number - 1);
 

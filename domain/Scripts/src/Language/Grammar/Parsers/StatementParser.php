@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language\Grammar\Parsers;
 
+use Closure;
 use Domain\Scripts\Attributes\Keyword;
 use Domain\Scripts\Contracts\ScriptKeyword;
 use Domain\Scripts\Language\Grammar\ParseCursor;
@@ -28,15 +29,10 @@ final readonly class StatementParser
      */
     public function parse(ParseCursor $cursor): ScriptNode
     {
-        $keyword = $this->keywordAt($cursor);
-
-        if ($keyword->syntax()->isTopLevel) {
-            $cursor->refuse(__('scripts.language.grammar.parsers.statement.top_level', [
-                'words' => Keyword::of($keyword)->words,
-            ]));
-        }
-
-        return $this->nodeOf($keyword, $cursor);
+        return $this->parseWhere($cursor, false, static fn (ScriptKeyword $keyword): string => __(
+            'scripts.language.grammar.parsers.statement.top_level',
+            ['words' => Keyword::of($keyword)->words],
+        ));
     }
 
     /**
@@ -44,10 +40,25 @@ final readonly class StatementParser
      */
     public function parseTopLevel(ParseCursor $cursor): ScriptNode
     {
+        return $this->parseWhere($cursor, true, static fn (): string => __(
+            'scripts.language.grammar.parsers.handler.begins_with_on',
+        ));
+    }
+
+    /**
+     * Parses the line when its keyword stands at the right level, else refuses it with the given words.
+     *
+     * @param  ParseCursor  $cursor
+     * @param  bool  $isTopLevel
+     * @param  Closure(ScriptKeyword): string  $refusal
+     * @return ScriptNode
+     */
+    private function parseWhere(ParseCursor $cursor, bool $isTopLevel, Closure $refusal): ScriptNode
+    {
         $keyword = $this->keywordAt($cursor);
 
-        if (! $keyword->syntax()->isTopLevel) {
-            $cursor->refuse(__('scripts.language.grammar.parsers.handler.begins_with_on'));
+        if ($keyword->syntax()->isTopLevel !== $isTopLevel) {
+            $cursor->refuse($refusal($keyword));
         }
 
         return $this->nodeOf($keyword, $cursor);

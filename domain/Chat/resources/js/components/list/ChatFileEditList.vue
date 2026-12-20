@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import ChatFileEdit from "./ChatFileEdit.vue";
-import LoadedList from "@components/list/LoadedList.vue";
-import type { ChatFileEditData, ChatPanelData } from "@generated/types/chat";
+import type { ChatFileEditData } from "@generated/types/chat";
 
 /**
  * The files a chat's agent changed, newest first, each a card or flush against the next.
@@ -11,8 +10,7 @@ import type { ChatFileEditData, ChatPanelData } from "@generated/types/chat";
 
 withDefaults(
     defineProps<{
-        edits: ChatFileEditData[] | undefined;
-        empty: ChatPanelData["emptyNotice"];
+        edits: ChatFileEditData[];
         isFlush?: boolean;
         showsEveryLine?: boolean;
     }>(),
@@ -24,11 +22,9 @@ withDefaults(
 </script>
 
 <template>
-    <LoadedList v-slot="{ items }" :items="edits" :empty="empty">
-        <ol class="flex flex-col" :class="isFlush ? '' : 'gap-3 p-3'" data-chat-file-edits>
-            <template v-for="edit in items" :key="edit.key">
-                <ChatFileEdit :edit="edit" :is-flush="isFlush" :shows-every-line="showsEveryLine" />
-            </template>
-        </ol>
-    </LoadedList>
+    <ol class="flex flex-col" :class="isFlush ? '' : 'gap-3 p-3'" data-chat-file-edits>
+        <template v-for="edit in edits" :key="edit.key">
+            <ChatFileEdit :edit="edit" :is-flush="isFlush" :shows-every-line="showsEveryLine" />
+        </template>
+    </ol>
 </template>

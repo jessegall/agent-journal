@@ -115,11 +115,7 @@ function addAccount(): void {
                         @act="addAccount"
                     />
                     <template v-if="line.command">
-                        <TerminalCommand
-                            :command="line.command"
-                            :copy-label="translate('core.frontend.display.copyable_text.copy')"
-                            :copied-label="translate('core.frontend.display.copyable_text.copied')"
-                        />
+                        <TerminalCommand :command="line.command" />
                     </template>
                 </div>
             </template>

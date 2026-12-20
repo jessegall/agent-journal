@@ -30,10 +30,9 @@ function ownMessage(state: ChatEntryData["delivery"]["state"], label: string): C
 function draw(entry: ChatEntryData) {
     return shallowMount(ChatTurn, {
         props: {
-            turn: { entry, marks: [entry], showsName: false, showsReplyTo: true },
+            turn: { entry, marks: [entry], showsName: false, showsReplyTo: true, isNewest: false },
             conversation: conversation as never,
             openMark: null,
-            isNewest: false,
         },
         global: { stubs: { SwitchCase: false, ChatDivider: false, IconText: false } },
     });

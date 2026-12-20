@@ -22,17 +22,10 @@ const entries = Array.from({ length: 8 }, (_, index) => ({ type: "add", text: `l
 const edit: ChatFileEditData = {
     key: "c1",
     change: {
-        id: "c1",
-        driverRunId: "r1",
         path: "/app/notes.md",
-        movedFrom: null,
-        type: "update",
         added: 8,
         removed: 0,
         entries,
-        createdAt: "2026-12-18T09:00:00Z",
-        updatedAt: "2026-12-18T09:00:00Z",
-        root: null,
     },
     isLong: true,
     shownLines: 5,

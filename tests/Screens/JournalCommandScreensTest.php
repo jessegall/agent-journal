@@ -163,6 +163,7 @@ final class JournalCommandScreensTest extends EngineTestCase
         $this->beforeApplicationDestroyed(static fn (): bool => File::deleteDirectory($folder));
 
         File::ensureDirectoryExists($folder);
+
         File::put("{$folder}/status", "installed={$machine->addNewerCommit()}\n");
 
         return $machine;

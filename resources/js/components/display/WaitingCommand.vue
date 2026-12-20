@@ -14,8 +14,6 @@ import Spinner from "@components/feedback/Spinner.vue";
 const props = defineProps<{
     line: string;
     command: string;
-    copyLabel: string;
-    copiedLabel: string;
     waitingLabel: string;
     expiresLabel: string;
     expiresAt: string;
@@ -58,7 +56,7 @@ function stopTimer(): void {
 <template>
     <div class="flex flex-col gap-2" data-setup-command>
         <span class="text-small text-text-2">{{ line }}</span>
-        <TerminalCommand :command="command" :copy-label="copyLabel" :copied-label="copiedLabel" />
+        <TerminalCommand :command="command" />
         <div class="flex items-center justify-between text-small text-text-3">
             <span class="flex items-center gap-1.5" data-setup-waiting>
                 <Spinner />

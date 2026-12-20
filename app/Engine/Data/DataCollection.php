@@ -28,7 +28,9 @@ final class DataCollection extends LaravelData\DataCollection
      */
     public static function of(string $class, array $items): self
     {
-        /** @var self<int, TData> $collection */
+        /**
+         * @var self<int, TData> $collection
+         */
         $collection = $class::collect($items, self::class);
 
         return $collection;

@@ -18,20 +18,6 @@ final class SkillListItemData extends ListPageItemData
      */
     public static function fromSkill(Skill $skill): ListPageItemData
     {
-        $href = route('skills.show', $skill->id);
-
-        return self::of($skill->id, $skill->shownTitle(), Icon::Book, $href)->withLine(self::lineOf($skill));
-    }
-
-    /**
-     * What stands below its name: that it is a draft, or what it is.
-     */
-    private static function lineOf(Skill $skill): string
-    {
-        if ($skill->isDraft()) {
-            return __('core.editor.draft_line');
-        }
-
-        return $skill->description;
+        return self::ofWrittenText($skill, Icon::Book, 'skills.show', $skill->description);
     }
 }

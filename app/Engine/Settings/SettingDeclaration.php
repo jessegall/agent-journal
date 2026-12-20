@@ -44,13 +44,12 @@ final readonly class SettingDeclaration
     ) {}
 
     /**
-     * A setting that holds a whole number in the unit, such as minutes.
+     * A setting of a domain that holds a whole number in the unit, such as minutes.
      */
     public static function number(
         string $key,
         string $label,
         string $description,
-        SettingGroup $group,
         int $default,
         string $unit,
     ): self {
@@ -58,7 +57,7 @@ final readonly class SettingDeclaration
             $key,
             $label,
             $description,
-            $group,
+            SettingGroup::Domain,
             SettingType::Number,
             $default,
             unit: new Some($unit),
@@ -118,15 +117,13 @@ final readonly class SettingDeclaration
     }
 
     /**
-     * A setting that is on or off; only a user changes one that is for users.
+     * A setting that is off until a user switches it on.
      */
     public static function switch(
         string $key,
         string $label,
         string $description,
         SettingGroup $group,
-        bool $default,
-        bool $isForUsers,
     ): self {
         return new self(
             $key,
@@ -134,8 +131,8 @@ final readonly class SettingDeclaration
             $description,
             $group,
             SettingType::Switch,
-            $default,
-            $isForUsers,
+            default: false,
+            isForUsers: true,
         );
     }
 

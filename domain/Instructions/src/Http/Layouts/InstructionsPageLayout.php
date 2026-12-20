@@ -71,11 +71,11 @@ abstract class InstructionsPageLayout extends ListPageLayout
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
-        return PageNoticeData::from([
-            'icon' => Icon::Book,
-            'title' => __('instructions.empty_notice.title'),
-            'text' => __('instructions.empty_notice.text'),
-        ]);
+        return PageNoticeData::of(
+            Icon::Book,
+            __('instructions.empty_notice.title'),
+            __('instructions.empty_notice.text'),
+        );
     }
 
     /**

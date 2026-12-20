@@ -5,14 +5,12 @@ declare(strict_types=1);
 namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Attributes\DisplayOnly;
-use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\Contracts\PreparedStartRegistry;
 use App\Engine\Sessions\Dto\PreparedStart;
 use App\Engine\Sessions\Events\SessionReplyPrepared;
 use Domain\Chat\Dto\MarkContent;
-use Domain\Chat\Dto\MarkSource;
-use Domain\Chat\Enums\MarkStep;
 use Domain\Chat\Support\MarkRegistry;
+use Domain\Chat\Support\SessionMarkWriter;
 
 /**
  * Marks a compaction before an allowed session start in the chat of its run, as a line of its own.
@@ -22,8 +20,7 @@ final readonly class MarkSessionCompaction
 {
     public function __construct(
         private PreparedStartRegistry $starts,
-        private CommandBus $commands,
-        private MarkRegistry $marks,
+        private SessionMarkWriter $marks,
     ) {}
 
     /**
@@ -34,17 +31,7 @@ final readonly class MarkSessionCompaction
         $starts = $this->starts->get($prepared->origin, $prepared->hookId)->filter(self::followsCompaction(...));
 
         foreach ($starts as $start) {
-            $source = new MarkSource(
-                $start->origin,
-                self::class,
-                MarkRegistry::COMPACT,
-                MarkStep::Lifecycle,
-                $start->hookId,
-            );
-
-            foreach ($this->marks->commandOf($source, MarkRegistry::COMPACT, new MarkContent()) as $command) {
-                $this->commands->dispatch($command);
-            }
+            $this->marks->write($start, self::class, MarkRegistry::COMPACT, new MarkContent());
         }
     }
 

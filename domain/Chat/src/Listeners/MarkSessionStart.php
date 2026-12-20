@@ -5,13 +5,11 @@ declare(strict_types=1);
 namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Attributes\DisplayOnly;
-use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\Contracts\PreparedStartRegistry;
 use App\Engine\Sessions\Events\SessionReplyPrepared;
 use Domain\Chat\Dto\MarkContent;
-use Domain\Chat\Dto\MarkSource;
-use Domain\Chat\Enums\MarkStep;
 use Domain\Chat\Support\MarkRegistry;
+use Domain\Chat\Support\SessionMarkWriter;
 
 /**
  * Marks each allowed session start in the chat of its run, with the exact reply it was sent.
@@ -21,8 +19,7 @@ final readonly class MarkSessionStart
 {
     public function __construct(
         private PreparedStartRegistry $starts,
-        private CommandBus $commands,
-        private MarkRegistry $marks,
+        private SessionMarkWriter $marks,
     ) {}
 
     /**
@@ -31,19 +28,7 @@ final readonly class MarkSessionStart
     public function handle(SessionReplyPrepared $prepared): void
     {
         foreach ($this->starts->get($prepared->origin, $prepared->hookId) as $start) {
-            $source = new MarkSource(
-                $start->origin,
-                self::class,
-                MarkRegistry::START,
-                MarkStep::Lifecycle,
-                $start->hookId,
-            );
-
-            $content = new MarkContent($start->snapshot());
-
-            foreach ($this->marks->commandOf($source, MarkRegistry::START, $content) as $command) {
-                $this->commands->dispatch($command);
-            }
+            $this->marks->write($start, self::class, MarkRegistry::START, new MarkContent($start->snapshot()));
         }
     }
 }

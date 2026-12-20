@@ -11,11 +11,6 @@ use App\Engine\Sessions\Dto\RunOrigin;
  */
 final readonly class TurnReplyWritten implements MessageEvent
 {
-    /**
-     * @param  string  $inboxId
-     * @param  RunOrigin  $origin
-     * @param  string  $messageId
-     */
     public function __construct(
         public string $inboxId,
         public RunOrigin $origin,

@@ -5,7 +5,7 @@ import HeaderSearch from "./HeaderSearch.vue";
 
 function mounted(words = "") {
     return mount(HeaderSearch, {
-        props: { label: "Search all settings", clearLabel: "Clear search", modelValue: words },
+        props: { labels: { search: "Search all settings", clear: "Clear search" }, modelValue: words },
         attachTo: document.body,
     });
 }

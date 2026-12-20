@@ -170,6 +170,7 @@ final class JournalCommandMachine implements TouredMachine
         $installed = $this->addCommit($repository);
 
         $this->files->moveDirectory("{$clients}/".self::COMMIT, "{$clients}/{$installed}");
+
         $this->files->put("{$clients}/{$installed}/repository", "{$repository}\n");
         $this->files->put("{$clients}/current", "{$installed}\n");
 

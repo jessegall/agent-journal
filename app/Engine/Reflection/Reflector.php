@@ -435,13 +435,7 @@ final class Reflector implements InstanceComparator
      */
     public function fileName(): Option
     {
-        if ($this->isFileNameLoaded()) {
-            return $this->fileName;
-        }
-
-        $file = $this->type->getFileName();
-
-        return $this->fileName = $this->sourceFileName($file);
+        return $this->fileName ??= $this->sourceFileName($this->type->getFileName());
     }
 
     /**
@@ -635,19 +629,25 @@ final class Reflector implements InstanceComparator
      */
     public function backingType(): Option
     {
-        if ($this->hasReadBackingType()) {
-            return $this->backingType;
-        }
+        return $this->backingType ??= $this->readBackingType();
+    }
 
+    /**
+     * Reads the scalar type from the enum's declaration; none for a pure enum or a class.
+     *
+     * @return Option<string>
+     */
+    private function readBackingType(): Option
+    {
         $name = $this->name();
 
         if (! self::hasEnumType($name)) {
-            return $this->backingType = None::create();
+            return None::create();
         }
 
         $backing = new ReflectionEnum($name)->getBackingType();
 
-        return $this->backingType = $this->backingTypeName(Option::fromValue($backing));
+        return $this->backingTypeName(Option::fromValue($backing));
     }
 
     /**
@@ -928,13 +928,7 @@ final class Reflector implements InstanceComparator
      */
     public function parent(): Option
     {
-        if ($this->hasReadParent()) {
-            return $this->parent;
-        }
-
-        $parent = $this->type->getParentClass();
-
-        return $this->parent = $this->parentReflector($parent);
+        return $this->parent ??= $this->parentReflector($this->type->getParentClass());
     }
 
     /**
@@ -1084,13 +1078,7 @@ final class Reflector implements InstanceComparator
      */
     public function constructor(): Option
     {
-        if ($this->hasReadConstructor()) {
-            return $this->constructor;
-        }
-
-        $constructor = $this->type->getConstructor();
-
-        return $this->constructor = $this->constructorMethod(Option::fromValue($constructor));
+        return $this->constructor ??= $this->constructorMethod(Option::fromValue($this->type->getConstructor()));
     }
 
     /**
@@ -1321,38 +1309,6 @@ final class Reflector implements InstanceComparator
     private static function isReflectionParameter(object $parameter): bool
     {
         return $parameter instanceof ReflectionParameter;
-    }
-
-    /**
-     * Whether the file name has been read.
-     */
-    private function isFileNameLoaded(): bool
-    {
-        return isset($this->fileName);
-    }
-
-    /**
-     * Whether the backing type has been read.
-     */
-    private function hasReadBackingType(): bool
-    {
-        return isset($this->backingType);
-    }
-
-    /**
-     * Whether the parent has been read.
-     */
-    private function hasReadParent(): bool
-    {
-        return isset($this->parent);
-    }
-
-    /**
-     * Whether the constructor has been read.
-     */
-    private function hasReadConstructor(): bool
-    {
-        return isset($this->constructor);
     }
 
     /**

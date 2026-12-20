@@ -75,6 +75,7 @@ final class ProjectsRootStateTest extends EngineTestCase
         $this->app->make(CurrentActor::class)->actingAs($agent->actorId, fn () => $this->dispatch($command));
 
         $line = __('projects.prompts.machine_project', ['name' => $project->fresh()->name]);
+
         $calls = [
             'apply_patch' => ToolType::Write,
             'Bash' => ToolType::Shell,

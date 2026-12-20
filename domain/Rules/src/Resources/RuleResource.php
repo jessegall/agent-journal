@@ -21,15 +21,6 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 #[MapInputName(SnakeCaseMapper::class)]
 final class RuleResource extends JournalResource implements ActionNotice, CreatedNotice
 {
-    /**
-     * @param  string  $id
-     * @param  string  $actorId
-     * @param  int  $number
-     * @param  string  $text
-     * @param  RuleStatus  $status
-     * @param  Carbon  $createdAt
-     * @param  Carbon  $updatedAt
-     */
     public function __construct(
         public readonly string $id,
         public readonly string $actorId,

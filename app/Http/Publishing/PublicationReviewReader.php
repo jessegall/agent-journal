@@ -46,18 +46,17 @@ final readonly class PublicationReviewReader implements Contracts\PublicationRev
     public function review(Option $among = new None()): PublicationReviewData
     {
         $behind = $this->behind->agents($among);
-        $names = $this->names->namesOf(array_map(static fn (BehindAgent $agent): string => $agent->actorId, $behind));
-        $agents = [];
 
-        foreach ($behind as $agent) {
-            $agents[] = $this->changesOf($agent, $names[$agent->actorId] ?? $agent->actorId);
-        }
-
-        return PublicationReviewData::from([
-            'agents' => $agents,
-            'publish' => self::publishActionOf($behind),
+        $review = PublicationReviewData::from([
+            'agents' => $this->allChangesOf($behind),
             'upToDate' => __('core.publishing.review.up_to_date'),
         ]);
+
+        if ($behind === []) {
+            return $review;
+        }
+
+        return $review->withPublishAction(self::publishActionOf($behind));
     }
 
     /**
@@ -78,20 +77,43 @@ final readonly class PublicationReviewReader implements Contracts\PublicationRev
     }
 
     /**
+     * What each of the agents would get differently, under its name.
+     *
+     * @param  list<BehindAgent>  $behind
+     * @return list<AgentChangesData>
+     */
+    private function allChangesOf(array $behind): array
+    {
+        $names = $this->names->namesOf(array_map(static fn (BehindAgent $agent): string => $agent->actorId, $behind));
+        $changes = [];
+
+        foreach ($behind as $agent) {
+            $changes[] = $this->changesOf($agent, $names[$agent->actorId] ?? $agent->actorId);
+        }
+
+        return $changes;
+    }
+
+    /**
      * What the agent would get differently, with the reason of a failed delivery.
      */
     private function changesOf(BehindAgent $agent, string $name): AgentChangesData
     {
         $retry = $agent->failure->map(static fn (): PageActionData => self::retryOf($agent));
 
-        return AgentChangesData::from([
+        $changes = AgentChangesData::from([
             'actorId' => $agent->actorId,
             'name' => $name,
             'files' => $this->changedFilesOf($agent->actorId),
-            'note' => self::noteOf($agent),
             'failure' => $agent->failure,
             'retry' => $retry,
         ]);
+
+        if ($agent->isInternal) {
+            return $changes->withNote(__('core.publishing.review.internal'));
+        }
+
+        return $changes;
     }
 
     /**
@@ -202,24 +224,20 @@ final readonly class PublicationReviewReader implements Contracts\PublicationRev
     }
 
     /**
-     * Publish to the agents, which confirms first; none when no agent would get anything new.
+     * Publish to the agents, which confirms first.
      *
      * @param  list<BehindAgent>  $behind
-     * @return Option<PageActionData>
+     * @return PageActionData
      */
-    private static function publishActionOf(array $behind): Option
+    private static function publishActionOf(array $behind): PageActionData
     {
-        if ($behind === []) {
-            return None::create();
-        }
-
         $actorIds = array_map(static fn (BehindAgent $agent): string => $agent->actorId, $behind);
         $href = route('publications.store', ['actors' => $actorIds]);
 
         $count = count(self::usersAgentsOf($behind));
         $confirm = trans_choice('core.publishing.review.confirm', $count, ['count' => $count]);
 
-        return new Some(PageActionData::post(self::publishLabelOf($behind), $href, ['review'])->withConfirm($confirm));
+        return PageActionData::post(self::publishLabelOf($behind), $href, ['review'])->withConfirm($confirm);
     }
 
     /**
@@ -246,21 +264,6 @@ final readonly class PublicationReviewReader implements Contracts\PublicationRev
         $agents = new Collection($behind);
 
         return $agents->reject(static fn (BehindAgent $agent): bool => $agent->isInternal)->values()->all();
-    }
-
-    /**
-     * That the journal uses the agent itself; none for an agent of the user.
-     *
-     * @param  BehindAgent  $agent
-     * @return Option<string>
-     */
-    private static function noteOf(BehindAgent $agent): Option
-    {
-        if ($agent->isInternal) {
-            return new Some(__('core.publishing.review.internal'));
-        }
-
-        return None::create();
     }
 
     /**

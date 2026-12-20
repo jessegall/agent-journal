@@ -62,8 +62,9 @@ final readonly class CommandBuilder
 
         $value = $input->valueFor($parameter);
         $isSentScalar = is_string($value) || is_int($value);
+        $enumType = $parameter->typeAssignableTo(BackedEnum::class);
 
-        foreach ($parameter->typeAssignableTo(BackedEnum::class)->filter(static fn (): bool => $isSentScalar) as $enum) {
+        foreach ($enumType->filter(static fn (): bool => $isSentScalar) as $enum) {
             return $enum::from($value);
         }
 

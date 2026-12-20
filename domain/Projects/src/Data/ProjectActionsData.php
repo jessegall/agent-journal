@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Data;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
@@ -153,12 +154,7 @@ final class ProjectActionsData extends RecordActionsData
             'notice' => __('projects.actions.folder_connected'),
         ]);
 
-        $field = CreationFieldData::drawnBy(
-            'folder',
-            __('projects.actions.folder_label'),
-            PageComponentData::ofPage(self::class, self::FOLDER_FIELD),
-            __('projects.actions.folder_placeholder'),
-        );
+        $field = self::folderFieldOf(__('projects.actions.folder_placeholder'));
 
         return CreationFormData::of(
             DialogReferenceData::to(RequestFolderAccessCommand::class),
@@ -166,6 +162,24 @@ final class ProjectActionsData extends RecordActionsData
             [$field],
             __('projects.actions.connect_submit'),
             $url,
+        );
+    }
+
+    /**
+     * The field for a folder, with the folder it starts with when there is one.
+     *
+     * @param  string  $placeholder
+     * @param  Option<string>  $folder
+     * @return CreationFieldData
+     */
+    private static function folderFieldOf(string $placeholder, Option $folder = new None()): CreationFieldData
+    {
+        return CreationFieldData::drawnBy(
+            'folder',
+            __('projects.actions.folder_label'),
+            PageComponentData::ofPage(self::class, self::FOLDER_FIELD),
+            $placeholder,
+            $folder,
         );
     }
 
@@ -335,13 +349,7 @@ final class ProjectActionsData extends RecordActionsData
             'notice' => __('projects.actions.folder_reconnected'),
         ]);
 
-        $field = CreationFieldData::drawnBy(
-            'folder',
-            __('projects.actions.folder_label'),
-            PageComponentData::ofPage(self::class, self::FOLDER_FIELD),
-            $storage->location,
-            Option::fromValue($storage->location),
-        );
+        $field = self::folderFieldOf($storage->location, Option::fromValue($storage->location));
 
         return CreationFormData::of(
             self::reconnectDialogOf($storage),

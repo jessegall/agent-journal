@@ -50,6 +50,18 @@ abstract class DomainModel extends Model implements EventRaiser
     abstract public function asResource(): Resource;
 
     /**
+     * A value as it leaves its domain: a model as its resource, anything else as it is.
+     */
+    final public static function sentValueOf(mixed $value): mixed
+    {
+        if ($value instanceof self) {
+            return $value->asResource();
+        }
+
+        return $value;
+    }
+
+    /**
      * {@inheritDoc}
      *
      * @return ModelQuery<static>

@@ -90,7 +90,7 @@ function clearSearch(): void {
         <div class="@container/page flex h-full min-h-0 flex-col" data-settings-page>
             <PageHeader :title="title" over-sidebar>
                 <template #search>
-                    <HeaderSearch v-model="words" :label="searchLabel" :clear-label="clearSearchLabel" />
+                    <HeaderSearch v-model="words" :labels="{ search: searchLabel, clear: clearSearchLabel }" />
                 </template>
             </PageHeader>
             <div class="flex min-h-0 flex-1">

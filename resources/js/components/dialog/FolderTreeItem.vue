@@ -16,8 +16,7 @@ import type { FolderTreeEntry } from "@components/dialog/folderTree";
 defineProps<{
     entry: FolderTreeEntry;
     isPicked: boolean;
-    loadingText: string;
-    emptyText: string;
+    note: string;
 }>();
 
 const emit = defineEmits<{
@@ -47,11 +46,11 @@ const emit = defineEmits<{
             </BaseButton>
         </template>
         <template #loading>
-            <LoadingText class="py-1.5" :style="{ paddingLeft: `${28 + entry.depth * 16}px` }" :text="loadingText" />
+            <LoadingText class="py-1.5" :style="{ paddingLeft: `${28 + entry.depth * 16}px` }" :text="note" />
         </template>
         <template #empty>
             <p class="py-1.5 text-small text-text-3" :style="{ paddingLeft: `${28 + entry.depth * 16}px` }">
-                {{ emptyText }}
+                {{ note }}
             </p>
         </template>
     </SwitchCase>

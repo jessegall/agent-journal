@@ -55,7 +55,7 @@ final class RecordedTerminal implements TerminalConnection
      * {@inheritDoc}
      */
     #[Override]
-    public function readScreen(float $seconds): ScreenRead
+    public function readScreen(): ScreenRead
     {
         $screen = array_shift($this->screens);
 

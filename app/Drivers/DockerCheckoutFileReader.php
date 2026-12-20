@@ -37,13 +37,7 @@ final readonly class DockerCheckoutFileReader implements CheckoutFileReader
     #[Override]
     public function read(Actor $actor, string $path): Option
     {
-        foreach ($this->folders->readableFolderOf($actor) as $folder) {
-            $environment = new EnvironmentVariableBag()->with('MODE', 'read')->with('FILE', $path);
-
-            return $this->run($folder, $environment)->fileAt($path, self::BYTES_LIMIT);
-        }
-
-        return None::create();
+        return $this->fileOf($actor, $path, new EnvironmentVariableBag());
     }
 
     /**
@@ -52,17 +46,11 @@ final readonly class DockerCheckoutFileReader implements CheckoutFileReader
     #[Override]
     public function readImported(Actor $actor, string $path, array $privateFiles): Option
     {
-        foreach ($this->folders->readableFolderOf($actor) as $folder) {
-            $environment = new EnvironmentVariableBag()
-                ->with('MODE', 'read')
-                ->with('FILE', $path)
-                ->with('IMPORTED', 'yes')
-                ->with('PRIVATE_FILES', implode("\n", $privateFiles));
+        $environment = new EnvironmentVariableBag()
+            ->with('IMPORTED', 'yes')
+            ->with('PRIVATE_FILES', implode("\n", $privateFiles));
 
-            return $this->run($folder, $environment)->fileAt($path, self::BYTES_LIMIT);
-        }
-
-        return None::create();
+        return $this->fileOf($actor, $path, $environment);
     }
 
     /**
@@ -71,20 +59,42 @@ final readonly class DockerCheckoutFileReader implements CheckoutFileReader
     #[Override]
     public function list(Actor $actor, array $folders, string $fileName): array
     {
-        foreach ($this->folders->readableFolderOf($actor) as $folder) {
-            $folderList = implode(' ', $folders);
+        $environment = new EnvironmentVariableBag()
+            ->with('MODE', 'list')
+            ->with('FOLDERS', implode(' ', $folders))
+            ->with('NAME', $fileName);
 
-            $environment = new EnvironmentVariableBag()
-                ->with('MODE', 'list')
-                ->with('FOLDERS', $folderList)
-                ->with('NAME', $fileName);
+        return $this->outputFor($actor, $environment)
+            ->map(static fn (CheckoutFileOutput $output): array => $output->pathsNamed($fileName, self::FILES_LIMIT))
+            ->getOrElse([]);
+    }
 
-            $output = $this->run($folder, $environment);
+    /**
+     * The file at the path; none without a folder the actor can read, or without the file.
+     *
+     * @param  Actor  $actor
+     * @param  string  $path
+     * @param  EnvironmentVariableBag  $environment
+     * @return Option<string>
+     */
+    private function fileOf(Actor $actor, string $path, EnvironmentVariableBag $environment): Option
+    {
+        $fileEnvironment = $environment->with('MODE', 'read')->with('FILE', $path);
 
-            return $output->pathsNamed($fileName, self::FILES_LIMIT);
-        }
+        return $this->outputFor($actor, $fileEnvironment)
+            ->flatMap(static fn (CheckoutFileOutput $output): Option => $output->fileAt($path, self::BYTES_LIMIT));
+    }
 
-        return [];
+    /**
+     * What the script printed in the folder the actor can read; none without such a folder.
+     *
+     * @param  Actor  $actor
+     * @param  EnvironmentVariableBag  $environment
+     * @return Option<CheckoutFileOutput>
+     */
+    private function outputFor(Actor $actor, EnvironmentVariableBag $environment): Option
+    {
+        return $this->folders->readableFolderOf($actor)->map($this->run(?, $environment));
     }
 
     /**

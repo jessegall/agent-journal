@@ -5,26 +5,27 @@ declare(strict_types=1);
 namespace Domain\Projects\Instructions;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Drivers\Accounts\Dto\InstructionFileFormat;
 use App\Engine\Options\Option;
 
 /**
- * Where an expansion of imports stands: whose folder, the driver's format and import prefix, and the files imported on
- * the way here, the first one first.
+ * Where an expansion of imports stands: whose folder, how the driver imports, and the files imported on the way here, the
+ * first one first.
  */
 final readonly class ImportWalk
 {
     /**
      * @param  Actor  $actor
-     * @param  InstructionFileFormat  $format
      * @param  string  $prefix
      * @param  non-empty-list<string>  $chain
+     * @param  list<string>  $loadedFiles  the files the driver reads by itself
+     * @param  list<string>  $privateFiles  the files of one user, which no import may reach
      */
     public function __construct(
         public Actor $actor,
-        public InstructionFileFormat $format,
         public string $prefix,
         public array $chain,
+        public array $loadedFiles,
+        public array $privateFiles,
     ) {}
 
     /**

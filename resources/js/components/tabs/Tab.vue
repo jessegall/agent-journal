@@ -33,6 +33,18 @@ defineOptions({
     inheritAttrs: false,
 });
 
+const PILL_COLORS = {
+    idle: "text-text-2 hover:bg-hover hover:text-text",
+    chosen: "bg-sel text-text",
+    alone: "text-text hover:bg-hover",
+};
+
+const PILL_WIDTHS = {
+    idle: "max-w-44",
+    chosen: "max-w-[250px] font-medium",
+    alone: "max-w-[250px] text-body font-semibold",
+};
+
 // ----------[ Composables ]----------
 
 const group = inject(tabsKey);
@@ -41,21 +53,20 @@ const group = inject(tabsKey);
 
 const isChosen = computed(() => group?.active.value === props.value);
 
-const pillLook = computed(() => {
-    const state = isChosen.value && !props.alone ? "bg-sel text-text" : "text-text-2 hover:bg-hover hover:text-text";
-    const chosen = isChosen.value && props.alone ? "text-text" : "";
+const pillState = computed(() => {
+    if (!isChosen.value) return "idle";
 
-    return [
-        "relative h-7 shrink-0 items-center text-field whitespace-nowrap transition-colors rounded-lg",
-        state,
-        chosen,
-    ];
+    return props.alone ? "alone" : "chosen";
 });
+
+const pillLook = computed(() => [
+    "relative h-7 shrink-0 items-center text-field whitespace-nowrap transition-colors rounded-lg",
+    PILL_COLORS[pillState.value],
+]);
 
 const pillButtonClass = computed(() => [
     "flex h-7 min-w-0 cursor-pointer items-center gap-2 rounded-lg px-2.5 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
-    isChosen.value && !props.alone ? "max-w-[250px] font-medium" : "max-w-44",
-    isChosen.value && props.alone ? "max-w-[250px] text-body font-semibold" : "",
+    PILL_WIDTHS[pillState.value],
     isChosen.value && props.closable ? "pr-1" : "",
 ]);
 
@@ -65,6 +76,12 @@ const pillCloseClass = computed(() => {
     }
 
     return "absolute top-0 right-0 flex h-7 w-[34px] rounded-r-[inherit] items-center justify-end bg-linear-to-r from-transparent to-hover to-30% pr-[7px] opacity-0 group-focus-within/tab:opacity-100 group-hover/tab:opacity-100";
+});
+
+const closeClass = computed(() => {
+    if (props.pill) return pillCloseClass.value;
+
+    return isChosen.value ? "opacity-100" : "opacity-0 group-focus-within/tab:opacity-100 group-hover/tab:opacity-100";
 });
 
 const look = computed(() => {
@@ -203,16 +220,7 @@ function middleClick(event: MouseEvent): void {
             </slot>
         </component>
         <template v-if="closable">
-            <span
-                :class="
-                    pill
-                        ? pillCloseClass
-                        : isChosen
-                          ? 'opacity-100'
-                          : 'opacity-0 group-focus-within/tab:opacity-100 group-hover/tab:opacity-100'
-                "
-                @click.stop
-            >
+            <span :class="closeClass" @click.stop>
                 <slot name="close" :close="() => group?.close(value)">
                     <CloseButton
                         :label="translate('core.frontend.tabs.close', { label })"

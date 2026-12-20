@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useViewOption } from "@shared/useViewOption";
-import ChatActivityList from "../list/ChatActivityList.vue";
+import LoadedList from "@components/list/LoadedList.vue";
+import ChatActivityItem from "../list/ChatActivityItem.vue";
 import PanelViewMenu from "@components/menu/PanelViewMenu.vue";
 import type { ChatActivityData, ChatLayoutData, ChatPanelData } from "@generated/types/chat";
 import { translate } from "@shared/translate";
@@ -36,12 +37,11 @@ const { chosen: detail, option } = useViewOption(
 
 <template>
     <PanelViewMenu :options="[option]" />
-    <ChatActivityList
-        :lines="items"
-        :empty="panel.emptyNotice"
-        :input-label="layout.inputLabel"
-        :output-label="layout.outputLabel"
-        :no-output-text="layout.noOutputText"
-        :is-open-by-default="detail === 'open'"
-    />
+    <LoadedList v-slot="{ items: lines }" :items="items" :empty="panel.emptyNotice">
+        <ol data-chat-activity>
+            <template v-for="line in lines" :key="line.key">
+                <ChatActivityItem :line="line" :labels="layout" :is-open-by-default="detail === 'open'" />
+            </template>
+        </ol>
+    </LoadedList>
 </template>

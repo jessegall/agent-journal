@@ -49,6 +49,7 @@ trait PlaysFolderMachine
         $this->runNextCommand($project);
 
         Sleep::fake();
+
         Sleep::whenFakingSleep(fn () => $this->runNextCommand($project));
 
         return [$project, $agent];
@@ -71,6 +72,7 @@ trait PlaysFolderMachine
             $result = Process::path($this->machineFolder)->input($input)->run(['sh', '-c', $work->command]);
 
             $queue->keepOutput($digest, $work->id, $result->output().$result->errorOutput());
+
             $queue->end($digest, $work->id, (int) $result->exitCode());
         }
     }

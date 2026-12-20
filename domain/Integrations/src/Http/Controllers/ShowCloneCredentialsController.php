@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Controllers;
 
 use Domain\Integrations\Http\Requests\CloneCredentialsRequest;
+use Domain\Integrations\Http\Support\RepositoryLoginResponder;
 use Domain\Integrations\Models\RepositoryImport;
-use Domain\Integrations\Support\IntegrationSecretReader;
 use Illuminate\Http\Response;
 
 /**
@@ -14,12 +14,7 @@ use Illuminate\Http\Response;
  */
 final readonly class ShowCloneCredentialsController
 {
-    /**
-     * The username.
-     */
-    private const string USERNAME = 'x-access-token';
-
-    public function __construct(private IntegrationSecretReader $credentials) {}
+    public function __construct(private RepositoryLoginResponder $logins) {}
 
     /**
      * The username and password lines Git reads; not found for any other token, repository or an import that ended.
@@ -33,13 +28,6 @@ final readonly class ShowCloneCredentialsController
 
         abort_unless($request->isFor($import->repository), 404);
 
-        $account = $import->account;
-        $token = $this->credentials->open($account->githubReference(), $account->secretOwner());
-        $body = 'username='.self::USERNAME."\npassword={$token}\n";
-
-        return new Response($body, 200, [
-            'Content-Type' => 'text/plain',
-            'Cache-Control' => 'no-store',
-        ]);
+        return $this->logins->loginOf($import->account);
     }
 }

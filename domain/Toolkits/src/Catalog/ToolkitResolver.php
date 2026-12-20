@@ -92,7 +92,7 @@ final readonly class ToolkitResolver
 
             $loaded = [...$loaded, ...$found];
 
-            if (count($loaded) > Resolution::MOST_ENTRIES) {
+            if (count($loaded) > Resolution::ENTRY_LIMIT) {
                 throw ToolkitRefused::tooLarge([]);
             }
 

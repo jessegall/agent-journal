@@ -22,10 +22,9 @@ use Domain\Integrations\Enums\RepositoryVisibility;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\RepositoryPublication;
+use Domain\Integrations\Support\RepositoryProjectReader;
 use Domain\Projects\Contracts\ProjectContract;
-use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Models\Project;
-use Domain\Projects\ProjectFilters;
 use Illuminate\Support\Str;
 use Override;
 
@@ -36,7 +35,7 @@ use Override;
 final readonly class PublishProjectMenuExtension implements MenuExtension
 {
     public function __construct(
-        private ProjectsApi $projects,
+        private RepositoryProjectReader $projects,
         private IntegrationRegistry $services,
     ) {}
 
@@ -131,9 +130,7 @@ final readonly class PublishProjectMenuExtension implements MenuExtension
      */
     private function projectOf(RecordReference $record): Option
     {
-        return Option::fromValue(
-            $this->projects->findMany(ProjectFilters::all()->withRepository()->only($record->id))->first(),
-        );
+        return $this->projects->find($record->id);
     }
 
     /**

@@ -6,6 +6,7 @@ namespace Domain\Scripts\Http\Controllers;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Http\Responses\Contracts\PageActionResponder;
+use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Http\Requests\AgentRequest;
 use Domain\Scripts\Commands\DeleteActorScriptStoreValues\DeleteActorScriptStoreValuesCommand;
@@ -27,10 +28,16 @@ final readonly class ClearAgentStoreController
      */
     public function __invoke(AgentRequest $request): RedirectResponse
     {
-        $agent = $this->agents->findOrFailById($request->recordId());
-
-        $this->commands->dispatch(new DeleteActorScriptStoreValuesCommand($agent->actorId));
+        $this->clearStoreOf($this->agents->findOrFailById($request->recordId()));
 
         return $this->responder->backWithNotice(__('scripts.controllers.clear_agent_store.done'));
+    }
+
+    /**
+     * Removes what scripts keep for the agent.
+     */
+    private function clearStoreOf(AgentContract $agent): void
+    {
+        $this->commands->dispatch(new DeleteActorScriptStoreValuesCommand($agent->actorId));
     }
 }

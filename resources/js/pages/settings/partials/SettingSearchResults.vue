@@ -5,6 +5,7 @@ import EmptyState from "@components/feedback/EmptyState.vue";
 import type { SettingSearchSectionData } from "@/generated/types/core";
 import { translate } from "@shared/translate";
 import SettingSearchGroup from "./SettingSearchGroup.vue";
+import { provideMarkedWords } from "@/composables/markedWords";
 import { itemCountOf, searchGroupsOf } from "./settingSearch";
 
 /**
@@ -45,6 +46,10 @@ const resultLine = computed(() => {
 const noMatchText = computed(() =>
     translate("core.frontend.pages.settings.search_results.no_match", { words: shownWords.value }),
 );
+
+// ----------[ Lifecycle ]----------
+
+provideMarkedWords(() => props.words);
 </script>
 
 <template>
@@ -53,7 +58,7 @@ const noMatchText = computed(() =>
             <div class="flex max-w-190 flex-col gap-5.5 px-4 @2xl/page:px-8 pt-5 pb-10">
                 <p role="status" class="px-0.5 text-small text-text-2" data-settings-result-line>{{ resultLine }}</p>
                 <template v-for="group in groups" :key="group.section.href">
-                    <SettingSearchGroup :group="group" :words="words" :open-section-label="openSectionLabel" />
+                    <SettingSearchGroup :group="group" :open-section-label="openSectionLabel" />
                 </template>
             </div>
         </template>

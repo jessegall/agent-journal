@@ -44,11 +44,7 @@ abstract class SkillsPageLayout extends ListPageLayout
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
-        return PageNoticeData::from([
-            'icon' => Icon::Book,
-            'title' => __('skills.empty_notice.title'),
-            'text' => __('skills.empty_notice.text'),
-        ]);
+        return PageNoticeData::of(Icon::Book, __('skills.empty_notice.title'), __('skills.empty_notice.text'));
     }
 
     #[Override]

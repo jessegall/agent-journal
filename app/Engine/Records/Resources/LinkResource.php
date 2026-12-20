@@ -14,16 +14,6 @@ use Illuminate\Support\Carbon;
 #[Generated('resource-shapes')]
 final class LinkResource extends JournalResource
 {
-    /**
-     * @param  string  $id
-     * @param  string  $actorId
-     * @param  string  $sourceId
-     * @param  string  $targetId
-     * @param  string  $sourceType
-     * @param  string  $targetType
-     * @param  Carbon  $createdAt
-     * @param  Carbon  $updatedAt
-     */
     public function __construct(
         public readonly string $id,
         public readonly string $actorId,

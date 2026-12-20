@@ -56,7 +56,9 @@ final readonly class ModelSearch
      */
     private function recordsOf(SearchQuery $query, array $attributes, SearchMatchReader $matches): Collection
     {
-        /** @var ModelQuery<TModel> $found */
+        /**
+         * @var ModelQuery<TModel> $found
+         */
         $found = $this->model::offeredQuery()->scopes([
             'holdingWordsIn' => [$attributes, $query->words],
             'namedFirst' => [$query->words],

@@ -20,16 +20,6 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 #[MapInputName(SnakeCaseMapper::class)]
 final class MemoryResource extends JournalResource implements CreatedNotice
 {
-    /**
-     * @param  string  $id
-     * @param  string  $actorId
-     * @param  int  $number
-     * @param  string  $text
-     * @param  int  $weight
-     * @param  MemoryStatus  $status
-     * @param  Carbon  $createdAt
-     * @param  Carbon  $updatedAt
-     */
     public function __construct(
         public readonly string $id,
         public readonly string $actorId,

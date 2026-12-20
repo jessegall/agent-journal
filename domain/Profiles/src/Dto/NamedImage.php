@@ -16,7 +16,7 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
  */
 final class NamedImage extends JournalDto implements ToolkitHolder
 {
-    public function __construct(
+    private function __construct(
         #[Ulid]
         public readonly string $profileId,
         public readonly int $profileNumber,

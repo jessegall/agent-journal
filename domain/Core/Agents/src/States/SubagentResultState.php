@@ -165,9 +165,7 @@ final class SubagentResultState extends ActorState
         $this->replies = array_diff_key($this->replies, $deleted);
 
         if ($messages->isNotEmpty()) {
-            $inboxIds = $messages->pluck('inboxId')->unique()->values()->all();
-
-            yield new ReadMessagesCommand($inboxIds, $messages->pluck('version', 'id')->all());
+            yield ReadMessagesCommand::ofMessages($messages);
         }
     }
 

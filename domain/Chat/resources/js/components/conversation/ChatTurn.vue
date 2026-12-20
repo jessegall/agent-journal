@@ -18,9 +18,14 @@ import type { ChatEntryData, ChatShowPage } from "@generated/types/chat";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    turn: { entry: ChatEntryData; marks: ChatEntryData[]; showsName: boolean; showsReplyTo: boolean };
+    turn: {
+        entry: ChatEntryData;
+        marks: ChatEntryData[];
+        showsName: boolean;
+        showsReplyTo: boolean;
+        isNewest: boolean;
+    };
     conversation: NonNullable<ChatShowPage["conversation"]>;
-    isNewest: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -33,49 +38,49 @@ const emit = defineEmits<{
 
 // ----------[ Computed ]----------
 
+const entry = computed(() => props.turn.entry);
+
 const shape = computed(() => {
-    const entry = props.turn.entry;
+    if (entry.value.card !== null) return "card";
+    if (entry.value.isBoundary) return "boundary";
+    if (entry.value.type === "mark") return props.turn.marks.length > 1 ? "marks" : "mark";
 
-    if (entry.card !== null) return "card";
-    if (entry.isBoundary) return "boundary";
-    if (entry.type === "mark") return props.turn.marks.length > 1 ? "marks" : "mark";
-
-    return entry.isByViewer ? "ownMessage" : "message";
+    return entry.value.isByViewer ? "ownMessage" : "message";
 });
 
-const isWaiting = computed(() => props.turn.entry.delivery.state === "waiting");
+const isWaiting = computed(() => entry.value.delivery.state === "waiting");
 </script>
 
 <template>
     <SwitchCase :value="shape">
         <template #card>
-            <RecordCard :card="turn.entry.card!" @changed="emit('readAgain', turn.entry)" />
+            <RecordCard :card="entry.card!" @changed="emit('readAgain', entry)" />
         </template>
         <template #marks>
             <ChatMarkGroup :marks="turn.marks" @open="emit('openMark', $event.id)" />
         </template>
         <template #mark>
-            <ChatMarkLine :mark="turn.entry" @open="emit('openMark', turn.entry.id)" />
+            <ChatMarkLine :mark="entry" @open="emit('openMark', entry.id)" />
         </template>
         <template #boundary>
-            <ChatDivider :text="turn.entry.text" :data-context-menu="turn.entry.contextMenu?.mark" data-chat-boundary />
+            <ChatDivider :text="entry.text" :data-context-menu="entry.contextMenu?.mark" data-chat-boundary />
         </template>
         <template #ownMessage>
             <div class="flex max-w-[78%] flex-col items-end gap-[3px] self-end">
                 <ChatMessage
-                    :message="turn.entry"
+                    :message="entry"
                     :shows-name="false"
                     :shows-reply-to="turn.showsReplyTo"
-                    :is-newest="isNewest"
-                    @reply="emit('replyTo', turn.entry)"
-                    @quote="emit('quote', turn.entry)"
+                    :is-newest="turn.isNewest"
+                    @reply="emit('replyTo', entry)"
+                    @quote="emit('quote', entry)"
                     :controls="conversation.messageControls"
-                    @react="emit('react', turn.entry, $event)"
+                    @react="emit('react', entry, $event)"
                 />
                 <template v-if="isWaiting">
                     <IconText
                         icon="clock"
-                        :text="turn.entry.delivery.label"
+                        :text="entry.delivery.label"
                         class="text-badge text-text-3"
                         data-chat-waiting
                     />
@@ -84,14 +89,14 @@ const isWaiting = computed(() => props.turn.entry.delivery.state === "waiting");
         </template>
         <template #message>
             <ChatMessage
-                :message="turn.entry"
+                :message="entry"
                 :shows-name="turn.showsName"
                 :shows-reply-to="turn.showsReplyTo"
-                :is-newest="isNewest"
-                @reply="emit('replyTo', turn.entry)"
+                :is-newest="turn.isNewest"
+                @reply="emit('replyTo', entry)"
                 :controls="conversation.messageControls"
-                @quote="emit('quote', turn.entry)"
-                @react="emit('react', turn.entry, $event)"
+                @quote="emit('quote', entry)"
+                @react="emit('react', entry, $event)"
             />
         </template>
     </SwitchCase>

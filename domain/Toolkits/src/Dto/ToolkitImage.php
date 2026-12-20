@@ -29,7 +29,7 @@ final class ToolkitImage extends JournalDto
      * @param  list<string>  $baseCommands  the commands every image has, whatever toolkits are on it
      * @param  Option<ImageBuild>  $build
      */
-    public function __construct(
+    private function __construct(
         public readonly array $stack,
         public readonly EntryTree $tree,
         public readonly array $baseCommands,

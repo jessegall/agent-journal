@@ -41,11 +41,11 @@ final readonly class SocketTerminal implements TerminalConnection
      * {@inheritDoc}
      */
     #[Override]
-    public function readScreen(float $seconds): ScreenRead
+    public function readScreen(): ScreenRead
     {
         $stream = $this->socket->stream();
 
-        if (! self::isReadableWithin($stream, $seconds)) {
+        if (! self::isReadableWithin($stream, self::QUIET_SECONDS)) {
             return ScreenRead::quiet();
         }
 

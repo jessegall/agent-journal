@@ -34,8 +34,6 @@ final class LocalProjectStartData extends JournalData
      * @param  string  $commandLine  what to do with the command
      * @param  string  $waitingLabel  the line while the page waits on the command
      * @param  string  $expiresLabel  the words before the time the command stops working
-     * @param  string  $copyLabel
-     * @param  string  $copiedLabel
      * @param  string  $cancelLabel
      * @param  string  $cancelHref  where Cancel sends, to withdraw the project and its command
      * @param  Option<string>  $project  the project the command connects, as a record reference; none before Start
@@ -54,8 +52,6 @@ final class LocalProjectStartData extends JournalData
         public readonly string $commandLine,
         public readonly string $waitingLabel,
         public readonly string $expiresLabel,
-        public readonly string $copyLabel,
-        public readonly string $copiedLabel,
         public readonly string $cancelLabel,
         public readonly string $cancelHref,
         public readonly Option $project,

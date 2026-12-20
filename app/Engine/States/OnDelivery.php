@@ -6,13 +6,15 @@ namespace App\Engine\States;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\States\Contracts\WalkEffect;
 use Closure;
+use Override;
 
 /**
  * An effect a state yields that holds only when the agent is shown its answer: it runs once the walk chose the answer it
  * belongs to, and is dropped otherwise.
  */
-final readonly class OnDelivery
+final readonly class OnDelivery implements WalkEffect
 {
     /**
      * @param  Closure(): iterable<mixed>  $commit  the effect, which yields the child states and messages it makes
@@ -48,5 +50,14 @@ final readonly class OnDelivery
         return $this->reason
             ->map(static fn (StateResponse $response): bool => $walk->winner->select($response)->isDefined())
             ->getOrElse(! $walk->decision->isRefusal());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function addTo(WalkResult $result, StateReceiver $receiver): void
+    {
+        $result->addDelivery($receiver, $this);
     }
 }

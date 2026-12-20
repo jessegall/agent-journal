@@ -3,7 +3,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { expect, it, vi } from "vitest";
 import TerminalCommand from "./TerminalCommand.vue";
 
-const props = { command: "curl x | sh", copyLabel: "Copy", copiedLabel: "Copied" };
+const props = { command: "curl x | sh" };
 
 it("shows the whole command, wrapped, never masked or cut", () => {
     const long = `curl -fsSL https://journal.test/link/${"a".repeat(120)} | sh`;

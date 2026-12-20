@@ -32,13 +32,13 @@ use Override;
 #[State(AgentActorType::class, 'agents.held_notices', uniqueBy: new Some([]))]
 final class HeldNoticesState extends ActorState
 {
+    use ForgetsLeftInboxes;
+    use ForgetsReadMessages;
+
     /**
      * How long the driver may take to respond to a signal before it is sent again.
      */
     private const int WAKE_RETRY_SECONDS = 60;
-
-    use ForgetsLeftInboxes;
-    use ForgetsReadMessages;
 
     /**
      * The text of each held notice, by its source.

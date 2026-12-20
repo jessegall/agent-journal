@@ -3,7 +3,7 @@ import DisclosureItem from "@components/list/DisclosureItem.vue";
 import Chip from "@components/display/Chip.vue";
 import Icon from "@components/icon/Icon.vue";
 import JsonTree from "@components/display/JsonTree.vue";
-import type { ChatActivityData } from "@generated/types/chat";
+import type { ChatActivityData, ChatLayoutData } from "@generated/types/chat";
 import { translate } from "@shared/translate";
 
 /**
@@ -15,9 +15,7 @@ import { translate } from "@shared/translate";
 defineProps<{
     isOpenByDefault?: boolean;
     line: ChatActivityData;
-    inputLabel: string;
-    outputLabel: string;
-    noOutputText: string;
+    labels: Pick<ChatLayoutData, "inputLabel" | "outputLabel" | "noOutputText">;
 }>();
 </script>
 
@@ -45,13 +43,13 @@ defineProps<{
                     <p class="text-small text-danger" data-chat-activity-refusal>{{ line.refusal }}</p>
                 </template>
                 <template v-if="line.input">
-                    <JsonTree :heading="inputLabel" :text="line.input" />
+                    <JsonTree :heading="labels.inputLabel" :text="line.input" />
                 </template>
                 <template v-if="line.output">
-                    <JsonTree :heading="outputLabel" :text="line.output" />
+                    <JsonTree :heading="labels.outputLabel" :text="line.output" />
                 </template>
                 <template v-else-if="line.input">
-                    <p class="text-small text-text-3" data-chat-activity-no-output>{{ noOutputText }}</p>
+                    <p class="text-small text-text-3" data-chat-activity-no-output>{{ labels.noOutputText }}</p>
                 </template>
             </div>
         </template>

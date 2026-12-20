@@ -11,6 +11,10 @@ import Popover from "@components/menu/Popover.vue";
  * form keeps its state. An external menu draws no button: its owner opens it at a point, such as a right click.
  */
 
+// ----------[ Types ]----------
+
+type MenuEnd = "first" | "last";
+
 // ----------[ Setup ]----------
 
 const props = withDefaults(
@@ -50,13 +54,15 @@ const emit = defineEmits<{
 
 const isOpen = defineModel<boolean>("open", { default: false });
 
+const START: MenuEnd = "first";
+
 // ----------[ State ]----------
 
 const popover = useTemplateRef<InstanceType<typeof Popover>>("popover");
 const panel = useTemplateRef<HTMLElement>("panel");
 const point = ref<{ x: number; y: number } | undefined>(undefined);
 const invoker = ref<HTMLElement | null>(null);
-let firstFocus: "first" | "last" = "first";
+let firstFocus: MenuEnd = START;
 
 // ----------[ Composables ]----------
 
@@ -76,13 +82,13 @@ onUpdated(() => {
     }
 
     if (!panel.value?.contains(document.activeElement)) {
-        focusAt("first");
+        focusAt(START);
     }
 });
 
 // ----------[ Methods ]----------
 
-function openAt(position: "first" | "last"): void {
+function openAt(position: MenuEnd): void {
     firstFocus = position;
 
     if (isOpen.value) {
@@ -97,10 +103,10 @@ function openAt(position: "first" | "last"): void {
 
 function focusShown(): void {
     focusAt(firstFocus);
-    firstFocus = "first";
+    firstFocus = START;
 }
 
-function openWithArrow(event: KeyboardEvent, position: "first" | "last"): void {
+function openWithArrow(event: KeyboardEvent, position: MenuEnd): void {
     if ((event.currentTarget as Element).closest('[role="menu"]') !== null) return;
 
     event.preventDefault();
@@ -114,7 +120,7 @@ function toggleFromButton(): void {
         return;
     }
 
-    openAt("first");
+    openAt(START);
 }
 
 function closeToButton(): void {
@@ -124,7 +130,7 @@ function closeToButton(): void {
 function openAtPoint(left: number, top: number, from: HTMLElement): void {
     point.value = { x: left, y: top };
     invoker.value = from;
-    openAt("first");
+    openAt(START);
 }
 
 function closeAfterChoice(event: MouseEvent): void {
@@ -156,7 +162,7 @@ function hasChoiceMovedFocus(): boolean {
 // ----------[ Exports ]----------
 
 defineExpose({
-    open: () => openAt("first"),
+    open: () => openAt(START),
     openAtPoint,
     close: closeToButton,
 });

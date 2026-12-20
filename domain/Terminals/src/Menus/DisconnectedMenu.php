@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Menus;
 
-use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
@@ -49,7 +48,7 @@ final class DisconnectedMenu extends ChoiceListMenu
     #[Override]
     protected function lead(): MenuSection
     {
-        $notice = PageNoticeData::withoutText(Icon::Terminal, $this->text('ended'));
+        $notice = PageNoticeData::ofTerminal($this->text('ended'));
 
         return Menu::notice($notice, MenuRole::Danger);
     }

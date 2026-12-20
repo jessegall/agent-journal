@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useViewOption } from "@shared/useViewOption";
+import LoadedList from "@components/list/LoadedList.vue";
 import ChatFileEditList from "../list/ChatFileEditList.vue";
 import PanelViewMenu from "@components/menu/PanelViewMenu.vue";
 import type { ChatFileEditData, ChatPanelData } from "@generated/types/chat";
@@ -44,10 +45,7 @@ const { chosen: length, option: lengthOption } = useViewOption(
 
 <template>
     <PanelViewMenu :options="[lookOption, lengthOption]" />
-    <ChatFileEditList
-        :edits="items"
-        :empty="panel.emptyNotice"
-        :is-flush="look === 'flush'"
-        :shows-every-line="length === 'all'"
-    />
+    <LoadedList v-slot="{ items: edits }" :items="items" :empty="panel.emptyNotice">
+        <ChatFileEditList :edits="edits" :is-flush="look === 'flush'" :shows-every-line="length === 'all'" />
+    </LoadedList>
 </template>

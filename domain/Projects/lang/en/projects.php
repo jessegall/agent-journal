@@ -219,8 +219,6 @@ return [
     'frontend.form.folder_field.search_folders' => 'Search folders',
     'frontend.form.folder_field.select' => 'Select',
     'frontend.transfer.transfer_dialog.close' => 'Close',
-    'frontend.transfer.transfer_dialog.copied' => 'Copied',
-    'frontend.transfer.transfer_dialog.copy' => 'Copy',
     'frontend.transfer.transfer_dialog.unsupported' => 'Cannot be moved',
 
     // ----------[ Get Files Dialog ]----------
@@ -355,8 +353,6 @@ return [
     'pages.setups.local.bridge_note' => 'Turn on the system bridge in the installer to let the journal show your folders here.',
     'pages.setups.local.command_line' => 'Run this in your project\'s folder:',
     'pages.setups.local.continue_label' => 'Continue',
-    'pages.setups.local.copied_label' => 'Copied',
-    'pages.setups.local.copy_label' => 'Copy',
     'pages.setups.local.ended_text' => 'Make a new command and run it in your project\'s folder.',
     'pages.setups.local.ended_title' => 'This command no longer works',
     'pages.setups.local.expires_label' => 'Expires at',

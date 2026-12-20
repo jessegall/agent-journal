@@ -1,4 +1,4 @@
-import { DriverMarkData, PageActionData, CreationFormData, Icon, BreadcrumbData, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, TextBlockData, MenuItemData, DialogReferenceData, DialogHeight, DriverRunFileChangeResource, PagePanelData, IconStatus, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderStateData, PageComponentData, CreationOptionData, DriverTextType } from '../core';
+import { DriverMarkData, PageActionData, CreationFormData, Icon, BreadcrumbData, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, TextBlockData, MenuItemData, DialogReferenceData, DialogHeight, FileChangeEntryData, PagePanelData, IconStatus, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderStateData, PageComponentData, CreationOptionData, DriverTextType } from '../core';
 export type AgentAccountChoiceData = {
 readonly id: string,
 readonly label: string,
@@ -171,9 +171,15 @@ readonly previous: undefined | null,
 readonly hasNewer: boolean,
 };
 export type ChatEntryType = 'message' | 'mark' | 'card';
+export type ChatFileChangeData = {
+readonly path: string,
+readonly added: number,
+readonly removed: number,
+readonly entries: FileChangeEntryData[],
+};
 export type ChatFileEditData = {
 readonly key: string,
-readonly change: DriverRunFileChangeResource,
+readonly change: ChatFileChangeData,
 readonly isLong: boolean,
 readonly shownLines: number,
 readonly showAllLabel: string,
@@ -182,6 +188,20 @@ readonly contextMenu: MenuReferenceData | null,
 };
 export type ChatFileEditsPage = {
 items: ChatFileEditData[],
+chatSwitcher?: ChatSwitcherData,
+layout?: ChatLayoutData,
+agentBar?: ChatAgentBarData,
+entries?: ChatEntryListData,
+newestEntries?: ChatEntryListData | null,
+agentActivity: ChatAgentActivityData[],
+agentText: ChatAgentTextData | null,
+dock?: ChatDockData,
+agentMenu?: ChatAgentMenuData | null,
+conversation?: ChatConversationData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type ChatItemsPanelPageLayout = {
 chatSwitcher?: ChatSwitcherData,
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
@@ -612,8 +632,6 @@ readonly connectingTitle: string,
 readonly commandLine: string,
 readonly waitingLabel: string,
 readonly expiresLabel: string,
-readonly copyLabel: string,
-readonly copiedLabel: string,
 readonly cancelLabel: string,
 readonly cancelHref: string,
 readonly project: string | null,

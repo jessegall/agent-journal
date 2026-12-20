@@ -13,7 +13,6 @@ use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Projects\StorageFormat;
 use Domain\Projects\Data\MoveProjectStorageData;
-use Domain\Projects\Data\NameProjectVolumeData;
 use Domain\Projects\Data\ReconnectProjectStorageData;
 use Domain\Projects\Data\StorageInspectionData;
 use Domain\Projects\Dto\CreateProjectStorageData;
@@ -35,7 +34,6 @@ use Domain\Projects\Events\ProjectStorageSwitched;
 use Domain\Projects\Events\ProjectStorageUnlinked;
 use Domain\Projects\Events\ProjectStorageUpdated;
 use Domain\Projects\Events\ProjectStorageVolumeFillAwaited;
-use Domain\Projects\Events\ProjectStorageVolumeNamed;
 use Domain\Projects\Events\ProjectStorageVolumeRecorded;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Concerns\Api\ProjectStorageRelationApi;
@@ -46,7 +44,6 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -129,38 +126,19 @@ final class ProjectStorage extends ChildModel
     // ----------[ Constructors ]----------
 
     /**
-     * Made only by its project, for files that lie there already. Raises the event for it.
+     * Made only by its project, for files that lie there already or go into a new volume. Raises the event for it.
      */
     public static function create(Project $project, CreateProjectStorageData $data): self
     {
-        $storage = self::startedFor($project);
+        $storage = new self();
+
+        $storage->setProject($project);
 
         $storage->fillFromData($data);
 
         $storage->save();
 
         $storage->raise(new ProjectStorageUpdated($project->id, $project->number));
-
-        return $storage;
-    }
-
-    /**
-     * Made only by its project, for files that go into a new volume of the purpose, named for this storage alone from
-     * the start. Raises the event for it.
-     */
-    public static function createVolume(Project $project, Installation $installation, NameProjectVolumeData $data): self
-    {
-        $storage = self::startedFor($project);
-
-        $storage->fillFromData($data);
-
-        $storage->type = StorageType::Volume;
-        $storage->id = $storage->newUniqueId();
-        $storage->location = $storage->reservation($installation)->name();
-
-        $storage->save();
-
-        $storage->raise(new ProjectStorageVolumeNamed($project->id, $project->number));
 
         return $storage;
     }
@@ -174,8 +152,7 @@ final class ProjectStorage extends ChildModel
     {
         $this->fillFromData($data);
 
-        $this->startGeneration();
-
+        $this->generation = $this->newUniqueId();
         $this->status = ProjectStorageStatus::NotChecked;
 
         $this->clearAll($this->free_bytes, $this->total_bytes, $this->checked_at, $this->identity, $this->note);
@@ -486,6 +463,17 @@ final class ProjectStorage extends ChildModel
         return ProjectStorageResource::from($this);
     }
 
+    /**
+     * The columns a new storage gets an id of its own for: its id, and the generation of its files.
+     *
+     * @return list<string>
+     */
+    #[Override]
+    public function uniqueIds(): array
+    {
+        return ['id', 'generation'];
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -531,28 +519,6 @@ final class ProjectStorage extends ChildModel
     }
 
     // ----------[ Internals ]----------
-
-    /**
-     * A storage of the project in its first generation, not saved yet.
-     */
-    private static function startedFor(Project $project): self
-    {
-        $storage = new self();
-
-        $storage->setProject($project);
-
-        $storage->startGeneration();
-
-        return $storage;
-    }
-
-    /**
-     * Gives the storage a new generation, as its files are others than before.
-     */
-    private function startGeneration(): void
-    {
-        $this->generation = Str::lower((string) Str::ulid());
-    }
 
     /**
      * Whether it is ignored.

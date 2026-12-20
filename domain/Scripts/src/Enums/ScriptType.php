@@ -6,6 +6,8 @@ namespace Domain\Scripts\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Engine\Options\Option;
+use App\Engine\Reflection\DeclaredType;
+use App\Engine\Reflection\ReflectedParameter;
 
 /**
  * The type of a value a script reads or writes.
@@ -62,5 +64,18 @@ enum ScriptType: string
     public static function ofDeclared(string $declared): Option
     {
         return Option::fromArraysValue(self::DECLARED, $declared);
+    }
+
+    /**
+     * The type the parameter of a values class declares; none for one a script has no type for.
+     *
+     * @param  ReflectedParameter  $parameter
+     * @return Option<self>
+     */
+    public static function ofParameter(ReflectedParameter $parameter): Option
+    {
+        $named = $parameter->type()->filter(static fn (DeclaredType $type): bool => $type->isNamed());
+
+        return $named->flatMap(static fn (DeclaredType $type): Option => self::ofDeclared($type->name()));
     }
 }

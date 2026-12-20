@@ -1,27 +1,27 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { ConnectionStatus } from "laravel-echo";
+import { HttpResponseError } from "@inertiajs/core";
+
 const reload = vi.fn();
+const request = vi.fn();
 const liveProps: Record<string, unknown> = { messages: {} };
 
 vi.mock("@inertiajs/vue3", () => ({
+    http: { getClient: () => ({ request }) },
     router: { reload },
     usePage: () => ({ liveProps }),
 }));
 
 const { channelsWaiting, reconnectEverySecond, signInToChannelWithRetries } = await import("@shared/echo");
 
-const fetchMock = vi.fn();
-
 beforeEach(() => {
-    vi.stubGlobal("fetch", fetchMock);
-    fetchMock.mockReset();
+    request.mockReset();
     reload.mockReset();
 });
 
 afterEach(() => {
     vi.useRealTimers();
-    vi.unstubAllGlobals();
 });
 
 it("asks a lost connection to open again every second until it holds", () => {
@@ -39,20 +39,21 @@ it("asks a lost connection to open again every second until it holds", () => {
     expect(connect).toHaveBeenCalledTimes(3);
 });
 
-const answer = (status: number) => ({ ok: status < 400, status, json: async () => ({ auth: "key" }) });
+const signedIn = { status: 200, data: JSON.stringify({ auth: "key" }), headers: {} };
+const refusal = (status: number) => new HttpResponseError("refused", { status, data: "", headers: {} });
 
 it("tries a failed channel sign-in again with growing pauses, then reloads the live props once", async () => {
     vi.useFakeTimers();
-    fetchMock.mockResolvedValueOnce(answer(502)).mockResolvedValueOnce(answer(502)).mockResolvedValueOnce(answer(200));
+    request.mockRejectedValueOnce(refusal(502)).mockRejectedValueOnce(refusal(502)).mockResolvedValueOnce(signedIn);
 
     const result = signInToChannelWithRetries("private-inbox.1", "1.1");
     await vi.advanceTimersByTimeAsync(0);
     expect(channelsWaiting.value).toBe(1);
 
     await vi.advanceTimersByTimeAsync(1000);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(request).toHaveBeenCalledTimes(2);
     await vi.advanceTimersByTimeAsync(1999);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(request).toHaveBeenCalledTimes(2);
     await vi.advanceTimersByTimeAsync(1);
 
     expect(await result).toEqual({ auth: "key" });
@@ -67,7 +68,7 @@ it("tries a failed channel sign-in again with growing pauses, then reloads the l
 
 it("tries again when the server gives no answer", async () => {
     vi.useFakeTimers();
-    fetchMock.mockRejectedValueOnce(new TypeError("network")).mockResolvedValueOnce(answer(200));
+    request.mockRejectedValueOnce(new TypeError("network")).mockResolvedValueOnce(signedIn);
 
     const result = signInToChannelWithRetries("private-inbox.2", "1.1");
     await vi.advanceTimersByTimeAsync(1000);
@@ -76,17 +77,17 @@ it("tries again when the server gives no answer", async () => {
 });
 
 it("does not try a refused channel sign-in again and does not reload", async () => {
-    fetchMock.mockResolvedValue(answer(403));
+    request.mockRejectedValue(refusal(403));
 
     await expect(signInToChannelWithRetries("private-inbox.3", "1.1")).rejects.toThrow();
 
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(request).toHaveBeenCalledTimes(1);
     expect(channelsWaiting.value).toBe(0);
     expect(reload).not.toHaveBeenCalled();
 });
 
 it("does not reload after a sign-in that worked at once", async () => {
-    fetchMock.mockResolvedValue(answer(200));
+    request.mockResolvedValue(signedIn);
 
     await signInToChannelWithRetries("private-inbox.4", "1.1");
     await Promise.resolve();

@@ -22,16 +22,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[RequiresOptionalDomain(ChatDomain::class)]
 final class ProjectCheckoutCardData extends RecordCardData
 {
-    public function __construct(
-        string $label,
-        string $title,
-        ReaderStateData $badge,
-        RecordCardStatus $status,
-        string $href,
-    ) {
-        parent::__construct($label, $title, Icon::Project, $badge, $status, $href);
-    }
-
     /**
      * The card of the checkout, named after its project.
      */
@@ -44,12 +34,14 @@ final class ProjectCheckoutCardData extends RecordCardData
             'tone' => self::toneOf($checkout->status),
         ]);
 
-        $label = __('projects.checkout_card.label', ['name' => $project->name]);
-        $title = self::titleOf($checkout);
-        $status = self::statusOf($checkout->status);
-        $href = route('projects.show', $project->id);
-
-        return new self($label, $title, $badge, $status, $href);
+        return new self(
+            __('projects.checkout_card.label', ['name' => $project->name]),
+            self::titleOf($checkout),
+            Icon::Project,
+            $badge,
+            self::statusOf($checkout->status),
+            route('projects.show', $project->id),
+        );
     }
 
     /**

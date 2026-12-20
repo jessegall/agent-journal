@@ -34,8 +34,6 @@ final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
     use InteractsWithQueue;
     use Queueable;
 
-    public int $tries = 30;
-
     /**
      * The volume wait seconds.
      */
@@ -55,6 +53,8 @@ final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
      * The token length.
      */
     private const int TOKEN_LENGTH = 48;
+
+    public int $tries = 30;
 
     public function __construct(public readonly string $importId) {}
 

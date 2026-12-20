@@ -104,4 +104,12 @@ final class TerminalMenuItemData extends JournalData
     {
         return clone ($this, ['onSelect' => $action->selection()]);
     }
+
+    /**
+     * The row that does the action with its own key as the argument of that name.
+     */
+    public function onSelectWithKey(string $action, string $argument): self
+    {
+        return $this->onSelect(MenuAction::item($action, [$argument => $this->key]));
+    }
 }

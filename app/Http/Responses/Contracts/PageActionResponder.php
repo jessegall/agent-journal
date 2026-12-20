@@ -19,6 +19,11 @@ interface PageActionResponder
     public function back(): RedirectResponse;
 
     /**
+     * Goes back to the page with a value for it to read this once, under the name.
+     */
+    public function backWithValue(string $name, mixed $value): RedirectResponse;
+
+    /**
      * Goes back to the page and shows the notice.
      *
      * @param  Option<string>|string  $notice

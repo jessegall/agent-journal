@@ -22,7 +22,11 @@ final class FolderWriteToolTest extends EngineTestCase
     {
         [, $agent] = $this->agentOnMachine();
 
-        $this->write($agent, ['file_path' => 'src/a.txt', 'version' => 'new', 'text' => "one\ntwo\n"])->assertOk();
+        $this->write($agent, [
+            'file_path' => 'src/a.txt',
+            'version' => 'new',
+            'text' => "one\ntwo\n",
+        ])->assertOk();
 
         $this->write($agent, [
             'file_path' => 'src/a.txt',
@@ -43,10 +47,18 @@ final class FolderWriteToolTest extends EngineTestCase
 
         $refusal = __('projects.refused.folder_file_changed', ['path' => 'a.txt']);
 
-        $this->write($agent, ['file_path' => 'a.txt', 'version' => hash('sha256', 'older'), 'text' => 'of the agent'])
+        $this->write($agent, [
+            'file_path' => 'a.txt',
+            'version' => hash('sha256', 'older'),
+            'text' => 'of the agent',
+        ])
             ->assertHasErrors([$refusal]);
 
-        $this->write($agent, ['file_path' => 'a.txt', 'version' => 'new', 'text' => 'of the agent'])
+        $this->write($agent, [
+            'file_path' => 'a.txt',
+            'version' => 'new',
+            'text' => 'of the agent',
+        ])
             ->assertHasErrors([$refusal]);
 
         $this->assertSame('of the user', File::get("{$this->machineFolder}/a.txt"));

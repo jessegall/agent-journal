@@ -52,6 +52,12 @@ const listBoxActiveId = inject(listBoxActiveKey, ref(null));
 
 const isLink = computed(() => props.href !== undefined && !props.disabled);
 
+const tag = computed(() => {
+    if (!isLink.value) return "button";
+
+    return props.download ? "a" : Link;
+});
+
 const colors = computed(() =>
     props.danger
         ? "text-danger hover:bg-danger-soft focus-visible:bg-danger-soft"
@@ -86,7 +92,7 @@ function clickLinkOnSpace(event: KeyboardEvent): void {
 
 <template>
     <component
-        :is="isLink ? (download ? 'a' : Link) : 'button'"
+        :is="tag"
         :href="isLink ? href : undefined"
         :download="download || undefined"
         :only="isLink ? only : undefined"

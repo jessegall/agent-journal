@@ -30,16 +30,6 @@ final class GithubCommandData extends JournalData
     }
 
     #[Computed]
-    public string $copyLabel {
-        get => __('integrations.pages.setups.github_command.copy_label');
-    }
-
-    #[Computed]
-    public string $copiedLabel {
-        get => __('integrations.pages.setups.github_command.copied_label');
-    }
-
-    #[Computed]
     public string $waitingLabel {
         get => __('integrations.pages.setups.github_command.waiting_label');
     }

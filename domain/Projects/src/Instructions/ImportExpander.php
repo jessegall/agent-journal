@@ -32,7 +32,9 @@ final readonly class ImportExpander
     public function expand(Actor $actor, InstructionFileFormat $format, string $path, string $text): string
     {
         foreach ($format->importPrefix as $prefix) {
-            return $this->expandText(new ImportWalk($actor, $format, $prefix, [$path]), $text, $format->importDepth);
+            $walk = new ImportWalk($actor, $prefix, [$path], $format->files, $format->privateFiles);
+
+            return $this->expandText($walk, $text, $format->importDepth);
         }
 
         return $text;
@@ -126,9 +128,9 @@ final readonly class ImportExpander
 
         $chain = [...$walk->chain, $target];
 
-        $path->assertReadable($chain, $walk->chain, $walk->format->privateFiles);
+        $path->assertReadable($chain, $walk->chain, $walk->privateFiles);
 
-        if (in_array($path->value, $walk->format->files, true)) {
+        if (in_array($path->value, $walk->loadedFiles, true)) {
             return new None();
         }
 
@@ -156,7 +158,7 @@ final readonly class ImportExpander
     private function readImport(ImportWalk $walk, string $path, array $chain): Option
     {
         try {
-            return $this->files->readImported($walk->actor, $path, $walk->format->privateFiles);
+            return $this->files->readImported($walk->actor, $path, $walk->privateFiles);
         } catch (CheckoutFileRefused $refusal) {
             throw ImportRefused::unreadable($chain, $refusal);
         }

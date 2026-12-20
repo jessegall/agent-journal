@@ -8,11 +8,13 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\States\Contracts\WalkEffect;
+use Override;
 
 /**
  * What a state yields to decide a hook: it lets the driver go on, or stops it with a reason.
  */
-final readonly class StateResponse
+final readonly class StateResponse implements WalkEffect
 {
     /**
      * @param  HookDecision  $decision
@@ -55,5 +57,14 @@ final readonly class StateResponse
         $stoppedWith = Some::create($reason);
 
         return new self(HookDecision::Stop, $stoppedWith);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function addTo(WalkResult $result, StateReceiver $receiver): void
+    {
+        $result->decideFrame($this);
     }
 }

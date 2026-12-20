@@ -162,6 +162,8 @@ final readonly class PlaceholderFiller
      */
     private function filledLine(string $line, Actor $actor, array $placeholders): Option
     {
+        $filled = $line;
+
         foreach (self::placeholdersIn($line, false) as $key) {
             $placeholder = $placeholders[$key] ?? throw InstructionRefused::unknownPlaceholder(
                 $key,
@@ -174,9 +176,9 @@ final readonly class PlaceholderFiller
                 return new None();
             }
 
-            $line = (string) preg_replace('/\{\{\s*'.preg_quote($key, '/').'\s*\}\}/', $value->get(), $line);
+            $filled = (string) preg_replace('/\{\{\s*'.preg_quote($key, '/').'\s*\}\}/', $value->get(), $filled);
         }
 
-        return new Some($line);
+        return new Some($filled);
     }
 }

@@ -72,13 +72,14 @@ final readonly class TakeoverTextWriter
      */
     private function textOf(Collection $messages): string
     {
-        $writerIds = $messages->pluck('actorId')->unique()->values()->all();
-        $names = $this->names->namesOf($writerIds);
+        $names = $this->names->namesOf($messages->pluck('actorId')->values()->all());
 
         $lines = $messages->map(
             static fn (MessageContract $message): string => "{$names[$message->actorId]}: {$message->body}",
         );
 
-        return implode("\n\n", [__('agents.messages.takeover_text.opening'), ...$lines->all()]);
+        $opening = __('agents.messages.takeover_text.opening');
+
+        return "{$opening}\n\n{$lines->implode("\n\n")}";
     }
 }

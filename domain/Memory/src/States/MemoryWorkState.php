@@ -80,9 +80,7 @@ final class MemoryWorkState extends ActorState
      */
     public function onMemoryCreated(MemoryCreated $event): array
     {
-        $this->startCountAgainFor($event->actorId);
-
-        return [];
+        return $this->startCountAgainFor($event->actorId);
     }
 
     /**
@@ -93,21 +91,24 @@ final class MemoryWorkState extends ActorState
      */
     public function onMemoriesWeighed(MemoriesWeighed $event): array
     {
-        $this->startCountAgainFor($event->actorId);
-
-        return [];
+        return $this->startCountAgainFor($event->actorId);
     }
 
     // ----------[ Internals ]----------
 
     /**
      * Starts the count again when the actor is the agent.
+     *
+     * @param  string  $actorId
+     * @return list<never>
      */
-    private function startCountAgainFor(string $actorId): void
+    private function startCountAgainFor(string $actorId): array
     {
         if ($actorId === $this->actorId) {
             $this->toolUses = 0;
             $this->wasStopRefused = false;
         }
+
+        return [];
     }
 }

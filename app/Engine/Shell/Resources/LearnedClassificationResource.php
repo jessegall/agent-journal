@@ -17,15 +17,6 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 #[MapInputName(SnakeCaseMapper::class)]
 final class LearnedClassificationResource extends JournalResource
 {
-    /**
-     * @param  string  $id
-     * @param  string  $actorId
-     * @param  string  $shape
-     * @param  string  $program
-     * @param  string  $actions
-     * @param  Carbon  $createdAt
-     * @param  Carbon  $updatedAt
-     */
     public function __construct(
         public readonly string $id,
         public readonly string $actorId,

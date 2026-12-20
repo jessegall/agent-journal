@@ -184,12 +184,8 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
         $profile->fillFromData($data);
 
         $profile->setActor($actor);
+        $profile->saveWhenValid();
 
-        $profile->setMissingEffort();
-
-        $profile->validateChangedStart();
-        $profile->trackText();
-        $profile->save();
         $profile->raise(new ProfileCreated($profile->id, $profile->number));
 
         return $profile;
@@ -200,11 +196,16 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
      */
     public static function createHidden(Actor $actor, CreateHiddenProfileData $data): self
     {
-        $profile = self::create($actor, $data->profile);
+        $profile = new self();
+
+        $profile->fillFromData($data->profile);
 
         $profile->key = $data->key;
 
-        $profile->save();
+        $profile->setActor($actor);
+        $profile->saveWhenValid();
+
+        $profile->raise(new ProfileCreated($profile->id, $profile->number));
 
         return $profile;
     }
@@ -218,10 +219,7 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     {
         $this->assertOffered();
         $this->fillFromData($data);
-        $this->setMissingEffort();
-        $this->validateChangedStart();
-        $this->trackText();
-        $this->save();
+        $this->saveWhenValid();
         $this->raise(new ProfileUpdated($this->id, $this->number));
     }
 
@@ -247,10 +245,8 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     public function updateHidden(CreateProfileData $data): void
     {
         $this->fillFromData(UpdateProfileData::fromCreateProfileData($data));
-        $this->setMissingEffort();
-        $this->validateChangedStart();
-        $this->trackText();
-        $this->save();
+        $this->saveWhenValid();
+
         $this->raise(new ProfileHiddenValuesUpdated($this->id, $this->number));
     }
 
@@ -489,6 +485,20 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     // ----------[ Internals ]----------
 
     /**
+     * Saves the profile once its values are valid together, with the default effort of its driver when it has none.
+     */
+    private function saveWhenValid(): void
+    {
+        if (! $this->hasAttribute('effort')) {
+            $this->effort = $this->driver->defaultEffort()->key();
+        }
+
+        $this->validateChangedStart();
+        $this->trackText();
+        $this->save();
+    }
+
+    /**
      * Refuses a changed driver, model or effort the driver does not have; one it offered before stays valid until it
      * changes.
      */
@@ -496,16 +506,6 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     {
         if ($this->isDirty(['driver', 'model', 'effort'])) {
             $this->assertStarts();
-        }
-    }
-
-    /**
-     * Gives a new profile without an effort its driver's default.
-     */
-    private function setMissingEffort(): void
-    {
-        if (! $this->hasAttribute('effort')) {
-            $this->effort = $this->driver->defaultEffort()->key();
         }
     }
 

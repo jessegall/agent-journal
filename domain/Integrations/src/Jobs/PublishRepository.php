@@ -19,9 +19,7 @@ use Domain\Integrations\Models\RepositoryPublication;
 use Domain\Integrations\Support\GithubClient;
 use Domain\Integrations\Support\IntegrationSecretReader;
 use Domain\Integrations\Support\RepositoryCloner;
-use Domain\Projects\Contracts\ProjectContract;
-use Domain\Projects\Contracts\ProjectsApi;
-use Domain\Projects\ProjectFilters;
+use Domain\Integrations\Support\RepositoryProjectReader;
 use Illuminate\Bus\Queueable;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
@@ -65,7 +63,7 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
         GithubClient $github,
         IntegrationSecretReader $credentials,
         RepositoryCloner $git,
-        ProjectsApi $projects,
+        RepositoryProjectReader $projects,
     ): void {
         foreach (RepositoryPublication::findById($this->publicationId)->filter(self::isRunning(...)) as $publication) {
             try {
@@ -99,14 +97,14 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
         RepositoryPublication $publication,
         GithubClient $github,
         IntegrationSecretReader $credentials,
-        ProjectsApi $projects,
+        RepositoryProjectReader $projects,
         CommandBus $commands,
     ): void {
         if ($publication->repository->isDefined()) {
             return;
         }
 
-        if (! self::projectOf($publication, $projects)->isPublishable()) {
+        if (! $projects->findOrFail($publication->project_id)->isPublishable()) {
             throw RepositoryPublicationRefused::notPublishable();
         }
 
@@ -125,11 +123,12 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
     private function pushFiles(
         RepositoryPublication $publication,
         RepositoryCloner $git,
-        ProjectsApi $projects,
+        RepositoryProjectReader $projects,
         CommandBus $commands,
     ): void {
         $refusal = RepositoryPublicationRefused::notPublishable();
-        $volume = self::projectOf($publication, $projects)->repositoryVolume()->getOrThrow($refusal);
+        $project = $projects->findOrFail($publication->project_id);
+        $volume = $project->repositoryVolume()->getOrThrow($refusal);
         $exitCode = $this->runAttempt($publication, $volume, $git, $commands);
 
         if ($exitCode === 0) {
@@ -139,14 +138,6 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
         $data = self::outcomeOf($exitCode);
 
         $commands->dispatch(new UpdateRepositoryPublicationCommand($publication->id, $data));
-    }
-
-    /**
-     * The project the publication is of, with its repository.
-     */
-    private static function projectOf(RepositoryPublication $publication, ProjectsApi $projects): ProjectContract
-    {
-        return $projects->findMany(ProjectFilters::all()->withRepository()->only($publication->project_id))->sole();
     }
 
     /**

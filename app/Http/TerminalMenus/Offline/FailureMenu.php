@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
-use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
@@ -36,7 +35,7 @@ final class FailureMenu extends TerminalMenu
     #[Override]
     protected function sections(): array
     {
-        $refusal = PageNoticeData::withoutText(Icon::Terminal, '{state.message}');
+        $refusal = PageNoticeData::ofTerminal('{state.message}');
 
         return [
             Menu::header($this->title(), '{state.project}'),

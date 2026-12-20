@@ -13,8 +13,7 @@ use Domain\Scripts\Data\ScriptTestCaseData;
 use Domain\Scripts\Data\ScriptTestResultData;
 use Domain\Scripts\Dto\ActorPayload;
 use Domain\Scripts\Nodes\BlockNode;
-use Domain\Scripts\Runs\StoreClear;
-use Domain\Scripts\Runs\StoreWrite;
+use Domain\Scripts\Runs\Contracts\StoreValueChange;
 
 /**
  * Runs a script on the cases of a test. The script runs as it does for an actor of the case's type, but nothing it gives
@@ -105,14 +104,8 @@ final readonly class ScriptTester
         $given = [];
 
         foreach ($results as $line => $value) {
-            if ($value instanceof StoreWrite) {
-                $stores[$value->name] = $value->value;
-
-                continue;
-            }
-
-            if ($value instanceof StoreClear) {
-                $stores[$value->name] = $starts[$value->name] ?? null;
+            if ($value instanceof StoreValueChange) {
+                $stores[$value->name] = $value->valueAfter($starts[$value->name] ?? null);
 
                 continue;
             }

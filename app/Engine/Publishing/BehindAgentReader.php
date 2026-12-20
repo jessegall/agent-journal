@@ -46,12 +46,8 @@ final readonly class BehindAgentReader
      */
     private function internalActorIds(): array
     {
-        $actorIds = [];
-
-        foreach ($this->journal->extensions()->implementing(InternalAgentSource::class)->make() as $source) {
-            array_push($actorIds, ...$source->internalActorIds());
-        }
-
-        return $actorIds;
+        return $this->journal->extensions()
+            ->implementing(InternalAgentSource::class)
+            ->gather(static fn (InternalAgentSource $source): array => $source->internalActorIds());
     }
 }

@@ -6,14 +6,14 @@ namespace Tests\Drivers;
 
 use App\Drivers\Dto\LockedFile;
 use App\Drivers\Exceptions\LockedFileMismatch;
-use App\Drivers\LockedFileDownloader;
+use App\Drivers\LockedFileSource;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[Tests(LockedFileDownloader::class)]
-final class LockedFileDownloaderTest extends EngineTestCase
+#[Tests(LockedFileSource::class)]
+final class LockedFileSourceTest extends EngineTestCase
 {
     /**
      * The url.
@@ -31,7 +31,7 @@ final class LockedFileDownloaderTest extends EngineTestCase
 
         $path = $this->path();
 
-        $this->app->make(LockedFileDownloader::class)->fetch($this->lockedFile(), $path);
+        $this->app->make(LockedFileSource::class)->fetch($this->lockedFile(), $path);
 
         $this->assertSame(self::BYTES, File::get($path));
     }
@@ -42,7 +42,7 @@ final class LockedFileDownloaderTest extends EngineTestCase
 
         $path = $this->path();
 
-        $this->assertThrows(fn () => $this->app->make(LockedFileDownloader::class)->fetch($this->lockedFile(), $path), LockedFileMismatch::class);
+        $this->assertThrows(fn () => $this->app->make(LockedFileSource::class)->fetch($this->lockedFile(), $path), LockedFileMismatch::class);
         $this->assertFileDoesNotExist($path);
     }
 
@@ -56,7 +56,7 @@ final class LockedFileDownloaderTest extends EngineTestCase
 
         File::put($path, self::BYTES);
 
-        $this->app->make(LockedFileDownloader::class)->fetch($this->lockedFile(), $path);
+        $this->app->make(LockedFileSource::class)->fetch($this->lockedFile(), $path);
 
         Http::assertNothingSent();
     }

@@ -194,7 +194,7 @@ final readonly class ServicesDataResolver implements PageResolver
      */
     private static function roleOf(string $service): Option
     {
-        $key = match ($service) {
+        $roles = [
             'app' => 'core.pages.settings.services.roles.app',
             'web' => 'core.pages.settings.services.roles.web',
             'reverb' => 'core.pages.settings.services.roles.reverb',
@@ -207,10 +207,9 @@ final readonly class ServicesDataResolver implements PageResolver
             'postgres' => 'core.pages.settings.services.roles.postgres',
             'redis' => 'core.pages.settings.services.roles.redis',
             'agent-docker' => 'core.pages.settings.services.roles.agent_docker',
-            default => null,
-        };
+        ];
 
-        return Option::fromValue($key)->map(self::textOf(...));
+        return Option::fromArraysValue($roles, $service)->map(self::textOf(...));
     }
 
     /**

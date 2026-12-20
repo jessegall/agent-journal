@@ -36,7 +36,7 @@ final readonly class FloatingDockItemsResolver implements PageResolver
     public function resolve(): array
     {
         $namedIds = $this->namedIds();
-        $named = array_slice($namedIds, 0, DockItem::MAX_OPEN);
+        $named = array_slice($namedIds, 0, DockItem::OPEN_CARD_LIMIT);
         $items = DockItem::query()->whereKey($named)->open()->get()->all();
 
         return $this->itemCards->itemsOf($items);

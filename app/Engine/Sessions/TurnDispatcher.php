@@ -80,12 +80,10 @@ final class TurnDispatcher
      */
     private function startWorkers(int $ready, callable $writeOutput): void
     {
-        while ($ready > 0 && count($this->workers) < $this->most) {
+        for ($started = 0; $started < $ready && count($this->workers) < $this->most; $started++) {
             $process = $this->processes->newPendingProcess()->start(self::WORKER_COMMAND, $writeOutput);
 
             $this->workers[] = new TurnWorker($process, $this->round);
-
-            $ready--;
         }
     }
 

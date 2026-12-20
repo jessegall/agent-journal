@@ -33,7 +33,10 @@ final class FolderResultToolTest extends EngineTestCase
         $queue->keepOutput($digest, $work, 'so far');
 
         $this->follow($agent, ['id' => $work])->assertOk()->assertSee('running')->assertSee('so far');
-        $this->follow($agent, ['id' => $work, 'stop' => true])->assertOk();
+        $this->follow($agent, [
+            'id' => $work,
+            'stop' => true,
+        ])->assertOk();
 
         $this->assertFalse($queue->keepOutput($digest, $work, 'so far'));
     }

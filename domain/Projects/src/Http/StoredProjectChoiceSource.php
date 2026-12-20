@@ -84,8 +84,6 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
             ->commandLine(__('projects.choices.local_start_command_line'))
             ->waitingLabel(__('projects.pages.setups.local.waiting_label'))
             ->expiresLabel(__('projects.pages.setups.local.expires_label'))
-            ->copyLabel(__('projects.pages.setups.local.copy_label'))
-            ->copiedLabel(__('projects.pages.setups.local.copied_label'))
             ->cancelLabel(__('projects.choices.local_start.cancel_label'))
             ->cancelHref(route('setup.connect.local.destroy'))
             ->project($projectReference)
@@ -221,21 +219,25 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
 
         $option = self::optionOf($project, $line, $isUnavailable, $icon);
 
-        $folders = [self::folderOptionOf($isFolderOffered), self::copyOptionOf($isCopyOffered)];
+        $folder = $isFolderOffered ? self::folderOption() : self::takenFolderOption();
 
-        return ProjectChoiceData::withFolders($option, $folders);
+        return ProjectChoiceData::withFolders($option, [$folder, self::copyOptionOf($isCopyOffered)]);
     }
 
     /**
-     * The project's own folder as a choice, with why it is taken while another agent works in it.
+     * The project's own folder as a choice.
      */
-    private static function folderOptionOf(bool $isFolderOffered): CreationOptionData
+    private static function folderOption(): CreationOptionData
     {
-        if (! $isFolderOffered) {
-            return self::optionOfMode(FolderMode::ProjectFolder, __('projects.choices.folder.busy'), true);
-        }
-
         return self::optionOfMode(FolderMode::ProjectFolder, __('projects.choices.folder.line'), false);
+    }
+
+    /**
+     * The project's own folder as a choice that is taken, as another agent works in it.
+     */
+    private static function takenFolderOption(): CreationOptionData
+    {
+        return self::optionOfMode(FolderMode::ProjectFolder, __('projects.choices.folder.busy'), true);
     }
 
     /**
@@ -273,7 +275,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
         $option = self::optionOf($project, ProjectSource::from($project)->line(), false, Icon::Laptop);
 
         if ($project->getLink()->allowsAgents()) {
-            return ProjectChoiceData::withFolders($option, [self::folderOptionOf(true)]);
+            return ProjectChoiceData::withFolders($option, [self::folderOption()]);
         }
 
         $startCommand = self::startCommandIn($folder);

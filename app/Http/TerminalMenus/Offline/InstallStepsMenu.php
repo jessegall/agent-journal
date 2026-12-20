@@ -19,7 +19,7 @@ abstract class InstallStepsMenu extends TerminalMenu
     /**
      * The lines the details always take while they are open, so the screen keeps its height.
      */
-    private const int DETAILS_HEIGHT = 10;
+    private const int DETAILS_LINE_LIMIT = 10;
 
     /**
      * The steps, in the order they run.
@@ -59,7 +59,7 @@ abstract class InstallStepsMenu extends TerminalMenu
                 'details',
                 __('core.terminal_menus.offline.install_progress_menu.details_title'),
                 '{state.details}',
-                self::DETAILS_HEIGHT,
+                self::DETAILS_LINE_LIMIT,
             ),
             Menu::keys([MenuAction::toggleLog(), MenuAction::quit()]),
         ];

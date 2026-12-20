@@ -31,8 +31,6 @@ final class LocalProjectStartDataBuilding extends ValueBuilding
         'commandLine',
         'waitingLabel',
         'expiresLabel',
-        'copyLabel',
-        'copiedLabel',
         'cancelLabel',
         'cancelHref',
     ];
@@ -167,28 +165,6 @@ final class LocalProjectStartDataBuilding extends ValueBuilding
     public function expiresLabel(string $expiresLabel): self
     {
         return $this->with('expiresLabel', $expiresLabel);
-    }
-
-    /**
-     * The builder with the copy label set.
-     *
-     * @param  string  $copyLabel
-     * @return self
-     */
-    public function copyLabel(string $copyLabel): self
-    {
-        return $this->with('copyLabel', $copyLabel);
-    }
-
-    /**
-     * The builder with the copied label set.
-     *
-     * @param  string  $copiedLabel
-     * @return self
-     */
-    public function copiedLabel(string $copiedLabel): self
-    {
-        return $this->with('copiedLabel', $copiedLabel);
     }
 
     /**

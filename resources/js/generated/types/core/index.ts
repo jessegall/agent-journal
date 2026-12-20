@@ -65,9 +65,9 @@ export type AgentChangesData = {
 readonly actorId: string,
 readonly name: string,
 readonly files: PublishedFileChangeData[],
-readonly note: string | null,
 readonly failure: string | null,
 readonly retry: PageActionData | null,
+readonly note: string | null,
 };
 export type AgentContainerItemData = {
 readonly container: string,
@@ -1407,6 +1407,7 @@ readonly text: string,
 readonly anchor: string,
 };
 export type PageActionData = {
+key: string | null,
 readonly label: string,
 readonly icon: Icon | null,
 readonly href: string | null,
@@ -1421,7 +1422,6 @@ readonly isDangerous: boolean,
 readonly disabledReason: string | null,
 readonly confirmLine?: string,
 readonly method: PageActionMethod,
-key: string | null,
 };
 export type PageActionMethod = 'get' | 'post';
 export type PageActionSetData = {
@@ -1541,8 +1541,8 @@ readonly mode: PublicationMode,
 };
 export type PublicationReviewData = {
 readonly agents: AgentChangesData[],
-readonly publish: PageActionData | null,
 readonly upToDate: string,
+readonly publish: PageActionData | null,
 };
 export type PublicationRoot = 'driver_home';
 export type PublicationVersionResource = {
@@ -2508,8 +2508,8 @@ export type WireType = 0 | 1 | 2 | 5;
 export type WorkingFolder = {
 readonly path: string,
 readonly mounts: Mount[],
-readonly key: string | null,
 readonly hasDriverTools: boolean,
+readonly key: string | null,
 };
 export type WrappedLine = {
 readonly source: string,

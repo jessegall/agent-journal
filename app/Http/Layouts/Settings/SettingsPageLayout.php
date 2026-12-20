@@ -249,7 +249,7 @@ abstract class SettingsPageLayout extends PageObject implements Screen
     private function sectionGroupsOf(): array
     {
         $journalLinks = $this->sectionLinksOf(self::JOURNAL_SECTIONS);
-        $domainLinks = collect($this->domains->listed())->map($this->domainLinkOf(...))->sortBy('label');
+        $domainLinks = array_map($this->domainLinkOf(...), $this->domains->listedByTitle());
         $diagnosticLinks = $this->sectionLinksOf(self::DIAGNOSTIC_SECTIONS);
 
         return [
@@ -259,7 +259,7 @@ abstract class SettingsPageLayout extends PageObject implements Screen
             ]),
             SectionLinkGroupData::from([
                 'label' => __('core.pages.settings.groups.domains'),
-                'links' => $domainLinks->values()->all(),
+                'links' => $domainLinks,
             ]),
             SectionLinkGroupData::from([
                 'label' => __('core.pages.settings.groups.diagnostics'),

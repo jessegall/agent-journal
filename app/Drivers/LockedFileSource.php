@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
-use App\Drivers\Contracts\LockedFileSource;
 use App\Drivers\Dto\LockedFile;
 use App\Drivers\Exceptions\LockedFileMismatch;
 use Illuminate\Filesystem\Filesystem;
@@ -15,7 +14,7 @@ use Override;
  * Downloads the files an agent image needs from the addresses their locks name, and keeps only bytes with the locked
  * digest.
  */
-final readonly class LockedFileDownloader implements LockedFileSource
+final readonly class LockedFileSource implements Contracts\LockedFileSource
 {
     /**
      * The longest one download may take: the native driver of a driver is some hundred megabytes.

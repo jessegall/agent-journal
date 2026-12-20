@@ -16,7 +16,7 @@ use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * A method of a model that raises more than one event along one path, such as a create that raises ProjectStorageUpdated
- * and ProjectStorageVolumeNamed: it raises the one event that says what happened, which extends the model's Updated
+ * and ProjectStorageMoved: it raises the one event that says what happened, which extends the model's Updated
  * event. A branch that returns counts alone, a raise in a loop counts as many, a call of another method of the same
  * record counts what that method raises, and a raise on the record a foreach hands each pass is that record's own event. Each fact is "<line> <Model>::<method> <count>"; each finding is
  * "<file>:<line>  <Model>::<method> raises <count> events".

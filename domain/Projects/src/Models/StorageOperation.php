@@ -19,6 +19,7 @@ use Domain\Projects\Events\StorageOperationCreated;
 use Domain\Projects\Events\StorageOperationSourceChosen;
 use Domain\Projects\Events\StorageOperationUpdated;
 use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Jobs\BackUpProjectStorage;
 use Domain\Projects\Jobs\StorageJob;
 use Domain\Projects\Models\Concerns\Api\StorageOperationRelationApi;
 use Domain\Projects\Resources\StorageOperationResource;
@@ -160,13 +161,13 @@ final class StorageOperation extends ChildModel
 
         $this->failed_tries++;
 
-        $hasTriesLeft = $this->failed_tries < self::FAILED_TRY_LIMIT;
+        $this->status = StorageOperationStatus::Failed;
+        $this->outcome = __('projects.storage_job.gave_up', ['error' => $data->error]);
 
-        $this->status = $hasTriesLeft ? StorageOperationStatus::Running : StorageOperationStatus::Failed;
-
-        $this->outcome = $hasTriesLeft
-            ? __('projects.storage_job.trying_again')
-            : __('projects.storage_job.gave_up', ['error' => $data->error]);
+        if ($this->failed_tries < self::FAILED_TRY_LIMIT) {
+            $this->status = StorageOperationStatus::Running;
+            $this->outcome = __('projects.storage_job.trying_again');
+        }
 
         $this->save();
 
@@ -231,6 +232,22 @@ final class StorageOperation extends ChildModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * What the backup waits for, or whether it is being written or tested.
+     */
+    public function backupLine(): string
+    {
+        foreach ($this->outcome as $waitsFor) {
+            return $waitsFor;
+        }
+
+        if ($this->progress >= BackUpProjectStorage::TESTING_PROGRESS) {
+            return __('projects.reader.backup_testing');
+        }
+
+        return __('projects.reader.backup_writing');
+    }
 
     /**
      * The job that does the work, none for work another domain does.

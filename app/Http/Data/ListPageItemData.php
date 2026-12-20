@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Domains\Contracts\WrittenText;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -72,6 +73,20 @@ class ListPageItemData extends JournalData implements Contextual
         $href = route($route, $key);
 
         return static::of($key, $label, $icon, $href);
+    }
+
+    /**
+     * A text as an item that opens at the route, with the line under its title, or that it is still a draft.
+     */
+    public static function ofWrittenText(WrittenText $text, Icon $icon, string $route, string $line): static
+    {
+        $item = static::atRoute($text->id, $text->shownTitle(), $icon, $route);
+
+        if ($text->isDraft()) {
+            return $item->withLine(__('core.editor.draft_line'));
+        }
+
+        return $item->withLine($line);
     }
 
     /**

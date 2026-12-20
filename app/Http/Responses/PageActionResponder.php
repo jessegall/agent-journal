@@ -41,6 +41,17 @@ final readonly class PageActionResponder implements Contracts\PageActionResponde
      * {@inheritDoc}
      */
     #[Override]
+    public function backWithValue(string $name, mixed $value): RedirectResponse
+    {
+        $this->inertia->flash($name, $value);
+
+        return $this->back();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function backWithNotice(Option|string $notice): RedirectResponse
     {
         $this->flash($notice);

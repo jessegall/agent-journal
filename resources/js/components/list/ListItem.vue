@@ -20,6 +20,7 @@ const props = withDefaults(
         opens?: boolean;
         bare?: boolean;
         isInset?: boolean;
+        hasMenu?: boolean;
     }>(),
     {
         variant: "single",
@@ -29,6 +30,7 @@ const props = withDefaults(
         option: false,
         opens: false,
         isInset: false,
+        hasMenu: false,
     },
 );
 
@@ -43,7 +45,11 @@ const shape = computed(
         })[props.variant],
 );
 
-const padding = computed(() => (props.isInset ? "px-6" : "px-2"));
+const padding = computed(() => {
+    if (props.isInset) return "px-6";
+
+    return props.hasMenu ? "pr-11.5 pl-2" : "px-2";
+});
 
 // ----------[ Methods ]----------
 

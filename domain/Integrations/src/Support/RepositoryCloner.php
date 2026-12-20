@@ -73,13 +73,13 @@ final readonly class RepositoryCloner
      */
     public function start(CloneAttempt $attempt): string
     {
-        $environment = new EnvironmentVariableBag()
+        $login = $this->loginWith($attempt->cloneToken, 'integrations.imports.credentials');
+
+        $environment = $login
             ->with('MODE', 'clone')
             ->with('REPOSITORY', $attempt->repository)
             ->with('BRANCH', $attempt->branch)
-            ->with('COMMIT', $attempt->commit)
-            ->with('LOGIN_TOKEN', $attempt->cloneToken)
-            ->with('LOGIN_URL', $this->loginUrlOf('integrations.imports.credentials'));
+            ->with('COMMIT', $attempt->commit);
 
         $mount = Mount::writable($attempt->volume, self::CONTAINER_CLONE_FOLDER);
 
@@ -92,11 +92,8 @@ final readonly class RepositoryCloner
      */
     public function startPush(PushAttempt $attempt): string
     {
-        $environment = new EnvironmentVariableBag()
-            ->with('MODE', 'push')
-            ->with('REPOSITORY', $attempt->repository)
-            ->with('LOGIN_TOKEN', $attempt->loginToken)
-            ->with('LOGIN_URL', $this->loginUrlOf('integrations.publications.credentials'));
+        $login = $this->loginWith($attempt->loginToken, 'integrations.publications.credentials');
+        $environment = $login->with('MODE', 'push')->with('REPOSITORY', $attempt->repository);
 
         $mount = Mount::readOnly($attempt->volume, self::CONTAINER_CLONE_FOLDER);
 
@@ -121,6 +118,16 @@ final readonly class RepositoryCloner
             $mounts,
             self::SECONDS_LIMIT,
         );
+    }
+
+    /**
+     * The environment with the token and the address Git gets its login from.
+     */
+    private function loginWith(string $token, string $route): EnvironmentVariableBag
+    {
+        return new EnvironmentVariableBag()
+            ->with('LOGIN_TOKEN', $token)
+            ->with('LOGIN_URL', $this->loginUrlOf($route));
     }
 
     /**

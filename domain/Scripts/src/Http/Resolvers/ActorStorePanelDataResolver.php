@@ -26,22 +26,38 @@ abstract readonly class ActorStorePanelDataResolver implements PageResolver
     #[Override]
     final public function resolve(): ScriptStorePanelData
     {
-        $values = ScriptStoreValue::query()->keptForActor($this->actorId())->get()->all();
-        $scriptIds = array_merge(...array_map(self::scriptIdsOf(...), $values));
-        $scripts = Script::query()->findMany(array_unique($scriptIds));
-        $scriptNames = $scripts->pluck('name', 'id')->all();
-
-        $items = array_map(
-            self::itemOf(?, $scriptNames),
-            $values,
-        );
+        $values = ScriptStoreValue::query()->keptForActor($this->actorId())->get()->values()->all();
 
         return ScriptStorePanelData::from([
             'title' => $this->title(),
             'emptyLine' => $this->emptyLine(),
             'clear' => $this->clearAction(),
-            'items' => array_values($items),
+            'items' => self::itemsOf($values),
         ]);
+    }
+
+    /**
+     * Each value with the name of the script that keeps it.
+     *
+     * @param  list<ScriptStoreValue>  $values
+     * @return list<ScriptStoreItemData>
+     */
+    private static function itemsOf(array $values): array
+    {
+        $scriptIds = array_merge(...array_map(self::scriptIdsOf(...), $values));
+        $scripts = Script::query()->findMany(array_unique($scriptIds));
+        $scriptNames = $scripts->pluck('name', 'id')->all();
+        $deleted = __('scripts.agent_store_panel.deleted_script');
+
+        $items = [];
+
+        foreach ($values as $value) {
+            $whose = $value->script_id->flatMap(Option::fromArraysValue($scriptNames, ?))->getOrElse($deleted);
+
+            $items[] = ScriptStoreItemData::ofValue($value, $whose);
+        }
+
+        return $items;
     }
 
     /**
@@ -78,21 +94,6 @@ abstract readonly class ActorStorePanelDataResolver implements PageResolver
      * The address that clears what the panel shows.
      */
     abstract protected function clearHref(): string;
-
-    /**
-     * A value kept for the actor, with the name of the script behind it.
-     *
-     * @param  ScriptStoreValue  $value
-     * @param  array<string, string>  $scriptNames
-     * @return ScriptStoreItemData
-     */
-    private static function itemOf(ScriptStoreValue $value, array $scriptNames): ScriptStoreItemData
-    {
-        $scriptName = $value->script_id->flatMap(Option::fromArraysValue($scriptNames, ?));
-        $whose = $scriptName->getOrCall(static fn (): string => __('scripts.agent_store_panel.deleted_script'));
-
-        return ScriptStoreItemData::ofValue($value, $whose);
-    }
 
     /**
      * The id of the script the value is kept for, as a list of none or one.

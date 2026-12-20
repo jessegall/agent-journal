@@ -119,8 +119,7 @@ final class ScriptHooksState extends ActorState
     #[Hook(HookType::SessionEnded)]
     public function onSessionEnded(HookCall $call): Generator
     {
-        $occurrenceKey = HookType::SessionEnded->value.':'.hash('sha256', serialize($call));
-        $delivery = ScriptDeliveryData::forOccurrence($occurrenceKey);
+        $delivery = ScriptDeliveryData::ofOccurrence(HookType::SessionEnded->value, $call);
 
         yield from $this->scripts->evaluate($this->actorId, HookType::SessionEnded, $call, $delivery);
     }

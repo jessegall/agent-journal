@@ -11,6 +11,7 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\States\Contracts\WalkEffect;
 use App\Engine\States\Exceptions\StateRefused;
 
 /**
@@ -110,14 +111,13 @@ final class WalkResult
      */
     public function add(StateReceiver $receiver, mixed $yielded): void
     {
-        match (true) {
-            $yielded instanceof StateResponse => $this->decideFrame($yielded),
-            $yielded instanceof ContextLine => $this->context[] = $yielded->text,
-            $yielded instanceof ShellLineRewrite => $this->shellCommand = new Some($yielded->command),
-            $yielded instanceof StartWithHook => $this->pendingChildren[] = $this->stateOwnedChild($receiver, $yielded),
-            $yielded instanceof OnDelivery => $this->deliveries[] = $this->stateOwnedDelivery($receiver, $yielded),
-            default => $this->addAt($this->reachedFrames, $receiver::class, $yielded),
-        };
+        if ($yielded instanceof WalkEffect) {
+            $yielded->addTo($this, $receiver);
+
+            return;
+        }
+
+        $this->addAt($this->reachedFrames, $receiver::class, $yielded);
     }
 
     /**
@@ -189,7 +189,7 @@ final class WalkResult
     /**
      * A stop of any receiver of the frame wins over a deny, and a deny over an allow; the first refusal keeps its reason.
      */
-    private function decideFrame(StateResponse $response): void
+    public function decideFrame(StateResponse $response): void
     {
         $isOutranked = $response->decision->rank() < $this->frameDecision->rank();
 
@@ -213,31 +213,52 @@ final class WalkResult
     }
 
     /**
-     * The child a state yielded to start with the hook call; a behavior never pushes a state.
+     * Takes a line for the driver to read with the hook's answer.
      */
-    private function stateOwnedChild(StateReceiver $receiver, StartWithHook $start): ActorState
+    public function addContext(string $line): void
     {
-        if ($receiver instanceof Behaviour) {
-            throw StateRefused::strangeYield($receiver::class, StartWithHook::class);
-        }
-
-        return $start->child;
+        $this->context[] = $line;
     }
 
     /**
-     * The effect a state yielded with the place of its frame; a behavior never yields one.
+     * Has the requested shell tool run this line in place of the one requested.
+     */
+    public function rewriteShellLine(string $command): void
+    {
+        $this->shellCommand = new Some($command);
+    }
+
+    /**
+     * Takes the child a state yielded to start with the hook call; a behavior never pushes a state.
+     */
+    public function addPendingChild(StateReceiver $receiver, StartWithHook $start): void
+    {
+        self::assertState($receiver, StartWithHook::class);
+
+        $this->pendingChildren[] = $start->child;
+    }
+
+    /**
+     * Takes the effect a state yielded with the place of its frame; a behavior never yields one.
+     */
+    public function addDelivery(StateReceiver $receiver, OnDelivery $delivery): void
+    {
+        self::assertState($receiver, OnDelivery::class);
+
+        $this->deliveries[] = [$this->reachedFrames, $delivery];
+    }
+
+    /**
+     * Refuses a yield of the type from a behavior.
      *
      * @param  StateReceiver  $receiver
-     * @param  OnDelivery  $delivery
-     * @return array{0: int, 1: OnDelivery}
+     * @param  class-string  $yieldType
      */
-    private function stateOwnedDelivery(StateReceiver $receiver, OnDelivery $delivery): array
+    private static function assertState(StateReceiver $receiver, string $yieldType): void
     {
         if ($receiver instanceof Behaviour) {
-            throw StateRefused::strangeYield($receiver::class, OnDelivery::class);
+            throw StateRefused::strangeYield($receiver::class, $yieldType);
         }
-
-        return [$this->reachedFrames, $delivery];
     }
 
     /**

@@ -64,8 +64,11 @@ final class SettingData extends JournalData
      * @param  bool  $isChanged
      * @return self
      */
-    public static function ofDeclaration(SettingDeclaration $declaration, string|int|bool|array $value, bool $isChanged): self
-    {
+    public static function ofDeclaration(
+        SettingDeclaration $declaration,
+        string|int|bool|array $value,
+        bool $isChanged,
+    ): self {
         return new self(
             $declaration->key,
             $declaration->label,

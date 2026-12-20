@@ -5,22 +5,18 @@ import { tags } from "@lezer/highlight";
 /** A word a Markdown text may hold between double braces, and what it stands for. */
 export type MarkdownPlaceholder = { word: string; description: string };
 
-type MarkdownState = { isInCodeBlock: boolean };
-
 const PLACEHOLDER_BEFORE_CURSOR = /\{\{\s*([\w.]*)$/;
 
-/** The token of a line that opens or closes a code block; the state flips. */
-function codeBlockToken(stream: StringStream, state: MarkdownState): string {
-    stream.skipToEnd();
-    state.isInCodeBlock = !state.isInCodeBlock;
+/** The token of a whole line, read from its start: a heading or the mark of a list; none for any other line. */
+function lineStartToken(stream: StringStream): string | null {
+    if (!stream.sol()) return null;
+    if (stream.match(/^#{1,6}\s.*/)) return "heading";
 
-    return "monospace";
+    return stream.match(/^\s*([-*+]|\d+\.)\s/) ? "list" : null;
 }
 
 /** The token of the next piece of a line outside a code block. */
-function lineToken(stream: StringStream): string | null {
-    if (stream.sol() && stream.match(/^#{1,6}\s.*/)) return "heading";
-    if (stream.sol() && stream.match(/^\s*([-*+]|\d+\.)\s/)) return "list";
+function pieceToken(stream: StringStream): string | null {
     if (stream.match(/^`[^`]*`/)) return "monospace";
     if (stream.match(/^\{\{[^}]*\}\}/)) return "atom";
     if (stream.match(/^\*\*[^*]+\*\*/)) return "strong";
@@ -32,18 +28,35 @@ function lineToken(stream: StringStream): string | null {
     return null;
 }
 
+/** Where the text stands while it is read: inside a code block or outside one. */
+class MarkdownState {
+    constructor(private isInCodeBlock = false) {}
+
+    copy(): MarkdownState {
+        return new MarkdownState(this.isInCodeBlock);
+    }
+
+    /** Whether the next piece belongs to a code block, its opening and closing marks included. */
+    isCode(stream: StringStream): boolean {
+        const isMark = stream.sol() && stream.match(/^\s*```/, false) !== null;
+        const isCode = isMark || this.isInCodeBlock;
+
+        this.isInCodeBlock = this.isInCodeBlock !== isMark;
+
+        return isCode;
+    }
+}
+
 /** Colours the headings, lists, emphasis, links, code and placeholders of a Markdown text. */
 export const markdownLanguage = StreamLanguage.define<MarkdownState>({
-    startState: () => ({ isInCodeBlock: false }),
+    startState: () => new MarkdownState(),
+    copyState: (state) => state.copy(),
     token(stream, state) {
-        if (stream.sol() && stream.match(/^\s*```/, false)) return codeBlockToken(stream, state);
-        if (state.isInCodeBlock) {
-            stream.skipToEnd();
+        if (!state.isCode(stream)) return lineStartToken(stream) ?? pieceToken(stream);
 
-            return "monospace";
-        }
+        stream.skipToEnd();
 
-        return lineToken(stream);
+        return "monospace";
     },
 });
 

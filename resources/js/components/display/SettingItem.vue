@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import HighlightedText from "@components/text/HighlightedText.vue";
+import { useMarkedWords } from "@/composables/markedWords";
 
 /**
  * One setting in a SettingGroup: its title with its hint, and its control at the end of the line. A changed setting gets
@@ -12,9 +13,12 @@ defineProps<{
     title: string;
     changeLabel?: string;
     hint?: string;
-    marked?: string;
     start?: boolean;
 }>();
+
+// ----------[ Composables ]----------
+
+const markedWords = useMarkedWords();
 </script>
 
 <template>
@@ -28,9 +32,9 @@ defineProps<{
             </span>
         </template>
         <div class="flex min-w-0 flex-col gap-0.75 pt-px">
-            <p class="text-field text-text"><HighlightedText :text="title" :words="marked" /></p>
+            <p class="text-field text-text"><HighlightedText :text="title" :words="markedWords" /></p>
             <template v-if="hint">
-                <p class="max-w-105 text-small text-text-3"><HighlightedText :text="hint" :words="marked" /></p>
+                <p class="max-w-105 text-small text-text-3"><HighlightedText :text="hint" :words="markedWords" /></p>
             </template>
         </div>
         <div class="flex shrink-0 items-center justify-end text-right"><slot /></div>

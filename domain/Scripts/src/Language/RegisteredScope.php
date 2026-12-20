@@ -30,6 +30,14 @@ final readonly class RegisteredScope implements RegisteredName
     }
 
     /**
+     * Whether it holds actors the trigger happens for.
+     */
+    public function reaches(RegisteredTrigger $trigger): bool
+    {
+        return array_any($this->scope->recipients(), $trigger->happensFor(...));
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]

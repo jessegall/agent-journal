@@ -19,7 +19,6 @@ import type { DomainSwitchData } from "@/generated/types/core";
 
 const props = defineProps<{
     domainSwitch: DomainSwitchData;
-    marked?: string;
 }>();
 
 // ----------[ State ]----------
@@ -32,14 +31,14 @@ const { choose } = useHostedActions();
 
 // ----------[ Methods ]----------
 
-function flip(isOn: boolean): void {
-    if (isOn) {
-        send();
+function flip(): void {
+    if (props.domainSwitch.isOn) {
+        isAsking.value = true;
 
         return;
     }
 
-    isAsking.value = true;
+    send();
 }
 
 function switchOff(): void {
@@ -58,7 +57,7 @@ function send(): void {
 </script>
 
 <template>
-    <SettingItem :title="domainSwitch.label" :hint="domainSwitch.line" :marked="marked" start data-domain-switch-row>
+    <SettingItem :title="domainSwitch.label" :hint="domainSwitch.line" start data-domain-switch-row>
         <div class="flex min-h-5 items-center">
             <template v-if="domainSwitch.isCore">
                 <Chip variant="filled" data-domain-always-on>

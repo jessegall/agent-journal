@@ -39,7 +39,7 @@ final readonly class ChatTerminalDataResolver implements PageResolver
 
         $calls = $this->runs->toolCallsOfTypes($subject, TerminalCommandMenu::TOOL_TYPES);
 
-        $shown = array_filter($calls, self::namesWhatItDid(...));
+        $shown = array_filter($calls, static fn (DriverRunToolCall $call): bool => $call->hasDetail());
         $processes = $this->processes->inBackgroundOf($subject);
 
         $lines = self::inOrder(array_merge($shown, $processes));
@@ -62,16 +62,13 @@ final readonly class ChatTerminalDataResolver implements PageResolver
      */
     private static function inOrder(array $started): array
     {
-        $lines = ChatTerminalLineData::collect($started);
+        $lines = array_values(ChatTerminalLineData::collect($started));
 
-        return collect($lines)->sortBy('key')->values()->all();
-    }
+        usort($lines, static fn (ChatTerminalLineData $first, ChatTerminalLineData $second): int => strcmp(
+            $first->key,
+            $second->key,
+        ));
 
-    /**
-     * Whether the call says which command it ran or which file it read; one that only loads a tool does not.
-     */
-    private static function namesWhatItDid(DriverRunToolCall $call): bool
-    {
-        return $call->request->detail->isDefined();
+        return $lines;
     }
 }

@@ -15,7 +15,7 @@ final readonly class ProcessOutputColumn
     /**
      * The most characters of an output a reader of its end gets.
      */
-    public const int END_CHARACTERS = 32768;
+    public const int END_CHARACTER_LIMIT = 32768;
 
     /**
      * The output column as its last characters, never half of one.

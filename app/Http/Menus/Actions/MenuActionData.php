@@ -27,7 +27,9 @@ abstract class MenuActionData extends JournalData
      */
     private static function typenameOf(string $class): string
     {
-        /** @var string $typename */
+        /**
+         * @var string $typename
+         */
         $typename = constant("{$class}::TYPENAME");
 
         return $typename;

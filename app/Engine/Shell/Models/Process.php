@@ -142,15 +142,9 @@ final class Process extends RootModel
      */
     public function finish(FinishProcessData $data): void
     {
-        $this->assertRunning();
-
         $this->fillFromData($data);
 
-        $this->status = ProcessStatus::Finished;
-
-        $this->save();
-
-        $this->raise(new ProcessFinished($this->id, $this->actor_id));
+        $this->endAs(ProcessStatus::Finished);
     }
 
     /**
@@ -158,15 +152,9 @@ final class Process extends RootModel
      */
     public function stop(StopProcessData $data): void
     {
-        $this->assertRunning();
-
         $this->fillFromData($data);
 
-        $this->status = ProcessStatus::Stopped;
-
-        $this->save();
-
-        $this->raise(new ProcessFinished($this->id, $this->actor_id));
+        $this->endAs(ProcessStatus::Stopped);
     }
 
     // ----------[ Relations ]----------
@@ -245,6 +233,20 @@ final class Process extends RootModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Ends the process in the status.
+     */
+    private function endAs(ProcessStatus $status): void
+    {
+        $this->assertRunning();
+
+        $this->status = $status;
+
+        $this->save();
+
+        $this->raise(new ProcessFinished($this->id, $this->actor_id));
+    }
 
     /**
      * Saves the new process as one of the actor's run, on its driver and in its working folder.

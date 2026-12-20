@@ -11,6 +11,7 @@ use Domain\Projects\Data\FolderWorkData;
 use Domain\Projects\Dto\FolderWorkCollection;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Illuminate\Cache\CacheManager;
+use Illuminate\Contracts\Cache\Lock;
 use Illuminate\Support\Str;
 
 /**
@@ -58,7 +59,10 @@ final readonly class FolderWorkQueue
             'input' => $input->map(base64_encode(...)),
         ]);
 
-        $this->change($keyDigest, static fn (FolderWorkCollection $list): FolderWorkCollection => $list->withWork($work));
+        $this->change(
+            $keyDigest,
+            static fn (FolderWorkCollection $list): FolderWorkCollection => $list->withWork($work),
+        );
 
         return $work->id;
     }
@@ -171,9 +175,18 @@ final readonly class FolderWorkQueue
      */
     private function change(string $keyDigest, Closure $change): FolderWorkCollection
     {
-        $lock = $this->cache->lock(self::worksKey($keyDigest).':lock', self::LOCK_SECONDS_LIMIT);
+        return $this->lockOf($keyDigest)->block(
+            self::LOCK_SECONDS_LIMIT,
+            fn (): FolderWorkCollection => $this->rewrite($keyDigest, $change),
+        );
+    }
 
-        return $lock->block(self::LOCK_SECONDS_LIMIT, fn (): FolderWorkCollection => $this->rewrite($keyDigest, $change));
+    /**
+     * The lock under which the commands of the key are written.
+     */
+    private function lockOf(string $keyDigest): Lock
+    {
+        return $this->cache->lock(self::worksKey($keyDigest).':lock', self::LOCK_SECONDS_LIMIT);
     }
 
     /**

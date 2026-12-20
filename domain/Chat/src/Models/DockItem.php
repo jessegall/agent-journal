@@ -67,7 +67,7 @@ final class DockItem extends RootModel
     /**
      * The most cards a chat shows at once.
      */
-    public const int MAX_OPEN = 6;
+    public const int OPEN_CARD_LIMIT = 6;
 
     /**
      * {@inheritDoc}
@@ -112,12 +112,6 @@ final class DockItem extends RootModel
     ): self {
         self::assertDockableIn($inbox->id, $dockRestriction);
 
-        $space->assertAvailable();
-
-        foreach ($space->leavingItem() as $oldest) {
-            $oldest->closeNow();
-        }
-
         $item = new self();
 
         $item->setInbox($inbox);
@@ -125,11 +119,7 @@ final class DockItem extends RootModel
         $item->fillFromData($data);
         $item->fillFromData($data->state);
 
-        $item->shown_at = now();
-
-        $item->save();
-
-        $item->raise(new DockItemCreated($item->inbox_id, $item->id));
+        $item->showIn($space);
 
         return $item;
     }
@@ -170,22 +160,13 @@ final class DockItem extends RootModel
             return;
         }
 
-        $space->assertAvailable();
+        $this->closed_at->clear();
 
-        foreach ($space->leavingItem() as $oldest) {
-            $oldest->closeNow();
-        }
+        $this->version++;
 
         $this->fillFromData($data->state);
 
-        $this->closed_at->clear();
-
-        $this->shown_at = now();
-        $this->version++;
-
-        $this->save();
-
-        $this->raise(new DockItemCreated($this->inbox_id, $this->id));
+        $this->showIn($space);
     }
 
     /**
@@ -309,6 +290,24 @@ final class DockItem extends RootModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Shows the card from now on, in place of the card that leaves a full dock; refused when none may leave.
+     */
+    private function showIn(DockSpace $space): void
+    {
+        $space->assertAvailable();
+
+        foreach ($space->leavingItem() as $oldest) {
+            $oldest->closeNow();
+        }
+
+        $this->shown_at = now();
+
+        $this->save();
+
+        $this->raise(new DockItemCreated($this->inbox_id, $this->id));
+    }
 
     /**
      * Whether the card changed since the version; never when none is given.

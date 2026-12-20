@@ -57,8 +57,6 @@ final class DockItemData extends JournalData
             'version' => $item->version,
         ];
 
-        $pinLabel = $item->is_pinned ? __('chat.dock.unpin_label') : __('chat.dock.pin_label');
-
         $closeValues = [
             ...$values,
             'closer' => DockItemCloser::User,
@@ -69,7 +67,12 @@ final class DockItemData extends JournalData
             'state' => ['isPinned' => (int) ! $item->is_pinned],
         ];
 
-        $pin = PageActionData::ofCommand($pinLabel, UpdateDockItemCommand::class, $item->inbox_id, $pinValues);
+        $pin = PageActionData::ofCommand(
+            self::pinLabelOf($item),
+            UpdateDockItemCommand::class,
+            $item->inbox_id,
+            $pinValues,
+        );
 
         $close = PageActionData::ofCommand(
             __('chat.dock.close_label'),
@@ -79,5 +82,17 @@ final class DockItemData extends JournalData
         );
 
         return new DockItemActionPair($pin, $close);
+    }
+
+    /**
+     * What the pin action of the item does: pin it, or unpin it while it is pinned.
+     */
+    private static function pinLabelOf(DockItem $item): string
+    {
+        if ($item->is_pinned) {
+            return __('chat.dock.unpin_label');
+        }
+
+        return __('chat.dock.pin_label');
     }
 }

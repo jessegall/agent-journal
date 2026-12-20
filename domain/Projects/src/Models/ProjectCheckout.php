@@ -62,6 +62,7 @@ use Override;
  * @property CarbonImmutable $chosen_at
  * @property-read Inbox|null $assignmentInbox
  * @property-read Project $project
+ * @property-read ProjectCheckout|null $sharedFrom
  * @property-read ProjectStorage $source
  * @property-read ProjectStorage $storage
  *
@@ -173,11 +174,8 @@ final class ProjectCheckout extends RootModel
         $checkout = $owner->replicate();
 
         $checkout->setActor($child);
-
         $checkout->fillFromData($location);
-
-        $checkout->shared_from_id = $owner->id;
-
+        $checkout->setSharedFrom($owner);
         $checkout->save();
 
         $checkout->raise(
@@ -307,6 +305,16 @@ final class ProjectCheckout extends RootModel
     public function source(): BelongsTo
     {
         return $this->belongsTo(ProjectStorage::class, 'source_id');
+    }
+
+    /**
+     * The checkout whose folder the actor shares, when it has none of its own.
+     *
+     * @return BelongsTo<ProjectCheckout, $this>
+     */
+    public function sharedFrom(): BelongsTo
+    {
+        return $this->belongsTo(ProjectCheckout::class, 'shared_from_id');
     }
 
     /**

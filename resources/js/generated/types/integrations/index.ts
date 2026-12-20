@@ -96,8 +96,6 @@ closeValues: Record<string, string>,
 export type GithubCommandData = {
 continueLabel: string,
 commandLine: string,
-copyLabel: string,
-copiedLabel: string,
 waitingLabel: string,
 expiresLabel: string,
 endedTitle: string,

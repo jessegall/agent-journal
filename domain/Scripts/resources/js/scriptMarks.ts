@@ -126,7 +126,9 @@ function decorationsOf(state: EditorState): DecorationSet {
     }
 
     for (const found of state.field(problems)) {
-        if (found.length === 0 || found.line < 1 || found.line > state.doc.lines) continue;
+        const isInText = found.length > 0 && found.line >= 1 && found.line <= state.doc.lines;
+
+        if (!isInText) continue;
 
         const line = state.doc.line(found.line);
         const from = Math.min(line.from + found.column - 1, line.to);

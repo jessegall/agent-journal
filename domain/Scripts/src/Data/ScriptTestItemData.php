@@ -43,12 +43,24 @@ final class ScriptTestItemData extends JournalData
             'trigger' => $result->case->trigger,
             'situation' => $result->case->situation,
             'hasPassed' => $result->hasPassed,
-            'resultLabel' => $result->hasPassed ? __('scripts.test_item.passed') : __('scripts.test_item.failed'),
+            'resultLabel' => self::resultLabelOf($result),
             'given' => self::givenText($result),
             'expected' => $result->case->expectation(),
             'commands' => implode(', ', $result->commands),
             'lines' => $result->lines,
         ]);
+    }
+
+    /**
+     * Passed or Failed.
+     */
+    private static function resultLabelOf(ScriptTestResultData $result): string
+    {
+        if ($result->hasPassed) {
+            return __('scripts.test_item.passed');
+        }
+
+        return __('scripts.test_item.failed');
     }
 
     /**

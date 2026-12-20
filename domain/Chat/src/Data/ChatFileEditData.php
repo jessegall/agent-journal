@@ -22,7 +22,7 @@ final class ChatFileEditData extends JournalData implements Contextual
 {
     /**
      * @param  string  $key
-     * @param  DriverRunFileChangeResource  $change
+     * @param  ChatFileChangeData  $change
      * @param  bool  $isLong
      * @param  int  $shownLines
      * @param  string  $showAllLabel
@@ -31,7 +31,7 @@ final class ChatFileEditData extends JournalData implements Contextual
      */
     public function __construct(
         public readonly string $key,
-        public readonly DriverRunFileChangeResource $change,
+        public readonly ChatFileChangeData $change,
         public readonly bool $isLong,
         public readonly int $shownLines,
         public readonly string $showAllLabel,
@@ -49,7 +49,7 @@ final class ChatFileEditData extends JournalData implements Contextual
     {
         return new self(
             $change->id,
-            $change,
+            ChatFileChangeData::from($change),
             ChangedFileMenu::isLong($change),
             ChangedFileMenu::SHOWN_LINES,
             ChangedFileMenu::showAllLabel($change),

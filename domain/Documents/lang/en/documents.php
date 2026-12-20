@@ -28,7 +28,6 @@ return [
 
     // ----------[ List Item ]----------
 
-    'list_item.from_document.draft_line' => 'Draft',
     'list_item.from_document.line' => 'Document :number · :abstract',
     'list_item.from_document.line_without_abstract' => 'Document :number',
 

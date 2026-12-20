@@ -62,9 +62,9 @@ final readonly class InlineLocalValidator extends CodeValidator
     private const int WIDEST_LINE = 120;
 
     /**
-     * The record read.
+     * The methods that read one record: the finds of a query, and the record of a request.
      */
-    private const string RECORD_READ = '/^(find|first|option)/';
+    private const string RECORD_READ = '/^(find|first|option|record$)/';
 
     /**
      * The comparison methods.

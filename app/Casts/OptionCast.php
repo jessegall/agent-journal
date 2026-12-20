@@ -145,7 +145,7 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
     #[Override]
     public function cast(DataProperty $property, mixed $value, array $properties, CreationContext $context): Option
     {
-        return Option::ensure($value)->map($this->readValueOf(...))->map(self::sentValueOf(...));
+        return Option::ensure($value)->map($this->readValueOf(...))->map(DomainModel::sentValueOf(...));
     }
 
     /**
@@ -158,18 +158,6 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
         }
 
         return $this->dataClass->get()::from($value);
-    }
-
-    /**
-     * The value a Data holds for a given one: a related record as its Resource, anything else as it is.
-     */
-    private static function sentValueOf(mixed $value): mixed
-    {
-        if ($value instanceof DomainModel) {
-            return $value->asResource();
-        }
-
-        return $value;
     }
 
     /**

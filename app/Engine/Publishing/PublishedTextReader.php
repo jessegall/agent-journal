@@ -66,9 +66,9 @@ final readonly class PublishedTextReader implements Contracts\PublishedTextReade
     {
         $files = $this->gatherer->filesFor(PublicationRequest::of($this->actors->actorOf($actorId)));
         $key = $path->key();
-        $found = array_values(array_filter($files, static fn (AgentFile $file): bool => $file->destination()->key() === $key));
+        $found = array_find($files, static fn (AgentFile $file): bool => $file->destination()->key() === $key);
 
-        return Option::fromArraysValue($found, 0)->map(self::contentsOf(...));
+        return Option::fromValue($found)->map(self::contentsOf(...));
     }
 
     /**

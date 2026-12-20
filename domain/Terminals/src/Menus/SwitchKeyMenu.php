@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Menus;
 
-use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Attributes\TerminalKey;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
@@ -67,7 +66,7 @@ final class SwitchKeyMenu extends TerminalMenu
         return TerminalMenuItemData::of($key, $this->labelOf($key))
             ->withMarkOf("mark_{$key}")
             ->withDetail("{state.current_{$key}}")
-            ->onSelect(MenuAction::item('set_switch_key', ['key' => $key]));
+            ->onSelectWithKey('set_switch_key', 'key');
     }
 
     /**

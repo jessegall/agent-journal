@@ -47,6 +47,7 @@ final class FolderWorkScriptTest extends EngineTestCase
         $this->beforeApplicationDestroyed(fn () => File::deleteDirectory($this->home));
 
         File::copy(base_path('tests/Fixtures/Terminals/docker-stand-in.sh'), "{$this->home}/bin/docker");
+
         File::chmod("{$this->home}/bin/docker", 0755);
     }
 

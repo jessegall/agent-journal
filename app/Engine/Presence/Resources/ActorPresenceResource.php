@@ -18,14 +18,6 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 #[MapInputName(SnakeCaseMapper::class)]
 final class ActorPresenceResource extends JournalResource
 {
-    /**
-     * @param  string  $id
-     * @param  string  $actorId
-     * @param  CarbonImmutable  $lastSignAt
-     * @param  bool  $isOnline
-     * @param  Carbon  $createdAt
-     * @param  Carbon  $updatedAt
-     */
     public function __construct(
         public readonly string $id,
         public readonly string $actorId,

@@ -19,16 +19,6 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 #[MapInputName(SnakeCaseMapper::class)]
 final class ReminderResource extends JournalResource
 {
-    /**
-     * @param  string  $id
-     * @param  string  $actorId
-     * @param  int  $number
-     * @param  string  $title
-     * @param  CarbonImmutable  $dueAt
-     * @param  ReminderStatus  $status
-     * @param  Carbon  $createdAt
-     * @param  Carbon  $updatedAt
-     */
     public function __construct(
         public readonly string $id,
         public readonly string $actorId,

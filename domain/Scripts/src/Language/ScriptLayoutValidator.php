@@ -18,26 +18,6 @@ use Domain\Scripts\Nodes\UseNode;
 final readonly class ScriptLayoutValidator
 {
     /**
-     * The section of a script the USE lines make.
-     */
-    private const int USES = 0;
-
-    /**
-     * The section of a script the GLOBAL SCOPE makes.
-     */
-    private const int GLOBAL_SCOPE = 1;
-
-    /**
-     * The section of a script the stores make, and any line a later phase adds.
-     */
-    private const int STORE_LINES = 2;
-
-    /**
-     * The section of a script the blocks make, each with the LOCAL SCOPE above it.
-     */
-    private const int BLOCKS = 3;
-
-    /**
      * @var list<string>
      */
     private array $textLines;
@@ -138,7 +118,8 @@ final readonly class ScriptLayoutValidator
             return [ScriptSyntaxError::at($next->line, __('scripts.language.script_layout_validator.uses_on_top'))];
         }
 
-        $isGlobalScopeTooLate = $next instanceof GlobalScopeNode && self::sectionOf($item) > self::GLOBAL_SCOPE;
+        $isOnTop = $item instanceof UseNode || $item instanceof GlobalScopeNode;
+        $isGlobalScopeTooLate = $next instanceof GlobalScopeNode && ! $isOnTop;
 
         if ($isGlobalScopeTooLate) {
             return [
@@ -167,9 +148,11 @@ final readonly class ScriptLayoutValidator
             return [];
         }
 
-        $reason = $isAmongUses
-            ? __('scripts.language.script_layout_validator.no_blank_among_uses')
-            : __('scripts.language.script_layout_validator.one_blank_between_parts');
+        $reason = __('scripts.language.script_layout_validator.one_blank_between_parts');
+
+        if ($isAmongUses) {
+            $reason = __('scripts.language.script_layout_validator.no_blank_among_uses');
+        }
 
         return [ScriptSyntaxError::at($next->line, $reason)];
     }
@@ -214,18 +197,5 @@ final readonly class ScriptLayoutValidator
         }
 
         return $item->line;
-    }
-
-    /**
-     * Which part of a script a line belongs to, in the order the parts stand.
-     */
-    private static function sectionOf(ScriptNode $item): int
-    {
-        return match (true) {
-            $item instanceof UseNode => self::USES,
-            $item instanceof GlobalScopeNode => self::GLOBAL_SCOPE,
-            $item instanceof HandlerNode, $item instanceof LocalScopeNode => self::BLOCKS,
-            default => self::STORE_LINES,
-        };
     }
 }

@@ -33,6 +33,7 @@ final class TakeFolderWorkControllerTest extends EngineTestCase
         $agentsKey = $this->agentsKeyOf($project);
 
         $allowed->assertOk()->assertContent("key={$agentsKey}\n");
+
         $this->postWith($agentsKey, '/folder-work/next')->assertNoContent();
 
         $this->postWith($folderKey, '/projects/link/agents/end')->assertNoContent();

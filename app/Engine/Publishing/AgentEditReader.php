@@ -70,7 +70,9 @@ final readonly class AgentEditReader implements Contracts\AgentEditReader
             $isAgentAuthor[$authorId] = $this->isAgentEdit(new Some($authorId));
         }
 
-        $agentRemovals = $lastRemovals->filter(static fn (RemovedText $removed): bool => $isAgentAuthor[$removed->actor_id]);
+        $agentRemovals = $lastRemovals->filter(
+            static fn (RemovedText $removed): bool => $isAgentAuthor[$removed->actor_id],
+        );
 
         return $agentRemovals->pluck('key')->values()->all();
     }

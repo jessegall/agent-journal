@@ -38,7 +38,11 @@ final readonly class MenuReplyResolver implements PageResolver
      */
     public const string PAGE = 'menuPage';
 
-    public function __construct(private Request $request, private ContextMenuRegistry $menus, private CurrentActor $current) {}
+    public function __construct(
+        private Request $request,
+        private ContextMenuRegistry $menus,
+        private CurrentActor $current,
+    ) {}
 
     /**
      * The menu the mark names, with the menu of the page below it when the opening names the page.

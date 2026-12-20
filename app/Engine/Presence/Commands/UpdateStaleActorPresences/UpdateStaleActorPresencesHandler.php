@@ -51,12 +51,12 @@ final readonly class UpdateStaleActorPresencesHandler extends CommandHandler
      * Whether the actor is among those whose newest run works in the agent's container.
      *
      * @param  string  $actorId
-     * @param  list<string>  $containerActorIds
+     * @param  list<string>  $actorIds
      * @return bool
      */
-    private function isInContainer(string $actorId, array $containerActorIds): bool
+    private function isInContainer(string $actorId, array $actorIds): bool
     {
-        return in_array($actorId, $containerActorIds, true);
+        return in_array($actorId, $actorIds, true);
     }
 
     /**

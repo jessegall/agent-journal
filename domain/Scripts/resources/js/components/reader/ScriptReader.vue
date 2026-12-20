@@ -232,7 +232,7 @@ function keepHere(): void {
     isKeptHere.value = keepDraft(viewerScope.value, PROPS.script.id, keptText, baseSource.value);
 }
 
-function compileText(onSuccess?: () => void): void {
+function compileText(onSuccess: () => void = () => {}): void {
     if (view === null) return;
 
     if (compileTimer !== null) clearTimeout(compileTimer);
@@ -245,7 +245,7 @@ function compileText(onSuccess?: () => void): void {
         only: [],
         onSuccess: (page) => {
             checked.value = page.flash.scriptCompilation as ScriptCompilationData;
-            onSuccess?.();
+            onSuccess();
         },
     });
 }

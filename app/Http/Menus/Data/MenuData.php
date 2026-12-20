@@ -101,17 +101,9 @@ final class MenuData extends JournalData
      */
     public function withLeadingAction(PageActionData $action): self
     {
-        $leading = array_find($this->groups, static fn (MenuGroupData $group): bool => $group->key === MenuGroupData::LEADING);
+        $leading = $this->leadingItems();
 
-        if ($leading === null) {
-            return $this->withFirstGroup(MenuGroupData::ofActions(MenuGroupData::LEADING, [$action]));
-        }
-
-        $others = array_filter($this->groups, static fn (MenuGroupData $group): bool => $group !== $leading);
-        $item = MenuItemData::fromPageActionData($action);
-        $group = MenuGroupData::items(MenuGroupData::LEADING, [$item, ...$leading->items]);
-
-        return clone ($this, ['groups' => [$group, ...array_values($others)]]);
+        return $this->withLeadingItems([MenuItemData::fromPageActionData($action), ...$leading]);
     }
 
     /**
@@ -130,19 +122,39 @@ final class MenuData extends JournalData
      */
     public function withLeadingForm(string $label, CreationFormData $form): self
     {
-        $leading = array_find($this->groups, static fn (MenuGroupData $group): bool => $group->key === MenuGroupData::LEADING);
         $item = MenuItemData::fromPageActionData(PageActionData::dialog($label, $form->dialog));
 
-        if ($leading === null) {
-            return $this->withFirstGroup(MenuGroupData::items(MenuGroupData::LEADING, [$item]))->withFormKept($form);
+        return $this->withLeadingItems([...$this->leadingItems(), $item])->withFormKept($form);
+    }
+
+    /**
+     * The items of the record's leading actions; none for a menu without them.
+     *
+     * @return list<MenuItemData>
+     */
+    private function leadingItems(): array
+    {
+        foreach ($this->groups as $group) {
+            if ($group->key === MenuGroupData::LEADING) {
+                return $group->items;
+            }
         }
 
-        $group = MenuGroupData::items(MenuGroupData::LEADING, [...$leading->items, $item]);
-        $groups = array_map(static fn (MenuGroupData $kept): MenuGroupData => $kept === $leading ? $group : $kept, $this->groups);
+        return [];
+    }
 
-        $menu = clone ($this, ['groups' => $groups]);
+    /**
+     * The menu with these items as its leading actions, in front of its other groups.
+     *
+     * @param  list<MenuItemData>  $items
+     * @return self
+     */
+    private function withLeadingItems(array $items): self
+    {
+        $leading = MenuGroupData::items(MenuGroupData::LEADING, $items);
+        $others = $this->groupsBesides(MenuGroupData::LEADING);
 
-        return $menu->withFormKept($form);
+        return clone ($this, ['groups' => [$leading, ...$others]]);
     }
 
     /**
@@ -162,6 +174,25 @@ final class MenuData extends JournalData
     }
 
     /**
+     * The groups with another key.
+     *
+     * @param  string  $key
+     * @return list<MenuGroupData>
+     */
+    private function groupsBesides(string $key): array
+    {
+        $others = [];
+
+        foreach ($this->groups as $group) {
+            if ($group->key !== $key) {
+                $others[] = $group;
+            }
+        }
+
+        return $others;
+    }
+
+    /**
      * The groups with one more before the group of the delete, which stays last.
      *
      * @param  MenuGroupData  $group
@@ -169,9 +200,16 @@ final class MenuData extends JournalData
      */
     private function groupsWith(MenuGroupData $group): array
     {
-        $others = array_filter($this->groups, static fn (MenuGroupData $kept): bool => $kept->key !== MenuGroupData::DELETE);
-        $delete = array_filter($this->groups, static fn (MenuGroupData $kept): bool => $kept->key === MenuGroupData::DELETE);
+        $others = $this->groupsBesides(MenuGroupData::DELETE);
 
-        return [...array_values($others), $group, ...array_values($delete)];
+        return [...$others, $group, ...array_filter($this->groups, self::isDelete(...))];
+    }
+
+    /**
+     * Whether the group is the one of the delete.
+     */
+    private static function isDelete(MenuGroupData $group): bool
+    {
+        return $group->key === MenuGroupData::DELETE;
     }
 }

@@ -1,11 +1,5 @@
-<script lang="ts">
-/**
- * The popovers that are open, the newest last: Escape closes only the newest.
- */
-const openPopovers: symbol[] = [];
-</script>
-
 <script setup lang="ts">
+import { openPopovers } from "@components/menu/openPopovers";
 import { nextTick, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from "vue";
 import { positionNearAnchor, WINDOW_EDGE, ANCHOR_GAP } from "@/composables/fixedPosition";
 import { hideFromTopLayer, showInTopLayer } from "@/composables/overlayLayer";
@@ -231,9 +225,9 @@ function pressOutside(event: PointerEvent): void {
 }
 
 function isInLaterPopover(target: EventTarget | null): boolean {
-    const isTopmost = openPopovers[openPopovers.length - 1] === TOKEN;
-
-    return !isTopmost && target instanceof Element && target.closest("[data-popover-panel]") !== null;
+    return (
+        !openPopovers.isTopmost(TOKEN) && target instanceof Element && target.closest("[data-popover-panel]") !== null
+    );
 }
 
 function pressKey(event: KeyboardEvent): void {
@@ -243,7 +237,7 @@ function pressKey(event: KeyboardEvent): void {
         return;
     }
 
-    if (event.key === "Escape" && openPopovers[openPopovers.length - 1] === TOKEN) {
+    if (event.key === "Escape" && openPopovers.isTopmost(TOKEN)) {
         event.stopPropagation();
         close();
     }
@@ -262,7 +256,7 @@ function leaveFocus(event: FocusEvent): void {
 }
 
 function listen(): void {
-    openPopovers.push(TOKEN);
+    openPopovers.add(TOKEN);
     window.addEventListener("pointerdown", pressOutside, true);
     window.addEventListener("keydown", pressKey, true);
 
@@ -272,12 +266,7 @@ function listen(): void {
 }
 
 function forget(): void {
-    const index = openPopovers.indexOf(TOKEN);
-
-    if (index !== -1) {
-        openPopovers.splice(index, 1);
-    }
-
+    openPopovers.remove(TOKEN);
     growth.disconnect();
     window.removeEventListener("pointerdown", pressOutside, true);
     window.removeEventListener("keydown", pressKey, true);

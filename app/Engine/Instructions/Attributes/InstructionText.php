@@ -53,9 +53,17 @@ final class InstructionText extends CustomValidationAttribute implements Validat
         }
 
         try {
-            Container::getInstance()->make(InstructionComposer::class)->assertPlaceholdersKnown($text);
+            self::composer()->assertPlaceholdersKnown($text);
         } catch (InstructionRefused $refusal) {
             $fail($refusal->getMessage());
         }
+    }
+
+    /**
+     * The composer with every placeholder; PHP makes an attribute itself, so it is not injected.
+     */
+    private static function composer(): InstructionComposer
+    {
+        return Container::getInstance()->make(InstructionComposer::class);
     }
 }

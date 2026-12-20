@@ -14,6 +14,7 @@ use Domain\Projects\Enums\CheckoutRole;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectStorage;
 use Illuminate\Support\Carbon;
 
@@ -44,6 +45,7 @@ final class ProjectCheckoutResource extends JournalResource implements ProjectCh
      * @param  string  $sourceGeneration
      * @param  CarbonImmutable  $chosenAt
      * @param  Option<ProjectResource>  $project
+     * @param  Option<ProjectCheckoutResource>  $sharedFrom
      * @param  Option<ProjectStorageResource>  $source
      * @param  Option<ProjectStorageResource>  $storage
      * @param  bool  $isReadOnly
@@ -70,6 +72,8 @@ final class ProjectCheckoutResource extends JournalResource implements ProjectCh
         public readonly CarbonImmutable $chosenAt,
         #[RelatedResourceOf(Project::class)]
         public readonly Option $project,
+        #[RelatedResourceOf(ProjectCheckout::class)]
+        public readonly Option $sharedFrom,
         #[RelatedResourceOf(ProjectStorage::class)]
         public readonly Option $source,
         #[RelatedResourceOf(ProjectStorage::class)]

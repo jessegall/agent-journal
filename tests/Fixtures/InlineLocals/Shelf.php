@@ -172,4 +172,11 @@ final class Shelf
 
         return [$before, $this->labelOf('after')];
     }
+
+    public function labelOfRecord(): string
+    {
+        $record = $this->request->record();
+
+        return $record->label();
+    }
 }

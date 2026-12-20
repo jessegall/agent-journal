@@ -51,7 +51,7 @@ final readonly class FileMenu implements LazyMenu
         $copy = MenuItemData::action('copy-name', __('chat.file_menu.copy_name'), $copyName, Icon::Copy);
 
         return MenuData::forSubject(self::KEY, $upload->id, [
-            MenuGroupData::ofActions('primary', $actions->primaryActions),
+            MenuGroupData::ofActions(MenuGroupData::LEADING, $actions->primaryActions),
             MenuGroupData::ofActions('related', $actions->actions),
             MenuGroupData::items('copy', [$copy]),
             MenuGroupData::ofDelete($actions->delete),

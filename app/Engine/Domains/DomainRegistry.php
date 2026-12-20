@@ -85,6 +85,20 @@ final class DomainRegistry
     }
 
     /**
+     * Every listed domain in the order of their titles.
+     *
+     * @return list<Domain>
+     */
+    public function listedByTitle(): array
+    {
+        $domains = $this->listed();
+
+        usort($domains, static fn (Domain $first, Domain $second): int => $first->title() <=> $second->title());
+
+        return $domains;
+    }
+
+    /**
      * Every listed domain whose required domains are listed too, on or off: the domains whose tables an installation
      * keeps up to date, so a domain switched on again finds its tables as its code expects them.
      *
@@ -315,19 +329,21 @@ final class DomainRegistry
      */
     private function requiredClassesOf(Domain $domain, array $found): array
     {
+        $classes = $found;
+
         foreach ($domain->dependencies()->required as $required) {
-            if (in_array($required, $found, true)) {
+            if (in_array($required, $classes, true)) {
                 continue;
             }
 
-            $found[] = $required;
+            $classes[] = $required;
 
             foreach ($this->listedWithClass($required) as $listed) {
-                $found = $this->requiredClassesOf($listed, $found);
+                $classes = $this->requiredClassesOf($listed, $classes);
             }
         }
 
-        return $found;
+        return $classes;
     }
 
     /**

@@ -6,7 +6,6 @@ namespace Domain\Terminals\Menus;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -23,7 +22,7 @@ final readonly class TerminalChatsMenuReader
     /**
      * The most conversations the screen lists, the latest used; older ones stay on the journal's pages.
      */
-    private const int SHOWN_CHATS = 100;
+    private const int SHOWN_CHAT_LIMIT = 100;
 
     public function __construct(private ChatAgentReader $chatAgents, private InboxesApi $inboxes) {}
 
@@ -44,7 +43,7 @@ final readonly class TerminalChatsMenuReader
         $chats = TerminalChat::query()
             ->forProject($project->id)
             ->forOwner($project->actorId)
-            ->latestUsed(self::SHOWN_CHATS)
+            ->latestUsed(self::SHOWN_CHAT_LIMIT)
             ->get()
             ->values()
             ->all();
@@ -109,7 +108,7 @@ final readonly class TerminalChatsMenuReader
         $line = self::lineOf($chat, $timeZone);
         $item = TerminalMenuItemData::of($chat->id, $inbox->label)->withDetail($line);
 
-        return $item->onSelect(MenuAction::item('continue_chat', ['chat' => $chat->id]));
+        return $item->onSelectWithKey('continue_chat', 'chat');
     }
 
     /**

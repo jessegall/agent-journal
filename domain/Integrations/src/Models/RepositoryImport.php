@@ -70,6 +70,7 @@ use Override;
 final class RepositoryImport extends RootModel
 {
     use BelongsToOneActor;
+    use MatchesNumber;
     use RepositoryImportRelationApi;
 
     /**
@@ -80,8 +81,6 @@ final class RepositoryImport extends RootModel
         'note' => Option::NONE,
         'status' => RepositoryImportStatus::Waiting,
     ];
-
-    use MatchesNumber;
 
     /**
      * @return array<string, mixed>

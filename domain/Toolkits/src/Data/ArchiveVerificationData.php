@@ -19,11 +19,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ArchiveVerificationData extends JournalData
 {
-    /**
-     * @param  ToolkitArchiveResource  $archive
-     * @param  string  $line
-     * @param  PageActionData  $save
-     */
     public function __construct(
         public readonly ToolkitArchiveResource $archive,
         public readonly string $line,

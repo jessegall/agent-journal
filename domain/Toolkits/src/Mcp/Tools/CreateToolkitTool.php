@@ -6,7 +6,6 @@ namespace Domain\Toolkits\Mcp\Tools;
 
 use App\Mcp\CommandTool;
 use Domain\Toolkits\Commands\CreateToolkitEntry\CreateToolkitEntryCommand;
-use Domain\Toolkits\Mcp\ToolkitSchema;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -26,7 +25,10 @@ final class CreateToolkitTool extends CommandTool
     {
         return [
             'name' => $schema->string()->description(__('toolkits.mcp.tools.create.name'))->required(),
-            'contents' => ToolkitSchema::names($schema, 'toolkits.mcp.tools.create.contents')->required(),
+            'contents' => $schema->array()
+                ->items($schema->string())
+                ->description(__('toolkits.mcp.tools.create.contents'))
+                ->required(),
         ];
     }
 }

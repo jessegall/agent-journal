@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { expect, it } from "vitest";
+import { defineComponent, h } from "vue";
+import { provideMarkedWords } from "@/composables/markedWords";
 import SettingItem from "./SettingItem.vue";
 
 it("marks a changed setting with a dot in its margin that names the change", async () => {
@@ -15,7 +17,15 @@ it("marks a changed setting with a dot in its margin that names the change", asy
 });
 
 it("marks the words searched for in its title and hint", () => {
-    const row = mount(SettingItem, { props: { title: "Steps before", hint: "How many steps", marked: "steps" } });
+    const Search = defineComponent(() => {
+        provideMarkedWords(() => "steps");
 
-    expect(row.findAll("[data-highlight]").map((hit) => hit.text())).toEqual(["Steps", "steps"]);
+        return () => h(SettingItem, { title: "Steps before", hint: "How many steps" });
+    });
+
+    expect(
+        mount(Search)
+            .findAll("[data-highlight]")
+            .map((hit) => hit.text()),
+    ).toEqual(["Steps", "steps"]);
 });

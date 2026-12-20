@@ -67,6 +67,17 @@ final class StateTypeRegistry
     }
 
     /**
+     * The key fields that make one child of the state class under one parent; none for a class without them.
+     *
+     * @param  class-string<ActorState>  $class
+     * @return Option<list<string>>
+     */
+    public function keyFieldsOf(string $class): Option
+    {
+        return $this->declarationOf($class)->uniqueBy;
+    }
+
+    /**
      * Whether a domain that runs registers a state under the name. A renamed state whose saved frames keep the old name is as
      * unknown as one of a domain that is off.
      */

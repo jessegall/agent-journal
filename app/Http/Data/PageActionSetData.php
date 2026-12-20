@@ -92,7 +92,7 @@ final class PageActionSetData extends JournalData
     public function menuGroups(): array
     {
         return [
-            MenuGroupData::ofActions('primary', $this->primaryActions()),
+            MenuGroupData::ofActions(MenuGroupData::LEADING, $this->primaryActions()),
             MenuGroupData::ofActions('secondary', $this->secondary),
             MenuGroupData::ofActions('menu', $this->menuActions()),
         ];

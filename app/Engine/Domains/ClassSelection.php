@@ -167,6 +167,19 @@ final class ClassSelection
     }
 
     /**
+     * What an object of each class gives, together in one list.
+     *
+     * @template TItem
+     *
+     * @param  Closure(T): list<TItem>  $items
+     * @return list<TItem>
+     */
+    public function gather(Closure $items): array
+    {
+        return array_merge(...array_map($items, $this->make()));
+    }
+
+    /**
      * One object of each class, made by the container.
      *
      * @return list<T>

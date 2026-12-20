@@ -312,6 +312,24 @@ final class ProjectLink extends ChildModel
     // ----------[ Getters ]----------
 
     /**
+     * Where agents work on the linked folder: on the machine that keeps the files, or on the server.
+     */
+    public function agentWorkLine(): string
+    {
+        $keptOn = $this->machine->filter(fn (): bool => $this->keeps_files);
+
+        foreach ($keptOn as $machine) {
+            return __('projects.reader.kept_on_machine', ['machine' => $machine]);
+        }
+
+        if ($this->allowsAgents()) {
+            return __('projects.reader.agents_allowed');
+        }
+
+        return __('projects.reader.server_needs_files');
+    }
+
+    /**
      * When the link's code ends, in seconds since the epoch.
      */
     public function codeEnd(): int

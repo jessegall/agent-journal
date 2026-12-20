@@ -247,7 +247,9 @@ final class ResourceShapeWriter extends CodeGenerator
 
         $constructor->params = $parameters;
 
-        $constructor->setDocComment(new Doc($documentation));
+        $comments = $documentation === null ? [] : [new Doc($documentation)];
+
+        $constructor->setAttribute('comments', $comments);
 
         $this->importAll($file, $resourceName, $properties);
 
@@ -374,14 +376,15 @@ final class ResourceShapeWriter extends CodeGenerator
 
     /**
      * The constructor's doc comment: an @param line for each parameter, a property's with the type it documents, any
-     * other with the type its old line gave. What an old line says about its parameter stays.
+     * other with the type its old line gave. What an old line says about its parameter stays. Null when no line says more
+     * than the signature.
      *
      * @param  list<Param>  $parameters
      * @param  list<ResourceProperty>  $properties
      * @param  string|null  $old
-     * @return string
+     * @return string|null
      */
-    private static function documentationOf(array $parameters, array $properties, string|null $old = null): string
+    private static function documentationOf(array $parameters, array $properties, string|null $old = null): string|null
     {
         $documented = [];
         $descriptions = [];
@@ -399,6 +402,7 @@ final class ResourceShapeWriter extends CodeGenerator
         }
 
         $lines = ['/**'];
+        $saysMore = false;
 
         foreach ($parameters as $parameter) {
             $name = self::nameOf($parameter);
@@ -408,12 +412,18 @@ final class ResourceShapeWriter extends CodeGenerator
                 $type .= '|Optional';
             }
 
+            $saysMore = $saysMore || $type !== self::typeTextOf($parameter) || ($descriptions[$name] ?? []) !== [];
+
             $words = ['     * @param', $type, "\${$name}", ...($descriptions[$name] ?? [])];
 
             $lines[] = implode('  ', $words);
         }
 
         $lines[] = '     */';
+
+        if (! $saysMore) {
+            return null;
+        }
 
         return implode("\n", $lines);
     }

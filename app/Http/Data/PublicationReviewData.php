@@ -6,6 +6,7 @@ namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -17,13 +18,21 @@ final class PublicationReviewData extends JournalData
 {
     /**
      * @param  list<AgentChangesData>  $agents
-     * @param  Option<PageActionData>  $publish  none when every agent has the newest files
      * @param  string  $upToDate
+     * @param  Option<PageActionData>  $publish  none when every agent has the newest files
      */
     public function __construct(
         #[DataCollectionOf(AgentChangesData::class)]
         public readonly array $agents,
-        public readonly Option $publish,
         public readonly string $upToDate,
+        public readonly Option $publish,
     ) {}
+
+    /**
+     * The review with the action that publishes to the agents.
+     */
+    public function withPublishAction(PageActionData $publish): self
+    {
+        return clone ($this, ['publish' => new Some($publish)]);
+    }
 }

@@ -44,22 +44,22 @@ export function withStep(draft: ToolDraft, step: InstallStepChoiceData): ToolDra
 }
 
 /** The programs of the tool's install step that none of its commands runs yet. */
-export function unusedPrograms(draft: ToolDraft, editor: ToolEditorData): string[] {
-    const programs = editor.stepPrograms[draft.step] ?? [];
+export function unusedPrograms({ step, commands }: ToolDraft, { stepPrograms }: ToolEditorData): string[] {
+    const programs = stepPrograms[step] ?? [];
 
-    return programs.filter((program) => !draft.commands.some((command) => command.program === program));
+    return programs.filter((program) => !commands.some((command) => command.program === program));
 }
 
 /** What is wrong with the tool, and the line that says what it gives or what to do first. */
-export function reviewOf(draft: ToolDraft, editor: ToolEditorData): ToolReview {
-    const name = draft.name.trim();
+export function reviewOf({ name: writtenName, step, commands }: ToolDraft, editor: ToolEditorData): ToolReview {
+    const name = writtenName.trim();
     const isNameTaken = editor.takenNames[name.toLowerCase()] !== undefined;
     const nameError = isNameTaken ? translate("toolkits.frontend.tool.name_taken", { name }) : "";
-    const names = draft.commands.map((command) => command.name.trim());
+    const names = commands.map((command) => command.name.trim());
     const commandErrors = names.map((command, position) => commandErrorOf(command, position, names, editor));
     const hasErrors = nameError !== "" || commandErrors.some(Boolean);
-    const line = lineOf(draft, names, hasErrors);
-    const isReady = draft.step !== "" && name !== "" && hasCommands(names) && !hasErrors;
+    const line = lineOf(step, name, names, hasErrors);
+    const isReady = step !== "" && name !== "" && hasCommands(names) && !hasErrors;
 
     return { nameError, commandErrors, line, hasErrors, isReady };
 }
@@ -87,9 +87,9 @@ function commandErrorOf(command: string, position: number, names: string[], edit
     return names.indexOf(command) === position ? "" : translate("toolkits.frontend.tool.twice", { name: command });
 }
 
-function lineOf(draft: ToolDraft, names: string[], hasErrors: boolean): string {
-    if (draft.step === "") return translate("toolkits.frontend.tool.choose_step");
-    if (draft.name.trim() === "") return translate("toolkits.frontend.tool.name_needed");
+function lineOf(step: string, name: string, names: string[], hasErrors: boolean): string {
+    if (step === "") return translate("toolkits.frontend.tool.choose_step");
+    if (name === "") return translate("toolkits.frontend.tool.name_needed");
     if (!hasCommands(names)) return translate("toolkits.frontend.tool.command_needed");
 
     return hasErrors

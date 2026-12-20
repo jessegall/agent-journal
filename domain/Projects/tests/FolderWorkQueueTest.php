@@ -59,7 +59,11 @@ final class FolderWorkQueueTest extends EngineTestCase
 
         $this->queue->end(self::KEY, $first, 0);
 
-        $this->assertSame([$first, 'first', 'input'], [$taken->id, $taken->command, base64_decode($taken->input->get())]);
+        $this->assertSame([$first, 'first', 'input'], [
+            $taken->id,
+            $taken->command,
+            base64_decode($taken->input->get()),
+        ]);
         $this->assertSame($second, $this->queue->take(self::KEY)->get()->id);
         $this->assertTrue($this->queue->take(self::KEY)->isEmpty());
     }

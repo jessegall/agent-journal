@@ -28,6 +28,16 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class PageActionData extends JournalData
 {
     /**
+     * The dialog the action opens, or else its address, by which it is found; never its label.
+     *
+     * @var Option<string>
+     */
+    #[Computed]
+    public Option $key {
+        get => $this->dialog->map(static fn (DialogReferenceData $dialog): string => $dialog->key)->orElse($this->href);
+    }
+
+    /**
      * @param  string  $label
      * @param  Option<Icon>  $icon
      * @param  Option<string>  $href
@@ -60,16 +70,6 @@ final class PageActionData extends JournalData
         public readonly string|Optional $confirmLine,
         public readonly PageActionMethod $method = PageActionMethod::Get,
     ) {}
-
-    /**
-     * The dialog the action opens, or else its address, by which it is found; never its label.
-     *
-     * @var Option<string>
-     */
-    #[Computed]
-    public Option $key {
-        get => $this->dialog->map(static fn (DialogReferenceData $dialog): string => $dialog->key)->orElse($this->href);
-    }
 
     /**
      * An action that saves the file at the address, such as a piece as Markdown.

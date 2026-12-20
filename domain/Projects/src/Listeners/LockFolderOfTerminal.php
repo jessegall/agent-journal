@@ -32,11 +32,22 @@ final readonly class LockFolderOfTerminal
             return;
         }
 
-        foreach ($started->workingFolder as $location) {
-            foreach (Project::query()->withFolderAt($location)->get() as $project) {
-                $this->lockFreeFolderOf($project, $started->actorId);
-            }
+        $projects = $started->workingFolder->map(self::projectsAt(...))->getOrElse([]);
+
+        foreach ($projects as $project) {
+            $this->lockFreeFolderOf($project, $started->actorId);
         }
+    }
+
+    /**
+     * The projects whose folder lies at the location.
+     *
+     * @param  string  $location
+     * @return list<Project>
+     */
+    private static function projectsAt(string $location): array
+    {
+        return Project::query()->withFolderAt($location)->get()->values()->all();
     }
 
     /**

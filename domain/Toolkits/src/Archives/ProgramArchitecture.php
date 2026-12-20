@@ -16,8 +16,6 @@ use Domain\Toolkits\Exceptions\ArchiveRefused;
  */
 final readonly class ProgramArchitecture
 {
-    public function __construct(private JournalFilesystem $files) {}
-
     /**
      * The linux program start.
      */
@@ -40,6 +38,8 @@ final readonly class ProgramArchitecture
         'linux/amd64' => 0x3E,
         'linux/arm64' => 0xB7,
     ];
+
+    public function __construct(private JournalFilesystem $files) {}
 
     /**
      * The platform this journal itself runs on, which is the one its images are built for.

@@ -298,7 +298,7 @@ abstract readonly class StateStackHandler extends CommandHandler
      */
     private function keyOf(ActorState $state): Option
     {
-        return $this->types->declarationOf($state::class)->uniqueBy->map(static fn (array $fields): array => [
+        return $this->types->keyFieldsOf($state::class)->map(static fn (array $fields): array => [
             $state::class,
             ...array_map(self::keyValueOf($state, ?), $fields),
         ]);

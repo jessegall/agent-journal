@@ -29,7 +29,10 @@ final readonly class ShellDataResolver implements PageResolver
     {
         $signOut = $this->urls->route('logout', absolute: false);
 
-        $owners = array_map(static fn (Domain $domain): string => DomainFolder::of($domain::class), $this->domains->domains());
+        $owners = array_map(
+            static fn (Domain $domain): string => DomainFolder::of($domain::class),
+            $this->domains->domains(),
+        );
 
         return ShellData::withSignOut($signOut, $owners);
     }

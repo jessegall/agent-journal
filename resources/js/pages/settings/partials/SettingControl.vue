@@ -20,7 +20,6 @@ import { useSettingList, useSettingSave } from "./settingList";
 
 const props = defineProps<{
     setting: SettingData;
-    marked?: string;
 }>();
 
 // ----------[ Composables ]----------
@@ -63,18 +62,12 @@ function removeItem(position: number): void {
         :title="setting.label"
         :hint="setting.description"
         :change-label="setting.isChanged ? settings.changed : undefined"
-        :marked="marked"
         start
         :data-setting="setting.key"
     >
         <div class="flex flex-col items-end gap-1.5">
             <div class="flex min-h-5 items-center gap-2">
-                <SettingStatus
-                    :status="status"
-                    :is-changed="setting.isChanged"
-                    :reset-label="setting.resetLabel"
-                    @reset="resetToDefault"
-                />
+                <SettingStatus :status="status" :setting="setting" @reset="resetToDefault" />
                 <SwitchCase :value="control">
                     <template #switch>
                         <Toggle

@@ -68,7 +68,7 @@ final class DockSpace extends JournalDto
      */
     private function isFilled(): bool
     {
-        return count($this->openItems) >= DockItem::MAX_OPEN;
+        return count($this->openItems) >= DockItem::OPEN_CARD_LIMIT;
     }
 
     /**

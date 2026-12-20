@@ -39,4 +39,12 @@ final class DriverRunToolCall extends JournalDto
     {
         return $this->request->toolName->get();
     }
+
+    /**
+     * Whether the call says which command it ran or which file it read; one that only loads a tool does not.
+     */
+    public function hasDetail(): bool
+    {
+        return $this->request->detail->isDefined();
+    }
 }

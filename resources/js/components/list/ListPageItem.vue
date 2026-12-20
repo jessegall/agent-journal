@@ -45,6 +45,7 @@ const offersActions = computed(() => props.item.contextMenu !== null || props.it
                 :opens="Boolean(item.href)"
                 :static="!item.href"
                 :selected="selected"
+                :has-menu="item.contextMenu !== null"
                 :data-context-menu="item.contextMenu?.mark"
             >
                 <template v-if="item.icon || $slots.lead" #lead>
@@ -56,9 +57,7 @@ const offersActions = computed(() => props.item.contextMenu !== null || props.it
                         />
                     </slot>
                 </template>
-                <template #title>
-                    <slot name="title">{{ item.label }}</slot>
-                </template>
+                <template #title>{{ item.label }}</template>
                 <template #subline>
                     <slot name="subline"><TypeLine :type="item.lineType" :text="item.line" /></slot>
                 </template>
@@ -66,7 +65,6 @@ const offersActions = computed(() => props.item.contextMenu !== null || props.it
                     <slot name="trail">
                         <ListItemActions :actions="item.actions" />
                     </slot>
-                    <template v-if="item.contextMenu"><span class="size-7 shrink-0" aria-hidden="true" /></template>
                 </template>
             </ListItem>
         </component>

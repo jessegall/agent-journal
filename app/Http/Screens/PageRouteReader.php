@@ -29,9 +29,9 @@ final readonly class PageRouteReader
      */
     public function routeOf(string $page): Route
     {
-        return $this->reflectors->make($page)
-            ->findAttribute(Route::class)
-            ->getOrCall(fn (): Route => $this->childRouteOf($page));
+        $route = $this->reflectors->make($page)->findAttribute(Route::class);
+
+        return $route->getOrCall(fn (): Route => $this->childRouteOf($page));
     }
 
     /**

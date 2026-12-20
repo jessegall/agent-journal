@@ -14,14 +14,6 @@ use Illuminate\Support\Carbon;
 #[Generated('resource-shapes')]
 final class ScratchVolumeResource extends JournalResource
 {
-    /**
-     * @param  string  $id
-     * @param  string  $actorId
-     * @param  string  $generation
-     * @param  Carbon  $createdAt
-     * @param  Carbon  $updatedAt
-     * @param  int  $format
-     */
     public function __construct(
         public readonly string $id,
         public readonly string $actorId,

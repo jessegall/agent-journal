@@ -24,15 +24,6 @@ use Override;
 final class TurnCollector implements DriverListener
 {
     /**
-     * The text of the output that ended the turn; none for a turn that ended without a word.
-     *
-     * @var Option<string>
-     */
-    private Option $finalText;
-
-    private bool $isCompleted = false;
-
-    /**
      * What the agent wrote at each stop the journal refused, in order.
      *
      * @var list<string>
@@ -64,6 +55,15 @@ final class TurnCollector implements DriverListener
      * @var Option<int>
      */
     public private(set) Option $contextPercent;
+
+    /**
+     * The text of the output that ended the turn; none for a turn that ended without a word.
+     *
+     * @var Option<string>
+     */
+    private Option $finalText;
+
+    private bool $isCompleted = false;
 
     /**
      * The run the turn works in, once it is opened.

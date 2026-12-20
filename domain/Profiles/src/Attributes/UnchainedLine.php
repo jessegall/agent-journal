@@ -34,10 +34,16 @@ final class UnchainedLine extends CustomValidationAttribute implements Validatio
     #[Override]
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        $reader = Container::getInstance()->make(ShellLineReader::class);
-
-        if (! $reader->isSingleCommand((string) $value)) {
+        if (! self::reader()->isSingleCommand((string) $value)) {
             $fail(__('profiles.attributes.unchained_line.validate', ['value' => $value]));
         }
+    }
+
+    /**
+     * The reader of shell lines; PHP makes an attribute itself, so it is not injected.
+     */
+    private static function reader(): ShellLineReader
+    {
+        return Container::getInstance()->make(ShellLineReader::class);
     }
 }

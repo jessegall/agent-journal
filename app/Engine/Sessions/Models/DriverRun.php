@@ -431,10 +431,8 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Whether a turn of the driver runs now: nobody stopped it, and its newest prompt or stop is a prompt or a stop the
-     * journal refused, so a
-     * call after an ended turn, such as a subagent that finishes late, opens none; a run with neither yet, as one that
-     * joined a turn already running, is in a turn while its newest hook call belongs to one.
+     * Whether a turn of the driver runs now: nobody stopped it, and its newest prompt or stop opens one. Without either,
+     * its newest hook call decides.
      */
     public function isTurnOpen(): bool
     {

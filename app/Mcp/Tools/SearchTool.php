@@ -38,7 +38,7 @@ final class SearchTool extends JournalTool
     /**
      * The most places each record shows, unless the search looks inside one record.
      */
-    private const int SHOWN_MATCHES = 3;
+    private const int SHOWN_MATCH_LIMIT = 3;
 
     public function __construct(private readonly Search $search) {}
 
@@ -55,7 +55,7 @@ final class SearchTool extends JournalTool
             return Response::error($refusal->getMessage());
         }
 
-        $shown = $record->isDefined() ? PHP_INT_MAX : self::SHOWN_MATCHES;
+        $shown = $record->isDefined() ? PHP_INT_MAX : self::SHOWN_MATCH_LIMIT;
 
         return Response::json(array_map(self::hitOf(?, $shown), $hits));
     }

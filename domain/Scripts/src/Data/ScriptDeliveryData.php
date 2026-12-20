@@ -44,6 +44,14 @@ final class ScriptDeliveryData extends JournalData
     }
 
     /**
+     * The delivery for one occurrence of the name; two that carry the same values are the same delivery.
+     */
+    public static function ofOccurrence(string $name, object $occurrence): self
+    {
+        return self::forOccurrence($name.':'.hash('sha256', serialize($occurrence)));
+    }
+
+    /**
      * The same delivery for the text of the named script.
      */
     public function forScript(string $scriptName): self

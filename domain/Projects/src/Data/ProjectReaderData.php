@@ -16,7 +16,6 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Data\UsageData;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Http\Dialogs\DeleteStorageDialog;
-use Domain\Projects\Jobs\BackUpProjectStorage;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectBackup;
 use Domain\Projects\Models\ProjectLink;
@@ -139,11 +138,10 @@ final class ProjectReaderData extends RecordReaderData
      */
     private static function withFoldersOf(Project $project, RecordReaderData $reader): RecordReaderData
     {
-        $reader = self::withFilesOf($project, $reader);
+        $withFiles = self::withFilesOf($project, $reader);
+        $withAccessLine = self::withAccessLineOf($project, $withFiles);
 
-        $reader = self::withAccessLineOf($project, $reader);
-
-        return self::withAgentWorkOf($project, $reader);
+        return self::withAgentWorkOf($project, $withAccessLine);
     }
 
     /**
@@ -272,24 +270,8 @@ final class ProjectReaderData extends RecordReaderData
     {
         return ReaderLineData::from([
             'text' => __('projects.reader.backup_running'),
-            'line' => self::backupProgressOf($operation),
+            'line' => $operation->backupLine(),
         ]);
-    }
-
-    /**
-     * What the backup waits for, or whether it is being written or tested.
-     */
-    private static function backupProgressOf(StorageOperation $operation): string
-    {
-        foreach ($operation->outcome as $waitsFor) {
-            return $waitsFor;
-        }
-
-        if ($operation->progress >= BackUpProjectStorage::TESTING_PROGRESS) {
-            return __('projects.reader.backup_testing');
-        }
-
-        return __('projects.reader.backup_writing');
     }
 
     /**
@@ -405,28 +387,10 @@ final class ProjectReaderData extends RecordReaderData
     private static function withAgentWorkOf(Project $project, RecordReaderData $reader): RecordReaderData
     {
         foreach (Option::fromValue($project->link)->filter(self::isLinked(...)) as $link) {
-            return $reader->withField(__('projects.reader.agents'), self::agentWorkOf($link));
+            return $reader->withField(__('projects.reader.agents'), $link->agentWorkLine());
         }
 
         return $reader;
-    }
-
-    /**
-     * Where agents work on the linked folder: on the machine that keeps the files, or on the server.
-     */
-    private static function agentWorkOf(ProjectLink $link): string
-    {
-        if ($link->keeps_files) {
-            foreach ($link->machine as $machine) {
-                return __('projects.reader.kept_on_machine', ['machine' => $machine]);
-            }
-        }
-
-        if ($link->allowsAgents()) {
-            return __('projects.reader.agents_allowed');
-        }
-
-        return __('projects.reader.server_needs_files');
     }
 
     /**

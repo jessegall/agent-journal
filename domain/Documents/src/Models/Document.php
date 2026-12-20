@@ -254,6 +254,21 @@ final class Document extends RootModel implements ActionableRecord, AddressedRec
     // ----------[ Getters ]----------
 
     /**
+     * The number of the document, followed by its abstract when it has one.
+     */
+    public function numberLine(): string
+    {
+        foreach ($this->abstract as $abstract) {
+            return __('documents.list_item.from_document.line', [
+                'number' => $this->number,
+                'abstract' => $abstract,
+            ]);
+        }
+
+        return __('documents.list_item.from_document.line_without_abstract', ['number' => $this->number]);
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]

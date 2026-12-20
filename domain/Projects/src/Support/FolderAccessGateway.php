@@ -146,11 +146,11 @@ final readonly class FolderAccessGateway
     {
         $file = self::fileAt($path);
 
-        if ($this->files->exists($file)) {
-            return new Some($this->files->get($file));
+        if (! $this->files->exists($file)) {
+            return None::create();
         }
 
-        return new None();
+        return new Some($this->files->get($file));
     }
 
     /**

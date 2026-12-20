@@ -97,9 +97,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
             return [];
         }
 
-        $occurrenceKey = $event::class.':'.hash('sha256', serialize($event));
-
-        $delivery = ScriptDeliveryData::forOccurrence($occurrenceKey);
+        $delivery = ScriptDeliveryData::ofOccurrence($event::class, $event);
 
         return $this->scripts->evaluate($this->actorId, $event::class, $event, $delivery);
     }

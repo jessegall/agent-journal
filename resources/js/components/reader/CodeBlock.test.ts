@@ -14,7 +14,7 @@ vi.mock("@inertiajs/vue3", () => ({
 const { default: CodeBlock } = await import("./CodeBlock.vue");
 const { menuHosted } = await import("@shared/testing/pageActionHost");
 
-const CODE = ["first();", "  second();", ""].join("\n");
+const CODE = "first();\n  second();\n";
 const BLOCK: CodeBlockData = {
     key: "document:d1#1",
     code: CODE,

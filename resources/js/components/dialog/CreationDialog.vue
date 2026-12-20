@@ -201,7 +201,7 @@ function stopDraftingWithoutModal(): false {
 </script>
 
 <template>
-    <Dialog :open="open" :title="form.title" @close="emit('close')">
+    <Dialog v-bind="{ open, title: form.title }" @close="emit('close')">
         <template v-if="isDraftOffered">
             <DraftBar
                 v-model="sentence"

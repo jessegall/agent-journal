@@ -127,10 +127,6 @@ final class CommandBus implements Contracts\CommandBus
      */
     private static function receiptOf(mixed $result): mixed
     {
-        if ($result instanceof DomainModel) {
-            return $result->asResource();
-        }
-
         if ($result instanceof Option) {
             return $result->map(self::receiptOf(...));
         }
@@ -139,7 +135,7 @@ final class CommandBus implements Contracts\CommandBus
             return array_map(self::receiptOf(...), $result);
         }
 
-        return $result;
+        return DomainModel::sentValueOf($result);
     }
 
     /**

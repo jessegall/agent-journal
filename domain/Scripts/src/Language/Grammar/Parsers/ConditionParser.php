@@ -12,6 +12,7 @@ use Domain\Scripts\Contracts\ScriptComparison;
 use Domain\Scripts\Contracts\ScriptCondition;
 use Domain\Scripts\Contracts\ScriptPredicate;
 use Domain\Scripts\Enums\ScriptGrammarWord;
+use Domain\Scripts\Exceptions\ScriptConditionUnknown;
 use Domain\Scripts\Language\Grammar\Nodes\AndNode;
 use Domain\Scripts\Language\Grammar\Nodes\ComparisonNode;
 use Domain\Scripts\Language\Grammar\Nodes\ConditionNode;
@@ -21,7 +22,6 @@ use Domain\Scripts\Language\Grammar\Nodes\OrNode;
 use Domain\Scripts\Language\Grammar\Nodes\PredicateNode;
 use Domain\Scripts\Language\Grammar\ParseCursor;
 use Domain\Scripts\Language\ScriptRegistry;
-use LogicException;
 
 /**
  * Parses a condition: comparisons, questions and fields joined by OR, then AND, then NOT, with parentheses around what
@@ -38,11 +38,7 @@ final readonly class ConditionParser
     {
         $condition = $this->alternatives($cursor);
 
-        if (! $cursor->isAtLineEnd()) {
-            foreach ($cursor->text() as $text) {
-                $cursor->refuse(__('scripts.language.grammar.parsers.condition.parse.refuse', ['cursor' => $text]));
-            }
-        }
+        $cursor->assertConditionEnded();
 
         return $condition;
     }
@@ -121,7 +117,7 @@ final readonly class ConditionParser
         }
 
         if (! $condition instanceof ScriptComparison) {
-            throw new LogicException('A script condition is a comparison or a predicate: '.$condition::class);
+            throw ScriptConditionUnknown::ofClass($condition::class);
         }
 
         return ComparisonNode::of($left, $condition, $cursor->operand());

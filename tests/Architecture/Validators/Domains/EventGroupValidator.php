@@ -470,11 +470,9 @@ final readonly class EventGroupValidator extends CodeValidator
                     ForeignRecordRecorded::class => [RecordEvent::class.'@handle'],
                 ]);
 
-                $named = self::named($wiringFaults, [ForeignRecordRecorded::class]);
-
                 $this->assertSame(
                     [ForeignRecordRecorded::class],
-                    $named,
+                    self::named($wiringFaults, [ForeignRecordRecorded::class]),
                 );
             }
 

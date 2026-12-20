@@ -63,16 +63,17 @@ export function keepStoredJson(area: StorageArea, key: string, value: unknown): 
 }
 
 /**
- * Stores the text under the key; a refused write leaves the value in memory for this visit.
+ * Stores the text under the key: true when the browser kept it. A refused write leaves the value in memory for this
+ * visit.
  */
-export function keepStored(area: StorageArea, key: string, value: string): void {
-    try {
-        storageOf(area).setItem(key, value);
-        held.delete(heldKey(area, key));
-    } catch (error) {
-        console.warn(`The browser refused to keep ${key} in its ${area} storage.`, error);
-        held.set(heldKey(area, key), value);
-    }
+export function keepStored(area: StorageArea, key: string, value: string): boolean {
+    held.delete(heldKey(area, key));
+
+    const isKept = changeStorage(area, key, (storage) => storage.setItem(key, value));
+
+    if (!isKept) held.set(heldKey(area, key), value);
+
+    return isKept;
 }
 
 /**
@@ -81,10 +82,30 @@ export function keepStored(area: StorageArea, key: string, value: string): void 
 export function forgetStored(area: StorageArea, key: string): void {
     held.delete(heldKey(area, key));
 
+    changeStorage(area, key, (storage) => storage.removeItem(key));
+}
+
+/** The keys stored in the area that start with the text; none when the browser refuses the read. */
+export function storedKeys(area: StorageArea, start: string): string[] {
     try {
-        storageOf(area).removeItem(key);
+        return Object.keys(storageOf(area)).filter((key) => key.startsWith(start));
     } catch (error) {
-        console.warn(`The browser refused to remove ${key} from its ${area} storage.`, error);
+        console.warn(`The browser refused to list its ${area} storage.`, error);
+
+        return [];
+    }
+}
+
+/** Changes the storage area: true when the browser allowed it. A refusal is logged in the console. */
+function changeStorage(area: StorageArea, key: string, change: (storage: Storage) => void): boolean {
+    try {
+        change(storageOf(area));
+
+        return true;
+    } catch (error) {
+        console.warn(`The browser refused to change ${key} in its ${area} storage.`, error);
+
+        return false;
     }
 }
 

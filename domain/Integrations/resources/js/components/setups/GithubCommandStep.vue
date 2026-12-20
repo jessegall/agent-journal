@@ -44,8 +44,6 @@ function readAgain(): void {
             <WaitingCommand
                 :line="githubCommand.commandLine"
                 :command="githubCommand.command"
-                :copy-label="githubCommand.copyLabel"
-                :copied-label="githubCommand.copiedLabel"
                 :waiting-label="githubCommand.waitingLabel"
                 :expires-label="githubCommand.expiresLabel"
                 :expires-at="githubCommand.expiresAt"

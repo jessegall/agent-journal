@@ -24,8 +24,6 @@ use Illuminate\Support\Collection;
  */
 final readonly class ChatEntryPager
 {
-    public function __construct(private InboxesApi $inboxes, private CurrentActor $current) {}
-
     /**
      * How many entries a page holds.
      */
@@ -35,6 +33,8 @@ final readonly class ChatEntryPager
      * How many entries stand above the one a page is around.
      */
     private const int ENTRIES_ABOVE = 10;
+
+    public function __construct(private InboxesApi $inboxes, private CurrentActor $current) {}
 
     /**
      * The newest entries of the chat.

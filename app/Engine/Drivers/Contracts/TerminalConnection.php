@@ -18,9 +18,14 @@ interface TerminalConnection
     public function type(string $text): void;
 
     /**
-     * What the driver painted within the given seconds, and whether it still runs.
+     * How long a read waits for the driver to paint, in seconds; one that painted nothing by then is quiet.
      */
-    public function readScreen(float $seconds): ScreenRead;
+    public const float QUIET_SECONDS = 0.5;
+
+    /**
+     * What the driver painted within that time, and whether it still runs.
+     */
+    public function readScreen(): ScreenRead;
 
     /**
      * Ends the driver and closes the connection.

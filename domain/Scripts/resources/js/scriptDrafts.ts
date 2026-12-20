@@ -1,3 +1,4 @@
+import { forgetStored, keepStored, readStored, readStoredJson, storedKeys } from "@shared/browserStorage";
 import type { HistoryScope } from "@shared/scopedHistoryKey";
 
 /**
@@ -21,23 +22,11 @@ export type ScriptDraft = {
 const TAB_NAME = keptTabName();
 
 function keptTabName(): string {
-    const name = storedTabName() ?? newTabName();
+    const name = readStored("session", TAB_KEY) ?? newTabName();
 
-    try {
-        sessionStorage.setItem(TAB_KEY, name);
-    } catch {
-        return name;
-    }
+    keepStored("session", TAB_KEY, name);
 
     return name;
-}
-
-function storedTabName(): string | null {
-    try {
-        return sessionStorage.getItem(TAB_KEY);
-    } catch {
-        return null;
-    }
 }
 
 /**
@@ -55,22 +44,8 @@ function prefixOf(scope: HistoryScope, scriptId: string): string {
     return `${DRAFT_PREFIX}${owner}:${scriptId}:`;
 }
 
-function draftKeysOf(scope: HistoryScope, scriptId: string): string[] {
-    const start = prefixOf(scope, scriptId);
-
-    try {
-        return Object.keys(localStorage).filter((key) => key.startsWith(start));
-    } catch {
-        return [];
-    }
-}
-
 function draftAt(key: string): ScriptDraft | null {
-    try {
-        return JSON.parse(localStorage.getItem(key) ?? "null") as ScriptDraft | null;
-    } catch {
-        return null;
-    }
+    return readStoredJson("local", key, (decoded) => decoded as ScriptDraft | null);
 }
 
 /**
@@ -82,7 +57,7 @@ export function draftFor(scope: HistoryScope, scriptId: string): ScriptDraft | n
 
     if (typedHere) return typedHere;
 
-    const drafts = draftKeysOf(scope, scriptId)
+    const drafts = storedKeys("local", prefixOf(scope, scriptId))
         .map(draftAt)
         .filter((draft): draft is ScriptDraft => draft !== null);
 
@@ -93,36 +68,23 @@ export function draftFor(scope: HistoryScope, scriptId: string): ScriptDraft | n
  * Keeps the typed text for the script in this tab; gives whether the browser kept it.
  */
 export function keepDraft(scope: HistoryScope, scriptId: string, text: string, base: string): boolean {
-    try {
-        const draft: ScriptDraft = { text, base, at: Date.now() };
-        localStorage.setItem(`${prefixOf(scope, scriptId)}${TAB_NAME}`, JSON.stringify(draft));
+    const draft: ScriptDraft = { text, base, at: Date.now() };
 
-        return true;
-    } catch {
-        return false;
-    }
+    return keepStored("local", `${prefixOf(scope, scriptId)}${TAB_NAME}`, JSON.stringify(draft));
 }
 
 /**
  * Drops this viewer's texts kept for the script that hold what was saved; a different text stays.
  */
 export function dropDrafts(scope: HistoryScope, scriptId: string, savedText: string): void {
-    draftKeysOf(scope, scriptId)
+    storedKeys("local", prefixOf(scope, scriptId))
         .filter((key) => draftAt(key)?.text === savedText)
-        .forEach((key) => removeKey(key));
+        .forEach((key) => forgetStored("local", key));
 }
 
 /**
  * Drops the text this tab kept for the script, as the text it was typed against is no longer the saved one.
  */
 export function retireDraft(scope: HistoryScope, scriptId: string): void {
-    removeKey(`${prefixOf(scope, scriptId)}${TAB_NAME}`);
-}
-
-function removeKey(key: string): void {
-    try {
-        localStorage.removeItem(key);
-    } catch {
-        return;
-    }
+    forgetStored("local", `${prefixOf(scope, scriptId)}${TAB_NAME}`);
 }

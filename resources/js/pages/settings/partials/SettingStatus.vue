@@ -3,6 +3,7 @@ import IconButton from "@components/button/IconButton.vue";
 import Spinner from "@components/feedback/Spinner.vue";
 import Icon from "@components/icon/Icon.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
+import type { SettingData } from "@/generated/types/core";
 import { useSettingList, type SaveStatus } from "./settingList";
 
 /**
@@ -14,8 +15,7 @@ import { useSettingList, type SaveStatus } from "./settingList";
 
 defineProps<{
     status: SaveStatus;
-    isChanged: boolean;
-    resetLabel: string;
+    setting: SettingData;
 }>();
 
 const emit = defineEmits<{
@@ -39,10 +39,10 @@ const settings = useSettingList();
                 <span class="sr-only" role="status">{{ settings.saved }}</span>
             </template>
             <template #idle>
-                <template v-if="isChanged">
+                <template v-if="setting.isChanged">
                     <IconButton
                         icon="reset"
-                        :label="resetLabel"
+                        :label="setting.resetLabel"
                         class="opacity-0 group-focus-within/setting:opacity-100 group-hover/setting:opacity-100 focus-visible:opacity-100"
                         data-setting-reset
                         @click="emit('reset')"

@@ -15,7 +15,6 @@ use App\Engine\Drivers\DisposableAgents\DisposableAgentSettings;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\HookCalled;
-use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Enums\Icon;
@@ -197,7 +196,6 @@ final readonly class AgentsDomain implements Domain
                 SetStaleActorsOffline::OFFLINE_AFTER_MINUTES,
                 __('agents.settings.offline_after.label'),
                 __('agents.settings.offline_after.description'),
-                SettingGroup::Domain,
                 15,
                 __('agents.settings.offline_after.unit'),
             ),
@@ -205,7 +203,6 @@ final readonly class AgentsDomain implements Domain
                 ShellLineState::TOOL_USES_BEFORE_CLASSIFYING,
                 __('agents.settings.label'),
                 __('agents.settings.description'),
-                SettingGroup::Domain,
                 5,
                 __('agents.settings.unit'),
             ),

@@ -11,7 +11,6 @@ use App\Engine\Drivers\Accounts\Data\FailAccountLoginData;
 use App\Engine\Drivers\Accounts\Dto\DefaultAccountLabel;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
-use App\Engine\Options\Option;
 
 #[Handles(FinishAccountLoginCommand::class)]
 final readonly class FinishAccountLoginHandler extends CommandHandler
@@ -30,11 +29,7 @@ final readonly class FinishAccountLoginHandler extends CommandHandler
             return $login;
         }
 
-        $connected = $command->accountName->flatMap(
-            static fn (string $name): Option => Account::query()->heldFor($login->provider)->named($name)->option(),
-        );
-
-        foreach ($connected as $account) {
+        foreach ($login->connectedAccount($command->accountName) as $account) {
             return $this->renewConnected($account, $command, $login);
         }
 

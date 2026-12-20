@@ -24,17 +24,10 @@ const rows = Array.from({ length: 8 }, (_, index) => ({
 const edit: ChatFileEditData = {
     key: "c1",
     change: {
-        id: "c1",
-        driverRunId: "r1",
         path: "/app/notes.md",
-        movedFrom: null,
-        type: "update",
         added: 4,
         removed: 4,
         entries: rows,
-        createdAt: "2026-12-18T09:00:00Z",
-        updatedAt: "2026-12-18T09:00:00Z",
-        root: null,
     },
     isLong: true,
     shownLines: 5,
@@ -42,11 +35,10 @@ const edit: ChatFileEditData = {
     showFewerLabel: "Show fewer lines",
     contextMenu: { mark: "chat.changed-file/i1:c1" },
 };
-const empty = { icon: "file" as const, title: "No files changed yet", text: "Files show here" };
 
 describe("ChatFileEditList", () => {
     it("shows each file with its counts and first lines, and opens to all of them", async () => {
-        const view = mount(menuHosted(ChatFileEditList), { props: { edits: [edit], empty } });
+        const view = mount(menuHosted(ChatFileEditList), { props: { edits: [edit] } });
 
         expect(view.get("[data-chat-file-edit-added]").text()).toBe("+4");
         expect(view.get("[data-chat-file-edit-removed]").text()).toBe("-4");
@@ -59,18 +51,12 @@ describe("ChatFileEditList", () => {
 
     it("shows every line with no way to open when every line shows, and a flush row instead of a card", () => {
         const view = mount(menuHosted(ChatFileEditList), {
-            props: { edits: [edit], empty, showsEveryLine: true, isFlush: true },
+            props: { edits: [edit], showsEveryLine: true, isFlush: true },
         });
 
         expect(view.findAll("[data-chat-diff-row]")).toHaveLength(8);
         expect(view.find("[data-chat-file-edit-toggle]").exists()).toBe(false);
         expect(view.get("[data-chat-file-edit]").classes()).not.toContain("rounded-md");
-    });
-
-    it("shows its empty state when no file was changed", () => {
-        const view = mount(menuHosted(ChatFileEditList), { props: { edits: [], empty } });
-
-        expect(view.text()).toContain(empty.title);
     });
 
     it("shows all lines from its menu as its button does, as one state", async () => {
@@ -79,7 +65,7 @@ describe("ChatFileEditList", () => {
             setup: () => {
                 host = provideMenuHost();
 
-                return () => h(ChatFileEditList, { edits: [edit], empty });
+                return () => h(ChatFileEditList, { edits: [edit] });
             },
         });
         const view = mount(Shell, { attachTo: document.body });

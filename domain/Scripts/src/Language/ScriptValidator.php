@@ -9,7 +9,6 @@ use App\Engine\Bus\Command;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\ReflectedParameter;
 use App\Engine\Reflection\ReflectedProperty;
@@ -472,7 +471,7 @@ final class ScriptValidator implements ScriptValidation
             return;
         }
 
-        $declared = self::declaredTypeOf($parameters[$valueName]);
+        $declared = ScriptType::ofParameter($parameters[$valueName]);
 
         foreach ($type as $given) {
             $isWrongType = $declared->isDefined() && $declared->get() !== $given;
@@ -530,24 +529,11 @@ final class ScriptValidator implements ScriptValidation
      */
     private static function writtenValueOf(ReflectedParameter $parameter): string
     {
-        $type = self::declaredTypeOf($parameter)->map(static fn (ScriptType $type): string => $type->label());
+        $type = ScriptType::ofParameter($parameter)->map(static fn (ScriptType $type): string => $type->label());
 
         return $type->map(
             static fn (string $label): string => "{$parameter->name()}: {$label}",
         )->getOrElse($parameter->name());
-    }
-
-    /**
-     * The type a script gives a parameter of a values class; none for a type a script has no word for.
-     *
-     * @param  ReflectedParameter  $parameter
-     * @return Option<ScriptType>
-     */
-    private static function declaredTypeOf(ReflectedParameter $parameter): Option
-    {
-        $named = $parameter->type()->filter(static fn (DeclaredType $type): bool => $type->isNamed());
-
-        return $named->flatMap(static fn (DeclaredType $type): Option => ScriptType::ofDeclared($type->name()));
     }
 
     /**
@@ -665,7 +651,8 @@ final class ScriptValidator implements ScriptValidation
 
         if ($handler->trigger->isEmpty()) {
             $problem = ScriptSyntaxError::at($handler->line, $script->names->triggerProblemWith($handler->triggerName));
-            $fixed = $script->names->triggerGroupOf($handler->triggerName)->map(ScriptFix::addUse(...));
+            $group = $script->names->triggerGroupOf($handler->triggerName);
+            $fixed = $group->map(ScriptFix::addUse(...));
 
             $this->problems[] = $fixed->map($problem->withFix(...))->getOrElse($problem);
 
@@ -700,10 +687,7 @@ final class ScriptValidator implements ScriptValidation
         }
 
         foreach ($handler->trigger as $trigger) {
-            $recipients = TriggeredBy::of($trigger->trigger)->recipients;
-            $sharedTypes = array_intersect($scope->get()->scope->recipients(), $recipients);
-
-            if ($sharedTypes === []) {
+            if (! $scope->get()->reaches($trigger)) {
                 $this->refuse($handler->line, __('scripts.language.validator.trigger_outside_scope', [
                     'trigger' => $handler->triggerName,
                     'scope' => $scopeName,

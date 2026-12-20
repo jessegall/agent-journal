@@ -12,7 +12,6 @@ use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunStarted;
-use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Enums\Icon;
@@ -327,7 +326,6 @@ final readonly class ProjectsDomain implements Domain
                 RemakeableVolumeCleanup::WAITING_DAYS,
                 __('projects.settings.label.remakeable_volume_days'),
                 __('projects.settings.description.remakeable_volume_days'),
-                SettingGroup::Domain,
                 7,
                 __('projects.settings.unit.days'),
             ),

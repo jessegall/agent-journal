@@ -9,7 +9,6 @@ use App\Mcp\CommandTool;
 use Domain\Toolkits\Catalog\ToolkitDrafter;
 use Domain\Toolkits\Commands\UpdateToolkitEntry\UpdateToolkitEntryCommand;
 use Domain\Toolkits\Data\UpdateToolkitEntryData;
-use Domain\Toolkits\Mcp\ToolkitSchema;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -34,7 +33,10 @@ final class UpdateToolkitTool extends CommandTool
             'toolkit' => $schema->string()->description(__('toolkits.mcp.tools.update.toolkit'))->required(),
             'version' => $schema->integer()->description(__('toolkits.mcp.tools.update.version'))->required(),
             'name' => $schema->string()->description(__('toolkits.mcp.tools.update.name')),
-            'contents' => ToolkitSchema::names($schema, 'toolkits.mcp.tools.update.contents')->required(),
+            'contents' => $schema->array()
+                ->items($schema->string())
+                ->description(__('toolkits.mcp.tools.update.contents'))
+                ->required(),
         ];
     }
 

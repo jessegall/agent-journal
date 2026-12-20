@@ -37,8 +37,6 @@ function readAgain(): void {
             <WaitingCommand
                 :line="start.commandLine"
                 :command="start.command"
-                :copy-label="start.copyLabel"
-                :copied-label="start.copiedLabel"
                 :waiting-label="start.waitingLabel"
                 :expires-label="start.expiresLabel"
                 :expires-at="start.expiresAt"

@@ -86,12 +86,15 @@ function pageTargetOf(opener: HTMLElement): MenuTarget {
 
 /** The nearest marked element from the start up; none past an unmarked control, such as a link in a text. */
 export function markedElementOf(start: Element): HTMLElement | null {
-    for (let element: Element | null = start; element !== null; element = element.parentElement) {
-        if (element.matches(MARKED)) return element as HTMLElement;
+    let element: Element | null = start;
+
+    while (element !== null && !element.matches(MARKED)) {
         if (element.matches(INTERACTIVE)) return null;
+
+        element = element.parentElement;
     }
 
-    return null;
+    return element as HTMLElement | null;
 }
 
 /**

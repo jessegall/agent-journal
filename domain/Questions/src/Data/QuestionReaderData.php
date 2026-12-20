@@ -19,9 +19,9 @@ final class QuestionReaderData extends RecordReaderData
      */
     public static function fromQuestion(Question $question): RecordReaderData
     {
-        $reader = self::titled($question->title)
-            ->withIcon(Icon::Speech, $question->status->iconStatus())
-            ->withMeta(__('questions.from_question.with_meta', ['number' => $question->number]));
+        $meta = __('questions.from_question.with_meta', ['number' => $question->number]);
+
+        $reader = self::ofStatus($question->title, Icon::Speech, $question->status->iconStatus(), $meta);
 
         foreach (Option::fromValue($question->created_at) as $createdAt) {
             $reader = $reader->withTimeField(__('questions.reader.asked'), $createdAt->toImmutable());

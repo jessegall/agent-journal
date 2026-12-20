@@ -379,9 +379,8 @@ final readonly class InboxesApi implements Contracts\InboxesApi
 
             if ($unread->isNotEmpty()) {
                 $shown = $messages->only($unread->keys()->all());
-                $inboxIds = $shown->pluck('inboxId')->unique()->values()->all();
 
-                $this->commands->dispatch(new ReadMessagesCommand($inboxIds, $shown->pluck('version', 'id')->all()));
+                $this->commands->dispatch(ReadMessagesCommand::ofMessages($shown));
             }
         }
     }

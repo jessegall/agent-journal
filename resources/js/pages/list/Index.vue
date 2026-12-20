@@ -14,7 +14,7 @@ import type {
 
 // ----------[ Setup ]----------
 
-defineProps<{
+const props = defineProps<{
     results: ListResultsData;
     frame: ListFrameData;
     filters: ListFiltersData;
@@ -29,13 +29,5 @@ defineOptions({
 </script>
 
 <template>
-    <ListPageLayout
-        :results="results"
-        :frame="frame"
-        :filters="filters"
-        :selected-key="selectedKey"
-        :pending-action="pendingAction"
-        :landing="landing"
-        :page-props="{ ...$attrs }"
-    />
+    <ListPageLayout v-bind="props" :page-props="{ ...$attrs }" />
 </template>

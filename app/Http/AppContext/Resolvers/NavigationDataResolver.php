@@ -188,22 +188,24 @@ final readonly class NavigationDataResolver implements PageResolver
      */
     private function longestPrefixKeys(array $items, string $path, array $parents, array $best): array
     {
+        $longest = $best;
+
         foreach ($items as $item) {
             $keys = [...$parents, $item->key];
 
             $address = rtrim((string) $item->url, '/');
 
-            if ($this->isUnder($path, $address) && strlen($address) >= $best['length']) {
-                $best = [
+            if ($this->isUnder($path, $address) && strlen($address) >= $longest['length']) {
+                $longest = [
                     'length' => strlen($address),
                     'keys' => $keys,
                 ];
             }
 
-            $best = $this->longestPrefixKeys($item->children, $path, $keys, $best);
+            $longest = $this->longestPrefixKeys($item->children, $path, $keys, $longest);
         }
 
-        return $best;
+        return $longest;
     }
 
     /**

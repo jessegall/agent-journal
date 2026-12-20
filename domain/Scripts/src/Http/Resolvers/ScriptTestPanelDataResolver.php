@@ -67,7 +67,11 @@ final readonly class ScriptTestPanelDataResolver implements PageResolver
     private function lineOf(ScriptTestRun $run): string
     {
         $name = $this->names->namesOf([$run->actor_id])[$run->actor_id] ?? 'Someone';
-        $copy = $run->source === $run->root->source ? __('scripts.test_panel.line_of.copy.the_script_as') : __('scripts.test_panel.line_of.copy.an_earlier_version');
+        $copy = __('scripts.test_panel.line_of.copy.an_earlier_version');
+
+        if ($run->source === $run->root->source) {
+            $copy = __('scripts.test_panel.line_of.copy.the_script_as');
+        }
 
         return __('scripts.test_panel.line_of', [
             'name' => $name,

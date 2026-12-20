@@ -74,27 +74,16 @@ final readonly class ScriptStorePanelDataResolver implements PageResolver
         $actorIds = array_merge(...array_map(self::actorIdsOf(...), $scriptValues));
         $actorNames = $this->names->namesOf($actorIds);
 
-        $scriptItems = array_map(
-            $this->itemOf(?, $actorNames),
-            $scriptValues,
-        );
+        $forAll = __('scripts.store_panel.whose_script');
+        $items = [];
 
-        return [...$scriptItems, ...$this->sharedItemsOf($script)];
-    }
+        foreach ($scriptValues as $value) {
+            $whose = $value->actor_id->flatMap(Option::fromArraysValue($actorNames, ?))->getOrElse($forAll);
 
-    /**
-     * A value of the script as the panel shows it.
-     *
-     * @param  ScriptStoreValue  $value
-     * @param  array<string, string>  $actorNames
-     * @return ScriptStoreItemData
-     */
-    private function itemOf(ScriptStoreValue $value, array $actorNames): ScriptStoreItemData
-    {
-        $actorName = $value->actor_id->flatMap(Option::fromArraysValue($actorNames, ?));
-        $whose = $actorName->getOrCall(static fn (): string => __('scripts.store_panel.whose_script'));
+            $items[] = ScriptStoreItemData::ofValue($value, $whose);
+        }
 
-        return ScriptStoreItemData::ofValue($value, $whose);
+        return [...$items, ...$this->sharedItemsOf($script)];
     }
 
     /**

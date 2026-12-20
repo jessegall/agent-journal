@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Runs;
 
-use Domain\Scripts\Nodes\StoreNode;
 use Domain\Scripts\Runs\Contracts\StoreValueChange;
 use Override;
 
@@ -16,8 +15,8 @@ final readonly class StoreClear implements StoreValueChange
     public function __construct(public string $name) {}
 
     #[Override]
-    public function valueAfter(StoreNode $store): mixed
+    public function valueAfter(mixed $startValue): mixed
     {
-        return $store->startValue();
+        return $startValue;
     }
 }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Icon, { type IconName } from "@components/icon/Icon.vue";
@@ -11,7 +12,7 @@ import Menu from "@components/menu/Menu.vue";
 
 // ----------[ Setup ]----------
 
-defineProps<{
+const props = defineProps<{
     label: string;
     icon?: IconName;
     menuLabel: string;
@@ -28,6 +29,14 @@ const SHARED_TRIGGER =
 
 const BORDERED_TRIGGER = `${SHARED_TRIGGER} border-border-2 bg-background text-text hover:bg-hover`;
 const CALL_TO_ACTION_TRIGGER = `${SHARED_TRIGGER} border-brand border-l-[color-mix(in_srgb,var(--on-brand)_20%,var(--brand))] bg-brand text-on-brand hover:brightness-112`;
+
+// ----------[ Computed ]----------
+
+const menu = computed(() => ({
+    label: props.menuLabel,
+    disabled: props.disabled,
+    triggerClass: props.isCallToAction ? CALL_TO_ACTION_TRIGGER : BORDERED_TRIGGER,
+}));
 </script>
 
 <template>
@@ -45,11 +54,7 @@ const CALL_TO_ACTION_TRIGGER = `${SHARED_TRIGGER} border-brand border-l-[color-m
             </template>
             {{ label }}
         </component>
-        <Menu
-            :label="menuLabel"
-            :disabled="disabled"
-            :trigger-class="isCallToAction ? CALL_TO_ACTION_TRIGGER : BORDERED_TRIGGER"
-        >
+        <Menu v-bind="menu">
             <template #trigger>
                 <Icon name="caret" :size="14" />
             </template>

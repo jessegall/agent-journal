@@ -55,15 +55,18 @@ final readonly class TerminalCommandMenu extends ChatItemMenu
     #[Override]
     protected function itemOf(string $chatSubject, string $itemKey): Option
     {
-        foreach ($this->runs->toolCallOf($chatSubject, self::TOOL_TYPES, $itemKey) as $call) {
-            return new Some(ChatTerminalLineData::from($call));
+        $call = $this->runs->toolCallOf($chatSubject, self::TOOL_TYPES, $itemKey);
+        $process = $this->processes->backgroundProcessOf($chatSubject, $itemKey);
+
+        $started = $call->orElse($process);
+
+        if ($started->isEmpty()) {
+            return None::create();
         }
 
-        foreach ($this->processes->backgroundProcessOf($chatSubject, $itemKey) as $process) {
-            return new Some(ChatTerminalLineData::from($process));
-        }
+        $line = ChatTerminalLineData::from($started->get());
 
-        return None::create();
+        return new Some($line);
     }
 
     /**

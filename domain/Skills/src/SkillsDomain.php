@@ -11,7 +11,6 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Publishing\Attributes\Publishes;
-use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
 use Domain\Chat\ChatDomain;
@@ -141,7 +140,6 @@ final readonly class SkillsDomain implements Domain
                 SkillsRootState::TOOL_USES_BEFORE_READING,
                 __('skills.settings.label'),
                 __('skills.settings.description'),
-                SettingGroup::Domain,
                 3,
                 __('skills.settings.unit'),
             ),

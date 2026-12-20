@@ -17,6 +17,7 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -142,6 +143,19 @@ final class AccountLogin extends RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The connected account of the provider under the name the provider gave; none when there is none yet.
+     *
+     * @param  Option<string>  $accountName
+     * @return Option<Account>
+     */
+    public function connectedAccount(Option $accountName = new None()): Option
+    {
+        return $accountName->flatMap(
+            fn (string $name): Option => Account::query()->heldFor($this->provider)->named($name)->option(),
+        );
+    }
 
     /**
      * {@inheritDoc}

@@ -117,11 +117,13 @@ final readonly class SearchMatchReader
         $matches = [];
 
         foreach ($lines as $index => $line) {
-            if (mb_stripos($line, $this->words) !== false) {
-                $excerpt = Str::excerpt($line, $this->words, ['radius' => self::LINE_RADIUS]);
-
-                $matches[] = new SearchMatch($attribute, $index + 1, $excerpt ?? $line, $section);
+            if (mb_stripos($line, $this->words) === false) {
+                continue;
             }
+
+            $excerpt = Str::excerpt($line, $this->words, ['radius' => self::LINE_RADIUS]);
+
+            $matches[] = new SearchMatch($attribute, $index + 1, $excerpt ?? $line, $section);
         }
 
         return $matches;
@@ -137,11 +139,13 @@ final readonly class SearchMatchReader
         $columns = [];
 
         foreach ($this->attributes as $attribute) {
-            if (str_contains($attribute, '.')) {
-                [$relation, $column] = explode('.', $attribute, 2);
-
-                $columns[$relation][] = $column;
+            if (! str_contains($attribute, '.')) {
+                continue;
             }
+
+            [$relation, $column] = explode('.', $attribute, 2);
+
+            $columns[$relation][] = $column;
         }
 
         return $columns;

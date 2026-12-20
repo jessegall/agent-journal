@@ -18,9 +18,9 @@ final class PlanReaderData extends RecordReaderData
      */
     public static function fromPlan(Plan $plan): RecordReaderData
     {
-        $reader = self::titled($plan->title)
-            ->withIcon(Icon::Flag, $plan->status->iconStatus())
-            ->withMeta(__('plans.from_plan.with_meta', ['number' => $plan->number]))
+        $meta = __('plans.from_plan.with_meta', ['number' => $plan->number]);
+
+        $reader = self::ofStatus($plan->title, Icon::Flag, $plan->status->iconStatus(), $meta)
             ->withFact($plan->progressLine());
 
         return $plan->brief->map($reader->withBody(...))->getOrElse($reader);

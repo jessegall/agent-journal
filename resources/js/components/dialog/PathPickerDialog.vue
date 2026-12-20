@@ -128,8 +128,7 @@ function search(words: string): void {
                     <FolderTreeItem
                         :entry="item"
                         :is-picked="picked === item.path"
-                        :loading-text="loadingText"
-                        :empty-text="emptyText"
+                        :note="item.kind === 'empty' ? emptyText : loadingText"
                         @choose="choose(item.path)"
                     />
                 </template>

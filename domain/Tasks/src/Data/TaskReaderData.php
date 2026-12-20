@@ -23,9 +23,7 @@ final class TaskReaderData extends RecordReaderData
      */
     public static function fromTask(Task $task): RecordReaderData
     {
-        $reader = self::titled($task->title)
-            ->withIcon(Icon::Todos, $task->status->iconStatus())
-            ->withMeta(__('tasks.from_task.with_meta', ['number' => $task->number]))
+        $reader = self::ofStatus($task->title, Icon::Todos, $task->status->iconStatus(), self::metaOf($task))
             ->withMarkdownBodyWhenSet($task->brief)
             ->withSectionWhenSet(self::outcomeLabel($task), self::linesOf($task->outcome));
 
@@ -42,6 +40,14 @@ final class TaskReaderData extends RecordReaderData
         }
 
         return $reader;
+    }
+
+    /**
+     * The number of the task, below its title.
+     */
+    private static function metaOf(Task $task): string
+    {
+        return __('tasks.from_task.with_meta', ['number' => $task->number]);
     }
 
     /**

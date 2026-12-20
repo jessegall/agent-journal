@@ -14,12 +14,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class TimelineEntryData extends JournalData
 {
-    /**
-     * @param  CarbonInterface  $writtenAt
-     * @param  string  $writer
-     * @param  string  $text
-     * @param  bool  $isImportant
-     */
     public function __construct(
         public readonly CarbonInterface $writtenAt,
         public readonly string $writer,

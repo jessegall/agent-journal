@@ -27,6 +27,7 @@ use Domain\Scripts\Language\ScriptRunner;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Models\ScriptStoreValue;
 use Domain\Scripts\Nodes\StoreNode;
+use Domain\Scripts\Runs\Contracts\StoreValueChange;
 use Generator;
 
 /**
@@ -208,18 +209,10 @@ final readonly class ScriptTriggerRunner
             $results = $this->runner->run($blocks, $names, $objects, $scriptDelivery, $storeStarts, $recipient);
 
             foreach ($results as $line => $given) {
-                if ($given instanceof StoreWrite) {
+                if ($given instanceof StoreValueChange) {
                     $changes->change($kept[$given->name]->store, $cached->scriptId, $actor, $given);
 
-                    $storeValues[$given->name] = $given->value;
-
-                    continue;
-                }
-
-                if ($given instanceof StoreClear) {
-                    $changes->change($kept[$given->name]->store, $cached->scriptId, $actor, $given);
-
-                    $storeValues[$given->name] = $storeStarts[$given->name];
+                    $storeValues[$given->name] = $given->valueAfter($storeStarts[$given->name]);
 
                     continue;
                 }
@@ -297,7 +290,7 @@ final readonly class ScriptTriggerRunner
 
             $storeValueId = $changed->kept->storeValue->map(static fn (ScriptStoreValue $found): string => $found->id);
 
-            $value = $changed->change->valueAfter($changed->kept->store);
+            $value = $changed->change->valueAfter($changed->kept->store->startValue());
 
             $data = SetScriptStoreValueData::new(
                 $changed->kept->store->name,
@@ -359,7 +352,8 @@ final readonly class ScriptTriggerRunner
         Contracts\Actor $actor,
         RegisteredScope $type,
     ): bool {
-        $scope = $cached->block->scope->flatMap($this->registry->scopeNamed(...));
+        $block = $cached->block;
+        $scope = $block->scope->flatMap($this->registry->scopeNamed(...));
         $holdingScope = $scope->filter($this->holds(?, $actor, $cached));
         $isInScope = $holdingScope->isDefined();
 

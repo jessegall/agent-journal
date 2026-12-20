@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { usePage, usePoll } from "@inertiajs/vue3";
-import { computed, watch } from "vue";
+import { computed, watchEffect } from "vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import NoticeBar from "@components/feedback/NoticeBar.vue";
 import UpdateBar from "@components/feedback/UpdateBar.vue";
@@ -30,12 +30,12 @@ const isReloadWaiting = computed(() => versionReloader.isWaiting.value);
 
 // ----------[ Watchers ]----------
 
-watch(() => bar.value?.status === "working", followWorking, { immediate: true });
+watchEffect(followUpdate);
 
 // ----------[ Methods ]----------
 
-function followWorking(isWorking: boolean): void {
-    if (isWorking) {
+function followUpdate(): void {
+    if (bar.value?.status === "working") {
         barPoll.start();
     } else {
         barPoll.stop();

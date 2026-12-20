@@ -38,7 +38,7 @@ final readonly class ChatDockDataResolver implements PageResolver
             ->values()
             ->all();
 
-        $items = array_slice($openItems, -DockItem::MAX_OPEN);
+        $items = array_slice($openItems, -DockItem::OPEN_CARD_LIMIT);
         $shownItems = $this->itemCards->itemsOf($items);
 
         return ChatDockData::from([

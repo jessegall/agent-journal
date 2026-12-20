@@ -67,7 +67,9 @@ function measureBand(): void {
 }
 
 function remember(): void {
-    for (const element of band.value?.querySelectorAll<HTMLElement>("[data-tab-key]") ?? []) {
+    if (!band.value) return;
+
+    for (const element of band.value.querySelectorAll<HTMLElement>("[data-tab-key]")) {
         widths.set(element.dataset.tabKey ?? "", element.offsetWidth);
     }
 }

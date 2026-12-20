@@ -6,7 +6,6 @@ namespace App\Drivers;
 
 use App\Drivers;
 use App\Drivers\Console\AgentImageBuildStarter;
-use App\Drivers\Contracts\LockedFileSource;
 use App\Drivers\Listeners\StopOfflineAgentContainer;
 use App\Drivers\Listeners\StopRequestedTurn;
 use App\Engine\Docker\Contracts;
@@ -76,7 +75,7 @@ final class DriverServiceProvider extends ServiceProvider
     private function bindDockerImplementations(): void
     {
         $this->app->bind(DriverLauncher::class, DockerDriverLauncher::class);
-        $this->app->bind(LockedFileSource::class, LockedFileDownloader::class);
+        $this->app->bind(Drivers\Contracts\LockedFileSource::class, LockedFileSource::class);
         $this->app->bind(ProviderImageDescriber::class, AgentImageBuilder::class);
         $this->app->bind(ProcessLauncher::class, DockerProcessLauncher::class);
         $this->app->bind(CheckoutFileReader::class, DockerCheckoutFileReader::class);

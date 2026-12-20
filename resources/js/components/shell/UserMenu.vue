@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
+import { computed } from "vue";
 import NameBlock from "@components/text/NameBlock.vue";
 import Menu from "@components/menu/Menu.vue";
 import MenuDataGroups from "@components/menu/MenuDataGroups.vue";
@@ -13,14 +14,14 @@ import ViewerAvatar from "./ViewerAvatar.vue";
 
 /**
  * The menu of the signed-in user, opening above its button: who they are and the journal's version at its top, then the
- * menu the server sends. The button's own look comes in by its slot and class.
+ * menu the server sends. What its button shows comes in by its slot.
  */
 
 // ----------[ Setup ]----------
 
-defineProps<{
+const props = defineProps<{
     shell: ShellData;
-    triggerClass: string;
+    isMini?: boolean;
     describedBy?: string;
 }>();
 
@@ -41,6 +42,14 @@ const ACCOUNT = new MenuBinding({ key: "account", subject: "" });
 const { name, roleLine } = useViewer();
 const { installation } = useAppContext();
 const host = useMenuHost();
+
+// ----------[ Computed ]----------
+
+const triggerClass = computed(() => {
+    const shape = props.isMini ? "size-8 justify-center" : "h-11 w-full gap-[9px] px-2 text-left leading-tight";
+
+    return `rounded-control hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus aria-expanded:bg-sel ${shape}`;
+});
 
 // ----------[ Lifecycle ]----------
 

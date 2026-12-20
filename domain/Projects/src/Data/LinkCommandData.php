@@ -44,16 +44,6 @@ final class LinkCommandData extends JournalData
     }
 
     #[Computed]
-    public string $copyLabel {
-        get => __('projects.pages.setups.local.copy_label');
-    }
-
-    #[Computed]
-    public string $copiedLabel {
-        get => __('projects.pages.setups.local.copied_label');
-    }
-
-    #[Computed]
     public string $waitingLabel {
         get => __('projects.pages.setups.local.waiting_label');
     }

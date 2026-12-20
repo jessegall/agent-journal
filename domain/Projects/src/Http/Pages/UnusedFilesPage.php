@@ -115,11 +115,11 @@ final class UnusedFilesPage extends ListPageLayout
     #[Override]
     protected function emptyNotice(): PageNoticeData
     {
-        return PageNoticeData::from([
-            'icon' => Icon::File,
-            'title' => __('projects.pages.unused_files.empty_notice.title'),
-            'text' => __('projects.pages.unused_files.empty_notice.text'),
-        ]);
+        return PageNoticeData::of(
+            Icon::File,
+            __('projects.pages.unused_files.empty_notice.title'),
+            __('projects.pages.unused_files.empty_notice.text'),
+        );
     }
 
     /**

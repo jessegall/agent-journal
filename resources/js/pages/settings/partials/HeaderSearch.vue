@@ -12,8 +12,7 @@ import KeyboardKey from "@components/text/KeyboardKey.vue";
 // ----------[ Setup ]----------
 
 defineProps<{
-    label: string;
-    clearLabel: string;
+    labels: { search: string; clear: string };
 }>();
 
 const words = defineModel<string>({ default: "" });
@@ -57,14 +56,14 @@ function clear(): void {
         ref="field"
         v-model="words"
         inset
-        :label="label"
+        :label="labels.search"
         class="w-full max-w-105 min-w-0"
         data-settings-search
         @keydown="press"
     >
         <template #end>
             <template v-if="words">
-                <IconButton icon="close" size="sm" :label="clearLabel" data-settings-search-clear @click="clear" />
+                <IconButton icon="close" size="sm" :label="labels.clear" data-settings-search-clear @click="clear" />
             </template>
             <template v-else>
                 <KeyboardKey decorative class="mr-1 text-text-3">{{ FOCUS_KEY }}</KeyboardKey>

@@ -138,13 +138,13 @@ final readonly class InstructionComposer implements Contracts\InstructionCompose
      */
     private function piecesFor(Actor $actor): array
     {
-        $pieces = $this->reader->shippedPieces($this->journal->domains()->make());
+        $shipped = $this->reader->shippedPieces($this->journal->domains()->make());
 
-        foreach ($this->journal->extensions()->implementing(InstructionSource::class)->make() as $source) {
-            array_push($pieces, ...$source->instructionsFor($actor));
-        }
+        $written = $this->journal->extensions()
+            ->implementing(InstructionSource::class)
+            ->gather(static fn (InstructionSource $source): array => $source->instructionsFor($actor));
 
-        return $pieces;
+        return [...$shipped, ...$written];
     }
 
     /**
@@ -205,13 +205,9 @@ final readonly class InstructionComposer implements Contracts\InstructionCompose
      */
     private function refusedKeysFor(Actor $actor): array
     {
-        $keys = [];
-
-        foreach ($this->journal->extensions()->implementing(InstructionFilter::class)->make() as $filter) {
-            array_push($keys, ...$filter->refusedKeys($actor));
-        }
-
-        return $keys;
+        return $this->journal->extensions()
+            ->implementing(InstructionFilter::class)
+            ->gather(static fn (InstructionFilter $filter): array => $filter->refusedKeys($actor));
     }
 
     /**

@@ -23,22 +23,22 @@ final class Resolution
     /**
      * The most entries.
      */
-    public const int MOST_ENTRIES = 1000;
+    public const int ENTRY_LIMIT = 1000;
 
     /**
      * The most levels.
      */
-    private const int MOST_LEVELS = 32;
+    private const int LEVEL_LIMIT = 32;
 
     /**
      * The most links.
      */
-    private const int MOST_LINKS = 4000;
+    private const int LINK_LIMIT = 4000;
 
     /**
      * The most argument bytes.
      */
-    private const int MOST_ARGUMENT_BYTES = 256;
+    private const int ARGUMENT_BYTE_LIMIT = 256;
 
     /**
      * The program name.
@@ -133,7 +133,7 @@ final class Resolution
      */
     public function assertDepth(array $path, int $levels): void
     {
-        if ($levels > self::MOST_LEVELS) {
+        if ($levels > self::LEVEL_LIMIT) {
             throw ToolkitRefused::tooLarge(array_values($path));
         }
     }
@@ -166,7 +166,7 @@ final class Resolution
 
         $this->children[$pin] = [];
 
-        if (count($this->included) > self::MOST_ENTRIES) {
+        if (count($this->included) > self::ENTRY_LIMIT) {
             throw ToolkitRefused::tooLarge(array_values($path));
         }
     }
@@ -193,7 +193,7 @@ final class Resolution
 
         $this->linkCount++;
 
-        if ($this->linkCount > self::MOST_LINKS) {
+        if ($this->linkCount > self::LINK_LIMIT) {
             throw ToolkitRefused::tooLarge(array_values($path));
         }
     }
@@ -312,7 +312,7 @@ final class Resolution
             }
 
             foreach ($definition->arguments as $argument) {
-                $isShort = strlen($argument) <= self::MOST_ARGUMENT_BYTES;
+                $isShort = strlen($argument) <= self::ARGUMENT_BYTE_LIMIT;
                 $hasControl = preg_match(self::CONTROL_CHARACTER, $argument) === 1;
 
                 if (! $isShort || $hasControl) {

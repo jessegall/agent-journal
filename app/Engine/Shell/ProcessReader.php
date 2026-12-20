@@ -178,7 +178,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
      */
     private static function endOf(string $printed): string
     {
-        return mb_substr($printed, -ProcessOutputColumn::END_CHARACTERS);
+        return mb_substr($printed, -ProcessOutputColumn::END_CHARACTER_LIMIT);
     }
 
     /**

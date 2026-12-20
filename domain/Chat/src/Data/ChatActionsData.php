@@ -34,15 +34,23 @@ final class ChatActionsData extends RecordActionsData
      */
     public static function tabActionsOf(InboxContract $chat): array
     {
-        $isPinned = $chat->isPinned();
-        $pinLabel = $isPinned ? __('chat.chat_actions.unpin_tab') : __('chat.chat_actions.pin_tab');
-        $pinRoute = $isPinned ? 'chats.unpin' : 'chats.pin';
-
         return [
-            PageActionData::post($pinLabel, route($pinRoute, $chat->id)),
+            self::pinActionOf($chat),
             PageActionData::post(__('chat.chat_actions.close_tab'), route('chats.close', $chat->id)),
             PageActionData::post(__('chat.chat_actions.close_other_tabs'), route('chats.closeOthers', $chat->id)),
         ];
+    }
+
+    /**
+     * Pins the chat's tab, or takes the pin off.
+     */
+    private static function pinActionOf(InboxContract $chat): PageActionData
+    {
+        if ($chat->isPinned()) {
+            return PageActionData::post(__('chat.chat_actions.unpin_tab'), route('chats.unpin', $chat->id));
+        }
+
+        return PageActionData::post(__('chat.chat_actions.pin_tab'), route('chats.pin', $chat->id));
     }
 
     /**

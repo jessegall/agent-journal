@@ -8,7 +8,6 @@ use App\Engine\Records\Contracts\ReloadSignalReader;
 use App\Engine\Records\Events\LinkEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\ListPageItemData;
-use App\Http\Screens\Attributes\PanelComponent;
 use Domain\Chat\Attributes\ListsRecords;
 use Domain\Chat\Http\Resolvers\PanelRecordItemsDataResolver;
 use Inertia\LiveProp;
@@ -21,8 +20,7 @@ use Spatie\LaravelData\Attributes\Hidden;
  * A tab beside a chat that a domain adds for its records: it lists the records of the domain the chat used, and
  * each opens in the panel on the domain's record page.
  */
-#[PanelComponent('components/panel/ChatRecordsPanel')]
-abstract class ChatRecordsPanelPageLayout extends ChatPanelPageLayout
+abstract class ChatRecordsPanelPageLayout extends ChatItemsPanelPageLayout
 {
     /**
      * The records of the tab's type the chat used.

@@ -23,6 +23,7 @@ trait AllowsFolderAgents
         [$project, $code] = $this->waitingProjectWithoutFolder($actor);
 
         $this->sendReport($project, $code);
+
         $this->dispatch(new AllowFolderAgentsCommand($project->id));
 
         return $project;

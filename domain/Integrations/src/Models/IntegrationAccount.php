@@ -790,6 +790,20 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     // ----------[ Asserts ]----------
 
     /**
+     * Refuses a second account of the service; any other fault of the database goes on as it is.
+     */
+    private static function assertNotTaken(
+        IntegrationManifestData $service,
+        UniqueConstraintViolationException $taken,
+    ): void {
+        if (str_contains($taken->getMessage(), self::ONE_PER_SERVICE)) {
+            throw IntegrationAccountRefused::alreadyExists($service->name, $taken);
+        }
+
+        throw $taken;
+    }
+
+    /**
      * Refuses a code that is wrong, already used or past its time, or an account that is not waiting.
      */
     public function assertAcceptsCode(string $code): void
@@ -955,11 +969,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         try {
             $this->getConnection()->transaction(fn (): bool => $this->save());
         } catch (UniqueConstraintViolationException $taken) {
-            if (str_contains($taken->getMessage(), self::ONE_PER_SERVICE)) {
-                throw IntegrationAccountRefused::alreadyExists($service->name, $taken);
-            }
-
-            throw $taken;
+            self::assertNotTaken($service, $taken);
         }
     }
 

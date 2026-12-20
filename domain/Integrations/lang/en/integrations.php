@@ -249,8 +249,6 @@ return [
     'pages.setups.github.title' => 'Connect to GitHub',
     'pages.setups.github_command.command_line' => 'Run this on your machine, where the GitHub CLI is signed in:',
     'pages.setups.github_command.continue_label' => 'Continue',
-    'pages.setups.github_command.copied_label' => 'Copied',
-    'pages.setups.github_command.copy_label' => 'Copy',
     'pages.setups.github_command.ended_text' => 'Make a new one and run it within ten minutes.',
     'pages.setups.github_command.ended_title' => 'This command no longer works',
     'pages.setups.github_command.expires_label' => 'Expires at',

@@ -220,12 +220,8 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
      */
     private function settingsOf(AgentContract $agent): array
     {
-        $settings = [];
-
-        foreach ($this->journal->extensions()->implementing(AgentMenuSetting::class)->make() as $extension) {
-            array_push($settings, ...$extension->settingOf($agent));
-        }
-
-        return $settings;
+        return $this->journal->extensions()
+            ->implementing(AgentMenuSetting::class)
+            ->gather(static fn (AgentMenuSetting $setting): array => [...$setting->settingOf($agent)]);
     }
 }

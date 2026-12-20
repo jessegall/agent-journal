@@ -243,6 +243,20 @@ final class ParseCursor extends TokenCursor
     }
 
     /**
+     * Refuses anything that is left on the line after a condition, by its text.
+     */
+    public function assertConditionEnded(): void
+    {
+        if ($this->isAtLineEnd()) {
+            return;
+        }
+
+        foreach ($this->text() as $text) {
+            $this->refuse(__('scripts.language.grammar.parsers.condition.parse.refuse', ['cursor' => $text]));
+        }
+    }
+
+    /**
      * Reads what is left of the line, and gives it as it was written.
      */
     public function takeRestOfLine(): string

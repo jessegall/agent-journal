@@ -26,14 +26,6 @@ final class QuestionCardData extends RecordCardData
      */
     private const string BODY = 'exports/QuestionCardBody';
 
-    /**
-     * @param  string  $label
-     * @param  string  $title
-     * @param  ReaderStateData  $badge
-     * @param  RecordCardStatus  $status
-     * @param  string  $href
-     * @param  QuestionAnswerData  $question
-     */
     public function __construct(
         string $label,
         string $title,

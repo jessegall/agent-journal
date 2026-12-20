@@ -3,9 +3,9 @@ import { reloadAutomatically } from "@shared/automaticRequests";
 import Pusher from "pusher-js";
 import type { AuthorizerCallback } from "pusher-js";
 import type { ConnectionStatus } from "laravel-echo";
-import { usePage } from "@inertiajs/vue3";
+import { HttpResponseError } from "@inertiajs/core";
+import { http, usePage } from "@inertiajs/vue3";
 import { ref } from "vue";
-import { translate } from "@shared/translate";
 
 /**
  * The tab's one Echo connection to Reverb, made when it is first asked for: Inertia's live props listen through it.
@@ -82,26 +82,10 @@ export function reconnectEverySecond(echo: ReconnectingConnection): void {
 }
 
 /**
- * The journal refused to sign the browser in to a private channel.
+ * Whether a failed sign-in is a passing fault, such as a restart of the server, and not an answer that stays.
  */
-class ChannelSignInRefused extends Error {
-    private constructor(
-        message: string,
-        readonly status: number,
-    ) {
-        super(message);
-    }
-
-    static for(status: number): ChannelSignInRefused {
-        return new ChannelSignInRefused(translate("core.frontend.echo.the_channel_sign_in", { status }), status);
-    }
-
-    /**
-     * Whether the refusal is a passing fault of the server, such as a restart, and not an answer that stays.
-     */
-    isPassing(): boolean {
-        return this.status >= 500;
-    }
+function isPassingFault(error: unknown): boolean {
+    return !(error instanceof HttpResponseError) || error.response.status >= 500;
 }
 
 /**
@@ -136,9 +120,7 @@ export async function signInToChannelWithRetries(channelName: string, socketId: 
 
                 return data;
             } catch (error) {
-                const isPassing = !(error instanceof ChannelSignInRefused) || error.isPassing();
-
-                if (!isPassing || latestSignIn.get(channelName) !== turn) {
+                if (!isPassingFault(error) || latestSignIn.get(channelName) !== turn) {
                     throw error;
                 }
 
@@ -170,37 +152,15 @@ function reloadLiveProps(): void {
 }
 
 /**
- * Asks the server whether this tab may listen on a private channel, with the session's current XSRF token read at
- * that moment, so a sign-in after a reconnect uses a fresh one.
+ * Asks the server whether this tab may listen on a private channel.
  */
 async function signInToChannel(channelName: string, socketId: string): Promise<{ auth: string }> {
-    const response = await fetch("/broadcasting/auth", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: {
-            Accept: "application/json",
-            "Content-Type": "application/json",
-            "X-Requested-With": "XMLHttpRequest",
-            "X-XSRF-TOKEN": xsrfToken(),
-        },
-        body: JSON.stringify({
-            socket_id: socketId,
-            channel_name: channelName,
-        }),
+    const response = await http.getClient().request({
+        method: "post",
+        url: "/broadcasting/auth",
+        headers: { Accept: "application/json" },
+        data: { socket_id: socketId, channel_name: channelName },
     });
 
-    if (!response.ok) {
-        throw ChannelSignInRefused.for(response.status);
-    }
-
-    return (await response.json()) as { auth: string };
-}
-
-/**
- * The session's current XSRF token, read from its cookie at the moment of the call.
- */
-export function xsrfToken(): string {
-    const cookie = document.cookie.split("; ").find((entry) => entry.startsWith("XSRF-TOKEN="));
-
-    return cookie === undefined ? "" : decodeURIComponent(cookie.slice("XSRF-TOKEN=".length));
+    return JSON.parse(response.data) as { auth: string };
 }
