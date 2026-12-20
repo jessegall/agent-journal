@@ -23,7 +23,7 @@ const props = defineProps<{
 const isCurrent = computed(() => props.item.key === props.currentKey);
 
 const itemClass = computed(() => [
-    "h-8 px-2",
+    props.isMini ? "h-7.25 px-2" : "h-8 px-2",
     props.depth > 0 && !props.isMini ? "pl-7" : "",
     isCurrent.value ? "bg-sel font-medium text-text" : "text-text-3",
 ]);

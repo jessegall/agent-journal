@@ -59,7 +59,7 @@ final class CommandCardData extends RecordCardData
     }
 
     /**
-     * The card of the command, with the end of its output, how long it ran, its outcome as the mark on its icon and the
+     * The card of the command, with the end of its output, how long it ran, its outcome as the state of its icon and the
      * address of the panel that shows it.
      */
     public static function ofObservation(ProcessObservation $observation, string $href, CarbonInterface $now): self
@@ -82,7 +82,7 @@ final class CommandCardData extends RecordCardData
             self::stopOf($process),
         );
 
-        return $card->withValue($value)->withMark($outcome->mark());
+        return $card->withValue($value)->withIconStatus($outcome->iconStatus());
     }
 
     /**

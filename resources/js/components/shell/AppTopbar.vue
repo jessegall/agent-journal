@@ -2,16 +2,13 @@
 import { computed } from "vue";
 import IconButton from "@components/button/IconButton.vue";
 import { useFocusMode } from "@shared/focusMode";
-import { useShellOverlays } from "@/composables/useShellOverlays";
 import { useSidebar } from "@/composables/useSidebar";
-import { sectionsFor } from "@layouts/domainSections";
 import { useAppContext } from "@/framework/appContext";
 import type { ShellData } from "@/generated/types/all";
-import ConnectionIndicator from "./ConnectionIndicator.vue";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<{
+defineProps<{
     title: string;
     shell: ShellData;
 }>();
@@ -20,13 +17,11 @@ const props = defineProps<{
 
 const { installation } = useAppContext();
 const { toggle: toggleSidebar } = useSidebar();
-const { isSearchOpen } = useShellOverlays();
 const { isOn: isFocusOn, isAvailable: canFocus, toggle: toggleFocus } = useFocusMode();
 
 // ----------[ Computed ]----------
 
 const appName = computed(() => installation.value.name);
-const sections = computed(() => sectionsFor("shell", props.shell.menuOwners));
 </script>
 
 <template>
@@ -41,10 +36,7 @@ const sections = computed(() => sectionsFor("shell", props.shell.menuOwners));
             <span class="truncate font-medium text-text" aria-current="page">{{ title }}</span>
         </nav>
         <span class="flex-1"></span>
-        <div class="flex min-w-0 items-center gap-2" role="group" :aria-label="shell.actionsLabel">
-            <ConnectionIndicator :shell="shell" />
-            <IconButton dense icon="search" :label="shell.searchLabel" haspopup="dialog" @click="isSearchOpen = true" />
-            <template v-for="(section, index) in sections" :key="index"><component :is="section" /></template>
+        <div class="flex items-center" role="group" :aria-label="shell.actionsLabel">
             <IconButton
                 v-if="canFocus"
                 dense

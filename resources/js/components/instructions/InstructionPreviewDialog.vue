@@ -34,7 +34,10 @@ const chosenAgentId = ref<string | null>(null);
 // ----------[ Computed ]----------
 
 const values = computed(() => valuesOf(chosenAgentId.value));
-const isPreviewOfChosenAgent = computed(() => chosenAgentId.value === null || props.preview?.agentId === chosenAgentId.value);
+
+const isPreviewOfChosenAgent = computed(
+    () => chosenAgentId.value === null || props.preview?.agentId === chosenAgentId.value,
+);
 
 // ----------[ Methods ]----------
 

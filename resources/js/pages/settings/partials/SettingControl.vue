@@ -72,7 +72,11 @@ function removeItem(position: number): void {
                 />
                 <SwitchCase :value="control">
                     <template #switch>
-                        <Toggle :label="setting.label" :model-value="setting.value === true" @update:model-value="flip" />
+                        <Toggle
+                            :label="setting.label"
+                            :model-value="setting.value === true"
+                            @update:model-value="flip"
+                        />
                     </template>
                     <template #list>
                         <ChipInput

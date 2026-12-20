@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { type AgentState, agentStateWords } from "@components/display/agentState";
+import Spinner from "@components/feedback/Spinner.vue";
 import DriverIcon from "@components/icon/DriverIcon.vue";
-import SwitchCase from "@components/tabs/SwitchCase.vue";
+import IconCornerMark from "@components/icon/IconCornerMark.vue";
 import type { DriverMarkData } from "@generated/types/core";
 
 /**
- * The mark of an agent's driver, as the design draws it, named by the driver's label: it breathes while the agent
- * works, greys while it idles, waits or failed, and carries a badge while it waits or after it failed. It is 11 px inside
- * a small avatar, 12 px in a tab and 16 px in rows and a large avatar.
+ * The mark of an agent's driver, named by the driver's label and its agent's state: in colour while the agent works,
+ * grey while it does not, faint while it is offline, with a mark on its corner when it waits for you or failed, and a
+ * spinner in its place while it starts. It is 11 px in a small avatar, 12 px in a tab and 16 px in a list.
  */
 
 // ----------[ Setup ]----------
@@ -25,11 +26,19 @@ const props = withDefaults(
     },
 );
 
+const COLOURS: Partial<Record<AgentState, string>> = {
+    idle: "text-text-3 grayscale",
+    waiting: "text-text-3 grayscale",
+    failed: "text-text-3 grayscale",
+    offline: "text-text-4 opacity-55 grayscale",
+};
+
 // ----------[ Computed ]----------
 
 const driverName = computed(() => props.mark?.label ?? "");
 const label = computed(() => (props.state === undefined ? driverName.value : agentStateWords[props.state]));
 const title = computed(() => (props.state === undefined ? driverName.value : `${driverName.value} · ${label.value}`));
+const hasFailed = computed(() => props.state === "failed");
 </script>
 
 <template>
@@ -40,32 +49,16 @@ const title = computed(() => (props.state === undefined ? driverName.value : `${
         :aria-label="label"
         :data-agent-state="state"
     >
-        <span
-            class="inline-flex"
-            :class="{
-                'mark-breathing': state === 'working',
-                'text-text-3 opacity-50 grayscale': state === 'idle' || state === 'waiting' || state === 'failed',
-            }"
-        >
-            <DriverIcon :mark="mark" :size="size === 16 ? 16 : 12" />
-        </span>
-        <template v-if="state">
-            <SwitchCase :value="state">
-                <template #waiting>
-                    <span
-                        aria-hidden="true"
-                        class="absolute -right-[3px] -bottom-[3px] size-[7px] bg-tone-warn [clip-path:polygon(50%_0,100%_100%,0_100%)]"
-                        data-mark-badge="waiting"
-                    />
-                </template>
-                <template #failed>
-                    <span
-                        aria-hidden="true"
-                        class="absolute -right-[2px] -bottom-[2px] size-1.5 rounded-full bg-danger shadow-[0_0_0_1.5px_var(--bg)]"
-                        data-mark-badge="failed"
-                    />
-                </template>
-            </SwitchCase>
+        <template v-if="state === 'starting'">
+            <Spinner />
+        </template>
+        <template v-else>
+            <span class="inline-flex" :class="state && COLOURS[state]">
+                <DriverIcon :mark="mark" :size="size === 16 ? 16 : 12" />
+            </span>
+        </template>
+        <template v-if="hasFailed || state === 'waiting'">
+            <IconCornerMark :has-failed="hasFailed" />
         </template>
     </span>
 </template>

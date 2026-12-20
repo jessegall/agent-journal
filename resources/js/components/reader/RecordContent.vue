@@ -4,11 +4,12 @@ import { hasFactsIn } from "@components/reader/readerFacts";
 import ReaderColumns from "@components/layout/ReaderColumns.vue";
 import FoldedSection from "@components/display/FoldedSection.vue";
 import ReaderFacts from "@components/reader/ReaderFacts.vue";
+import RecordTitle from "@components/reader/RecordTitle.vue";
 import ReaderMainContent from "@components/reader/ReaderMainContent.vue";
 import type { RecordReaderData } from "@/generated/types/core";
 
 /**
- * What a record says, in two columns: what is wrong with it, its text and its sections when it has any, and what its
+ * What a record says, in two columns: its whole title, what is wrong with it, its text and its sections when it has any, and what its
  * page adds in the slot, which brings its own padding, in the main column; its facts in the column beside it,
  * or folded below it when the record says so.
  */
@@ -17,6 +18,7 @@ import type { RecordReaderData } from "@/generated/types/core";
 
 const props = defineProps<{
     reader: RecordReaderData;
+    hasTitle?: boolean;
 }>();
 
 // ----------[ Computed ]----------
@@ -35,6 +37,9 @@ const hasContent = computed(
 
 <template>
     <ReaderColumns>
+        <template v-if="hasTitle">
+            <RecordTitle :reader="reader" />
+        </template>
         <template v-if="hasContent">
             <ReaderMainContent :reader="reader" />
         </template>

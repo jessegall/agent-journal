@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconMark, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData } from '../core';
+import { PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
 export type CreateMemoryData = {
 readonly text: string,
@@ -21,7 +21,7 @@ readonly href: string,
 readonly body?: PageComponentData,
 readonly contextMenu: MenuReferenceData | null,
 readonly value?: RecordCardValueData,
-readonly mark: IconMark | null,
+readonly iconStatus: IconStatus | null,
 };
 export type MemoryIndexPage = {
 results?: ListResultsData,
@@ -39,12 +39,13 @@ readonly key: string,
 readonly label: string,
 readonly line: string | null,
 readonly icon: Icon,
-readonly mark: IconMark | null,
-readonly markLabel: string | null,
+readonly iconStatus: IconStatus | null,
+readonly iconStatusLabel: string | null,
 readonly contextMenu: MenuReferenceData | null,
 readonly actions: PageActionData[],
 readonly usageBar?: UsageData,
 readonly href: string | null,
+readonly isUnread: boolean,
 };
 export type MemoryPageLayout = {
 results?: ListResultsData,
@@ -75,6 +76,7 @@ readonly notices: ReaderNoticeData[],
 readonly outline?: ReaderOutlineData,
 readonly emptyText?: string,
 readonly foldedFacts?: string,
+readonly iconStatus?: IconStatus,
 };
 export type MemoryResource = {
 readonly id: string,

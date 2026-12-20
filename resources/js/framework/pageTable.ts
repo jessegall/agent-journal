@@ -3,7 +3,9 @@ import { translate } from "@shared/translate";
 /** Two files of different owners draw the page of one name. */
 export class DuplicatePageName extends Error {
     static of(name: string, first: string, second: string): DuplicatePageName {
-        return new DuplicatePageName(translate("core.frontend.framework.page_table.the_page_is_drawn", { name, first, second }));
+        return new DuplicatePageName(
+            translate("core.frontend.framework.page_table.the_page_is_drawn", { name, first, second }),
+        );
     }
 }
 

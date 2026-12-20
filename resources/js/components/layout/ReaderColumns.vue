@@ -31,7 +31,7 @@ const COLUMNS = {
 const side = computed(() =>
     props.isSideHiddenWhenNarrow
         ? "hidden min-h-0 @3xl:flex @3xl:border-l"
-        : "order-1 border-b border-line @3xl:order-none @3xl:border-b-0 @3xl:border-l",
+        : "border-t border-line @3xl:border-t-0 @3xl:border-l",
 );
 </script>
 
@@ -41,7 +41,7 @@ const side = computed(() =>
             class="flex min-h-0 flex-1 flex-col @3xl:grid @3xl:grid-rows-[minmax(0,1fr)]"
             :class="$slots.facts ? COLUMNS[sideWidth] : '@3xl:grid-cols-1'"
         >
-            <div class="order-2 flex min-h-0 min-w-0 flex-1 flex-col @3xl:order-none" data-reader-main>
+            <div class="flex min-h-0 flex-1 flex-col" data-reader-main>
                 <slot />
             </div>
             <template v-if="$slots.facts">

@@ -19,12 +19,6 @@ const { form, send } = useSingleFieldForm("email", props.email ?? undefined, pro
 
 <template>
     <SetupStepPageLayout :header="header" :layout="layout" is-form :is-pending="form.processing" @primary="send">
-        <Field
-            v-model="form.email"
-            :label="emailLabel"
-            :error="form.errors.email"
-            email
-            autocomplete="email"
-        />
+        <Field v-model="form.email" :label="emailLabel" :error="form.errors.email" email autocomplete="email" />
     </SetupStepPageLayout>
 </template>

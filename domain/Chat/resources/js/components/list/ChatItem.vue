@@ -1,22 +1,32 @@
 <script setup lang="ts">
+import { computed } from "vue";
+import DriverMark from "@components/icon/DriverMark.vue";
+import ListItemIcon from "@components/list/ListItemIcon.vue";
 import ListPageItem from "@components/list/ListPageItem.vue";
 import type { ChatListItemData } from "@generated/types/chat";
 import UnreadBadge from "../display/UnreadBadge.vue";
 
 /**
- * One chat in the chats list: its label, and at its right end how many messages you have not read. Whether it is
- * selected falls through to the row.
+ * One chat in the chats list: its agent's mark, its label over what its agent does, and how many messages you have not
+ * read. Whether it is selected falls through to the item.
  */
 
 // ----------[ Setup ]----------
 
-defineProps<{
+const props = defineProps<{
     item: ChatListItemData;
 }>();
+
+// ----------[ Computed ]----------
+
+const agent = computed(() => props.item.agent);
 </script>
 
 <template>
     <ListPageItem :item="item">
+        <template v-if="agent" #lead>
+            <ListItemIcon><DriverMark :mark="agent.mark" :state="agent.status" /></ListItemIcon>
+        </template>
         <template #trail>
             <UnreadBadge :count="item.count" />
         </template>

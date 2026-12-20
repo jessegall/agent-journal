@@ -1,4 +1,4 @@
-import { SetupStepLayoutData, DialogPageData, PageComponentData, DialogChoiceData, ReaderLineData, SetupHeaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, Mount, VolumeInspectionData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconMark, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, DeletionData } from '../core';
+import { SetupStepLayoutData, DialogPageData, PageComponentData, DialogChoiceData, ReaderLineData, SetupHeaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, Mount, VolumeInspectionData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconStatus, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, DeletionData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
 export type AddFolderProjectPage = {
 folderListing?: FolderListingData,
@@ -365,7 +365,7 @@ readonly href: string,
 readonly body?: PageComponentData,
 readonly contextMenu: MenuReferenceData | null,
 readonly value?: RecordCardValueData,
-readonly mark: IconMark | null,
+readonly iconStatus: IconStatus | null,
 };
 export type ProjectCheckoutCardData = {
 readonly label: string,
@@ -377,7 +377,7 @@ readonly href: string,
 readonly body?: PageComponentData,
 readonly contextMenu: MenuReferenceData | null,
 readonly value?: RecordCardValueData,
-readonly mark: IconMark | null,
+readonly iconStatus: IconStatus | null,
 };
 export type ProjectCheckoutResource = {
 readonly id: string,
@@ -457,12 +457,13 @@ readonly key: string,
 readonly label: string,
 readonly line: string | null,
 readonly icon: Icon,
-readonly mark: IconMark | null,
-readonly markLabel: string | null,
+readonly iconStatus: IconStatus | null,
+readonly iconStatusLabel: string | null,
 readonly contextMenu: MenuReferenceData | null,
 readonly actions: PageActionData[],
 readonly usageBar?: UsageData,
 readonly href: string | null,
+readonly isUnread: boolean,
 };
 export type ProjectReaderData = {
 readonly title: string,
@@ -483,6 +484,7 @@ readonly notices: ReaderNoticeData[],
 readonly outline?: ReaderOutlineData,
 readonly emptyText?: string,
 readonly foldedFacts?: string,
+readonly iconStatus?: IconStatus,
 };
 export type ProjectResource = {
 readonly id: string,
@@ -771,12 +773,13 @@ readonly key: string,
 readonly label: string,
 readonly line: string | null,
 readonly icon: Icon,
-readonly mark: IconMark | null,
-readonly markLabel: string | null,
+readonly iconStatus: IconStatus | null,
+readonly iconStatusLabel: string | null,
 readonly contextMenu: MenuReferenceData | null,
 readonly actions: PageActionData[],
 readonly usageBar?: UsageData,
 readonly href: string | null,
+readonly isUnread: boolean,
 };
 export type UnusedVolumeResource = {
 readonly id: string,

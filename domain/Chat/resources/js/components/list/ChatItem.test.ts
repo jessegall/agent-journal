@@ -10,11 +10,13 @@ const item: ChatListItemData = {
     line: null,
     href: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA",
     icon: "speech",
-    mark: null,
-    markLabel: null,
+    iconStatus: null,
+    iconStatusLabel: null,
+    isUnread: false,
     contextMenu: null,
     actions: [],
     count: 3,
+    agent: null,
 };
 
 describe("ChatItem", () => {

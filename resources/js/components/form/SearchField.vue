@@ -13,6 +13,7 @@ import Input from "@components/form/Input.vue";
 
 const props = defineProps<{
     inset?: boolean;
+    plain?: boolean;
     expanded?: boolean;
     label: string;
     placeholder?: string;
@@ -104,7 +105,8 @@ defineExpose({
     <div
         ref="anchor"
         :class="[
-            inset ? 'relative flex items-center' : 'flex items-center gap-2 border-b border-line px-3 py-[9px]',
+            inset ? 'relative flex items-center' : 'flex items-center gap-2',
+            { 'border-b border-line px-3 py-[9px]': !inset && !plain },
             attrs.class,
         ]"
         data-search-field

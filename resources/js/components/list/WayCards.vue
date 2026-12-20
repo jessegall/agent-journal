@@ -31,7 +31,7 @@ function press(event: Event, way: WayData): void {
 
 <template>
     <div class="@container" data-way-cards>
-        <div class="grid grid-cols-1 gap-3 @xl:grid-cols-3">
+        <div class="grid grid-cols-1 gap-3" :class="ways.length > 2 ? '@xl:grid-cols-3' : '@xl:grid-cols-2'">
             <template v-for="way in ways" :key="way.title">
                 <ActionCard
                     :icon="way.icon"

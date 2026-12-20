@@ -798,7 +798,7 @@ readonly MaskedPaths?: string[],
 readonly ReadonlyPaths?: string[],
 };
 export type Icon = 'home' | 'speech' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'help' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'id-card' | 'book' | 'folder' | 'github' | 'laptop' | 'file' | 'term' | 'toolbox' | 'layers' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records' | 'bell' | 'journal' | 'sun' | 'moon' | 'monitor' | 'wide' | 'branch' | 'lock';
-export type IconMark = 'locked' | 'busy' | 'waiting' | 'done' | 'failed' | 'ended' | 'local' | 'github';
+export type IconStatus = 'open' | 'working' | 'testing' | 'waiting' | 'done' | 'cancelled' | 'failed' | 'faint' | 'loading';
 export type ImageChange = {
 readonly operation: ImageOperation,
 readonly installation: string,
@@ -947,11 +947,13 @@ export type ListFiltersData = {
 readonly listHref: string,
 readonly choices: PageLinkData[],
 readonly search: ListSearchData | null,
+readonly noneHere: PageNoticeData | null,
+readonly filterLabel: string,
+readonly removeLabel: string,
 };
 export type ListFrameData = {
 readonly title: string,
 readonly actions: PageActionSetData,
-readonly views: PageLinkData[],
 readonly note: string | null,
 readonly empty: PageNoticeData,
 readonly itemComponent?: PageComponentData,
@@ -964,7 +966,6 @@ readonly isListHidden: boolean,
 readonly menu: MenuData | null,
 };
 export type ListLandingData = {
-readonly title: string,
 readonly line?: string,
 readonly ways: WayData[],
 readonly sections: ReaderSectionData[],
@@ -974,12 +975,13 @@ readonly key: string,
 readonly label: string,
 readonly line: string | null,
 readonly icon: Icon,
-readonly mark: IconMark | null,
-readonly markLabel: string | null,
+readonly iconStatus: IconStatus | null,
+readonly iconStatusLabel: string | null,
 readonly contextMenu: MenuReferenceData | null,
 readonly actions: PageActionData[],
 readonly usageBar?: UsageData,
 readonly href: string | null,
+readonly isUnread: boolean,
 };
 export type ListPageLayout<TRecord> = {
 results?: ListResultsData,
@@ -1530,6 +1532,13 @@ export type ReaderStateData = {
 readonly label: string,
 readonly tone: StateTone,
 };
+export type ReceivedSignal = {
+readonly segment: string,
+readonly token: string,
+readonly signal: ShellSegmentSignal,
+readonly exitCode: number,
+readonly at: number,
+};
 export type RecordAccountUsageData = {
 readonly usedTokens: number,
 };
@@ -1566,6 +1575,7 @@ readonly notices: ReaderNoticeData[],
 readonly outline?: ReaderOutlineData,
 readonly emptyText?: string,
 readonly foldedFacts?: string,
+readonly iconStatus?: IconStatus,
 };
 export type RecordServedRequestData = {
 readonly method: string,
@@ -2044,6 +2054,7 @@ readonly compoundRedirects: undefined[],
 export type ShellMenuData = {
 readonly label: string,
 readonly moreActionsFor: string,
+readonly openPage: string,
 readonly loading: string,
 readonly empty: string,
 readonly unavailable: string,

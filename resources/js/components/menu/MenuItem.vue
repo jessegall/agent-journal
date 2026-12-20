@@ -58,7 +58,7 @@ const isLink = computed(() => props.href !== undefined && !props.disabled);
 
 const colors = computed(() =>
     props.danger
-        ? "text-danger hover:text-danger focus-visible:text-danger"
+        ? "text-danger hover:bg-danger-soft focus-visible:bg-danger-soft"
         : "text-text-2 hover:text-text focus-visible:text-text disabled:hover:text-text-2",
 );
 
@@ -102,7 +102,7 @@ function clickLinkOnSpace(event: KeyboardEvent): void {
         :aria-checked="checked === undefined || option ? undefined : checked"
         :aria-busy="pending || undefined"
         tabindex="-1"
-        class="flex w-full items-center gap-[9px] rounded-control px-2 py-1.5 text-left text-small outline-none hover:bg-hover focus-visible:bg-sel focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus disabled:cursor-default disabled:opacity-45 disabled:hover:bg-transparent aria-disabled:cursor-default aria-disabled:opacity-45"
+        class="flex w-full items-center gap-[9px] rounded-control px-2 py-1.5 text-left text-field outline-none hover:bg-sel focus-visible:bg-sel focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus disabled:cursor-default disabled:opacity-45 disabled:hover:bg-transparent aria-disabled:cursor-default aria-disabled:opacity-45"
         :class="[colors, { 'bg-sel text-text ring-2 ring-inset ring-focus': isActive }]"
         @keydown="clickLinkOnSpace"
     >

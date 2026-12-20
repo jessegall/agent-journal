@@ -12,12 +12,12 @@ describe("DriverMark", () => {
 
         expect(plain.get("[role='img']").attributes("aria-label")).toBe("Claude");
         expect(working.get("[role='img']").attributes("title")).toBe("Claude · Working");
-        expect(working.find(".mark-breathing").exists()).toBe(true);
+        expect(working.get("[role='img']").attributes("data-agent-state")).toBe("working");
     });
 
     it("marks an agent that failed with a badge", () => {
         const failed = mount(DriverMark, { props: { mark, state: "failed" as const } });
 
-        expect(failed.find("[data-mark-badge='failed']").exists()).toBe(true);
+        expect(failed.find("[data-icon-corner]").exists()).toBe(true);
     });
 });

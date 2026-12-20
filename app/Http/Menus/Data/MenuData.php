@@ -71,6 +71,16 @@ final class MenuData extends JournalData
     }
 
     /**
+     * Every item of the menu behind one item with this label, as a group of another menu.
+     */
+    public function asSubmenu(string $label): MenuGroupData
+    {
+        $items = array_merge(...array_column($this->groups, 'items'));
+
+        return MenuGroupData::items($this->key, [MenuItemData::options($this->key, $label, $items)]);
+    }
+
+    /**
      * The menu with one more group, before the group of the delete, which stays last.
      */
     public function withGroup(MenuGroupData $group): self

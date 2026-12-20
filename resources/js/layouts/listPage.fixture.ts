@@ -49,7 +49,6 @@ export function listPageLayout(given: ListPageGiven = {}): {
         frame: {
             title: given.title ?? "Rows",
             actions: given.actions ?? { secondary: [] },
-            views: given.views ?? [],
             note: given.note ?? null,
             empty: given.empty ?? { icon: "document", title: "No rows yet", text: "Rows show here." },
             itemComponent: given.itemComponent,
@@ -63,6 +62,9 @@ export function listPageLayout(given: ListPageGiven = {}): {
             listHref: given.listHref ?? "/rows",
             choices: given.filters ?? [],
             search: given.search ?? null,
+            noneHere: null,
+            filterLabel: "Filter",
+            removeLabel: "Remove filter",
         },
         selectedKey: given.selectedKey ?? null,
         landing: given.landing ?? null,

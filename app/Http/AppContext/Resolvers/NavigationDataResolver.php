@@ -135,22 +135,29 @@ final readonly class NavigationDataResolver implements PageResolver
                 continue;
             }
 
-            $url = $this->urls->route($page->routeName, absolute: false);
-            $children = $this->itemsOf($page->children, $group);
-            $key = $page->routeName;
-
-            $items[] = NavigationItemData::from([
-                'key' => $key,
-                'label' => $page->label,
-                'children' => $children,
-                'isInSidebar' => true,
-                'icon' => $page->icon,
-                'url' => $url,
-                'group' => $group,
-            ]);
+            $items[] = $this->itemOf($page, $group);
         }
 
         return $items;
+    }
+
+    /**
+     * The sidebar's item of one page, with those below it.
+     */
+    private function itemOf(NavigationItem $page, string $group): NavigationItemData
+    {
+        $url = $this->urls->route($page->routeName, absolute: false);
+        $children = $this->itemsOf($page->children, $group);
+
+        return NavigationItemData::from([
+            'key' => $page->routeName,
+            'label' => $page->label,
+            'children' => $children,
+            'isInSidebar' => $page->isInSidebar,
+            'icon' => $page->icon,
+            'url' => $url,
+            'group' => $group,
+        ]);
     }
 
     /**

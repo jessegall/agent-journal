@@ -22,7 +22,7 @@ final class QuestionReaderData extends RecordReaderData
         $added = Option::fromValue($question->created_at?->isoFormat(__('questions.reader.time_format')));
 
         return self::titled($question->title)
-            ->withIcon(Icon::Speech)
+            ->withIcon(Icon::Speech, $question->status->iconStatus())
             ->withMeta(__('questions.from_question.with_meta', ['number' => $question->number]))
             ->withFieldWhenSet(__('questions.reader.asked'), $added);
     }

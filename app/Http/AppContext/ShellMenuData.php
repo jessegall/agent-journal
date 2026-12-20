@@ -17,6 +17,7 @@ final class ShellMenuData extends JournalData
     public function __construct(
         public readonly string $label,
         public readonly string $moreActionsFor,
+        public readonly string $openPage,
         public readonly string $loading,
         public readonly string $empty,
         public readonly string $unavailable,
@@ -32,6 +33,7 @@ final class ShellMenuData extends JournalData
         return new self(
             label: __('core.app_context.shell_menu.label'),
             moreActionsFor: __('core.app_context.shell_menu.more_actions_for'),
+            openPage: __('core.app_context.shell_menu.open_page'),
             loading: __('core.app_context.shell_menu.loading'),
             empty: __('core.app_context.shell_menu.empty'),
             unavailable: __('core.app_context.shell_menu.unavailable'),

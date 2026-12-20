@@ -36,7 +36,7 @@ final class ReminderListItemData extends ListPageItemData
         $dueAt = $reminder->due_at->toIso8601String();
         $state = $reminder->status->label();
 
-        return self::from(
+        $item = self::from(
             [
                 'key' => $reminder->id,
                 'label' => $reminder->title,
@@ -45,5 +45,7 @@ final class ReminderListItemData extends ListPageItemData
                 'state' => $state,
             ],
         );
+
+        return $item->withIconStatus($reminder->status->iconStatus(), $state);
     }
 }

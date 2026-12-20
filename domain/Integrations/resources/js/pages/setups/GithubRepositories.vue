@@ -9,9 +9,7 @@ import type { GithubRepositoriesSetupPage } from "@generated/types/integrations"
 
 // ----------[ Setup ]----------
 
-defineProps<
-    Required<Omit<GithubRepositoriesSetupPage, "listing">> & Pick<GithubRepositoriesSetupPage, "listing">
->();
+defineProps<Required<Omit<GithubRepositoriesSetupPage, "listing">> & Pick<GithubRepositoriesSetupPage, "listing">>();
 </script>
 
 <template>

@@ -41,13 +41,15 @@ final class TaskCardData extends RecordCardData
             'tone' => $task->status->tone(),
         ]);
 
-        return new self(
+        $card = new self(
             __('tasks.card.from_task.label', ['number' => $task->number]),
             $task->title,
             $badge,
             self::cardStatusOf($task->status),
             route('tasks.show', $task->id),
         );
+
+        return $card->withIconStatus($task->status->iconStatus());
     }
 
     /**

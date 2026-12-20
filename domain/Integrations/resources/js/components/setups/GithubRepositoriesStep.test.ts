@@ -9,7 +9,12 @@ const reloads: Reload[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
     router: { reload: (options: Reload) => reloads.push(options), visit: vi.fn() },
-    Deferred: defineComponent({ setup: (_, { slots }) => () => h("div", slots.default?.()) }),
+    Deferred: defineComponent({
+        setup:
+            (_, { slots }) =>
+            () =>
+                h("div", slots.default?.()),
+    }),
 }));
 
 vi.mock("@shared/usePageError", () => ({ usePageError: () => ({ value: null }) }));
@@ -20,7 +25,14 @@ describe("GithubRepositoriesStep", () => {
     it("cancels the search a newer one replaces, so only the newest listing arrives", () => {
         const view = mount(GithubRepositoriesStep, {
             props: {
-                layout: { title: "Repositories", line: "", options: [], isCentred: false, isWide: false, isFinished: false } as never,
+                layout: {
+                    title: "Repositories",
+                    line: "",
+                    options: [],
+                    isCentred: false,
+                    isWide: false,
+                    isFinished: false,
+                } as never,
                 picker: { searchLabel: "Search", loadingText: "", tryAgainLabel: "", noMatchText: "" } as never,
                 previewHref: "/preview",
             },

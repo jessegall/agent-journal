@@ -9,7 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
-use App\Http\Enums\IconMark;
+use App\Http\Enums\IconStatus;
 use App\Http\Menus\Contracts\Contextual;
 use App\Http\Menus\Data\MenuReferenceData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -17,7 +17,7 @@ use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One item of a list page: its key, its label, the line under it, the address it opens, its icon, the mark beside it,
+ * One item of a list page: its key, its label, the line under it, the address it opens, its icon, the state it shows,
  * such as busy or done, whether its record offers actions in a context menu, the actions drawn on the item itself, and
  * a bar of how much of something it uses, such as an agent's context.
  */
@@ -29,25 +29,27 @@ class ListPageItemData extends JournalData implements Contextual
      * @param  string  $label
      * @param  Option<string>  $line
      * @param  Icon  $icon
-     * @param  Option<IconMark>  $mark
-     * @param  Option<string>  $markLabel
+     * @param  Option<IconStatus>  $iconStatus
+     * @param  Option<string>  $iconStatusLabel
      * @param  Option<MenuReferenceData>  $contextMenu
      * @param  list<PageActionData>  $actions
      * @param  UsageData|Optional  $usageBar
      * @param  Option<string>  $href
+     * @param  bool  $isUnread
      */
     public function __construct(
         public readonly string $key,
         public readonly string $label,
         public readonly Option $line,
         public readonly Icon $icon,
-        public readonly Option $mark = new None(),
-        public readonly Option $markLabel = new None(),
+        public readonly Option $iconStatus = new None(),
+        public readonly Option $iconStatusLabel = new None(),
         public readonly Option $contextMenu = new None(),
         #[DataCollectionOf(PageActionData::class)]
         public readonly array $actions = [],
         public readonly UsageData|Optional $usageBar = new Optional(),
         public readonly Option $href = new None(),
+        public readonly bool $isUnread = false,
     ) {}
 
     /**
@@ -96,13 +98,29 @@ class ListPageItemData extends JournalData implements Contextual
     }
 
     /**
-     * The item with a mark on its icon, such as busy for an unread notification, and the word that reads it.
+     * The item with another icon, such as a project's own when it came from GitHub.
      */
-    public function withMark(IconMark $mark, string $label): static
+    public function withIcon(Icon $icon): static
+    {
+        return clone ($this, ['icon' => $icon]);
+    }
+
+    /**
+     * The item as one the viewer has not read, its name in bold.
+     */
+    public function asUnread(): static
+    {
+        return clone ($this, ['isUnread' => true]);
+    }
+
+    /**
+     * The item with its icon showing the record's state, and the word for it.
+     */
+    public function withIconStatus(IconStatus $iconStatus, string $label): static
     {
         return clone ($this, [
-            'mark' => new Some($mark),
-            'markLabel' => new Some($label),
+            'iconStatus' => new Some($iconStatus),
+            'iconStatusLabel' => new Some($label),
         ]);
     }
 

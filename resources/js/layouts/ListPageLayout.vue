@@ -2,11 +2,11 @@
 import { router } from "@inertiajs/vue3";
 import { computed, ref, shallowRef, watch, type Component } from "vue";
 import ListReaderLayout from "@layouts/ListReaderLayout.vue";
-import PageFilters from "@components/list/PageFilters.vue";
+import ListPager from "@components/list/ListPager.vue";
 import ListPageEmpty from "@components/list/ListPageEmpty.vue";
 import ListLanding from "@components/list/ListLanding.vue";
 import ListPageHeader from "@components/layout/ListPageHeader.vue";
-import ListPageNoMatch from "@components/layout/ListPageNoMatch.vue";
+import ListPageNoMatch, { type ListNoMatch } from "@components/layout/ListPageNoMatch.vue";
 import ListPageItems from "@components/layout/ListPageItems.vue";
 import type {
     ListFiltersData,
@@ -61,6 +61,7 @@ defineSlots<{
 }>();
 
 const FILTERING_ONLY = ["results", "filters"];
+const PAGING_ONLY = ["results"];
 
 // ----------[ State ]----------
 
@@ -82,9 +83,18 @@ const pageTarget = useMenuTarget(() => ({
 
 const listSearch = computed(() => props.filters.search);
 const shownSearch = computed(() => (props.results.isBlank ? null : listSearch.value));
-const hasFilters = computed(() => props.filters.choices.length > 0 && !props.results.isBlank);
 const isSearched = computed(() => listSearch.value !== null && listSearch.value.words !== "");
 const primary = computed(() => props.frame.actions.primary);
+
+const noMatch = computed<ListNoMatch | null>(() => {
+    const { noneHere, removeLabel } = props.filters;
+
+    if (isSearched.value && listSearch.value) {
+        return { title: listSearch.value.noMatch, clearLabel: listSearch.value.clearLabel };
+    }
+
+    return noneHere ? { title: noneHere.title, text: noneHere.text, clearLabel: removeLabel } : null;
+});
 
 const slotComponent = computed(() => {
     const named = props.frame.slotComponent;
@@ -136,7 +146,7 @@ provideRecordNavigation(recordNavigation);
 function recordNavigation(): RecordNavigation {
     if (isListHidden.value) return { back: back.value };
 
-    return { close: { href: props.filters.listHref } };
+    return { back: back.value, close: { href: props.filters.listHref } };
 }
 
 function openDialog(action: PageActionData): void {
@@ -163,6 +173,12 @@ function shownDialogOf(action: PageActionData): ShownDialog {
     return { component: pageComponent(declared.component), values: declared.values };
 }
 
+function clearNarrowing(): void {
+    if (isSearched.value) return search("");
+
+    router.get(props.filters.choices[0].href, {}, { preserveState: true, replace: true, only: FILTERING_ONLY });
+}
+
 function search(words: string): void {
     const query = listSearch.value;
 
@@ -182,50 +198,56 @@ function search(words: string): void {
 <template>
     <ListReaderLayout
         :narrow-shows="phoneShows"
-        :back="phoneTabs.length > 0 ? undefined : back"
         :list-hidden="isListHidden"
         v-bind="$attrs"
         data-list-page
         :data-list-page-blank="results.isBlank || undefined"
     >
-        <template v-if="!isListHidden && !isBlank" #top>
+        <template v-if="phoneTabs.length > 0 && !isListHidden" #phone-tabs>
+            <Tabs
+                v-model="phoneTab"
+                variant="even"
+                :has-panels="false"
+                :tabs="phoneTabs"
+                :label="frame.phoneTabs?.label"
+                class="flex-none @2xl:hidden"
+                data-phone-tabs
+            />
+        </template>
+        <template #header>
             <ListPageHeader
                 v-model:search-words="searchWords"
                 :frame="frame"
                 :results="results"
                 :list-search="shownSearch"
+                :filters="filters"
+                :filtering-only="FILTERING_ONLY"
+                :menu-mark="pageTarget.mark"
                 :pending-action="pendingAction"
-                :is-list-hidden-on-phone="phoneShows === 'reader'"
                 @search="search"
             >
                 <template v-if="$slots['header-actions']" #actions>
                     <slot name="header-actions" />
                 </template>
             </ListPageHeader>
-            <template v-if="phoneTabs.length > 0">
-                <Tabs
-                    v-model="phoneTab"
-                    variant="even"
-                    :has-panels="false"
-                    :tabs="phoneTabs"
-                    :label="frame.phoneTabs?.label"
-                    class="flex-none @2xl:hidden"
-                    data-phone-tabs
-                />
-            </template>
         </template>
         <template #list>
             <div class="flex min-h-full flex-col" :data-context-menu="frame.menu ? pageTarget.mark : undefined">
-                <template v-if="hasFilters">
-                    <PageFilters :filters="filters.choices" :only="FILTERING_ONLY" class="sticky top-0 z-10 bg-bg" />
-                </template>
                 <template v-if="topComponent">
                     <component :is="topComponent" v-bind="pageProps" />
                 </template>
-                <template v-if="results.items.length === 0 && isSearched && listSearch">
-                    <ListPageNoMatch :list-search="listSearch" @search="search" />
+                <slot v-if="results.items.length > 0" name="items">
+                    <ListPageItems
+                        :frame="frame"
+                        :results="results"
+                        :selected-key="selectedKey"
+                        :list-href="filters.listHref"
+                    />
+                </slot>
+                <template v-else-if="noMatch">
+                    <ListPageNoMatch :no-match="noMatch" @clear="clearNarrowing" />
                 </template>
-                <template v-else-if="results.items.length === 0">
+                <template v-else>
                     <ListPageEmpty
                         :notice="frame.empty"
                         :action="emptyAction"
@@ -234,15 +256,10 @@ function search(words: string): void {
                         :centred="isBlank"
                     />
                 </template>
-                <slot v-else name="items">
-                    <ListPageItems
-                        :frame="frame"
-                        :results="results"
-                        :selected-key="selectedKey"
-                        :list-href="filters.listHref"
-                    />
-                </slot>
             </div>
+        </template>
+        <template v-if="results.pager.lastPage > 1" #footer>
+            <ListPager v-bind="results.pager" :only="PAGING_ONLY" />
         </template>
         <template v-if="hasReader" #reader>
             <LoadingFade :loading="isVisiting">

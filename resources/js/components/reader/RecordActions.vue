@@ -40,6 +40,6 @@ function leadingActionsOf(menu: MenuData | null): PageActionData[] {
     </template>
     <slot />
     <template v-if="reader.contextMenu">
-        <ItemMenuButton :mark="reader.contextMenu.mark" :subject="reader.title" :menu="reader.menu" />
+        <ItemMenuButton :mark="reader.contextMenu.mark" :subject="reader.title" :menu="reader.menu" round />
     </template>
 </template>

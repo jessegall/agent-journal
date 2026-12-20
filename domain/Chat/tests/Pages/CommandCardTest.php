@@ -17,7 +17,7 @@ use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\Enums\IconMark;
+use App\Http\Enums\IconStatus;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\CommandCardData;
 use Domain\Chat\Enums\ProcessOutcome;
@@ -50,8 +50,8 @@ final class CommandCardTest extends EngineTestCase
         $this->assertSame(RecordCardStatus::Ended, $card->status);
         $this->assertSame(route(ChatTerminalPage::route(), ['inbox' => $chatId]), $card->href);
 
-        $this->assertSame([IconMark::Done, ProcessOutcome::Success->label()], [
-            $card->mark->get(),
+        $this->assertSame([IconStatus::Done, ProcessOutcome::Success->label()], [
+            $card->iconStatus->get(),
             $card->badge->label,
         ]);
 
@@ -70,12 +70,12 @@ final class CommandCardTest extends EngineTestCase
         $failedCard = $this->cardOfProcess($failed->id);
         $runningCard = $this->cardOfProcess($running->id);
 
-        $this->assertSame([IconMark::Failed, ProcessOutcome::Failed->label()], [
-            $failedCard->mark->get(),
+        $this->assertSame([IconStatus::Failed, ProcessOutcome::Failed->label()], [
+            $failedCard->iconStatus->get(),
             $failedCard->badge->label,
         ]);
 
-        $this->assertSame(IconMark::Busy, $runningCard->mark->get());
+        $this->assertSame(IconStatus::Working, $runningCard->iconStatus->get());
         $this->assertTrue($runningCard->value?->isCounting);
     }
 
@@ -107,7 +107,7 @@ final class CommandCardTest extends EngineTestCase
         $this->assertSame(__('chat.command_card.output_when_ended'), $waited->emptyText);
         $this->assertTrue($stopped->stop->isEmpty());
         $this->assertSame(RecordCardStatus::Ended, $stopped->status);
-        $this->assertSame(IconMark::Ended, $stopped->mark->get());
+        $this->assertSame(IconStatus::Cancelled, $stopped->iconStatus->get());
     }
 
     /**

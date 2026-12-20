@@ -23,6 +23,8 @@ final class RuleListItemData extends ListPageItemData
             'label' => $rule->status->label(),
         ]);
 
-        return self::atRoute($rule->id, $rule->text, Icon::Lines, 'rules.show')->withLine($line);
+        $item = self::atRoute($rule->id, $rule->text, Icon::Lines, 'rules.show')->withLine($line);
+
+        return $item->withIconStatus($rule->status->iconStatus(), $rule->status->label());
     }
 }

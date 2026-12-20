@@ -31,7 +31,7 @@ const offersActions = computed(() => props.item.contextMenu !== null || props.it
 </script>
 
 <template>
-    <div class="relative">
+    <div class="group/item relative" :class="{ 'font-semibold': item.isUnread }">
         <component
             :is="item.href ? Link : 'div'"
             :href="item.href ?? undefined"
@@ -49,7 +49,11 @@ const offersActions = computed(() => props.item.contextMenu !== null || props.it
             >
                 <template v-if="item.icon || $slots.lead" #lead>
                     <slot name="lead">
-                        <ListItemIcon :name="item.icon!" :mark="item.mark" :mark-label="item.markLabel ?? undefined" />
+                        <ListItemIcon
+                            :name="item.icon!"
+                            :state="item.iconStatus"
+                            :state-label="item.iconStatusLabel ?? undefined"
+                        />
                     </slot>
                 </template>
                 <template #title>
@@ -70,13 +74,16 @@ const offersActions = computed(() => props.item.contextMenu !== null || props.it
                             data-list-item-action
                         />
                     </slot>
-                    <template v-if="item.contextMenu"><span class="size-6.5 shrink-0" aria-hidden="true" /></template>
+                    <template v-if="item.contextMenu"><span class="size-7 shrink-0" aria-hidden="true" /></template>
                 </template>
             </ListItem>
         </component>
         <template v-if="item.contextMenu">
-            <span class="absolute top-1/2 right-3 -translate-y-1/2">
-                <ItemMenuButton :mark="item.contextMenu.mark" :subject="item.label" />
+            <span
+                class="absolute top-1/2 right-2 -translate-y-1/2 opacity-0 group-focus-within/item:opacity-100 group-hover/item:opacity-100 has-aria-expanded:opacity-100 pointer-coarse:opacity-100"
+                :class="{ 'opacity-100': selected }"
+            >
+                <ItemMenuButton :mark="item.contextMenu.mark" :subject="item.label" round />
             </span>
         </template>
     </div>

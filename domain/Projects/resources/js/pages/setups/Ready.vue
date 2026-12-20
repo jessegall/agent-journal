@@ -19,9 +19,5 @@ function finish(): void {
 </script>
 
 <template>
-    <SetupStepPageLayout
-        :header="header"
-        :layout="layout"
-        @primary="finish"
-    ></SetupStepPageLayout>
+    <SetupStepPageLayout :header="header" :layout="layout" @primary="finish"></SetupStepPageLayout>
 </template>

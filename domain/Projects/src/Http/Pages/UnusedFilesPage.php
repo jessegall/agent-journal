@@ -17,6 +17,7 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
+use App\Http\Data\WayData;
 use App\Http\Layouts\ListPageLayout;
 use App\Http\Screens\Attributes\Route;
 use App\Http\Support\AgentFilesDialog;
@@ -151,11 +152,19 @@ final class UnusedFilesPage extends ListPageLayout
     #[Override]
     protected function actions(): PageActionSetData
     {
+        return PageActionSetData::onlyMenu([self::inspectionAction()]);
+    }
+
+    /**
+     * Looks again for files that nothing uses.
+     */
+    private static function inspectionAction(): PageActionData
+    {
         $address = ReaderActionAddress::withoutRecord(StartInstallationInspectionCommand::class, [
             'notice' => __('projects.pages.unused_files.checking'),
         ]);
 
-        return PageActionSetData::withPrimary(PageActionData::post(__('projects.pages.unused_files.check'), $address));
+        return PageActionData::post(__('projects.pages.unused_files.check'), $address);
     }
 
     /**
@@ -198,11 +207,11 @@ final class UnusedFilesPage extends ListPageLayout
     }
 
     /**
-     * What the card for the check action says it does.
+     * The card that looks again for files that nothing uses.
      */
     #[Override]
-    protected function wayLine(): string
+    protected function ways(): array
     {
-        return __('projects.pages.unused_files.way_line');
+        return [WayData::of(Icon::File, self::inspectionAction(), __('projects.pages.unused_files.way_line'))];
     }
 }

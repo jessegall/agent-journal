@@ -5,12 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Layouts;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Drivers\Contracts\DriverRegistry;
-use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Presence\Contracts\PresenceReader;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Engine\Shell\Events\ProcessEvent;
@@ -31,6 +28,7 @@ use Domain\Chat\Data\ProjectLocationData;
 use Domain\Chat\Events\ChatEvent;
 use Domain\Chat\Http\Layouts\Concerns\HasConversation;
 use Domain\Chat\Http\Menus\ChatMenu;
+use Domain\Chat\Support\ChatAgentMarkReader;
 use Domain\Chat\Support\ProjectChoiceReader;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
@@ -79,11 +77,8 @@ abstract class ChatPageLayout extends PageObject implements Screen
     #[Hidden, FromContainer(AgentsApi::class)]
     public AgentsApi $agents;
 
-    #[Hidden, FromContainer(DriverRegistry::class)]
-    public DriverRegistry $drivers;
-
-    #[Hidden, FromContainer(PresenceReader::class)]
-    public PresenceReader $presence;
+    #[Hidden, FromContainer(ChatAgentMarkReader::class)]
+    public ChatAgentMarkReader $agentMarks;
 
     #[Hidden, FromContainer(ProjectChoiceReader::class)]
     public ProjectChoiceReader $projectChoices;
@@ -292,30 +287,13 @@ abstract class ChatPageLayout extends PageObject implements Screen
 
         $inboxes = new Collection([...$open, ...$this->inboxes->findMany($shown)->values()]);
 
-        /**
-         * @var list<string> $inboxIds
-         */
-        $inboxIds = $inboxes->pluck('id')->all();
-        $subjects = array_map(InboxSubject::of(...), $inboxIds);
-        $workingSubjects = $this->runs->workingSubjectsOf($subjects);
-        $memberIds = $inboxes->flatMap->memberActorIds()->unique()->values()->all();
-        $agentsByActorId = $this->agents->findMany(AgentFilters::forActors($memberIds))->keyBy('actorId')->all();
-        $onlineActorIds = $this->presence->onlineAmong($memberIds);
+        $agentMarks = $this->agentMarks->marksOf($inboxes);
         $tabs = [];
 
         foreach ($inboxes->sortBy(self::tabPositionOf(...))->all() as $inbox) {
-            $agent = self::agentOf($inbox->memberActorIds(), $agentsByActorId);
+            $agent = Option::fromArraysValue($agentMarks, $inbox->id);
 
-            $mark = $agent->map(
-                fn (AgentContract $chatAgent): DriverMarkData => $this->drivers->markOf($chatAgent->driver),
-            );
-
-            $isWorking = in_array(InboxSubject::of($inbox->id), $workingSubjects, true);
-            $isOnline = self::isOnlineAmong($onlineActorIds, $agent);
-            $isLocal = $agent->filter(self::isLocalAgent(...))->isDefined();
-            $isOpen = $inbox->id === $openInboxId;
-
-            $tabs[] = ChatTabData::ofInbox($inbox, $mark, $isWorking, $isOnline, $isLocal, $isOpen);
+            $tabs[] = ChatTabData::ofInbox($inbox, $agent, $inbox->id === $openInboxId);
         }
 
         return $tabs;
@@ -348,22 +326,6 @@ abstract class ChatPageLayout extends PageObject implements Screen
     }
 
     /**
-     * Whether the chat's agent is among the actors that are online; a chat without an agent is not.
-     *
-     * @param  Option<AgentContract>  $agent
-     * @param  list<string>  $actorIds
-     * @return bool
-     */
-    private static function isOnlineAmong(array $actorIds, Option $agent = new None()): bool
-    {
-        foreach ($agent as $chatAgent) {
-            return in_array($chatAgent->actorId, $actorIds, true);
-        }
-
-        return false;
-    }
-
-    /**
      * Whether the agent works on the user's machine, as its driver says.
      */
     private static function isLocalAgent(AgentContract $agent): bool
@@ -377,21 +339,6 @@ abstract class ChatPageLayout extends PageObject implements Screen
     private static function tabPositionOf(InboxContract $inbox): float
     {
         return $inbox->tabPosition()->getOrElse(INF);
-    }
-
-    /**
-     * The first agent among an inbox's members; none for an inbox without one.
-     *
-     * @param  list<string>  $inboxMemberIds
-     * @param  array<string, AgentContract>  $agentsByActorId
-     * @return Option<AgentContract>
-     */
-    private static function agentOf(array $inboxMemberIds, array $agentsByActorId): Option
-    {
-        $memberIds = array_flip($inboxMemberIds);
-        $memberAgents = array_values(array_intersect_key($agentsByActorId, $memberIds));
-
-        return Option::fromArraysValue($memberAgents, 0);
     }
 
     /**

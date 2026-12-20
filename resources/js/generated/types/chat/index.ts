@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, DriverMarkData, ReaderSettingData, MenuReferenceData, UsageData, DriverTextType, MenuItemData, TextBlockData, DriverRunFileChangeResource, PagePanelData, IconMark, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderStateData, PageComponentData, CreationOptionData } from '../core';
+import { PageActionData, CreationFormData, Icon, DriverMarkData, ReaderSettingData, MenuReferenceData, UsageData, DriverTextType, MenuItemData, TextBlockData, DriverRunFileChangeResource, PagePanelData, IconStatus, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderStateData, PageComponentData, CreationOptionData } from '../core';
 export type CardSupport = {
 readonly types: string[],
 };
@@ -60,10 +60,16 @@ readonly contextMenu: MenuReferenceData | null,
 readonly settingsNote: string | null,
 readonly context: UsageData | null,
 };
+export type ChatAgentMarkData = {
+readonly mark: DriverMarkData,
+readonly status: ChatAgentStatus,
+readonly line: string,
+};
 export type ChatAgentMenuData = {
 label: string,
 readonly agent: ChatAgentData,
 };
+export type ChatAgentStatus = 'working' | 'idle' | 'offline';
 export type ChatAgentTextData = {
 readonly type: DriverTextType,
 readonly number: number,
@@ -176,16 +182,18 @@ readonly offlineNotice: string | null,
 };
 export type ChatListItemData = {
 readonly count: number,
+readonly agent: ChatAgentMarkData | null,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
 readonly icon: Icon,
-readonly mark: IconMark | null,
-readonly markLabel: string | null,
+readonly iconStatus: IconStatus | null,
+readonly iconStatusLabel: string | null,
 readonly contextMenu: MenuReferenceData | null,
 readonly actions: PageActionData[],
 readonly usageBar?: UsageData,
 readonly href: string | null,
+readonly isUnread: boolean,
 };
 export type ChatMarkDetailData = {
 readonly label: string,
@@ -338,10 +346,7 @@ readonly href: string,
 readonly closeUrl: string,
 readonly moveUrl: string,
 readonly count: number,
-readonly mark: DriverMarkData | null,
-readonly isWorking: boolean,
-readonly isOnline: boolean,
-readonly isLocal: boolean,
+readonly agent: ChatAgentMarkData | null,
 };
 export type ChatTerminalLineData = {
 readonly key: string,
@@ -407,7 +412,7 @@ readonly href: string,
 readonly body?: PageComponentData,
 readonly contextMenu: MenuReferenceData | null,
 readonly value?: RecordCardValueData,
-readonly mark: IconMark | null,
+readonly iconStatus: IconStatus | null,
 };
 export type CopyMessageMenuActionData = {
 type: string,
@@ -502,12 +507,13 @@ readonly key: string,
 readonly label: string,
 readonly line: string | null,
 readonly icon: Icon,
-readonly mark: IconMark | null,
-readonly markLabel: string | null,
+readonly iconStatus: IconStatus | null,
+readonly iconStatusLabel: string | null,
 readonly contextMenu: MenuReferenceData | null,
 readonly actions: PageActionData[],
 readonly usageBar?: UsageData,
 readonly href: string | null,
+readonly isUnread: boolean,
 };
 export type FilesIndexPage = {
 results?: ListResultsData,
@@ -666,7 +672,7 @@ readonly href: string,
 readonly body?: PageComponentData,
 readonly contextMenu: MenuReferenceData | null,
 readonly value?: RecordCardValueData,
-readonly mark: IconMark | null,
+readonly iconStatus: IconStatus | null,
 };
 export type RecordCardStatus = 'open' | 'waiting' | 'ended';
 export type RecordCardValueData = {

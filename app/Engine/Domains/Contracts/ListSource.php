@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains\Contracts;
 
+use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\ReloadSignalReader;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -26,12 +27,12 @@ interface ListSource
     public function paginate(int $size, callable $filter): LengthAwarePaginator;
 
     /**
-     * How many records the filter leaves.
+     * How many records the filter leaves; none where the source cannot say.
      *
      * @param  callable(Builder<covariant Model>): void  $filter
-     * @return int
+     * @return Option<int>
      */
-    public function count(callable $filter): int;
+    public function count(callable $filter): Option;
 
     /**
      * The event groups that change the records; none for records that name none.

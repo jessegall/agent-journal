@@ -199,7 +199,7 @@ describe("RecordReader", () => {
         expect(view.get("[data-reader-primary]").text()).toBe("Edit");
     });
 
-    it("ends its header with Close back to the list, and shows up to two facts beside its number", () => {
+    it("ends its header with Close back to the list, and names its number and facts under its title", () => {
         const view = mount(hosted(navigated(RecordReader, { close: { href: "/notes" } })), {
             props: {
                 reader: {
@@ -219,7 +219,9 @@ describe("RecordReader", () => {
             },
         });
 
-        expect(view.get("[data-record-header] [data-record-close] a").attributes("href")).toBe("/notes");
-        expect(view.get("[data-reader-meta]").text()).toBe("Note 48 · Nora works on it · Last log 4 minutes ago");
+        expect(view.get("[data-record-header] a[data-record-close]").attributes("href")).toBe("/notes");
+        expect(view.get("[data-reader-meta]").text()).toBe(
+            "Note 48 · Nora works on it · Last log 4 minutes ago · Third",
+        );
     });
 });

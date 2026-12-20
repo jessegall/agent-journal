@@ -24,8 +24,9 @@ function item(key: string, label: string, commands: string[]): ToolkitEntryListI
         block: block(key),
         href: "",
         icon: "layers",
-        mark: null,
-        markLabel: null,
+        iconStatus: null,
+        iconStatusLabel: null,
+        isUnread: false,
         contextMenu: null,
         actions: [],
     };

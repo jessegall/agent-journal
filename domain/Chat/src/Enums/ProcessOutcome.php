@@ -7,7 +7,7 @@ namespace Domain\Chat\Enums;
 use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Resources\ProcessResource;
-use App\Http\Enums\IconMark;
+use App\Http\Enums\IconStatus;
 use App\Http\Enums\StateTone;
 
 /**
@@ -53,15 +53,15 @@ enum ProcessOutcome: string
     }
 
     /**
-     * The mark the outcome shows on its card's icon: busy while it runs, a tick when it ended well, failed when it failed.
+     * The state the icon of the process shows.
      */
-    public function mark(): IconMark
+    public function iconStatus(): IconStatus
     {
         return match ($this) {
-            self::Running => IconMark::Busy,
-            self::Stopped => IconMark::Ended,
-            self::Finished, self::Success => IconMark::Done,
-            self::Failed => IconMark::Failed,
+            self::Running => IconStatus::Working,
+            self::Stopped => IconStatus::Cancelled,
+            self::Finished, self::Success => IconStatus::Done,
+            self::Failed => IconStatus::Failed,
         };
     }
 

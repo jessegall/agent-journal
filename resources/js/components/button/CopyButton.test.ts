@@ -9,7 +9,10 @@ afterEach(() => {
 
 it("says Copied for two seconds, then Copy again", async () => {
     vi.useFakeTimers();
-    Object.defineProperty(navigator, "clipboard", { value: { writeText: vi.fn().mockResolvedValue(undefined) }, configurable: true });
+    Object.defineProperty(navigator, "clipboard", {
+        value: { writeText: vi.fn().mockResolvedValue(undefined) },
+        configurable: true,
+    });
 
     const button = mount(CopyButton, { props: { text: "curl x | sh", copyLabel: "Copy", copiedLabel: "Copied" } });
 

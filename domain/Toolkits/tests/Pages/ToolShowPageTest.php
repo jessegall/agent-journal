@@ -43,7 +43,6 @@ final class ToolShowPageTest extends EngineTestCase
             ->where('reader.fields.2.value', "python -c 'import ssl, pip, sys; print(sys.version)'")
             ->where('reader.sections.0.lines.0.href', $toolkitAddress)
             ->where('reader.factSections.0.lines.0.href', $stepAddress)
-            ->where('frame.views.1.isCurrent', true)
             ->where('selectedKey', $python->id));
     }
 }

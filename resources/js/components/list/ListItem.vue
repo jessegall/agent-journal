@@ -37,13 +37,13 @@ const props = withDefaults(
 const shape = computed(
     () =>
         ({
-            single: "flex items-center gap-2.5 py-[7px]",
+            single: "flex items-center gap-2.5 py-1.5",
             two: "flex min-h-[53px] items-center gap-2.5 py-2",
             grid: "grid items-center gap-3 py-1",
         })[props.variant],
 );
 
-const padding = computed(() => (props.isInset ? "px-6" : "px-3"));
+const padding = computed(() => (props.isInset ? "px-6" : "px-2"));
 
 // ----------[ Methods ]----------
 
@@ -74,14 +74,14 @@ function moveBetweenOptions(event: KeyboardEvent): void {
             bare
                 ? undefined
                 : [
-                      'w-full border-b border-line text-left text-field outline-none',
+                      'w-full rounded-field text-left text-field transition-colors duration-(--duration-hover) outline-none',
                       shape,
                       padding,
                       static && !opens && 'cursor-default',
                       static && opens && 'cursor-pointer',
                       !static && 'focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset',
-                      (!static || opens) && !selected && 'hover:bg-hover',
-                      selected && 'bg-sel',
+                      (!static || opens) && !selected && 'hover:bg-hover hover:[--icon-ground:var(--hover)]',
+                      selected && 'bg-sel [--icon-ground:var(--sel)]',
                   ]
         "
         @keydown="moveBetweenOptions"

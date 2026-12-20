@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
+use App\Http\Enums\IconStatus;
 use App\Http\Enums\StateTone;
 
 /**
@@ -45,6 +46,21 @@ enum TaskStatus: string
             self::Testing => __('tasks.status.label.testing'),
             self::Completed => __('tasks.status.label.done'),
             self::Cancelled => __('tasks.status.label.cancelled'),
+        };
+    }
+
+    /**
+     * The state the task's icon shows.
+     */
+    public function iconStatus(): IconStatus
+    {
+        return match ($this) {
+            self::Open => IconStatus::Open,
+            self::Started => IconStatus::Working,
+            self::Blocked => IconStatus::Waiting,
+            self::Testing => IconStatus::Testing,
+            self::Completed => IconStatus::Done,
+            self::Cancelled => IconStatus::Cancelled,
         };
     }
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ScrollPane from "@components/layout/ScrollPane.vue";
 import { router } from "@inertiajs/vue3";
 import { computed, onMounted, ref, useTemplateRef, watchEffect } from "vue";
 import { notePanelOpen, wasPanelClosed, wasPanelOpen } from "@shared/panelOpenState";
@@ -136,9 +137,7 @@ function visit(href: string | undefined): void {
                         <PagePanelMenu :panel="panel" :options="VIEW_OPTIONS" @close="visit(panel.closeHref)" />
                     </template>
                 </header>
-                <div class="relative flex min-h-0 flex-1 flex-col overflow-y-auto">
-                    <slot name="panel" />
-                </div>
+                <ScrollPane class="relative"><slot name="panel" /></ScrollPane>
             </BesidePanel>
         </Transition>
     </div>

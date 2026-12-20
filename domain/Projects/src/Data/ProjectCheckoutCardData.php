@@ -7,7 +7,7 @@ namespace Domain\Projects\Data;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Enums\Icon;
 use App\Http\Data\ReaderStateData;
-use App\Http\Enums\IconMark;
+use App\Http\Enums\IconStatus;
 use App\Http\Enums\StateTone;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Data\RecordCardData;
@@ -50,7 +50,7 @@ final class ProjectCheckoutCardData extends RecordCardData
         $status = self::statusOf($checkout->status);
         $href = route('projects.show', $project->id);
 
-        return new self($label, $title, $badge, $status, $href)->withMark(self::markOf($checkout->status));
+        return new self($label, $title, $badge, $status, $href)->withIconStatus(self::iconStatusOf($checkout->status));
     }
 
     /**
@@ -69,15 +69,15 @@ final class ProjectCheckoutCardData extends RecordCardData
     }
 
     /**
-     * The mark on the card's icon for the checkout's status: busy while it is prepared.
+     * The state the card's icon shows for the checkout's status.
      */
-    private static function markOf(ProjectCheckoutStatus $status): IconMark
+    private static function iconStatusOf(ProjectCheckoutStatus $status): IconStatus
     {
         return match ($status) {
-            ProjectCheckoutStatus::Preparing => IconMark::Busy,
-            ProjectCheckoutStatus::Ready => IconMark::Done,
-            ProjectCheckoutStatus::Failed => IconMark::Failed,
-            ProjectCheckoutStatus::Ended => IconMark::Ended,
+            ProjectCheckoutStatus::Preparing => IconStatus::Loading,
+            ProjectCheckoutStatus::Ready => IconStatus::Open,
+            ProjectCheckoutStatus::Failed => IconStatus::Failed,
+            ProjectCheckoutStatus::Ended => IconStatus::Faint,
         };
     }
 

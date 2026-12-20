@@ -26,6 +26,8 @@ final class PlanListItemData extends ListPageItemData
         $href = route('plans.show', $plan->id);
         $progress = $plan->progressLine();
 
-        return self::of($plan->id, $label, Icon::Flag, $href)->withLine($progress);
+        $item = self::of($plan->id, $label, Icon::Flag, $href)->withLine($progress);
+
+        return $item->withIconStatus($plan->status->iconStatus(), $plan->status->label());
     }
 }

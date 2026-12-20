@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconMark, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListPageItemData } from '../core';
+import { PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, UsageData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListPageItemData } from '../core';
 import { RecordCardStatus, RecordCardValueData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, ChatAgentTextData, MarkDialogData, ChatDockData, ChatAgentMenuData, ChatConversationData } from '../chat';
 export type AnswerQuestionData = {
 readonly answer: string,
@@ -30,7 +30,7 @@ readonly href: string,
 readonly body?: PageComponentData,
 readonly contextMenu: MenuReferenceData | null,
 readonly value?: RecordCardValueData,
-readonly mark: IconMark | null,
+readonly iconStatus: IconStatus | null,
 };
 export type QuestionCreatedPayload = {
 readonly number: number,
@@ -43,12 +43,13 @@ readonly key: string,
 readonly label: string,
 readonly line: string | null,
 readonly icon: Icon,
-readonly mark: IconMark | null,
-readonly markLabel: string | null,
+readonly iconStatus: IconStatus | null,
+readonly iconStatusLabel: string | null,
 readonly contextMenu: MenuReferenceData | null,
 readonly actions: PageActionData[],
 readonly usageBar?: UsageData,
 readonly href: string | null,
+readonly isUnread: boolean,
 };
 export type QuestionOrigin = {
 readonly runSubject: string | null,
@@ -72,6 +73,7 @@ readonly notices: ReaderNoticeData[],
 readonly outline?: ReaderOutlineData,
 readonly emptyText?: string,
 readonly foldedFacts?: string,
+readonly iconStatus?: IconStatus,
 };
 export type QuestionResource = {
 readonly id: string,

@@ -58,17 +58,6 @@ final class ListFrameDataBuilding extends ValueBuilding
     }
 
     /**
-     * The builder with the views set.
-     *
-     * @param  array<mixed>  $views
-     * @return self
-     */
-    public function views(array $views): self
-    {
-        return $this->with('views', $views);
-    }
-
-    /**
      * The builder with the note set.
      *
      * @param  Option<string>|string  $note

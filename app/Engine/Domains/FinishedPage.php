@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Domains;
 
 use App\Engine\Domains\Contracts\ListSource;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\ReloadSignalReader;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Override;
@@ -36,9 +38,9 @@ final readonly class FinishedPage implements ListSource
      * {@inheritDoc}
      */
     #[Override]
-    public function count(callable $filter): int
+    public function count(callable $filter): Option
     {
-        return $this->page->total();
+        return None::create();
     }
 
     /**

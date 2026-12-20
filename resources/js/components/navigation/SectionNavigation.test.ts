@@ -3,7 +3,10 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@inertiajs/vue3", () => ({
-    Link: { props: { href: String, preserveScroll: Boolean }, template: "<a :href='href' :data-preserve='String(preserveScroll)'><slot /></a>" },
+    Link: {
+        props: { href: String, preserveScroll: Boolean },
+        template: "<a :href='href' :data-preserve='String(preserveScroll)'><slot /></a>",
+    },
 }));
 
 const { default: SectionNavigation } = await import("./SectionNavigation.vue");

@@ -149,7 +149,10 @@ describe("Select", () => {
             { value: "", label: "No project", note: "Start without", icon: "dash" as const },
             ...fruits.map((fruit) => ({ ...fruit, note: `${fruit.value} source`, icon: "branch" as const })),
         ];
-        const view = mount(Select<string>, { attachTo: document.body, props: { options: projects, modelValue: "fig" } });
+        const view = mount(Select<string>, {
+            attachTo: document.body,
+            props: { options: projects, modelValue: "fig" },
+        });
 
         expect(view.get("[data-select-field]").text()).toContain("fig source");
 

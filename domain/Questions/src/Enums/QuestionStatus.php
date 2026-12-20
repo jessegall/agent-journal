@@ -6,7 +6,7 @@ namespace Domain\Questions\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Engine\Domains\Concerns\StaysEnded;
-use App\Http\Enums\IconMark;
+use App\Http\Enums\IconStatus;
 use App\Http\Enums\StateTone;
 
 /**
@@ -46,14 +46,14 @@ enum QuestionStatus: string
     }
 
     /**
-     * The mark on the question's card: waiting while it is open, a tick once answered, ended once cancelled.
+     * The state the question's icon shows.
      */
-    public function mark(): IconMark
+    public function iconStatus(): IconStatus
     {
         return match ($this) {
-            self::Open => IconMark::Waiting,
-            self::Answered => IconMark::Done,
-            self::Revoked => IconMark::Ended,
+            self::Open => IconStatus::Waiting,
+            self::Answered => IconStatus::Done,
+            self::Revoked => IconStatus::Cancelled,
         };
     }
 

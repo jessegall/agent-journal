@@ -52,7 +52,12 @@ function send(): void {
         />
         <div class="flex justify-end gap-2">
             <GhostButton @click="CLOSE_DIALOG?.()">{{ tokenForm.cancel }}</GhostButton>
-            <PrimaryButton type="submit" :pending="submission.processing" :disabled="!submission.token" data-integration-token-submit>
+            <PrimaryButton
+                type="submit"
+                :pending="submission.processing"
+                :disabled="!submission.token"
+                data-integration-token-submit
+            >
                 {{ tokenForm.submit }}
             </PrimaryButton>
         </div>

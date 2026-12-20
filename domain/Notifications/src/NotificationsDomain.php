@@ -164,7 +164,14 @@ final readonly class NotificationsDomain implements Domain, ScreenProvider, Shar
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('notifications.index', __('notifications.navigation.label'), Icon::Bell, section: NavigationSection::Main, position: 50));
+        return Navigation::of(new NavigationItem(
+            'notifications.index',
+            __('notifications.navigation.label'),
+            Icon::Bell,
+            section: NavigationSection::Main,
+            position: 50,
+            isInSidebar: false,
+        ));
     }
 
     /**

@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import BaseButton from "@components/button/BaseButton.vue";
-import Icon, { type IconName } from "@components/icon/Icon.vue";
+import type { IconName } from "@components/icon/Icon.vue";
 import IconTile from "@components/icon/IconTile.vue";
 
 /**
- * A card that is one way on: its icon (or the mark the slot draws) in a grey square, a title, the line under it and a
- * chevron, all one button. A stacked card stands its icon above the words and has no chevron, for a start page.
+ * A card that is one way on: its icon (or the mark the slot draws) in a grey square, a title and the line under it,
+ * all one button. A stacked card stands its icon above the words, for a start page.
  */
 
 // ----------[ Setup ]----------
@@ -42,8 +42,5 @@ withDefaults(
                 <span class="text-small leading-normal text-text-3">{{ line }}</span>
             </template>
         </span>
-        <template v-if="!stacked">
-            <span class="mt-[11px] text-text-3"><Icon name="chevron" :size="14" /></span>
-        </template>
     </BaseButton>
 </template>

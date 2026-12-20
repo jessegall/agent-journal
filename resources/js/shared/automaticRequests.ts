@@ -39,7 +39,11 @@ export function isStaleName(name: string): boolean {
 /**
  * Whether the visit is a background reload: one a live update caused, or one made automatically.
  */
-export function isBackgroundReload(visit: { method: string; only: string[]; headers: Record<string, string> }): boolean {
+export function isBackgroundReload(visit: {
+    method: string;
+    only: string[];
+    headers: Record<string, string>;
+}): boolean {
     const isAutomatic = visit.headers[CAUSE_HEADER] === AUTOMATIC;
     const isLive = visit.only.length > 0 && visit.only.every(isStaleName);
 

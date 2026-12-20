@@ -66,7 +66,7 @@ final class UnusedFilesPageTest extends EngineTestCase
             ->where('results.items.0.label', 'journal-left')
             ->where('results.items.0.line', $line)
             ->where('results.items.0.actions', [])
-            ->where('frame.actions.primary.href', $address)
+            ->where('landing.ways.0.action.href', $address)
             ->where('pendingAction.label', __('projects.pages.unused_files.delete_all'))
             ->where('pendingAction.href', $deleteAddress));
     }

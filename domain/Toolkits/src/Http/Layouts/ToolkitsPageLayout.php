@@ -9,7 +9,6 @@ use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageActionData;
-use App\Http\Data\PageLinkData;
 use App\Http\Data\WayData;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Toolkits\Data\ToolEditorData;
@@ -22,9 +21,9 @@ use Domain\Toolkits\Http\Resolvers\ToolEditorResolver;
 use Domain\Toolkits\Http\Resolvers\ToolkitArchiveFormResolver;
 use Domain\Toolkits\Http\Resolvers\ToolkitEditorResolver;
 use Domain\Toolkits\Http\Resolvers\ToolkitEditorReviewResolver;
-use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Support\EntryUsageReader;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
 use Override;
@@ -87,20 +86,19 @@ abstract class ToolkitsPageLayout extends ListPageLayout
     }
 
     /**
-     * The section's tabs, each with its icon and how many it holds.
+     * From the toolkits to the tools, and from the tools to the toolkits.
      *
-     * @return list<PageLinkData>
+     * @return list<PageActionData>
      */
     #[Override]
     final protected function views(): array
     {
-        $toolkitCount = ToolkitEntry::query()->available()->forType(EntryType::Toolkit)->count();
-        $toolCount = ToolkitEntry::query()->available()->forType(EntryType::Tool)->count();
-
-        return [
-            $this->tabOf(__('toolkits.views.toolkits'), 'toolkits.index', EntryType::Toolkit->icon(), $toolkitCount),
-            $this->tabOf(__('toolkits.views.tools'), 'toolkits.tools', EntryType::Tool->icon(), $toolCount),
+        $views = [
+            'toolkits.index' => self::viewAction(__('toolkits.views.toolkits'), 'toolkits.index', EntryType::Toolkit),
+            'toolkits.tools' => self::viewAction(__('toolkits.views.tools'), 'toolkits.tools', EntryType::Tool),
         ];
+
+        return array_values(Arr::except($views, $this->viewRoute()));
     }
 
     /**
@@ -143,18 +141,15 @@ abstract class ToolkitsPageLayout extends ListPageLayout
     }
 
     /**
-     * One tab of the section, chosen when the page belongs to its route.
+     * Opens one view of the section.
      */
-    private function tabOf(string $label, string $route, Icon $icon, int $count): PageLinkData
+    private static function viewAction(string $label, string $route, EntryType $type): PageActionData
     {
-        $isCurrent = $this->viewRoute() === $route;
-        $address = route($route);
-
-        return PageLinkData::of($label, $address, $isCurrent)->withIcon($icon)->withCount($count);
+        return PageActionData::visit($label, route($route))->withIcon($type->icon());
     }
 
     /**
-     * The route of the tab the page belongs to.
+     * The route of the view the page belongs to.
      */
     abstract protected function viewRoute(): string;
 

@@ -196,7 +196,7 @@ abstract class ListPageLayout extends PageObject implements Screen
     #[Override]
     public function menuGroups(): array
     {
-        return $this->menuGroupsOf($this->actions(), $this->views());
+        return $this->menuGroupsOf($this->actions());
     }
 
     /**
@@ -206,6 +206,15 @@ abstract class ListPageLayout extends PageObject implements Screen
     public function menuForms(): array
     {
         return $this->draftedForms();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function showsTopBar(): bool
+    {
+        return false;
     }
 
     /**
@@ -252,8 +261,8 @@ abstract class ListPageLayout extends PageObject implements Screen
     abstract protected function emptyNotice(): PageNoticeData;
 
     /**
-     * The landing page beside the list while none of its records is chosen, also while it has none: the page's title,
-     * its ways to add, those other domains add, and its sections; none for a page whose items open elsewhere.
+     * The landing page beside the list while none of its records is chosen, also while it has none: its line, its
+     * ways to add, those other domains add, and its sections; none for a page whose items open elsewhere.
      *
      * @return Option<ListLandingData>
      */
@@ -262,7 +271,6 @@ abstract class ListPageLayout extends PageObject implements Screen
         $line = $this->landingLine()->getOrCall(Optional::create(...));
 
         $landing = ListLandingData::from([
-            'title' => $this->title(),
             'line' => $line,
             'ways' => [...$this->ways(), ...$this->draftWay(), ...$this->landingWays->waysOf($this)],
             'sections' => array_values(array_filter($this->landingSections(), self::hasLines(...))),
@@ -355,14 +363,6 @@ abstract class ListPageLayout extends PageObject implements Screen
     }
 
     /**
-     * Whether each filter shows how many of the list's records it holds; not unless the page says so.
-     */
-    protected function countsFilters(): bool
-    {
-        return false;
-    }
-
-    /**
      * The actions of the page's bar and of its empty state: the primary create action and any beside it; none unless
      * the page declares them.
      */
@@ -392,10 +392,10 @@ abstract class ListPageLayout extends PageObject implements Screen
     }
 
     /**
-     * The other views of the same section the page switches between, such as the Agents and Accounts of the agents
-     * section; none unless the page declares them.
+     * The way to the other views of the same section, such as from the toolkits to the tools; none unless the page has
+     * them.
      *
-     * @return list<PageLinkData>
+     * @return list<PageActionData>
      */
     protected function views(): array
     {
@@ -650,21 +650,19 @@ abstract class ListPageLayout extends PageObject implements Screen
     }
 
     /**
-     * The menu's groups from the page's actions and views, with its filters.
+     * The menu's groups from the page's actions, its views and its filters.
      *
      * @param  PageActionSetData  $actions
-     * @param  list<PageLinkData>  $views
      * @return list<MenuGroupData>
      */
-    private function menuGroupsOf(PageActionSetData $actions, array $views): array
+    private function menuGroupsOf(PageActionSetData $actions): array
     {
-        $viewActions = array_map(self::actionOf(...), $views);
         $filters = array_map(self::actionOf(...), $this->filterChoices());
 
         return [
             ...$this->layoutMenuGroups(),
             ...$actions->menuGroups(),
-            MenuGroupData::ofActions('views', $viewActions),
+            MenuGroupData::ofActions('views', $this->views()),
             MenuGroupData::ofActions('filters', $filters),
         ];
     }
@@ -730,14 +728,12 @@ abstract class ListPageLayout extends PageObject implements Screen
         $itemComponent = $this->itemComponent()->getOrCall(Optional::create(...));
         $forms = $this->draftedForms();
         $actions = $this->actions();
-        $views = $this->views();
-        $menuGroups = $this->menuGroupsOf($actions, $views);
+        $menuGroups = $this->menuGroupsOf($actions);
         $pageMenu = PageMenu::from($menuGroups, $forms, $this->listHref());
 
         return ListFrameData::builder()
             ->title($this->title())
             ->actions($actions)
-            ->views($views)
             ->note($this->note())
             ->empty($this->emptyNotice())
             ->itemComponent($itemComponent)
@@ -775,7 +771,30 @@ abstract class ListPageLayout extends PageObject implements Screen
             'listHref' => $listHref,
             'choices' => $choices,
             'search' => $search,
+            'noneHere' => $this->noneHereNotice($choices),
+            'filterLabel' => __('core.list.filter_menu.filter'),
+            'removeLabel' => __('core.list.filter_menu.remove'),
         ]);
+    }
+
+    /**
+     * What the list shows when the filter that is on leaves nothing; none while the first one, which is no filter, is on.
+     *
+     * @param  list<PageLinkData>  $choices
+     * @return Option<PageNoticeData>
+     */
+    private function noneHereNotice(array $choices): Option
+    {
+        $filters = array_slice($choices, 1);
+        $chosen = Option::fromValue(array_find($filters, static fn (PageLinkData $choice): bool => $choice->isCurrent));
+
+        return $chosen->map(
+            fn (PageLinkData $choice): PageNoticeData => PageNoticeData::of(
+                $this->emptyNotice()->icon,
+                __('core.list.filter_menu.none_here', ['lower_title' => $this->lowerTitle()]),
+                __('core.list.filter_menu.is_on', ['filter' => $choice->label]),
+            ),
+        );
     }
 
     /**
@@ -850,11 +869,7 @@ abstract class ListPageLayout extends PageObject implements Screen
 
         $choice = PageLinkData::of($filter->label(), $href, $isCurrent);
 
-        if (! $this->countsFilters()) {
-            return $choice;
-        }
-
-        return $choice->withCount($this->listQuery()->count($filter->filter(...)));
+        return $this->listQuery()->count($filter->filter(...))->map($choice->withCount(...))->getOrElse($choice);
     }
 
     /**

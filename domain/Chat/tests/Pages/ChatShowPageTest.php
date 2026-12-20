@@ -38,6 +38,7 @@ use App\Http\Screens\PageRouteRegistrar;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Data\CreateChatMarkData;
+use Domain\Chat\Enums\ChatAgentStatus;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Pages\ChatActivityPage;
@@ -154,13 +155,11 @@ final class ChatShowPageTest extends EngineTestCase
 
         $working->assertInertia(fn (AssertableInertia $page) => $page
             ->where('agentBar.isWorking', true)
-            ->where('agentBar.stop.url', $stopUrl)
-            ->where('layout.tabs.0.isWorking', true));
+            ->where('agentBar.stop.url', $stopUrl));
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('agentBar.isWorking', false)
-            ->where('agentBar.stop', null)
-            ->where('layout.tabs.0.isWorking', false));
+            ->where('agentBar.stop', null));
     }
 
     public function test_the_bar_says_that_a_stop_was_requested(): void
@@ -295,8 +294,7 @@ final class ChatShowPageTest extends EngineTestCase
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor, $participant]);
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('layout.tabs.0.isLocal', true)
-            ->where('layout.tabs.0.isOnline', false)
+            ->where('layout.tabs.0.agent.status', ChatAgentStatus::Offline->value)
             ->where('agentBar.agent.line', __('chat.agent_bar.local_line', [
                 'driver' => new ClaudeAccountProvider()->label(),
                 'model' => 'haiku',
@@ -305,11 +303,15 @@ final class ChatShowPageTest extends EngineTestCase
         $this->dispatch(new RecordActorPresenceCommand($participant->actorId()));
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('layout.tabs.0.isOnline', true)
-            ->where('layout.tabs.0.isWorking', false));
+            ->where('layout.tabs.0.agent.status', ChatAgentStatus::Idle->value));
+
+        $this->startChatRun($participant, $chat->id);
+
+        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('layout.tabs.0.agent.status', ChatAgentStatus::Working->value));
     }
 
-    public function test_an_agent_in_its_container_shows_no_laptop_even_on_a_local_account(): void
+    public function test_an_agent_in_a_container_of_the_journal_is_idle_between_its_turns(): void
     {
         $actor = $this->actor();
 
@@ -323,7 +325,7 @@ final class ChatShowPageTest extends EngineTestCase
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor, $participant]);
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('layout.tabs.0.isLocal', false));
+            ->where('layout.tabs.0.agent.status', ChatAgentStatus::Idle->value));
     }
 
     public function test_the_bar_says_the_agent_is_starting_while_your_message_waits_for_its_turn(): void

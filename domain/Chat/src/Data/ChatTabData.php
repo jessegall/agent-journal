@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -25,10 +24,7 @@ final class ChatTabData extends JournalData
      * @param  string  $closeUrl
      * @param  string  $moveUrl
      * @param  int  $count  the messages the viewer has not read
-     * @param  Option<DriverMarkData>  $mark  the driver's mark of the chat's agent; none for a chat without one
-     * @param  bool  $isWorking
-     * @param  bool  $isOnline  whether the chat's agent is online, working or not
-     * @param  bool  $isLocal  whether the chat's agent works on a local account
+     * @param  Option<ChatAgentMarkData>  $agent  the chat's agent; none for a chat without one
      */
     public function __construct(
         #[Ulid]
@@ -38,32 +34,20 @@ final class ChatTabData extends JournalData
         public readonly string $closeUrl,
         public readonly string $moveUrl,
         public readonly int $count,
-        public readonly Option $mark,
-        public readonly bool $isWorking,
-        public readonly bool $isOnline,
-        public readonly bool $isLocal,
+        public readonly Option $agent,
     ) {}
 
     /**
-     * The tab of an inbox's chat, read with its unread count, with its agent's mark and whether that agent works; the
-     * open chat's tab shows no unread count, as its messages are read as they arrive.
+     * The tab of an inbox's chat, read with its unread count, with its agent; the open chat's tab shows no unread count,
+     * as its messages are read as they arrive.
      *
      * @param  InboxContract  $inbox
-     * @param  Option<DriverMarkData>  $mark
-     * @param  bool  $isWorking
-     * @param  bool  $isOnline
-     * @param  bool  $isLocal
+     * @param  Option<ChatAgentMarkData>  $agent
      * @param  bool  $isOpen
      * @return self
      */
-    public static function ofInbox(
-        InboxContract $inbox,
-        Option $mark,
-        bool $isWorking,
-        bool $isOnline,
-        bool $isLocal,
-        bool $isOpen,
-    ): self {
+    public static function ofInbox(InboxContract $inbox, Option $agent, bool $isOpen): self
+    {
         $unreadCount = $isOpen ? 0 : $inbox->unreadCount();
 
         return new self(
@@ -73,10 +57,7 @@ final class ChatTabData extends JournalData
             route('chats.close', $inbox->id),
             route('chats.move', $inbox->id),
             $unreadCount,
-            $mark,
-            $isWorking,
-            $isOnline,
-            $isLocal,
+            $agent,
         );
     }
 }

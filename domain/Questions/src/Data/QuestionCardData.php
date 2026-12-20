@@ -44,11 +44,11 @@ final class QuestionCardData extends RecordCardData
     ) {
         $body = PageComponentData::ofPage(self::class, self::BODY);
 
-        parent::__construct($label, $title, Icon::Help, $badge, $status, $href, $body);
+        parent::__construct($label, $title, Icon::Speech, $badge, $status, $href, $body);
     }
 
     /**
-     * The card of the question, its status as the mark on its icon.
+     * The card of the question, its status as the state of its icon.
      */
     public static function fromQuestion(Question $question): self
     {
@@ -68,6 +68,6 @@ final class QuestionCardData extends RecordCardData
             QuestionAnswerData::from($question),
         );
 
-        return $card->withMark($question->status->mark());
+        return $card->withIconStatus($question->status->iconStatus());
     }
 }

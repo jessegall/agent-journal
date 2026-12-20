@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
+use App\Http\Enums\IconStatus;
 
 /**
  * How far an account is from being read: waiting to connect, connected under a file that changed, connected without
@@ -26,5 +27,16 @@ enum IntegrationReadiness: string
     public function label(): string
     {
         return __("integrations.readiness.{$this->value}");
+    }
+
+    /**
+     * The state the account's icon shows.
+     */
+    public function iconStatus(): IconStatus
+    {
+        return match ($this) {
+            self::Waiting, self::Changed, self::ApprovalNeeded => IconStatus::Waiting,
+            self::Connected, self::Ready => IconStatus::Open,
+        };
     }
 }

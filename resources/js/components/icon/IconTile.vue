@@ -10,21 +10,15 @@ import Icon, { type IconName } from "@components/icon/Icon.vue";
 withDefaults(
     defineProps<{
         icon?: IconName;
-        size?: "md" | "lg";
     }>(),
     {
         icon: undefined,
-        size: "md",
     },
 );
 </script>
 
 <template>
-    <span
-        class="flex flex-none items-center justify-center bg-chip text-text-2"
-        :class="size === 'lg' ? 'size-10 rounded-menu' : 'size-9 rounded-button'"
-        data-icon-tile
-    >
+    <span class="flex size-9 flex-none items-center justify-center rounded-button bg-chip text-text-2" data-icon-tile>
         <slot>
             <template v-if="icon"><Icon :name="icon" :size="18" /></template>
         </slot>

@@ -32,7 +32,7 @@
     --radius-control: 6px;
     --radius-button: 7px;
     --radius-field: 8px;
-    --radius-menu: 9px;
+    --radius-menu: 12px;
     --radius-card: 12px;
     --radius-composer: 14px;
 
@@ -370,17 +370,6 @@
         to {
             transform: rotate(360deg);
         }
-    }
-
-    /* A working agent's mark breathes slowly instead of spinning; the reduced-motion rule below keeps it still. */
-    @keyframes mark-breathe {
-        50% {
-            opacity: 0.5;
-        }
-    }
-
-    .mark-breathing {
-        animation: mark-breathe 3.6s ease-in-out infinite;
     }
 
     /* A skeleton waiting for its content: a soft light sweeps across it; reduced motion keeps it still. */

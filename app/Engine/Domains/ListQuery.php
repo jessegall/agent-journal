@@ -6,6 +6,8 @@ namespace App\Engine\Domains;
 
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\ListSource;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\Contracts\ReloadSignalReader;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Builder;
@@ -40,9 +42,11 @@ final readonly class ListQuery implements ListSource
      * {@inheritDoc}
      */
     #[Override]
-    public function count(callable $filter): int
+    public function count(callable $filter): Option
     {
-        return $this->narrowedBy($filter)->count();
+        $count = $this->narrowedBy($filter)->count();
+
+        return new Some($count);
     }
 
     /**

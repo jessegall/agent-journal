@@ -41,12 +41,6 @@ function confirm(): void {
             <span class="text-small text-text-2">{{ keyLine }}</span>
             <span class="font-mono text-field tracking-wide text-text">{{ keyGroups.join(" ") }}</span>
         </div>
-        <Field
-            v-model="form.code"
-            :label="codeLabel"
-            :error="form.errors.code"
-            code
-            autocomplete="one-time-code"
-        />
+        <Field v-model="form.code" :label="codeLabel" :error="form.errors.code" code autocomplete="one-time-code" />
     </SetupStepPageLayout>
 </template>

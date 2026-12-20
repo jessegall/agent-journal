@@ -19,8 +19,8 @@ defineProps<{
     <Tooltip :text="card.badge.label">
         <ListItemIcon
             :name="card.icon"
-            :mark="card.mark"
-            :mark-label="card.badge.label"
+            :state="card.iconStatus"
+            :state-label="card.badge.label"
             size="sm"
             data-record-card-icon
         />

@@ -9,6 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
+use App\Http\Enums\IconStatus;
 use App\Http\Menus\Contracts\Contextual;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuReferenceData;
@@ -48,6 +49,7 @@ class RecordReaderData extends JournalData implements Contextual
      * @param  ReaderOutlineData|Optional  $outline
      * @param  string|Optional  $emptyText
      * @param  string|Optional  $foldedFacts  the title the facts fold under, below the main column
+     * @param  IconStatus|Optional  $iconStatus
      */
     public function __construct(
         public readonly string $title,
@@ -76,6 +78,7 @@ class RecordReaderData extends JournalData implements Contextual
         public readonly ReaderOutlineData|Optional $outline = new Optional(),
         public readonly string|Optional $emptyText = new Optional(),
         public readonly string|Optional $foldedFacts = new Optional(),
+        public readonly IconStatus|Optional $iconStatus = new Optional(),
     ) {}
 
     /**
@@ -87,11 +90,14 @@ class RecordReaderData extends JournalData implements Contextual
     }
 
     /**
-     * The reader with the icon of its kind of record, shown in a tile before its title.
+     * The reader with the icon of its kind of record, shown before its title, and the record's state when it has one.
      */
-    public function withIcon(Icon $icon): static
+    public function withIcon(Icon $icon, IconStatus|Optional $state = new Optional()): static
     {
-        return clone ($this, ['icon' => $icon]);
+        return clone ($this, [
+            'icon' => $icon,
+            'iconStatus' => $state,
+        ]);
     }
 
     /**

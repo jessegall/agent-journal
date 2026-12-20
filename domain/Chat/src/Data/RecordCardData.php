@@ -11,7 +11,7 @@ use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\ReaderStateData;
-use App\Http\Enums\IconMark;
+use App\Http\Enums\IconStatus;
 use App\Http\Menus\Contracts\Contextual;
 use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Chat\Enums\RecordCardStatus;
@@ -20,7 +20,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * What the card of any record shows: what it is called, its title, its icon, its status with the badge that shows it,
- * the one value and the mark on its icon where it has them, and the address of its page. A
+ * the one value and the state its icon shows where it has them, and the address of its page. A
  * card with a part of its own under the title extends it and names the component that draws that part.
  */
 #[TypeScript]
@@ -36,7 +36,7 @@ class RecordCardData extends JournalData implements Contextual
      * @param  PageComponentData|Optional  $body
      * @param  Option<MenuReferenceData>  $contextMenu
      * @param  RecordCardValueData|Optional  $value
-     * @param  Option<IconMark>  $mark
+     * @param  Option<IconStatus>  $iconStatus
      */
     public function __construct(
         public readonly string $label,
@@ -48,7 +48,7 @@ class RecordCardData extends JournalData implements Contextual
         public readonly PageComponentData|Optional $body = new Optional(),
         public readonly Option $contextMenu = new None(),
         public readonly RecordCardValueData|Optional $value = new Optional(),
-        public readonly Option $mark = new None(),
+        public readonly Option $iconStatus = new None(),
     ) {}
 
     /**
@@ -76,11 +76,11 @@ class RecordCardData extends JournalData implements Contextual
     }
 
     /**
-     * The same card with its record's state as a mark on its icon.
+     * The same card with its icon showing the record's state.
      */
-    public function withMark(IconMark $mark): static
+    public function withIconStatus(IconStatus $iconStatus): static
     {
-        return clone ($this, ['mark' => new Some($mark)]);
+        return clone ($this, ['iconStatus' => new Some($iconStatus)]);
     }
 
     /**

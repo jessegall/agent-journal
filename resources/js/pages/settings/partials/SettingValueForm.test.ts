@@ -21,7 +21,10 @@ function offlineAfter(value: number): SettingData {
 }
 
 function mounted(value: number) {
-    return mount(SettingValueForm, { props: { setting: offlineAfter(value), invalid: false }, attachTo: document.body });
+    return mount(SettingValueForm, {
+        props: { setting: offlineAfter(value), invalid: false },
+        attachTo: document.body,
+    });
 }
 
 it("shows the default as the placeholder", () => {

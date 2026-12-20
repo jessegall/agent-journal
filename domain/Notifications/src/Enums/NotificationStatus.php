@@ -7,7 +7,7 @@ namespace Domain\Notifications\Enums;
 use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Engine\Domains\Concerns\StaysEnded;
 use App\Http\Data\ListPageItemData;
-use App\Http\Enums\IconMark;
+use App\Http\Enums\IconStatus;
 use App\Http\Enums\StateTone;
 
 /**
@@ -44,13 +44,13 @@ enum NotificationStatus: string
     }
 
     /**
-     * The row with the mark an unread notification shows on its icon; a read one shows none.
+     * The item as unread or read: a bold name, or a faint icon.
      */
-    public function markOn(ListPageItemData $item): ListPageItemData
+    public function showOn(ListPageItemData $item): ListPageItemData
     {
         return match ($this) {
-            self::Unread => $item->withMark(IconMark::Busy, $this->label()),
-            self::Read => $item,
+            self::Unread => $item->asUnread(),
+            self::Read => $item->withIconStatus(IconStatus::Faint, $this->label()),
         };
     }
 

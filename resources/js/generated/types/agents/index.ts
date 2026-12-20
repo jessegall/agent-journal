@@ -1,4 +1,4 @@
-import { ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, DriverMarkData, AccountSignInData, Icon, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, DialogReferenceData, CreationFormData, IconMark, UsageData, DeletionData, PagePanelData } from '../core';
+import { ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, DriverMarkData, AccountSignInData, Icon, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, IconStatus, RecordReaderData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, DialogReferenceData, CreationFormData, UsageData, DeletionData, PagePanelData } from '../core';
 export type AccountAgentsPage = {
 addAccount?: AddAccountDialogData,
 results?: ListResultsData,
@@ -34,6 +34,7 @@ readonly notices: ReaderNoticeData[],
 readonly outline?: ReaderOutlineData,
 readonly emptyText?: string,
 readonly foldedFacts?: string,
+readonly iconStatus?: IconStatus,
 };
 export type AccountShowPage = {
 reader?: RecordReaderData,
@@ -157,12 +158,13 @@ readonly key: string,
 readonly label: string,
 readonly line: string | null,
 readonly icon: Icon,
-readonly mark: IconMark | null,
-readonly markLabel: string | null,
+readonly iconStatus: IconStatus | null,
+readonly iconStatusLabel: string | null,
 readonly contextMenu: MenuReferenceData | null,
 readonly actions: PageActionData[],
 readonly usageBar?: UsageData,
 readonly href: string | null,
+readonly isUnread: boolean,
 };
 export type AgentPanelPageLayout = {
 reader?: RecordReaderData,
@@ -197,6 +199,7 @@ readonly notices: ReaderNoticeData[],
 readonly outline?: ReaderOutlineData,
 readonly emptyText?: string,
 readonly foldedFacts?: string,
+readonly iconStatus?: IconStatus,
 };
 export type AgentResource = {
 readonly id: string,

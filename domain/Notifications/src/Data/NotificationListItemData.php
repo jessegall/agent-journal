@@ -21,6 +21,6 @@ final class NotificationListItemData extends ListPageItemData
         $href = route('notifications.show', $notification->id);
         $item = self::of($notification->id, $notification->title, Icon::Activity, $href)->withLine($notification->text);
 
-        return $notification->status->markOn($item);
+        return $notification->status->showOn($item);
     }
 }

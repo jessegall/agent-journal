@@ -1,25 +1,28 @@
 <script setup lang="ts">
+import SecondaryButton from "@components/button/SecondaryButton.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
-import GhostButton from "@components/button/GhostButton.vue";
-import type { ListSearchData } from "@/generated/types/core";
 
 /**
- * What a list shows when nothing matches the words searched for.
+ * What a list shows when its search or its filter leaves nothing, with the button that takes that off.
  */
+
+// ----------[ Types ]----------
+
+export type ListNoMatch = { title: string; text?: string | null; clearLabel: string };
 
 // ----------[ Setup ]----------
 
 defineProps<{
-    listSearch: ListSearchData;
+    noMatch: ListNoMatch;
 }>();
 
 const emit = defineEmits<{
-    search: [words: string];
+    clear: [];
 }>();
 </script>
 
 <template>
-    <EmptyState :title="listSearch.noMatch" data-list-page-no-match>
-        <GhostButton size="small" @click="emit('search', '')">{{ listSearch.clearLabel }}</GhostButton>
+    <EmptyState :title="noMatch.title" :text="noMatch.text" data-list-page-no-match>
+        <SecondaryButton size="small" @click="emit('clear')">{{ noMatch.clearLabel }}</SecondaryButton>
     </EmptyState>
 </template>

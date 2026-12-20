@@ -4,14 +4,8 @@ import { useRecordNavigation } from "@components/reader/recordNavigation";
 import { translate } from "@shared/translate";
 
 /**
- * Close at the end of a record's header, after a line that sets it apart from the actions: it goes back to the list.
+ * Close at the end of a record's header, where the list stands beside it: it goes back to the list alone.
  */
-
-// ----------[ Setup ]----------
-
-defineProps<{
-    isAlone?: boolean;
-}>();
 
 // ----------[ Composables ]----------
 
@@ -20,14 +14,14 @@ const navigation = useRecordNavigation();
 
 <template>
     <template v-if="navigation.close">
-        <span class="flex flex-none items-center gap-2" data-record-close>
-            <template v-if="!isAlone">
-                <span class="h-4.5 w-px bg-line" aria-hidden="true" />
-            </template>
+        <span class="@max-2xl/page:hidden">
             <IconButton
                 icon="close"
+                size="lg"
+                round
                 :label="translate('core.frontend.reader.record_close.close')"
                 :href="navigation.close.href"
+                data-record-close
             />
         </span>
     </template>

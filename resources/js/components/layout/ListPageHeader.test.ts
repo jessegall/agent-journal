@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
-import type { ListFrameData, ListResultsData, PageActionData } from "@/generated/types/core";
+import type { ListFiltersData, ListFrameData, ListResultsData, PageActionData } from "@/generated/types/core";
 import ListPageHeader from "./ListPageHeader.vue";
 
 describe("ListPageHeader", () => {
@@ -10,11 +10,13 @@ describe("ListPageHeader", () => {
             props: {
                 frame: {
                     title: "Skills",
-                    views: [],
-                    actions: { primary: null, options: [], menu: [] },
+                    actions: { secondary: [] },
                 } as unknown as ListFrameData,
                 results: { total: 2 } as unknown as ListResultsData,
                 listSearch: null,
+                filters: { choices: [] } as unknown as ListFiltersData,
+                filteringOnly: [],
+                menuMark: "page",
                 searchWords: "",
                 pendingAction: {
                     label: "Publish to 2 agents",
@@ -23,7 +25,7 @@ describe("ListPageHeader", () => {
             },
             global: {
                 stubs: {
-                    HeaderActions: true,
+                    PagesButton: true,
                     PageActionButton: {
                         props: ["action"],
                         template: "<i>{{ action.label }}</i>",

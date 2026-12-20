@@ -145,6 +145,23 @@ function isNotDeleteGroup(group: MenuGroupData): boolean {
     return group.key !== DELETE_GROUP;
 }
 
+/** Every item of the page's menu behind one item with the label, as a group of the menu it stands below. */
+function pageSubmenuOf(menu: MenuData, label: string): MenuGroupData {
+    const item: MenuItemData = {
+        key: PAGE,
+        label,
+        icon: null,
+        action: null,
+        items: menu.groups.flatMap((group) => group.items),
+        disabledReason: null,
+        dangerous: false,
+        shortcut: null,
+        display: null,
+    };
+
+    return { key: PAGE, items: [item] };
+}
+
 /** The values of a menu's read, with the address of the page whose menu goes below it when there is one. */
 function withPageAddress(values: Record<string, string>, pageAddress: string): Record<string, string> {
     return pageAddress === "" ? values : { ...values, menuPage: pageAddress };
@@ -251,7 +268,7 @@ export function createMenuHost() {
     }
 
     /**
-     * Puts the groups of the page's menu below the held menu and above its delete, which stays last, when the reply
+     * Puts the page's menu behind one item below the held menu and above its delete, which stays last, when the reply
      * answers the opening still open.
      */
     function takePageMenu(sent: OpenMenu, held: MenuData): void {
@@ -263,7 +280,7 @@ export function createMenuHost() {
             ...held,
             groups: [
                 ...held.groups.filter(isNotDeleteGroup),
-                ...reply.menu.groups,
+                pageSubmenuOf(reply.menu, page.props.shell?.menu.openPage ?? ""),
                 ...held.groups.filter(isDeleteGroup),
             ],
             forms: [...held.forms, ...reply.menu.forms],
@@ -342,7 +359,22 @@ export function createMenuHost() {
         if (text !== undefined) showToast(text, "danger");
     }
 
-    return { opened, status, menu, chosenTarget, attach, detach, invalidate, open, openWithPage, read, close, choose, run, bindingOf };
+    return {
+        opened,
+        status,
+        menu,
+        chosenTarget,
+        attach,
+        detach,
+        invalidate,
+        open,
+        openWithPage,
+        read,
+        close,
+        choose,
+        run,
+        bindingOf,
+    };
 }
 
 export type MenuHost = ReturnType<typeof createMenuHost>;

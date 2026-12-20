@@ -13,6 +13,10 @@ return [
 
     'actions.label' => 'New chat',
 
+    // ----------[ Agent Mark ]----------
+
+    'agent_mark.line' => ':state · :driver · :model',
+
     // ----------[ Agent Bar ]----------
 
     'agent_bar.idle' => 'Idle',

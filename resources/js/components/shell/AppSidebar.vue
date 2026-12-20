@@ -8,6 +8,8 @@ import Sheet from "@components/dialog/Sheet.vue";
 import { useSidebar } from "@/composables/useSidebar";
 import { useAppContext } from "@/framework/appContext";
 import NavigationList from "./NavigationList.vue";
+import ConnectionIndicator from "./ConnectionIndicator.vue";
+import SidebarActions from "./SidebarActions.vue";
 import SidebarUserCard from "./SidebarUserCard.vue";
 import { translate } from "@shared/translate";
 
@@ -64,6 +66,9 @@ function closeSheet(): void {
         >
             <Logo />
             <span v-if="!isMini" class="min-w-0 flex-1 truncate font-semibold">{{ installation.name }}</span>
+            <template v-if="shell && !isMini">
+                <SidebarActions :shell="shell" />
+            </template>
             <IconButton
                 v-if="shell"
                 :icon="isMini ? 'sidebar-expand' : 'sidebar-collapse'"
@@ -72,14 +77,23 @@ function closeSheet(): void {
                 :class="isMini ? 'h-7 w-8' : 'size-6'"
                 @click="changeSidebar"
             />
+            <template v-if="shell && isMini">
+                <SidebarActions :shell="shell" is-mini />
+            </template>
         </div>
         <NavigationList :is-mini="isMini" />
         <footer class="mt-auto flex flex-col gap-1 border-t border-line pt-2">
+            <template v-if="shell">
+                <ConnectionIndicator :shell="shell" :is-mini="isMini" class="justify-center px-2" />
+            </template>
             <SidebarUserCard v-if="shell" v-model:open="isAccountOpen" :shell="shell" :is-mini="isMini" />
         </footer>
     </aside>
     <Sheet :is-open="isOpenOnPhone" :title="shell?.pagesLabel ?? 'Pages'" @close="closeSheet">
         <div v-if="isOpenOnPhone" class="flex h-full flex-col p-3">
+            <template v-if="shell">
+                <SidebarActions :shell="shell" class="px-2 pb-2" />
+            </template>
             <NavigationList :is-mini="false" />
             <footer v-if="shell" class="mt-auto border-t border-line pt-2">
                 <SidebarUserCard v-model:open="isPhoneAccountOpen" :shell="shell" />

@@ -21,6 +21,7 @@ final readonly class NavigationItem implements NavigationEntry
      * @param  list<NavigationItem>  $children
      * @param  NavigationSection  $section  the part of the navigation the page stands in
      * @param  int  $position  its place within that part, the lowest first
+     * @param  bool  $isInSidebar  false for a page the sidebar opens in another way, such as from the bell
      */
     public function __construct(
         public string $routeName,
@@ -29,6 +30,7 @@ final readonly class NavigationItem implements NavigationEntry
         public array $children = [],
         public NavigationSection $section = NavigationSection::Main,
         public int $position = 0,
+        public bool $isInSidebar = true,
     ) {}
 
     #[Override]

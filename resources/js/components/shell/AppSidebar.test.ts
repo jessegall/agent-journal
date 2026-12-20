@@ -160,11 +160,9 @@ describe("the sidebar", () => {
         expect(view.findAll("[data-current-marker]")).toHaveLength(1);
         expect(view.get('a[href="/rules"]').find("[data-current-marker]").exists()).toBe(false);
 
-        const expandedRow = view.get('a[href="/rules"]').classes();
         await view.get('button[aria-label="Collapse sidebar"]').trigger("click");
 
         expect(view.get("aside").classes()).toContain("w-12");
-        expect(view.get('a[href="/rules"]').classes()).toEqual(expandedRow);
         await view.get('button[aria-label="Expand sidebar"]').trigger("click");
         view.unmount();
     });

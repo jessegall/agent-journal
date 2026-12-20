@@ -8,7 +8,7 @@ use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageActionData;
-use App\Http\Enums\IconMark;
+use App\Http\Enums\IconStatus;
 use App\Http\Menus\Data\MenuReferenceData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -25,8 +25,8 @@ final class FileTileData extends ListPageItemData
      * @param  FilePreviewData  $thumbnail
      * @param  list<PageActionData>  $actions
      * @param  Option<string>  $line
-     * @param  Option<IconMark>  $mark
-     * @param  Option<string>  $markLabel
+     * @param  Option<IconStatus>  $iconStatus
+     * @param  Option<string>  $iconStatusLabel
      * @param  Option<MenuReferenceData>  $contextMenu
      * @param  Option<string>  $href
      */
@@ -37,8 +37,8 @@ final class FileTileData extends ListPageItemData
         public readonly FilePreviewData $thumbnail,
         array $actions,
         Option $line,
-        Option $mark,
-        Option $markLabel,
+        Option $iconStatus,
+        Option $iconStatusLabel,
         Option $contextMenu,
         Option $href,
     ) {
@@ -47,8 +47,8 @@ final class FileTileData extends ListPageItemData
             label: $label,
             line: $line,
             icon: $icon,
-            mark: $mark,
-            markLabel: $markLabel,
+            iconStatus: $iconStatus,
+            iconStatusLabel: $iconStatusLabel,
             contextMenu: $contextMenu,
             actions: $actions,
             href: $href,

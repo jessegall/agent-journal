@@ -7,12 +7,10 @@ namespace Domain\Plans\Data;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Enums\Icon;
 use App\Http\Data\ReaderStateData;
-use App\Http\Enums\IconMark;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Data\RecordCardData;
 use Domain\Chat\Data\RecordCardValueData;
 use Domain\Chat\Enums\RecordCardStatus;
-use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\Plan;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -34,8 +32,8 @@ final class PlanCardData extends RecordCardData
     }
 
     /**
-     * The card of the plan, read with its task counts: its status as the badge, how many tasks are done as its value, and
-     * a mark once it ended.
+     * The card of the plan, read with its task counts: its status as the badge, how many tasks are done as its value,
+     * and its icon showing the status.
      */
     public static function fromPlan(Plan $plan): self
     {
@@ -54,18 +52,8 @@ final class PlanCardData extends RecordCardData
             route('plans.show', $plan->id),
         );
 
-        return self::markedOf($plan, $card->withValue(RecordCardValueData::text($plan->progressLine())));
-    }
+        $progress = RecordCardValueData::text($plan->progressLine());
 
-    /**
-     * The card with a tick once the plan was completed and an ended mark once it was cancelled.
-     */
-    private static function markedOf(Plan $plan, self $card): self
-    {
-        return match ($plan->status) {
-            PlanStatus::Completed => $card->withMark(IconMark::Done),
-            PlanStatus::Cancelled => $card->withMark(IconMark::Ended),
-            default => $card,
-        };
+        return $card->withValue($progress)->withIconStatus($plan->status->iconStatus());
     }
 }

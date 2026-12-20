@@ -47,7 +47,7 @@ describe("FileReader", () => {
         expect(view.get("[data-reader] h2").text()).toBe("notes.txt");
         expect(view.text()).toContain("2 KB");
         expect(view.get("[data-reader-main] [data-file-preview-text]").text()).toBe("First line");
-        expect(view.get("[data-record-close] a").attributes("href")).toBe("/files");
+        expect(view.get("a[data-record-close]").attributes("href")).toBe("/files");
     });
 
     it("closes with Escape", () => {

@@ -2,10 +2,8 @@
 import Tabs from "@components/tabs/Tabs.vue";
 import Tab from "@components/tabs/Tab.vue";
 import DriverMark from "@components/icon/DriverMark.vue";
-import Icon from "@components/icon/Icon.vue";
 import IconButton from "@components/button/IconButton.vue";
-import type { AgentState } from "@components/display/agentState";
-import type { ChatLayoutData, ChatTabData } from "@generated/types/chat";
+import type { ChatLayoutData } from "@generated/types/chat";
 import UnreadBadge from "../display/UnreadBadge.vue";
 
 /**
@@ -23,14 +21,6 @@ const emit = defineEmits<{
     closeTab: [key: string];
     moveTab: [key: string, before: string | null];
 }>();
-
-// ----------[ Methods ]----------
-
-function stateOf(tab: ChatTabData): AgentState | undefined {
-    if (tab.isWorking) return "working";
-
-    return tab.isOnline ? undefined : "idle";
-}
 </script>
 
 <template>
@@ -57,11 +47,8 @@ function stateOf(tab: ChatTabData): AgentState | undefined {
                     :data-chat-tab="tab.key"
                     class="flex min-w-0 items-center gap-1.5 whitespace-nowrap"
                 >
-                    <template v-if="tab.isLocal">
-                        <Icon name="laptop" :size="12" :class="tab.isOnline ? 'text-text' : 'text-text-3 opacity-50'" />
-                    </template>
-                    <template v-else-if="tab.mark">
-                        <DriverMark :mark="tab.mark" :size="12" :state="stateOf(tab)" />
+                    <template v-if="tab.agent">
+                        <DriverMark :mark="tab.agent.mark" :size="12" :state="tab.agent.status" />
                     </template>
                     <span class="min-w-0 truncate">{{ tab.label }}</span>
                     <UnreadBadge :count="tab.count" />

@@ -6,7 +6,6 @@ namespace Domain\Projects\Data;
 
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
-use App\Http\Enums\IconMark;
 use Domain\Projects\Models\Project;
 
 /**
@@ -26,11 +25,11 @@ final class ProjectListItemData extends ListPageItemData
         }
 
         if ($project->remote->isDefined()) {
-            return $item->withMark(IconMark::Github, __('projects.list.cloned_label'));
+            return $item->withIcon(Icon::Github);
         }
 
         foreach ($project->linkStatus() as $status) {
-            return $status->markOn($item);
+            return $status->showOn($item);
         }
 
         return $item;

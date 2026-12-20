@@ -6,6 +6,7 @@ namespace Domain\Plans\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Engine\Domains\Concerns\StaysEnded;
+use App\Http\Enums\IconStatus;
 use App\Http\Enums\StateTone;
 
 /**
@@ -31,6 +32,19 @@ enum PlanStatus: string
             self::Started => __('plans.status.label.started'),
             self::Completed => __('plans.status.label.completed'),
             self::Cancelled => __('plans.status.label.cancelled'),
+        };
+    }
+
+    /**
+     * The state the plan's icon shows.
+     */
+    public function iconStatus(): IconStatus
+    {
+        return match ($this) {
+            self::Draft => IconStatus::Open,
+            self::Started => IconStatus::Working,
+            self::Completed => IconStatus::Done,
+            self::Cancelled => IconStatus::Cancelled,
         };
     }
 

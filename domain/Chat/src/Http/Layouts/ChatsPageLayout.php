@@ -9,6 +9,8 @@ use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\FinishedPage;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Presence\Events\PresenceEvent;
+use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageActionData;
@@ -17,14 +19,18 @@ use App\Http\Data\PageComponentData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
 use App\Http\Menus\Data\MenuReferenceData;
+use Domain\Chat\Data\ChatAgentMarkData;
 use Domain\Chat\Data\ChatListItemData;
 use Domain\Chat\Http\Menus\ChatMenu;
+use Domain\Chat\Support\ChatAgentMarkReader;
+use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\ArchiveFilter;
 use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\Core\Inboxes\InboxFilters;
+use Illuminate\Support\Collection;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -41,6 +47,16 @@ abstract class ChatsPageLayout extends ListPageLayout
 
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $current;
+
+    #[Hidden, FromContainer(ChatAgentMarkReader::class)]
+    public ChatAgentMarkReader $agentMarks;
+
+    /**
+     * The agents of the chats on the page, by the id of their inbox.
+     *
+     * @var array<string, ChatAgentMarkData>
+     */
+    private array $agents;
 
     /**
      * The title of the chats list.
@@ -62,9 +78,14 @@ abstract class ChatsPageLayout extends ListPageLayout
         $filters = InboxFilters::forActor($actor)
             ->matching($this->filterIn(ArchiveFilter::class))
             ->labelContains($this->searchWords())
+            ->withMembers()
             ->withUnreadCount($actor);
 
-        return new FinishedPage($this->inboxes->paginate(self::PAGE_SIZE, $filters));
+        $page = $this->inboxes->paginate(self::PAGE_SIZE, $filters);
+
+        $this->agents = $this->agentMarks->marksOf(new Collection($page->items()));
+
+        return new FinishedPage($page);
     }
 
     /**
@@ -84,11 +105,11 @@ abstract class ChatsPageLayout extends ListPageLayout
     #[Override]
     final protected function resultReloadSignals(): array
     {
-        return [InboxEvent::class, MessageEvent::class];
+        return [AgentEvent::class, DriverRunEvent::class, InboxEvent::class, MessageEvent::class, PresenceEvent::class];
     }
 
     /**
-     * Draws an inbox as a chat list item with its label and how many of its messages the viewer has not read.
+     * Draws an inbox as a chat list item with its label, its agent and how many of its messages the viewer has not read.
      *
      * @param  InboxContract  $record
      * @return ChatListItemData
@@ -102,6 +123,7 @@ abstract class ChatsPageLayout extends ListPageLayout
             'key' => $record->id,
             'label' => $record->label,
             'count' => $record->unreadCount(),
+            'agent' => Option::fromArraysValue($this->agents, $record->id),
             'href' => $href,
         ]);
 

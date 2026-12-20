@@ -65,7 +65,7 @@ abstract class NotificationsPageLayout extends ListPageLayout
     {
         $readAll = PageActionData::post(__('notifications.actions.label'), route('notifications.unread.update'));
 
-        return PageActionSetData::withPrimary($readAll);
+        return PageActionSetData::onlyMenu([$readAll]);
     }
 
     #[Override]

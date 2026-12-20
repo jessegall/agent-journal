@@ -18,6 +18,7 @@ const props = withDefaults(
         label: string;
         size?: "lg" | "md" | "sm" | "xs";
         dense?: boolean;
+        round?: boolean;
         pressed?: boolean;
         disabled?: boolean;
         haspopup?: "menu" | "dialog";
@@ -31,6 +32,7 @@ const props = withDefaults(
     {
         size: "md",
         dense: false,
+        round: false,
         pressed: undefined,
         disabled: false,
         haspopup: undefined,
@@ -53,7 +55,7 @@ const hasTooltip = computed(() => !props.busy && (props.tooltip ?? props.icon !=
 const shownIconSize = computed(() => {
     if (props.iconSize !== undefined) return props.iconSize;
 
-    if (props.size === "lg") return 24;
+    if (props.size === "lg") return 16;
 
     return props.size === "xs" || props.dense ? "sm" : "md";
 });
@@ -85,8 +87,9 @@ const PlainSlot = (
                 :aria-expanded="expanded"
                 :pending="busy"
                 :disabled="disabled"
-                class="relative inline-flex shrink-0 items-center justify-center rounded-control transition-colors duration-(--duration-hover) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus disabled:pointer-events-none disabled:opacity-40"
+                class="relative inline-flex shrink-0 items-center justify-center transition-colors aria-expanded:bg-sel aria-expanded:text-text duration-(--duration-hover) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus disabled:pointer-events-none disabled:opacity-40"
                 :class="[
+                    round ? 'rounded-full' : 'rounded-control',
                     {
                         lg: `size-7 pointer-coarse:before:absolute pointer-coarse:before:-inset-2 pointer-coarse:before:content-['']`,
                         md: 'size-6.5',

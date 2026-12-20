@@ -41,8 +41,8 @@ final class MenuReplyData extends JournalData
     }
 
     /**
-     * The reply with the groups of the page's menu below the menu's own and above its delete, which stays last; a menu
-     * that cannot be shown stays so.
+     * The reply with the page's menu behind one item, below the menu's own and above its delete, which stays last; a
+     * menu that cannot be shown stays so.
      */
     public function withPageMenu(MenuData $page): self
     {
@@ -50,11 +50,8 @@ final class MenuReplyData extends JournalData
             return $this;
         }
 
-        $withPage = $this->menu->get();
-
-        foreach ($page->groups as $group) {
-            $withPage = $withPage->withGroup($group);
-        }
+        $pageGroup = $page->asSubmenu(__('core.app_context.shell_menu.open_page'));
+        $withPage = $this->menu->get()->withGroup($pageGroup);
 
         $forms = [...$this->menu->get()->forms, ...$page->forms];
 

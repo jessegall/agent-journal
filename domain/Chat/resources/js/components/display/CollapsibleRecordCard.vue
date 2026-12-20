@@ -50,7 +50,7 @@ const toggleLabel = computed(() => `${props.card.label}: ${props.card.title}, ${
 
 // ----------[ Watchers ]----------
 
-watch(() => `${props.card.mark}:${props.card.badge.label}`, wash);
+watch(() => `${props.card.iconStatus}:${props.card.badge.label}`, wash);
 
 // ----------[ Methods ]----------
 

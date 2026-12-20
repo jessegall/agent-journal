@@ -17,7 +17,7 @@ const card: RecordCardData = {
     status: "open",
     href: "/notes/1/terminal",
     contextMenu: null,
-    mark: "busy",
+    iconStatus: "working",
 };
 
 describe("CollapsibleRecordCard", () => {
@@ -40,7 +40,7 @@ describe("CollapsibleRecordCard", () => {
 
         expect(shown.find(".record-card-wash").exists()).toBe(false);
 
-        await shown.setProps({ card: { ...card, mark: "done", badge: { label: "Succeeded", tone: "good" } } });
+        await shown.setProps({ card: { ...card, iconStatus: "done", badge: { label: "Succeeded", tone: "good" } } });
 
         expect(shown.get(".record-card-wash").classes()).toContain("bg-tone-good");
     });

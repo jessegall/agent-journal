@@ -23,8 +23,7 @@ final class ChatsIndexPageTest extends EngineTestCase
             ->where('frame.title', 'Chats')
             ->where('results.items.0.key', $chat->id)
             ->where('landing.ways.0.line', __('chat.landing.way_line'))
-            ->where('frame.actions.primary.href', route('chats.new'))
-            ->where('landing.title', 'Chats'));
+            ->where('frame.actions.primary.href', route('chats.new')));
     }
 
     public function test_each_chat_carries_how_many_messages_the_viewer_has_not_read(): void

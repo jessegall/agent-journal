@@ -56,6 +56,7 @@ return [
     'app_context.shell_menu.failed' => 'Could not load actions.',
     'app_context.shell_menu.label' => 'Actions',
     'app_context.shell_menu.loading' => 'Loading…',
+    'app_context.shell_menu.open_page' => 'This page',
     'app_context.shell_menu.more_actions_for' => 'More actions for :subject',
     'app_context.shell_menu.unavailable' => 'This item is no longer available.',
 
@@ -294,7 +295,12 @@ return [
     'frontend.dialog.reading.try_again' => 'Try again',
     'frontend.dialog.root.close_a_dialog_menu' => 'Close a dialog, menu or list',
     'frontend.dialog.sheet.close' => 'Close',
+    'frontend.display.agent_state.failed' => 'Failed',
+    'frontend.display.agent_state.idle' => 'Idle',
+    'frontend.display.agent_state.offline' => 'Offline',
+    'frontend.display.agent_state.starting' => 'Starting',
     'frontend.display.agent_state.waiting_on_you' => 'Waiting on you',
+    'frontend.display.agent_state.working' => 'Working',
     'frontend.display.copyable_text.copied' => 'Copied',
     'frontend.display.copyable_text.copy' => 'Copy',
     'frontend.display.terminal_command.title' => 'Terminal',
@@ -322,7 +328,6 @@ return [
     'frontend.list.box.choose_the_active_item' => 'Select item',
     'frontend.list.box.menus_and_lists' => 'Menus and lists',
     'frontend.list.box.move_between_items' => 'Move between items',
-    'frontend.list.page_views.views' => 'Views',
     'frontend.list.pager.first' => 'First',
     'frontend.list.pager.last' => 'Last',
     'frontend.list.pager.next' => 'Next',
@@ -358,6 +363,7 @@ return [
     'frontend.use_shell_overlays.anywhere' => 'Anywhere',
     'frontend.use_shell_overlays.every_command_page_and' => 'Commands, pages and items',
     'frontend.use_shell_overlays.open_this_help' => 'Open this help',
+    'frontend.list.page_header.close_search' => 'Close search',
 
     // ----------[ Http ]----------
 
@@ -386,6 +392,10 @@ return [
 
     // ----------[ List ]----------
 
+    'list.filter_menu.filter' => 'Filter',
+    'list.filter_menu.is_on' => 'The filter :filter is on.',
+    'list.filter_menu.none_here' => 'No :lower_title here',
+    'list.filter_menu.remove' => 'Remove filter',
     'list.list_search.clear_label' => 'Clear search',
     'list.list_search.label' => 'Search :lower_title',
     'list.list_search.no_match' => 'No :lower_title match',

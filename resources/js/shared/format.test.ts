@@ -10,7 +10,9 @@ it("writes a moment in the viewer's own zone", () => {
 it("writes a moment with its seconds when asked", () => {
     const at = "2026-11-03T12:19:07+00:00";
 
-    expect(dateTime(at, true)).toBe(new Date(at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "medium" }));
+    expect(dateTime(at, true)).toBe(
+        new Date(at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "medium" }),
+    );
 });
 
 it("writes how long something ran in the largest unit that keeps it short", () => {

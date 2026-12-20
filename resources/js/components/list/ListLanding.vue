@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import TitledSection from "@components/display/TitledSection.vue";
-import ReaderLines from "@components/reader/ReaderLines.vue";
+import LandingLines from "@components/list/LandingLines.vue";
 import WayCards from "@components/list/WayCards.vue";
 import type { ListLandingData } from "@/generated/types/core";
 
 /**
- * What shows beside a list while none of its records is chosen: its title with a line of counts, a card for
- * every way to add, then what needs you, what runs now and what changed.
+ * What shows beside a list while none of its records is chosen: a line of counts, a card for every way to add, then
+ * what needs you, what runs now and what changed. Its empty bar carries on the line of the list's header.
  */
 
 // ----------[ Setup ]----------
@@ -17,22 +16,18 @@ defineProps<{
 </script>
 
 <template>
-    <section class="flex flex-col gap-6.5 pt-5 pb-7" data-list-landing>
-        <div class="flex flex-col gap-3 px-6">
-            <div class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-                <h2 class="text-reader font-semibold text-text">{{ landing.title }}</h2>
-                <template v-if="landing.line">
-                    <span class="text-field text-text-3" data-list-landing-line>{{ landing.line }}</span>
-                </template>
-            </div>
+    <section class="flex min-h-full flex-col" data-list-landing>
+        <div class="h-11 flex-none border-b border-line" />
+        <div class="flex flex-col gap-5 px-6 py-5">
+            <template v-if="landing.line">
+                <p class="text-body text-text-3 tabular-nums" data-list-landing-line>{{ landing.line }}</p>
+            </template>
             <template v-if="landing.ways.length > 0">
                 <WayCards :ways="landing.ways" />
             </template>
+            <template v-for="section in landing.sections" :key="section.title">
+                <LandingLines :section="section" />
+            </template>
         </div>
-        <template v-for="section in landing.sections" :key="section.title">
-            <TitledSection :title="section.title" :level="3" :count="section.count" compact is-inset>
-                <ReaderLines :lines="section.lines" is-inset />
-            </TitledSection>
-        </template>
     </section>
 </template>

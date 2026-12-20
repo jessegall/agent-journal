@@ -1,22 +1,28 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import Icon, { type IconName } from "@components/icon/Icon.vue";
-import IconStatusMark from "@components/icon/IconStatusMark.vue";
-import type { IconMark } from "@/generated/types/core";
+import IconCornerMark from "@components/icon/IconCornerMark.vue";
+import type { IconStatus } from "@/generated/types/core";
 
 /**
- * The icon a list row or a card leads with, in its square tile, with the state as a small round mark on its corner,
- * named for a screen reader; small on a card's line.
+ * The icon a list item or a card leads with, in its square tile: its form shows the record's state, and a mark on the
+ * corner says that somebody is needed or that it failed; small on a card's line.
  */
 
 // ----------[ Setup ]----------
 
-defineProps<{
-    name: IconName;
-    mark?: IconMark | null;
-    markLabel?: string;
+const props = defineProps<{
+    name?: IconName;
+    state?: IconStatus | null;
+    stateLabel?: string;
     tone?: "danger";
     size?: "sm";
 }>();
+
+// ----------[ Computed ]----------
+
+const hasFailed = computed(() => props.state === "failed");
+const hasCornerMark = computed(() => hasFailed.value || props.state === "waiting" || props.state === "testing");
 </script>
 
 <template>
@@ -27,9 +33,11 @@ defineProps<{
             size === 'sm' ? 'size-[22px] rounded-md' : 'size-8 rounded-field border',
         ]"
     >
-        <Icon :name="name" :size="size === 'sm' ? 13 : 16" />
-        <template v-if="mark">
-            <IconStatusMark :status="mark" :label="markLabel" data-row-mark />
+        <slot>
+            <template v-if="name"><Icon :name="name" :size="size === 'sm' ? 13 : 16" :state="state" /></template>
+        </slot>
+        <template v-if="hasCornerMark">
+            <IconCornerMark :has-failed="hasFailed" :label="stateLabel" />
         </template>
     </span>
 </template>

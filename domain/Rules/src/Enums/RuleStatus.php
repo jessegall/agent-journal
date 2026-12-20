@@ -6,6 +6,7 @@ namespace Domain\Rules\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Engine\Domains\Concerns\StaysEnded;
+use App\Http\Enums\IconStatus;
 use App\Http\Enums\StateTone;
 
 /**
@@ -29,6 +30,18 @@ enum RuleStatus: string
             self::Proposed => __('rules.status.label.proposed'),
             self::Active => __('rules.status.label.active'),
             self::Refused => __('rules.status.label.denied'),
+        };
+    }
+
+    /**
+     * The state the rule's icon shows.
+     */
+    public function iconStatus(): IconStatus
+    {
+        return match ($this) {
+            self::Proposed => IconStatus::Waiting,
+            self::Active => IconStatus::Open,
+            self::Refused => IconStatus::Cancelled,
         };
     }
 

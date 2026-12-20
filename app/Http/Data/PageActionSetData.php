@@ -74,6 +74,17 @@ final class PageActionSetData extends JournalData
     }
 
     /**
+     * Actions that stand only in the page's menu, as the page adds nothing itself.
+     *
+     * @param  list<PageActionData>  $actions
+     * @return self
+     */
+    public static function onlyMenu(array $actions): self
+    {
+        return new self(Optional::create(), $actions, Optional::create());
+    }
+
+    /**
      * The actions as groups of a menu: the primary one with its options, the ones beside it, and those of the menu.
      *
      * @return list<MenuGroupData>

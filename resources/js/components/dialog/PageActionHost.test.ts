@@ -119,7 +119,9 @@ describe("PageActionHost", () => {
     });
 
     it("says below what it asks what a confirmed action does", async () => {
-        await draw({ confirm: "Delete this rule?", confirmLine: "It is gone for good." }).get("button").trigger("click");
+        await draw({ confirm: "Delete this rule?", confirmLine: "It is gone for good." })
+            .get("button")
+            .trigger("click");
 
         const dialog = document.querySelector("[role=alertdialog]");
 

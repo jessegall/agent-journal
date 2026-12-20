@@ -96,6 +96,7 @@ export const shell: ShellData = {
     },
     menu: {
         label: "Actions",
+        openPage: "This page",
         moreActionsFor: "More actions for :subject",
         loading: "Reading the actions…",
         empty: "No actions here",

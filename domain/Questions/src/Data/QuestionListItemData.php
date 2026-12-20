@@ -27,6 +27,8 @@ final class QuestionListItemData extends ListPageItemData
 
         $label = __('questions.list_item.from_question.label', $values);
 
-        return self::of($question->id, $label, Icon::Speech, $href)->withLine($question->status->label());
+        $item = self::of($question->id, $label, Icon::Speech, $href)->withLine($question->status->label());
+
+        return $item->withIconStatus($question->status->iconStatus(), $question->status->label());
     }
 }

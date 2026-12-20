@@ -33,8 +33,9 @@ const rows: ListPageItemData[] = [
         line: "Talks with you",
         href: "/agents/first",
         icon: "agents",
-        mark: null,
-        markLabel: null,
+        iconStatus: null,
+        iconStatusLabel: null,
+        isUnread: false,
         contextMenu: null,
         actions: [],
     },
@@ -44,8 +45,9 @@ const rows: ListPageItemData[] = [
         line: "Reads only",
         href: "/agents/second",
         icon: "agents",
-        mark: "failed",
-        markLabel: "Failed",
+        iconStatus: "failed",
+        iconStatusLabel: "Failed",
+        isUnread: false,
         contextMenu: null,
         actions: [],
     },
@@ -56,13 +58,17 @@ const notices = {
 } as const;
 
 const landing: ListLandingData = {
-    title: "Agents",
     ways: [],
     sections: [{ title: "Working now", lines: [{ text: "Ada" }], count: 1 }],
 };
 
+const FILTERS = [
+    { label: "All", href: "/agents", isCurrent: true },
+    { label: "Mine", href: "/agents?filter=mine", isCurrent: false },
+];
+
 describe("ListPageLayout", () => {
-    it("draws the layout a page object sends: rows with icon, mark and line, actions, views and filters", async () => {
+    it("draws the layout a page object sends: rows with icon, mark and line, actions and filters", async () => {
         const props = listPageLayout({
             title: "Agents",
             items: [...rows],
@@ -124,8 +130,7 @@ describe("ListPageLayout", () => {
                     ],
                 },
             },
-            views: [{ label: "Agents", href: "/agents", isCurrent: true }],
-            filters: [{ label: "Mine", href: "/agents?filter=mine", isCurrent: false }],
+            filters: FILTERS,
             dialogs: [
                 {
                     dialog: { key: "agent" },
@@ -144,19 +149,16 @@ describe("ListPageLayout", () => {
         const drawn = view.findAll("[data-list-page-row]");
         expect(drawn.map((row) => row.attributes("href"))).toEqual(["/agents/first", "/rows"]);
         expect(drawn[0]?.text()).toContain("Talks with you");
-        expect(drawn[1]?.get("[data-row-mark]").attributes("aria-label")).toBe("Failed");
+        expect(drawn[1]?.get("[data-icon-corner]").attributes("aria-label")).toBe("Failed");
         expect(view.get("[data-list-landing]").text()).toContain("Working now");
 
         await view.get("[data-page-primary-options] button").trigger("click");
+        await view.get("[data-page-primary-options] [role='menuitem']").trigger("click");
         // The frame holds no form named agent, but declares a dialog of that name.
         await vi.dynamicImportSettled();
         await flushPromises();
         expect(view.text()).toContain("A new agent");
-        expect(view.find("[data-page-menu]").exists()).toBe(true);
         expect(view.find("[data-page-primary-options]").exists()).toBe(true);
-        expect(view.get("[data-page-views] [aria-selected='true']").text()).toBe("Agents");
-        await view.get("[data-page-filters] button").trigger("click");
-        expect(visits).toContain("/agents?filter=mine");
         view.unmount();
     });
 
@@ -206,7 +208,7 @@ describe("ListPageLayout", () => {
         expect(view.find("[data-list-landing]").exists()).toBe(false);
     });
 
-    it("shows no start panel and no header beside a list that has no records at all", () => {
+    it("shows no start panel and no search beside a list that has no records at all", () => {
         const search = {
             label: "Search agents",
             words: "",
@@ -220,10 +222,10 @@ describe("ListPageLayout", () => {
         });
 
         expect(view.find("[data-list-landing]").exists()).toBe(false);
-        expect(view.find("h1").exists()).toBe(false);
+        expect(view.get("h1").text()).toBe("Rows");
         expect(view.get("[data-list-page-empty-place]").classes()).toContain("items-center");
         expect(view.get("[data-list-page-empty]").text()).toContain("No agents");
-        expect(view.find("input[type=search]").exists()).toBe(false);
+        expect(view.find('button[aria-label="Search agents"]').exists()).toBe(false);
     });
 
     it("shows the page's note also when there is nothing to list", () => {
@@ -237,14 +239,14 @@ describe("ListPageLayout", () => {
 
     it("draws the named component beside an empty list, with the page's own props", async () => {
         const slotComponent = { owner: null, path: "components/list/ListLanding" };
-        const pageProps = { landing: { ...landing, title: "Review" } };
+        const pageProps = { landing: { ...landing, line: "3 to review" } };
         const view = mount(hosted(ListPage), {
             props: { ...listPageLayout({ ...notices, isBlank: true, slotComponent }), pageProps },
         });
         await vi.dynamicImportSettled();
         await flushPromises();
 
-        expect(view.get("[data-list-landing]").text()).toContain("Review");
+        expect(view.get("[data-list-landing]").text()).toContain("3 to review");
         expect(view.find("[data-list-page-empty]").exists()).toBe(true);
     });
 
@@ -324,10 +326,14 @@ describe("ListPageLayout", () => {
     });
 
     it("reloads the results and the filters when a filter is chosen", async () => {
-        const filters = [{ label: "Mine", href: "/agents?filter=mine", isCurrent: false }];
-        const view = mount(hosted(ListPage), { props: listPageLayout({ ...notices, items: [...rows], filters }) });
+        const view = mount(hosted(ListPage), {
+            props: listPageLayout({ ...notices, items: [...rows], filters: FILTERS }),
+        });
 
         await view.get("[data-page-filters] button").trigger("click");
+        await view.findAll("[data-page-filters] [role='menuitemradio']")[1]!.trigger("click");
+
+        expect(visits).toContain("/agents?filter=mine");
         expect(visitOptions.at(-1)?.only).toEqual(["results", "filters"]);
     });
 
@@ -421,7 +427,7 @@ describe("ListPageLayout search", () => {
             slotComponent: { owner: null, path: "components/feedback/EmptyState" },
         });
         const view = mount(hosted(ListPage), { props });
-        const pageMark = view.get("[data-list-page] [data-context-menu^='instance/']");
+        const pageMark = view.get("[data-list-pane] [scroll-region] [data-context-menu^='instance/']");
 
         expect(pageMark.find("[data-list-page-row]").attributes("data-context-menu")).toBe("record/note:1");
         expect(view.find("[data-reader] [data-context-menu^='instance/']").exists()).toBe(false);

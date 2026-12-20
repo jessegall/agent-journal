@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Domain\Projects\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
+use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
-use App\Http\Enums\IconMark;
+use App\Http\Enums\IconStatus;
 use App\Http\Enums\StateTone;
 
 /**
@@ -41,13 +42,13 @@ enum ProjectLinkStatus: string
     }
 
     /**
-     * The project's row with the mark of its link on its icon.
+     * The project's item with the icon of a machine, which waits while no folder is linked yet.
      */
-    public function markOn(ListPageItemData $item): ListPageItemData
+    public function showOn(ListPageItemData $item): ListPageItemData
     {
         return match ($this) {
-            self::Waiting => $item->withMark(IconMark::Busy, $this->label()),
-            self::Linked => $item->withMark(IconMark::Local, $this->label()),
+            self::Waiting => $item->withIcon(Icon::Laptop)->withIconStatus(IconStatus::Waiting, $this->label()),
+            self::Linked => $item->withIcon(Icon::Laptop),
         };
     }
 }
