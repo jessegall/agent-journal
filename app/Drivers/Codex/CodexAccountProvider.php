@@ -11,6 +11,7 @@ use App\Engine\Drivers\Accounts\Data\AccountSignInData;
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
 use App\Engine\Drivers\Accounts\Dto\InstructionFileFormat;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Contracts;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\Data\DriverMarkData;
@@ -199,6 +200,15 @@ final readonly class CodexAccountProvider extends AccountProvider
     public function lowestEffort(): DriverEffort
     {
         return Effort::Low;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function disposableProgram(): Contracts\DisposableProgram
+    {
+        return new DisposableProgram();
     }
 
     /**

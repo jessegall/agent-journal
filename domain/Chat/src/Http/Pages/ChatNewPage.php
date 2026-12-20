@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\Events\LinkEvent;
 use App\Engine\Records\RecordReference;
@@ -22,14 +21,12 @@ use App\Http\Screens\Contracts\Screen;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\LocalProjectStartData;
 use Domain\Chat\Data\NewChatFormData;
-use Domain\Chat\Data\NewChatNameData;
 use Domain\Chat\Data\ProjectChoiceData;
 use Domain\Chat\Http\Requests\NewChatRequest;
 use Domain\Chat\Support\ProjectChoiceReader;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Profiles\Contracts\ProfileContract;
 use Domain\Profiles\Contracts\ProfilesApi;
@@ -237,52 +234,8 @@ final class ChatNewPage extends PageObject implements Screen
             ->startedChatHref($this->startedChatHrefOf($localStarts))
             ->startCommandLine(__('chat.pages.new.form_of.start_command_line'))
             ->url($url)
-            ->chatNames($this->chatNamesOf($projects))
             ->moreWaysLabel(__('chat.pages.new.form_of.other_ways_label'))
             ->build();
-    }
-
-    /**
-     * The name a new chat gets in each project and in none, numbered past the names of the viewer's chats.
-     *
-     * @param  list<ProjectChoiceData>  $projects
-     * @return list<NewChatNameData>
-     */
-    private function chatNamesOf(array $projects): array
-    {
-        $chats = $this->inboxes->findMany(InboxFilters::forActor($this->current->actor()));
-        $taken = $chats->map(self::labelOf(...))->values()->all();
-        $placeholder = __('chat.pages.new.form_of.name_placeholder');
-        $openable = array_filter($projects, static fn (ProjectChoiceData $choice): bool => $choice->isProject());
-
-        $projectNames = array_map(
-            self::projectChatNameOf(?, $taken),
-            $openable,
-        );
-
-        return [NewChatNameData::firstFree($placeholder, $taken), ...array_values($projectNames)];
-    }
-
-    /**
-     * The name of the viewer's chat.
-     */
-    private static function labelOf(InboxContract $inbox): string
-    {
-        return $inbox->label;
-    }
-
-    /**
-     * The name a new chat gets in the project.
-     *
-     * @param  ProjectChoiceData  $choice
-     * @param  list<string>  $taken
-     * @return NewChatNameData
-     */
-    private static function projectChatNameOf(ProjectChoiceData $choice, array $taken): NewChatNameData
-    {
-        $project = new Some($choice->option->value);
-
-        return NewChatNameData::firstFree($choice->option->label, $taken, $project);
     }
 
     /**

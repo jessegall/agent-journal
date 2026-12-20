@@ -141,6 +141,7 @@ return [
     'drivers.codex.account.tool_labels.shell' => 'Ran a command',
     'drivers.codex.account.tool_labels.spawn_agent' => 'Started a subagent',
     'drivers.terminal_settings_note' => 'Change the model or effort in your terminal with /model or /effort.',
+    'drivers.disposable_agent.instruction' => 'Reply to the question with JSON in its reply schema, and nothing else.',
 
     // ----------[ Engine ]----------
 
@@ -217,6 +218,15 @@ return [
     'engine.settings.data.reset_label' => 'Reset to :default',
     'engine.settings.declaration.off' => 'off',
     'engine.settings.declaration.on' => 'on',
+    'engine.settings.group.disposable_agents.label' => 'Disposable agents',
+    'engine.settings.group.disposable_agents.line' => 'Agents used for quick questions.',
+    'engine.drivers.disposable_agents.settings.account' => 'Account',
+    'engine.drivers.disposable_agents.settings.account_line' => 'The account to use first.',
+    'engine.drivers.disposable_agents.settings.model' => 'Model',
+    'engine.drivers.disposable_agents.settings.model_line' => 'Automatic takes the cheapest model.',
+    'engine.drivers.disposable_agents.settings.effort' => 'Effort',
+    'engine.drivers.disposable_agents.settings.effort_line' => 'Automatic takes the lowest effort.',
+    'engine.drivers.disposable_agents.settings.automatic' => 'Automatic',
     'engine.settings.declaration_registry.engine_settings.clear_build_cache' => 'Clear build cache after updates',
     'engine.settings.declaration_registry.engine_settings.clear_build_cache_description' => 'Frees disk space after each update; the next update takes longer.',
     'engine.settings.declaration_registry.engine_settings.update_automatically' => 'Update automatically',

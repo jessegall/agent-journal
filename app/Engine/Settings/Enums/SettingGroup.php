@@ -20,6 +20,7 @@ enum SettingGroup: string
     case RequestLog = 'request-log';
     case Services = 'services';
     case Domain = 'domain';
+    case DisposableAgents = 'disposable-agents';
 
     /**
      * Whether the setting shows in this group.
@@ -39,6 +40,7 @@ enum SettingGroup: string
             self::RequestLog => __('core.engine.settings.group.request_log.label'),
             self::Services => __('core.engine.settings.group.services.label'),
             self::Domain => __('core.engine.settings.group.domain.label'),
+            self::DisposableAgents => __('core.engine.settings.group.disposable_agents.label'),
         };
     }
 
@@ -52,6 +54,7 @@ enum SettingGroup: string
             self::RequestLog => __('core.engine.settings.group.request_log.line'),
             self::Services => __('core.engine.settings.group.services.line'),
             self::Domain => __('core.engine.settings.group.domain.line'),
+            self::DisposableAgents => __('core.engine.settings.group.disposable_agents.line'),
         };
     }
 }

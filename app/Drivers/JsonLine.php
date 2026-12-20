@@ -40,6 +40,19 @@ final readonly class JsonLine
     }
 
     /**
+     * The lines of the printed text that hold JSON.
+     *
+     * @param  string  $printed
+     * @return list<self>
+     */
+    public static function linesOf(string $printed): array
+    {
+        $lines = array_filter(explode("\n", $printed), json_validate(...));
+
+        return array_map(self::fromText(...), array_values($lines));
+    }
+
+    /**
      * Makes a line from an already decoded value.
      *
      * @param  array<array-key, mixed>  $value
@@ -137,6 +150,19 @@ final readonly class JsonLine
         $texts = array_filter($value, is_string(...));
 
         return array_values($texts);
+    }
+
+    /**
+     * The values of the object at this path; none when there is no object there.
+     *
+     * @param  string  ...$path
+     * @return Option<array<array-key, mixed>>
+     */
+    public function values(string ...$path): Option
+    {
+        $value = $this->at($path);
+
+        return Option::when(is_array($value), $value);
     }
 
     /**

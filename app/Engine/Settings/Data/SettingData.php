@@ -10,6 +10,7 @@ use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\Enums\SettingType;
 use App\Engine\Settings\SettingDeclaration;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -38,6 +39,7 @@ final class SettingData extends JournalData
      * @param  string  $defaultText
      * @param  Option<string>  $unit
      * @param  bool  $isChanged
+     * @param  list<SettingChoiceData>  $choices
      */
     public function __construct(
         public readonly string $key,
@@ -50,6 +52,8 @@ final class SettingData extends JournalData
         public readonly string $defaultText,
         public readonly Option $unit,
         public readonly bool $isChanged,
+        #[DataCollectionOf(SettingChoiceData::class)]
+        public readonly array $choices,
     ) {}
 
     /**
@@ -73,6 +77,7 @@ final class SettingData extends JournalData
             $declaration->defaultText(),
             $declaration->unit,
             $isChanged,
+            $declaration->currentChoices(),
         );
     }
 }

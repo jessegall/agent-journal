@@ -352,17 +352,6 @@ final class NewChatFormDataBuilding extends ValueBuilding
     }
 
     /**
-     * The builder with the chat names set.
-     *
-     * @param  array<mixed>  $chatNames
-     * @return self
-     */
-    public function chatNames(array $chatNames): self
-    {
-        return $this->with('chatNames', $chatNames);
-    }
-
-    /**
      * The builder with the more ways label set.
      *
      * @param  string  $moreWaysLabel

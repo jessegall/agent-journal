@@ -26,7 +26,7 @@ final class CreateChatRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'label' => ['required', 'string', 'max:120'],
+            'label' => ['nullable', 'string', 'max:120'],
             'account' => ['required', 'string'],
             'model' => ['required', 'string', 'max:64'],
             'effort' => ['required', 'string', 'max:16'],
@@ -37,12 +37,12 @@ final class CreateChatRequest extends FormRequest
     }
 
     /**
-     * The new chat's name, and the model and effort its agent runs on.
+     * The new chat's name, which its first message gives when none is sent, and the model and effort its agent runs on.
      */
     public function chat(): CreateChatData
     {
         return CreateChatData::new(
-            $this->string('label')->toString(),
+            $this->optionalString('label')->getOrElse(__('chat.unnamed')),
             $this->string('model')->toString(),
             $this->string('effort')->toString(),
             $this->optionalString('folder'),

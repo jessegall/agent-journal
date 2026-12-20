@@ -11,7 +11,9 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
+use App\Engine\Settings\Data\SettingChoiceData;
 use App\Engine\Settings\Enums\SettingGroup;
+use App\Engine\Settings\Enums\SettingType;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
 use Override;
@@ -108,7 +110,26 @@ final readonly class TestDomain implements Domain, ExtensionProvider
                 'Box',
                 'text',
             ),
+            new SettingDeclaration(
+                'boxes.size',
+                'Box size',
+                'How big a new box is.',
+                SettingGroup::Domain,
+                SettingType::Choice,
+                'small',
+                choices: self::sizes(...),
+            ),
         ];
+    }
+
+    /**
+     * The sizes a box can have.
+     *
+     * @return list<SettingChoiceData>
+     */
+    private static function sizes(): array
+    {
+        return [SettingChoiceData::of('small', 'Small'), SettingChoiceData::of('large', 'Large')];
     }
 
     #[Override]

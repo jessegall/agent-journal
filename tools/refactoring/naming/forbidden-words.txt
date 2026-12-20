@@ -246,3 +246,4 @@ allow:inferrer app/Engine/Data/
 allow:deprecated Architecture/
 allow:deprecated Support/ScanCache/
 name:judge	say what it does: a classifier, a validator or a predicate (owner 73107)
+allow:ask with:disposable

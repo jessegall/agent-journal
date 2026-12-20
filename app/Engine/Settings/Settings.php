@@ -51,13 +51,9 @@ final readonly class Settings implements Contracts\Settings
     }
 
     /**
-     * The value of a setting that holds text, its default when none is stored.
-     *
-     * @param  string  $key
-     * @return string
-     *
-     * @throws SettingRefused when the setting holds no text
+     * {@inheritDoc}
      */
+    #[Override]
     public function textOf(string $key): string
     {
         $value = $this->valueOf($key);

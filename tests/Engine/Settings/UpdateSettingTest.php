@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Engine\Settings;
 
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
+use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Settings\Events\SettingUpdated;
 use App\Engine\Settings\Exceptions\SettingRefused;
 use App\Engine\Settings\Models\SettingValue;
@@ -32,6 +33,20 @@ final class UpdateSettingTest extends TestDomainTestCase
         $this->expectException(SettingRefused::class);
 
         $this->dispatch(new UpdateSettingCommand('nothing.here', 'x'));
+    }
+
+    public function test_a_choice_is_one_of_its_values(): void
+    {
+        $this->actor();
+
+        $this->dispatch(new UpdateSettingCommand('boxes.size', 'large'));
+
+        $this->assertSame('large', $this->app->make(Settings::class)->textOf('boxes.size'));
+
+        $this->assertThrows(
+            fn () => $this->dispatch(new UpdateSettingCommand('boxes.size', 'endless')),
+            SettingRefused::class,
+        );
     }
 
     public function test_a_value_of_the_wrong_type_is_refused(): void

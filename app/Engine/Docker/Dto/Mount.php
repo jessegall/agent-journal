@@ -32,6 +32,11 @@ final class Mount extends JournalDto
      */
     public const string INSTRUCTIONS_FOLDER = '/journal/instructions';
 
+    /**
+     * Where a disposable agent's container sees its prompt.
+     */
+    public const string PROMPT_FOLDER = '/prompt';
+
     public readonly MountType $type;
 
     /**

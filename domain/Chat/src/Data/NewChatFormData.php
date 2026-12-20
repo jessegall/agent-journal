@@ -50,7 +50,6 @@ final class NewChatFormData extends JournalData
      *                                           page opens by itself
      * @param  string  $startCommandLine  what to do with the command that starts a chat in a project on the user's machine
      * @param  string  $url
-     * @param  list<NewChatNameData>  $chatNames
      * @param  string  $moreWaysLabel
      */
     public function __construct(
@@ -86,8 +85,6 @@ final class NewChatFormData extends JournalData
         public readonly Option $startedChatHref,
         public readonly string $startCommandLine,
         public readonly string $url,
-        #[DataCollectionOf(NewChatNameData::class)]
-        public readonly array $chatNames,
         public readonly string $moreWaysLabel,
     ) {}
 }

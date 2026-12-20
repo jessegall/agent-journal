@@ -1622,6 +1622,7 @@ readonly key: string,
 readonly createdAt: string,
 readonly updatedAt: string,
 };
+export type Reply = object;
 export type ReportedConfig = {
 readonly image: string,
 readonly command: string[],
@@ -1872,6 +1873,10 @@ hasTopBar: boolean,
 export type SessionVersionData = {
 readonly version: number,
 };
+export type SettingChoiceData = {
+readonly value: string,
+readonly label: string,
+};
 export type SettingData = {
 resetLabel: string,
 readonly key: string,
@@ -1884,14 +1889,16 @@ readonly default: string | number | boolean | number[],
 readonly defaultText: string,
 readonly unit: string | null,
 readonly isChanged: boolean,
+readonly choices: SettingChoiceData[],
 };
-export type SettingGroup = 'system' | 'request-log' | 'services' | 'domain';
+export type SettingGroup = 'system' | 'request-log' | 'services' | 'domain' | 'disposable-agents';
 export type SettingGroupData = {
 readonly key: string,
 readonly title: string,
 readonly line: string,
 readonly settings: SettingData[],
 readonly settingsLabel: string | null,
+readonly groups: SettingGroupData[],
 };
 export type SettingGroupPageLayout = {
 title: string,
@@ -1917,7 +1924,7 @@ readonly href: string,
 readonly settings: SettingData[],
 readonly domainSwitch?: DomainSwitchData,
 };
-export type SettingType = 'text' | 'number' | 'switch' | 'list';
+export type SettingType = 'text' | 'number' | 'switch' | 'list' | 'choice';
 export type SettingValueResource = {
 readonly id: string,
 readonly key: string,
@@ -2076,6 +2083,9 @@ readonly at: string,
 export type SimpleCommandNode = {
 readonly segment: CommandSegment,
 readonly substitutions: CommandListNode[],
+};
+export type SimpleReply = {
+answer: string,
 };
 export type SourceImage = {
 readonly key: string,

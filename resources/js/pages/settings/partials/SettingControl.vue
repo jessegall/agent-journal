@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import SettingItem from "@components/display/SettingItem.vue";
 import ChipInput from "@components/form/ChipInput.vue";
+import Select from "@components/form/Select.vue";
 import Toggle from "@components/form/Toggle.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import type { SettingData } from "@/generated/types/core";
@@ -33,15 +34,19 @@ const isRefused = computed(() => error.value !== null);
 const items = computed(() => (Array.isArray(props.setting.value) ? props.setting.value.map(String) : []));
 
 const control = computed(() => {
-    if (props.setting.type === "switch") return "switch";
+    const { type } = props.setting;
 
-    return props.setting.type === "list" ? "list" : "field";
+    return type === "number" || type === "text" ? "field" : type;
 });
 
 // ----------[ Methods ]----------
 
 function flip(isOn: boolean): void {
     save(isOn ? "1" : "0");
+}
+
+function choose(value: string | null): void {
+    if (value) save(value);
 }
 
 function addItem(text: string): void {
@@ -87,6 +92,16 @@ function removeItem(position: number): void {
                             @add="addItem"
                             @remove="removeItem"
                             @type="clearError"
+                        />
+                    </template>
+                    <template #choice>
+                        <Select
+                            narrow
+                            :aria-label="setting.label"
+                            :options="setting.choices"
+                            :model-value="String(setting.value)"
+                            :invalid="isRefused"
+                            @update:model-value="choose"
                         />
                     </template>
                     <template #field>

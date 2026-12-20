@@ -11,6 +11,7 @@ use App\Engine\Drivers\Accounts\Data\AccountSignInData;
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
 use App\Engine\Drivers\Accounts\Dto\InstructionFileFormat;
 use App\Engine\Drivers\Accounts\Exceptions\DriverSettingRefused;
+use App\Engine\Drivers\Contracts\DisposableProgram;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
@@ -170,6 +171,11 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
      * The least the provider's agent may think.
      */
     abstract public function lowestEffort(): DriverEffort;
+
+    /**
+     * How the provider's program replies to one prompt as a disposable agent.
+     */
+    abstract public function disposableProgram(): DisposableProgram;
 
     /**
      * The ways a user signs in to the provider: its own login first, then its pasted secret.

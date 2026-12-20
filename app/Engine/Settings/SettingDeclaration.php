@@ -7,8 +7,10 @@ namespace App\Engine\Settings;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Settings\Data\SettingChoiceData;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\Enums\SettingType;
+use Closure;
 
 /**
  * A setting a domain reads: its key, its plain name, one line on what it does, the group it shows in, its type, its
@@ -23,8 +25,9 @@ final readonly class SettingDeclaration
      * @param  SettingGroup  $group
      * @param  SettingType  $type
      * @param  string|int|bool|list<int>  $default
-     * @param  Option<string>  $unit
      * @param  bool  $isForUsers
+     * @param  Closure(): list<SettingChoiceData>  $choices  the values it can be given, read when they are needed
+     * @param  Option<string>  $unit
      */
     public function __construct(
         public string $key,
@@ -34,6 +37,9 @@ final readonly class SettingDeclaration
         public SettingType $type,
         public string|int|bool|array $default,
         public bool $isForUsers = false,
+        public Closure $choices = static function (): array {
+            return [];
+        },
         public Option $unit = new None(),
     ) {}
 
@@ -134,36 +140,72 @@ final readonly class SettingDeclaration
     }
 
     /**
+     * The values the setting can be given now; none for a setting that is typed or switched.
+     *
+     * @return list<SettingChoiceData>
+     */
+    public function currentChoices(): array
+    {
+        return ($this->choices)();
+    }
+
+    /**
+     * Whether the value is of the setting's type and, for a choice, one of its values.
+     *
+     * @param  string|int|bool|list<int>  $value
+     * @return bool
+     */
+    public function accepts(string|int|bool|array $value): bool
+    {
+        if ($this->type->isNot(SettingType::Choice)) {
+            return $this->type->accepts($value);
+        }
+
+        return array_any(
+            $this->currentChoices(),
+            static fn (SettingChoiceData $choice): bool => $choice->value === $value,
+        );
+    }
+
+    /**
      * The default as the user reads it, such as 15 minutes, 50, 80, 90 % full or off.
      */
     public function defaultText(): string
     {
-        if ($this->default === true) {
-            return __('core.engine.settings.declaration.on');
-        }
-
-        if ($this->default === false) {
-            return __('core.engine.settings.declaration.off');
-        }
-
         $value = $this->defaultValueText();
 
-        foreach ($this->unit as $unit) {
-            return "{$value} {$unit}";
-        }
-
-        return $value;
+        return $this->unit->map(static fn (string $unit): string => "{$value} {$unit}")->getOrElse($value);
     }
 
     /**
-     * The default value as text, the items of a list with commas between them.
+     * The choice that is the default; none for a setting without choices.
+     *
+     * @return Option<SettingChoiceData>
+     */
+    private function defaultChoice(): Option
+    {
+        $choice = array_find(
+            $this->currentChoices(),
+            fn (SettingChoiceData $choice): bool => $choice->value === $this->default,
+        );
+
+        return Option::fromValue($choice);
+    }
+
+    /**
+     * The default value as text: the name of a choice, on or off for a switch, the items of a list with commas between them.
      */
     private function defaultValueText(): string
     {
-        if (is_array($this->default)) {
-            return implode(', ', $this->default);
+        foreach ($this->defaultChoice() as $choice) {
+            return $choice->label;
         }
 
-        return (string) $this->default;
+        return match (true) {
+            $this->default === true => __('core.engine.settings.declaration.on'),
+            $this->default === false => __('core.engine.settings.declaration.off'),
+            is_array($this->default) => implode(', ', $this->default),
+            default => (string) $this->default,
+        };
     }
 }

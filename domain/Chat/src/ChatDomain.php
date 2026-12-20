@@ -70,6 +70,7 @@ use Domain\Chat\Listeners\MarkStoppedRun;
 use Domain\Chat\Listeners\MarkToolRefusal;
 use Domain\Chat\Listeners\MarkToolUse;
 use Domain\Chat\Listeners\MarkTurnDone;
+use Domain\Chat\Listeners\NameChatByFirstMessage;
 use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
 use Domain\Chat\Mcp\Tools\CreateDockItemTool;
 use Domain\Chat\Mcp\Tools\DeleteChatMarkTool;
@@ -77,6 +78,7 @@ use Domain\Chat\Mcp\Tools\UndockItemTool;
 use Domain\Chat\Support\AgentTextFeed;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Events\AgentWaitEvent;
+use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Profiles\ProfilesDomain;
@@ -172,6 +174,7 @@ final readonly class ChatDomain implements Domain, ExtensionProvider, ScreenProv
             ToolRefused::class => [MarkToolRefusal::class],
             DriverRunStopRequested::class => [MarkStoppedRun::class],
             TurnReplyWritten::class => [MarkTurnDone::class],
+            MessageCreated::class => [NameChatByFirstMessage::class],
             ProcessCreated::class => [MarkProcessOfChat::class, DockProcessOfChat::class],
             ProcessFinished::class => [ExpireEndedProcessDock::class],
         ];

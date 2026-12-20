@@ -114,7 +114,7 @@ final class SettingValue extends RootModel
      */
     private static function assertTypeOf(SettingDeclaration $declaration, string|int|bool|array $value): void
     {
-        if (! $declaration->type->accepts($value)) {
+        if (! $declaration->accepts($value)) {
             throw SettingRefused::wrongType($declaration->key, $declaration->type->value);
         }
     }

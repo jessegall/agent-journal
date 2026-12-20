@@ -7,6 +7,8 @@ namespace App\Http\Layouts\Settings;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Settings\Data\SettingData;
+use App\Engine\Settings\Enums\SettingGroup;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\DomainSwitchData;
 use App\Http\Data\PageComponentData;
@@ -15,6 +17,7 @@ use App\Http\Pages\Settings\DomainSwitchDataResolver;
 use App\Http\Pages\Settings\SettingGroupData;
 use App\Http\Requests\DomainRequest;
 use App\Http\Screens\Data\ChildScreenTabData;
+use Illuminate\Support\Collection;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -42,14 +45,46 @@ abstract class DomainSettingsPageLayout extends SettingsPageLayout
     protected function openSection(): SettingGroupData
     {
         $domain = $this->request->domain();
+        $settings = new Collection($this->settings->ofDomain($domain));
+        [$domainSettings, $grouped] = $settings->partition(self::isDomainSetting(...));
+        $groups = $grouped->groupBy(self::groupKeyOf(...))->map(self::groupOf(...));
 
         return SettingGroupData::from([
             'key' => DomainRegistry::keyOf($domain),
             'title' => $domain->title(),
             'line' => $domain->description(),
-            'settings' => $this->settings->ofDomain($domain),
+            'settings' => $domainSettings->values()->all(),
             'settingsLabel' => __('core.pages.settings.domain.settings_label'),
+            'groups' => $groups->values()->all(),
         ]);
+    }
+
+    /**
+     * Whether the setting shows with the ones of the domain, not in a group with a title.
+     */
+    private static function isDomainSetting(SettingData $setting): bool
+    {
+        return $setting->group->is(SettingGroup::Domain);
+    }
+
+    /**
+     * The key of the group the setting shows in.
+     */
+    private static function groupKeyOf(SettingData $setting): string
+    {
+        return $setting->group->value;
+    }
+
+    /**
+     * The group with its settings, under its own title and line.
+     *
+     * @param  Collection<int, SettingData>  $settings
+     * @param  string  $key
+     * @return SettingGroupData
+     */
+    private static function groupOf(Collection $settings, string $key): SettingGroupData
+    {
+        return SettingGroupData::ofGroup(SettingGroup::from($key), $settings->values()->all());
     }
 
     /**

@@ -11,6 +11,7 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Drivers\Accounts\Events\AccountEvent;
+use App\Engine\Drivers\DisposableAgents\DisposableAgentSettings;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\ModelSearch;
@@ -239,6 +240,7 @@ final readonly class AgentsDomain implements CoreDomain, ExtensionProvider, Scre
                 5,
                 __('agents.settings.unit'),
             ),
+            ...DisposableAgentSettings::declarations(),
         ];
     }
 

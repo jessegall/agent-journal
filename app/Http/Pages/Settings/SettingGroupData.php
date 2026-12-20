@@ -7,6 +7,7 @@ namespace App\Http\Pages\Settings;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Engine\Settings\Data\SettingData;
+use App\Engine\Settings\Enums\SettingGroup;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -23,6 +24,7 @@ final class SettingGroupData extends JournalData
      * @param  string  $line
      * @param  list<SettingData>  $settings
      * @param  Option<string>  $settingsLabel
+     * @param  list<SettingGroupData>  $groups  the groups below its own settings, each under its title and line
      */
     public function __construct(
         public readonly string $key,
@@ -31,5 +33,24 @@ final class SettingGroupData extends JournalData
         #[DataCollectionOf(SettingData::class)]
         public readonly array $settings,
         public readonly Option $settingsLabel,
+        #[DataCollectionOf(self::class)]
+        public readonly array $groups,
     ) {}
+
+    /**
+     * The settings of one group, under the group's own title and line.
+     *
+     * @param  SettingGroup  $group
+     * @param  list<SettingData>  $settings
+     * @return self
+     */
+    public static function ofGroup(SettingGroup $group, array $settings): self
+    {
+        return self::from([
+            'key' => $group->value,
+            'title' => $group->label(),
+            'line' => $group->line(),
+            'settings' => $settings,
+        ]);
+    }
 }

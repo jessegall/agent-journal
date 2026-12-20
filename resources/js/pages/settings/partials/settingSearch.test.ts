@@ -13,6 +13,7 @@ function setting(key: string, label: string, description = "What it does."): Set
         default: 5,
         defaultText: "5 steps",
         unit: "steps",
+        choices: [],
         isChanged: false,
         resetLabel: "Reset to 5 steps",
     };

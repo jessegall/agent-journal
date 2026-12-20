@@ -28,6 +28,7 @@ vi.mock("@inertiajs/vue3", () => ({
                     posts.push(sent);
                 },
             }),
+            post: (url: string) => form.transform((values) => values).post(url),
             delete: (url: string) => deletes.push(url),
         });
 
@@ -73,10 +74,6 @@ const form = {
     connectingHref: "/chats/new?connecting=1",
     folderLabel: "Workspace",
     url: "/chats",
-    chatNames: [
-        { project: null, name: "New chat 2", note: "You already have a chat named New chat." },
-        { project: "workflows", name: "workflows", note: null },
-    ],
 } as unknown as NewChatFormData;
 
 const GIT_LINE = "Git · jessegall/workflows";
@@ -155,22 +152,14 @@ it("asks only for the project until one is chosen, with the other ways beside it
     expect(view.get("[data-new-chat-item='profile']").find("[data-new-chat-title]").exists()).toBe(true);
 });
 
-it("names the chat after the chosen project, numbered with its note when taken, and keeps a name you typed", async () => {
-    const projects = [projectChoice("workflows", true, true)] as unknown as NewChatFormData["projects"];
-    const view = page({ projects });
+it("leaves the name to the first message, and keeps one you typed when you choose another project", async () => {
+    const view = page();
 
     await choose(view, "");
-
-    expect(nameOf(view)).toBe("New chat 2");
-    expect(view.get("[data-new-chat-name-note]").text()).toBe("You already have a chat named New chat.");
-
-    await choose(view, "workflows");
-
-    expect(nameOf(view)).toBe("workflows");
-    expect(view.find("[data-new-chat-name-note]").exists()).toBe(false);
+    expect(nameOf(view)).toBe("");
 
     (view.getComponent("[data-new-chat-title]") as VueWrapper).vm.$emit("update:modelValue", "Mine");
-    await choose(view, "");
+    await choose(view, "workflows");
 
     expect(nameOf(view)).toBe("Mine");
 });
@@ -180,7 +169,7 @@ it("starts the chat on the profile it offers first", async () => {
     await choose(view, "");
     await view.get("form").trigger("submit");
 
-    expect(posts[0]).toMatchObject({ profile: "p1", label: "New chat 2", project: "" });
+    expect(posts[0]).toMatchObject({ profile: "p1", label: "", project: "" });
 });
 
 it("starts on the model and effort of the profile chosen from the start", async () => {

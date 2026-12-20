@@ -220,6 +220,9 @@ readonly occurrence: string | null,
 readonly preview: string | null,
 };
 export type ChatMarkType = 'working' | 'using' | 'done' | 'failed' | 'activity' | 'stopped' | 'refused' | 'record';
+export type ChatNameReply = {
+name: string,
+};
 export type ChatNewPage = {
 title: string,
 dialogValues?: string[],
@@ -622,13 +625,7 @@ readonly connectingHref: string,
 readonly startedChatHref: string | null,
 readonly startCommandLine: string,
 readonly url: string,
-readonly chatNames: NewChatNameData[],
 readonly moreWaysLabel: string,
-};
-export type NewChatNameData = {
-note: string | null,
-readonly name: string,
-readonly project: string | null,
 };
 export type NewChatProfileData = {
 readonly value: string,

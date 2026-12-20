@@ -23,7 +23,6 @@ type ChosenSettings = {
 const props = defineProps<{
     form: Required<ChatNewPage>["form"];
     values: ChosenSettings;
-    nameNote?: string | null;
 }>();
 
 const emit = defineEmits<{
@@ -59,9 +58,6 @@ const profileOptions = computed(() => [
                     data-new-chat-title
                     @update:model-value="emit('rename', $event)"
                 />
-                <template v-if="nameNote">
-                    <p class="m-0 mt-1.5 text-small text-text-3" data-new-chat-name-note>{{ nameNote }}</p>
-                </template>
             </div>
         </SettingItem>
         <SettingItem

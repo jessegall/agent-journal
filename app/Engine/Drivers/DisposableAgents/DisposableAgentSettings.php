@@ -1,0 +1,205 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Drivers\DisposableAgents;
+
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Contracts\DriverEffort;
+use App\Engine\Drivers\Contracts\DriverModel;
+use App\Engine\Settings\Contracts\Settings;
+use App\Engine\Settings\Data\SettingChoiceData;
+use App\Engine\Settings\Enums\SettingGroup;
+use App\Engine\Settings\Enums\SettingType;
+use App\Engine\Settings\SettingDeclaration;
+use Closure;
+use Illuminate\Container\Container;
+
+/**
+ * The account, the model and the effort a user prefers for disposable agents, each chosen by the journal by default.
+ */
+final readonly class DisposableAgentSettings
+{
+    /**
+     * The setting with the account used before any other.
+     */
+    private const string ACCOUNT = 'disposable-agents.account';
+
+    /**
+     * The setting with the model.
+     */
+    private const string MODEL = 'disposable-agents.model';
+
+    /**
+     * The setting with the effort.
+     */
+    private const string EFFORT = 'disposable-agents.effort';
+
+    /**
+     * The value that leaves a choice to the journal.
+     */
+    private const string AUTOMATIC = 'automatic';
+
+    public function __construct(private Settings $settings) {}
+
+    /**
+     * The three settings as they are declared.
+     *
+     * @return list<SettingDeclaration>
+     */
+    public static function declarations(): array
+    {
+        return [
+            self::settingOf(
+                self::ACCOUNT,
+                __('core.engine.drivers.disposable_agents.settings.account'),
+                __('core.engine.drivers.disposable_agents.settings.account_line'),
+                self::accounts(...),
+            ),
+            self::settingOf(
+                self::MODEL,
+                __('core.engine.drivers.disposable_agents.settings.model'),
+                __('core.engine.drivers.disposable_agents.settings.model_line'),
+                self::models(...),
+            ),
+            self::settingOf(
+                self::EFFORT,
+                __('core.engine.drivers.disposable_agents.settings.effort'),
+                __('core.engine.drivers.disposable_agents.settings.effort_line'),
+                self::efforts(...),
+            ),
+        ];
+    }
+
+    /**
+     * The id of the account the user prefers, or the word for automatic.
+     */
+    public function accountId(): string
+    {
+        return $this->settings->textOf(self::ACCOUNT);
+    }
+
+    /**
+     * The preferred model when the provider has it, else the provider's cheapest.
+     */
+    public function modelFor(AccountProvider $provider): DriverModel
+    {
+        $preferred = $this->settings->textOf(self::MODEL);
+
+        return array_find(
+            $provider->models(),
+            static fn (DriverModel $model): bool => $model->key() === $preferred,
+        ) ?? $provider->cheapestModel();
+    }
+
+    /**
+     * The preferred effort when the provider has it, else the provider's lowest.
+     */
+    public function effortFor(AccountProvider $provider): DriverEffort
+    {
+        $preferred = $this->settings->textOf(self::EFFORT);
+
+        return array_find(
+            $provider->efforts(),
+            static fn (DriverEffort $effort): bool => $effort->key() === $preferred,
+        ) ?? $provider->lowestEffort();
+    }
+
+    /**
+     * A setting of disposable agents that holds one of the choices, automatic until the user takes another.
+     *
+     * @param  string  $key
+     * @param  string  $label
+     * @param  string  $line
+     * @param  Closure(): list<SettingChoiceData>  $choices
+     * @return SettingDeclaration
+     */
+    private static function settingOf(string $key, string $label, string $line, Closure $choices): SettingDeclaration
+    {
+        return new SettingDeclaration(
+            $key,
+            $label,
+            $line,
+            SettingGroup::DisposableAgents,
+            SettingType::Choice,
+            self::AUTOMATIC,
+            choices: $choices,
+        );
+    }
+
+    /**
+     * Automatic and each account the journal holds a login of.
+     *
+     * @return list<SettingChoiceData>
+     */
+    private static function accounts(): array
+    {
+        $accounts = Account::query()->held()->newestFirst()->get();
+
+        return [self::automatic(), ...$accounts->map(self::accountChoiceOf(...))];
+    }
+
+    /**
+     * Automatic and the models of every provider.
+     *
+     * @return list<SettingChoiceData>
+     */
+    private static function models(): array
+    {
+        $choices = [self::automatic()];
+
+        foreach (self::providers() as $provider) {
+            foreach ($provider->models() as $model) {
+                $choices[] = SettingChoiceData::of($model->key(), "{$model->key()} · {$provider->label()}");
+            }
+        }
+
+        return $choices;
+    }
+
+    /**
+     * Automatic and the efforts of every provider, each once.
+     *
+     * @return list<SettingChoiceData>
+     */
+    private static function efforts(): array
+    {
+        $choices = [];
+
+        foreach (self::providers() as $provider) {
+            foreach ($provider->effortKeys() as $key) {
+                $choices[$key] = SettingChoiceData::of($key, $key);
+            }
+        }
+
+        return [self::automatic(), ...array_values($choices)];
+    }
+
+    /**
+     * Every provider.
+     *
+     * @return list<AccountProvider>
+     */
+    private static function providers(): array
+    {
+        return Container::getInstance()->make(AccountProviderRegistry::class)->all();
+    }
+
+    /**
+     * The choice that leaves it to the journal.
+     */
+    private static function automatic(): SettingChoiceData
+    {
+        return SettingChoiceData::of(self::AUTOMATIC, __('core.engine.drivers.disposable_agents.settings.automatic'));
+    }
+
+    /**
+     * The choice of one account, by its name and provider.
+     */
+    private static function accountChoiceOf(Account $account): SettingChoiceData
+    {
+        return SettingChoiceData::of($account->id, "{$account->label} · {$account->provider->label()}");
+    }
+}

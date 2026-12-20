@@ -213,29 +213,6 @@ final class ChatNewPageTest extends EngineTestCase
             ->where('form.localStarts.0.renewal', null));
     }
 
-    public function test_each_project_names_its_new_chat_numbered_past_the_names_of_the_viewers_chats(): void
-    {
-        $actor = $this->actor();
-
-        Bus::fake();
-
-        $project = $this->readyProject();
-        $inboxes = $this->domain(InboxesApi::class);
-
-        $inboxes->create(label: 'New chat', members: [$actor]);
-        $inboxes->create(label: $project->name, members: [$actor]);
-        $inboxes->create(label: "{$project->name} 2", members: [$actor]);
-
-        $taken = __('chat.new_chat_name.taken', ['name' => $project->name]);
-
-        $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('form.chatNames.0.project', null)
-            ->where('form.chatNames.0.name', 'New chat 2')
-            ->where('form.chatNames.1.project', $project->id)
-            ->where('form.chatNames.1.name', "{$project->name} 3")
-            ->where('form.chatNames.1.note', $taken));
-    }
-
     public function test_a_chat_about_the_connected_project_opens_only_once_a_terminal_runs_in_it_after_the_start(): void
     {
         $user = $this->actor();

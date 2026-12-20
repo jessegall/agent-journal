@@ -25,12 +25,7 @@ abstract class SettingGroupPageLayout extends SettingsPageLayout
      */
     final protected function sectionOf(SettingGroup $group): SettingGroupData
     {
-        return SettingGroupData::from([
-            'key' => $group->value,
-            'title' => $group->label(),
-            'line' => $group->line(),
-            'settings' => $this->settings->ofGroup($group),
-        ]);
+        return SettingGroupData::ofGroup($group, $this->settings->ofGroup($group));
     }
 
     /**

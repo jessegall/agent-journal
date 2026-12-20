@@ -54,6 +54,11 @@ interface ShortLivedContainerRunner
     ): ContainerResult;
 
     /**
+     * How a container of an image Docker already holds ended within the seconds, with what it printed.
+     */
+    public function resultOfStart(ContainerStart $start, int $secondsLimit): ContainerResult;
+
+    /**
      * Runs a check in a container of an image Docker already holds, without network and with its logs bounded: its exit
      * code, none when it still ran at the limit; what it printed goes to the receiver, also when it timed out.
      *

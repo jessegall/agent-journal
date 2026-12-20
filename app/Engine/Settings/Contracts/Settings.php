@@ -25,6 +25,16 @@ interface Settings
     public function numberOf(string $key): int;
 
     /**
+     * The value of a setting that holds text or one of its choices, its default when none is stored.
+     *
+     * @param  string  $key
+     * @return string
+     *
+     * @throws SettingRefused when the setting holds no text
+     */
+    public function textOf(string $key): string;
+
+    /**
      * The value of a setting that is a switch, its default when none is stored.
      *
      * @param  string  $key

@@ -15,7 +15,7 @@ import type { CreationOptionData } from "@generated/types/core";
 
 /**
  * The page that starts a new chat, as the design draws it: first the project it starts in, or none, with the other ways
- * to get one beside it; then its name, taken from the project, and the profile with the account, model and effort, then
+ * to get one beside it; then its name, which may be left to its first message, and the profile with the account, model and effort, then
  * Start chat. The form grows downward from a fixed space at the top.
  */
 
@@ -34,10 +34,9 @@ const KEEPS_FORM = { only: ["form"], preserveState: true, preserveScroll: true }
 const isAwaitingChat = ref(findConnectingStart() !== undefined);
 const chosenProjectValue = ref<string | null>(props.form.defaultProject);
 const isPickingProject = ref(props.form.defaultProject === null);
-const isCustomName = ref(false);
 
 const values = useForm({
-    label: chatNameOf(props.form.defaultProject ?? ""),
+    label: "",
     profile: props.form.defaultProfile ?? "",
     project: props.form.defaultProject ?? "",
     folder: "",
@@ -84,7 +83,6 @@ const localWays = computed(() =>
     })),
 );
 
-const chosenName = computed(() => props.form.chatNames.find((name) => (name.project ?? "") === values.project));
 const isProjectChosen = computed(() => chosenProjectValue.value !== null && !isPickingProject.value);
 
 const isWorkspaceShown = computed(
@@ -119,21 +117,14 @@ function workspaceItemOf(option: CreationOptionData) {
     };
 }
 
-function chatNameOf(project: string): string {
-    return props.form.chatNames.find((name) => (name.project ?? "") === project)?.name ?? "";
-}
-
 function chooseProject(value: string): void {
     chosenProjectValue.value = value;
     values.project = value;
     isPickingProject.value = false;
-
-    if (!isCustomName.value) values.label = chatNameOf(value);
 }
 
 function rename(label: string): void {
     values.label = label;
-    isCustomName.value = label !== "";
 }
 
 function chooseOfferedWorkspace(): void {
@@ -181,9 +172,7 @@ function openStartedChat(href: string | null): void {
 }
 
 function start(): void {
-    values
-        .transform((data) => ({ ...data, label: data.label === "" ? props.form.namePlaceholder : data.label }))
-        .post(props.form.url);
+    values.post(props.form.url);
 }
 </script>
 
@@ -238,13 +227,7 @@ function start(): void {
                     </div>
                 </template>
                 <template v-else-if="isProjectChosen">
-                    <NewChatSettings
-                        :form="form"
-                        :values="values"
-                        :name-note="isCustomName ? null : chosenName?.note"
-                        @rename="rename"
-                        @choose-profile="chooseProfile"
-                    >
+                    <NewChatSettings :form="form" :values="values" @rename="rename" @choose-profile="chooseProfile">
                         <NewChatAgent
                             v-model:account="values.account"
                             v-model:model="values.model"

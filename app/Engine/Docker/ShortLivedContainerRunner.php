@@ -69,6 +69,15 @@ final readonly class ShortLivedContainerRunner implements Contracts\ShortLivedCo
      * {@inheritDoc}
      */
     #[Override]
+    public function resultOfStart(ContainerStart $start, int $secondsLimit): ContainerResult
+    {
+        return $this->docker->withTemporaryContainer($start, $this->resultWithin($secondsLimit));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function probeImage(ContainerStart $start, int $seconds, Closure $receive): Option
     {
         $probe = $this->probeWithin($seconds, $receive);

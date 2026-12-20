@@ -15,6 +15,7 @@ function offlineAfter(value: number): SettingData {
         default: 15,
         defaultText: "15 minutes",
         unit: "minutes",
+        choices: [],
         isChanged: value !== 15,
         resetLabel: "Reset to 15 minutes",
     };

@@ -54,6 +54,21 @@ final class DomainSettingsPageTest extends EngineTestCase
             ->etc());
     }
 
+    public function test_settings_with_a_group_of_their_own_show_below_the_domains_own_ones(): void
+    {
+        $this->actor();
+
+        $this->get(route('settings.domains.show', 'agents'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('section.settings', 2)
+            ->has('section.groups', 1)
+            ->where('section.groups.0.title', __('core.engine.settings.group.disposable_agents.label'))
+            ->where('section.groups.0.line', __('core.engine.settings.group.disposable_agents.line'))
+            ->has('section.groups.0.settings', 3)
+            ->where('section.groups.0.settings.1.value', 'automatic')
+            ->where('section.groups.0.settings.1.choices.0.value', 'automatic')
+            ->etc());
+    }
+
     public function test_the_domains_group_lists_every_domain_by_its_name(): void
     {
         $this->actor();

@@ -19,6 +19,7 @@ enum SettingType: string
     case Number = 'number';
     case Switch = 'switch';
     case List = 'list';
+    case Choice = 'choice';
 
     /**
      * The value as this type holds it, when it was written as text, such as by a tool: a whole number, a switch, or a
@@ -34,7 +35,7 @@ enum SettingType: string
         }
 
         return match ($this) {
-            self::Text => $value,
+            self::Text, self::Choice => $value,
             self::Number => is_numeric($value) ? (int) $value : $value,
             self::Switch => filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? $value,
             self::List => self::numbersFrom($value),
@@ -47,7 +48,7 @@ enum SettingType: string
     public function accepts(mixed $value): bool
     {
         return match ($this) {
-            self::Text => is_string($value),
+            self::Text, self::Choice => is_string($value),
             self::Number => is_int($value),
             self::Switch => is_bool($value),
             self::List => is_array($value) && array_is_list($value) && array_all($value, self::isWholeNumber(...)),
