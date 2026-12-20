@@ -3,6 +3,7 @@ import { router, useForm } from "@inertiajs/vue3";
 import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
 import PageScroll from "@components/list/PageScroll.vue";
 import { useFollowBottom } from "@shared/useFollowBottom";
+import { useGlidingTurns } from "../composables/useGlidingTurns";
 import { useReplySpace } from "../composables/useReplySpace";
 import { useAgentText } from "../composables/useAgentText";
 import { useChatEntries } from "../composables/useChatEntries";
@@ -96,6 +97,7 @@ const form = useForm({
 const { entries: shownEntries, generation, arrivedIds } = useChatEntries(props);
 const { thought, reply, writtenIds } = useAgentText(props, newestOthersIdOf);
 const { followAgain } = useFollowBottom(messageLog, shownTextOf);
+const { placeBefore } = useGlidingTurns(messageLog, shownTextOf);
 
 // ----------[ Computed ]----------
 
@@ -334,6 +336,15 @@ function landsAnew(id: string): boolean {
     return arrivedIds.value.has(id) && !writtenIds.value.has(id);
 }
 
+function leaveInPlace(line: Element): void {
+    if (!(line instanceof HTMLElement)) return;
+
+    const isWrittenOut = line.querySelector("[data-chat-reply]") !== null;
+
+    line.hidden = isWrittenOut;
+    line.style.top = `${placeBefore(line)}px`;
+}
+
 function spaceBelow(index: number): string {
     if (turns.value[index]?.entry.type !== "message") return "mb-6";
 
@@ -420,11 +431,13 @@ async function openChat(): Promise<void> {
                         <ChatPendingMessage :text="pendingText" :is-first="shownEntries.length === 0" />
                     </div>
                 </template>
-                <template v-if="thought || reply.length > 0">
-                    <div class="mb-9 flex flex-col" data-turn-writing>
-                        <ChatAgentText :label="agentBar?.thinkingLabel ?? ''" :thought="thought" :reply="reply" />
-                    </div>
-                </template>
+                <Transition name="turn-writing" @before-leave="leaveInPlace">
+                    <template v-if="thought || reply.length > 0">
+                        <div class="mb-9 flex flex-col" data-turn-writing>
+                            <ChatAgentText :label="agentBar?.thinkingLabel ?? ''" :thought="thought" :reply="reply" />
+                        </div>
+                    </template>
+                </Transition>
                 <template v-if="refused">
                     <div class="mb-6 flex flex-col" data-turn-refused>
                         <ChatRefusedMessage
@@ -480,6 +493,26 @@ async function openChat(): Promise<void> {
 
 .chat-scroll::-webkit-scrollbar {
     display: none;
+}
+
+.turn-writing-enter-active,
+.turn-writing-leave-active {
+    transition:
+        opacity 180ms ease,
+        translate 320ms cubic-bezier(0.22, 0.7, 0.3, 1);
+}
+
+.turn-writing-leave-active {
+    position: absolute;
+}
+
+.turn-writing-enter-from {
+    opacity: 0;
+    translate: 0 10px;
+}
+
+.turn-writing-leave-to {
+    opacity: 0;
 }
 
 .chat-message-land {
