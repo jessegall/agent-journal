@@ -127,12 +127,15 @@ return [
     | the framework. Typically, you should not need to change this value
     | since doing so does not grant a meaningful security improvement.
     |
+    | A cookie is only accepted under the name it was made for. The ending was
+    | added when recordings of requests held cookies, so none of those works.
+    |
     */
 
     'cookie' => env(
         'SESSION_COOKIE',
         Str::slug((string) env('APP_NAME', 'laravel')).'-session',
-    ),
+    ).'-2',
 
     /*
     |--------------------------------------------------------------------------

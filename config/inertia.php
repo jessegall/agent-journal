@@ -58,15 +58,19 @@ return [
     | Dev tools
     |--------------------------------------------------------------------------
     |
-    | The development tool records each request under storage/inertia-devtools.
-    | Every value under these keys is redacted before it is stored, so a token,
-    | key or sign-in code typed into a page never lands in a recording.
+    | The development tool records each request under storage/inertia-devtools
+    | and shows the recordings to anyone, so it is off unless a developer turns
+    | it on. Every value under these keys and headers is redacted before it is
+    | stored, so no token, key, sign-in code or cookie lands in a recording.
     |
     */
 
     'devtools' => [
+        'enabled' => (bool) env('INERTIA_DEVTOOLS_ENABLED', false),
+        'except' => ['_inertia/devtools*'],
         'redact' => [
             'keys' => ['code', 'token', 'secret', 'password', 'password_confirmation', 'key', 'apiKey', 'journalToken'],
+            'headers' => ['cookie', 'set-cookie', 'authorization', 'proxy-authorization', 'x-xsrf-token', 'x-csrf-token'],
         ],
     ],
 
