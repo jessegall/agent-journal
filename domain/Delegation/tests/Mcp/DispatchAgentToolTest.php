@@ -241,7 +241,7 @@ final class DispatchAgentToolTest extends EngineTestCase
             'name' => 'Ada',
             'work' => self::WORK,
         ])
-            ->assertHasErrors([__('profiles.access.dispatch_off')]);
+            ->assertHasErrors([__('profiles.prompts.dispatch_off')]);
 
         $this->assertDatabaseCount('agents', 1);
     }

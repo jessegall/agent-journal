@@ -122,7 +122,7 @@ final class ProfileRootStateTest extends EngineTestCase
         $native = $this->request('Agent', ToolType::Subagent);
 
         $this->assertSame([HookDecision::Deny, HookDecision::Deny], [$dispatch->decision, $native->decision]);
-        $this->assertSame(__('profiles.access.dispatch_off'), $native->reason->get());
+        $this->assertSame(__('profiles.prompts.dispatch_off'), $native->reason->get());
     }
 
     public function test_turning_the_subagent_switches_on_counts_from_the_next_tool(): void
@@ -145,7 +145,7 @@ final class ProfileRootStateTest extends EngineTestCase
         $native = $this->request('Agent', ToolType::Subagent);
 
         $this->assertSame(HookDecision::Neutral, $dispatch->decision);
-        $this->assertSame(__('profiles.access.native_off'), $nativeRefused->reason->get());
+        $this->assertSame(__('profiles.prompts.native_dispatch_off'), $nativeRefused->reason->get());
         $this->assertSame(HookDecision::Allow, $native->decision);
     }
 

@@ -7,7 +7,7 @@ namespace Domain\Core\Inboxes\Events;
 /**
  * An inbox was changed.
  */
-readonly class InboxUpdated implements InboxEvent
+abstract readonly class InboxUpdated implements InboxEvent
 {
     public function __construct(
         public string $inboxId,

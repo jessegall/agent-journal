@@ -46,7 +46,7 @@ final class SkillsRootState extends ActorState
         $skills = Skill::query()->whereKey($requiredIds)->oldestNumberFirst()->get();
 
         foreach ($skills as $skill) {
-            yield new ContextLine(__('skills.states.root.on_session_started.text', [
+            yield new ContextLine(__('skills.prompts.required_skill', [
                 'number' => $skill->number,
                 'skill' => $skill->name,
                 'id' => $skill->id,

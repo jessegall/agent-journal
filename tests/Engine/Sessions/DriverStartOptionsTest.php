@@ -18,7 +18,7 @@ final class DriverStartOptionsTest extends EngineTestCase
     {
         $prompt = $this->start()->withDriverImage($this->receipt(['rg', 'python3']))->promptWithCommands('Hello');
 
-        $available = __('core.commands.available', ['names' => 'python3, rg']);
+        $available = __('core.prompts.commands_available', ['names' => 'python3, rg']);
 
         $this->assertSame($available.PHP_EOL.PHP_EOL.'Hello', $prompt);
     }
@@ -27,7 +27,7 @@ final class DriverStartOptionsTest extends EngineTestCase
     {
         $prompt = $this->start()->withDriverImage($this->receipt([]))->promptWithCommands('Hello');
 
-        $this->assertStringStartsWith(__('core.commands.none'), $prompt);
+        $this->assertStringStartsWith(__('core.prompts.no_commands'), $prompt);
     }
 
     public function test_a_turn_on_no_image_sends_the_prompt_as_it_came(): void

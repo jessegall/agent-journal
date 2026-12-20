@@ -28,6 +28,11 @@ final class UpdaterScriptTest extends EngineTestCase
      */
     private const string NEWEST = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
 
+    /**
+     * A commit pushed after the newest one known.
+     */
+    private const string LATER = 'cccccccccccccccccccccccccccccccccccccccc';
+
     private RecordedDocker|null $docker = null;
 
     /**
@@ -288,6 +293,61 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->assertSame(self::NEWEST, trim((string) file_get_contents("{$folder}/.installed-commit")));
     }
 
+    public function test_updating_automatically_waits_an_hour_after_the_last_update(): void
+    {
+        $folder = $this->installation();
+
+        $this->knowNewest($folder);
+
+        file_put_contents("{$folder}/storage/installation/updates/auto", "on\n");
+        file_put_contents("{$folder}/storage/installation/updates/status", 'finished='.(time() - 600)."\n");
+
+        $this->round();
+
+        $this->assertFileDoesNotExist("{$folder}/ran");
+    }
+
+    public function test_the_newest_commit_is_looked_up_again_after_a_minute_and_the_journal_is_notified(): void
+    {
+        $this->docker = RecordedDocker::fromFile(dirname(__DIR__).'/Recordings/Docker/build-cache-cleared.json');
+
+        $folder = $this->installation();
+
+        $this->knowNewest($folder);
+        $this->recordGitReply('0042'.self::LATER.' refs/heads/version-6'."\n0000");
+
+        file_put_contents("{$folder}/storage/installation/updates/checked", (time() - 61)."\n");
+
+        $this->round();
+
+        $this->assertStringContainsString('newest='.self::LATER, $this->statusOf($folder));
+        $this->assertContains('compose exec -T app php artisan journal:update-reported', $this->world()->calls());
+    }
+
+    public function test_another_branch_that_starts_the_same_is_not_taken_for_the_journals_own(): void
+    {
+        $folder = $this->installation();
+
+        $this->recordGitReply('0047'.self::LATER.' refs/heads/version-6-try'."\n0000");
+
+        $this->round();
+
+        $this->assertStringNotContainsString(self::LATER, $this->statusOf($folder));
+    }
+
+    public function test_the_newest_commit_known_stays_while_github_does_not_answer(): void
+    {
+        $folder = $this->installation();
+
+        $this->knowNewest($folder);
+
+        file_put_contents("{$folder}/storage/installation/updates/checked", "0\n");
+
+        $this->round();
+
+        $this->assertStringContainsString('newest='.self::NEWEST, $this->statusOf($folder));
+    }
+
     public function test_a_newer_commit_only_shows_while_updating_automatically_is_off(): void
     {
         $folder = $this->installation();
@@ -363,10 +423,7 @@ final class UpdaterScriptTest extends EngineTestCase
     {
         $docker = $this->world();
 
-        return $docker->run("{$docker->home}/journal/scripts/updater.sh", [
-            'JOURNAL_UPDATES_API' => 'http://127.0.0.1:1',
-            'UPDATER_ROUND' => 'once',
-        ]);
+        return $docker->run("{$docker->home}/journal/scripts/updater.sh", ['UPDATER_ROUND' => 'once']);
     }
 
     /**
@@ -403,7 +460,7 @@ final class UpdaterScriptTest extends EngineTestCase
         copy(dirname(__DIR__, 2).'/scripts/lib/docker-removal.sh', "{$folder}/scripts/lib/docker-removal.sh");
         copy(dirname(__DIR__, 2).'/scripts/lib/updater-removal.sh', "{$folder}/scripts/lib/updater-removal.sh");
 
-        file_put_contents("{$folder}/.env", "COMPOSE_PROJECT_NAME=journal-fake\n");
+        file_put_contents("{$folder}/.env", "COMPOSE_PROJECT_NAME=journal-fake\nJOURNAL_REPOSITORY=http://127.0.0.1:1\n");
         file_put_contents("{$folder}/compose.yaml", "services: {}\n");
 
         file_put_contents("{$folder}/.installed-commit", self::INSTALLED."\n");
@@ -426,6 +483,26 @@ final class UpdaterScriptTest extends EngineTestCase
         $world->addExecutable('apt-get', "#!/bin/sh\necho \"\$*\" >> {$calls}\n");
 
         return $calls;
+    }
+
+    /**
+     * Has GitHub reply to a look at the branch with these lines of git.
+     */
+    private function recordGitReply(string $reply): void
+    {
+        $world = $this->world();
+
+        file_put_contents("{$world->home}/git-reply", $reply);
+
+        $world->addExecutable('curl', "#!/bin/sh\ncat > /dev/null\ncat {$world->home}/git-reply\n");
+    }
+
+    /**
+     * What the updater last wrote about the version.
+     */
+    private function statusOf(string $folder): string
+    {
+        return (string) file_get_contents("{$folder}/storage/installation/updates/status");
     }
 
     /**

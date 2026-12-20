@@ -126,6 +126,14 @@ final class PageActionData extends JournalData
     }
 
     /**
+     * The same action that cannot be chosen now, with the reason beside it.
+     */
+    public function withDisabledReason(string $reason): self
+    {
+        return clone ($this, ['disabledReason' => new Some($reason)]);
+    }
+
+    /**
      * An action that opens the dialog.
      */
     public static function dialog(string $label, DialogReferenceData $dialog): self

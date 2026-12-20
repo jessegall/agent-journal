@@ -1,0 +1,12 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'dispatch_off' => 'Your profile does not let you start subagents. Do the work yourself, or ask the user to turn on Journal subagents in your profile.',
+    'files_refused' => 'Your profile lets you change files in :folders only, not :file.',
+    'journal_tool_refused' => 'Your profile does not allow the journal tool :name. It allows :allowed.',
+    'native_dispatch_off' => 'This profile does not let its agents start subagents of their own driver. Start one with agents_dispatch, or turn on Native subagents in the profile.',
+    'requirements' => 'Your profile asks for these before you stop. Run each exactly as it stands here, and fix what fails:',
+    'tool_refused' => 'Your profile does not allow :label. It allows :allowed.',
+];

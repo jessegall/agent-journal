@@ -67,7 +67,7 @@ final class MemoryWorkState extends ActorState
 
         $this->wasStopRefused = true;
 
-        return [StateResponse::refuseStop(__('memory.states.work.hold_until_kept'))];
+        return [StateResponse::refuseStop(__('memory.prompts.keep_before_stop'))];
     }
 
     // ----------[ Events ]----------

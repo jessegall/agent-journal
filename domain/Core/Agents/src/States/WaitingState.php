@@ -196,7 +196,7 @@ final class WaitingState extends ActorState
      */
     private function notice(): string
     {
-        return __('agents.states.waiting.notice', [
+        return __('agents.prompts.command_ended', [
             'title' => $this->title,
             'command' => $this->command,
             'exit_code' => $this->exitCode,

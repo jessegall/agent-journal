@@ -53,7 +53,7 @@ final class SkillsRootStateTest extends EngineTestCase
 
         $response = $this->beginSession($agent);
 
-        $named = __('skills.states.root.on_session_started.text', [
+        $named = __('skills.prompts.required_skill', [
             'number' => $skill->number,
             'skill' => 'Messages',
             'id' => $skill->id,

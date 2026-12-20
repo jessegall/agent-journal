@@ -19,6 +19,8 @@ return [
 
     // ----------[ Filters ]----------
 
+    'filters.archive.label.active' => 'Active',
+    'filters.archive.label.archived' => 'Archived',
     'filters.file.label.all' => 'All',
     'filters.file.label.code' => 'Code',
     'filters.file.label.documents' => 'Documents',
@@ -26,8 +28,6 @@ return [
     'filters.file.label.other' => 'Other',
     'filters.message_list.label.all' => 'All',
     'filters.message_list.label.replies' => 'Replies',
-    'filters.archive.label.active' => 'Active',
-    'filters.archive.label.archived' => 'Archived',
 
     // ----------[ Inbox ]----------
 
@@ -35,9 +35,9 @@ return [
 
     // ----------[ Inbox Actions ]----------
 
-    'inbox_actions.rename' => 'Rename',
     'inbox_actions.delete_question' => 'Delete this inbox?',
     'inbox_actions.deleted' => 'Inbox deleted.',
+    'inbox_actions.rename' => 'Rename',
 
     // ----------[ Inbox Members ]----------
 
@@ -45,8 +45,8 @@ return [
 
     // ----------[ Inbox Messages ]----------
 
-    'inbox_messages.title' => 'Messages',
     'inbox_messages.line_note' => ':author · Message :number',
+    'inbox_messages.title' => 'Messages',
 
     // ----------[ Inbox Refused ]----------
 
@@ -65,23 +65,29 @@ return [
     'mcp.tools.add_inbox_member.member.description' => 'The number of the agent, such as 17 for Agent 17, or the id of an actor.',
     'mcp.tools.add_message_reaction.description' => 'Reacts to a message with one emoji of the journal set.',
     'mcp.tools.create_inbox.description' => 'Creates an inbox, with its first members.',
-    'mcp.tools.create_inbox.label.description' => 'The inbox\'s label.',
+    'mcp.tools.create_inbox.label.description' => 'The new name.',
     'mcp.tools.create_inbox.members.description' => 'The numbers of the agents to share the inbox with, such as 17 for Agent 17, or the ids of actors. You are always a member.',
     'mcp.tools.create_message.body.description' => 'The text of the message.',
     'mcp.tools.create_message.description' => 'Sends a message to an agent, a user or an inbox.',
-    'mcp.tools.create_message.to.description' => 'Who gets it, such as agent:17 or the id of an agent, or the id of an inbox. A message to an agent goes in the inbox you share with it, which is made when there is none.',
     'mcp.tools.create_message.replies_to_message.description' => 'The number or the id of the message this one answers on purpose. Leave it out for a message that answers none; the reply your turn ends with answers the messages you were shown by itself.',
+    'mcp.tools.create_message.to.description' => 'Who gets it, such as agent:17 or the id of an agent, or the id of an inbox. A message to an agent goes in the inbox you share with it, which is made when there is none.',
     'mcp.tools.delete_inbox.description' => 'Deletes an inbox with its members and messages.',
     'mcp.tools.delete_inbox.inbox.description' => 'The id of the inbox.',
     'mcp.tools.delete_message.description.deletes_a_message' => 'Deletes a message.',
     'mcp.tools.delete_message.description.the_id_of' => 'The number of the message in the inbox, or its id.',
     'mcp.tools.delete_message.inbox.description' => 'The id of the inbox.',
+    'mcp.tools.index_messages.description' => 'Lists the messages of an inbox a page at a time: those you have not read first, in the order they came, then the newest.',
+    'mcp.tools.index_messages.inbox' => 'The id of the inbox.',
     'mcp.tools.message_reaction.description' => 'The number of the message in the inbox, or its id.',
     'mcp.tools.message_reaction.inbox.description' => 'The id of the inbox.',
     'mcp.tools.message_reaction.reaction.description' => 'The emoji.',
     'mcp.tools.read_message.description.opens_a_message' => 'Opens a message, which records you as its reader.',
     'mcp.tools.read_message.description.the_id_of' => 'The number of the message in the inbox, or its id.',
     'mcp.tools.read_message.inbox.description' => 'The id of the inbox.',
+    'mcp.tools.read_upload.description' => 'Reads a file given in one of your inboxes: a text file as text, an image or a sound as itself. Use it for a file a message names by this tool.',
+    'mcp.tools.read_upload.inbox.description' => 'The id of the inbox the file was given in.',
+    'mcp.tools.read_upload.unreadable' => 'A file of type :mime_type cannot be given through this tool. Ask the sender for a text or image version.',
+    'mcp.tools.read_upload.upload.description' => 'The id of the file.',
     'mcp.tools.remove_inbox_member.description' => 'Removes an actor from an inbox.',
     'mcp.tools.remove_inbox_member.inbox.description' => 'The id of the inbox.',
     'mcp.tools.remove_inbox_member.member.description' => 'The number of the agent, or the id of an actor.',
@@ -89,32 +95,26 @@ return [
     'mcp.tools.remove_message_reader.description.marks_a_message' => 'Marks a message unread again for you.',
     'mcp.tools.remove_message_reader.description.the_id_of' => 'The number of the message in the inbox, or its id.',
     'mcp.tools.remove_message_reader.inbox.description' => 'The id of the inbox.',
-    'mcp.tools.update_inbox.description' => 'Changes an inbox\'s label.',
-    'mcp.tools.update_inbox.inbox.description' => 'The id of the inbox.',
-    'mcp.tools.update_inbox.label.description' => 'The inbox\'s label.',
+    'mcp.tools.rename_inbox.description' => 'Renames an inbox.',
+    'mcp.tools.rename_inbox.inbox.description' => 'The id of the inbox.',
+    'mcp.tools.rename_inbox.label.description' => 'The new name.',
     'mcp.tools.update_message.body.description' => 'The text of the message.',
     'mcp.tools.update_message.description.changes_the_text' => 'Changes the text of a message you wrote.',
     'mcp.tools.update_message.description.the_id_of' => 'The number of the message in the inbox, or its id.',
     'mcp.tools.update_message.inbox.description' => 'The id of the inbox.',
-    'mcp.tools.read_upload.description' => 'Reads a file given in one of your inboxes: a text file as text, an image or a sound as itself. Use it for a file a message names by this tool.',
-    'mcp.tools.read_upload.inbox.description' => 'The id of the inbox the file was given in.',
-    'mcp.tools.read_upload.unreadable' => 'A file of type :mime_type cannot be given through this tool. Ask the sender for a text or image version.',
-    'mcp.tools.read_upload.upload.description' => 'The id of the file.',
     'mcp.tools.update_upload.description' => 'Moves a file given in one of your inboxes to the shared folder, where every agent finds it under /uploads/shared.',
     'mcp.tools.update_upload.inbox.description' => 'The id of the inbox the file was given in.',
     'mcp.tools.update_upload.upload.description' => 'The id of the file.',
-    'mcp.tools.index_messages.description' => 'Lists the messages of an inbox a page at a time: those you have not read first, in the order they came, then the newest.',
-    'mcp.tools.index_messages.inbox' => 'The id of the inbox.',
 
     // ----------[ Message Resource ]----------
 
     'message_resource.action_notice' => 'Message :number sent.',
 
-    // ----------[ Title ]----------
-
-    'title' => 'Inboxes',
-
     // ----------[ Shared Inbox Resolver ]----------
 
     'shared_inbox_resolver.label' => ':actor and :other',
+
+    // ----------[ Title ]----------
+
+    'title' => 'Inboxes',
 ];

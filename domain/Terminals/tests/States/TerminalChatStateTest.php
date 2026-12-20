@@ -76,7 +76,7 @@ final class TerminalChatStateTest extends EngineTestCase
     {
         $chat = $this->chat();
 
-        $this->hook($chat, 'UserPromptSubmit', ['prompt' => JournalPrompt::of(__('agents.states.held_notices.wake'))]);
+        $this->hook($chat, 'UserPromptSubmit', ['prompt' => JournalPrompt::of(__('agents.prompts.message_waiting'))]);
 
         $this->assertCount(0, $this->messagesOf($chat));
     }
@@ -84,7 +84,7 @@ final class TerminalChatStateTest extends EngineTestCase
     public function test_a_typed_prompt_that_quotes_the_journals_line_is_written_as_typed(): void
     {
         $chat = $this->chat();
-        $quote = implode(' ', ['Why?', __('agents.states.held_notices.wake')]);
+        $quote = implode(' ', ['Why?', __('agents.prompts.message_waiting')]);
 
         $this->hook($chat, 'UserPromptSubmit', ['prompt' => $quote]);
 

@@ -71,7 +71,7 @@ final class AgentsRootStateTest extends EngineTestCase
         $this->assertSame(2, $converted);
 
         $this->assertSame(
-            JournalPrompt::of(__('agents.states.held_notices.wake')),
+            JournalPrompt::of(__('agents.prompts.message_waiting')),
             $this->wakeOf($actorId)->context->getOrElse(''),
         );
 
@@ -94,7 +94,7 @@ final class AgentsRootStateTest extends EngineTestCase
 
         $this->asActor($agent, fn () => $inboxes->send($inbox->id, $words, $question->id, $origin));
 
-        $notice = __('agents.states.root.reply_dropped', ['number' => $question->number]);
+        $notice = __('agents.prompts.reply_dropped', ['number' => $question->number]);
 
         $this->assertStringContainsString($notice, $this->toolRequestOf($agent->actorId())->context->getOrElse(''));
     }

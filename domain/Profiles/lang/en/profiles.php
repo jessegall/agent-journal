@@ -3,23 +3,15 @@
 declare(strict_types=1);
 
 return [
-    // ----------[ Access ]----------
-
-    'access.dispatch_off' => 'Your profile does not let you start subagents. Do the work yourself, or ask the user to turn on Journal subagents in your profile.',
-    'access.native_off' => 'This profile does not let its agents start subagents of their own driver. Start one with agents_dispatch, or turn on Native subagents in the profile.',
-    'access.refusal_of_files' => 'Your profile lets you change files in :folders only, not :file.',
-    'access.refusal_of_journal_tool' => 'Your profile does not allow the journal tool :name. It allows :allowed.',
-    'access.refusal_of_tool' => 'Your profile does not allow :label. It allows :allowed.',
-
     // ----------[ Actions ]----------
 
+    'actions.choose_toolkits' => 'Choose toolkits',
     'actions.delete_question' => 'Delete this profile?',
     'actions.deleted' => 'Profile deleted.',
     'actions.duplicate' => 'Duplicate',
     'actions.duplicated' => 'Profile duplicated.',
     'actions.label' => 'New profile',
     'actions.show_agents' => 'Show agents',
-    'actions.choose_toolkits' => 'Choose toolkits',
 
     // ----------[ Attributes ]----------
 
@@ -156,9 +148,9 @@ return [
     'mcp.schema.requirements.command.description' => 'One command, without && or a pipe.',
     'mcp.schema.requirements.description' => 'The commands that must pass before an agent that changed files stops.',
     'mcp.schema.requirements.name.description' => 'What it checks in a word or two, such as Tests.',
+    'mcp.schema.start.driver.description' => 'The driver the agent runs on.',
     'mcp.schema.start.effort_text' => 'How hard the agent thinks. :value.',
     'mcp.schema.start.model_text' => 'The model the agent runs on. :value.',
-    'mcp.schema.start.driver.description' => 'The driver the agent runs on.',
     'mcp.tools.add_agent.actor.description' => 'The actor id of the agent.',
     'mcp.tools.add_agent.description' => 'Makes an agent work by a profile, in place of the one it had.',
     'mcp.tools.add_agent.profile.description' => 'The number of the profile.',
@@ -188,6 +180,7 @@ return [
 
     // ----------[ Notices ]----------
 
+    'notices.failed_requirements.agent_name' => 'An agent',
     'notices.failed_requirements.text' => 'Profile: :profile. Checks not passed: :requirements.',
     'notices.failed_requirements.title' => ':agent_name stopped before its checks passed',
 
@@ -204,6 +197,10 @@ return [
     'reader.off' => 'Off',
     'reader.on' => 'On',
 
+    // ----------[ Reader Driver ]----------
+
+    'reader_driver' => 'Driver',
+
     // ----------[ Reader Effort ]----------
 
     'reader_effort' => 'Effort',
@@ -219,10 +216,6 @@ return [
     // ----------[ Reader Model ]----------
 
     'reader_model' => 'Model',
-
-    // ----------[ Reader Driver ]----------
-
-    'reader_driver' => 'Driver',
 
     // ----------[ Reader Requirements ]----------
 
@@ -250,14 +243,9 @@ return [
 
     // ----------[ Start Field ]----------
 
+    'start_field.fields.label.driver' => 'Driver',
     'start_field.fields.label.effort' => 'Effort',
     'start_field.fields.label.model' => 'Model',
-    'start_field.fields.label.driver' => 'Driver',
-
-    // ----------[ States ]----------
-
-    'states.validate_changes.notice_for.agent_name' => 'An agent',
-    'states.validate_changes.requirements_notice' => 'Your profile asks for these before you stop. Run each exactly as it stands here, and fix what fails:',
 
     // ----------[ Title ]----------
 

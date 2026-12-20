@@ -66,12 +66,12 @@ final class ProjectsRootState extends ActorState
         $this->sentLines = $lines;
 
         if ($lines === []) {
-            yield new ContextLine(__('projects.states.root.none'));
+            yield new ContextLine(__('projects.prompts.no_project'));
 
             return;
         }
 
-        yield new ContextLine(__('projects.states.root.changed'));
+        yield new ContextLine(__('projects.prompts.projects_changed'));
         yield from $this->contextLinesOf($lines);
     }
 
@@ -107,13 +107,13 @@ final class ProjectsRootState extends ActorState
         $project = $checkout->project;
 
         if ($isCurrent) {
-            return __('projects.states.root.current', [
+            return __('projects.prompts.current_project', [
                 'name' => $project->name,
                 'folder' => ProjectFolderSource::FOLDER,
             ]);
         }
 
-        return __('projects.states.root.beside', [
+        return __('projects.prompts.other_project', [
             'name' => $project->name,
             'folder' => $project->folderBeside(),
         ]);

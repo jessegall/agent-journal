@@ -8,9 +8,9 @@ use App\Engine\Data\CommandData;
 use Spatie\LaravelData\Attributes\Validation\Max;
 
 /**
- * What an inbox is changed to.
+ * The name an inbox gets.
  */
-final class UpdateInboxData extends CommandData
+final class RenameInboxData extends CommandData
 {
     public function __construct(
         #[Max(120)]

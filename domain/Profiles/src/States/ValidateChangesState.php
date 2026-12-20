@@ -169,7 +169,7 @@ final class ValidateChangesState extends ActorState
     private function noticeFor(Profile $profile, array $due): CreateNotificationData
     {
         $agentName = $this->names->namesOf([$this->actorId])[$this->actorId]
-            ?? __('profiles.states.validate_changes.notice_for.agent_name');
+            ?? __('profiles.notices.failed_requirements.agent_name');
 
         $title = self::noticeTitle($agentName);
         $text = self::noticeText($profile->asResource(), array_column($due, 'name'));
@@ -254,7 +254,7 @@ final class ValidateChangesState extends ActorState
             $due,
         );
 
-        return implode("\n", [__('profiles.states.validate_changes.requirements_notice'), ...$lines]);
+        return implode("\n", [__('profiles.prompts.requirements'), ...$lines]);
     }
 
     /**

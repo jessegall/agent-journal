@@ -21,6 +21,11 @@ final readonly class LanguageFile
     private const string DOTTED = '.';
 
     /**
+     * The name of the language file that holds what is sent to agents, and the part of its keys after their owner.
+     */
+    public const string PROMPTS = 'prompts';
+
+    /**
      * How many forms a text has that says something of its own for none.
      */
     private const int FORMS_OF_NONE_ONE_AND_MORE = 3;
@@ -48,6 +53,50 @@ final readonly class LanguageFile
     }
 
     /**
+     * The start of every key of the language file at the path: its name, or its owner and prompts for a file of prompts.
+     */
+    public static function keyStartOf(string $path): string
+    {
+        $name = basename($path, '.php');
+
+        if ($name !== self::PROMPTS) {
+            return $name;
+        }
+
+        $isOfDomain = str_contains("/{$path}", '/domain/');
+        $owner = $isOfDomain ? Str::snake(basename(dirname($path, 3))) : 'core';
+
+        return $owner.self::DOTTED.self::PROMPTS;
+    }
+
+    /**
+     * The start of the key and what follows it: chat.prompts and name of chat.prompts.name, chat and title of chat.title.
+     *
+     * @param  string  $key
+     * @return array{string, string}
+     */
+    public static function splitKey(string $key): array
+    {
+        [$owner, $rest] = explode(self::DOTTED, $key, 2);
+
+        if (! self::isPrompt($key)) {
+            return [$owner, $rest];
+        }
+
+        return [$owner.self::DOTTED.self::PROMPTS, Str::after($rest, self::DOTTED)];
+    }
+
+    /**
+     * Whether the key is one of a text that is sent to agents.
+     */
+    public static function isPrompt(string $key): bool
+    {
+        $segments = explode(self::DOTTED, $key, 3);
+
+        return count($segments) === 3 && $segments[1] === self::PROMPTS;
+    }
+
+    /**
      * The file with these texts too, all in the order of their keys.
      *
      * @param  array<string, string>  $texts
@@ -67,10 +116,18 @@ final readonly class LanguageFile
      */
     public function written(): string
     {
+        $hasSegments = array_any(array_keys($this->texts), str_contains(?, self::DOTTED));
+
+        if (! $hasSegments) {
+            $lines = array_map(self::lineOf(...), array_keys($this->texts), $this->texts);
+
+            return "<?php\n\ndeclare(strict_types=1);\n\nreturn [\n".implode("\n", $lines)."\n];\n";
+        }
+
         $segments = [];
 
         foreach ($this->texts as $key => $text) {
-            $segments[Str::before($key, self::DOTTED)][] = '    '.self::quoted($key).' => '.self::quoted(self::withNamedCounts($text)).',';
+            $segments[Str::before($key, self::DOTTED)][] = self::lineOf($key, $text);
         }
 
         $blocks = [];
@@ -80,6 +137,14 @@ final readonly class LanguageFile
         }
 
         return "<?php\n\ndeclare(strict_types=1);\n\nreturn [\n".implode("\n\n", $blocks)."\n];\n";
+    }
+
+    /**
+     * The line of one text.
+     */
+    private static function lineOf(string $key, string $text): string
+    {
+        return '    '.self::quoted($key).' => '.self::quoted(self::withNamedCounts($text)).',';
     }
 
     /**

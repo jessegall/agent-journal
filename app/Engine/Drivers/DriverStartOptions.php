@@ -135,7 +135,7 @@ final readonly class DriverStartOptions
 
             sort($names);
 
-            return self::commandsLine($names).PHP_EOL.PHP_EOL.$prompt;
+            return self::commandsPrompt($names).PHP_EOL.PHP_EOL.$prompt;
         }
 
         return $prompt;
@@ -147,12 +147,12 @@ final readonly class DriverStartOptions
      * @param  list<string>  $names
      * @return string
      */
-    private static function commandsLine(array $names): string
+    private static function commandsPrompt(array $names): string
     {
         if ($names === []) {
-            return __('core.commands.none');
+            return __('core.prompts.no_commands');
         }
 
-        return __('core.commands.available', ['names' => implode(', ', $names)]);
+        return __('core.prompts.commands_available', ['names' => implode(', ', $names)]);
     }
 }

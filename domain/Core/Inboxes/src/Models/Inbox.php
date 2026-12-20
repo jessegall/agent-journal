@@ -27,15 +27,15 @@ use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\Data\InboxActionsData;
 use Domain\Core\Inboxes\Data\InboxListItemData;
 use Domain\Core\Inboxes\Data\InboxReaderData;
-use Domain\Core\Inboxes\Data\UpdateInboxData;
+use Domain\Core\Inboxes\Data\RenameInboxData;
 use Domain\Core\Inboxes\Events\InboxArchived;
 use Domain\Core\Inboxes\Events\InboxCreated;
 use Domain\Core\Inboxes\Events\InboxDeleted;
 use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\Events\InboxMemberAdded;
 use Domain\Core\Inboxes\Events\InboxMemberRemoved;
+use Domain\Core\Inboxes\Events\InboxRenamed;
 use Domain\Core\Inboxes\Events\InboxUnarchived;
-use Domain\Core\Inboxes\Events\InboxUpdated;
 use Domain\Core\Inboxes\Events\TaggedReplyDropped;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
@@ -136,13 +136,13 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     // ----------[ Mutations ]----------
 
     /**
-     * Changes the inbox to the given values.
+     * Gives the inbox another name.
      */
-    public function updateWith(UpdateInboxData $data): void
+    public function rename(RenameInboxData $data): void
     {
         $this->fillFromData($data);
         $this->save();
-        $this->raise(new InboxUpdated($this->id));
+        $this->raise(new InboxRenamed($this->id));
     }
 
     /**

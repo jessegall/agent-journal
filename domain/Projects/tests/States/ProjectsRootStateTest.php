@@ -52,13 +52,13 @@ final class ProjectsRootStateTest extends EngineTestCase
         $this->dispatch(new EndProjectCheckoutCommand($newest->project_id, $newest->id));
 
         $this->assertSame(
-            [__('projects.states.root.changed'), self::currentLine($atlas)],
+            [__('projects.prompts.projects_changed'), self::currentLine($atlas)],
             $this->projectLinesAt('UserPromptSubmit', $agent),
         );
 
         $this->dispatch(new EndProjectCheckoutCommand($oldest->project_id, $oldest->id));
 
-        $this->assertSame([__('projects.states.root.none')], $this->projectLinesAt('UserPromptSubmit', $agent));
+        $this->assertSame([__('projects.prompts.no_project')], $this->projectLinesAt('UserPromptSubmit', $agent));
     }
 
     /**
@@ -88,7 +88,7 @@ final class ProjectsRootStateTest extends EngineTestCase
      */
     private static function currentLine(Project $project): string
     {
-        return __('projects.states.root.current', [
+        return __('projects.prompts.current_project', [
             'name' => $project->name,
             'folder' => ProjectFolderSource::FOLDER,
         ]);
@@ -99,7 +99,7 @@ final class ProjectsRootStateTest extends EngineTestCase
      */
     private static function besideLine(Project $project): string
     {
-        return __('projects.states.root.beside', [
+        return __('projects.prompts.other_project', [
             'name' => $project->name,
             'folder' => $project->folderBeside(),
         ]);

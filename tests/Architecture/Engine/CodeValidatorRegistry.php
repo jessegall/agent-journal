@@ -362,6 +362,7 @@ use Tests\Architecture\Validators\Wording\NameGrammarValidator;
 use Tests\Architecture\Validators\Wording\OldCodeWordsValidator;
 use Tests\Architecture\Validators\Wording\ParameterCommentScan;
 use Tests\Architecture\Validators\Wording\PhpNamesValidator;
+use Tests\Architecture\Validators\Wording\PromptTextValidator;
 use Tests\Architecture\Validators\Wording\RawTextValidator;
 use Tests\Architecture\Validators\Wording\RelationScopeNameScan;
 use Tests\Architecture\Validators\Wording\RemovedAuthorizationNameValidator;
@@ -697,6 +698,7 @@ final class CodeValidatorRegistry
         DriverKeyValidator::class,
         HookAttributeValidator::class,
         LanguageFileValidator::class,
+        PromptTextValidator::class,
         RawTextValidator::class,
         TranslationKeyValidator::class,
         NameGrammarValidator::class,

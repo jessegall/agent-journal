@@ -5,6 +5,7 @@ description of a tool, and what a state tells an agent. Skills stay whole Markdo
 
 - The texts of a domain stand in `domain/<Name>/lang/en/<name>.php`, those of the app in `lang/en/core.php`. The engine loads
   them with the domain, so they go off with it.
+- What is sent to an agent stands in a `prompts.php` beside it; see "Prompts stand in a prompts file".
 - A language file is flat, with every key written out, and sorted: run `php tools/refactor language-files --apply`.
 - A text with a form of its own for none names its counts: `{0} No backup|{1} 1 backup|[2,*] :count backups`. The same tool
   writes them.

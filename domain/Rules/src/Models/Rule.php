@@ -190,7 +190,7 @@ final class Rule extends RootModel implements ActionableRecord, AddressedRecord,
      */
     public function toContextLine(): ContextLine
     {
-        return new ContextLine(__('rules.to_context_line.text', [
+        return new ContextLine(__('rules.prompts.rule', [
             'number' => $this->number,
             'text' => $this->text,
         ]));

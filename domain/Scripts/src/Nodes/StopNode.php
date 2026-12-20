@@ -36,7 +36,7 @@ final class StopNode extends ScriptNode
     #[Override]
     public function run(ScriptRun $run): Generator
     {
-        yield StateResponse::stop(__('scripts.nodes.stop_node.reason'));
+        yield StateResponse::stop(__('scripts.prompts.stopped'));
     }
 
     #[Override]

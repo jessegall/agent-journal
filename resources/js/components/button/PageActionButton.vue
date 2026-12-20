@@ -9,7 +9,7 @@ import type { PageActionData } from "@/generated/types/core";
 
 /**
  * An action of a page as a button, red when it cannot be undone, with a spinner while what it started still works; a
- * plain link when all it does is go to its address.
+ * plain link when all it does is go to its address. One that cannot be chosen now says why when it is pointed at.
  */
 
 // ----------[ Setup ]----------
@@ -28,6 +28,7 @@ const { linkOf, choose } = useHostedActions();
 
 const href = computed(() => linkOf(props.action));
 const look = computed(lookOf);
+const isDisabled = computed(() => Boolean(props.action.disabledReason));
 
 // ----------[ Methods ]----------
 
@@ -48,7 +49,16 @@ function press(event: Event): void {
 </script>
 
 <template>
-    <component :is="look" size="small" :href="href" :download="action.isDownload" :pending="pending" @click="press">
+    <component
+        :is="look"
+        size="small"
+        :href="href"
+        :download="action.isDownload"
+        :pending="pending"
+        :disabled="isDisabled"
+        :title="action.disabledReason ?? undefined"
+        @click="press"
+    >
         <template v-if="action.icon"><Icon :name="action.icon" :size="12" /></template>
         {{ action.label }}
     </component>

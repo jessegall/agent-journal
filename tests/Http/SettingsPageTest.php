@@ -95,6 +95,30 @@ final class SettingsPageTest extends EngineTestCase
             ->where('version.fields.1.value', '1111111')
             ->where('version.fields.2.value', '2222222')
             ->where('version.updateAction.href', route('settings.updates.request'))
+            ->where('version.updateAction.disabledReason', null)
+            ->etc());
+    }
+
+    public function test_update_now_is_off_while_the_newest_version_runs(): void
+    {
+        $this->writeStatus('installed='.self::INSTALLED."\nnewest=".self::INSTALLED."\nrunning=no\nresult=updated\n");
+
+        $this->actor();
+
+        $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('version.fields.0.value', VersionStatus::UpToDate->label())
+            ->where('version.updateAction.disabledReason', __('core.pages.settings.version.up_to_date'))
+            ->etc());
+    }
+
+    public function test_update_now_stays_on_while_the_newest_version_is_not_known(): void
+    {
+        $this->writeStatus('installed='.self::INSTALLED."\nnewest=\nrunning=no\nresult=updated\n");
+
+        $this->actor();
+
+        $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('version.updateAction.disabledReason', null)
             ->etc());
     }
 

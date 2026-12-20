@@ -188,6 +188,14 @@ final class UpdateStatus extends JournalDto
     }
 
     /**
+     * Whether the newest commit is known and is the one that runs.
+     */
+    public function hasNewest(): bool
+    {
+        return $this->newest->filter($this->isInstalled(...))->isDefined();
+    }
+
+    /**
      * Which bar the settings show at the time: the update works, ended well or failed within the last minutes; none
      * otherwise.
      *

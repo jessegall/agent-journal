@@ -145,7 +145,7 @@ final class ProfileAccessData extends JournalData
     public function dispatchRefusal(bool $isNative): Option
     {
         if (! $this->canDispatchSubagents) {
-            return new Some(__('profiles.access.dispatch_off'));
+            return new Some(__('profiles.prompts.dispatch_off'));
         }
 
         $journal = $this->refusalOfJournalTool(self::DISPATCH_TOOL);
@@ -155,7 +155,7 @@ final class ProfileAccessData extends JournalData
         }
 
         if (! $this->canDispatchNativeSubagents) {
-            return new Some(__('profiles.access.native_off'));
+            return new Some(__('profiles.prompts.native_dispatch_off'));
         }
 
         return $this->refusalOfTool(ToolType::Subagent);
@@ -176,7 +176,7 @@ final class ProfileAccessData extends JournalData
         if ($this->isOutsideList($name)) {
             $allowed = implode(', ', $this->journalTools);
 
-            return new Some(__('profiles.access.refusal_of_journal_tool', [
+            return new Some(__('profiles.prompts.journal_tool_refused', [
                 'name' => $name,
                 'allowed' => $allowed,
             ]));
@@ -212,7 +212,7 @@ final class ProfileAccessData extends JournalData
         $labels = array_map(static fn (ToolType $allowed): string => $allowed->label(), $this->tools);
         $allowed = Arr::join($labels, ', ', ' and ');
 
-        return new Some(__('profiles.access.refusal_of_tool', [
+        return new Some(__('profiles.prompts.tool_refused', [
             'label' => $type->label(),
             'allowed' => $allowed,
         ]));
@@ -242,7 +242,7 @@ final class ProfileAccessData extends JournalData
         $outside = array_find($files, $this->isOutsideFolders(...));
 
         return Option::fromValue($outside)
-            ->map(static fn (string $file): string => __('profiles.access.refusal_of_files', [
+            ->map(static fn (string $file): string => __('profiles.prompts.files_refused', [
                 'folders' => $folders,
                 'file' => $file,
             ]));
