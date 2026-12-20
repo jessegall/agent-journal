@@ -319,7 +319,7 @@ public function assignMessage(Message $message): void
 ## Agents and accounts
 
 - Every agent is created on an account: `CreateAgentCommand` takes the account as a required, loaded target. An agent from a
-  terminal on a user's machine runs on that user's local account for its program, an account that holds no login,
+  terminal on a user's machine runs on that user's local account for its driver, an account that holds no login,
   made the first time it is needed.
 
 ## The domain class and the API

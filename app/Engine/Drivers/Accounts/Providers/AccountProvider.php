@@ -11,12 +11,12 @@ use App\Engine\Drivers\Accounts\Data\AccountSignInData;
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
 use App\Engine\Drivers\Accounts\Dto\InstructionFileFormat;
 use App\Engine\Drivers\Accounts\Exceptions\DriverSettingRefused;
-use App\Engine\Drivers\Contracts\DisposableProgram;
+use App\Engine\Drivers\Contracts\DisposableDriver;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
-use App\Engine\Drivers\Contracts\TerminalProgram;
+use App\Engine\Drivers\Contracts\TerminalDriver;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\Enums\DeliveryMethod;
 use App\Engine\Options\None;
@@ -26,7 +26,7 @@ use Illuminate\Contracts\Database\Eloquent\Castable;
 use Override;
 
 /**
- * Whose login an account holds: a provider's program, its login file and where its program reads it. Each provider
+ * Whose login an account holds: a provider's driver, its login file and where its driver reads it. Each provider
  * extends it and is stored by its KEY.
  */
 abstract readonly class AccountProvider implements Castable, InstanceComparator
@@ -54,9 +54,9 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
     abstract public function key(): string;
 
     /**
-     * The command name the provider's program runs under in its agent image.
+     * The command that starts the driver in its agent image.
      */
-    public function programName(): string
+    public function executableName(): string
     {
         return $this->key();
     }
@@ -67,26 +67,26 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
     abstract public function label(): string;
 
     /**
-     * How the provider's programs are shown: its name and its product mark.
+     * How the provider's drivers are shown: its name and its product mark.
      */
     abstract public function mark(): DriverMarkData;
 
     /**
-     * Every driver that runs the provider's program, one for each way it runs.
+     * Every driver that runs the provider's driver, one for each way it runs.
      *
      * @return non-empty-list<class-string<Driver>>
      */
     abstract public function drivers(): array;
 
     /**
-     * What a call of each tool of the provider's program did, in words, by tool name: Bash is Ran a command.
+     * What a call of each tool of the provider's driver did, in words, by tool name: Bash is Ran a command.
      *
      * @return array<string, string>
      */
     abstract public function toolLabels(): array;
 
     /**
-     * The hooks the provider's program reports.
+     * The hooks the provider's driver reports.
      *
      * @return class-string<ProviderHookProtocol>
      */
@@ -98,7 +98,7 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
     abstract public function resourceFolder(): string;
 
     /**
-     * The folder of the files the provider's program uses in a terminal on the user's machine.
+     * The folder of the files the provider's driver uses in a terminal on the user's machine.
      */
     abstract public function terminalFolder(): string;
 
@@ -119,12 +119,12 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
     /**
      * The driver an agent in a terminal on the user's machine runs on.
      *
-     * @return class-string<TerminalProgram>
+     * @return class-string<TerminalDriver>
      */
     abstract public function terminalDriver(): string;
 
     /**
-     * The ways a waiting message can reach the provider's program in a terminal, the default first.
+     * The ways a waiting message can reach the provider's driver in a terminal, the default first.
      *
      * @return non-empty-list<DeliveryMethod>
      */
@@ -183,9 +183,9 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
     abstract public function lowestEffort(): DriverEffort;
 
     /**
-     * How the provider's program replies to one prompt as a disposable agent.
+     * How the provider's driver replies to one prompt as a disposable agent.
      */
-    abstract public function disposableProgram(): DisposableProgram;
+    abstract public function disposableDriver(): DisposableDriver;
 
     /**
      * The ways a user signs in to the provider: its own login first, then its pasted secret.
@@ -207,16 +207,16 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
     abstract public function takesLoginCode(): bool;
 
     /**
-     * The flag that starts the program without its permission prompts, as a terminal on a user's machine gives it; none
-     * for a program that cannot leave them out, whose start screen then offers no such choice.
+     * The flag that starts the driver without its permission prompts, as a terminal on a user's machine gives it; none
+     * for a driver that cannot leave them out, whose start screen then offers no such choice.
      *
      * @return Option<string>
      */
     abstract public function skipPermissionsFlag(): Option;
 
     /**
-     * The flag the program starts with when the user chose to skip its permission prompts; none when they kept them, or
-     * the program cannot leave them out.
+     * The flag the driver starts with when the user chose to skip its permission prompts; none when they kept them, or
+     * the driver cannot leave them out.
      *
      * @param  bool  $skipsPermissions
      * @return Option<string>
@@ -235,7 +235,7 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
     abstract public function loginChallengeIn(string $output): Option;
 
     /**
-     * Whether the login's output says the program refused the code the user pasted back.
+     * Whether the login's output says the driver refused the code the user pasted back.
      */
     abstract public function refusesCodeIn(string $output): bool;
 
@@ -245,12 +245,12 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
     abstract public function loginFile(): string;
 
     /**
-     * The instruction files the provider's program reads at a project's root, and how it reads them.
+     * The instruction files the provider's driver reads at a project's root, and how it reads them.
      */
     abstract public function instructionFiles(): InstructionFileFormat;
 
     /**
-     * The folders of a project the provider's program finds the project's own skills in.
+     * The folders of a project the provider's driver finds the project's own skills in.
      *
      * @return list<string>
      */
@@ -288,12 +288,12 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
     abstract public function loginOf(string $output, Option $writtenLogin = new None()): Option;
 
     /**
-     * Where the provider's program keeps its sessions' transcripts, which a later run resumes from.
+     * Where the provider's driver keeps its sessions' transcripts, which a later run resumes from.
      */
     abstract public function sessionsPathInContainer(): string;
 
     /**
-     * Where the program reads its login inside its container.
+     * Where the driver reads its login inside its container.
      */
     abstract public function loginFilePathInContainer(): string;
 

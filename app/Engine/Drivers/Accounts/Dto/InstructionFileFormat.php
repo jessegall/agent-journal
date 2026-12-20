@@ -8,7 +8,7 @@ use App\Engine\Data\JournalDto;
 use App\Engine\Options\Option;
 
 /**
- * The instruction files a program reads at a project's root, in order of precedence, how it imports one file into
+ * The instruction files a driver reads at a project's root, in order of precedence, how it imports one file into
  * another and how deep, and how many bytes it reads; none when it reads them whole.
  */
 final class InstructionFileFormat extends JournalDto
@@ -19,7 +19,7 @@ final class InstructionFileFormat extends JournalDto
      * @param  Option<string>  $importPrefix
      * @param  int  $importDepth
      * @param  Option<int>  $maxBytes
-     * @param  list<string>  $privateFiles  the names of the program's files of one user, which no import may reach
+     * @param  list<string>  $privateFiles  the names of the driver's files of one user, which no import may reach
      */
     public function __construct(
         public readonly array $files,

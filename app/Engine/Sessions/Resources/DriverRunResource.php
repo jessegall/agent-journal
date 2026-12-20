@@ -8,7 +8,7 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Drivers\Contracts\Driver;
-use App\Engine\Drivers\Data\ProgramImageData;
+use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRunFileChange;
@@ -39,7 +39,7 @@ final class DriverRunResource extends JournalResource
      * @param  DriverRunType  $type
      * @param  Option<string>  $workingFolder
      * @param  bool  $isStopRequested
-     * @param  Option<ProgramImageData>  $programImage
+     * @param  Option<DriverImageData>  $driverImage
      * @param  Option<int>  $contextPercent
      * @param  Option<string>  $folderKey
      * @param  Collection<int, DriverRunFileChangeResource>  $fileChanges
@@ -62,7 +62,7 @@ final class DriverRunResource extends JournalResource
         public readonly DriverRunType $type,
         public readonly Option $workingFolder,
         public readonly bool $isStopRequested,
-        public readonly Option $programImage,
+        public readonly Option $driverImage,
         public readonly Option $contextPercent,
         public readonly Option $folderKey,
         #[RelatedResourceOf(DriverRunFileChange::class)]

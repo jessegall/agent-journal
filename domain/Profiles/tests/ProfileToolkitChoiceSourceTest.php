@@ -7,7 +7,7 @@ namespace Domain\Profiles\Tests;
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Drivers\Data\ProgramImageData;
+use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -77,7 +77,7 @@ final class ProfileToolkitChoiceSourceTest extends EngineTestCase
         $image = $this->imageFor()->get();
 
         $this->assertTrue($build->status->is(BuildStatus::Partial));
-        $this->assertSame(['demo'], $image->programs);
+        $this->assertSame(['demo'], $image->commands);
         $this->assertSame($build->firstAttemptsNumbered(1)->get()->image_digest->get(), $image->imageDigest);
 
         $this->assertSame([$image->imageDigest], $this->source()->protectedImages([
@@ -189,14 +189,14 @@ final class ProfileToolkitChoiceSourceTest extends EngineTestCase
         $this->saveKits($this->profile, 1, ['demo-kit@1']);
 
         $this->assertEquals($first, $this->imageFor($first));
-        $this->assertSame(['demo'], $this->imageFor()->get()->programs);
+        $this->assertSame(['demo'], $this->imageFor()->get()->commands);
     }
 
     public function test_a_session_of_an_image_nothing_here_made_is_not_resolved(): void
     {
         $this->saveKits($this->profile, 0, ['demo-kit@1']);
 
-        $strange = ProgramImageData::from([
+        $strange = DriverImageData::from([
             ...$this->imageFor()->get()->toArray(),
             'proofDigest' => str_repeat('0', 64),
         ]);
@@ -207,8 +207,8 @@ final class ProfileToolkitChoiceSourceTest extends EngineTestCase
     /**
      * What the source gives the agent on Claude.
      *
-     * @param  Option<ProgramImageData>  $pin
-     * @return Option<ProgramImageData>
+     * @param  Option<DriverImageData>  $pin
+     * @return Option<DriverImageData>
      */
     private function imageFor(Option $pin = new None()): Option
     {

@@ -12,12 +12,12 @@ use App\Engine\Bus\Exceptions\DomainRefusal;
 final class TerminalChatRefused extends DomainRefusal
 {
     /**
-     * The journal holds no login of the program, and a container cannot use the one on the user's machine.
+     * The journal holds no login of the driver, and a container cannot use the one on the user's machine.
      */
-    public static function accountMissing(string $program): self
+    public static function accountMissing(string $driver): self
     {
         return new self('terminal_chat.account_missing', __('terminals.refused.account_missing', [
-            'program' => $program,
+            'driver' => $driver,
         ]));
     }
 

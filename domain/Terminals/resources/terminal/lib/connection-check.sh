@@ -49,7 +49,7 @@ old_chat_folders() {
     done
 }
 
-# Whether the folder holds the login file of any program, as the bundle's list names them.
+# Whether the folder holds the login file of any driver, as the bundle's list names them.
 has_login() {
     local name
     while IFS= read -r name; do

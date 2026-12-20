@@ -814,12 +814,12 @@ final class MenuScreenScriptTest extends EngineTestCase
         $running = [
             [
                 'key' => '/chats/a',
-                'program' => 'claude',
+                'driver' => 'claude',
                 'started' => '10:15',
             ],
             [
                 'key' => '/chats/b',
-                'program' => 'codex',
+                'driver' => 'codex',
                 'started' => '10:40',
             ],
         ];

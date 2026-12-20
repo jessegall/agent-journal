@@ -26,7 +26,7 @@ final class ShippedProfileCreatorTest extends EngineTestCase
         $this->assertSame([Profile::DEFAULT_NAME, 'Researcher', 'Reviewer'], $names);
     }
 
-    public function test_the_shipped_profiles_run_the_strong_and_the_everyday_model_of_the_first_program(): void
+    public function test_the_shipped_profiles_run_the_strong_and_the_everyday_model_of_the_first_driver(): void
     {
         $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
 

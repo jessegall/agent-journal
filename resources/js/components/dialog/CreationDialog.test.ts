@@ -209,7 +209,7 @@ describe("CreationDialog", () => {
 
     it("offers the options of what the parent field has chosen, and gives way when they change", async () => {
         const blank = { placeholder: "", chosen: [], hint: "", columns: [], entries: [], addLabel: "" };
-        const programs = [
+        const drivers = [
             {
                 value: "claude",
                 label: "Claude",
@@ -261,11 +261,11 @@ describe("CreationDialog", () => {
         const fields: CreationFormData["fields"] = [
             {
                 ...blank,
-                name: "program",
-                label: "Program",
+                name: "driver",
+                label: "Driver",
                 type: "choice",
                 value: "claude",
-                options: programs,
+                options: drivers,
                 parentName: null,
                 component: null,
             },
@@ -276,7 +276,7 @@ describe("CreationDialog", () => {
                 type: "choice",
                 value: "sonnet",
                 options: models,
-                parentName: "program",
+                parentName: "driver",
                 component: null,
             },
         ];
@@ -284,11 +284,11 @@ describe("CreationDialog", () => {
             attachTo: document.body,
             props: { open: true, form: { ...form, fields } },
         });
-        const [program, model] = view.findAllComponents({ name: "Select" });
+        const [driver, model] = view.findAllComponents({ name: "Select" });
 
         expect(model!.props("options")).toEqual([models[0]]);
 
-        program!.vm.$emit("update:modelValue", "codex");
+        driver!.vm.$emit("update:modelValue", "codex");
         await flushPromises();
 
         expect(model!.props("options")).toEqual([models[1], models[2]]);

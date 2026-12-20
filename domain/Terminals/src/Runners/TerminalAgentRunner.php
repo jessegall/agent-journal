@@ -12,7 +12,7 @@ use Override;
 
 /**
  * Runs the agents of chats started in a linked folder in the terminal on the user's machine, never in a container: work
- * for them waits until the program in the terminal takes it up.
+ * for them waits until the driver in the terminal takes it up.
  */
 final readonly class TerminalAgentRunner implements AgentRunner
 {
@@ -28,7 +28,7 @@ final readonly class TerminalAgentRunner implements AgentRunner
     }
 
     /**
-     * Holds the work for the agent, whose program in the terminal is sent at its next hook.
+     * Holds the work for the agent, whose driver in the terminal is sent at its next hook.
      */
     #[Override]
     public function deliver(AgentNotice $notice): void

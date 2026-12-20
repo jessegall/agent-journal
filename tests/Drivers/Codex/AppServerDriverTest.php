@@ -16,7 +16,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\RecordedProgram;
+use App\Engine\Testing\RecordedDriver;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Tests\Drivers\CountedDelivery;
 use Tests\Drivers\EventRecorder;
@@ -50,13 +50,13 @@ final class AppServerDriverTest extends EngineTestCase
         $this->assertSame(['begin', 'taken'], $counted->moments);
     }
 
-    public function test_a_turn_the_program_refuses_fails_and_its_prompt_is_not_taken(): void
+    public function test_a_turn_the_driver_refuses_fails_and_its_prompt_is_not_taken(): void
     {
         $counted = new CountedDelivery();
         $events = new EventRecorder();
-        $program = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-app-server-refused-turn.jsonl'));
+        $driver = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/codex-app-server-refused-turn.jsonl'));
 
-        $run = new AppServerDriver($program)->start(
+        $run = new AppServerDriver($driver)->start(
             new DriverStartOptions(
                 '01JACTORAAAAAAAAAAAAAAAAAA',
                 Model::Luna,
@@ -91,7 +91,11 @@ final class AppServerDriverTest extends EngineTestCase
         $this->assertContains(5, $events->contextPercents);
 
         $this->assertSame('fake-planType', $events->subscriptions[0]);
-        $this->assertSame([10080, 69, 1797124613], [$limit->windowMinutes, $limit->usedPercent, $limit->resetsAt->getTimestamp()]);
+        $this->assertSame([10080, 69, 1797124613], [
+            $limit->windowMinutes,
+            $limit->usedPercent,
+            $limit->resetsAt->getTimestamp(),
+        ]);
     }
 
     public function test_two_turns_are_replied_and_a_third_is_stopped(): void
@@ -176,14 +180,14 @@ final class AppServerDriverTest extends EngineTestCase
         $this->assertSame(['apple', 'apple'], $events->texts);
     }
 
-    private function recordedCodex(): RecordedProgram
+    private function recordedCodex(): RecordedDriver
     {
-        return RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-app-server.jsonl'));
+        return RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/codex-app-server.jsonl'));
     }
 
     public function test_an_effort_is_passed_to_the_app_server_as_its_reasoning_effort(): void
     {
-        $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-app-server-effort.jsonl'));
+        $launcher = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/codex-app-server-effort.jsonl'));
 
         $start = new DriverStartOptions(
             '01JACTORAAAAAAAAAAAAAAAAAA',

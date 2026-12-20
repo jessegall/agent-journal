@@ -118,7 +118,7 @@ final class AccountLogin extends RootModel
     }
 
     /**
-     * Ends the login the user left, without an account; its program is stopped at its next look.
+     * Ends the login the user left, without an account; its driver is stopped at its next look.
      */
     public function cancel(): void
     {

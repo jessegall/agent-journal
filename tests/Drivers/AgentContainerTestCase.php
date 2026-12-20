@@ -9,8 +9,8 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Contracts\LockedFileSource;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ExecStart;
-use App\Engine\Drivers\Contracts\ProgramLauncher;
-use App\Engine\Drivers\ProgramStartOptions;
+use App\Engine\Drivers\Contracts\DriverLauncher;
+use App\Engine\Drivers\DriverProcessOptions;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\CurrentRun;
@@ -50,7 +50,7 @@ abstract class AgentContainerTestCase extends EngineTestCase
     }
 
     /**
-     * Signs in an agent whose turn runs in its container, behind what follows as a request of its program, and gives
+     * Signs in an agent whose turn runs in its container, behind what follows as a request of its driver, and gives
      * the agent's id.
      */
     protected function workingAgent(): string
@@ -69,7 +69,7 @@ abstract class AgentContainerTestCase extends EngineTestCase
 
         $this->app->make(CurrentRun::class)->enter(DriverRun::query()->whereKey($runId)->sole()->asResource());
 
-        $start = new ProgramStartOptions(
+        $start = new DriverProcessOptions(
             $actorId,
             'claude',
             ['--print'],
@@ -77,7 +77,7 @@ abstract class AgentContainerTestCase extends EngineTestCase
             accountId: None::create(),
         );
 
-        $this->app->make(ProgramLauncher::class)->start($start);
+        $this->app->make(DriverLauncher::class)->start($start);
 
         return $actorId;
     }

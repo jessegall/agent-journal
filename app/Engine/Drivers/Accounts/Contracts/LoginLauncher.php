@@ -19,17 +19,17 @@ interface LoginLauncher
     public function start(string $loginId, AccountProvider $provider): string;
 
     /**
-     * What the login's program printed so far.
+     * What the login's driver printed so far.
      */
     public function outputOf(string $containerId): string;
 
     /**
-     * Whether the login's program still runs.
+     * Whether the login's driver still runs.
      */
     public function isRunning(string $containerId): bool;
 
     /**
-     * Hands the login's program the code the user pasted back.
+     * Hands the login's driver the code the user pasted back.
      */
     public function submitCode(string $loginId, #[\SensitiveParameter] string $code): void;
 
@@ -43,7 +43,7 @@ interface LoginLauncher
     public function accountNameSourceOf(string $loginId, AccountProvider $provider): Option;
 
     /**
-     * Keeps the login file the program wrote as the account's, removes the container, and gives the login; none when
+     * Keeps the login file the driver wrote as the account's, removes the container, and gives the login; none when
      * no login came.
      *
      * @param  string  $loginId
@@ -55,7 +55,7 @@ interface LoginLauncher
     public function finish(string $loginId, AccountProvider $provider, string $containerId, string $output): Option;
 
     /**
-     * Stops and removes the program of a login the user left, keeping nothing it wrote.
+     * Stops and removes the driver of a login the user left, keeping nothing it wrote.
      */
     public function discard(string $loginId, string $containerId): void;
 }

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Instructions;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorDriverReader;
 use App\Engine\Actors\Contracts\ActorNameReader;
-use App\Engine\Actors\Contracts\ActorProgramReader;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
@@ -33,7 +33,7 @@ final readonly class InstructionPreviewReader implements Contracts\InstructionPr
 
     public function __construct(
         private InstructionComposer $composer,
-        private ActorProgramReader $programs,
+        private ActorDriverReader $drivers,
         private DomainRegistry $domains,
         private Container $container,
         private InstructionPreviewRequest $request,
@@ -128,8 +128,8 @@ final readonly class InstructionPreviewReader implements Contracts\InstructionPr
     }
 
     /**
-     * Which pieces to shorten, the largest first, when the text is longer than the agent's program reads; none when it
-     * fits or the program reads it whole.
+     * Which pieces to shorten, the largest first, when the text is longer than the agent's driver reads; none when it
+     * fits or the driver reads it whole.
      *
      * @param  Actor  $agent
      * @param  list<Instruction>  $pieces
@@ -138,7 +138,7 @@ final readonly class InstructionPreviewReader implements Contracts\InstructionPr
     private function tooLongNoteOf(Actor $agent, array $pieces): Option
     {
         $bytes = Instruction::bytesOf($pieces);
-        $limit = $this->programs->providerOf($agent)->flatMap(self::byteLimitOf(...));
+        $limit = $this->drivers->providerOf($agent)->flatMap(self::byteLimitOf(...));
         $overLimit = $limit->filter(static fn (int $maxBytes): bool => $bytes > $maxBytes);
 
         return $overLimit->map(static fn (int $maxBytes): string => __('core.instructions.preview.too_long', [
@@ -163,7 +163,7 @@ final readonly class InstructionPreviewReader implements Contracts\InstructionPr
     }
 
     /**
-     * How many bytes of instructions the provider's program reads; none when it reads them whole.
+     * How many bytes of instructions the provider's driver reads; none when it reads them whole.
      *
      * @param  AccountProvider  $provider
      * @return Option<int>

@@ -108,7 +108,7 @@ final class DispatchAgentToolTest extends EngineTestCase
         $runId = $this->mountedRunOf($host, 'claude');
 
         $writer = $this->profile([
-            'program' => 'codex',
+            'driver' => 'codex',
             'model' => 'gpt-6-luna',
             'effort' => 'low',
         ])->id;
@@ -136,7 +136,7 @@ final class DispatchAgentToolTest extends EngineTestCase
         $runId = $this->mountedRunOf($host, 'claude');
 
         $writer = $this->profile([
-            'program' => 'codex',
+            'driver' => 'codex',
             'model' => 'gpt-6-luna',
             'effort' => 'low',
         ])->id;
@@ -190,7 +190,7 @@ final class DispatchAgentToolTest extends EngineTestCase
         $runId = $this->mountedRunOf($host, 'claude');
 
         $writer = $this->profile([
-            'program' => 'codex',
+            'driver' => 'codex',
             'model' => 'gpt-6-luna',
             'effort' => 'low',
         ])->id;
@@ -229,7 +229,7 @@ final class DispatchAgentToolTest extends EngineTestCase
         $runId = $this->mountedRunOf($host, 'claude');
 
         $codexProfile = $this->profile([
-            'program' => 'codex',
+            'driver' => 'codex',
             'model' => 'gpt-6-luna',
             'effort' => 'low',
         ]);
@@ -288,7 +288,7 @@ final class DispatchAgentToolTest extends EngineTestCase
     private function readerProfile(): string
     {
         $values = [
-            'program' => 'codex',
+            'driver' => 'codex',
             'model' => 'gpt-6-luna',
             'effort' => 'low',
             'access' => ['tools' => ['read']],

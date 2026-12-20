@@ -34,7 +34,7 @@ interface AccountProviderRegistry
     public function keys(): array;
 
     /**
-     * The names of every program's private project files, which nothing the journal moves or reads carries.
+     * The names of every driver's private project files, which nothing the journal moves or reads carries.
      *
      * @return list<string>
      */
@@ -72,7 +72,7 @@ interface AccountProviderRegistry
     public function hooksFor(string $key): Option;
 
     /**
-     * The hooks of the program the driver runs.
+     * The hooks of the driver the driver runs.
      *
      * @param  class-string<Driver>  $driver
      * @return ProviderHookProtocol

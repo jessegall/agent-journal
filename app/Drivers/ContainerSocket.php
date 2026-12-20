@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
-use App\Drivers\Contracts\ProgramSocket;
+use App\Drivers\Contracts\DriverSocket;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Contracts\ContainerExtension;
 use Override;
 
 /**
- * The socket of a program that runs as its container's own command: closing it stops and removes the container.
+ * The socket of a driver that runs as its container's own command: closing it stops and removes the container.
  */
-final readonly class ContainerSocket implements ProgramSocket
+final readonly class ContainerSocket implements DriverSocket
 {
     /**
      * The stop grace seconds.

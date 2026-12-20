@@ -35,7 +35,7 @@ final readonly class PublishedTextReader implements Contracts\PublishedTextReade
     #[Override]
     public function textOf(string $actorId): Option
     {
-        $path = PublicationPath::of(PublicationRoot::ProgramHome, self::FILE_NAME);
+        $path = PublicationPath::of(PublicationRoot::DriverHome, self::FILE_NAME);
 
         if ($this->published->hasVersionInUse($actorId)) {
             return $this->published->read($actorId, $path);
@@ -50,7 +50,7 @@ final readonly class PublishedTextReader implements Contracts\PublishedTextReade
     #[Override]
     public function pinnedTextOf(string $actorId): Option
     {
-        $path = PublicationPath::of(PublicationRoot::ProgramHome, self::FILE_NAME);
+        $path = PublicationPath::of(PublicationRoot::DriverHome, self::FILE_NAME);
 
         return $this->published->read($actorId, $path);
     }

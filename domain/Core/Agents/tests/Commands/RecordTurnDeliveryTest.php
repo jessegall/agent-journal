@@ -47,7 +47,7 @@ final class RecordTurnDeliveryTest extends EngineTestCase
         $this->assertRaisedTimes(TurnDeliveryMoved::class, 1);
     }
 
-    public function test_messages_the_program_refused_wait_again_with_the_reason(): void
+    public function test_messages_the_driver_refused_wait_again_with_the_reason(): void
     {
         $actorId = $this->actor()->actorId();
         $sending = $this->observed(TurnDeliveryStatus::Sending);
@@ -56,7 +56,7 @@ final class RecordTurnDeliveryTest extends EngineTestCase
             $sending->causeKey,
             $sending->messageIds,
             TurnDeliveryStatus::Waiting,
-            new Some('The program did not take them.'),
+            new Some('The driver did not take them.'),
         );
 
         $this->dispatch(new RecordTurnDeliveryCommand($actorId, $this->inboxId(), $sending));
@@ -65,7 +65,7 @@ final class RecordTurnDeliveryTest extends EngineTestCase
         $delivery = TurnDelivery::query()->sole();
 
         $this->assertSame(TurnDeliveryStatus::Waiting, $delivery->status);
-        $this->assertSame('The program did not take them.', $delivery->reason->get());
+        $this->assertSame('The driver did not take them.', $delivery->reason->get());
     }
 
     public function test_an_accepted_delivery_starts_anew_for_a_message_marked_unread_again(): void
@@ -83,7 +83,7 @@ final class RecordTurnDeliveryTest extends EngineTestCase
         $this->assertSame(TurnDeliveryStatus::Sending, TurnDelivery::query()->sole()->status);
     }
 
-    public function test_the_program_taking_a_text_that_changed_meanwhile_leaves_the_message_waiting(): void
+    public function test_the_driver_taking_a_text_that_changed_meanwhile_leaves_the_message_waiting(): void
     {
         $reader = $this->actor();
         $writer = $this->newActor();

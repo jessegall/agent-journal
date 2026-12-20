@@ -20,7 +20,7 @@ use Domain\Terminals\Http\Controllers\ShowTransferMenuController;
 use Domain\Terminals\Http\Controllers\SignTerminalChatController;
 use Domain\Terminals\Http\Controllers\StartTerminalSessionController;
 use Domain\Terminals\Http\Controllers\TakeTerminalProcessWorkController;
-use Domain\Terminals\Http\Controllers\WakeTerminalProgramController;
+use Domain\Terminals\Http\Controllers\WakeTerminalDriverController;
 use Domain\Terminals\Http\Middleware\LinkedFolderThrottleMiddleware;
 use Domain\Terminals\Http\Middleware\UndrawableScreenMiddleware;
 use Domain\Terminals\Menus\ConnectionMenu;
@@ -88,12 +88,12 @@ Route::withoutMiddleware(['auth', PreventRequestForgery::class])->group(function
         ->name('terminals.menus.profiles');
 });
 
-// The waiter beside a program in a terminal asks, with the run's token, whether work waits for the program's agent.
+// The waiter beside a driver in a terminal asks, with the run's token, whether work waits for the driver's agent.
 Route::withoutMiddleware([
     'auth',
     PreventRequestForgery::class,
 ])->middleware(ActAsDriverRun::class)->group(function (): void {
-    Route::post('/hooks/journal/terminal-wake', WakeTerminalProgramController::class)->name('terminals.wake');
+    Route::post('/hooks/journal/terminal-wake', WakeTerminalDriverController::class)->name('terminals.wake');
 
     Route::post('/hooks/journal/terminal-processes', TakeTerminalProcessWorkController::class)
         ->name('terminals.processes');
@@ -109,7 +109,7 @@ Route::withoutMiddleware([
         ->name('terminals.menus.settings-choose');
 });
 
-// The launcher ends its own run when the program closes, also a run that already ended, so closing twice succeeds.
+// The launcher ends its own run when the driver closes, also a run that already ended, so closing twice succeeds.
 Route::withoutMiddleware(['auth', PreventRequestForgery::class])->group(function (): void {
     Route::post('/terminal/sessions/end', EndTerminalChatController::class)->name('terminals.end');
 });

@@ -9,8 +9,8 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Casts\DriverCast;
 use App\Engine\Drivers\Contracts\Driver;
-use App\Engine\Drivers\Data\ProgramImageData;
-use App\Engine\Drivers\Exceptions\ProgramStartRefused;
+use App\Engine\Drivers\Data\DriverImageData;
+use App\Engine\Drivers\Exceptions\DriverStartRefused;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Sessions\Data\SessionVersionData;
 use App\Engine\Sessions\Dto\AgentActivity;
@@ -24,7 +24,7 @@ use Illuminate\Support\Carbon;
 use Override;
 
 /**
- * An actor's session with one provider program, stored so the next message resumes it.
+ * An actor's session with one provider driver, stored so the next message resumes it.
  *
  * @property string $id
  * @property string $actor_id
@@ -32,7 +32,7 @@ use Override;
  * @property string $provider_session_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property ClearableOption<ProgramImageData> $program_image
+ * @property ClearableOption<DriverImageData> $driver_image
  * @property int $version
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -41,7 +41,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> lastUsedFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> onChosenPrograms()
+ * @method static \App\Engine\Domains\ModelQuery<static> onChosenToolkits()
  * @method static \App\Engine\Domains\ModelQuery<static> onDriver(class-string<\App\Engine\Drivers\Contracts\Driver> $driver)
  * @method static \App\Engine\Domains\ModelQuery<static> onImage(string $digest)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -54,7 +54,7 @@ final class AgentSession extends RootModel
     use BelongsToOneActor;
 
     /**
-     * @column program_image \App\Engine\Options\ClearableOption<\App\Engine\Drivers\Data\ProgramImageData>
+     * @column driver_image \App\Engine\Options\ClearableOption<\App\Engine\Drivers\Data\DriverImageData>
      * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
      *
      * @return array<string, string>
@@ -63,7 +63,7 @@ final class AgentSession extends RootModel
     protected function casts(): array
     {
         return [
-            'program_image' => ClearableOption::asCast(ProgramImageData::class),
+            'driver_image' => ClearableOption::asCast(DriverImageData::class),
             'driver' => DriverCast::class,
         ];
     }
@@ -107,7 +107,7 @@ final class AgentSession extends RootModel
      * @param  SessionVersionData  $data
      * @param  AgentActivity  $activity
      *
-     * @throws ProgramStartRefused
+     * @throws DriverStartRefused
      */
     public function forgetFor(Actor $actor, SessionVersionData $data, AgentActivity $activity): void
     {
@@ -138,12 +138,12 @@ final class AgentSession extends RootModel
      * @param  Actor  $actor
      * @param  SessionVersionData  $data
      *
-     * @throws ProgramStartRefused
+     * @throws DriverStartRefused
      */
     private function assertShownTo(Actor $actor, SessionVersionData $data): void
     {
         if ($this->actor_id !== $actor->actorId() || $this->version !== $data->version) {
-            throw ProgramStartRefused::sessionChanged();
+            throw DriverStartRefused::sessionChanged();
         }
     }
 
@@ -152,12 +152,12 @@ final class AgentSession extends RootModel
      *
      * @param  AgentActivity  $activity
      *
-     * @throws ProgramStartRefused
+     * @throws DriverStartRefused
      */
     private function assertIdle(AgentActivity $activity): void
     {
         if ($activity->isBusy()) {
-            throw ProgramStartRefused::sessionBusy();
+            throw DriverStartRefused::sessionBusy();
         }
     }
 
@@ -199,14 +199,14 @@ final class AgentSession extends RootModel
     }
 
     /**
-     * Limits the sessions to those on an image with chosen programs, not on a driver's own image alone.
+     * Limits the sessions to those on an image with chosen toolkits, not on a driver's own image alone.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function onChosenPrograms(Builder $query): void
+    protected function onChosenToolkits(Builder $query): void
     {
-        $query->whereNotNull('program_image')->whereNotNull('program_image->selectionDigest');
+        $query->whereNotNull('driver_image')->whereNotNull('driver_image->selectionDigest');
     }
 
     /**
@@ -218,6 +218,6 @@ final class AgentSession extends RootModel
     #[Scope]
     protected function onImage(Builder $query, string $digest): void
     {
-        $query->where('program_image->imageDigest', $digest);
+        $query->where('driver_image->imageDigest', $digest);
     }
 }

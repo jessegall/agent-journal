@@ -26,14 +26,14 @@ use Override;
 final readonly class DockerProcessLauncher implements ProcessLauncher
 {
     /**
-     * The program in every agent image that runs one process.
+     * The script in every agent image that runs one process.
      */
-    private const string PROGRAM = '/usr/local/bin/journal-process';
+    private const string EXECUTABLE = '/usr/local/bin/journal-process';
 
     /**
-     * The program in every agent image that ends one process.
+     * The script in every agent image that ends one process.
      */
-    private const string STOP_PROGRAM = '/usr/local/bin/journal-process-stop';
+    private const string STOP_EXECUTABLE = '/usr/local/bin/journal-process-stop';
 
     /**
      * The folder of the processes, in the shared folder.
@@ -76,7 +76,14 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
     #[Override]
     public function start(ProcessStartOptions $start): bool
     {
-        $command = ['setsid', '--wait', self::PROGRAM, $start->processId, self::FOLDER_IN_CONTAINER, $start->command];
+        $command = [
+            'setsid',
+            '--wait',
+            self::EXECUTABLE,
+            $start->processId,
+            self::FOLDER_IN_CONTAINER,
+            $start->command,
+        ];
 
         $environment = new EnvironmentVariableBag()->with(DriverStartOptions::TOKEN_VARIABLE, $start->token);
         $exec = ExecStart::inContainerFolder($command, $environment);
@@ -99,7 +106,7 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
     #[Override]
     public function stop(string $actorId, string $processId): void
     {
-        $command = [self::STOP_PROGRAM, $processId, self::FOLDER_IN_CONTAINER];
+        $command = [self::STOP_EXECUTABLE, $processId, self::FOLDER_IN_CONTAINER];
 
         $this->run($actorId, ExecStart::inContainerFolder($command, new EnvironmentVariableBag()));
     }

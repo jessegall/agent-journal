@@ -17,7 +17,7 @@ use Illuminate\JsonSchema\Types\StringType;
 final class ProfileSchema
 {
     /**
-     * The program, the model and the effort as arguments of a tool, with what each program offers.
+     * The driver, the model and the effort as arguments of a tool, with what each driver offers.
      *
      * @param  JsonSchema  $schema
      * @param  AccountProviderRegistry  $providers
@@ -38,9 +38,9 @@ final class ProfileSchema
         $effortText = __('profiles.mcp.schema.start.effort_text', ['value' => implode('. ', $efforts)]);
 
         return [
-            'program' => $schema->string()
+            'driver' => $schema->string()
                 ->enum($providers->keys())
-                ->description(__('profiles.mcp.schema.start.program.description')),
+                ->description(__('profiles.mcp.schema.start.driver.description')),
             'model' => $schema->string()->description($modelText),
             'effort' => $schema->string()->description($effortText),
         ];

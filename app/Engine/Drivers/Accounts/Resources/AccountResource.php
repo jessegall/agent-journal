@@ -6,10 +6,12 @@ namespace App\Engine\Drivers\Accounts\Resources;
 
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
+use App\Engine\Drivers\Accounts\Data\UsageLimitData;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Enums\DeliveryMethod;
 use App\Engine\Options\Option;
 use Illuminate\Support\Carbon;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -32,6 +34,8 @@ final class AccountResource extends JournalResource
      * @param  Option<DeliveryMethod>  $deliveryMethod
      * @param  Option<string>  $usageWeek
      * @param  int  $usedTokens
+     * @param  Option<string>  $subscription
+     * @param  list<UsageLimitData>  $usageLimits
      * @param  bool  $isLocal
      */
     public function __construct(
@@ -44,6 +48,9 @@ final class AccountResource extends JournalResource
         public readonly Option $deliveryMethod,
         public readonly Option $usageWeek,
         public readonly int $usedTokens,
+        public readonly Option $subscription,
+        #[DataCollectionOf(UsageLimitData::class)]
+        public readonly array $usageLimits,
         public readonly bool $isLocal,
     ) {}
 

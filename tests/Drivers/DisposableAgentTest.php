@@ -52,7 +52,7 @@ final class DisposableAgentTest extends AgentContainerTestCase
         $this->assertStringContainsString($reply->name, $this->docker->output);
     }
 
-    public function test_its_program_gets_the_prompt_the_login_and_nothing_else(): void
+    public function test_its_driver_gets_the_prompt_the_login_and_nothing_else(): void
     {
         $this->account(new ClaudeAccountProvider());
 
@@ -163,7 +163,7 @@ final class DisposableAgentTest extends AgentContainerTestCase
     }
 
     /**
-     * What the program printed in the recording.
+     * What the driver printed in the recording.
      */
     private function recorded(string $file): string
     {

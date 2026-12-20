@@ -31,7 +31,7 @@ enum HookDecision: string
     }
 
     /**
-     * Whether the decision keeps the program from going on as it requested.
+     * Whether the decision keeps the driver from going on as it requested.
      */
     public function isRefusal(): bool
     {

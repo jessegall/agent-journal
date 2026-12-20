@@ -19,7 +19,7 @@ use Domain\Core\Agents\Models\Agent;
 use Illuminate\Support\Collection;
 
 /**
- * The form that puts an agent on another account, with the models and efforts of that account's program.
+ * The form that puts an agent on another account, with the models and efforts of that account's driver.
  */
 final readonly class AgentAccountForm
 {
@@ -61,7 +61,7 @@ final readonly class AgentAccountForm
     }
 
     /**
-     * The account, and the model and effort its program offers.
+     * The account, and the model and effort its driver offers.
      *
      * @return list<CreationFieldData>
      */
@@ -97,7 +97,7 @@ final readonly class AgentAccountForm
     }
 
     /**
-     * Every account by its label and its program.
+     * Every account by its label and its driver.
      *
      * @return list<CreationOptionData>
      */
@@ -112,7 +112,7 @@ final readonly class AgentAccountForm
     }
 
     /**
-     * What the program of each account has, offered while that account is chosen.
+     * What the driver of each account has, offered while that account is chosen.
      *
      * @param  callable(AccountProvider): list<string>  $keysOf
      * @return list<CreationOptionData>

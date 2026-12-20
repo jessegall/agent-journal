@@ -8,7 +8,7 @@ use App\Engine\Domains\Concerns\ComparesSelf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * How far a provider login has come: starting its program, waiting for the user, connected, or failed.
+ * How far a provider login has come: starting its driver, waiting for the user, connected, or failed.
  */
 #[TypeScript]
 enum AccountLoginStatus: string

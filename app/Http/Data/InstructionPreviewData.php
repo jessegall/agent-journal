@@ -14,7 +14,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * Exactly what one agent reads, in reading order: the agents to choose from, whose access it is shown with, each piece
- * with its source and size, the whole size, and which pieces to shorten when the program reads less.
+ * with its source and size, the whole size, and which pieces to shorten when the driver reads less.
  */
 #[TypeScript]
 final class InstructionPreviewData extends JournalData

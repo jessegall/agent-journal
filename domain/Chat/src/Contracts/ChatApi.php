@@ -91,7 +91,7 @@ interface ChatApi extends DomainApi
 
     /**
      * Starts a chat about the record, with the message as its first, on an agent of the hidden profile. The agent runs on
-     * the newest account the journal holds, and the profile gets that account's program, model and effort.
+     * the newest account the journal holds, and the profile gets that account's driver, model and effort.
      *
      * @param  RecordReference  $subject
      * @param  string  $label  the chat's name

@@ -219,7 +219,7 @@ final class StartTerminalSessionTest extends EngineTestCase
         $this->assertDatabaseHas('accounts', ['id' => self::LOCAL_ACCOUNT]);
     }
 
-    public function test_an_account_of_another_program_is_refused(): void
+    public function test_an_account_of_another_driver_is_refused(): void
     {
         $this->actor();
 
@@ -274,7 +274,7 @@ final class StartTerminalSessionTest extends EngineTestCase
             new CreateProfileCommand(
                 CreateProfileData::new(
                     name: 'Worker',
-                    program: new CodexAccountProvider(),
+                    driver: new CodexAccountProvider(),
                     model: 'gpt-6-luna',
                     brief: 'Write the code the task asks for.',
                 ),

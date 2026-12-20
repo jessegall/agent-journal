@@ -24,12 +24,12 @@ final class StartMenuTest extends EngineTestCase
         $this->assertSame('Journal', $screen->title);
 
         $this->assertSame([
-            'program' => 'claude',
+            'driver' => 'claude',
             'name' => 'Work',
         ], $screen->values);
 
         $this->assertSame(['header', 'list', 'field', 'button', 'keys'], array_column($screen->sections, 'type'));
-        $this->assertSame(['program'], array_column($screen->sections[1]->items, 'key'));
+        $this->assertSame(['driver'], array_column($screen->sections[1]->items, 'key'));
         $this->assertSame('name', $screen->sections[2]->field->name);
         $this->assertSame('Work', $screen->sections[2]->field->value->get());
         $this->assertSame('start', $screen->sections[3]->key);
@@ -40,7 +40,7 @@ final class StartMenuTest extends EngineTestCase
     {
         $screen = new StartMenu($this->settings())->toMenuResponse();
 
-        $this->assertSame('/terminal/menus/v1/start?program=claude', $screen->refreshAddress->get());
+        $this->assertSame('/terminal/menus/v1/start?driver=claude', $screen->refreshAddress->get());
     }
 
     public function test_a_notice_stands_under_the_header_in_its_role(): void
@@ -62,7 +62,7 @@ final class StartMenuTest extends EngineTestCase
         $this->assertSame(MenuRole::Danger, $screen->sections[1]->role);
 
         $this->assertSame(
-            '/terminal/menus/v1/start?program=claude&notice=not-registered',
+            '/terminal/menus/v1/start?driver=claude&notice=not-registered',
             $screen->refreshAddress->get(),
         );
     }
@@ -75,14 +75,14 @@ final class StartMenuTest extends EngineTestCase
         return new StartSettings(
             journalName: 'Journal',
             projectName: 'Project',
-            choiceItems: [TerminalMenuItemData::of('program', 'Program')],
+            choiceItems: [TerminalMenuItemData::of('driver', 'Driver')],
             keys: [MenuAction::goBack()],
             notices: [],
             values: [
-                'program' => 'claude',
+                'driver' => 'claude',
                 'name' => 'Work',
             ],
-            refreshValues: ['program' => 'claude'],
+            refreshValues: ['driver' => 'claude'],
         );
     }
 }

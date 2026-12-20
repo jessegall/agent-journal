@@ -50,8 +50,8 @@ show_offline() {
     return "$status"
 }
 
-# Whether the terminal can type a waiting message into the program: yes where the display runs it under script, as on
-# Linux and macOS; no where script is missing and the program runs plainly.
+# Whether the terminal can type a waiting message into the driver: yes where the display runs it under script, as on
+# Linux and macOS; no where script is missing and the driver runs plainly.
 print_typing_support() {
     if command -v script > /dev/null 2>&1; then
         printf 'yes'

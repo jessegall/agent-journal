@@ -7,9 +7,9 @@ namespace App\Drivers\Claude;
 use App\Drivers\FolderScanWatcher;
 use App\Engine\Drivers\Accounts\Resources\AccountResource;
 use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\FileWatcher;
-use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\RunningDriver;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverStartOptions;
@@ -21,7 +21,7 @@ use App\Engine\Shell\Contracts\ProcessLauncher;
 use Override;
 
 /**
- * Claude in its stream-json mode: one long-running program that takes user messages as JSON lines on its input and
+ * Claude in its stream-json mode: one long-running driver that takes user messages as JSON lines on its input and
  * writes its answers as JSON lines.
  */
 final readonly class StreamJsonDriver implements Driver
@@ -40,7 +40,7 @@ final readonly class StreamJsonDriver implements Driver
         '--replay-user-messages',
     ];
 
-    public function __construct(private ProgramLauncher $launcher) {}
+    public function __construct(private DriverLauncher $launcher) {}
 
     /**
      * Starts a run of Claude Code that talks over streamed JSON lines.
@@ -48,9 +48,9 @@ final readonly class StreamJsonDriver implements Driver
     #[Override]
     public function start(DriverStartOptions $start, DriverListener $events): RunningDriver
     {
-        $program = $start->programStart(ClaudeAccountProvider::KEY, self::argumentsFor($start));
+        $process = $start->processStart(ClaudeAccountProvider::KEY, self::argumentsFor($start));
 
-        $connection = $this->launcher->start($program);
+        $connection = $this->launcher->start($process);
         $run = new StreamJsonRun($connection, $events);
         $sessionId = $start->resumedSessionId->getOrElse($start->newSessionId);
 
@@ -60,7 +60,7 @@ final readonly class StreamJsonDriver implements Driver
     }
 
     /**
-     * Gives the program arguments, resuming the earlier session or opening a new one.
+     * Gives the driver arguments, resuming the earlier session or opening a new one.
      *
      * @param  DriverStartOptions  $start
      * @return list<string>
@@ -68,8 +68,8 @@ final readonly class StreamJsonDriver implements Driver
     private static function argumentsFor(DriverStartOptions $start): array
     {
         $session = $start->resumedSessionId
-            ->map(ClaudeProgram::resuming($start, ?))
-            ->getOrCall(static fn (): array => ClaudeProgram::opening($start, $start->newSessionId));
+            ->map(ClaudeArgumentBuilder::resuming($start, ?))
+            ->getOrCall(static fn (): array => ClaudeArgumentBuilder::opening($start, $start->newSessionId));
 
         return [...self::ARGUMENTS, ...$session];
     }

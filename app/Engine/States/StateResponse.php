@@ -10,7 +10,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 
 /**
- * What a state yields to decide a hook: it lets the program go on, or stops it with a reason.
+ * What a state yields to decide a hook: it lets the driver go on, or stops it with a reason.
  */
 final readonly class StateResponse
 {
@@ -48,7 +48,7 @@ final readonly class StateResponse
     }
 
     /**
-     * An answer that ends the program's turn, with the reason.
+     * An answer that ends the driver's turn, with the reason.
      */
     public static function stop(string $reason): self
     {

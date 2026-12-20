@@ -12,7 +12,7 @@ use App\Http\TerminalMenus\TerminalMenu;
 use Override;
 
 /**
- * A list with one choice for an item of the start screen, such as Choose a program: each option with whether it is the
+ * A list with one choice for an item of the start screen, such as Choose a driver: each option with whether it is the
  * current one, a line about what follows from the choice, and the start screen's values it sends back.
  */
 final class StartChoiceMenu extends TerminalMenu

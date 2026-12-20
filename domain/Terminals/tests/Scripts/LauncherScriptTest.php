@@ -12,7 +12,7 @@ use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
- * The journal command's launcher, run for real: the chat's program folder, the flags typed after journal, the name and
+ * The journal command's launcher, run for real: the chat's driver folder, the flags typed after journal, the name and
  * separate copy of a start, and the start screen's reads, leaving and refused or unreachable starts.
  */
 #[ScriptTest('domain/Terminals/resources/terminal/launcher.sh')]
@@ -36,7 +36,7 @@ final class LauncherScriptTest extends EngineTestCase
     /**
      * The machine's own git, which a separate copy needs and the world leaves off its PATH.
      */
-    private const string GIT_PROGRAM = "#!/bin/sh\nexec /usr/bin/git \"\$@\"\n";
+    private const string GIT_EXECUTABLE = "#!/bin/sh\nexec /usr/bin/git \"\$@\"\n";
 
     /**
      * The name the fixture's settings give the journal.
@@ -125,9 +125,9 @@ final class LauncherScriptTest extends EngineTestCase
         ])));
     }
 
-    // ----------[ Program flags ]----------
+    // ----------[ Driver flags ]----------
 
-    public function test_every_flag_but_model_and_effort_reaches_the_program_unchanged_and_in_order(): void
+    public function test_every_flag_but_model_and_effort_reaches_the_driver_unchanged_and_in_order(): void
     {
         $arguments = $this->argumentsOf('claude', '--dangerously-skip-permissions');
         $applied = (int) array_search('--model', $arguments, true);
@@ -152,7 +152,7 @@ final class LauncherScriptTest extends EngineTestCase
     /**
      * @return array<string, array{string, string}>
      */
-    public static function programs(): array
+    public static function drivers(): array
     {
         return [
             'claude' => ['claude', '--dangerously-skip-permissions'],
@@ -163,7 +163,7 @@ final class LauncherScriptTest extends EngineTestCase
     /**
      * @return array<string, array{string}>
      */
-    public static function programNames(): array
+    public static function driverNames(): array
     {
         return [
             'claude' => ['claude'],
@@ -171,22 +171,22 @@ final class LauncherScriptTest extends EngineTestCase
         ];
     }
 
-    #[DataProvider('programNames')]
-    public function test_the_program_gets_the_context_reader_its_own_start_file_names(string $program): void
+    #[DataProvider('driverNames')]
+    public function test_the_driver_gets_the_context_reader_its_own_start_file_names(string $driver): void
     {
-        $this->argumentsOf($program, '');
+        $this->argumentsOf($driver, '');
 
         $reader = trim((string) file_get_contents("{$this->docker->home}/reader"));
 
-        $sharedFiles = $this->app->make(AccountProviderRegistry::class)->of($program)->sharedTerminalFiles();
+        $sharedFiles = $this->app->make(AccountProviderRegistry::class)->of($driver)->sharedTerminalFiles();
 
         $this->assertArrayHasKey(basename($reader), $sharedFiles);
     }
 
-    #[DataProvider('programs')]
-    public function test_the_switch_on_gives_the_program_its_flag_once(string $program, string $flag): void
+    #[DataProvider('drivers')]
+    public function test_the_switch_on_gives_the_driver_its_flag_once(string $driver, string $flag): void
     {
-        $arguments = $this->argumentsOf($program, $flag);
+        $arguments = $this->argumentsOf($driver, $flag);
 
         $this->assertSame(1, count(array_keys($arguments, $flag, true)));
 
@@ -199,10 +199,10 @@ final class LauncherScriptTest extends EngineTestCase
         ], array_slice($arguments, -5));
     }
 
-    #[DataProvider('programs')]
-    public function test_the_switch_off_leaves_out_the_flag_even_when_typed(string $program, string $flag): void
+    #[DataProvider('drivers')]
+    public function test_the_switch_off_leaves_out_the_flag_even_when_typed(string $driver, string $flag): void
     {
-        $arguments = $this->argumentsOf($program, '');
+        $arguments = $this->argumentsOf($driver, '');
 
         $this->assertNotContains($flag, $arguments);
         $this->assertNotContains('--dangerously-skip-permissions', $arguments);
@@ -298,37 +298,37 @@ final class LauncherScriptTest extends EngineTestCase
     // ----------[ Runs ]----------
 
     /**
-     * Starts the program in a project with skills and gives the home the run used.
+     * Starts the driver in a project with skills and gives the home the run used.
      *
-     * @param  string  $program
+     * @param  string  $driver
      * @return string
      */
-    private function startIn(string $program): string
+    private function startIn(string $driver): string
     {
         $this->docker = RecordedDocker::missing();
 
         $this->docker->run(dirname(__DIR__, 4).'/tests/Fixtures/TerminalMenu/chat-folder.sh', [
             'RELEASE' => dirname(__DIR__, 4),
-            'PROGRAM' => $program,
+            'DRIVER' => $driver,
         ]);
 
         return $this->docker->home;
     }
 
     /**
-     * The arguments the program got, one each, when started with the start screen's flag to skip permission questions.
+     * The arguments the driver got, one each, when started with the start screen's flag to skip permission questions.
      *
-     * @param  string  $program
+     * @param  string  $driver
      * @param  string  $skipFlag
      * @return list<string>
      */
-    private function argumentsOf(string $program, string $skipFlag): array
+    private function argumentsOf(string $driver, string $skipFlag): array
     {
         $this->docker = RecordedDocker::missing();
 
-        $this->docker->run(dirname(__DIR__, 4).'/tests/Fixtures/TerminalMenu/program-flags.sh', [
+        $this->docker->run(dirname(__DIR__, 4).'/tests/Fixtures/TerminalMenu/driver-flags.sh', [
             'RELEASE' => dirname(__DIR__, 4),
-            'PROGRAM' => $program,
+            'DRIVER' => $driver,
             'SKIP_FLAG' => $skipFlag,
         ]);
 
@@ -342,7 +342,7 @@ final class LauncherScriptTest extends EngineTestCase
     {
         $this->docker = RecordedDocker::missing();
 
-        $this->docker->addProgram('git', self::GIT_PROGRAM);
+        $this->docker->addExecutable('git', self::GIT_EXECUTABLE);
 
         $run = $this->docker->run(dirname(__DIR__, 4).'/tests/Fixtures/TerminalMenu/start-name-and-copy.sh', [
             'RELEASE' => dirname(__DIR__, 4),

@@ -9,7 +9,7 @@ use App\Engine\Data\CommandData;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 
 /**
- * What a local account is made with: the program the user's own machine runs.
+ * What a local account is made with: the driver the user's own machine runs.
  */
 final class CreateLocalAccountData extends CommandData
 {

@@ -16,7 +16,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /**
- * A new chat started in a linked folder: the program, the chat's name, its model and the hash of the token its hooks
+ * A new chat started in a linked folder: the driver, the chat's name, its model and the hash of the token its hooks
  * and tools will call with.
  */
 final class StartTerminalSessionRequest extends TerminalRequest
@@ -25,7 +25,7 @@ final class StartTerminalSessionRequest extends TerminalRequest
     use ParsesTypingSupport;
 
     /**
-     * The program and the token's hash are required; the model names what the program runs.
+     * The driver and the token's hash are required; the model names what the driver runs.
      *
      * @param  AccountProviderRegistry  $providers
      * @return array<string, list<mixed>>
@@ -44,8 +44,8 @@ final class StartTerminalSessionRequest extends TerminalRequest
     }
 
     /**
-     * The id of the account chosen on the start screen; none for the program's login on the machine, and none when the
-     * program cannot sign in with an account the journal holds.
+     * The id of the account chosen on the start screen; none for the driver's login on the machine, and none when the
+     * driver cannot sign in with an account the journal holds.
      *
      * @param  AccountProvider  $provider
      * @return Option<string>
@@ -60,7 +60,7 @@ final class StartTerminalSessionRequest extends TerminalRequest
     }
 
     /**
-     * The key of the provider whose program the terminal runs, and whose local account the agent runs on.
+     * The key of the provider whose driver the terminal runs, and whose local account the agent runs on.
      */
     public function providerKey(): string
     {
@@ -69,7 +69,7 @@ final class StartTerminalSessionRequest extends TerminalRequest
 
     /**
      * The chat's start code, which the launcher sends again when it retries the same start, what was chosen on the tabs
-     * of the start screen, whether the program skips its permission questions and whether the terminal can type into it.
+     * of the start screen, whether the driver skips its permission questions and whether the terminal can type into it.
      */
     public function chat(): CreateTerminalChatData
     {

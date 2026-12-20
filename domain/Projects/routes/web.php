@@ -1,6 +1,8 @@
 <?php
 
 declare(strict_types=1);
+
+use App\Http\Middleware\SensitiveRoute;
 use Domain\Projects\Http\Controllers\AddAgentProjectController;
 use Domain\Projects\Http\Controllers\ApplyProjectTransferController;
 use Domain\Projects\Http\Controllers\CancelLocalProjectSetupController;
@@ -34,11 +36,13 @@ Route::get('/link/{code}', ShowProjectLinkScriptController::class)
     ->where('code', '[0-9a-f]{12}')
     ->withoutMiddleware(['auth'])
     ->middleware('throttle:30,1')
+    ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('projects.link-script');
 
 Route::post('/projects/link', LinkProjectFolderController::class)
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
     ->middleware('throttle:20,1')
+    ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('projects.link-folder');
 
 // A linked computer's script asks with its folder's key as its bearer value and no session.

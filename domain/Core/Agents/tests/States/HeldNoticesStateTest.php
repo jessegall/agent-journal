@@ -36,7 +36,7 @@ final class HeldNoticesStateTest extends EngineTestCase
 {
     use SeedsAccounts;
 
-    public function test_held_work_wakes_the_program_once_and_comes_at_its_next_tool(): void
+    public function test_held_work_wakes_the_driver_once_and_comes_at_its_next_tool(): void
     {
         $actorId = $this->agentActor()->actorId();
 
@@ -56,7 +56,7 @@ final class HeldNoticesStateTest extends EngineTestCase
         $this->assertTrue($this->wakeOf($actorId)->context->isEmpty());
     }
 
-    public function test_a_wake_the_program_never_took_is_sent_again_after_a_minute(): void
+    public function test_a_wake_the_driver_never_took_is_sent_again_after_a_minute(): void
     {
         $actorId = $this->agentActor()->actorId();
 
@@ -181,7 +181,7 @@ final class HeldNoticesStateTest extends EngineTestCase
     }
 
     /**
-     * The answer to the waiter beside the actor's program asking whether work waits.
+     * The answer to the waiter beside the actor's driver asking whether work waits.
      */
     private function wakeOf(string $actorId): HookResponse
     {
@@ -189,7 +189,7 @@ final class HeldNoticesStateTest extends EngineTestCase
     }
 
     /**
-     * The answer to the actor's program asking to use the shell.
+     * The answer to the actor's driver asking to use the shell.
      */
     private function toolRequestOf(string $actorId): HookResponse
     {

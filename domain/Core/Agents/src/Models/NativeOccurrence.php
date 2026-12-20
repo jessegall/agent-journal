@@ -246,7 +246,7 @@ final class NativeOccurrence extends ChildModel
     }
 
     /**
-     * Limits the query to the child with this identity in the program's session.
+     * Limits the query to the child with this identity in the driver's session.
      *
      * @param  Builder<self>  $query
      * @param  string  $sessionDigest

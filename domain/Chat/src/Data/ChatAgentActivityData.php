@@ -11,7 +11,7 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * What an agent started doing, as a chat's status line shows it: the safe title of the tool or program, and a muted
+ * What an agent started doing, as a chat's status line shows it: the safe title of the tool or driver, and a muted
  * subject beside it when one is safe to show.
  */
 #[TypeScript]

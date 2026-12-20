@@ -16,7 +16,7 @@ use Illuminate\Support\Str;
 #[CommandTest(CreateLocalAccountCommand::class)]
 final class CreateLocalAccountTest extends EngineTestCase
 {
-    public function test_the_signed_in_actor_gets_a_local_account_for_the_program(): void
+    public function test_the_signed_in_actor_gets_a_local_account_for_the_driver(): void
     {
         $actor = $this->actor();
         $accountId = (string) Str::ulid();

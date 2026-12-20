@@ -130,7 +130,7 @@ final readonly class ChooseSettingsMenuController
     }
 
     /**
-     * Keeps the chosen way to reach the program on the owner's local account of it.
+     * Keeps the chosen way to reach the driver on the owner's local account of it.
      */
     private function keepDeliveryMethod(ProjectContract $project, StartOptions $options): void
     {

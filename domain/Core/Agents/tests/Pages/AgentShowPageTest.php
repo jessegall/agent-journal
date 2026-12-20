@@ -101,7 +101,7 @@ final class AgentShowPageTest extends EngineTestCase
             ));
     }
 
-    public function test_the_reader_offers_the_models_and_efforts_of_the_agents_own_program_in_its_order(): void
+    public function test_the_reader_offers_the_models_and_efforts_of_the_agents_own_driver_in_its_order(): void
     {
         $this->actor();
 
@@ -179,7 +179,7 @@ final class AgentShowPageTest extends EngineTestCase
             ->where('reader.sections.0.lines.0.action.label', __('agents.reader.start_fresh'))
             ->where(
                 'reader.sections.0.lines.0.action.confirm',
-                __('agents.reader.start_fresh_confirm', ['program' => new ClaudeAccountProvider()->label()]),
+                __('agents.reader.start_fresh_confirm', ['driver' => new ClaudeAccountProvider()->label()]),
             ));
     }
 

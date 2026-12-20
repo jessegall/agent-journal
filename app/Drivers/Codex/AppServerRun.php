@@ -57,7 +57,7 @@ final class AppServerRun extends JsonLinesRun
     }
 
     /**
-     * Requests a turn on the prompt, and reads whether the program started one.
+     * Requests a turn on the prompt, and reads whether the driver started one.
      */
     private function startTurn(string $prompt): PromptOutcome
     {
@@ -80,7 +80,7 @@ final class AppServerRun extends JsonLinesRun
     }
 
     /**
-     * The answer to the request with this id; an empty message once the program has ended.
+     * The answer to the request with this id; an empty message once the driver has ended.
      */
     private function responseTo(string $id): AppServerMessage
     {
@@ -100,7 +100,7 @@ final class AppServerRun extends JsonLinesRun
     }
 
     /**
-     * Reads a turn's messages, delivering each finished agent message, until the turn completes or the program ends.
+     * Reads a turn's messages, delivering each finished agent message, until the turn completes or the driver ends.
      */
     private function readTurn(): void
     {

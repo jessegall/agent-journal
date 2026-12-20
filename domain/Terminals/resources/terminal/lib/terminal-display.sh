@@ -1,7 +1,7 @@
 #!/bin/sh
-# Shows a program run behind the terminal, and its settings in its place when the switch key is pressed; one loop reads
+# Shows a driver run behind the terminal, and its settings in its place when the switch key is pressed; one loop reads
 # every key.
-# Usage: terminal-display.sh <program> [arguments...]
+# Usage: terminal-display.sh <driver> [arguments...]
 set -u
 
 . "$(dirname "$0")/switch-key.sh"
@@ -11,26 +11,26 @@ PASTE_START=$(printf '\033[200~')
 PASTE_END=$(printf '\033[201~')
 
 main() {
-    local folder saved_mode program_pid status
+    local folder saved_mode driver_pid status
     folder=$(make_private_folder)
-    # The waiter beside the program leaves a waiting line here for the display to type.
+    # The waiter beside the driver leaves a waiting line here for the display to type.
     export JOURNAL_DISPLAY_FOLDER="$folder"
     saved_mode=$(stty -g < /dev/tty)
     trap 'restore_terminal "$saved_mode" "$folder"; exit 130' INT HUP TERM
     make_pipes "$folder"
     write_window_size "$folder"
-    start_program "$folder" "$@"
-    program_pid=$(cat "$folder/program")
-    show_program "$folder"
+    start_driver "$folder" "$@"
+    driver_pid=$(cat "$folder/driver")
+    show_driver "$folder"
     trap 'pass_window_size "$folder"' WINCH
     use_raw_keys
-    read_keys "$folder" "$program_pid"
+    read_keys "$folder" "$driver_pid"
     status=$(exit_status_of "$folder")
     restore_terminal "$saved_mode" "$folder"
     exit "$status"
 }
 
-# Only the user may read the pipes and what the program wrote.
+# Only the user may read the pipes and what the driver wrote.
 make_private_folder() {
     local folder
     folder=$(mktemp -d "${TMPDIR:-/tmp}/journal-display.XXXXXX")
@@ -46,8 +46,8 @@ write_window_size() {
     stty size < /dev/tty > "$1/size"
 }
 
-# The program runs under the system's script command, its input and output through the pipes.
-start_program() {
+# The driver runs under the system's script command, its input and output through the pipes.
+start_driver() {
     local folder=$1 wrapper
     shift
     wrapper="$(dirname "$0")/../run-provider.sh"
@@ -60,7 +60,7 @@ start_program() {
         *) script -q -e -f -E never -c "$(quote_command "$wrapper" "$folder" "$@")" /dev/null <&3 >&4 2>&1 & ;;
     esac
 
-    printf '%s' "$!" > "$folder/program"
+    printf '%s' "$!" > "$folder/driver"
 }
 
 # One line of words, each quoted for the shell, for script -c.
@@ -73,8 +73,8 @@ quote_command() {
     printf '%s' "$line"
 }
 
-# The program's output goes to the terminal while it is shown, after what it wrote while it was hidden.
-show_program() {
+# The driver's output goes to the terminal while it is shown, after what it wrote while it was hidden.
+show_driver() {
     stop_output_reader "$1"
     if [ -f "$1/hidden.log" ]; then
         cat "$1/hidden.log" > /dev/tty
@@ -82,11 +82,11 @@ show_program() {
     fi
     cat <&4 > /dev/tty &
     printf '%s' "$!" > "$1/reader"
-    redraw_program "$1"
+    redraw_driver "$1"
 }
 
-# The program keeps writing while the second screen is shown; what it writes is kept in its log.
-hide_program() {
+# The driver keeps writing while the second screen is shown; what it writes is kept in its log.
+hide_driver() {
     stop_output_reader "$1"
     cat <&4 >> "$1/hidden.log" &
     printf '%s' "$!" > "$1/reader"
@@ -100,8 +100,8 @@ stop_output_reader() {
     fi
 }
 
-# A size one row larger and back makes the program draw its screen again.
-redraw_program() {
+# A size one row larger and back makes the driver draw its screen again.
+redraw_driver() {
     local inner rows columns
     inner=$(inner_terminal "$1") || return 0
     read -r rows columns < "$1/size"
@@ -111,10 +111,10 @@ redraw_program() {
 
 pass_window_size() {
     write_window_size "$1"
-    redraw_program "$1"
+    redraw_driver "$1"
 }
 
-# The terminal the program runs in, once the wrapper wrote it down.
+# The terminal the driver runs in, once the wrapper wrote it down.
 inner_terminal() {
     [ -s "$1/tty" ] && cat "$1/tty"
 }
@@ -128,34 +128,34 @@ stty_of() {
     esac
 }
 
-# Each key arrives as it is typed; a read without one ends after half a second, so the loop sees that the program ended.
+# Each key arrives as it is typed; a read without one ends after half a second, so the loop sees that the driver ended.
 use_raw_keys() {
     stty raw -echo min 0 time 5 < /dev/tty
 }
 
-# Reads what is typed until the program ends and passes it on; the switch key shows the settings in its place until
+# Reads what is typed until the driver ends and passes it on; the switch key shows the settings in its place until
 # they are left.
 # Large reads and the shell's own matching keep a long paste fast.
 read_keys() {
-    local folder=$1 program_pid=$2 is_pasting=no text typed
-    while kill -0 "$program_pid" 2>/dev/null; do
+    local folder=$1 driver_pid=$2 is_pasting=no text typed
+    while kill -0 "$driver_pid" 2>/dev/null; do
         dd bs=65536 count=1 < /dev/tty > "$folder/chunk" 2>/dev/null || break
         if [ -s "$folder/chunk" ]; then
             text=$(cat "$folder/chunk")
             typed=$(find_typed_text "$text" "$is_pasting")
             is_pasting=$(paste_state "$text" "$is_pasting")
             keep_unsent_text "$folder"
-            pass_to_program "$folder" "$typed"
+            pass_to_driver "$folder" "$typed"
         fi
         press_requested_escape "$folder"
         type_waiting_line "$folder"
         open_requested_settings "$folder"
-        stop_disconnected_program "$folder" "$program_pid"
+        stop_disconnected_driver "$folder" "$driver_pid"
     done
 }
 
-# Stops the program once the waiter found the journal ended its chat, so the journal command can show why.
-stop_disconnected_program() {
+# Stops the driver once the waiter found the journal ended its chat, so the journal command can show why.
+stop_disconnected_driver() {
     [ -e "$1/disconnected" ] || return 0
     kill -TERM "$2" 2>/dev/null
 }
@@ -175,7 +175,7 @@ open_requested_settings() {
     show_settings "$1"
 }
 
-# Presses Escape in the program once the waiter asks for it, as the user stopped its turn from the chat.
+# Presses Escape in the driver once the waiter asks for it, as the user stopped its turn from the chat.
 press_requested_escape() {
     [ -e "$1/interrupt" ] || return 0
     rm -f "$1/interrupt"
@@ -237,8 +237,8 @@ paste_state() {
 }
 
 # Passes the chunk on unchanged, unless the switch key was typed, which asks for the settings: the text typed before
-# the key goes on first, the program keeps working, and the text typed after the key follows once they are left.
-pass_to_program() {
+# the key goes on first, the driver keeps working, and the text typed after the key follows once they are left.
+pass_to_driver() {
     local folder=$1 typed=$2 text
     case "$typed" in
         *"$SWITCH_KEY"*)
@@ -253,15 +253,15 @@ pass_to_program() {
     cat "$folder/chunk" >&3
 }
 
-# Shows the settings in the program's place until they are left; the program keeps working behind them.
+# Shows the settings in the driver's place until they are left; the driver keeps working behind them.
 show_settings() {
-    hide_program "$1"
+    hide_driver "$1"
     sh "$(dirname "$0")/../settings-screen.sh" < /dev/tty
     use_raw_keys
-    show_program "$1"
+    show_driver "$1"
 }
 
-# The program's exit status, as the wrapper kept it.
+# The driver's exit status, as the wrapper kept it.
 exit_status_of() {
     if [ -s "$1/status" ]; then
         cat "$1/status"

@@ -67,7 +67,7 @@ final class LogAgentShellSegmentTest extends EngineTestCase
         $this->chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: $members)->id;
     }
 
-    public function test_a_started_command_shows_its_program_and_none_of_its_arguments(): void
+    public function test_a_started_command_shows_its_command_and_none_of_its_arguments(): void
     {
         $runId = $this->startChatRun($this->agent, $this->chatId);
 
@@ -79,7 +79,7 @@ final class LogAgentShellSegmentTest extends EngineTestCase
         $this->assertStringNotContainsString(self::SECRET, json_encode($this->recentOf($runId), JSON_THROW_ON_ERROR));
     }
 
-    public function test_an_unknown_program_shows_a_plain_word(): void
+    public function test_an_unknown_command_shows_a_plain_word(): void
     {
         $runId = $this->startChatRun($this->agent, $this->chatId);
 

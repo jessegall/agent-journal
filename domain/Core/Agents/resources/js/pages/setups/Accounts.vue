@@ -24,7 +24,7 @@ const isSigningIn = ref(props.accounts.length === 0 || IS_FOLLOWING);
 // ----------[ Computed ]----------
 
 const connected = computed(() =>
-    props.accounts.map((account) => ({ name: account.name, line: `${account.program} · ${props.connectedState}` })),
+    props.accounts.map((account) => ({ name: account.name, line: `${account.driver} · ${props.connectedState}` })),
 );
 </script>
 

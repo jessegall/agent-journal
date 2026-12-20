@@ -11,7 +11,7 @@ use Domain\Terminals\Enums\StartNotice;
 use Domain\Terminals\Http\Requests\Concerns\ParsesTypingSupport;
 
 /**
- * The start screen requested again with what it showed: the program, the account, the model and the effort, each left
+ * The start screen requested again with what it showed: the driver, the account, the model and the effort, each left
  * out for a first screen.
  */
 final class StartMenuRequest extends TerminalRequest
@@ -20,7 +20,7 @@ final class StartMenuRequest extends TerminalRequest
     use ParsesTypingSupport;
 
     /**
-     * What the request names: the program, account, model and effort each none when it names none, any other choice
+     * What the request names: the driver, account, model and effort each none when it names none, any other choice
      * left out.
      */
     public function selection(): StartSelection

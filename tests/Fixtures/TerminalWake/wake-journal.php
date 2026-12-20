@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /*
- * A mock journal for the waiter beside a terminal program: the first wake question gets the line with the way named in
+ * A mock journal for the waiter beside a terminal driver: the first wake question gets the line with the way named in
  * WAKE_WAY, every later one is refused so the waiter ends, and a sign is taken without an answer.
  */
 

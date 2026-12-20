@@ -131,7 +131,7 @@ final class FolderAccessScriptTest extends EngineTestCase
         $folder = $this->folder().'/project-exports';
 
         // The script sleeps once, for the agent that runs; the user cancels one folder and asks for another meanwhile.
-        $this->docker()->addProgram('sleep', implode("\n", [
+        $this->docker()->addExecutable('sleep', implode("\n", [
             '#!/bin/sh',
             "rm {$folder}/request.".self::CANCELLED_GRANT,
             "echo 'give ".self::GRANT." {$project}' > {$folder}/request.".self::GRANT,

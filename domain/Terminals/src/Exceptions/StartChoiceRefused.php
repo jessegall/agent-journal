@@ -14,7 +14,7 @@ use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 final class StartChoiceRefused
 {
     /**
-     * The refusal of a choice made on a screen whose programs, accounts, models or efforts changed since.
+     * The refusal of a choice made on a screen whose drivers, accounts, models or efforts changed since.
      */
     public static function changed(): ConflictHttpException
     {

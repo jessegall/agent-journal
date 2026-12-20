@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Engine\Shell;
 
 use App\Drivers\Claude\TerminalDriver;
-use App\Engine\Drivers\Contracts\ProgramLauncher;
+use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\CurrentRun;
@@ -25,7 +25,7 @@ final class StopProcessesOfContainerTest extends AgentContainerTestCase
         $first = $this->startProcess();
         $second = $this->startProcess('npm run dev');
 
-        $this->app->make(ProgramLauncher::class)->stopAgentContainer($actorId);
+        $this->app->make(DriverLauncher::class)->stopAgentContainer($actorId);
 
         $this->assertSame(
             [ProcessStatus::Stopped, ProcessStatus::Stopped],
@@ -52,7 +52,7 @@ final class StopProcessesOfContainerTest extends AgentContainerTestCase
 
         $onMachine = $this->startProcess('npm run dev');
 
-        $this->app->make(ProgramLauncher::class)->stopAgentContainer($actorId);
+        $this->app->make(DriverLauncher::class)->stopAgentContainer($actorId);
 
         $this->assertSame(ProcessStatus::Stopped, Process::query()->findOrFail($inContainer->id)->status);
         $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($onMachine->id)->status);

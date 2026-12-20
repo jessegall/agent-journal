@@ -82,7 +82,7 @@ final readonly class AgentChatMenuExtension implements MenuExtension
     }
 
     /**
-     * Whether the agent's parent's own program started it, so it has no chat of its own.
+     * Whether the agent's parent's own driver started it, so it has no chat of its own.
      */
     private static function isNative(AgentContract $agent): bool
     {

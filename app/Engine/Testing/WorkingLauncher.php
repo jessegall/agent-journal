@@ -6,31 +6,31 @@ namespace App\Engine\Testing;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Engine\Drivers\Contracts\ProgramConnection;
-use App\Engine\Drivers\Contracts\ProgramLauncher;
+use App\Engine\Drivers\Contracts\DriverConnection;
+use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Contracts\TerminalConnection;
-use App\Engine\Drivers\ProgramStartOptions;
+use App\Engine\Drivers\DriverProcessOptions;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Closure;
 use Override;
 
 /**
- * Does the given work while the program starts, and then plays the recording: what happens between a start and its prompt.
+ * Does the given work while the driver starts, and then plays the recording: what happens between a start and its prompt.
  */
-final readonly class WorkingLauncher implements ProgramLauncher
+final readonly class WorkingLauncher implements DriverLauncher
 {
     /**
-     * @param  RecordedProgram  $recording
+     * @param  RecordedDriver  $recording
      * @param  Closure(): mixed  $work
      */
-    public function __construct(private RecordedProgram $recording, private Closure $work) {}
+    public function __construct(private RecordedDriver $recording, private Closure $work) {}
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function start(ProgramStartOptions $start): ProgramConnection
+    public function start(DriverProcessOptions $start): DriverConnection
     {
         ($this->work)();
 
@@ -41,7 +41,7 @@ final readonly class WorkingLauncher implements ProgramLauncher
      * {@inheritDoc}
      */
     #[Override]
-    public function startTerminal(ProgramStartOptions $start): TerminalConnection
+    public function startTerminal(DriverProcessOptions $start): TerminalConnection
     {
         return $this->recording->startTerminal($start);
     }
@@ -65,13 +65,13 @@ final readonly class WorkingLauncher implements ProgramLauncher
      * {@inheritDoc}
      */
     #[Override]
-    public function assertStartable(ProgramStartOptions $start): void {}
+    public function assertStartable(DriverProcessOptions $start): void {}
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function programImageFor(Actor $actor, AccountProvider $provider, Option $session = new None()): Option
+    public function driverImageFor(Actor $actor, AccountProvider $provider, Option $session = new None()): Option
     {
         return None::create();
     }

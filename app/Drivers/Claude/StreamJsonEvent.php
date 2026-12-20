@@ -121,7 +121,7 @@ final readonly class StreamJsonEvent
     private const array SUBSCRIPTION = ['response', 'response', 'account', 'subscriptionType'];
 
     /**
-     * The name the program gives in place of a subscription when the login does not say which one it is on.
+     * The name the driver gives in place of a subscription when the login does not say which one it is on.
      */
     private const string UNKNOWN_SUBSCRIPTION = 'API';
 
@@ -251,7 +251,7 @@ final readonly class StreamJsonEvent
     public function subscription(): Option
     {
         return $this->line->text(...self::SUBSCRIPTION)
-            ->map(self::nameWithoutProgram(...))
+            ->map(self::nameWithoutDriver(...))
             ->reject(self::UNKNOWN_SUBSCRIPTION);
     }
 
@@ -351,9 +351,9 @@ final readonly class StreamJsonEvent
     }
 
     /**
-     * The name of a subscription without the name of the program before it, such as Max for Claude Max.
+     * The name of a subscription without the name of the driver before it, such as Max for Claude Max.
      */
-    private static function nameWithoutProgram(string $subscription): string
+    private static function nameWithoutDriver(string $subscription): string
     {
         return Str::afterLast($subscription, ' ');
     }

@@ -69,14 +69,14 @@ final class ShowTerminalChatsMenuControllerTest extends EngineTestCase
         $this->assertSame(__('terminals.menus.chats.today', ['time' => '23:30']), $this->lineIn($key, 'Mars/Olympus'));
     }
 
-    public function test_a_named_program_shows_only_the_conversations_on_it(): void
+    public function test_a_named_driver_shows_only_the_conversations_on_it(): void
     {
         $key = $this->linkedFolderKey($this->actor());
 
         $this->startChat($key, 'first-token', 'Grace', 'a1b2c3');
 
-        $codexChats = $this->withToken($key)->getJson(self::CHATS_ADDRESS.'?program=codex')->assertOk()->json('sections.1.items');
-        $claudeChats = $this->withToken($key)->getJson(self::CHATS_ADDRESS.'?program=claude')->assertOk()->json('sections.1.items');
+        $codexChats = $this->withToken($key)->getJson(self::CHATS_ADDRESS.'?driver=codex')->assertOk()->json('sections.1.items');
+        $claudeChats = $this->withToken($key)->getJson(self::CHATS_ADDRESS.'?driver=claude')->assertOk()->json('sections.1.items');
 
         $this->assertSame(['Grace'], array_column($codexChats, 'label'));
         $this->assertSame([], array_column($claudeChats ?? [], 'label'));
@@ -104,7 +104,7 @@ final class ShowTerminalChatsMenuControllerTest extends EngineTestCase
     }
 
     /**
-     * Starts a chat of the folder with the agent named, its program calling with the token.
+     * Starts a chat of the folder with the agent named, its driver calling with the token.
      */
     private function startChat(string $key, string $token, string $name, string $startCode): void
     {

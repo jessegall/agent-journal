@@ -22,7 +22,7 @@ final class AgentFileGathererTest extends EngineTestCase
         $files = $this->app->make(AgentFileGatherer::class)->filesFor(PublicationRequest::of($actor));
         $destinations = array_map(static fn ($file): string => $file->destination()->key(), $files);
 
-        $this->assertSame(['program_home/AGENTS.md'], $destinations);
+        $this->assertSame(['driver_home/AGENTS.md'], $destinations);
         $this->assertNotSame('', $files[0]->contents());
     }
 
@@ -36,9 +36,9 @@ final class AgentFileGathererTest extends EngineTestCase
             'a//b',
             '.credentials.json',
         ] as $path) {
-            $this->assertThrows(static fn () => PublicationPath::of(PublicationRoot::ProgramHome, $path), PublicationRefused::class);
+            $this->assertThrows(static fn () => PublicationPath::of(PublicationRoot::DriverHome, $path), PublicationRefused::class);
         }
 
-        $this->assertSame('program_home/skills/review/SKILL.md', PublicationPath::of(PublicationRoot::ProgramHome, 'skills/review/SKILL.md')->key());
+        $this->assertSame('driver_home/skills/review/SKILL.md', PublicationPath::of(PublicationRoot::DriverHome, 'skills/review/SKILL.md')->key());
     }
 }

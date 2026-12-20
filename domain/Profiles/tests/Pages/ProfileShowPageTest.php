@@ -43,7 +43,7 @@ final class ProfileShowPageTest extends EngineTestCase
             ->where('frame.slotComponent.path', 'components/reader/PanelRecordReader')
             ->where('reader.meta', "Profile {$profile->number}")
             ->where('reader.title', 'Worker')
-            ->where('reader.fields.0.value', $profile->program->label())
+            ->where('reader.fields.0.value', $profile->driver->label())
             ->where('reader.bodyHtml', SafeMarkdown::htmlOf('Write the code the task asks for.'))
             ->where('reader.menu.forms.0.fields.0.value', 'Worker'));
     }
@@ -54,7 +54,7 @@ final class ProfileShowPageTest extends EngineTestCase
 
         $profile = $this->dispatch(new CreateProfileCommand(CreateProfileData::new(
             name: 'Writer',
-            program: new ClaudeAccountProvider(),
+            driver: new ClaudeAccountProvider(),
             model: 'sonnet',
             brief: 'Write.',
             access: ProfileAccessData::from([
@@ -205,7 +205,7 @@ final class ProfileShowPageTest extends EngineTestCase
     {
         return [
             'name' => 'Worker',
-            'program' => new ClaudeAccountProvider(),
+            'driver' => new ClaudeAccountProvider(),
             'model' => 'sonnet',
             'brief' => 'Write the code the task asks for.',
         ];

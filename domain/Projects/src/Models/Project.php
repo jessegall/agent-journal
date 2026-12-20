@@ -1762,7 +1762,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     /**
-     * Keeps the linked folder's files on the machine of the link, where agents work through a program in a terminal there.
+     * Keeps the linked folder's files on the machine of the link, where agents work through a driver in a terminal there.
      */
     private function keepLinkedFiles(): void
     {

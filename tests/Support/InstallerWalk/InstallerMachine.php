@@ -107,7 +107,7 @@ final class InstallerMachine implements TouredMachine
         $machine->docker->respondAs(self::recording('installed'), 'compose version --short', 'compose version');
 
         foreach (self::CLUSTER_PROGRAMS as $program) {
-            $machine->docker->addRecordedProgram($program, self::clusterRecording($program));
+            $machine->docker->addRecordedExecutable($program, self::clusterRecording($program));
         }
 
         $world->prepare($machine);
@@ -491,7 +491,7 @@ final class InstallerMachine implements TouredMachine
 
         $this->docker->removeTool($program);
 
-        $this->docker->addProgram($program, $script);
+        $this->docker->addExecutable($program, $script);
     }
 
     /**

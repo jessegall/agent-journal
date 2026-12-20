@@ -7,8 +7,8 @@ namespace App\Engine\Drivers\Enums;
 use App\Engine\Domains\Concerns\ComparesSelf;
 
 /**
- * How a waiting message reaches a program in a terminal and starts its turn: by typing into the terminal, through a
- * channel of the program, through a hook the program runs in the background, or by queueing a line for its conversation.
+ * How a waiting message reaches a driver in a terminal and starts its turn: by typing into the terminal, through a
+ * channel of the driver, through a hook the driver runs in the background, or by queueing a line for its conversation.
  */
 enum DeliveryMethod: string
 {
@@ -32,7 +32,7 @@ enum DeliveryMethod: string
     }
 
     /**
-     * Whether the way works only in a terminal that can type into the program.
+     * Whether the way works only in a terminal that can type into the driver.
      */
     public function needsTyping(): bool
     {

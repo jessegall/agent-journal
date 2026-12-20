@@ -10,7 +10,7 @@ use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Optional;
 
 /**
- * What an account's program reported of its subscription: the subscription's name and how much of each limit is used.
+ * What an account's driver reported of its subscription: the subscription's name and how much of each limit is used.
  */
 final class RecordUsageLimitsData extends CommandData
 {

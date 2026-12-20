@@ -1,15 +1,15 @@
 #!/bin/sh
-# Waits beside a program in a terminal until work waits for its agent, then reaches the program the way its owner chose,
-# or the program's own way from its wake file. One waiter lives for each chat, until its program ends or its folder goes.
-# Usage: wait-for-work.sh <program> <chat folder>
+# Waits beside a driver in a terminal until work waits for its agent, then reaches the driver the way its owner chose,
+# or the driver's own way from its wake file. One waiter lives for each chat, until its driver ends or its folder goes.
+# Usage: wait-for-work.sh <driver> <chat folder>
 set -u
 
 main() {
-    local program folder program_pid origin response status delay request_count
-    program=$1
+    local driver folder driver_pid origin response status delay request_count
+    driver=$1
     folder=$2
-    program_pid=$PPID
-    load_wake_file "$program" || exit 0
+    driver_pid=$PPID
+    load_wake_file "$driver" || exit 0
     origin=$(read_origin) || exit 0
     acquire_wake_lock "$folder" || exit 0
     # shellcheck disable=SC2064
@@ -17,12 +17,12 @@ main() {
     response="$folder/wake.response"
     delay=2
     request_count=0
-    while is_program_running "$program_pid" && [ -d "$folder" ]; do
+    while is_driver_running "$driver_pid" && [ -d "$folder" ]; do
         request_count=$(sign_now_and_then "$origin" "$request_count")
         record_processes "$origin" "$folder"
         status=$(request_wake "$origin" "$response")
         case "$status" in
-            200) wake_program "$(read_wake_way "$response.headers" "$folder")" "$folder" "$response"; delay=2 ;;
+            200) wake_driver "$(read_wake_way "$response.headers" "$folder")" "$folder" "$response"; delay=2 ;;
             204) delay=2 ;;
             401|403|404) mark_disconnected "$folder"; exit 0 ;;
             *) delay=$(longer_delay "$delay") ;;
@@ -31,7 +31,7 @@ main() {
     done
 }
 
-# The program's wake file beside this script says how to reach it; a program without one is not waited for.
+# The driver's wake file beside this script says how to reach it; a driver without one is not waited for.
 load_wake_file() {
     local file
     file="$(dirname "$0")/lib/wake/$1.sh"
@@ -66,14 +66,14 @@ release_lock() {
     rm -rf "$1/wake.lock" "$1/wake.response" "$1/wake.response.headers" "$1/processes.json"
 }
 
-# The journal refused the chat's token while the program runs, so it ended the chat's run: the journal command shows
-# the disconnected screen once the program stops, and the display around the program stops it at once.
+# The journal refused the chat's token while the driver runs, so it ended the chat's run: the journal command shows
+# the disconnected screen once the driver stops, and the display around the driver stops it at once.
 mark_disconnected() {
     : > "$1/disconnected"
     [ -z "${JOURNAL_DISPLAY_FOLDER:-}" ] || : > "$JOURNAL_DISPLAY_FOLDER/disconnected"
 }
 
-is_program_running() {
+is_driver_running() {
     kill -0 "$1" 2> /dev/null
 }
 
@@ -122,13 +122,13 @@ post_with_token() {
         --dump-header "${3:-/dev/null}" --output "$2" --write-out '%{http_code}' "$1"
 }
 
-# Every fifteenth question the waiter also signs, so the chat stays connected while its program runs.
+# Every fifteenth question the waiter also signs, so the chat stays connected while its driver runs.
 sign_now_and_then() {
     [ $(( $2 % 15 )) -eq 0 ] && post_with_token "$1/terminal/sessions/sign" /dev/null > /dev/null
     printf '%s\n' $(( $2 + 1 ))
 }
 
-# The way the journal's answer names; the program's own way when it names none or one the program cannot take yet.
+# The way the journal's answer names; the driver's own way when it names none or one the driver cannot take yet.
 read_wake_way() {
     local way
     way=$(tr -d '\r' < "$1" 2> /dev/null | sed -n 's/^[Jj]ournal-[Ww]ake-[Ww]ay: *//p' | head -n 1)
@@ -140,12 +140,12 @@ read_wake_way() {
     esac
 }
 
-# Typing needs the display that owns the program's terminal.
+# Typing needs the display that owns the driver's terminal.
 is_behind_display() {
     [ -d "${JOURNAL_DISPLAY_FOLDER:-}" ]
 }
 
-wake_program() {
+wake_driver() {
     case "$1" in
         typing) leave_line_for_display "$3" ;;
         channel) wake_by_channel "$2" "$3" ;;
@@ -155,7 +155,7 @@ wake_program() {
     esac
 }
 
-# A program its own way cannot reach yet, such as Codex before its first turn, gets the line typed.
+# A driver its own way cannot reach yet, such as Codex before its first turn, gets the line typed.
 type_behind_display() {
     is_behind_display && leave_line_for_display "$1"
 }
@@ -166,7 +166,7 @@ leave_line_for_display() {
     mv "$JOURNAL_DISPLAY_FOLDER/wake-line.next" "$JOURNAL_DISPLAY_FOLDER/wake-line"
 }
 
-# The display presses Escape in the program, which stops its turn as a user's Escape would.
+# The display presses Escape in the driver, which stops its turn as a user's Escape would.
 leave_interrupt_for_display() {
     : > "$JOURNAL_DISPLAY_FOLDER/interrupt"
 }

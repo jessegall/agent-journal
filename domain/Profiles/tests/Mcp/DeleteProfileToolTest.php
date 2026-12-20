@@ -33,7 +33,7 @@ final class DeleteProfileToolTest extends EngineTestCase
             new CreateProfileCommand(
                 CreateProfileData::new(
                     name: 'Worker',
-                    program: new ClaudeAccountProvider(),
+                    driver: new ClaudeAccountProvider(),
                     model: 'sonnet',
                     brief: 'Write the code the task asks for.',
                 ),

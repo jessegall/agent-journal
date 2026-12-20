@@ -48,7 +48,7 @@ open_settings() {
     elif [ -n "${JOURNAL_SWITCH_SOCKET:-}" ] && tmux -S "$JOURNAL_SWITCH_SOCKET" select-window -t settings 2> /dev/null; then
         reason="The settings are open. Press ${JOURNAL_SWITCH_KEY:-F12} to come back."
     elif [ -z "${JOURNAL_SWITCH_KEY:-}" ]; then
-        reason="Start this program with journal $1 to open Settings."
+        reason="Start this driver with journal $1 to open Settings."
     elif [ "$JOURNAL_SWITCH_KEY" = off ]; then
         reason="Open the settings with journal settings in another terminal."
     else
@@ -107,7 +107,7 @@ add_context_usage() {
     jq --argjson usage "$tokens" "$CONTEXT_MERGE" "$1" > "$1.measured" && mv "$1.measured" "$1"
 }
 
-# A program that reports how full its context is elsewhere, such as Claude in its status line, leaves the percent and
+# A driver that reports how full its context is elsewhere, such as Claude in its status line, leaves the percent and
 # the window in a file per session.
 add_reported_window() {
     local session window
@@ -120,7 +120,7 @@ add_reported_window() {
         && mv "$1.windowed" "$1"
 }
 
-# A program that is woken by queueing a line for its conversation, such as Codex, keeps its conversation's id in a file.
+# A driver that is woken by queueing a line for its conversation, such as Codex, keeps its conversation's id in a file.
 keep_session() {
     local session
     [ -n "${JOURNAL_SESSION_FILE:-}" ] || return 0

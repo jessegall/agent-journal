@@ -9,8 +9,8 @@ use App\Drivers\Contracts\LockedFileSource;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\AgentImageResolver;
-use App\Engine\Drivers\Data\ProgramImageData;
-use App\Engine\Drivers\Exceptions\ProgramStartRefused;
+use App\Engine\Drivers\Data\DriverImageData;
+use App\Engine\Drivers\Exceptions\DriverStartRefused;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -47,14 +47,14 @@ final class AgentImageResolverTest extends EngineTestCase
         FirstImageSource::$offer = $this->selected('selection-1');
         SecondImageSource::$offer = $this->selected('selection-2');
 
-        $this->assertThrows(fn () => $this->resolve(), ProgramStartRefused::class);
+        $this->assertThrows(fn () => $this->resolve(), DriverStartRefused::class);
     }
 
-    public function test_a_session_pinned_to_programs_no_source_offers_for_is_refused(): void
+    public function test_a_session_pinned_to_drivers_no_source_offers_for_is_refused(): void
     {
         $this->recordSession($this->actor(), StreamJsonDriver::class, 'session-1', new Some($this->selected('selection-1')));
 
-        $this->assertThrows(fn () => $this->resolve(AgentSession::query()->option()), ProgramStartRefused::class);
+        $this->assertThrows(fn () => $this->resolve(AgentSession::query()->option()), DriverStartRefused::class);
     }
 
     public function test_a_session_with_no_pin_runs_on_the_provider_image_whatever_a_source_offers(): void
@@ -106,9 +106,9 @@ final class AgentImageResolverTest extends EngineTestCase
      * The image a start of the agent on Claude runs on, resuming the session.
      *
      * @param  Option<AgentSession>  $session
-     * @return ProgramImageData
+     * @return DriverImageData
      */
-    private function resolve(Option $session = new None()): ProgramImageData
+    private function resolve(Option $session = new None()): DriverImageData
     {
         $claude = $this->app->make(AccountProviderRegistry::class)->of('claude');
 
@@ -116,18 +116,18 @@ final class AgentImageResolverTest extends EngineTestCase
     }
 
     /**
-     * A checked image of a selection of programs.
+     * A checked image of a selection of drivers.
      */
-    private function selected(string $selection): ProgramImageData
+    private function selected(string $selection): DriverImageData
     {
-        return ProgramImageData::from([
+        return DriverImageData::from([
             'selectionDigest' => $selection,
             'providerDigest' => 'provider-1',
             'machine' => '00000000-0000-4000-8000-000000000001',
             'platform' => 'linux/arm64',
             'imageDigest' => "sha256:{$selection}",
             'proofDigest' => 'proof',
-            'programs' => ['rg'],
+            'commands' => ['rg'],
         ]);
     }
 }

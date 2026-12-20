@@ -21,7 +21,7 @@ final class StartChoiceMenuTest extends EngineTestCase
         $choice = MenuAction::postChoice('/terminal/menus/v1/choose', 'start-choice', 'codex', target: MenuTarget::First);
 
         $this->assertSame('start-choice', $screen->key);
-        $this->assertSame('Program', $screen->title);
+        $this->assertSame('Driver', $screen->title);
         $this->assertSame(['header', 'list', 'text', 'keys'], array_column($screen->sections, 'type'));
         $this->assertSame(['claude', 'codex'], array_column($screen->sections[1]->items, 'key'));
         $this->assertSame($choice->selection(), $screen->sections[1]->items[1]->onSelect);
@@ -32,8 +32,8 @@ final class StartChoiceMenuTest extends EngineTestCase
         $screen = $this->menu()->toMenuResponse();
 
         $this->assertSame([
-            'program' => 'claude',
-            'item' => 'program',
+            'driver' => 'claude',
+            'item' => 'driver',
         ], $screen->values);
     }
 
@@ -45,19 +45,19 @@ final class StartChoiceMenuTest extends EngineTestCase
     }
 
     /**
-     * The choice of a program, with two options.
+     * The choice of a driver, with two options.
      */
     private function menu(): StartChoiceMenu
     {
         return new StartChoiceMenu(
             '/terminal/menus/v1/choose',
-            'program',
-            'Program',
+            'driver',
+            'Driver',
             'line',
             [TerminalMenuItemData::of('claude', 'Claude'), TerminalMenuItemData::of('codex', 'Codex')],
             'hint',
             [MenuAction::goBack()],
-            ['program' => 'claude'],
+            ['driver' => 'claude'],
         );
     }
 }

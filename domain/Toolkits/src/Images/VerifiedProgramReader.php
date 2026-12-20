@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Images;
 
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Engine\Drivers\Data\ProgramImageData;
+use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\Contracts\ProgramImageResolver;
+use App\Engine\Sessions\Contracts\DriverImageResolver;
 use Domain\Toolkits\Catalog\ToolkitManifestReader;
 use Domain\Toolkits\Data\BuildTargetData;
 use Domain\Toolkits\Exceptions\ToolkitBuildPending;
@@ -27,7 +27,7 @@ final readonly class VerifiedProgramReader
 {
     public function __construct(
         private BuildTargetResolver $targets,
-        private ProgramImageResolver $images,
+        private DriverImageResolver $images,
         private Dispatcher $jobs,
         private ToolkitManifestReader $manifests,
     ) {}
@@ -37,7 +37,7 @@ final readonly class VerifiedProgramReader
      *
      * @param  list<string>  $pins
      * @param  AccountProvider  $provider
-     * @return Option<ProgramImageData>
+     * @return Option<DriverImageData>
      *
      * @throws ToolkitBuildPending
      * @throws ToolkitRefused
@@ -60,9 +60,9 @@ final readonly class VerifiedProgramReader
      * @param  list<string>  $pins
      * @param  string  $selectionDigest
      * @param  AccountProvider  $provider
-     * @return ProgramImageData
+     * @return DriverImageData
      */
-    private function imageFor(array $pins, string $selectionDigest, AccountProvider $provider): ProgramImageData
+    private function imageFor(array $pins, string $selectionDigest, AccountProvider $provider): DriverImageData
     {
         $build = $this->targets->currentTarget($provider)->flatMap(self::buildOn($selectionDigest, ?));
 

@@ -25,9 +25,9 @@ final class TerminalWaiterScriptTest extends EngineTestCase
     private const string RUN_TOKEN = 'token-of-the-terminal-run';
 
     /**
-     * How long the mock program lives, in seconds, before its waiter stops.
+     * How long the mock driver lives, in seconds, before its waiter stops.
      */
-    private const int PROGRAM_SECONDS = 5;
+    private const int DRIVER_SECONDS = 5;
 
     public function test_a_process_the_journal_started_runs_beside_the_chat_and_reports_with_its_own_key(): void
     {
@@ -44,14 +44,14 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         File::put("{$folder}/origin", $journal->address()."\n");
 
         $waiter = $this->waiterIn($folder, 'codex');
-        $program = 'sh "$0" codex "$1" & sleep '.self::PROGRAM_SECONDS;
+        $driver = 'sh "$0" codex "$1" & sleep '.self::DRIVER_SECONDS;
 
         $result = Process::env([
             'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
             'JOURNAL_TOKEN' => self::RUN_TOKEN,
         ])
             ->timeout(30)
-            ->run(['sh', '-c', $program, $waiter, "{$folder}/chat"]);
+            ->run(['sh', '-c', $driver, $waiter, "{$folder}/chat"]);
 
         $journal->stop();
 
@@ -82,7 +82,7 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         File::put("{$folder}/origin", $journal->address()."\n");
 
         $waiter = $this->waiterIn($folder, 'codex');
-        $program = 'sh "$0" codex "$1" & sleep '.self::PROGRAM_SECONDS;
+        $driver = 'sh "$0" codex "$1" & sleep '.self::DRIVER_SECONDS;
 
         $environment = [
             'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
@@ -90,7 +90,7 @@ final class TerminalWaiterScriptTest extends EngineTestCase
             'JOURNAL_DISPLAY_FOLDER' => "{$folder}/display",
         ];
 
-        $result = Process::env($environment)->timeout(30)->run(['sh', '-c', $program, $waiter, "{$folder}/chat"]);
+        $result = Process::env($environment)->timeout(30)->run(['sh', '-c', $driver, $waiter, "{$folder}/chat"]);
 
         $journal->stop();
 
@@ -99,7 +99,7 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         $this->assertFileExists("{$folder}/display/disconnected");
     }
 
-    public function test_it_ends_when_the_folder_of_its_chat_is_gone_while_the_program_runs(): void
+    public function test_it_ends_when_the_folder_of_its_chat_is_gone_while_the_driver_runs(): void
     {
         $folder = sys_get_temp_dir().'/waiter-'.Str::random(8);
 
@@ -108,11 +108,11 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         File::put("{$folder}/origin", "http://127.0.0.1:9\n");
 
         $waiter = $this->waiterIn($folder, 'codex');
-        $program = 'sh "$0" codex "$1" & while [ ! -d "$1/wake.lock" ]; do sleep 0.1; done; rm -rf "$1"; wait';
+        $driver = 'sh "$0" codex "$1" & while [ ! -d "$1/wake.lock" ]; do sleep 0.1; done; rm -rf "$1"; wait';
 
         $result = Process::env(['JOURNAL_ORIGIN_FILE' => "{$folder}/origin"])
             ->timeout(10)
-            ->run(['sh', '-c', $program, $waiter, "{$folder}/chat"]);
+            ->run(['sh', '-c', $driver, $waiter, "{$folder}/chat"]);
 
         $this->assertTrue($result->successful(), $result->errorOutput());
         $this->assertDirectoryDoesNotExist("{$folder}/chat");

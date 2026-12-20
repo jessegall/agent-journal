@@ -52,6 +52,6 @@ final class DockerFilePublisherTest extends EngineTestCase
      */
     private static function agentsFile(string $text): AgentFile
     {
-        return AgentFile::of(PublicationPath::of(PublicationRoot::ProgramHome, 'AGENTS.md'), $text, PublicationMode::Automatically);
+        return AgentFile::of(PublicationPath::of(PublicationRoot::DriverHome, 'AGENTS.md'), $text, PublicationMode::Automatically);
     }
 }

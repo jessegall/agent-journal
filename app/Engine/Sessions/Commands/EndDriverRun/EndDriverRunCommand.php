@@ -19,7 +19,7 @@ final readonly class EndDriverRunCommand extends Command
 {
     /**
      * @param  string  $runId
-     * @param  Option<int>  $contextPercent  how full the program's context was at the end, when it reported that
+     * @param  Option<int>  $contextPercent  how full the driver's context was at the end, when it reported that
      */
     public function __construct(
         #[Target(DriverRun::class)]

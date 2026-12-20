@@ -6,7 +6,7 @@ namespace Tests\Engine\Sessions;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Codex\ExecDriver;
-use App\Engine\Drivers\Exceptions\ProgramStartRefused;
+use App\Engine\Drivers\Exceptions\DriverStartRefused;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\StartFreshSession\StartFreshSessionCommand;
@@ -48,7 +48,7 @@ final class StartFreshSessionTest extends EngineTestCase
             fn () => $this->dispatch(
                 new StartFreshSessionCommand($agent->actorId(), $session->id, SessionVersionData::new(1)),
             ),
-            ProgramStartRefused::class,
+            DriverStartRefused::class,
         );
 
         $this->assertSame(1, AgentSession::query()->count());
@@ -63,7 +63,7 @@ final class StartFreshSessionTest extends EngineTestCase
             fn () => $this->dispatch(
                 new StartFreshSessionCommand($agent->actorId(), $session->id, SessionVersionData::new(1)),
             ),
-            ProgramStartRefused::class,
+            DriverStartRefused::class,
         );
 
         $this->assertSame(1, AgentSession::query()->count());

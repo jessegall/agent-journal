@@ -30,7 +30,7 @@ final class LockFolderOfTerminalTest extends EngineTestCase
 {
     use SeedsStorage;
 
-    public function test_a_terminal_program_holds_the_linked_folder_until_it_ended_its_session(): void
+    public function test_a_terminal_driver_holds_the_linked_folder_until_it_ended_its_session(): void
     {
         $terminal = $this->actor();
         $project = $this->readyProject();
@@ -72,7 +72,7 @@ final class LockFolderOfTerminalTest extends EngineTestCase
     }
 
     /**
-     * Starts a program of the actor in the user's own terminal, in the project's linked folder.
+     * Starts a driver of the actor in the user's own terminal, in the project's linked folder.
      */
     private function startTerminal(Actor $actor, Project $project): string
     {

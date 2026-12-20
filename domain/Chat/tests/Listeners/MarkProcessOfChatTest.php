@@ -28,7 +28,7 @@ final class MarkProcessOfChatTest extends EngineTestCase
         Queue::fake([DockRecordWhenReady::class]);
     }
 
-    public function test_a_command_of_a_chat_run_is_marked_in_that_chat_with_its_program(): void
+    public function test_a_command_of_a_chat_run_is_marked_in_that_chat_with_its_command(): void
     {
         $chatId = $this->dockChat();
         $run = $this->workInRun($this->current()->actor(), $chatId);
@@ -42,7 +42,7 @@ final class MarkProcessOfChatTest extends EngineTestCase
         ]);
     }
 
-    public function test_a_command_of_a_program_the_chat_does_not_know_is_marked_with_a_plain_word(): void
+    public function test_a_command_of_a_command_the_chat_does_not_know_is_marked_with_a_plain_word(): void
     {
         $chatId = $this->dockChat();
         $run = $this->workInRun($this->current()->actor(), $chatId);

@@ -12,7 +12,7 @@ use App\Engine\Publishing\Models\AgentPublication;
 use Override;
 
 /**
- * Reads the files of the version an agent has in use, as its program reads them.
+ * Reads the files of the version an agent has in use, as its driver reads them.
  */
 final readonly class PublishedFileReader implements Contracts\PublishedFileReader
 {

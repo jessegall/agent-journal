@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Docker;
 
-use App\Drivers\DockerProgramLauncher;
+use App\Drivers\DockerDriverLauncher;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
@@ -95,7 +95,7 @@ final class ProjectDockerRunnerTest extends EngineTestCase
 
         $this->assertCount(1, $this->startsNamed($docker, 'journal-project-docker-'));
 
-        $this->app->make(DockerProgramLauncher::class)->stopAgentContainer($agent->actorId());
+        $this->app->make(DockerDriverLauncher::class)->stopAgentContainer($agent->actorId());
 
         $this->assertTrue($docker->inspectNamed($daemonStart->name)->isEmpty());
         $this->assertSame(0, $this->dockerStores()->heldBy($agentId)->count());
@@ -106,7 +106,7 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         $agent = $this->dockerWriter();
         $docker = $this->startAgent($agent);
 
-        $terminal = $this->app->make(DockerProgramLauncher::class)->startTerminal($this->startOf($agent));
+        $terminal = $this->app->make(DockerDriverLauncher::class)->startTerminal($this->startOf($agent));
 
         $terminalStart = $this->startedNamed($docker, 'journal-run-');
         $daemonStart = $this->startedNamed($docker, 'journal-project-docker-');

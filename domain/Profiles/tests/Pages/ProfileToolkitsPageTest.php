@@ -180,7 +180,7 @@ final class ProfileToolkitsPageTest extends EngineTestCase
             ));
     }
 
-    public function test_two_toolkits_with_different_programs_under_one_name_cannot_be_saved(): void
+    public function test_two_toolkits_with_different_drivers_under_one_name_cannot_be_saved(): void
     {
         $this->importCatalogue('same-command');
 

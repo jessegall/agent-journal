@@ -26,7 +26,7 @@ final class ClaudeAccountProviderTest extends EngineTestCase
         $this->assertTrue(new ClaudeAccountProvider()->loginChallengeIn("\e[1mStarting\e[0m")->isEmpty());
     }
 
-    public function test_it_names_the_instruction_files_its_program_reads(): void
+    public function test_it_names_the_instruction_files_its_driver_reads(): void
     {
         $files = new ClaudeAccountProvider()->instructionFiles();
 

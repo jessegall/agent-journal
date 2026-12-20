@@ -22,6 +22,6 @@ final readonly class ShowTerminalChatsMenuController
     {
         $project = $request->project();
 
-        return $this->reader->chatsMenuOf($project, $request->timeZone(), $request->program())->toMenuResponse();
+        return $this->reader->chatsMenuOf($project, $request->timeZone(), $request->driver())->toMenuResponse();
     }
 }

@@ -125,7 +125,7 @@ final class DockProcessOfChatTest extends EngineTestCase
         $this->assertSame(1, DockItem::query()->openIn($chatId)->count());
     }
 
-    public function test_a_command_of_a_chat_run_is_marked_with_its_program_and_opens_running_with_its_command(): void
+    public function test_a_command_of_a_chat_run_is_marked_with_its_command_and_opens_running_with_its_command(): void
     {
         $this->mock(ProcessLauncher::class)->shouldReceive('outputOf')->andReturn(None::create());
 

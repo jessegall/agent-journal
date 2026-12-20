@@ -10,7 +10,7 @@ use Domain\Scripts\Dto\SessionPayload;
 use Override;
 
 /**
- * The hook SubagentStarted: a native subagent of the agent's program started.
+ * The hook SubagentStarted: a native subagent of the agent's driver started.
  */
 final readonly class SubagentStartedTrigger extends HookTrigger
 {

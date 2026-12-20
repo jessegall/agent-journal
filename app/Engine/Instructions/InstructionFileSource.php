@@ -20,7 +20,7 @@ use Generator;
 use Override;
 
 /**
- * Gives a container agent the journal's composed text as one AGENTS.md, which its program reads from its home file.
+ * Gives a container agent the journal's composed text as one AGENTS.md, which its driver reads from its home file.
  */
 final readonly class InstructionFileSource implements AgentFileSource
 {
@@ -57,11 +57,11 @@ final readonly class InstructionFileSource implements AgentFileSource
     }
 
     /**
-     * Where the composed instruction file lies in the program's home folder.
+     * Where the composed instruction file lies in the driver's home folder.
      */
     public static function path(): PublicationPath
     {
-        return PublicationPath::of(PublicationRoot::ProgramHome, self::FILE_NAME);
+        return PublicationPath::of(PublicationRoot::DriverHome, self::FILE_NAME);
     }
 
     /**

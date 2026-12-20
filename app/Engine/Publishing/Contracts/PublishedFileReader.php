@@ -9,7 +9,7 @@ use App\Engine\Publishing\Data\PublishedFileData;
 use App\Engine\Publishing\Dto\PublicationPath;
 
 /**
- * Reads the files of the version an agent has in use, as its program reads them.
+ * Reads the files of the version an agent has in use, as its driver reads them.
  */
 interface PublishedFileReader
 {

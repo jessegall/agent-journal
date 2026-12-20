@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 /**
- * Keeps the terminal chat of the run connected after a sign from its program.
+ * Keeps the terminal chat of the run connected after a sign from its driver.
  */
 final readonly class SignTerminalChatController
 {

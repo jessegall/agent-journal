@@ -71,9 +71,9 @@ final class DriverKeyReader
     public static function isKeyPiece(string $text, array $keys): bool
     {
         foreach ($keys as $key) {
-            [$program, $mode] = explode('.', $key, 2) + [1 => ''];
+            [$driver, $mode] = explode('.', $key, 2) + [1 => ''];
 
-            $pieces = [$key, ".{$mode}", "{$program}."];
+            $pieces = [$key, ".{$mode}", "{$driver}."];
 
             if (in_array($text, $pieces, true)) {
                 return true;

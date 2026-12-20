@@ -28,7 +28,7 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The setup's accounts step: sign in to a program so agents can run on the server, and see the accounts connected.
+ * The setup's accounts step: sign in to a driver so agents can run on the server, and see the accounts connected.
  */
 #[TypeScript]
 #[Route('/setup/accounts', 'setup.accounts', [RecordSetupStep::class])]
@@ -87,9 +87,9 @@ final class AccountsSetupPage extends SetupStepPageLayout
     }
 
     /**
-     * Every account as its name and the program it is for, reloaded as a sign-in changes.
+     * Every account as its name and the driver it is for, reloaded as a sign-in changes.
      *
-     * @var LiveProp|list<array{name: string, program: string}>
+     * @var LiveProp|list<array{name: string, driver: string}>
      */
     #[Computed]
     public LiveProp|array $accounts {
@@ -153,9 +153,9 @@ final class AccountsSetupPage extends SetupStepPageLayout
     }
 
     /**
-     * Every account as its name and the program it is for.
+     * Every account as its name and the driver it is for.
      *
-     * @return list<array{name: string, program: string}>
+     * @return list<array{name: string, driver: string}>
      */
     private function readAccounts(): array
     {
@@ -163,16 +163,16 @@ final class AccountsSetupPage extends SetupStepPageLayout
     }
 
     /**
-     * An account as its name and the program it is for.
+     * An account as its name and the driver it is for.
      *
      * @param  Account  $account
-     * @return array{name: string, program: string}
+     * @return array{name: string, driver: string}
      */
     private static function accountLine(Account $account): array
     {
         return [
             'name' => $account->label,
-            'program' => $account->provider->label(),
+            'driver' => $account->provider->label(),
         ];
     }
 }

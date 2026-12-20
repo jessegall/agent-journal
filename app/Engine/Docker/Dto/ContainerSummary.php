@@ -57,7 +57,7 @@ final class ContainerSummary extends JournalDto
     }
 
     /**
-     * The actor whose program the container runs; none for a container of no actor.
+     * The actor whose driver the container runs; none for a container of no actor.
      *
      * @return Option<string>
      */

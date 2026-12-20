@@ -32,7 +32,7 @@ trait ParsesScreenChoice
             'values.revision' => ['required', 'string'],
             'values.item' => ['nullable', Rule::in(StartOptions::ITEMS)],
             'values.*' => ['nullable', 'string', 'max:200'],
-            'values.program' => ['nullable', 'string', 'max:200'],
+            'values.driver' => ['nullable', 'string', 'max:200'],
             'values.account' => ['nullable', 'string', 'max:200'],
             'values.model' => ['nullable', 'string', 'max:200'],
             'values.effort' => ['nullable', 'string', 'max:200'],

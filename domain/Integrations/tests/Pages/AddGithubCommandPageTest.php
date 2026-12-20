@@ -28,7 +28,7 @@ final class AddGithubCommandPageTest extends EngineTestCase
                 ->component('dialog/Index')
                 ->where('dialog.title', __('integrations.label'))
                 ->where('body.path', 'components/setups/GithubCommandStep')
-                ->where('githubCommand.command', str_contains(?, '/integrations/github/'))
+                ->where('githubCommand.command', str_contains(?, '/github/'))
                 ->where('isConnected', false)
                 ->where('nextHref', route('projects.add.github.repositories')));
     }
@@ -53,7 +53,7 @@ final class AddGithubCommandPageTest extends EngineTestCase
         $this->get(route('projects.add.github.command'))->assertInertia(
             fn (AssertableInertia $page) => $page->where(
                 'githubCommand.command',
-                str_contains(?, '/integrations/github/'),
+                str_contains(?, '/github/'),
             ),
         );
     }

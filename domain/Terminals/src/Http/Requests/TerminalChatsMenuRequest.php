@@ -16,13 +16,13 @@ final class TerminalChatsMenuRequest extends TerminalRequest
     use ParsesOptionalInput;
 
     /**
-     * The program whose conversations are requested; all of them when none is named.
+     * The driver whose conversations are requested; all of them when none is named.
      *
      * @return Option<string>
      */
-    public function program(): Option
+    public function driver(): Option
     {
-        return $this->optionalString('program');
+        return $this->optionalString('driver');
     }
 
     /**

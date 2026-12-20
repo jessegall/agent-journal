@@ -22,7 +22,7 @@ final class RunningConversationsMenuTest extends EngineTestCase
         $list = $response->sections[1];
 
         $this->assertSame(['running', 'running'], [$list->key, $list->repeatFor->get()]);
-        $this->assertSame(['{row.key}', '{row.program}'], [$list->items[0]->key, $list->items[0]->label]);
+        $this->assertSame(['{row.key}', '{row.driver}'], [$list->items[0]->key, $list->items[0]->label]);
         $this->assertStringContainsString('{row.started}', $list->items[0]->detail->get());
 
         $this->assertEquals([

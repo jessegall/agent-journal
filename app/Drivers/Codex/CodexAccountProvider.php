@@ -106,7 +106,7 @@ final readonly class CodexAccountProvider extends AccountProvider
     #[Override]
     public function terminalFolder(): string
     {
-        return resource_path('terminal-programs/codex');
+        return resource_path('terminal-drivers/codex');
     }
 
     /**
@@ -206,9 +206,9 @@ final readonly class CodexAccountProvider extends AccountProvider
      * {@inheritDoc}
      */
     #[Override]
-    public function disposableProgram(): Contracts\DisposableProgram
+    public function disposableDriver(): Contracts\DisposableDriver
     {
-        return new DisposableProgram();
+        return new DisposableDriver();
     }
 
     /**

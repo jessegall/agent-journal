@@ -9,7 +9,7 @@ use App\Http\TerminalMenus\Contracts\PregeneratedFile;
 use Override;
 
 /**
- * The name of each program's login file, one to a line, as each provider names its own; the terminal scripts read it
+ * The name of each driver's login file, one to a line, as each provider names its own; the terminal scripts read it
  * to find a folder that holds a login.
  */
 final readonly class LoginFilesFile implements PregeneratedFile

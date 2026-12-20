@@ -41,7 +41,7 @@ final class SubagentInstructionFilterTest extends EngineTestCase
         $host = $this->host();
 
         $profile = $this->profile([
-            'program' => 'codex',
+            'driver' => 'codex',
             'model' => 'gpt-6-luna',
             'effort' => 'low',
             'access' => ['canDispatchSubagents' => $canDispatch],

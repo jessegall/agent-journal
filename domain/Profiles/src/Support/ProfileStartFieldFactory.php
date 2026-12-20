@@ -14,31 +14,31 @@ use Domain\Profiles\Resources\ProfileResource;
 use Illuminate\Container\Container;
 
 /**
- * The fields of what an agent of a profile runs on: the program, and the model and effort that follow the chosen program.
- * A model or an effort the program no longer has stays offered while the profile has it.
+ * The fields of what an agent of a profile runs on: the driver, and the model and effort that follow the chosen driver.
+ * A model or an effort the driver no longer has stays offered while the profile has it.
  */
 final readonly class ProfileStartFieldFactory
 {
     /**
-     * The program.
+     * The driver.
      */
-    private const string PROGRAM = 'program';
+    private const string DRIVER = 'driver';
 
     /**
      * @param  list<AccountProvider>  $providers
-     * @param  AccountProvider  $program
+     * @param  AccountProvider  $driver
      * @param  string  $model
      * @param  string  $effort
      */
     private function __construct(
         private array $providers,
-        private AccountProvider $program,
+        private AccountProvider $driver,
         private string $model,
         private string $effort,
     ) {}
 
     /**
-     * The fields of a new profile, on what the first program starts with.
+     * The fields of a new profile, on what the first driver starts with.
      */
     public static function ofNew(): self
     {
@@ -55,7 +55,7 @@ final readonly class ProfileStartFieldFactory
     {
         $providers = self::offered();
 
-        return new self($providers, $profile->program, $profile->model, $profile->effort);
+        return new self($providers, $profile->driver, $profile->model, $profile->effort);
     }
 
     /**
@@ -75,34 +75,34 @@ final readonly class ProfileStartFieldFactory
             $this->effort,
         );
 
-        $program = Option::fromValue($this->program->key());
+        $driver = Option::fromValue($this->driver->key());
 
         return [
             CreationFieldData::choice(
-                self::PROGRAM,
-                __('profiles.start_field.fields.label.program'),
-                $this->programs(),
-                $program,
+                self::DRIVER,
+                __('profiles.start_field.fields.label.driver'),
+                $this->drivers(),
+                $driver,
             ),
             CreationFieldData::choice(
                 'model',
                 __('profiles.start_field.fields.label.model'),
                 $models,
                 Option::fromValue($this->model),
-                new Some(self::PROGRAM),
+                new Some(self::DRIVER),
             ),
             CreationFieldData::choice(
                 'effort',
                 __('profiles.start_field.fields.label.effort'),
                 $efforts,
                 Option::fromValue($this->effort),
-                new Some(self::PROGRAM),
+                new Some(self::DRIVER),
             ),
         ];
     }
 
     /**
-     * The programs the journal runs.
+     * The drivers the journal runs.
      *
      * @return list<AccountProvider>
      */
@@ -112,11 +112,11 @@ final readonly class ProfileStartFieldFactory
     }
 
     /**
-     * Every program by its name.
+     * Every driver by its name.
      *
      * @return list<CreationOptionData>
      */
-    private function programs(): array
+    private function drivers(): array
     {
         $options = [];
 
@@ -131,7 +131,7 @@ final readonly class ProfileStartFieldFactory
     }
 
     /**
-     * What each program has, offered while that program is chosen.
+     * What each driver has, offered while that driver is chosen.
      *
      * @param  callable(AccountProvider): list<string>  $keysOf
      * @param  string  $current
@@ -147,7 +147,7 @@ final readonly class ProfileStartFieldFactory
             }
         }
 
-        return self::withCurrent($options, CreationOptionData::under($this->program->key(), $current));
+        return self::withCurrent($options, CreationOptionData::under($this->driver->key(), $current));
     }
 
     /**

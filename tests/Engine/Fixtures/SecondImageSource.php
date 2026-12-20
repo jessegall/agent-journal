@@ -7,7 +7,7 @@ namespace Tests\Engine\Fixtures;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\AgentImageSource;
-use App\Engine\Drivers\Data\ProgramImageData;
+use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Override;
@@ -20,7 +20,7 @@ final class SecondImageSource implements AgentImageSource
     /**
      * The image the source gives, when a test set one.
      */
-    public static ProgramImageData|null $offer = null;
+    public static DriverImageData|null $offer = null;
 
     #[Override]
     public function imageFor(Actor $actor, AccountProvider $provider, Option $pin = new None()): Option

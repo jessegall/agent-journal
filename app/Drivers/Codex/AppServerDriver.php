@@ -7,9 +7,9 @@ namespace App\Drivers\Codex;
 use App\Drivers\FolderScanWatcher;
 use App\Engine\Drivers\Accounts\Resources\AccountResource;
 use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\FileWatcher;
-use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\RunningDriver;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverStartOptions;
@@ -21,7 +21,7 @@ use App\Engine\Shell\Contracts\ProcessLauncher;
 use Override;
 
 /**
- * Codex as its app server: one long-running program spoken to in JSON-RPC over its standard input and output, with a
+ * Codex as its app server: one long-running driver spoken to in JSON-RPC over its standard input and output, with a
  * thread that holds the session and a turn for each prompt.
  */
 final readonly class AppServerDriver implements Driver
@@ -31,7 +31,7 @@ final readonly class AppServerDriver implements Driver
      */
     private const array ARGUMENTS = ['app-server', '--stdio'];
 
-    public function __construct(private ProgramLauncher $launcher) {}
+    public function __construct(private DriverLauncher $launcher) {}
 
     /**
      * {@inheritDoc}
@@ -39,9 +39,9 @@ final readonly class AppServerDriver implements Driver
     #[Override]
     public function start(DriverStartOptions $start, DriverListener $events): RunningDriver
     {
-        $program = $start->programStart(CodexAccountProvider::KEY, self::argumentsOf($start));
+        $process = $start->processStart(CodexAccountProvider::KEY, self::argumentsOf($start));
 
-        $connection = $this->launcher->start($program);
+        $connection = $this->launcher->start($process);
         $run = new AppServerRun($connection, $events);
 
         $run->initialize($start);

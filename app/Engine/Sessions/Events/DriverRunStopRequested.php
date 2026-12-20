@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Sessions\Events;
 
 /**
- * Someone requested that a run's program stop its turn.
+ * Someone requested that a run's driver stop its turn.
  */
 final readonly class DriverRunStopRequested implements DriverRunEvent
 {

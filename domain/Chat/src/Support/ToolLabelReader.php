@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 
 /**
  * The words for a tool an agent used, from its source: a journal tool by its own label or else by its name, such as
- * Created a memory, a program's tool by the program's account provider, and any other tool as Used and its name.
+ * Created a memory, a driver's tool by the driver's account provider, and any other tool as Used and its name.
  */
 final readonly class ToolLabelReader
 {
@@ -44,7 +44,7 @@ final readonly class ToolLabelReader
             return $this->journalLabelOf($toolName);
         }
 
-        return $this->programLabels()[$toolName] ?? __('chat.tool_label.named', ['tool_name' => $toolName]);
+        return $this->executableLabels()[$toolName] ?? __('chat.tool_label.named', ['tool_name' => $toolName]);
     }
 
     /**
@@ -62,7 +62,7 @@ final readonly class ToolLabelReader
             return Option::fromValue($this->labelOf($toolName))->filter(static fn (): bool => $isRegistered);
         }
 
-        return Option::fromArraysValue($this->programLabels(), $toolName);
+        return Option::fromArraysValue($this->executableLabels(), $toolName);
     }
 
     /**
@@ -82,11 +82,11 @@ final readonly class ToolLabelReader
     }
 
     /**
-     * The words every account provider has for the tools of its program, by tool name.
+     * The words every account provider has for the tools of its driver, by tool name.
      *
      * @return array<string, string>
      */
-    private function programLabels(): array
+    private function executableLabels(): array
     {
         $labels = [];
 

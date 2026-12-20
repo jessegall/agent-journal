@@ -145,14 +145,14 @@ final class SkillFileSourceTest extends EngineTestCase
         $deployByItself = $this->bodyOf(
             $published->read(
                 $agent->actorId(),
-                PublicationPath::of(PublicationRoot::ProgramHome, 'skills/deploy/SKILL.md'),
+                PublicationPath::of(PublicationRoot::DriverHome, 'skills/deploy/SKILL.md'),
             ),
         );
 
         $reviewByItself = $this->bodyOf(
             $published->read(
                 $agent->actorId(),
-                PublicationPath::of(PublicationRoot::ProgramHome, 'skills/review/SKILL.md'),
+                PublicationPath::of(PublicationRoot::DriverHome, 'skills/review/SKILL.md'),
             ),
         );
 
@@ -161,7 +161,7 @@ final class SkillFileSourceTest extends EngineTestCase
         $deployByHand = $this->bodyOf(
             $published->read(
                 $agent->actorId(),
-                PublicationPath::of(PublicationRoot::ProgramHome, 'skills/deploy/SKILL.md'),
+                PublicationPath::of(PublicationRoot::DriverHome, 'skills/deploy/SKILL.md'),
             ),
         );
 
@@ -204,8 +204,8 @@ final class SkillFileSourceTest extends EngineTestCase
         $installer->install($agent, 0, PublicationMode::Automatically);
 
         $published = $this->app->make(PublishedFileReader::class);
-        $deployPath = PublicationPath::of(PublicationRoot::ProgramHome, 'skills/deploy/SKILL.md');
-        $reviewPath = PublicationPath::of(PublicationRoot::ProgramHome, 'skills/review/SKILL.md');
+        $deployPath = PublicationPath::of(PublicationRoot::DriverHome, 'skills/deploy/SKILL.md');
+        $reviewPath = PublicationPath::of(PublicationRoot::DriverHome, 'skills/review/SKILL.md');
         $deployByItself = $this->bodyOf($published->read($agent->actorId(), $deployPath));
         $reviewByItself = $published->read($agent->actorId(), $reviewPath);
 
@@ -252,7 +252,7 @@ final class SkillFileSourceTest extends EngineTestCase
     }
 
     /**
-     * The files the source gives the actor, keyed by their path in the program's home folder.
+     * The files the source gives the actor, keyed by their path in the driver's home folder.
      *
      * @param  Actor  $actor
      * @return array<string, string>

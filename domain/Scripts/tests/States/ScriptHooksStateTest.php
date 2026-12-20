@@ -60,12 +60,12 @@ final class ScriptHooksStateTest extends EngineTestCase
 
         $agent = $this->agentActor();
 
-        $programHooks = array_filter(
+        $driverHooks = array_filter(
             HookType::cases(),
             static fn (HookType $hookType): bool => $hookType->isNot(HookType::WakeRequested),
         );
 
-        foreach ($programHooks as $hookType) {
+        foreach ($driverHooks as $hookType) {
             $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON {$hookType->name} AS hook\n  SEND \"{$hookType->name}\"\nEND\n";
 
             $this->dispatch(
@@ -75,7 +75,7 @@ final class ScriptHooksStateTest extends EngineTestCase
 
         $given = '';
 
-        foreach ($programHooks as $hookType) {
+        foreach ($driverHooks as $hookType) {
             $callCall = new HookCall(
                 $hookType->value,
                 [],
@@ -100,7 +100,7 @@ final class ScriptHooksStateTest extends EngineTestCase
 
         $given .= $this->dispatch(new ListenHookCommand($agent->actorId(), $nextCall))->context->getOrElse('');
 
-        foreach ($programHooks as $hookType) {
+        foreach ($driverHooks as $hookType) {
             $this->assertStringContainsString($hookType->name, $given, $hookType->name);
         }
     }

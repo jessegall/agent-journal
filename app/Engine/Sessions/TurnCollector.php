@@ -19,7 +19,7 @@ use App\Engine\Sessions\Dto\TurnReply;
 use Override;
 
 /**
- * Collects one turn of a program: how it ended and its final text.
+ * Collects one turn of a driver: how it ended and its final text.
  */
 final class TurnCollector implements DriverListener
 {
@@ -40,26 +40,26 @@ final class TurnCollector implements DriverListener
     public array $refusedStopTexts = [];
 
     /**
-     * The tokens the program reported for the turn.
+     * The tokens the driver reported for the turn.
      */
     public int $usedTokens = 0;
 
     /**
-     * The name of the subscription of the program's account, once the program reported it.
+     * The name of the subscription of the driver's account, once the driver reported it.
      *
      * @var Option<string>
      */
     public private(set) Option $subscription;
 
     /**
-     * The limits of the subscription the program reported in the turn, the newest report last.
+     * The limits of the subscription the driver reported in the turn, the newest report last.
      *
      * @var list<UsageLimitData>
      */
     public private(set) array $usageLimits = [];
 
     /**
-     * How full the program's context is, in percent, once the program reported it.
+     * How full the driver's context is, in percent, once the driver reported it.
      *
      * @var Option<int>
      */

@@ -43,7 +43,7 @@ final readonly class ReconnectTerminalChatController
 
         return new JsonResponse([
             'session' => strtolower($run->id),
-            'programLabel' => $this->chatAgents->programLabelOf($chat->asResource()),
+            'driverLabel' => $this->chatAgents->driverLabelOf($chat->asResource()),
             'deliveryMethod' => $this->settings->deliveryMethodOf($run->id)->get(),
         ]);
     }

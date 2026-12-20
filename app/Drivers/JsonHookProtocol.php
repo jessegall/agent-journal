@@ -31,12 +31,12 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     private const int REFUSED_EXIT_CODE = 2;
 
     /**
-     * What each of this program's own tools does, by the name the program gives it; any other tool is another kind.
+     * What each of this driver's own tools does, by the name the driver gives it; any other tool is another kind.
      */
     protected const array TOOL_TYPES = [];
 
     /**
-     * The key of each of this program's tools' input that says in a few words what the call does.
+     * The key of each of this driver's tools' input that says in a few words what the call does.
      */
     protected const array TOOL_DETAILS = [];
 
@@ -125,7 +125,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     }
 
     /**
-     * The files the tool is about to change, as the program names them: the one path an edit tool is given; none for a
+     * The files the tool is about to change, as the driver names them: the one path an edit tool is given; none for a
      * tool that changes no file.
      *
      * @param  HookPayload  $hook
@@ -147,7 +147,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     }
 
     /**
-     * The few words of the tool's input that say what the call does; none for a tool this program names no key for.
+     * The few words of the tool's input that say what the call does; none for a tool this driver names no key for.
      *
      * @param  HookPayload  $hook
      * @return Option<string>
@@ -166,7 +166,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     }
 
     /**
-     * The inputs of the tool that may say what a call does, in the order they are tried; none for a tool this program
+     * The inputs of the tool that may say what a call does, in the order they are tried; none for a tool this driver
      * names no key for.
      *
      * @param  Option<string>  $toolName
@@ -209,7 +209,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     }
 
     /**
-     * What the tool does: one of the journal's own tools, or what this program says of its own; another for a call about
+     * What the tool does: one of the journal's own tools, or what this driver says of its own; another for a call about
      * no tool.
      *
      * @param  Option<string>  $toolName
@@ -221,7 +221,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     }
 
     /**
-     * What the named tool does: one of the journal's own tools, or what this program says of its own.
+     * What the named tool does: one of the journal's own tools, or what this driver says of its own.
      */
     private function toolTypeNamed(string $toolName): ToolType
     {
@@ -245,7 +245,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
      * {@inheritDoc}
      */
     #[Override]
-    public static function isProgramFeedback(string $prompt): bool
+    public static function isDriverFeedback(string $prompt): bool
     {
         return false;
     }
@@ -279,7 +279,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     }
 
     /**
-     * Gives the reply to a hook call that lets the program go on: the context lines it reads, as JSON for a tool hook. A program that cannot run a rewritten shell line runs the line it was given.
+     * Gives the reply to a hook call that lets the driver go on: the context lines it reads, as JSON for a tool hook. A driver that cannot run a rewritten shell line runs the line it was given.
      *
      * @param  HookCall  $call
      * @param  HookResponse  $response
@@ -303,7 +303,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     }
 
     /**
-     * The reply to a tool hook with context lines, which a program reads only from the hook's JSON output.
+     * The reply to a tool hook with context lines, which a driver reads only from the hook's JSON output.
      *
      * @param  HookCall  $call
      * @param  string  $context

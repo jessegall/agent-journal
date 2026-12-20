@@ -64,13 +64,13 @@ final class CreateProfileTest extends EngineTestCase
         $this->assertDatabaseCount('profiles', 0);
     }
 
-    public function test_a_profile_without_an_effort_takes_the_first_of_its_program(): void
+    public function test_a_profile_without_an_effort_takes_the_first_of_its_driver(): void
     {
         $this->actor();
 
         $values = [
             'name' => 'Worker',
-            'program' => 'codex',
+            'driver' => 'codex',
             'model' => Codex\Model::Luna->value,
             'brief' => '',
         ];
@@ -80,13 +80,13 @@ final class CreateProfileTest extends EngineTestCase
         $this->assertSame(Codex\Effort::Medium->value, $profile->effort);
     }
 
-    public function test_a_model_and_an_effort_of_a_different_program_are_refused(): void
+    public function test_a_model_and_an_effort_of_a_different_driver_are_refused(): void
     {
         $this->actor();
 
         $values = [
             'name' => 'Worker',
-            'program' => 'claude',
+            'driver' => 'claude',
             'model' => Claude\Model::Sonnet->value,
             'brief' => '',
         ];

@@ -16,7 +16,7 @@ use Generator;
 final readonly class StartAccountLoginHandler extends CommandHandler
 {
     /**
-     * Creates the login and yields the job that runs its program.
+     * Creates the login and yields the job that runs its driver.
      *
      * @param  Actor  $actor
      * @param  StartAccountLoginData  $data

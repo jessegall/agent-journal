@@ -11,7 +11,7 @@ use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Contracts\LoginLauncher;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Option;
-use App\Engine\Sessions\ProgramImageResolver;
+use App\Engine\Sessions\DriverImageResolver;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 use Override;
@@ -49,7 +49,7 @@ final readonly class DockerLoginLauncher implements LoginLauncher
 
     public function __construct(
         private DockerService $docker,
-        private ProgramImageResolver $images,
+        private DriverImageResolver $images,
         private Filesystem $files,
         private LoginFileWriter $logins,
         #[Config('journal.accounts.root')]
@@ -189,7 +189,7 @@ final readonly class DockerLoginLauncher implements LoginLauncher
     }
 
     /**
-     * Where the login's program writes its login file.
+     * Where the login's driver writes its login file.
      */
     private function configFolderOf(string $loginId): string
     {
@@ -197,7 +197,7 @@ final readonly class DockerLoginLauncher implements LoginLauncher
     }
 
     /**
-     * Where the pasted code waits for the login's program.
+     * Where the pasted code waits for the login's driver.
      */
     private function replyFolderOf(string $loginId): string
     {

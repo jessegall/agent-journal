@@ -15,7 +15,7 @@ use Override;
 
 /**
  * The hook calls of a recorded run: each is shown once the recorded terminal has painted the screen it followed, as
- * the real run's hook calls arrived while its program painted.
+ * the real run's hook calls arrived while its driver painted.
  */
 final class RecordedHookLog implements HookLog
 {

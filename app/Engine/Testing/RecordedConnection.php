@@ -4,17 +4,18 @@ declare(strict_types=1);
 
 namespace App\Engine\Testing;
 
-use App\Engine\Drivers\Contracts\ProgramConnection;
+use App\Engine\Drivers\Contracts\DriverConnection;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\DecodesAnyJson;
+use App\Engine\Testing\Dto\RecordedLine;
 use Override;
 use PHPUnit\Framework\Assert;
 
 /**
- * One start of a recorded program. A line read skips the recorded input still to come, since input and output arrive
+ * One start of a recorded driver. A line read skips the recorded input still to come, since input and output arrive
  * at their own pace in a real run, and each line written must match the next recorded input in order.
  */
-final class RecordedConnection implements ProgramConnection
+final class RecordedConnection implements DriverConnection
 {
     /**
      * The fake prefix.
@@ -39,7 +40,7 @@ final class RecordedConnection implements ProgramConnection
     private array $outputs;
 
     /**
-     * @param  list<array{direction: string, line: string}>  $entries
+     * @param  list<RecordedLine>  $entries
      */
     public function __construct(array $entries)
     {
@@ -139,15 +140,15 @@ final class RecordedConnection implements ProgramConnection
     /**
      * The lines of the recording in one direction.
      *
-     * @param  list<array{direction: string, line: string}>  $entries
+     * @param  list<RecordedLine>  $entries
      * @param  string  $direction
      * @return list<string>
      */
     private static function linesOf(array $entries, string $direction): array
     {
-        $matching = array_filter($entries, static fn (array $entry): bool => $entry['direction'] === $direction);
+        $matching = array_filter($entries, static fn (RecordedLine $entry): bool => $entry->isInDirection($direction));
 
-        return array_column($matching, 'line');
+        return array_values(array_map(static fn (RecordedLine $entry): string => $entry->line, $matching));
     }
 
     /**

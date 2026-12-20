@@ -239,7 +239,7 @@ final class SendProjectTransferTest extends EngineTestCase
         $this->assertSame(self::PREVIOUS_BRANCH, trim($machineRefs));
     }
 
-    public function test_a_history_with_a_file_no_program_names_private_arrives(): void
+    public function test_a_history_with_a_file_no_driver_names_private_arrives(): void
     {
         $root = sys_get_temp_dir().'/history-'.Str::random(8);
 
@@ -391,7 +391,7 @@ final class SendProjectTransferTest extends EngineTestCase
     }
 
     /**
-     * What the transfer script reads to fetch the machine's history, with the private file names of every program.
+     * What the transfer script reads to fetch the machine's history, with the private file names of every driver.
      *
      * @param  string  $root
      * @return array<string, string>

@@ -14,7 +14,7 @@ use App\Engine\Options\Some;
 use Override;
 
 /**
- * Sends the run a second prompt at its first output, while the program still works, and keeps whether it was refused.
+ * Sends the run a second prompt at its first output, while the driver still works, and keeps whether it was refused.
  */
 final class SecondPromptSender extends EventRecorder
 {

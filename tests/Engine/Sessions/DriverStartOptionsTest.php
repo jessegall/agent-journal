@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Engine\Sessions;
 
 use App\Drivers\Claude\Model;
-use App\Engine\Drivers\Data\ProgramImageData;
+use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Options\None;
 use App\Engine\Testing\Attributes\EngineTest;
@@ -14,25 +14,25 @@ use App\Engine\Testing\EngineTestCase;
 #[EngineTest(DriverStartOptions::class)]
 final class DriverStartOptionsTest extends EngineTestCase
 {
-    public function test_the_checked_programs_are_named_once_sorted_before_the_prompt(): void
+    public function test_the_checked_drivers_are_named_once_sorted_before_the_prompt(): void
     {
-        $prompt = $this->start()->withProgramImage($this->receipt(['rg', 'python3']))->promptWithPrograms('Hello');
+        $prompt = $this->start()->withDriverImage($this->receipt(['rg', 'python3']))->promptWithCommands('Hello');
 
-        $available = __('core.programs.available', ['names' => 'python3, rg']);
+        $available = __('core.commands.available', ['names' => 'python3, rg']);
 
         $this->assertSame($available.PHP_EOL.PHP_EOL.'Hello', $prompt);
     }
 
-    public function test_an_image_with_no_checked_programs_says_so(): void
+    public function test_an_image_with_no_checked_drivers_says_so(): void
     {
-        $prompt = $this->start()->withProgramImage($this->receipt([]))->promptWithPrograms('Hello');
+        $prompt = $this->start()->withDriverImage($this->receipt([]))->promptWithCommands('Hello');
 
-        $this->assertStringStartsWith(__('core.programs.none'), $prompt);
+        $this->assertStringStartsWith(__('core.commands.none'), $prompt);
     }
 
     public function test_a_turn_on_no_image_sends_the_prompt_as_it_came(): void
     {
-        $this->assertSame('Hello', $this->start()->promptWithPrograms('Hello'));
+        $this->assertSame('Hello', $this->start()->promptWithCommands('Hello'));
     }
 
     /**
@@ -52,21 +52,21 @@ final class DriverStartOptionsTest extends EngineTestCase
     }
 
     /**
-     * The receipt of an image that offers the checked programs.
+     * The receipt of an image that offers the checked commands.
      *
-     * @param  list<string>  $programs
-     * @return ProgramImageData
+     * @param  list<string>  $commands
+     * @return DriverImageData
      */
-    private function receipt(array $programs): ProgramImageData
+    private function receipt(array $commands): DriverImageData
     {
-        return ProgramImageData::from([
+        return DriverImageData::from([
             'selectionDigest' => 'selection-1',
             'providerDigest' => 'provider-1',
             'machine' => 'machine-1',
             'platform' => 'linux/arm64',
             'imageDigest' => 'sha256:image',
             'proofDigest' => 'proof-1',
-            'programs' => $programs,
+            'commands' => $commands,
         ]);
     }
 }

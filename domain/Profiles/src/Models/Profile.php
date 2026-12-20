@@ -54,7 +54,7 @@ use Illuminate\Support\Carbon;
 use Override;
 
 /**
- * The settings an agent starts with: which program, model and effort it runs on, and the brief it starts from. The root of the Profiles domain.
+ * The settings an agent starts with: which driver, model and effort it runs on, and the brief it starts from. The root of the Profiles domain.
  *
  * @implements ApiRecordProvider<ProfileResource>
  *
@@ -62,7 +62,7 @@ use Override;
  * @property string $actor_id
  * @property int $number
  * @property string $name
- * @property AccountProvider $program
+ * @property AccountProvider $driver
  * @property string $model
  * @property string $brief
  * @property Carbon|null $created_at
@@ -148,7 +148,7 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
         return [
             'key' => ClearableOption::class,
             'text_actor_id' => ClearableOption::class,
-            'program' => AccountProvider::class,
+            'driver' => AccountProvider::class,
             'is_main_agent' => 'boolean',
             'access' => ProfileAccessData::class,
             'requirements' => DataCollection::asCast(ProfileRequirementData::class),
@@ -345,7 +345,7 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
 
         $data = CreateProfileData::new(
             mb_substr($copyName, 0, self::NAME_MAXIMUM),
-            $this->program,
+            $this->driver,
             $this->model,
             $this->brief,
             $this->effort,
@@ -367,7 +367,7 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     }
 
     /**
-     * The profile with its program, its model and its brief.
+     * The profile with its driver, its model and its brief.
      */
     #[Override]
     public function toRecordReader(): RecordReaderData
@@ -436,35 +436,35 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     }
 
     /**
-     * Refuses a model or an effort the program does not have.
+     * Refuses a model or an effort the driver does not have.
      */
     private function assertStarts(): void
     {
-        $this->program->modelOf($this->model);
+        $this->driver->modelOf($this->model);
 
-        $this->program->effortOf($this->effort);
+        $this->driver->effortOf($this->effort);
     }
 
     // ----------[ Internals ]----------
 
     /**
-     * Refuses a changed program, model or effort the program does not have; one it offered before stays valid until it
+     * Refuses a changed driver, model or effort the driver does not have; one it offered before stays valid until it
      * changes.
      */
     private function validateChangedStart(): void
     {
-        if ($this->isDirty(['program', 'model', 'effort'])) {
+        if ($this->isDirty(['driver', 'model', 'effort'])) {
             $this->assertStarts();
         }
     }
 
     /**
-     * Gives a new profile without an effort its program's default.
+     * Gives a new profile without an effort its driver's default.
      */
     private function setMissingEffort(): void
     {
         if (! $this->hasAttribute('effort')) {
-            $this->effort = $this->program->defaultEffort()->key();
+            $this->effort = $this->driver->defaultEffort()->key();
         }
     }
 

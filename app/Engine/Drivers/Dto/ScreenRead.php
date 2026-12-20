@@ -9,12 +9,12 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
- * One read of a program's terminal: whether the program still runs, and what it painted within the read.
+ * One read of a driver's terminal: whether the driver still runs, and what it painted within the read.
  */
 final class ScreenRead extends JournalDto
 {
     /**
-     * @param  bool  $isOpen  whether the program still runs
+     * @param  bool  $isOpen  whether the driver still runs
      * @param  Option<string>  $painted  the bytes it painted; none when it painted nothing
      */
     public function __construct(
@@ -23,7 +23,7 @@ final class ScreenRead extends JournalDto
     ) {}
 
     /**
-     * What a running program painted within the read, which may be nothing.
+     * What a running driver painted within the read, which may be nothing.
      */
     public static function painted(string $bytes): self
     {
@@ -31,7 +31,7 @@ final class ScreenRead extends JournalDto
     }
 
     /**
-     * The read of a running program that painted nothing.
+     * The read of a running driver that painted nothing.
      */
     public static function quiet(): self
     {
@@ -39,7 +39,7 @@ final class ScreenRead extends JournalDto
     }
 
     /**
-     * The read of a program that has exited.
+     * The read of a driver that has exited.
      */
     public static function closed(): self
     {
@@ -47,7 +47,7 @@ final class ScreenRead extends JournalDto
     }
 
     /**
-     * Whether the program exited or painted nothing.
+     * Whether the driver exited or painted nothing.
      */
     public function isQuiet(): bool
     {

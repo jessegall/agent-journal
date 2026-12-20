@@ -125,11 +125,11 @@ final class CommandExecutorScriptTest extends EngineTestCase
     }
 
     /**
-     * Runs a program through the script and waits for all its output.
+     * Runs a command through the script and waits for all its output.
      */
-    private function execute(string $folder, string $program): ProcessResult
+    private function execute(string $folder, string $command): ProcessResult
     {
-        return Process::env($this->environmentIn($folder))->run(['journal-command-executor', 'segment-1', $program]);
+        return Process::env($this->environmentIn($folder))->run(['journal-command-executor', 'segment-1', $command]);
     }
 
     /**

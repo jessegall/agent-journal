@@ -73,7 +73,7 @@ client.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 })
 
 /**
-* @see \Domain\Terminals\Http\Controllers\WakeTerminalProgramController::__invoke
+* @see \Domain\Terminals\Http\Controllers\WakeTerminalDriverController::__invoke
 * @route '/hooks/journal/terminal-wake'
 */
 export const wake = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -87,7 +87,7 @@ wake.definition = {
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \Domain\Terminals\Http\Controllers\WakeTerminalProgramController::__invoke
+* @see \Domain\Terminals\Http\Controllers\WakeTerminalDriverController::__invoke
 * @route '/hooks/journal/terminal-wake'
 */
 wake.url = (options?: RouteQueryOptions) => {
@@ -95,7 +95,7 @@ wake.url = (options?: RouteQueryOptions) => {
 }
 
 /**
-* @see \Domain\Terminals\Http\Controllers\WakeTerminalProgramController::__invoke
+* @see \Domain\Terminals\Http\Controllers\WakeTerminalDriverController::__invoke
 * @route '/hooks/journal/terminal-wake'
 */
 wake.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

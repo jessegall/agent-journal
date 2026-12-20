@@ -110,7 +110,7 @@ return [
         |--------------------------------------------------------------------------
         |
         | The folder of the driver stdio volume, the same path in the app and in
-        | the agent daemon, where a launched program's stdio is served on a socket.
+        | the agent daemon, where a launched driver's stdio is served on a socket.
         |
         */
 

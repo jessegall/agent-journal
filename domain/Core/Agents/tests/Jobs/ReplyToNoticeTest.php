@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Jobs;
 
 use App\Drivers\Claude\StreamJsonDriver;
-use App\Engine\Drivers\Contracts\ProgramLauncher;
+use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\RecordedProgram;
+use App\Engine\Testing\RecordedDriver;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Jobs\ReplyToNotice;
@@ -21,7 +21,7 @@ final class ReplyToNoticeTest extends EngineTestCase
     use ResolvesMessages;
 
     /**
-     * The words the recorded program was given.
+     * The words the recorded driver was given.
      */
     private const string NOTICE = 'Reply with exactly the word: apple';
 
@@ -29,7 +29,7 @@ final class ReplyToNoticeTest extends EngineTestCase
     {
         $recording = base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl');
 
-        $this->app->instance(ProgramLauncher::class, RecordedProgram::fromFile($recording));
+        $this->app->instance(DriverLauncher::class, RecordedDriver::fromFile($recording));
 
         $user = $this->actor();
 

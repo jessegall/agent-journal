@@ -202,7 +202,7 @@ final class UpdaterScriptTest extends EngineTestCase
 
         $this->docker->respondAs("{$recordings}/uninstall-as-user.json", $recorded, $handed);
 
-        $this->docker->addProgram('id', "#!/bin/sh\necho 501\n");
+        $this->docker->addExecutable('id', "#!/bin/sh\necho 501\n");
 
         file_put_contents("{$folder}/storage/installation/updates/uninstall", "no\n");
 
@@ -421,9 +421,9 @@ final class UpdaterScriptTest extends EngineTestCase
         $world = $this->world();
         $calls = "{$world->home}/apt-calls";
 
-        $world->addProgram('dpkg', "#!/bin/sh\nexit 0\n");
-        $world->addProgram('sudo', "#!/bin/sh\n[ \"\$1\" != -n ] || shift\nexec \"\$@\"\n");
-        $world->addProgram('apt-get', "#!/bin/sh\necho \"\$*\" >> {$calls}\n");
+        $world->addExecutable('dpkg', "#!/bin/sh\nexit 0\n");
+        $world->addExecutable('sudo', "#!/bin/sh\n[ \"\$1\" != -n ] || shift\nexec \"\$@\"\n");
+        $world->addExecutable('apt-get', "#!/bin/sh\necho \"\$*\" >> {$calls}\n");
 
         return $calls;
     }

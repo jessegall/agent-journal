@@ -10,7 +10,7 @@ use App\Engine\Options\Option;
 /**
  * One allowed session start as the journal prepared it for delivery: the exact text of the hook reply, the instruction
  * file the agent had in use, and whether the start follows a compaction. It records what was
- * prepared, never that the program read it.
+ * prepared, never that the driver read it.
  */
 final readonly class PreparedStart
 {

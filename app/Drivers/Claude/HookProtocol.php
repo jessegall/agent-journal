@@ -26,7 +26,7 @@ final readonly class HookProtocol extends JsonHookProtocol
     /**
      * The start of a prompt Claude made itself: the report of a background task, or a line of the journal's channel.
      */
-    private const string PROGRAM_PROMPT_PATTERN = '/\A<(task-notification>|channel\s+source="journal-channel")/';
+    private const string DRIVER_PROMPT_PATTERN = '/\A<(task-notification>|channel\s+source="journal-channel")/';
 
     /**
      * Claude's tools by what they do; Bash may read or write.
@@ -80,9 +80,9 @@ final readonly class HookProtocol extends JsonHookProtocol
      * as a prompt of its own.
      */
     #[Override]
-    public static function isProgramFeedback(string $prompt): bool
+    public static function isDriverFeedback(string $prompt): bool
     {
-        return str_contains($prompt, self::REMINDER_MARK) || preg_match(self::PROGRAM_PROMPT_PATTERN, $prompt) === 1;
+        return str_contains($prompt, self::REMINDER_MARK) || preg_match(self::DRIVER_PROMPT_PATTERN, $prompt) === 1;
     }
 
     /**

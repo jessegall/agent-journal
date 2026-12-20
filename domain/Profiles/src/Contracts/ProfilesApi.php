@@ -44,7 +44,7 @@ interface ProfilesApi extends ResourceApi
     public function addHiddenAgent(
         string $actorId,
         HiddenProfile $profile,
-        AccountProvider $program,
+        AccountProvider $driver,
         string $model,
         string $effort,
     ): void;

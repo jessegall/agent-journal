@@ -8,7 +8,7 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
 use App\Engine\Drivers\Casts\DriverKeyTransformer;
 use App\Engine\Drivers\Contracts\Driver;
-use App\Engine\Drivers\Data\ProgramImageData;
+use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Options\Option;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -29,7 +29,7 @@ final class AgentSessionResource extends JournalResource
      * @param  class-string<Driver>  $driver
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
-     * @param  Option<ProgramImageData>  $programImage
+     * @param  Option<DriverImageData>  $driverImage
      * @param  int  $version
      */
     public function __construct(
@@ -40,7 +40,7 @@ final class AgentSessionResource extends JournalResource
         public readonly string $driver,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
-        public readonly Option $programImage,
+        public readonly Option $driverImage,
         public readonly int $version,
     ) {}
 }

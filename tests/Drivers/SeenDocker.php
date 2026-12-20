@@ -48,7 +48,7 @@ final class SeenDocker implements DockerService
     private const string MISSING_SOURCE = '{"message":"invalid mount config for type \\"bind\\": bind source path does not exist: /gone"}';
 
     /**
-     * What every container printed, played from a recording; its program has exited.
+     * What every container printed, played from a recording; its driver has exited.
      */
     public string $output = '';
 

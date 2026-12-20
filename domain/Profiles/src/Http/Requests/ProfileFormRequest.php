@@ -30,7 +30,7 @@ final class ProfileFormRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'max:120'],
-            'program' => ['required', 'string', Rule::in($providers->keys())],
+            'driver' => ['required', 'string', Rule::in($providers->keys())],
             'model' => ['required', 'string', 'max:64'],
             'effort' => ['sometimes', 'string', 'max:32'],
             'brief' => ['required', 'string'],
@@ -75,7 +75,7 @@ final class ProfileFormRequest extends FormRequest
     private function values(): array
     {
         return [
-            ...$this->safe(['name', 'program', 'model', 'effort', 'brief']),
+            ...$this->safe(['name', 'driver', 'model', 'effort', 'brief']),
             'access' => $this->access(),
             'requirements' => $this->array('requirements'),
             'excludedInstructions' => $this->array('excludedInstructions'),

@@ -8,7 +8,7 @@ use App\Engine\Domains\Concerns\ComparesSelf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * What a text is that a program writes during a turn: what the agent thinks, or words of its answer.
+ * What a text is that a driver writes during a turn: what the agent thinks, or words of its answer.
  */
 #[TypeScript]
 enum DriverTextType: string

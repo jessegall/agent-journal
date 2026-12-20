@@ -148,7 +148,7 @@ final class ShellLineStateTest extends EngineTestCase
         $this->assertSame($second, $segments->awaitableSegmentOf($actorId, self::SAMPLE_NPM_TEST)->get()->callId);
     }
 
-    public function test_a_shell_line_of_a_program_that_cannot_run_a_rewritten_line_is_left_as_requested(): void
+    public function test_a_shell_line_of_a_driver_that_cannot_run_a_rewritten_line_is_left_as_requested(): void
     {
         $actorId = $this->agentActor()->actorId();
 
@@ -158,7 +158,7 @@ final class ShellLineStateTest extends EngineTestCase
     }
 
     /**
-     * A new Claude agent, whose program runs a rewritten shell line.
+     * A new Claude agent, whose driver runs a rewritten shell line.
      */
     private function claudeAgentId(): string
     {
@@ -208,7 +208,7 @@ final class ShellLineStateTest extends EngineTestCase
     }
 
     /**
-     * The answer to the actor's program asking to run a shell line.
+     * The answer to the actor's driver asking to run a shell line.
      */
     private function shellRequestOf(string $actorId, string $toolCallId, string $command): HookResponse
     {

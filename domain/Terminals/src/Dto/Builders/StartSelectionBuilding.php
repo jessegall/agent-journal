@@ -99,14 +99,14 @@ final class StartSelectionBuilding extends ValueBuilding
     }
 
     /**
-     * The builder with the program set.
+     * The builder with the driver set.
      *
-     * @param  Option<string>|string  $program
+     * @param  Option<string>|string  $driver
      * @return self
      */
-    public function program(mixed $program): self
+    public function driver(mixed $driver): self
     {
-        return $this->with('program', $program);
+        return $this->with('driver', $driver);
     }
 
     /**

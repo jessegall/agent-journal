@@ -33,7 +33,7 @@ final class UpdateAccountTest extends EngineTestCase
         $this->assertRaised(AccountUpdated::class);
     }
 
-    public function test_an_account_keeps_a_way_to_wake_its_program_that_the_program_offers(): void
+    public function test_an_account_keeps_a_way_to_wake_its_driver_that_the_driver_offers(): void
     {
         $this->actor();
 
@@ -46,7 +46,7 @@ final class UpdateAccountTest extends EngineTestCase
         $this->assertSame(DeliveryMethod::Typing, Account::query()->findOrFail($accountId)->delivery_method->get());
     }
 
-    public function test_a_way_to_wake_that_the_program_does_not_offer_is_refused(): void
+    public function test_a_way_to_wake_that_the_driver_does_not_offer_is_refused(): void
     {
         $this->actor();
 

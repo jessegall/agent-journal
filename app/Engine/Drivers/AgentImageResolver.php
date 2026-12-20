@@ -8,12 +8,12 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\DomainRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\AgentImageSource;
-use App\Engine\Drivers\Data\ProgramImageData;
-use App\Engine\Drivers\Exceptions\ProgramStartRefused;
+use App\Engine\Drivers\Data\DriverImageData;
+use App\Engine\Drivers\Exceptions\DriverStartRefused;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\DriverImageResolver;
 use App\Engine\Sessions\Models\AgentSession;
-use App\Engine\Sessions\ProgramImageResolver;
 
 /**
  * Decides the image an agent's start runs on: the provider image alone, unless one running domain offers a checked
@@ -22,7 +22,7 @@ use App\Engine\Sessions\ProgramImageResolver;
 final readonly class AgentImageResolver
 {
     public function __construct(
-        private ProgramImageResolver $images,
+        private DriverImageResolver $images,
         private DomainRegistry $domains,
     ) {}
 
@@ -33,11 +33,11 @@ final readonly class AgentImageResolver
      * @param  Actor  $actor
      * @param  AccountProvider  $provider
      * @param  Option<AgentSession>  $session  the session the start resumes
-     * @return ProgramImageData
+     * @return DriverImageData
      *
-     * @throws ProgramStartRefused
+     * @throws DriverStartRefused
      */
-    public function resolve(Actor $actor, AccountProvider $provider, Option $session = new None()): ProgramImageData
+    public function resolve(Actor $actor, AccountProvider $provider, Option $session = new None()): DriverImageData
     {
         foreach ($this->sourceImageFor($actor, $provider, $session) as $image) {
             return $image;
@@ -53,9 +53,9 @@ final readonly class AgentImageResolver
      * @param  Actor  $actor
      * @param  AccountProvider  $provider
      * @param  Option<AgentSession>  $session  the session the start resumes
-     * @return Option<ProgramImageData>
+     * @return Option<DriverImageData>
      *
-     * @throws ProgramStartRefused
+     * @throws DriverStartRefused
      */
     public function sourceImageFor(Actor $actor, AccountProvider $provider, Option $session = new None()): Option
     {
@@ -68,7 +68,7 @@ final readonly class AgentImageResolver
         $offer = $this->offerFor($actor, $provider, $pin);
 
         if ($pin->isDefined() && $offer->isEmpty()) {
-            throw ProgramStartRefused::imageUnavailable();
+            throw DriverStartRefused::imageUnavailable();
         }
 
         return $offer;
@@ -79,10 +79,10 @@ final readonly class AgentImageResolver
      *
      * @param  Actor  $actor
      * @param  AccountProvider  $provider
-     * @param  Option<ProgramImageData>  $pin
-     * @return Option<ProgramImageData>
+     * @param  Option<DriverImageData>  $pin
+     * @return Option<DriverImageData>
      *
-     * @throws ProgramStartRefused
+     * @throws DriverStartRefused
      */
     private function offerFor(Actor $actor, AccountProvider $provider, Option $pin = new None()): Option
     {
@@ -95,7 +95,7 @@ final readonly class AgentImageResolver
         }
 
         if (count($offers) > 1) {
-            throw ProgramStartRefused::ambiguousImage();
+            throw DriverStartRefused::ambiguousImage();
         }
 
         return Option::fromValue(array_first($offers));
@@ -132,17 +132,17 @@ final readonly class AgentImageResolver
      * The image the session ran on.
      *
      * @param  AgentSession  $session
-     * @return Option<ProgramImageData>
+     * @return Option<DriverImageData>
      */
     private static function pinOf(AgentSession $session): Option
     {
-        return $session->program_image;
+        return $session->driver_image;
     }
 
     /**
-     * Whether the receipt is of the provider image alone, with no selection of programs.
+     * Whether the receipt is of the provider image alone, with no selection of drivers.
      */
-    private static function isProviderOnly(ProgramImageData $receipt): bool
+    private static function isProviderOnly(DriverImageData $receipt): bool
     {
         return $receipt->selectionDigest->isEmpty();
     }

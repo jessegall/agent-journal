@@ -7,11 +7,11 @@ namespace Tests\Drivers;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
 use App\Drivers\Contracts\LockedFileSource;
-use App\Drivers\DockerProgramLauncher;
+use App\Drivers\DockerDriverLauncher;
 use App\Drivers\Listeners\StopOfflineAgentContainer;
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Drivers\Contracts\ProgramLauncher;
-use App\Engine\Drivers\ProgramStartOptions;
+use App\Engine\Drivers\Contracts\DriverLauncher;
+use App\Engine\Drivers\DriverProcessOptions;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Presence\Commands\UpdateStaleActorPresences\UpdateStaleActorPresencesCommand;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
@@ -96,7 +96,7 @@ final class StopOfflineAgentContainerTest extends EngineTestCase
 
         $this->app->instance(DockerService::class, $docker);
         $this->app->instance(LockedFileSource::class, new SeenFileSource());
-        $this->app->instance(ProgramLauncher::class, $this->app->make(DockerProgramLauncher::class));
+        $this->app->instance(DriverLauncher::class, $this->app->make(DockerDriverLauncher::class));
 
         return $docker;
     }
@@ -116,9 +116,9 @@ final class StopOfflineAgentContainerTest extends EngineTestCase
 
         $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', $tokenHash, StreamJsonDriver::class));
 
-        $start = new ProgramStartOptions($actorId, 'claude', ['--print'], '/projects/scratch');
+        $start = new DriverProcessOptions($actorId, 'claude', ['--print'], '/projects/scratch');
 
-        $this->app->make(ProgramLauncher::class)->start($start);
+        $this->app->make(DriverLauncher::class)->start($start);
 
         $this->dispatch(new RecordActorPresenceCommand($actorId));
     }

@@ -1,6 +1,6 @@
 #!/bin/sh
-# Runs the program inside the terminal script made: writes that terminal down, applies the window size, keeps the exit status.
-# Usage: run-provider.sh <folder> <program> [arguments...]
+# Runs the driver inside the terminal script made: writes that terminal down, applies the window size, keeps the exit status.
+# Usage: run-provider.sh <folder> <driver> [arguments...]
 set -u
 
 main() {
@@ -8,7 +8,7 @@ main() {
     shift
     record_terminal "$folder"
     apply_window_size "$folder"
-    status=$(run_program "$@")
+    status=$(run_driver "$@")
     printf '%s' "$status" > "$folder/status"
     exit "$status"
 }
@@ -25,9 +25,9 @@ apply_window_size() {
     stty rows "$rows" columns "$columns"
 }
 
-# On a Mac the program keeps the terminal it was started on, as its kqueue cannot watch /dev/tty; its output goes to
+# On a Mac the driver keeps the terminal it was started on, as its kqueue cannot watch /dev/tty; its output goes to
 # standard error, which is that terminal, so standard output carries only the status.
-run_program() {
+run_driver() {
     case "$(uname -s)" in
         Darwin) "$@" >&2 ;;
         *) "$@" < /dev/tty > /dev/tty 2>&1 ;;

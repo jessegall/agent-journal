@@ -22,7 +22,7 @@ final class AgentContainerItemData extends JournalData
      * @param  string  $statusLabel
      * @param  string  $createdAt
      * @param  string  $logHref
-     * @param  Option<string>  $owner  the name of the agent whose program it runs; none for a container of no agent
+     * @param  Option<string>  $owner  the name of the agent whose driver it runs; none for a container of no agent
      */
     public function __construct(
         public readonly string $container,

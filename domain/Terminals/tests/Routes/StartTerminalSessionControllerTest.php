@@ -57,7 +57,7 @@ final class StartTerminalSessionControllerTest extends EngineTestCase
 
         $response->assertExactJson([
             'session' => strtolower($run->id),
-            'programLabel' => 'Codex',
+            'driverLabel' => 'Codex',
             'deliveryMethod' => DeliveryMethod::Queue->value,
             'chatAddress' => $chatAddress,
         ]);
@@ -76,7 +76,7 @@ final class StartTerminalSessionControllerTest extends EngineTestCase
         ]);
     }
 
-    public function test_an_account_the_journal_holds_is_never_given_to_a_program_on_the_machine(): void
+    public function test_an_account_the_journal_holds_is_never_given_to_a_driver_on_the_machine(): void
     {
         $key = $this->linkedFolderKey($this->actor());
         $heldAccountId = $this->codexAccount('Work');
@@ -126,7 +126,7 @@ final class StartTerminalSessionControllerTest extends EngineTestCase
         ]);
     }
 
-    public function test_a_terminal_that_can_type_is_given_the_programs_first_way(): void
+    public function test_a_terminal_that_can_type_is_given_the_drivers_first_way(): void
     {
         $key = $this->linkedFolderKey($this->actor());
 

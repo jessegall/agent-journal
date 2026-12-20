@@ -115,7 +115,7 @@ PATTERN;
             public function fixtures(): array
             {
                 $bad = 'tests/Fixtures/AwkUseValidator/bad.sh';
-                $program = 'tests/Fixtures/AwkUseValidator/columns.awk';
+                $driver = 'tests/Fixtures/AwkUseValidator/columns.awk';
 
                 return [
                     new FixtureCase(
@@ -128,8 +128,8 @@ PATTERN;
                     ),
                     new FixtureCase(
                         'an awk program in a file of its own fails',
-                        [$program],
-                        ["{$program}:an awk program; write it in sh or jq"],
+                        [$driver],
+                        ["{$driver}:an awk program; write it in sh or jq"],
                     ),
                     new FixtureCase('awk named in a comment or a quoted text passes', ['tests/Fixtures/AwkUseValidator/good.sh'], []),
                 ];

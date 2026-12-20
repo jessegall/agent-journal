@@ -21,12 +21,12 @@ use Override;
 final class StreamJsonRun extends JsonLinesRun
 {
     /**
-     * The name of the control request that starts the program, and the id its answer carries.
+     * The name of the control request that starts the driver, and the id its answer carries.
      */
     private const string INITIALIZE = 'initialize';
 
     /**
-     * Requests the program's initialization and reads until it answers.
+     * Requests the driver's initialization and reads until it answers.
      */
     public function initialize(string $sessionId): void
     {
@@ -53,7 +53,7 @@ final class StreamJsonRun extends JsonLinesRun
     }
 
     /**
-     * The control request that makes the program initialize.
+     * The control request that makes the driver initialize.
      *
      * @return array<string, mixed>
      */
@@ -121,7 +121,7 @@ final class StreamJsonRun extends JsonLinesRun
     }
 
     /**
-     * Reads the program's events until one of the given type comes, then stops.
+     * Reads the driver's events until one of the given type comes, then stops.
      *
      * @param  StreamJsonEventType  $type
      * @return Generator<mixed, StreamJsonEvent>

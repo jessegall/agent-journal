@@ -6,12 +6,12 @@ namespace App\Drivers\Claude;
 
 use App\Drivers\TerminalProcessLauncher;
 use App\Engine\Drivers\Accounts\Resources\AccountResource;
+use App\Engine\Drivers\Contracts;
+use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\FileWatcher;
 use App\Engine\Drivers\Contracts\HookLog;
-use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\RunningDriver;
-use App\Engine\Drivers\Contracts\TerminalProgram;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\BusyPeriod;
@@ -21,11 +21,11 @@ use App\Engine\Options\Some;
 use Override;
 
 /**
- * Claude as its own program in a terminal: its hooks report what it does, and its Stop hook ends each turn.
+ * Claude as its own driver in a terminal: its hooks report what it does, and its Stop hook ends each turn.
  */
-final readonly class TerminalDriver implements TerminalProgram
+final readonly class TerminalDriver implements Contracts\TerminalDriver
 {
-    public function __construct(private ProgramLauncher $launcher, private HookLog $hookLog) {}
+    public function __construct(private DriverLauncher $launcher, private HookLog $hookLog) {}
 
     #[Override]
     public function start(DriverStartOptions $start, DriverListener $events): RunningDriver

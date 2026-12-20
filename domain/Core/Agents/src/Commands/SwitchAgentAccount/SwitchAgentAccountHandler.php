@@ -14,7 +14,7 @@ use Domain\Core\Agents\Models\Agent;
 final readonly class SwitchAgentAccountHandler extends CommandHandler
 {
     /**
-     * Puts the agent on the account, with a model and an effort its program has.
+     * Puts the agent on the account, with a model and an effort its driver has.
      */
     public function handle(Agent $agent, Account $account, SwitchAgentAccountData $data): Agent
     {

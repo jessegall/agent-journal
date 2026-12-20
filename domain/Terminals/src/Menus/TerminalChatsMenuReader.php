@@ -29,17 +29,17 @@ final readonly class TerminalChatsMenuReader
 
     /**
      * The screen of the owner's latest conversations in the project, newest first, with their times in the zone; only those on
-     * the program when one is named. Their agents and accounts are read once for the whole list.
+     * the driver when one is named. Their agents and accounts are read once for the whole list.
      *
      * @param  ProjectContract  $project
      * @param  string  $timeZone
-     * @param  Option<string>  $program
+     * @param  Option<string>  $driver
      * @return TerminalChatsMenu
      */
     public function chatsMenuOf(
         ProjectContract $project,
         string $timeZone,
-        Option $program = new None(),
+        Option $driver = new None(),
     ): TerminalChatsMenu {
         $chats = TerminalChat::query()
             ->forProject($project->id)
@@ -49,20 +49,20 @@ final readonly class TerminalChatsMenuReader
             ->values()
             ->all();
 
-        $items = $this->itemsOf($chats, $timeZone, $program);
+        $items = $this->itemsOf($chats, $timeZone, $driver);
 
         return new TerminalChatsMenu($project->name, $items);
     }
 
     /**
-     * The items of the conversations on the program requested; their agents and accounts are read once.
+     * The items of the conversations on the driver requested; their agents and accounts are read once.
      *
      * @param  list<TerminalChat>  $chats
      * @param  string  $timeZone
-     * @param  Option<string>  $program
+     * @param  Option<string>  $driver
      * @return list<TerminalMenuItemData>
      */
-    private function itemsOf(array $chats, string $timeZone, Option $program = new None()): array
+    private function itemsOf(array $chats, string $timeZone, Option $driver = new None()): array
     {
         $agents = $this->chatAgents->agentsOf($chats);
         $selections = $this->chatAgents->selectionsOf($agents);
@@ -73,7 +73,7 @@ final readonly class TerminalChatsMenuReader
         foreach ($chats as $chat) {
             $selection = $selections[$chat->agent_actor_id];
 
-            if (self::isShownFor($program, $selection)) {
+            if (self::isShownFor($driver, $selection)) {
                 $items[] = self::itemOf($chat, $inboxes[$chat->inbox_id], $timeZone);
             }
         }
@@ -82,15 +82,15 @@ final readonly class TerminalChatsMenuReader
     }
 
     /**
-     * Whether a conversation on the selection's program shows for the program requested; all show when none was.
+     * Whether a conversation on the selection's driver shows for the driver requested; all show when none was.
      *
-     * @param  Option<string>  $program
+     * @param  Option<string>  $driver
      * @param  StartSelection  $selection
      * @return bool
      */
-    private static function isShownFor(Option $program, StartSelection $selection): bool
+    private static function isShownFor(Option $driver, StartSelection $selection): bool
     {
-        return $program->isEmpty() || $program->isSameAs($selection->program);
+        return $driver->isEmpty() || $driver->isSameAs($selection->driver);
     }
 
     /**

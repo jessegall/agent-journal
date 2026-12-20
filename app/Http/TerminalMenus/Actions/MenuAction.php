@@ -230,7 +230,7 @@ final readonly class MenuAction
     }
 
     /**
-     * Ends the program.
+     * Ends the driver.
      */
     public static function quit(): self
     {

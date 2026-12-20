@@ -14,7 +14,7 @@
             "items": [
                 {
                     "key": "{row.key}",
-                    "label": "{row.program}",
+                    "label": "{row.driver}",
                     "line": null,
                     "mark": null,
                     "detail": "Started {row.started}",

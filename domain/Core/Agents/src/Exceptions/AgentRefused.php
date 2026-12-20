@@ -42,7 +42,7 @@ final class AgentRefused extends DomainRefusal
     }
 
     /**
-     * Refuses changing a native child, which its host's program started with settings of its own.
+     * Refuses changing a native child, which its host's driver started with settings of its own.
      */
     public static function observedOnly(string $name): self
     {

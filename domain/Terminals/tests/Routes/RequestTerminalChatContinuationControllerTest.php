@@ -68,7 +68,7 @@ final class RequestTerminalChatContinuationControllerTest extends EngineTestCase
         $this->assertSame(hash('sha256', $response->json('secret')), $requested->continue_secret_digest->get());
         $this->assertSame(route('projects.show', $chat->project_id), $response->json('address'));
         $this->assertSame(1, $response->json('version'));
-        $this->assertSame('codex', $response->json('values.program'));
+        $this->assertSame('codex', $response->json('values.driver'));
         $this->assertSame('high', $response->json('values.effort'));
         $this->assertSame(new CodexAccountProvider()->skipPermissionsFlag()->get(), $response->json('values.skipFlag'));
     }
@@ -84,7 +84,7 @@ final class RequestTerminalChatContinuationControllerTest extends EngineTestCase
         $this->assertNull($response->json('values.skipFlag'));
     }
 
-    public function test_a_model_changed_while_the_program_ran_is_used_when_the_chat_goes_on(): void
+    public function test_a_model_changed_while_the_driver_ran_is_used_when_the_chat_goes_on(): void
     {
         $key = $this->linkedFolderKey($this->actor());
 

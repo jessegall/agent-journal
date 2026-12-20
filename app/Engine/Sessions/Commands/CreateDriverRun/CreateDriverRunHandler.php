@@ -27,7 +27,7 @@ final readonly class CreateDriverRunHandler extends CommandHandler
             driver: $command->driver,
             type: $command->type,
             workingFolder: $command->workingFolder,
-            programImage: $command->programImage,
+            driverImage: $command->driverImage,
             folderKey: $command->folderKey,
         );
 

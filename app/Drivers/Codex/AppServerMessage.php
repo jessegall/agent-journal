@@ -98,12 +98,12 @@ final readonly class AppServerMessage
     private const array ERROR_MESSAGE = ['error', 'message'];
 
     /**
-     * The program started an item of its turn.
+     * The driver started an item of its turn.
      */
     private const string ITEM_STARTED = 'item/started';
 
     /**
-     * The program wrote the next words of an agent message.
+     * The driver wrote the next words of an agent message.
      */
     private const string WORDS_ADDED = 'item/agentMessage/delta';
 
@@ -153,7 +153,7 @@ final readonly class AppServerMessage
     }
 
     /**
-     * The message the run reads when the program has ended.
+     * The message the run reads when the driver has ended.
      */
     public static function empty(): self
     {

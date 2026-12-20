@@ -63,7 +63,7 @@ addAccount?: AddAccountDialogData,
 connectedLayout?: SetupStepLayoutData,
 accounts?: {
 name: string,
-program: string,
+driver: string,
 }[],
 nextHref: string,
 header?: SetupHeaderData,

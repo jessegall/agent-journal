@@ -25,13 +25,13 @@ use Generator;
 use Override;
 
 /**
- * Keeps the notices held for an agent until its next turn or tool, and signals its program once for them.
+ * Keeps the notices held for an agent until its next turn or tool, and signals its driver once for them.
  */
 #[State(AgentActorType::class, 'agents.held_notices', uniqueBy: new Some([]))]
 final class HeldNoticesState extends ActorState
 {
     /**
-     * How long the program may take to respond to a signal before it is sent again.
+     * How long the driver may take to respond to a signal before it is sent again.
      */
     private const int WAKE_RETRY_SECONDS = 60;
 
@@ -60,7 +60,7 @@ final class HeldNoticesState extends ActorState
     public array $heldVersions = [];
 
     /**
-     * When the program was last signalled for the held notices; none while it was not.
+     * When the driver was last signalled for the held notices; none while it was not.
      *
      * @var Option<string>
      */
@@ -131,7 +131,7 @@ final class HeldNoticesState extends ActorState
     }
 
     /**
-     * Starts the program for the held notices, and again when it did not respond for a while, as the notices stay held
+     * Starts the driver for the held notices, and again when it did not respond for a while, as the notices stay held
      * until it does.
      *
      * @param  HookCall  $call
@@ -230,7 +230,7 @@ final class HeldNoticesState extends ActorState
     }
 
     /**
-     * Whether the program was signalled recently enough that it may still respond.
+     * Whether the driver was signalled recently enough that it may still respond.
      */
     private function isWakeAwaited(): bool
     {
@@ -238,7 +238,7 @@ final class HeldNoticesState extends ActorState
     }
 
     /**
-     * Whether the program may still respond to a signal sent at this time.
+     * Whether the driver may still respond to a signal sent at this time.
      */
     private static function isWakeRecent(string $sentAt): bool
     {

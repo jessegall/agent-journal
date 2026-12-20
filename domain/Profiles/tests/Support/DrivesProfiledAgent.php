@@ -119,7 +119,7 @@ trait DrivesProfiledAgent
     }
 
     /**
-     * What the agent's stack answers as its program asks to use the tool.
+     * What the agent's stack answers as its driver asks to use the tool.
      *
      * @param  string  $toolName
      * @param  ToolType  $type

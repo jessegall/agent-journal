@@ -231,7 +231,7 @@ use Tests\Architecture\Validators\Infrastructure\DockerfileCacheValidator;
 use Tests\Architecture\Validators\Infrastructure\DockerImportValidator;
 use Tests\Architecture\Validators\Infrastructure\DriverKeyValidator;
 use Tests\Architecture\Validators\Infrastructure\EnvironmentVariableValidator;
-use Tests\Architecture\Validators\Infrastructure\GatewayProgramsImageValidator;
+use Tests\Architecture\Validators\Infrastructure\GatewayDriversImageValidator;
 use Tests\Architecture\Validators\Infrastructure\HookAttributeValidator;
 use Tests\Architecture\Validators\Infrastructure\ImageInstructionValidator;
 use Tests\Architecture\Validators\Infrastructure\ShellFunctionCallValidator;
@@ -455,7 +455,7 @@ final class CodeValidatorRegistry
         FluentChainValidator::class,
         FormattedDatesValidator::class,
         FrontendInventedValueValidator::class,
-        GatewayProgramsImageValidator::class,
+        GatewayDriversImageValidator::class,
         RemovedAuthorizationNameValidator::class,
         HttpContainerAccessScan::class,
         HttpRequestScan::class,

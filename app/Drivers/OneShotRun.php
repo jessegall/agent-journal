@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
+use App\Engine\Drivers\Contracts\DriverConnection;
+use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Contracts\DriverListener;
-use App\Engine\Drivers\Contracts\ProgramConnection;
-use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\RunningDriver;
 use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\DriverStartOptions;
@@ -19,7 +19,7 @@ use Generator;
 use Override;
 
 /**
- * A run made of one program call per prompt: each call reads the prompt, answers and exits, and the next call
+ * A run made of one driver call per prompt: each call reads the prompt, answers and exits, and the next call
  * resumes the session by its id.
  */
 abstract class OneShotRun implements RunningDriver
@@ -27,7 +27,7 @@ abstract class OneShotRun implements RunningDriver
     use HasSessionId;
 
     public function __construct(
-        private readonly ProgramLauncher $launcher,
+        private readonly DriverLauncher $launcher,
         protected readonly DriverStartOptions $start,
         private readonly DriverListener $events,
     ) {
@@ -40,9 +40,9 @@ abstract class OneShotRun implements RunningDriver
     #[Override]
     final public function send(string $prompt, PromptDelivery $delivery): void
     {
-        $program = $this->start->programStart($this->program(), $this->argumentsFor());
+        $executable = $this->start->processStart($this->executable(), $this->argumentsFor());
 
-        $connection = $this->launcher->start($program);
+        $connection = $this->launcher->start($executable);
 
         try {
             $delivery->transfer(static fn (): PromptOutcome => self::handOver($connection, $prompt));
@@ -60,9 +60,9 @@ abstract class OneShotRun implements RunningDriver
     final public function stop(): void {}
 
     /**
-     * The provider's program, such as claude.
+     * The provider's driver, such as claude.
      */
-    abstract protected function program(): string;
+    abstract protected function executable(): string;
 
     /**
      * The call's arguments: a new session's, or one resuming the session.
@@ -74,12 +74,12 @@ abstract class OneShotRun implements RunningDriver
     /**
      * Reads what the call printed and delivers its answer and the turn's end.
      */
-    abstract protected function readTurn(ProgramConnection $connection): void;
+    abstract protected function readTurn(DriverConnection $connection): void;
 
     /**
      * Writes the whole prompt to the call and ends its input.
      */
-    private static function handOver(ProgramConnection $connection, string $prompt): PromptOutcome
+    private static function handOver(DriverConnection $connection, string $prompt): PromptOutcome
     {
         $connection->write($prompt);
 
@@ -89,7 +89,7 @@ abstract class OneShotRun implements RunningDriver
     }
 
     /**
-     * Passes the tokens the program reported on to the run's listener.
+     * Passes the tokens the driver reported on to the run's listener.
      */
     final protected function notifyTokens(int $tokens): void
     {
@@ -97,7 +97,7 @@ abstract class OneShotRun implements RunningDriver
     }
 
     /**
-     * Passes one piece of the program's output on to the run's listener.
+     * Passes one piece of the driver's output on to the run's listener.
      *
      * @param  DriverOutputType  $type
      * @param  Option<string>  $text  none for a turn that ended without a word
@@ -109,12 +109,12 @@ abstract class OneShotRun implements RunningDriver
     }
 
     /**
-     * Reads the lines the program prints, one at a time, until none is left.
+     * Reads the lines the driver prints, one at a time, until none is left.
      *
-     * @param  ProgramConnection  $connection
+     * @param  DriverConnection  $connection
      * @return Generator<mixed, string>
      */
-    final protected static function linesOf(ProgramConnection $connection): Generator
+    final protected static function linesOf(DriverConnection $connection): Generator
     {
         while (($line = $connection->readLine())->isDefined()) {
             yield $line->get();

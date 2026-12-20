@@ -26,7 +26,7 @@ final class GithubCommandSetupPageTest extends EngineTestCase
             ->get(route('setup.connect.github.command'))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component('setups/GithubCommand')
-                ->where('githubCommand.command', str_contains(?, '/integrations/github/'))
+                ->where('githubCommand.command', str_contains(?, '/github/'))
                 ->where('isConnected', false)
                 ->where('nextHref', route('setup.connect.github.repositories')));
     }

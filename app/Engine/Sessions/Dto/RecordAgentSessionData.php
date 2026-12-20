@@ -6,7 +6,7 @@ namespace App\Engine\Sessions\Dto;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Drivers\Contracts\Driver;
-use App\Engine\Drivers\Data\ProgramImageData;
+use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ExternalId;
 
@@ -19,12 +19,12 @@ final class RecordAgentSessionData extends JournalDto
     /**
      * @param  class-string<Driver>  $driver
      * @param  string  $providerSessionId
-     * @param  Option<ProgramImageData>  $programImage  none for a run with no container image
+     * @param  Option<DriverImageData>  $driverImage  none for a run with no container image
      */
     public function __construct(
         public readonly string $driver,
         #[ExternalId('the driver')]
         public readonly string $providerSessionId,
-        public readonly Option $programImage,
+        public readonly Option $driverImage,
     ) {}
 }

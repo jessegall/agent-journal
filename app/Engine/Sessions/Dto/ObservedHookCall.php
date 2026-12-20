@@ -24,7 +24,7 @@ final class ObservedHookCall extends JournalDto
     ) {}
 
     /**
-     * Whether the program stopped and the journal let it.
+     * Whether the driver stopped and the journal let it.
      */
     public function isAcceptedStop(): bool
     {
@@ -32,7 +32,7 @@ final class ObservedHookCall extends JournalDto
     }
 
     /**
-     * What the program sent with the call, as it may be kept: nothing for a sensitive call.
+     * What the driver sent with the call, as it may be kept: nothing for a sensitive call.
      *
      * @return array<string, mixed>
      */

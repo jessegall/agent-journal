@@ -122,7 +122,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
     }
 
     /**
-     * The account of the id when the user may run the program on it: their own account of the program, or one the
+     * The account of the id when the user may run the driver on it: their own account of the driver, or one the
      * journal holds for it; refused otherwise.
      */
     private static function usableAccount(StartTerminalSessionCommand $command, string $id): Account

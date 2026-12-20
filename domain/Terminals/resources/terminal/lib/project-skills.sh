@@ -1,4 +1,4 @@
-# Copies the project's own skills into a chat's private home, so the program sees them and nothing of the user's home.
+# Copies the project's own skills into a chat's private home, so the driver sees them and nothing of the user's home.
 
 # Copies every skill of the project's own skill folder into the chat's, which never writes into the project's folder.
 copy_project_skills() {

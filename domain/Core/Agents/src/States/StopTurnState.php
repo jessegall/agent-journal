@@ -71,7 +71,7 @@ final class StopTurnState extends ActorState
     }
 
     /**
-     * Interrupts the turn of a program in a terminal at the waiter's next question, as a user pressing Escape would.
+     * Interrupts the turn of a driver in a terminal at the waiter's next question, as a user pressing Escape would.
      *
      * @param  HookCall  $call
      * @return list<StateResponse>

@@ -58,7 +58,7 @@ trait SeedsProfiles
     {
         return CreateProfileData::validateAndCreate([
             'name' => 'Worker',
-            'program' => 'claude',
+            'driver' => 'claude',
             'model' => 'sonnet',
             'brief' => 'Write the code the task asks for.',
             ...$values,

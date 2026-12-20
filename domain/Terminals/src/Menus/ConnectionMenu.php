@@ -14,7 +14,7 @@ use Domain\Terminals\Dto\StartMenuTabFrame;
 use Override;
 
 /**
- * The connection of a folder on the start screen: the journal and project it belongs to, how each program signs in, and
+ * The connection of a folder on the start screen: the journal and project it belongs to, how each driver signs in, and
  * the ways to connect a project, which open in the browser.
  */
 final class ConnectionMenu extends StartMenuTab

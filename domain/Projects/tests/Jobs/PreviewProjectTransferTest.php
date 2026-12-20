@@ -90,7 +90,7 @@ final class PreviewProjectTransferTest extends EngineTestCase
         $this->assertSame([['README', 'added', 'contents']], array_map(self::describe(...), $preview->sending));
     }
 
-    public function test_the_private_files_a_program_names_stay_out_of_the_list_in_any_folder(): void
+    public function test_the_private_files_a_driver_names_stay_out_of_the_list_in_any_folder(): void
     {
         $folder = sys_get_temp_dir().'/transfer-list-'.Str::random(8);
 

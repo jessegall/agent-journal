@@ -15,8 +15,8 @@ use Illuminate\Http\Response;
 use Symfony\Component\HttpFoundation;
 
 /**
- * Puts the run behind a request of a program on the request, and lets the request act as the run's actor. A request
- * without the token of an open run is refused, and so is one that names a different program than the run is on.
+ * Puts the run behind a request of a driver on the request, and lets the request act as the run's actor. A request
+ * without the token of an open run is refused, and so is one that names a different driver than the run is on.
  */
 final readonly class ActAsDriverRun
 {
@@ -26,7 +26,7 @@ final readonly class ActAsDriverRun
     private const string RUN = 'driver_run';
 
     /**
-     * The route value that names the program, for an address that has it.
+     * The route value that names the driver, for an address that has it.
      */
     private const string PROVIDER_PARAMETER = 'provider';
 
@@ -51,7 +51,7 @@ final readonly class ActAsDriverRun
     public function handle(Request $request, Closure $next): HttpFoundation\Response
     {
         $run = $this->runs->openRunWithToken((string) $request->bearerToken());
-        $allowed = $run->filter(self::isOfProgram(?, $request));
+        $allowed = $run->filter(self::isOfDriver(?, $request));
 
         foreach ($allowed as $found) {
             $request->attributes->set(self::RUN, $found);
@@ -67,9 +67,9 @@ final readonly class ActAsDriverRun
     }
 
     /**
-     * Whether the address names the program of the run, or no program.
+     * Whether the address names the driver of the run, or no driver.
      */
-    private static function isOfProgram(DriverRun $run, Request $request): bool
+    private static function isOfDriver(DriverRun $run, Request $request): bool
     {
         $provider = $request->route(self::PROVIDER_PARAMETER);
 

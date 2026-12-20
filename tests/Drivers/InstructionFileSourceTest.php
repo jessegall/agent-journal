@@ -165,7 +165,7 @@ final class InstructionFileSourceTest extends EngineTestCase
      */
     private function textInUse(Actor $agent, string $id): string
     {
-        $path = PublicationPath::of(PublicationRoot::ProgramHome, 'AGENTS.md');
+        $path = PublicationPath::of(PublicationRoot::DriverHome, 'AGENTS.md');
         $text = $this->app->make(PublishedFileReader::class)->read($agent->actorId(), $path)->getOrElse('');
 
         return PublishedInstructionFile::fromText($text)->textOf("user/{$id}")->getOrElse('');

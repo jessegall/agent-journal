@@ -21,7 +21,7 @@ final class CreateProfileData extends CommandData
 {
     /**
      * @param  string  $name
-     * @param  AccountProvider  $program
+     * @param  AccountProvider  $driver
      * @param  string  $model
      * @param  string  $brief
      * @param  string|Optional  $effort
@@ -34,7 +34,7 @@ final class CreateProfileData extends CommandData
         #[Trimmed]
         #[Max(120)]
         public readonly string $name,
-        public readonly AccountProvider $program,
+        public readonly AccountProvider $driver,
         #[Max(64)]
         public readonly string $model,
         #[Present, InstructionText]
@@ -53,7 +53,7 @@ final class CreateProfileData extends CommandData
      * The values, checked by their rules.
      *
      * @param  string  $name
-     * @param  AccountProvider  $program
+     * @param  AccountProvider  $driver
      * @param  string  $model
      * @param  string  $brief
      * @param  string|Optional  $effort
@@ -65,7 +65,7 @@ final class CreateProfileData extends CommandData
      */
     public static function new(
         string $name,
-        AccountProvider $program,
+        AccountProvider $driver,
         string $model,
         string $brief,
         string|Optional $effort = new Optional(),

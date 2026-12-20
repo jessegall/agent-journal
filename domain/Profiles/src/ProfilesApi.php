@@ -71,7 +71,7 @@ final readonly class ProfilesApi implements Contracts\ProfilesApi
     public function addHiddenAgent(
         string $actorId,
         HiddenProfile $profile,
-        AccountProvider $program,
+        AccountProvider $driver,
         string $model,
         string $effort,
     ): void {
@@ -80,7 +80,7 @@ final readonly class ProfilesApi implements Contracts\ProfilesApi
             'journalTools' => $profile->journalTools(),
         ]);
 
-        $data = CreateProfileData::new($profile->name(), $program, $model, $profile->brief(), $effort, access: $access);
+        $data = CreateProfileData::new($profile->name(), $driver, $model, $profile->brief(), $effort, access: $access);
 
         $this->commands->dispatch(new AddHiddenProfileAgentCommand($profile->key(), $actorId, $data));
     }

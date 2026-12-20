@@ -12,7 +12,7 @@ use App\Engine\States\StateResponse;
 use Generator;
 
 /**
- * A test behaviour: the program may not stop while its state is on the stack.
+ * A test behaviour: the driver may not stop while its state is on the stack.
  */
 final class DeniesStop extends Behaviour
 {

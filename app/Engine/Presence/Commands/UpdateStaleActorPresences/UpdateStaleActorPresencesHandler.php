@@ -6,7 +6,7 @@ namespace App\Engine\Presence\Commands\UpdateStaleActorPresences;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Drivers\Contracts\ProgramLauncher;
+use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Presence\Models\ActorPresence;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Segments\ShellSegmentCache;
@@ -15,7 +15,7 @@ use Illuminate\Support\Carbon;
 #[Handles(UpdateStaleActorPresencesCommand::class)]
 final readonly class UpdateStaleActorPresencesHandler extends CommandHandler
 {
-    public function __construct(private ProgramLauncher $launcher, private ShellSegmentCache $segments) {}
+    public function __construct(private DriverLauncher $launcher, private ShellSegmentCache $segments) {}
 
     /**
      * Takes offline each online actor whose last sign is older than the command's minutes; an agent that works in its

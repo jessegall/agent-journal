@@ -10,8 +10,8 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Casts\DriverCast;
 use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Drivers\Data\NativeSubagentData;
-use App\Engine\Drivers\Data\ProgramImageData;
 use App\Engine\Drivers\Dto\HookToolUse;
 use App\Engine\Drivers\Dto\NativeSubagentSighting;
 use App\Engine\Drivers\Enums\BusyPeriod;
@@ -52,7 +52,7 @@ use Illuminate\Support\Str;
 use Override;
 
 /**
- * One start of an actor's program, named by the token its hooks call with: the engine's own root.
+ * One start of an actor's driver, named by the token its hooks call with: the engine's own root.
  *
  * @property string $id
  * @property string $actor_id
@@ -65,7 +65,7 @@ use Override;
  * @property DriverRunType $type
  * @property ClearableOption<string> $working_folder
  * @property bool $is_stop_requested
- * @property ClearableOption<ProgramImageData> $program_image
+ * @property ClearableOption<DriverImageData> $driver_image
  * @property ClearableOption<string> $current_turn_id
  * @property ClearableOption<int> $context_percent
  * @property ClearableOption<string> $folder_key
@@ -140,7 +140,7 @@ final class DriverRun extends RootModel
     ];
 
     /**
-     * @column program_image \App\Engine\Options\ClearableOption<\App\Engine\Drivers\Data\ProgramImageData>
+     * @column driver_image \App\Engine\Options\ClearableOption<\App\Engine\Drivers\Data\DriverImageData>
      * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
      * @column context_percent \App\Engine\Options\ClearableOption<int>
      *
@@ -150,7 +150,7 @@ final class DriverRun extends RootModel
     protected function casts(): array
     {
         return [
-            'program_image' => ClearableOption::asCast(ProgramImageData::class),
+            'driver_image' => ClearableOption::asCast(DriverImageData::class),
             'type' => DriverRunType::class,
             'driver' => DriverCast::class,
             'is_ended' => 'boolean',
@@ -228,7 +228,7 @@ final class DriverRun extends RootModel
 
     /**
      * Ends the run: its token stops working, and its hook calls stay for what the agent did to be read. A context fill
-     * the program reported replaces the one its hook calls gave.
+     * the driver reported replaces the one its hook calls gave.
      *
      * @param  Option<int>  $contextPercent
      * @return void
@@ -244,8 +244,8 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Requests that the run's program stop its turn; a run that has ended has no turn to stop. A terminal run keeps its
-     * program and its subject: its turn ends here, and its next prompt starts the next one.
+     * Requests that the run's driver stop its turn; a run that has ended has no turn to stop. A terminal run keeps its
+     * driver and its subject: its turn ends here, and its next prompt starts the next one.
      */
     public function requestStop(): void
     {
@@ -306,7 +306,7 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * The hook calls the run's program made.
+     * The hook calls the run's driver made.
      *
      * @return HasMany<DriverRunHookCall, $this>
      */
@@ -431,7 +431,7 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Whether a turn of the program runs now: nobody stopped it, and its newest prompt or stop is a prompt or a stop the
+     * Whether a turn of the driver runs now: nobody stopped it, and its newest prompt or stop is a prompt or a stop the
      * journal refused, so a
      * call after an ended turn, such as a subagent that finishes late, opens none; a run with neither yet, as one that
      * joined a turn already running, is in a turn while its newest hook call belongs to one.
@@ -450,7 +450,7 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Whether the call ends the run: a terminal's program that ends its session.
+     * Whether the call ends the run: a terminal's driver that ends its session.
      */
     public function isEndedBy(HookCall $call): bool
     {
@@ -473,11 +473,11 @@ final class DriverRun extends RootModel
      *
      * @param  Actor  $actor
      * @param  class-string<Driver>  $driver
-     * @return Option<ProgramImageData>
+     * @return Option<DriverImageData>
      */
     public function imageForSession(Actor $actor, string $driver): Option
     {
-        return $this->program_image->filter(fn (): bool => $this->isActorsOpenRun($actor, $driver));
+        return $this->driver_image->filter(fn (): bool => $this->isActorsOpenRun($actor, $driver));
     }
 
     /**
@@ -619,7 +619,7 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * The key of the account provider whose program the run is on.
+     * The key of the account provider whose driver the run is on.
      */
     public function providerKey(): string
     {
@@ -629,7 +629,7 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * What a hook payload of the run says about a tool, read by the program the run is on.
+     * What a hook payload of the run says about a tool, read by the driver the run is on.
      *
      * @param  array<string, mixed>  $payload
      * @return HookToolUse
@@ -642,7 +642,7 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * The native child a hook payload of the run reports, read by the program the run is on; none for any other payload.
+     * The native child a hook payload of the run reports, read by the driver the run is on; none for any other payload.
      *
      * @param  array<string, mixed>  $payload
      * @return Option<NativeSubagentSighting>
@@ -689,7 +689,7 @@ final class DriverRun extends RootModel
     // ----------[ Internals ]----------
 
     /**
-     * Whether the call is a prompt to a terminal's program, which starts a new turn.
+     * Whether the call is a prompt to a terminal's driver, which starts a new turn.
      */
     private function isNewTerminalTurn(HookCall $call): bool
     {
@@ -1112,6 +1112,6 @@ final class DriverRun extends RootModel
     #[Scope]
     protected function onImage(Builder $query, string $digest): void
     {
-        $query->where('program_image->imageDigest', $digest);
+        $query->where('driver_image->imageDigest', $digest);
     }
 }

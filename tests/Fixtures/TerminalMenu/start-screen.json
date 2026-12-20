@@ -12,8 +12,8 @@
             "key": "settings",
             "items": [
                 {
-                    "key": "program",
-                    "label": "Program",
+                    "key": "driver",
+                    "label": "Driver",
                     "line": "Claude Code",
                     "href": "",
                     "icon": "term",

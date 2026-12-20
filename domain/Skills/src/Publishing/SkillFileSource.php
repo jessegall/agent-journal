@@ -59,14 +59,14 @@ final readonly class SkillFileSource implements AgentFileSource
         $texts = $this->textsGivenTo($request, $current);
 
         foreach ($texts as $relative => $text) {
-            $path = PublicationPath::of(PublicationRoot::ProgramHome, $relative);
+            $path = PublicationPath::of(PublicationRoot::DriverHome, $relative);
 
             yield AgentFile::of($path, $text, PublicationMode::Automatically);
         }
     }
 
     /**
-     * Where the skill's SKILL.md lies in the program's home folder.
+     * Where the skill's SKILL.md lies in the driver's home folder.
      */
     public static function pathOf(SkillResource $skill): PublicationPath
     {
@@ -74,11 +74,11 @@ final readonly class SkillFileSource implements AgentFileSource
     }
 
     /**
-     * Where the SKILL.md of a skill in the folder lies in the program's home folder.
+     * Where the SKILL.md of a skill in the folder lies in the driver's home folder.
      */
     public static function pathForFolder(string $folder): PublicationPath
     {
-        return PublicationPath::of(PublicationRoot::ProgramHome, self::FOLDER."/{$folder}/".self::FILE_NAME);
+        return PublicationPath::of(PublicationRoot::DriverHome, self::FOLDER."/{$folder}/".self::FILE_NAME);
     }
 
     /**
@@ -149,7 +149,7 @@ final readonly class SkillFileSource implements AgentFileSource
             return None::create();
         }
 
-        return $this->published->read($actorId, PublicationPath::of(PublicationRoot::ProgramHome, $key));
+        return $this->published->read($actorId, PublicationPath::of(PublicationRoot::DriverHome, $key));
     }
 
     /**

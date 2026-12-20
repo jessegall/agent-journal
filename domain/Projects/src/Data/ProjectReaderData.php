@@ -392,7 +392,7 @@ final class ProjectReaderData extends RecordReaderData
     }
 
     /**
-     * The reader with where agents work on a linked folder: through a program on its machine, or the server, which needs a
+     * The reader with where agents work on a linked folder: through a driver on its machine, or the server, which needs a
      * repository it can reach or files you send.
      */
     private static function withAgentWorkOf(Project $project, RecordReaderData $reader): RecordReaderData

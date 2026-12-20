@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Http\Requests\Concerns;
 
 /**
- * Reads the key a terminal switches between its program and the settings with, which the launcher names with each
+ * Reads the key a terminal switches between its driver and the settings with, which the launcher names with each
  * screen it requests.
  */
 trait ParsesSwitchKey

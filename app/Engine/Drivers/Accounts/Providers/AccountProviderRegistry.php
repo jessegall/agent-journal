@@ -8,7 +8,7 @@ use App\Engine\Drivers\Accounts\Contracts;
 use App\Engine\Drivers\Accounts\Exceptions\AccountProviderMissing;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
-use App\Engine\Drivers\ProgramRegistry;
+use App\Engine\Drivers\KeyedClassRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -18,9 +18,9 @@ use Override;
 /**
  * Every account provider by the key it is stored under. Each is listed once, and brings its drivers and its hooks.
  *
- * @extends ProgramRegistry<AccountProvider>
+ * @extends KeyedClassRegistry<AccountProvider>
  */
-final readonly class AccountProviderRegistry extends ProgramRegistry implements Contracts\AccountProviderRegistry
+final readonly class AccountProviderRegistry extends KeyedClassRegistry implements Contracts\AccountProviderRegistry
 {
     /**
      * @param  list<class-string<AccountProvider>>  $providers

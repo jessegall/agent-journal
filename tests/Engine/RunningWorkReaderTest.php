@@ -6,7 +6,7 @@ namespace Tests\Engine;
 
 use App\Engine\Domains\RunningWorkReader;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
-use App\Engine\Drivers\Contracts\ProgramLauncher;
+use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -20,7 +20,7 @@ use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\RecordedProgram;
+use App\Engine\Testing\RecordedDriver;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Jobs\BackUpProjectStorage;
 use Domain\Projects\Tests\Support\SeedsStorage;
@@ -60,7 +60,7 @@ final class RunningWorkReaderTest extends EngineTestCase
 
     public function test_a_headless_turn_whose_agent_went_offline_is_no_running_work_even_after_a_tool_call(): void
     {
-        $this->app->instance(ProgramLauncher::class, new RecordedProgram([]));
+        $this->app->instance(DriverLauncher::class, new RecordedDriver([]));
 
         $actor = $this->actor();
         $run = $this->workInRun($actor, '1');

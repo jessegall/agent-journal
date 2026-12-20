@@ -7,12 +7,13 @@ namespace App\Engine\Testing;
 use App\Engine\Drivers\Contracts\TerminalConnection;
 use App\Engine\Drivers\Dto\ScreenRead;
 use App\Engine\Records\Attributes\DecodesAnyJson;
+use App\Engine\Testing\Dto\RecordedLine;
 use Override;
 use PHPUnit\Framework\Assert;
 
 /**
- * One start of a recorded program in its terminal: what is typed must match the next recorded keys in order, and
- * each read gives the next recorded screen bytes until the recording ends with the program's exit. The hook calls
+ * One start of a recorded driver in its terminal: what is typed must match the next recorded keys in order, and
+ * each read gives the next recorded screen bytes until the recording ends with the driver's exit. The hook calls
  * recorded after a screen are shown to the hook log when that screen is read.
  */
 final class RecordedTerminal implements TerminalConnection
@@ -30,7 +31,7 @@ final class RecordedTerminal implements TerminalConnection
     private array $screens;
 
     /**
-     * @param  list<array{direction: string, line: string}>  $entries  each line a JSON string of the bytes
+     * @param  list<RecordedLine>  $entries  each line a JSON string of the bytes
      * @param  RecordedHookLog  $hookLog
      */
     public function __construct(array $entries, private readonly RecordedHookLog $hookLog = new RecordedHookLog())
@@ -79,7 +80,7 @@ final class RecordedTerminal implements TerminalConnection
     /**
      * The recorded bytes of one direction, in order.
      *
-     * @param  list<array{direction: string, line: string}>  $entries
+     * @param  list<RecordedLine>  $entries
      * @param  string  $direction
      * @return list<string>
      */
@@ -88,8 +89,8 @@ final class RecordedTerminal implements TerminalConnection
         $bytes = [];
 
         foreach ($entries as $entry) {
-            if (self::isInDirection($entry, $direction)) {
-                $bytes[] = self::decodedBytesOf($entry['line']);
+            if ($entry->isInDirection($direction)) {
+                $bytes[] = self::decodedBytesOf($entry->line);
             }
         }
 
@@ -99,7 +100,7 @@ final class RecordedTerminal implements TerminalConnection
     /**
      * The recorded screens in order, each with the hook calls recorded after it and before the next screen.
      *
-     * @param  list<array{direction: string, line: string}>  $entries
+     * @param  list<RecordedLine>  $entries
      * @return list<array{bytes: string, hooks: list<string>}>
      */
     private static function screensOf(array $entries): array
@@ -107,9 +108,9 @@ final class RecordedTerminal implements TerminalConnection
         $screens = [];
 
         foreach ($entries as $entry) {
-            if ($entry['direction'] === 'screen') {
+            if ($entry->isInDirection('screen')) {
                 $screens[] = [
-                    'bytes' => self::decodedBytesOf($entry['line']),
+                    'bytes' => self::decodedBytesOf($entry->line),
                     'hooks' => [],
                 ];
             }
@@ -117,7 +118,7 @@ final class RecordedTerminal implements TerminalConnection
             if (self::isHookAfterScreens($entry, $screens)) {
                 $screen = array_pop($screens);
 
-                $screen['hooks'][] = $entry['line'];
+                $screen['hooks'][] = $entry->line;
 
                 $screens[] = $screen;
             }
@@ -136,28 +137,16 @@ final class RecordedTerminal implements TerminalConnection
     }
 
     /**
-     * Whether the entry went in the direction.
-     *
-     * @param  array<array-key, mixed>  $entry
-     * @param  string  $direction
-     * @return bool
-     */
-    private static function isInDirection(array $entry, string $direction): bool
-    {
-        return $entry['direction'] === $direction;
-    }
-
-    /**
      * Whether the entry is a hook that follows at least one screen.
      *
-     * @param  array<array-key, mixed>  $entry
+     * @param  RecordedLine  $entry
      * @param  array<array-key, mixed>  $screens
      * @return bool
      *
      * @phpstan-assert-if-true !=array{} $screens
      */
-    private static function isHookAfterScreens(array $entry, array $screens): bool
+    private static function isHookAfterScreens(RecordedLine $entry, array $screens): bool
     {
-        return $entry['direction'] === 'hook' && $screens !== [];
+        return $entry->isInDirection('hook') && $screens !== [];
     }
 }

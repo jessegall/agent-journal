@@ -8,7 +8,7 @@ use App\Engine\Data\CommandData;
 use Spatie\LaravelData\Attributes\Validation\Max;
 
 /**
- * The model and effort an agent goes on with, by the names its new account's program gives them.
+ * The model and effort an agent goes on with, by the names its new account's driver gives them.
  */
 final class SwitchAgentAccountData extends CommandData
 {

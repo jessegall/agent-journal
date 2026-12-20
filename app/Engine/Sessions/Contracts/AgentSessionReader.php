@@ -10,12 +10,12 @@ use App\Engine\Options\Option;
 use Carbon\CarbonInterface;
 
 /**
- * Reads when an agent worked with which program, from the sessions it has on each.
+ * Reads when an agent worked with which driver, from the sessions it has on each.
  */
 interface AgentSessionReader
 {
     /**
-     * Whether the agent worked with another program in its last turn.
+     * Whether the agent worked with another driver in its last turn.
      *
      * @param  Actor  $agent
      * @param  class-string<Driver>  $driver
@@ -33,7 +33,7 @@ interface AgentSessionReader
     public function lastTurnOn(Actor $agent, string $driver): Option;
 
     /**
-     * How many sessions of the actors run on an image of their own choice of programs, which each keeps.
+     * How many sessions of the actors run on an image of their own choice of drivers, which each keeps.
      *
      * @param  list<string>  $actorIds
      * @return int

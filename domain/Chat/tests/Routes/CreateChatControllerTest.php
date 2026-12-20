@@ -43,7 +43,7 @@ final class CreateChatControllerTest extends EngineTestCase
             new CreateProfileCommand(
                 CreateProfileData::new(
                     name: 'Reviewer',
-                    program: new CodexAccountProvider(),
+                    driver: new CodexAccountProvider(),
                     model: 'gpt-6-luna',
                     brief: 'Review.',
                 ),

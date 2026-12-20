@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Drivers;
 
 /**
- * A prompt the journal gives an agent's program itself, marked at its start so it is never read as the user's words.
+ * A prompt the journal gives an agent's driver itself, marked at its start so it is never read as the user's words.
  */
 final class JournalPrompt
 {

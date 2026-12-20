@@ -85,7 +85,7 @@ final class LineWrapperTest extends EngineTestCase
     }
 
     #[DataProvider('lines')]
-    public function test_each_segment_that_runs_a_program_starts_with_the_wrapper(string $source, string $wrapped): void
+    public function test_each_segment_that_runs_a_driver_starts_with_the_wrapper(string $source, string $wrapped): void
     {
         $line = $this->wrap($source);
 

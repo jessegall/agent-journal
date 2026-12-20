@@ -8,7 +8,7 @@ use App\Engine\Data\JournalDto;
 use App\Engine\Options\Option;
 
 /**
- * What a program's hook says about a tool it used: the id of the call, everything the tool was given and answered as JSON
+ * What a driver's hook says about a tool it used: the id of the call, everything the tool was given and answered as JSON
  * text, and what it printed.
  */
 final class HookToolUse extends JournalDto

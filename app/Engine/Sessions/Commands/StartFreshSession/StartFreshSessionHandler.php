@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Domains\TransactionLock;
-use App\Engine\Drivers\Exceptions\ProgramStartRefused;
+use App\Engine\Drivers\Exceptions\DriverStartRefused;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Data\SessionVersionData;
 use App\Engine\Sessions\Dto\AgentActivity;
@@ -32,7 +32,7 @@ final readonly class StartFreshSessionHandler extends CommandHandler
      * @param  Actor  $agent
      * @param  SessionVersionData  $data
      *
-     * @throws ProgramStartRefused
+     * @throws DriverStartRefused
      */
     public function handle(StartFreshSessionCommand $command, Actor $agent, SessionVersionData $data): void
     {

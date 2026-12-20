@@ -47,7 +47,7 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
     ) {}
 
     /**
-     * Gives the Docker image for a provider's agent program, its recipe written from the shared and the provider's own
+     * Gives the Docker image for a provider's agent driver, its recipe written from the shared and the provider's own
      * files and the locks of the machine's platform.
      */
     public function imageFor(AccountProvider $provider): Contracts\DockerImage

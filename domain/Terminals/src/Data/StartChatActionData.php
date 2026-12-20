@@ -7,7 +7,7 @@ namespace Domain\Terminals\Data;
 use App\Engine\Data\JournalData;
 
 /**
- * The answer to Start on the start screen: the journal command starts a chat with the program, the account, the model
+ * The answer to Start on the start screen: the journal command starts a chat with the driver, the account, the model
  * and the effort chosen there.
  */
 final class StartChatActionData extends JournalData

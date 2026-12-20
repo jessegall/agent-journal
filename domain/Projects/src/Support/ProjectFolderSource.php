@@ -228,7 +228,7 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
     }
 
     /**
-     * Refuses a folder the last check found missing or changed; no program starts in a folder that is empty or another one.
+     * Refuses a folder the last check found missing or changed; no driver starts in a folder that is empty or another one.
      */
     private function assertStorageReady(ProjectStorage $storage): void
     {

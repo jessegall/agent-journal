@@ -31,7 +31,7 @@ final class CreateProfileTool extends CommandTool
 
         return [
             'name' => $schema->string()->description(__('profiles.mcp.tools.create.name.description'))->required(),
-            'program' => $start['program']->required(),
+            'driver' => $start['driver']->required(),
             'model' => $start['model']->required(),
             'effort' => $start['effort'],
             'brief' => $schema->string()->description(__('profiles.mcp.tools.create.brief.description'))->required(),

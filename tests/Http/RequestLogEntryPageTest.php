@@ -28,7 +28,7 @@ final class RequestLogEntryPageTest extends EngineTestCase
             ->where('panel.component.path', 'pages/settings/partials/RequestLogEntryPanel')
             ->where('panel.closeHref', route('settings.request-log'))
             ->where('panel.heading', RequestLogEntryPage::label())
-            ->has('panel.tabs', 0)
+            ->has('panel.tabs', 1)
             ->where('requestLogEntry.entry.path', '/settings/domains/memory')
             ->where('requestLogEntry.entry.status', 200)
             ->where('requestLogEntry.pathLabel', __('core.pages.settings.request_log.path_label'))

@@ -17,8 +17,8 @@ final class CreateTerminalChatData extends CommandData
     /**
      * @param  string  $startCode
      * @param  array<string, string>  $tabChoices
-     * @param  bool  $skipsPermissions  whether the program starts without asking permission for each tool
-     * @param  bool  $canType  whether the chat's terminal can type a waiting message into its program
+     * @param  bool  $skipsPermissions  whether the driver starts without asking permission for each tool
+     * @param  bool  $canType  whether the chat's terminal can type a waiting message into its driver
      */
     public function __construct(
         #[Max(64), Regex('/^[0-9a-z]+$/')]

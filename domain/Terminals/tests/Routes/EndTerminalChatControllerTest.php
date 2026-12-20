@@ -16,9 +16,9 @@ final class EndTerminalChatControllerTest extends EngineTestCase
 {
     use StartsTerminalChats;
 
-    private const string TOKEN = 'a-token-of-the-program-in-the-terminal';
+    private const string TOKEN = 'a-token-of-the-driver-in-the-terminal';
 
-    public function test_closing_the_program_ends_its_run_and_shows_the_chat_offline_also_when_closed_twice(): void
+    public function test_closing_the_driver_ends_its_run_and_shows_the_chat_offline_also_when_closed_twice(): void
     {
         $run = $this->startedChat(self::TOKEN);
 

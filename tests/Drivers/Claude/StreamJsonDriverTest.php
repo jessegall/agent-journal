@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Drivers\Claude;
 
-use App\Drivers\Claude\ClaudeProgram;
+use App\Drivers\Claude\ClaudeArgumentBuilder;
 use App\Drivers\Claude\Effort;
 use App\Drivers\Claude\Model;
 use App\Drivers\Claude\StreamJsonDriver;
@@ -18,7 +18,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\RecordedProgram;
+use App\Engine\Testing\RecordedDriver;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Tests\Drivers\CountedDelivery;
 use Tests\Drivers\EventRecorder;
@@ -32,7 +32,7 @@ final class StreamJsonDriverTest extends EngineTestCase
 
     public function test_two_turns_are_replied_and_a_third_is_stopped(): void
     {
-        $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json.jsonl'));
+        $launcher = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json.jsonl'));
         $events = new EventRecorder();
         $driver = new StreamJsonDriver($launcher);
 
@@ -70,7 +70,7 @@ final class StreamJsonDriverTest extends EngineTestCase
 
     public function test_the_subscription_of_the_account_its_limits_and_the_context_are_passed_on(): void
     {
-        $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json.jsonl'));
+        $launcher = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json.jsonl'));
         $events = new EventRecorder();
 
         $run = new StreamJsonDriver($launcher)->start(
@@ -84,12 +84,16 @@ final class StreamJsonDriverTest extends EngineTestCase
 
         $this->assertSame([2], $events->contextPercents);
         $this->assertSame(['Max'], $events->subscriptions);
-        $this->assertSame([10080, 76, 1797109200], [$limit->windowMinutes, $limit->usedPercent, $limit->resetsAt->getTimestamp()]);
+        $this->assertSame([10080, 76, 1797109200], [
+            $limit->windowMinutes,
+            $limit->usedPercent,
+            $limit->resetsAt->getTimestamp(),
+        ]);
     }
 
     public function test_each_prompt_is_taken_once_after_it_was_written(): void
     {
-        $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json.jsonl'));
+        $launcher = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json.jsonl'));
         $counted = new CountedDelivery();
 
         $run = new StreamJsonDriver($launcher)->start(
@@ -113,7 +117,7 @@ final class StreamJsonDriverTest extends EngineTestCase
 
     public function test_a_turn_ends_on_its_result_and_not_on_that_of_a_command_that_ended_in_the_background(): void
     {
-        $launcher = RecordedProgram::fromFile(
+        $launcher = RecordedDriver::fromFile(
             base_path('tests/Recordings/Drivers/claude-stream-json-finished-task.jsonl'),
         );
 
@@ -141,7 +145,7 @@ final class StreamJsonDriverTest extends EngineTestCase
 
     public function test_a_resumed_session_starts_with_resume(): void
     {
-        $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json.jsonl'));
+        $launcher = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json.jsonl'));
         $driver = new StreamJsonDriver($launcher);
 
         $driver->start(
@@ -175,7 +179,7 @@ final class StreamJsonDriverTest extends EngineTestCase
 
     public function test_an_effort_is_passed_to_claude(): void
     {
-        $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json-effort.jsonl'));
+        $launcher = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json-effort.jsonl'));
         $driver = new StreamJsonDriver($launcher);
 
         $driver->start(
@@ -209,9 +213,9 @@ final class StreamJsonDriverTest extends EngineTestCase
             resumedSessionId: None::create(),
         );
 
-        $projectSources = ClaudeProgram::opening($start, self::SESSION);
+        $projectSources = ClaudeArgumentBuilder::opening($start, self::SESSION);
 
-        $published = ClaudeProgram::opening(
+        $published = ClaudeArgumentBuilder::opening(
             $start->withInstructions('/srv/journal/instructions/01jactor'),
             self::SESSION,
         );

@@ -28,7 +28,7 @@ final class Mount extends JournalDto
     public const string DRIVER_STDIO_FOLDER = '/run/journal-driver';
 
     /**
-     * Where an agent container sees the journal's published instructions, which each image links its program to.
+     * Where an agent container sees the journal's published instructions, which each image links its driver to.
      */
     public const string INSTRUCTIONS_FOLDER = '/journal/instructions';
 

@@ -23,13 +23,13 @@ final class AccountRefused extends DomainRefusal
     }
 
     /**
-     * Refuses an account that is not a login for the program.
+     * Refuses an account that is not a login for the driver.
      */
-    public static function providerMismatch(string $accountId, string $program): self
+    public static function providerMismatch(string $accountId, string $driver): self
     {
         return new self('account.provider_mismatch', __('core.engine.drivers.accounts.refused.provider_mismatch', [
             'account_id' => $accountId,
-            'program' => $program,
+            'driver' => $driver,
         ]));
     }
 
@@ -50,7 +50,7 @@ final class AccountRefused extends DomainRefusal
     }
 
     /**
-     * Refuses a way to reach the program that its terminal driver does not offer.
+     * Refuses a way to reach the driver that its terminal driver does not offer.
      */
     public static function deliveryMethodNotOffered(string $accountId): self
     {

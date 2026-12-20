@@ -12,7 +12,7 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * How much of each limit of an account's subscription is used, and when its program last reported that.
+ * How much of each limit of an account's subscription is used, and when its driver last reported that.
  */
 #[TypeScript]
 final class AccountLimitsData extends JournalData
@@ -30,7 +30,7 @@ final class AccountLimitsData extends JournalData
     ) {}
 
     /**
-     * The limits of the account's subscription; none for an account whose program reported none, as for an API key.
+     * The limits of the account's subscription; none for an account whose driver reported none, as for an API key.
      *
      * @param  Account  $account
      * @return Option<self>

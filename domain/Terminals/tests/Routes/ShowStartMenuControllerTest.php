@@ -54,13 +54,13 @@ final class ShowStartMenuControllerTest extends EngineTestCase
         $items = $response->json('sections.1.items');
         $actions = array_column($items, 'onSelect', 'key');
 
-        $this->assertSame(['program', 'account', 'model', 'effort'], array_slice(array_keys($actions), 0, 4));
+        $this->assertSame(['driver', 'account', 'model', 'effort'], array_slice(array_keys($actions), 0, 4));
         $this->assertContains('folder', array_keys($actions));
         $this->assertSame('continue_conversation', $actions['chats']['type']);
         $this->assertSame('name', $response->json('sections.2.field.name'));
 
-        $this->assertStringStartsWith('/terminal/menus/v1/connection?program=', $actions['connection']['values']['address']);
-        $this->assertStringStartsWith('/terminal/menus/v1/project-files?program=', $actions['project-files']['values']['address']);
+        $this->assertStringStartsWith('/terminal/menus/v1/connection?driver=', $actions['connection']['values']['address']);
+        $this->assertStringStartsWith('/terminal/menus/v1/project-files?driver=', $actions['project-files']['values']['address']);
 
         $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
     }
@@ -97,11 +97,11 @@ final class ShowStartMenuControllerTest extends EngineTestCase
         $this->assertSame('yes', $git->json('values.git'));
     }
 
-    public function test_permission_questions_are_skipped_by_default_with_the_programs_flag(): void
+    public function test_permission_questions_are_skipped_by_default_with_the_drivers_flag(): void
     {
         $key = $this->linkedFolderKey($this->actor());
 
-        $response = $this->withToken($key)->getJson('/terminal/menus/v1/start?program=codex')->assertOk();
+        $response = $this->withToken($key)->getJson('/terminal/menus/v1/start?driver=codex')->assertOk();
         $skip = collect($response->json('sections.1.items'))->firstWhere('key', 'skip');
 
         $this->assertSame(__('terminals.menus.start.skip_on'), $skip['line']);
@@ -109,7 +109,7 @@ final class ShowStartMenuControllerTest extends EngineTestCase
         $this->assertSame(new CodexAccountProvider()->skipPermissionsFlag()->get(), $response->json('values.skipFlag'));
     }
 
-    public function test_switched_off_the_program_gets_no_flag(): void
+    public function test_switched_off_the_driver_gets_no_flag(): void
     {
         $key = $this->linkedFolderKey($this->actor());
 
@@ -119,26 +119,26 @@ final class ShowStartMenuControllerTest extends EngineTestCase
         $this->assertNull($response->json('values.skipFlag'));
     }
 
-    public function test_a_program_that_is_gone_is_explained_also_when_the_screen_is_read_again(): void
+    public function test_a_driver_that_is_gone_is_explained_also_when_the_screen_is_read_again(): void
     {
         $key = $this->linkedFolderKey($this->actor());
 
-        $screen = $this->withToken($key)->getJson('/terminal/menus/v1/start?program=nothing')->assertOk();
+        $screen = $this->withToken($key)->getJson('/terminal/menus/v1/start?driver=nothing')->assertOk();
         $again = $this->withToken($key)->getJson($screen->json('refreshAddress'))->assertOk();
 
         $this->assertSame('notice', $screen->json('sections.1.type'));
         $this->assertSame($screen->json('sections.1'), $again->json('sections.1'));
-        $this->assertSame('claude', $again->json('values.program'));
+        $this->assertSame('claude', $again->json('values.driver'));
     }
 
     public function test_a_refused_registration_shows_on_the_screen_until_something_is_chosen(): void
     {
         $key = $this->linkedFolderKey($this->actor());
 
-        $screen = $this->withToken($key)->getJson('/terminal/menus/v1/start?program=codex&notice=not-registered')->assertOk();
+        $screen = $this->withToken($key)->getJson('/terminal/menus/v1/start?driver=codex&notice=not-registered')->assertOk();
         $again = $this->withToken($key)->getJson($screen->json('refreshAddress'))->assertOk();
 
-        $this->assertSame('codex', $screen->json('values.program'));
+        $this->assertSame('codex', $screen->json('values.driver'));
         $this->assertSame(__('terminals.menus.start.not_registered.title'), $again->json('sections.1.notice.title'));
         $this->assertArrayNotHasKey('notice', $again->json('values'));
     }

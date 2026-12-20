@@ -15,11 +15,11 @@ use App\Engine\Drivers\Accounts\Data\RecordAccountUsageData;
 use App\Engine\Drivers\Accounts\Data\RecordUsageLimitsData;
 use App\Engine\Drivers\AgentImageResolver;
 use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Contracts\DriverRegistry;
-use App\Engine\Drivers\Contracts\ProgramLauncher;
-use App\Engine\Drivers\Data\ProgramImageData;
+use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Drivers\DriverStartOptions;
-use App\Engine\Drivers\Exceptions\ProgramStartRefused;
+use App\Engine\Drivers\Exceptions\DriverStartRefused;
 use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -38,15 +38,15 @@ use Override;
 use Spatie\LaravelData\Optional;
 
 /**
- * Sends a prompt to an actor's program: starts the actor's driver, resuming the actor's session on that driver when it
+ * Sends a prompt to an actor's driver: starts the actor's driver, resuming the actor's session on that driver when it
  * has one, sends the prompt, stores the session the run reports and returns the turn's answer.
  */
 final readonly class SessionRunner implements Contracts\SessionRunner
 {
     /**
-     * The variable that names the checked programs of the image a turn runs on, sorted and split by spaces.
+     * The variable that names the checked commands of the image a turn runs on, sorted and split by spaces.
      */
-    public const string PROGRAMS_VARIABLE = 'JOURNAL_PROGRAMS';
+    public const string COMMANDS_VARIABLE = 'JOURNAL_COMMANDS';
 
     /**
      * The token length.
@@ -56,7 +56,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
     public function __construct(
         private DriverRegistry $drivers,
         private CommandBus $commands,
-        private ProgramLauncher $launcher,
+        private DriverLauncher $launcher,
         private AccountProviderRegistry $providers,
         private AgentFileInstaller $installer,
         private AgentImageResolver $resolver,
@@ -74,10 +74,10 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         $start = $this->driverStartFor($agent, $settings);
 
         foreach ($this->resolver->sourceImageFor($agent, $provider, $session) as $receipt) {
-            $start = $start->withProgramImage($receipt);
+            $start = $start->withDriverImage($receipt);
         }
 
-        $this->launcher->assertStartable($start->programStart($provider->key(), []));
+        $this->launcher->assertStartable($start->processStart($provider->key(), []));
     }
 
     /**
@@ -99,13 +99,13 @@ final readonly class SessionRunner implements Contracts\SessionRunner
     }
 
     /**
-     * How the driver starts the agent's turn, on the image the launcher gives the agent's program, if it runs one.
+     * How the driver starts the agent's turn, on the image the launcher gives the agent's driver, if it runs one.
      *
      * @param  Actor  $agent
      * @param  SessionSettings  $settings
      * @return DriverStartOptions
      *
-     * @throws ProgramStartRefused
+     * @throws DriverStartRefused
      */
     private function imagedStartOf(Actor $agent, SessionSettings $settings): DriverStartOptions
     {
@@ -114,14 +114,14 @@ final readonly class SessionRunner implements Contracts\SessionRunner
 
         $provider = $this->providers->ofDriver($settings->driver);
 
-        foreach ($this->launcher->programImageFor($agent, $provider, $session) as $receipt) {
-            $names = $receipt->programs;
+        foreach ($this->launcher->driverImageFor($agent, $provider, $session) as $receipt) {
+            $names = $receipt->commands;
 
             sort($names);
 
-            $programs = new EnvironmentVariableBag()->with(self::PROGRAMS_VARIABLE, implode(' ', $names));
+            $commands = new EnvironmentVariableBag()->with(self::COMMANDS_VARIABLE, implode(' ', $names));
 
-            return $start->withProgramImage($receipt)->withEnvironment($programs);
+            return $start->withDriverImage($receipt)->withEnvironment($commands);
         }
 
         return $start;
@@ -154,14 +154,14 @@ final readonly class SessionRunner implements Contracts\SessionRunner
      * @param  Actor  $agent
      * @param  SessionSettings  $settings
      * @param  string  $token
-     * @param  Option<ProgramImageData>  $programImage
+     * @param  Option<DriverImageData>  $driverImage
      * @return DriverRunResource
      */
     private function openDriverRun(
         Actor $agent,
         SessionSettings $settings,
         string $token,
-        Option $programImage = new None(),
+        Option $driverImage = new None(),
     ): DriverRunResource {
         $command = new CreateDriverRunCommand(
             $agent->actorId(),
@@ -169,7 +169,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
             DriverRun::hashOf($token),
             $settings->driver,
             workingFolder: new Some($settings->workingFolder),
-            programImage: $programImage,
+            driverImage: $driverImage,
             folderKey: $settings->folderKey,
         );
 
@@ -177,15 +177,15 @@ final readonly class SessionRunner implements Contracts\SessionRunner
     }
 
     /**
-     * Runs one turn of the prompt under a driver run of its own, which ends with the turn also when the program fails,
-     * and records the session the program ran in before the run ends; none when it was stopped before it got the
+     * Runs one turn of the prompt under a driver run of its own, which ends with the turn also when the driver fails,
+     * and records the session the driver ran in before the run ends; none when it was stopped before it got the
      * prompt.
      *
      * @param  Actor  $agent
      * @param  DriverStartOptions  $start
      * @param  SessionSettings  $settings
      * @param  string  $prompt
-     * @param  PromptDelivery  $delivery  told when the program took the prompt
+     * @param  PromptDelivery  $delivery  told when the driver took the prompt
      * @param  TurnCollector  $collector
      * @return void
      */
@@ -198,7 +198,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         TurnCollector $collector,
     ): void {
         $token = Str::random(self::TOKEN_LENGTH);
-        $driverRun = $this->openDriverRun($agent, $settings, $token, $start->programImage);
+        $driverRun = $this->openDriverRun($agent, $settings, $token, $start->driverImage);
         $tokenEnvironment = new EnvironmentVariableBag()->with(DriverStartOptions::TOKEN_VARIABLE, $token);
         $tokenedStart = $start->withEnvironment($tokenEnvironment);
 
@@ -209,7 +209,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         $collector->openRun($origin, $this->domains->extensionsOf(TurnTextReceiver::class));
 
         try {
-            $sessionId = $this->runProgram($tokenedStart, $settings->driver, $runId, $prompt, $delivery, $collector);
+            $sessionId = $this->runDriver($tokenedStart, $settings->driver, $runId, $prompt, $delivery, $collector);
 
             foreach ($sessionId as $usedId) {
                 $this->recordSession($agent, $settings, $usedId, $runId);
@@ -235,18 +235,18 @@ final readonly class SessionRunner implements Contracts\SessionRunner
     }
 
     /**
-     * Runs the driver's program on the prompt until it stops, and gives the session it ran in; none, without sending the
-     * prompt, when a stop was requested while the program started.
+     * Runs the driver on the prompt until it stops, and gives the session it ran in; none, without sending the
+     * prompt, when a stop was requested while the driver started.
      *
      * @param  DriverStartOptions  $start
      * @param  class-string<Driver>  $driver
      * @param  string  $runId
      * @param  string  $prompt
-     * @param  PromptDelivery  $delivery  told when the program took the prompt
+     * @param  PromptDelivery  $delivery  told when the driver took the prompt
      * @param  TurnCollector  $collector
      * @return Option<string>
      */
-    private function runProgram(
+    private function runDriver(
         DriverStartOptions $start,
         string $driver,
         string $runId,
@@ -263,7 +263,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         }
 
         try {
-            $run->send($start->promptWithPrograms($prompt), $delivery);
+            $run->send($start->promptWithCommands($prompt), $delivery);
         } finally {
             $run->stop();
         }
@@ -284,7 +284,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
     }
 
     /**
-     * Adds the tokens the turn used to its account's week; a turn the program reported none for adds nothing.
+     * Adds the tokens the turn used to its account's week; a turn the driver reported none for adds nothing.
      */
     private function recordUsage(SessionSettings $settings, TurnCollector $collector): void
     {
@@ -298,7 +298,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
     }
 
     /**
-     * Stores what the program reported in the turn of its account's subscription; a turn without a report stores nothing.
+     * Stores what the driver reported in the turn of its account's subscription; a turn without a report stores nothing.
      */
     private function recordUsageLimits(SessionSettings $settings, TurnCollector $collector): void
     {

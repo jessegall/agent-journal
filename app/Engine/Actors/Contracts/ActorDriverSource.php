@@ -8,7 +8,7 @@ use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\Option;
 
 /**
- * Gives the driver some actors run their program on, such as an agent's.
+ * Gives the driver some actors run their driver on, such as an agent's.
  */
 interface ActorDriverSource
 {

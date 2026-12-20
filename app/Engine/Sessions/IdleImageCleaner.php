@@ -12,8 +12,8 @@ use App\Engine\Drivers\AgentImageResolver;
 use App\Engine\Drivers\Contracts\ProviderImageDescriber;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\AgentSession;
+use App\Engine\Sessions\Models\DriverImage;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Sessions\Models\ProgramImage;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\RequestException;
 
@@ -35,7 +35,7 @@ final readonly class IdleImageCleaner
 
     public function __construct(
         private DockerService $docker,
-        private ProgramImageResolver $images,
+        private DriverImageResolver $images,
         private AgentImageResolver $resolver,
         private ProviderImageDescriber $describer,
         private AccountProviderRegistry $providers,
@@ -48,7 +48,7 @@ final readonly class IdleImageCleaner
     {
         $time = CarbonImmutable::now()->subDays(self::IDLE_DAYS);
         $currentKeys = $this->currentProviderKeys();
-        $idle = ProgramImage::query()->idleSince($time)->withoutKeys($currentKeys);
+        $idle = DriverImage::query()->idleSince($time)->withoutKeys($currentKeys);
 
         foreach ($idle->lazyById(self::PAGE_SIZE) as $image) {
             try {
@@ -62,9 +62,9 @@ final readonly class IdleImageCleaner
     /**
      * Whether the image was used after the time after all, or anything still runs on it or may start on it.
      */
-    private function isNeeded(ProgramImage $image, CarbonImmutable $time): bool
+    private function isNeeded(DriverImage $image, CarbonImmutable $time): bool
     {
-        if (ProgramImage::query()->idleSince($time)->whereKey($image->id)->doesntExist()) {
+        if (DriverImage::query()->idleSince($time)->whereKey($image->id)->doesntExist()) {
             return true;
         }
 

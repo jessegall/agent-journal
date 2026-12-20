@@ -14,7 +14,7 @@ use Illuminate\Contracts\Queue\Queue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
- * Starts a provider login's program, and has it watched until it exits or its time runs out.
+ * Starts a provider login's driver, and has it watched until it exits or its time runs out.
  */
 final class RunAccountLogin implements BusMessage, ShouldQueue
 {
@@ -29,7 +29,7 @@ final class RunAccountLogin implements BusMessage, ShouldQueue
     public string $connection = 'signins';
 
     /**
-     * A login starts once: a second try would start a second program.
+     * A login starts once: a second try would start a second driver.
      */
     public int $tries = 1;
 
@@ -41,7 +41,7 @@ final class RunAccountLogin implements BusMessage, ShouldQueue
     public function __construct(public readonly string $loginId) {}
 
     /**
-     * Starts the login's program and queues its first look.
+     * Starts the login's driver and queues its first look.
      */
     public function handle(LoginLauncher $launcher, Queue $queue): void
     {

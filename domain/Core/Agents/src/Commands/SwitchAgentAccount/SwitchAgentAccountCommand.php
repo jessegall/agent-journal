@@ -12,7 +12,7 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Resources\AgentResource;
 
 /**
- * Lets an agent go on with another account and its program, from its next turn on.
+ * Lets an agent go on with another account and its driver, from its next turn on.
  *
  * @extends AgentCommand<AgentResource>
  */

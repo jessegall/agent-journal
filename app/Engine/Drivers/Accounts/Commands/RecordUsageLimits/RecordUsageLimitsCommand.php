@@ -11,7 +11,7 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Resources\AccountResource;
 
 /**
- * Records what an account's program reported of its subscription.
+ * Records what an account's driver reported of its subscription.
  *
  * @extends Command<AccountResource>
  */

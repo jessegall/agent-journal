@@ -7,7 +7,7 @@ namespace App\Engine\Drivers\Enums;
 use App\Engine\Domains\Concerns\ComparesSelf;
 
 /**
- * What a piece of a program's output is.
+ * What a piece of a driver's output is.
  */
 enum DriverOutputType: string
 {

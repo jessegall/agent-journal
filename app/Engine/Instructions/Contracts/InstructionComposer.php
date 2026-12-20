@@ -15,7 +15,7 @@ interface InstructionComposer
 {
     /**
      * The pieces the actor reads, in the order it reads them, with the placeholders filled in all but the
-     * files its program reads itself.
+     * files its driver reads itself.
      *
      * @param  Actor  $actor
      * @return list<Instruction>

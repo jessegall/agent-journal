@@ -97,7 +97,7 @@ final class ClusterInstallScriptTest extends EngineTestCase
     {
         $docker = $this->localCluster();
 
-        $docker->addProgram('helm', self::VALUES_KEEPING_HELM);
+        $docker->addExecutable('helm', self::VALUES_KEEPING_HELM);
 
         $this->publishRelease($docker);
 
@@ -112,7 +112,7 @@ final class ClusterInstallScriptTest extends EngineTestCase
     {
         $docker = RecordedDocker::fromFile($this->recording('docker'));
 
-        $docker->addRecordedProgram('kubectl', $this->recording('kubectl-stuck'));
+        $docker->addRecordedExecutable('kubectl', $this->recording('kubectl-stuck'));
 
         $this->addClusterPrograms($docker);
 
@@ -131,7 +131,7 @@ final class ClusterInstallScriptTest extends EngineTestCase
     {
         $docker = $this->localCluster();
 
-        $docker->addProgram('helm', self::FAILING_HELM);
+        $docker->addExecutable('helm', self::FAILING_HELM);
 
         $this->publishRelease($docker);
 
@@ -149,7 +149,7 @@ final class ClusterInstallScriptTest extends EngineTestCase
 
         $this->docker = $docker;
 
-        $docker->addRecordedProgram('kubectl', $this->recording('kubectl-silent'));
+        $docker->addRecordedExecutable('kubectl', $this->recording('kubectl-silent'));
 
         $this->publishRelease($docker);
 
@@ -204,10 +204,10 @@ final class ClusterInstallScriptTest extends EngineTestCase
     {
         $this->docker = $docker;
 
-        $docker->addRecordedProgram('kubectl', $this->recording('kubectl'));
-        $docker->addRecordedProgram('helm', $this->recording('helm'));
-        $docker->addRecordedProgram('k3s', $this->recording('k3s'));
-        $docker->addProgram('sudo', "#!/bin/sh\nexec \"\$@\"\n");
+        $docker->addRecordedExecutable('kubectl', $this->recording('kubectl'));
+        $docker->addRecordedExecutable('helm', $this->recording('helm'));
+        $docker->addRecordedExecutable('k3s', $this->recording('k3s'));
+        $docker->addExecutable('sudo', "#!/bin/sh\nexec \"\$@\"\n");
     }
 
     /**

@@ -97,14 +97,14 @@ final readonly class ProfileToolkitChoiceSource implements ToolkitChoiceSource
     }
 
     /**
-     * The profile's selection in use, when it has programs.
+     * The profile's selection in use, when it holds any toolkit.
      *
      * @param  Profile  $profile
      * @return Option<ToolkitSelection>
      */
     private static function selectionOf(Profile $profile): Option
     {
-        return ToolkitSelection::query()->forProfile($profile->id)->withPrograms()->option();
+        return ToolkitSelection::query()->forProfile($profile->id)->withToolkits()->option();
     }
 
     /**

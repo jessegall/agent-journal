@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Engine\Sessions;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Drivers\Contracts\ProgramLauncher;
+use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 
 /**
  * Ends the turns whose worker died, so no page shows an agent at work that is not, and stops the agent's container, where
- * the program would work on with nobody to follow it.
+ * the driver would work on with nobody to follow it.
  */
 final readonly class AbandonedTurnCleaner
 {
@@ -22,7 +22,7 @@ final readonly class AbandonedTurnCleaner
 
     public function __construct(
         private TurnLock $lock,
-        private ProgramLauncher $launcher,
+        private DriverLauncher $launcher,
         private CommandBus $commands,
     ) {}
 

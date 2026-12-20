@@ -247,3 +247,25 @@ allow:deprecated Architecture/
 allow:deprecated Support/ScanCache/
 name:judge	say what it does: a classifier, a validator or a predicate (owner 73107)
 allow:ask with:disposable
+name:program	Claude Code, Codex and whatever else runs an agent is a driver (owner 92063); a command an agent or a script runs is a command or an executable
+name:programs	say drivers for what runs an agent (owner 92063), commands or executables for what a shell runs
+allow:program app/Engine/Shell
+allow:program domain/Toolkits
+allow:program tests/Engine/Shell
+allow:program tests/Engine/ShellClassifying
+allow:program tests/Engine/ShellParsing
+allow:program tests/Engine/ShellWrapping
+allow:program tests/Install
+allow:program tests/Support/InstallerWalk
+allow:program tests/Architecture
+allow:program tools
+allow:programs app/Engine/Shell
+allow:programs domain/Toolkits
+allow:programs tests/Engine/Shell
+allow:programs tests/Engine/ShellClassifying
+allow:programs tests/Engine/ShellParsing
+allow:programs tests/Engine/ShellWrapping
+allow:programs tests/Install
+allow:programs tests/Support/InstallerWalk
+allow:programs tests/Architecture
+allow:programs tools

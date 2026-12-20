@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
-use App\Drivers\Contracts\ProgramSocket;
-use App\Drivers\Exceptions\ProgramUnreachable;
+use App\Drivers\Contracts\DriverSocket;
+use App\Drivers\Exceptions\DriverUnreachable;
 use Override;
 
 /**
- * The Unix socket a program serves inside a container that outlives it, such as an agent's turn: closing it leaves the
+ * The Unix socket a driver serves inside a container that outlives it, such as an agent's turn: closing it leaves the
  * container running.
  */
-final class UnixSocket implements ProgramSocket
+final class UnixSocket implements DriverSocket
 {
     /**
      * The connect seconds.
@@ -51,7 +51,7 @@ final class UnixSocket implements ProgramSocket
     }
 
     /**
-     * Connects to the program's socket, trying again until it answers or the time to connect runs out.
+     * Connects to the driver's socket, trying again until it answers or the time to connect runs out.
      *
      * @return resource
      */
@@ -69,6 +69,6 @@ final class UnixSocket implements ProgramSocket
             usleep(100_000);
         }
 
-        throw ProgramUnreachable::at($this->socketPath);
+        throw DriverUnreachable::at($this->socketPath);
     }
 }

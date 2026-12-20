@@ -87,7 +87,7 @@ fetch_history() {
     [ -n "$head" ] && git_over file merge -q --ff-only "$head" 2> /dev/null || :
 }
 
-# A program's private file, one name to a line in PRIVATE_FILES, or the .journal folder anywhere in the incoming
+# A driver's private file, one name to a line in PRIVATE_FILES, or the .journal folder anywhere in the incoming
 # history, also deleted later, refuses all of it, and so does a history Git cannot read; the machine's earlier branches
 # stay as they were.
 refuse_private_history() {

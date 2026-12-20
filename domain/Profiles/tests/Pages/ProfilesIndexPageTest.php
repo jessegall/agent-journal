@@ -41,7 +41,7 @@ final class ProfilesIndexPageTest extends EngineTestCase
             new CreateProfileCommand(
                 CreateProfileData::new(
                     name: 'Worker',
-                    program: new ClaudeAccountProvider(),
+                    driver: new ClaudeAccountProvider(),
                     model: 'sonnet',
                     brief: 'Write the code the task asks for.',
                 ),
@@ -59,7 +59,7 @@ final class ProfilesIndexPageTest extends EngineTestCase
             ->where('frame.forms.0.url', route('profiles.store')));
     }
 
-    public function test_the_form_offers_the_models_and_efforts_of_each_program(): void
+    public function test_the_form_offers_the_models_and_efforts_of_each_driver(): void
     {
         $this->actor();
 
@@ -76,7 +76,7 @@ final class ProfilesIndexPageTest extends EngineTestCase
             ->where('frame.forms.0.fields.1.type', 'choice')
             ->where('frame.forms.0.fields.1.value', $providers[0]->key())
             ->has('frame.forms.0.fields.1.options', count($providers))
-            ->where('frame.forms.0.fields.2.parentName', 'program')
+            ->where('frame.forms.0.fields.2.parentName', 'driver')
             ->where('frame.forms.0.fields.2.options', $models)
             ->where('frame.forms.0.fields.3.value', $providers[0]->defaultEffort()->key())
             ->where('frame.forms.0.fields.4.type', 'markdown')

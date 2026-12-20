@@ -13,7 +13,7 @@ use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Resources\TerminalChatResource;
 
 /**
- * Reads the agent of a terminal conversation and what it runs on: its program, account, model and effort.
+ * Reads the agent of a terminal conversation and what it runs on: its driver, account, model and effort.
  */
 final readonly class ChatAgentReader
 {
@@ -43,7 +43,7 @@ final readonly class ChatAgentReader
     }
 
     /**
-     * The agent's account, model and effort, with the program its driver runs.
+     * The agent's account, model and effort, with the driver its driver runs.
      */
     public function selectionOf(AgentContract $agent): StartSelection
     {
@@ -62,7 +62,7 @@ final readonly class ChatAgentReader
     }
 
     /**
-     * The program, account, model and effort the conversation's agent runs on, and its program's own flag to skip
+     * The driver, account, model and effort the conversation's agent runs on, and its driver's own flag to skip
      * permission questions when the chat was started without them, as a new chat starts with it.
      *
      * @param  TerminalChatResource  $chat
@@ -81,9 +81,9 @@ final readonly class ChatAgentReader
     }
 
     /**
-     * The name of the program the conversation's agent runs on.
+     * The name of the driver the conversation's agent runs on.
      */
-    public function programLabelOf(TerminalChatResource $chat): string
+    public function driverLabelOf(TerminalChatResource $chat): string
     {
         $agent = $this->agentOf($chat);
 

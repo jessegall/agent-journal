@@ -113,7 +113,7 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
     }
 
     /**
-     * Runs one turn on all messages that wait, which the agent has read once its program takes them; nothing when a turn
+     * Runs one turn on all messages that wait, which the agent has read once its driver takes them; nothing when a turn
      * covered this job's message already, or when it stopped waiting while the settings were made.
      */
     private function reply(
@@ -156,7 +156,7 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
     }
 
     /**
-     * The waiting messages a turn may hand over: none that an earlier turn left being handed over, as the program may
+     * The waiting messages a turn may hand over: none that an earlier turn left being handed over, as the driver may
      * have taken them already.
      *
      * @param  list<string>  $waitingIds

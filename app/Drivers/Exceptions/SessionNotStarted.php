@@ -7,12 +7,12 @@ namespace App\Drivers\Exceptions;
 use LogicException;
 
 /**
- * A run read its session's id before the program started the session.
+ * A run read its session's id before the driver started the session.
  */
 final class SessionNotStarted extends LogicException
 {
     /**
-     * Refuses because the run's program has not started its session yet.
+     * Refuses because the run's driver has not started its session yet.
      */
     public static function in(string $run): self
     {

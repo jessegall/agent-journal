@@ -8,7 +8,7 @@ use Domain\Terminals\Data\ContinuationProofData;
 
 /**
  * A terminal going on with a chat its owner allowed: the secret it requested with, the version it showed, and the digest of
- * the new token its program calls with.
+ * the new token its driver calls with.
  */
 final class ReconnectTerminalChatRequest extends TerminalChatRequest
 {

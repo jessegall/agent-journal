@@ -17,7 +17,7 @@ use Illuminate\Contracts\Queue\Queue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
- * Looks at a running provider login once: shows its challenge once printed, looks again shortly while its program
+ * Looks at a running provider login once: shows its challenge once printed, looks again shortly while its driver
  * runs, and connects the account or fails the login once it exited or its time ran out.
  */
 final class WatchAccountLogin implements BusMessage, ShouldQueue
@@ -52,7 +52,7 @@ final class WatchAccountLogin implements BusMessage, ShouldQueue
     }
 
     /**
-     * Shows the challenge the program printed, then looks again shortly or finishes the login.
+     * Shows the challenge the driver printed, then looks again shortly or finishes the login.
      */
     private function watch(AccountLogin $login, LoginLauncher $launcher, CommandBus $commands, Queue $queue): void
     {
@@ -92,7 +92,7 @@ final class WatchAccountLogin implements BusMessage, ShouldQueue
     }
 
     /**
-     * Whether the program refused the code the user gave it.
+     * Whether the driver refused the code the user gave it.
      */
     private function isCodeRefused(AccountLogin $login, string $output): bool
     {
@@ -100,7 +100,7 @@ final class WatchAccountLogin implements BusMessage, ShouldQueue
     }
 
     /**
-     * Stops the login's program and fails the login, so its page says the code was not accepted.
+     * Stops the login's driver and fails the login, so its page says the code was not accepted.
      */
     private function failRefusedCode(AccountLogin $login, LoginLauncher $launcher, CommandBus $commands): void
     {
@@ -112,7 +112,7 @@ final class WatchAccountLogin implements BusMessage, ShouldQueue
     }
 
     /**
-     * Keeps the login the program wrote and connects the account, or fails the login with the reason.
+     * Keeps the login the driver wrote and connects the account, or fails the login with the reason.
      */
     private function finish(
         AccountLogin $login,
@@ -130,7 +130,7 @@ final class WatchAccountLogin implements BusMessage, ShouldQueue
     }
 
     /**
-     * Why a login without an account failed: its time ran out, or the last line its program printed.
+     * Why a login without an account failed: its time ran out, or the last line its driver printed.
      */
     private function failureOf(string $output, bool $isStillRunning): string
     {
@@ -150,7 +150,7 @@ final class WatchAccountLogin implements BusMessage, ShouldQueue
     }
 
     /**
-     * Whether the login's program still runs within its time, so it is looked at again.
+     * Whether the login's driver still runs within its time, so it is looked at again.
      */
     private function isStillWaiting(bool $isRunning): bool
     {

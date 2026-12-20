@@ -144,7 +144,7 @@ final class UpdateProfileControllerTest extends EngineTestCase
     {
         return [
             'name' => 'Reviewer',
-            'program' => 'claude',
+            'driver' => 'claude',
             'model' => 'sonnet',
             'brief' => 'Review the change.',
             'canDispatchSubagents' => '0',

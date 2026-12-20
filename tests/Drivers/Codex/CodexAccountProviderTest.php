@@ -28,7 +28,7 @@ final class CodexAccountProviderTest extends EngineTestCase
         $this->assertTrue(new CodexAccountProvider()->loginChallengeIn(self::ADDRESS)->isEmpty());
     }
 
-    public function test_it_names_the_instruction_files_its_program_reads(): void
+    public function test_it_names_the_instruction_files_its_driver_reads(): void
     {
         $files = new CodexAccountProvider()->instructionFiles();
 

@@ -97,7 +97,7 @@ final class ClassifyCommandsStateTest extends EngineTestCase
     }
 
     /**
-     * The answer to the actor's program telling that a shell line finished.
+     * The answer to the actor's driver telling that a shell line finished.
      */
     private function shellFinishOf(string $actorId, string $toolCallId, string $command): HookResponse
     {
@@ -116,7 +116,7 @@ final class ClassifyCommandsStateTest extends EngineTestCase
     }
 
     /**
-     * The answer to the actor's program asking to run a shell line.
+     * The answer to the actor's driver asking to run a shell line.
      */
     private function shellRequestOf(string $actorId, string $toolCallId, string $command): HookResponse
     {

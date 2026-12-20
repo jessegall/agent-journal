@@ -63,7 +63,7 @@ final class RefusalResponderTest extends EngineTestCase
             ->assertSessionHasErrors(['form' => $refused->getMessage()]);
     }
 
-    public function test_a_program_reads_the_refusal_as_text(): void
+    public function test_a_driver_reads_the_refusal_as_text(): void
     {
         $this->actor();
 

@@ -17,7 +17,7 @@ final class CreateProfileControllerTest extends EngineTestCase
 
         $this->from(route('profiles.index'))->post(route('profiles.store'), [
             'name' => 'Reviewer',
-            'program' => 'claude',
+            'driver' => 'claude',
             'model' => 'sonnet',
             'brief' => 'Review the change.',
             'canDispatchSubagents' => '0',
@@ -37,7 +37,7 @@ final class CreateProfileControllerTest extends EngineTestCase
         $this->assertDatabaseCount('profiles', 0);
     }
 
-    public function test_a_program_the_journal_does_not_run_comes_back_as_an_error_of_its_field(): void
+    public function test_a_driver_the_journal_does_not_run_comes_back_as_an_error_of_its_field(): void
     {
         $this->actor();
 
@@ -45,10 +45,10 @@ final class CreateProfileControllerTest extends EngineTestCase
 
         $this->from(route('profiles.index'))->post(route('profiles.store'), [
             'name' => 'Reviewer',
-            'program' => 'unknown',
+            'driver' => 'unknown',
             'model' => 'sonnet',
             'brief' => 'Review the change.',
-        ])->assertSessionHasErrors('program');
+        ])->assertSessionHasErrors('driver');
 
         $this->assertDatabaseCount('profiles', 0);
     }

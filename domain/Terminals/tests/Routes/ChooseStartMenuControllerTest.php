@@ -26,7 +26,7 @@ final class ChooseStartMenuControllerTest extends EngineTestCase
      */
     private const string START = '/terminal/menus/v1/start';
 
-    public function test_choosing_another_program_shows_that_programs_models(): void
+    public function test_choosing_another_driver_shows_that_drivers_models(): void
     {
         $key = $this->linkedFolderKey($this->actor());
         $start = $this->withToken($key)->getJson(self::START)->assertOk();
@@ -34,7 +34,7 @@ final class ChooseStartMenuControllerTest extends EngineTestCase
         $list = $this->withToken($key)->postJson(self::START, [
             'version' => '1',
             'screen' => 'start',
-            'button' => 'program',
+            'button' => 'driver',
             'values' => $start->json('values'),
         ])->assertSuccessful();
 
@@ -49,7 +49,7 @@ final class ChooseStartMenuControllerTest extends EngineTestCase
         ])->assertSuccessful();
 
         $this->assertSame('start', $chosen->json('key'));
-        $this->assertSame('codex', $chosen->json('values.program'));
+        $this->assertSame('codex', $chosen->json('values.driver'));
         $this->assertStringStartsWith('gpt-', $chosen->json('values.model'));
     }
 
@@ -90,7 +90,7 @@ final class ChooseStartMenuControllerTest extends EngineTestCase
     {
         $key = $this->linkedFolderKey($this->actor());
 
-        $start = $this->withToken($key)->getJson(self::START.'?program=claude&model=retired-model')->assertOk();
+        $start = $this->withToken($key)->getJson(self::START.'?driver=claude&model=retired-model')->assertOk();
 
         $this->assertSame('notice', $start->json('sections.1.type'));
         $this->assertNotSame('retired-model', $start->json('values.model'));
@@ -109,7 +109,7 @@ final class ChooseStartMenuControllerTest extends EngineTestCase
         $response = $this->withToken($key)->postJson(self::START, [
             'version' => '1',
             'screen' => 'start',
-            'button' => 'program',
+            'button' => 'driver',
             'values' => $values,
         ])->assertConflict();
 
@@ -227,13 +227,13 @@ final class ChooseStartMenuControllerTest extends EngineTestCase
         ])->assertUnprocessable();
     }
 
-    public function test_a_start_on_the_machine_offers_only_its_own_login_for_a_program_that_cannot_use_another(): void
+    public function test_a_start_on_the_machine_offers_only_its_own_login_for_a_driver_that_cannot_use_another(): void
     {
         $key = $this->linkedFolderKey($this->actor());
 
         $this->codexAccount('Work');
 
-        $start = $this->withToken($key)->getJson(self::START.'?program=codex')->assertOk();
+        $start = $this->withToken($key)->getJson(self::START.'?driver=codex')->assertOk();
 
         $list = $this->withToken($key)->postJson(self::START, [
             'version' => '1',

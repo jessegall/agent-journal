@@ -11,7 +11,7 @@ use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
- * Ends the run of each connected terminal chat whose program gave no sign for a while, as a crash or a lost connection
+ * Ends the run of each connected terminal chat whose driver gave no sign for a while, as a crash or a lost connection
  * leaves no hook to end it.
  */
 final class EndQuietTerminalRun implements BusMessage, ShouldQueue

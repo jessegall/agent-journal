@@ -17,7 +17,7 @@ use Illuminate\Container\Container;
 final class PublicationPath extends JournalDto
 {
     /**
-     * The names refused in every path besides each program's login file: the folder above, Git's and the journal's.
+     * The names refused in every path besides each driver's login file: the folder above, Git's and the journal's.
      */
     private const array REFUSED_NAMES = ['..', '.git', '.journal'];
 
@@ -47,7 +47,7 @@ final class PublicationPath extends JournalDto
     }
 
     /**
-     * The name of the login file of every program the journal runs.
+     * The name of the login file of every driver the journal runs.
      *
      * @return list<string>
      */

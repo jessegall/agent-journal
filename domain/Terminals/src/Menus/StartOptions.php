@@ -16,8 +16,8 @@ use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use Domain\Terminals\Dto\StartSelection;
 
 /**
- * What a chat can start with and what was chosen of it, read once for one answer: the programs, the owner's accounts for
- * the chosen program, its models, efforts and ways to get a waiting message, and the folders. A choice that is no longer offered is
+ * What a chat can start with and what was chosen of it, read once for one answer: the drivers, the owner's accounts for
+ * the chosen driver, its models, efforts and ways to get a waiting message, and the folders. A choice that is no longer offered is
  * replaced by the first one that is.
  */
 final readonly class StartOptions
@@ -25,15 +25,15 @@ final readonly class StartOptions
     /**
      * The items that are chosen from a list.
      */
-    public const array ITEMS = ['program', 'account', 'model', 'effort', 'wake', 'skip', 'folder'];
+    public const array ITEMS = ['driver', 'account', 'model', 'effort', 'wake', 'skip', 'folder'];
 
     /**
-     * Whether the program skips its permission questions: on first, as on is recommended and starts every chat.
+     * Whether the driver skips its permission questions: on first, as on is recommended and starts every chat.
      */
     private const array SKIP_CHOICES = ['on', 'off'];
 
     /**
-     * The key of the account item when the owner has no account for the program yet: the login the program has on the
+     * The key of the account item when the owner has no account for the driver yet: the login the driver has on the
      * machine.
      */
     private const string MACHINE_LOGIN = 'local';
@@ -44,11 +44,11 @@ final readonly class StartOptions
     public StartSelection $chosen;
 
     /**
-     * @param  list<AccountProvider>  $providers  every program the journal offers
-     * @param  AccountProvider  $provider  the chosen program
+     * @param  list<AccountProvider>  $providers  every driver the journal offers
+     * @param  AccountProvider  $provider  the chosen driver
      * @param  StartSelection  $given  what was chosen, as the screen sent it
-     * @param  array<int, Account>  $held  the accounts of the program the journal holds
-     * @param  Option<Account>  $local  the owner's account of the program on the machine
+     * @param  array<int, Account>  $held  the accounts of the driver the journal holds
+     * @param  Option<Account>  $local  the owner's account of the driver on the machine
      */
     public function __construct(
         private array $providers,
@@ -69,13 +69,13 @@ final readonly class StartOptions
     }
 
     /**
-     * The program, the account and the model that were chosen but are no longer offered.
+     * The driver, the account and the model that were chosen but are no longer offered.
      *
      * @return list<string>
      */
     public function goneItems(): array
     {
-        return array_values(array_filter(['program', 'account', 'model'], $this->isGone(...)));
+        return array_values(array_filter(['driver', 'account', 'model'], $this->isGone(...)));
     }
 
     /**
@@ -90,7 +90,7 @@ final readonly class StartOptions
     }
 
     /**
-     * A digest of everything the choices are made from, which changes when a program, an account, a model or an effort
+     * A digest of everything the choices are made from, which changes when a driver, an account, a model or an effort
      * is added or goes.
      */
     public function revision(): string
@@ -120,8 +120,8 @@ final readonly class StartOptions
     }
 
     /**
-     * The way a waiting message reaches the program: the one chosen when it is offered, else the one the owner's local
-     * account keeps, else the program's default.
+     * The way a waiting message reaches the driver: the one chosen when it is offered, else the one the owner's local
+     * account keeps, else the driver's default.
      */
     public function deliveryMethod(): DeliveryMethod
     {
@@ -141,7 +141,7 @@ final readonly class StartOptions
     }
 
     /**
-     * Whether the program can skip its permission questions.
+     * Whether the driver can skip its permission questions.
      */
     public function canSkipPermissions(): bool
     {
@@ -149,7 +149,7 @@ final readonly class StartOptions
     }
 
     /**
-     * Whether the program skips its permission questions, in words.
+     * Whether the driver skips its permission questions, in words.
      */
     public function skipLabel(): string
     {
@@ -173,7 +173,7 @@ final readonly class StartOptions
     public function optionsOf(string $item): array
     {
         return match ($item) {
-            'program' => array_map(self::programOption(...), $this->providers),
+            'driver' => array_map(self::driverOption(...), $this->providers),
             'account' => array_map(self::accountOption(...), $this->accounts()),
             'model' => array_map(self::modelOption(...), $this->provider->models()),
             'wake' => array_map(
@@ -208,7 +208,7 @@ final readonly class StartOptions
         $folder = new Some($this->given->folder);
 
         return StartSelection::builder()
-            ->program($this->provider->key())
+            ->driver($this->provider->key())
             ->account(self::offeredOrFirst($accounts, $this->given->account))
             ->model(self::offeredOrFirst($models, $this->given->model))
             ->effort(self::offeredOr($efforts, $this->provider->defaultEffort()->key(), $this->given->effort))
@@ -223,8 +223,8 @@ final readonly class StartOptions
     }
 
     /**
-     * The owner's accounts for the program, the one on the machine first, by their id; the machine's login when the owner
-     * has none there yet, and only that one when the program cannot sign in with an account the journal holds.
+     * The owner's accounts for the driver, the one on the machine first, by their id; the machine's login when the owner
+     * has none there yet, and only that one when the driver cannot sign in with an account the journal holds.
      *
      * @return list<array{key: string, label: string}>
      */
@@ -243,7 +243,7 @@ final readonly class StartOptions
     }
 
     /**
-     * The ways the program can be prompted in this terminal: typing only where the terminal can type.
+     * The ways the driver can be prompted in this terminal: typing only where the terminal can type.
      *
      * @return list<DeliveryMethod>
      */
@@ -259,7 +259,7 @@ final readonly class StartOptions
     }
 
     /**
-     * Whether the program skips its permission questions, on or off: the choice when it is offered, else the first.
+     * Whether the driver skips its permission questions, on or off: the choice when it is offered, else the first.
      */
     private function skip(): string
     {
@@ -281,7 +281,7 @@ final readonly class StartOptions
     }
 
     /**
-     * Whether the way works in a terminal that cannot type into the program.
+     * Whether the way works in a terminal that cannot type into the driver.
      */
     private static function worksWithoutTyping(DeliveryMethod $method): bool
     {
@@ -329,9 +329,9 @@ final readonly class StartOptions
     }
 
     /**
-     * A program as an option: its key and its name.
+     * A driver as an option: its key and its name.
      */
-    private static function programOption(AccountProvider $provider): TerminalMenuItemData
+    private static function driverOption(AccountProvider $provider): TerminalMenuItemData
     {
         return TerminalMenuItemData::of($provider->key(), $provider->label());
     }
@@ -364,7 +364,7 @@ final readonly class StartOptions
     }
 
     /**
-     * A way to reach the program as an option: its key and its name.
+     * A way to reach the driver as an option: its key and its name.
      */
     private static function deliveryMethodOption(DeliveryMethod $deliveryMethod): TerminalMenuItemData
     {

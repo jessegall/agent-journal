@@ -59,12 +59,12 @@ final class RunningConversationsMenu extends TerminalMenu
     }
 
     /**
-     * The row of one running conversation: its program, and when it started at its right edge.
+     * The row of one running conversation: its driver, and when it started at its right edge.
      */
     private function conversationItem(): TerminalMenuItemData
     {
         $started = __('terminals.menus.running_conversations.started', ['time' => '{row.started}']);
 
-        return TerminalMenuItemData::of('{row.key}', '{row.program}')->withDetail($started);
+        return TerminalMenuItemData::of('{row.key}', '{row.driver}')->withDetail($started);
     }
 }

@@ -17,7 +17,7 @@ CHATS_SCREEN=/terminal/menus/v1/chats
 FILES_SCREEN='/terminal/menus/v1/project-files?alone=yes'
 
 main() {
-    local origin key program token session given_model given_effort values start chosen address reply status
+    local origin key driver token session given_model given_effort values start chosen address reply status
     local JOURNAL_ORIGIN JOURNAL_SCREEN_KEY
     origin=$(cat "$JOURNAL_SERVER_FOLDER/origin")
     # The journal's screens a choice leads to are read from here, with the folder's key.
@@ -44,21 +44,21 @@ main() {
     print_old_link_notice
     wait_for_journal "$origin"
     renew_client "$origin" "$key" "$@"
-    program=
+    driver=
     case "${1:-}" in
         '' | -* | resume) ;;
-        *) program=$1 && shift ;;
+        *) driver=$1 && shift ;;
     esac
     if is_continuation "$@"; then
-        continue_latest_chat "$origin" "$key" "$program" "$@"
+        continue_latest_chat "$origin" "$key" "$driver" "$@"
     fi
     given_model=$(read_argument --model "$@")
     given_effort=$(read_argument --effort "$@")
-    address=$(start_address "$program" "$given_model" "$given_effort" '' "$(skip_given "$@")" "$(default_name)" "$(git_given)")
+    address=$(start_address "$driver" "$given_model" "$given_effort" '' "$(skip_given "$@")" "$(default_name)" "$(git_given)")
     if has_menu_terminal; then
         chosen=$(run_held_menu show_start_screen "$origin" "$key" "$address") || exit $?
     else
-        chosen=$(read_start_values "$origin" "$key" "$address" "$program" "$given_model" "$given_effort") || exit $?
+        chosen=$(read_start_values "$origin" "$key" "$address" "$driver" "$given_model" "$given_effort") || exit $?
     fi
     refuse_shared_connection
     offer_leftover_logins_removal
@@ -66,7 +66,7 @@ main() {
     while :; do
         session=$(start_value "$chosen" session)
         if [ -n "$session" ]; then
-            start_program "$origin" "$chosen" "$(start_value "$chosen" token)" "$@"
+            start_driver "$origin" "$chosen" "$(start_value "$chosen" token)" "$@"
         fi
         values=$(build_chat_values "$chosen") || exit 1
         token=$(make_secret)
@@ -76,7 +76,7 @@ main() {
     done
     values=$(printf '%s\n' "$values" "$reply" | jq -sc '.[0] + .[1]') || stop_unregistered
     open_new_chat "$values"
-    start_program "$origin" "$values" "$token" "$@"
+    start_driver "$origin" "$values" "$token" "$@"
 }
 
 # A folder linked before the client was installed runs the launcher the journal serves, which holds no repository file;
@@ -103,10 +103,10 @@ wait_for_journal() {
     rm -f -- "$values"
 }
 
-# The journal ended the chat while the program ran, such as when its agent was deleted: the disconnected screen offers to
-# reconnect, which starts the journal command again, or to go on with the program without the journal.
+# The journal ended the chat while the driver ran, such as when its agent was deleted: the disconnected screen offers to
+# reconnect, which starts the journal command again, or to go on with the driver without the journal.
 offer_reconnect() {
-    local values status=0 RECONNECT_PROGRAM=$1
+    local values status=0 RECONNECT_DRIVER=$1
     has_menu_terminal || return 0
     keep_work_folder
     values=$(mktemp) || return 0
@@ -118,12 +118,12 @@ offer_reconnect() {
     exec sh "$JOURNAL_BUNDLE/launcher.sh"
 }
 
-# Without the journal on the disconnected screen: the program starts again in the project on its own.
+# Without the journal on the disconnected screen: the driver starts again in the project on its own.
 action_work_without_journal() {
     cd "$JOURNAL_PROJECT_ROOT" || return 1
     release_menu
     remove_work_folder
-    exec "$RECONNECT_PROGRAM"
+    exec "$RECONNECT_DRIVER"
 }
 
 # The offline screen until the journal answers; ends with 1 when it is left.
@@ -134,7 +134,7 @@ offer_retry() {
 }
 
 # The start screen the journal sends for this folder, checked before it is drawn and read again while it is open; a row
-# opens its list, and Start prints the chosen program, account, model and effort as JSON. Without a user at the terminal
+# opens its list, and Start prints the chosen driver, account, model and effort as JSON. Without a user at the terminal
 # nothing is shown or printed.
 show_start_screen() {
     local origin=$1 key=$2 address=$3 folder refresher status posted START_FOLDER
@@ -242,18 +242,18 @@ action_start_transfer() {
 }
 
 # Goes on with the chat once the journal and its owner allow it; prints its values with the new run's session, its way
-# of waking the program and its token.
+# of waking the driver and its token.
 go_on_with_chat() {
     local origin=$1 key=$2 chat=$3 folder=$4
     request_continuation "$origin" "$key" "$chat" "$folder" || return 1
     wait_for_owner "$origin" "$key" "$chat" "$folder" || return 1
     jq -c --slurpfile run "$folder/run.json" --arg token "$(cat "$folder/token")" \
-        '.values + {session: $run[0].session, programLabel: $run[0].programLabel,
+        '.values + {session: $run[0].session, driverLabel: $run[0].driverLabel,
             deliveryMethod: $run[0].deliveryMethod, token: $token}' "$folder/continue.json"
 }
 
-# journal --continue or journal resume --last, with either program's spelling: the newest chat of this folder, on the
-# program named or else on the one it ran on, goes on at once without the start screen. When none can, one line says
+# journal --continue or journal resume --last, with either driver's spelling: the newest chat of this folder, on the
+# driver named or else on the one it ran on, goes on at once without the start screen. When none can, one line says
 # so and the start screen opens.
 is_continuation() {
     [ "${1:-}" = resume ] && [ "${2:-}" = --last ] && return 0
@@ -268,24 +268,24 @@ is_continuation() {
 }
 
 continue_latest_chat() {
-    local origin=$1 key=$2 program=$3 folder chat chosen=
+    local origin=$1 key=$2 driver=$3 folder chat chosen=
     shift 3
     folder=$(mktemp -d) || return 0
-    if fetch_screen "$origin" "$key" "$(build_chats_address "$program")" "$folder/screen.json" 20; then
+    if fetch_screen "$origin" "$key" "$(build_chats_address "$driver")" "$folder/screen.json" 20; then
         chat=$(jq -r '[.sections[] | select(.type == "list") | .items[]][0].key // ""' "$folder/screen.json")
         [ -z "$chat" ] || chosen=$(go_on_with_chat "$origin" "$key" "$chat" "$folder") || chosen=
     fi
     rm -rf -- "$folder"
     if [ -n "$chosen" ]; then
         refuse_shared_connection
-        start_program "$origin" "$chosen" "$(start_value "$chosen" token)" "$@"
+        start_driver "$origin" "$chosen" "$(start_value "$chosen" token)" "$@"
     fi
     print_text launcher.nothing_to_continue >&2
 }
 
-# The address of the folder's chats, only those of the program when one is named.
+# The address of the folder's chats, only those of the driver when one is named.
 build_chats_address() {
-    printf '%s\n' "$CHATS_SCREEN" | jq -rR --arg program "$1" --arg model '' --arg effort '' --arg notice '' \
+    printf '%s\n' "$CHATS_SCREEN" | jq -rR --arg driver "$1" --arg model '' --arg effort '' --arg notice '' \
         -f "$JOURNAL_BUNDLE/screen-address.jq"
 }
 
@@ -353,7 +353,7 @@ show_refusal() {
 # The start screen's address with what was named on the command line, so it opens with that chosen, and with the notice
 # it shows, such as a chat that could not be registered.
 start_address() {
-    printf '%s\n' "$START_SCREEN" | jq -rR --arg program "$1" --arg model "$2" --arg effort "$3" --arg notice "$4" \
+    printf '%s\n' "$START_SCREEN" | jq -rR --arg driver "$1" --arg model "$2" --arg effort "$3" --arg notice "$4" \
         --arg skip "${5:-}" --arg name "${6:-}" --arg git "${7:-}" -f "$JOURNAL_BUNDLE/screen-address.jq"
 }
 
@@ -368,7 +368,7 @@ git_given() {
     printf 'yes'
 }
 
-# on when a flag that skips the program's permission questions was typed, in the spelling of any program.
+# on when a flag that skips the driver's permission questions was typed, in the spelling of any driver.
 skip_given() {
     local argument
     for argument in "$@"; do
@@ -380,7 +380,7 @@ skip_given() {
     done
 }
 
-# Whether the argument is a program's flag that skips its permission questions, as the bundle's list names them.
+# Whether the argument is a driver's flag that skips its permission questions, as the bundle's list names them.
 is_skip_flag() {
     grep -qxF -e "$1" "$JOURNAL_BUNDLE/skip-flags"
 }
@@ -522,18 +522,18 @@ reach_failure() {
     fi
 }
 
-# What the start screen would start with, for a start without a user at the terminal; a program the journal does not
+# What the start screen would start with, for a start without a user at the terminal; a driver the journal does not
 # offer starts nothing.
 read_start_values() {
-    local origin=$1 key=$2 address=$3 program=$4 model=$5 effort=$6 file status=0 values
+    local origin=$1 key=$2 address=$3 driver=$4 model=$5 effort=$6 file status=0 values
     require_safe_origin "$origin"
     file=$(mktemp) || return 1
     fetch_screen "$origin" "$key" "$address" "$file" 20 || status=$?
     values=$(jq -c '.values' "$file" 2> /dev/null) || values=
     rm -f -- "$file"
     [ "$status" = 0 ] || stop_for_first_screen "$status"
-    if [ -n "$program" ] && [ "$(start_value "$values" program)" != "$program" ]; then
-        print_text launcher.no_program program "$program" >&2
+    if [ -n "$driver" ] && [ "$(start_value "$values" driver)" != "$driver" ]; then
+        print_text launcher.no_driver driver "$driver" >&2
         return 2
     fi
     # Without a screen nothing else is chosen, so the model and effort given on the command line are used as they are.
@@ -573,7 +573,7 @@ sha256_of() {
     fi
 }
 
-# Registers the chat with its values and prints its session, its program's name and its page; the folder key reaches curl on its standard input, and the
+# Registers the chat with its values and prints its session, its driver's name and its page; the folder key reaches curl on its standard input, and the
 # journal keeps only the token's digest. The same start code gives back the one chat.
 register_chat() {
     local origin=$1 key=$2 token=$3 start=$4 values=$5 digest terminal reply
@@ -586,7 +586,7 @@ register_chat() {
         --data-urlencode "token_digest=$digest" --data-urlencode "start=$start" \
         --header "Journal-Typing: $(print_typing_support)" --header 'Accept: application/json' "$origin/terminal/sessions") \
         || return 1
-    printf '%s' "$reply" | jq -ec 'select(.session | type == "string" and test("^[0-9a-z]+$")) | {session, programLabel, deliveryMethod, chatAddress}'
+    printf '%s' "$reply" | jq -ec 'select(.session | type == "string" and test("^[0-9a-z]+$")) | {session, driverLabel, deliveryMethod, chatAddress}'
 }
 
 stop_unregistered() {
@@ -594,26 +594,26 @@ stop_unregistered() {
     exit 1
 }
 
-# Starts the program of a registered chat in its own folder, with its model and effort and its run's token.
-start_program() {
-    local origin=$1 values=$2 token=$3 program config JOURNAL_PROJECT_ROOT=$JOURNAL_PROJECT_ROOT
+# Starts the driver of a registered chat in its own folder, with its model and effort and its run's token.
+start_driver() {
+    local origin=$1 values=$2 token=$3 driver config JOURNAL_PROJECT_ROOT=$JOURNAL_PROJECT_ROOT
     shift 3
     JOURNAL_PROJECT_ROOT=$(prepare_chat_folder "$values") || stop_copy_failed
     export JOURNAL_PROJECT_ROOT
     cd "$JOURNAL_PROJECT_ROOT" || stop_copy_failed
-    program=$(start_value "$values" program)
-    case "$program" in
-        '' | *[!0-9a-z-]*) program=none ;;
+    driver=$(start_value "$values" driver)
+    case "$driver" in
+        '' | *[!0-9a-z-]*) driver=none ;;
     esac
-    if [ ! -f "$JOURNAL_BUNDLE/lib/programs/$program.sh" ]; then
-        print_text launcher.program_unknown >&2
+    if [ ! -f "$JOURNAL_BUNDLE/lib/drivers/$driver.sh" ]; then
+        print_text launcher.driver_unknown >&2
         exit 1
     fi
-    . "$JOURNAL_BUNDLE/lib/programs/$program.sh"
+    . "$JOURNAL_BUNDLE/lib/drivers/$driver.sh"
     config=$(write_chat_config "$origin" "$(start_value "$values" session)") || stop_unconfigured
-    remember_run "$config" "$token" "$(start_value "$values" programLabel)"
+    remember_run "$config" "$token" "$(start_value "$values" driverLabel)"
     start_value "$values" deliveryMethod > "$config/delivery-method"
-    run_program "$program" "$config" "$token" "$(start_value "$values" model)" "$(start_value "$values" effort)" \
+    run_driver "$driver" "$config" "$token" "$(start_value "$values" model)" "$(start_value "$values" effort)" \
         "$(start_value "$values" skipFlag)" "$@"
 }
 
@@ -659,7 +659,7 @@ write_chat_config() (
     mkdir "$config" || return 1
     # The archive keeps no file modes, so the segment wrapper the rewritten shell lines run is made runnable here.
     chmod 0755 "$JOURNAL_BUNDLE/bin/journal-command-executor" || return 1
-    prepare_program "$config" "$origin" || return 1
+    prepare_driver "$config" "$origin" || return 1
     printf '%s\n' "$config"
 )
 
@@ -673,8 +673,8 @@ stop_unconfigured() {
     exit 1
 }
 
-run_program() {
-    local program=$1 config=$2 model=$4 effort=$5 skip_flag=$6 remaining argument status first
+run_driver() {
+    local driver=$1 config=$2 model=$4 effort=$5 skip_flag=$6 remaining argument status first
     local JOURNAL_TOKEN JOURNAL_ORIGIN_FILE JOURNAL_CONTEXT_USAGE_READER
     JOURNAL_TOKEN=$3
     JOURNAL_ORIGIN_FILE="$JOURNAL_SERVER_FOLDER/origin"
@@ -718,11 +718,11 @@ run_program() {
         esac
     done
 
-    # The start screen's switch decides, and the program gets its own spelling of the flag once.
+    # The start screen's switch decides, and the driver gets its own spelling of the flag once.
     [ -z "$skip_flag" ] || set -- "$skip_flag" "$@"
     cd "$JOURNAL_PROJECT_ROOT" || stop_unconfigured
     remove_work_folder
-    # Ctrl-C belongs to the program; a closed terminal or a stop still ends the chat's run.
+    # Ctrl-C belongs to the driver; a closed terminal or a stop still ends the chat's run.
     trap ':' INT
     trap 'forget_run "$config"; end_chat_run; exit 129' HUP TERM
     run_provider "$config" "$model" "$effort" "$@"
@@ -731,7 +731,7 @@ run_program() {
     end_chat_run
     if [ -e "$config/disconnected" ]; then
         rm -f -- "$config/disconnected"
-        offer_reconnect "$program"
+        offer_reconnect "$driver"
     fi
     exit "$status"
 }
@@ -741,8 +741,8 @@ run_program() {
 remember_run() (
     umask 077
     printf '%s' "$2" > "$1/token"
-    jq -n --arg folder "$JOURNAL_PROJECT_ROOT" --argjson pid "$$" --arg program "$3" --arg started "$(date '+%H:%M')" \
-        '{folder: $folder, pid: $pid, program: $program, started: $started}' > "$1/running.json"
+    jq -n --arg folder "$JOURNAL_PROJECT_ROOT" --argjson pid "$$" --arg driver "$3" --arg started "$(date '+%H:%M')" \
+        '{folder: $folder, pid: $pid, driver: $driver, started: $started}' > "$1/running.json"
 )
 
 forget_run() {
@@ -794,12 +794,12 @@ choose_running_chat() {
 write_running_chats() {
     local config
     for config in $1; do
-        jq -c --arg key "$config" '{key: $key, program, started}' "$config/running.json"
+        jq -c --arg key "$config" '{key: $key, driver, started}' "$config/running.json"
     done | jq -s --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" '{project: $project, running: .}' > "$2/values.json" &&
         cp "$JOURNAL_BUNDLE/offline/running-conversations.json" "$2/screen.json"
 }
 
-# Runs the program where the switch key shows its settings over it: under script, which Linux and macOS both have, and
+# Runs the driver where the switch key shows its settings over it: under script, which Linux and macOS both have, and
 # plainly where it is missing, switching is off or no user is at the terminal.
 run_shown() {
     local JOURNAL_SWITCH_KEY

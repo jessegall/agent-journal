@@ -35,7 +35,7 @@ final class CountedDelivery
     }
 
     /**
-     * Keeps that the program refused the prompt.
+     * Keeps that the driver refused the prompt.
      */
     private function refused(): void
     {

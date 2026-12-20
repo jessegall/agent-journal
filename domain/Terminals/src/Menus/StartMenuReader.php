@@ -25,8 +25,8 @@ use Domain\Terminals\Enums\StartNotice;
 use Illuminate\Container\Attributes\Config;
 
 /**
- * Reads the start screen of a linked folder's project and the lists its items are chosen from: the programs the providers
- * offer, the owner's accounts for the program, and the program's models and efforts. A choice that is no longer offered
+ * Reads the start screen of a linked folder's project and the lists its items are chosen from: the drivers the providers
+ * offer, the owner's accounts for the driver, and the driver's models and efforts. A choice that is no longer offered
  * is replaced by the first one that is.
  */
 final readonly class StartMenuReader
@@ -43,7 +43,7 @@ final readonly class StartMenuReader
      */
     public function optionsFor(ProjectContract $project, StartSelection $selection): StartOptions
     {
-        $provider = $this->providerOf($selection->program);
+        $provider = $this->providerOf($selection->driver);
         $held = Account::query()->heldFor($provider)->newestFirst()->get()->all();
         $local = Account::query()->localOf($project->actorId, $provider)->option();
 
@@ -122,22 +122,22 @@ final readonly class StartMenuReader
     }
 
     /**
-     * The provider of the program's key, or the first provider when none was chosen or no provider has it.
+     * The provider of the driver's key, or the first provider when none was chosen or no provider has it.
      *
-     * @param  Option<string>  $program
+     * @param  Option<string>  $driver
      * @return AccountProvider
      */
-    public function providerOf(Option $program = new None()): AccountProvider
+    public function providerOf(Option $driver = new None()): AccountProvider
     {
-        $offered = $program->filter($this->isOfferedProgram(...));
+        $offered = $driver->filter($this->isOfferedDriver(...));
 
         return $offered->map($this->providers->of(...))->getOrCall($this->firstProvider(...));
     }
 
     /**
-     * Whether a provider has the program's key.
+     * Whether a provider has the driver's key.
      */
-    private function isOfferedProgram(string $key): bool
+    private function isOfferedDriver(string $key): bool
     {
         return in_array($key, $this->providers->keys(), true);
     }
@@ -151,7 +151,7 @@ final readonly class StartMenuReader
     }
 
     /**
-     * The item of the terminal settings with the way a waiting message reaches the program.
+     * The item of the terminal settings with the way a waiting message reaches the driver.
      */
     public function wakeItemOf(
         StartOptions $options,
@@ -185,10 +185,10 @@ final readonly class StartMenuReader
 
         return [
             TerminalMenuItemData::choosing(
-                'program',
-                __('terminals.menus.start.program'),
+                'driver',
+                __('terminals.menus.start.driver'),
                 $options->provider->label(),
-                MenuAction::postChoice($address, $screen, 'program'),
+                MenuAction::postChoice($address, $screen, 'driver'),
             ),
             ...self::chosenItem('account', __('terminals.menus.start.account'), $address, $screen, $account),
             ...self::chosenItem('model', __('terminals.menus.start.model'), $address, $screen, $shown->model),
@@ -295,7 +295,7 @@ final readonly class StartMenuReader
     }
 
     /**
-     * The item that says whether the program requires permission for each tool, for a program that can skip them.
+     * The item that says whether the driver requires permission for each tool, for a driver that can skip them.
      *
      * @param  StartOptions  $options
      * @param  string  $address
@@ -311,7 +311,7 @@ final readonly class StartMenuReader
     }
 
     /**
-     * The item of the start screen that says whether the program requires permission for each tool.
+     * The item of the start screen that says whether the driver requires permission for each tool.
      */
     private static function skipItemOf(StartOptions $options, string $address): TerminalMenuItemData
     {
@@ -326,7 +326,7 @@ final readonly class StartMenuReader
     private static function headingOf(string $item): string
     {
         return match ($item) {
-            'program' => __('terminals.menus.choice.program.title'),
+            'driver' => __('terminals.menus.choice.driver.title'),
             'account' => __('terminals.menus.choice.account.title'),
             'model' => __('terminals.menus.choice.model.title'),
             'wake' => __('terminals.menus.choice.wake.title'),
@@ -342,7 +342,7 @@ final readonly class StartMenuReader
     private static function hintOf(string $item): string
     {
         return match ($item) {
-            'program' => __('terminals.menus.choice.program.hint'),
+            'driver' => __('terminals.menus.choice.driver.hint'),
             'account' => __('terminals.menus.choice.account.hint'),
             'model' => __('terminals.menus.choice.model.hint'),
             'wake' => __('terminals.menus.choice.wake.hint'),
@@ -358,7 +358,7 @@ final readonly class StartMenuReader
     private static function goneTitleOf(string $item): string
     {
         return match ($item) {
-            'program' => __('terminals.menus.start.gone.program'),
+            'driver' => __('terminals.menus.start.gone.driver'),
             'account' => __('terminals.menus.start.gone.account'),
             default => __('terminals.menus.start.gone.model'),
         };

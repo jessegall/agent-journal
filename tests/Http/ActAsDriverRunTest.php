@@ -33,7 +33,7 @@ final class ActAsDriverRunTest extends EngineTestCase
             ->assertJsonPath('result.tools.0.name', is_string(?));
     }
 
-    public function test_each_address_of_a_program_takes_only_the_token_of_an_open_run(): void
+    public function test_each_address_of_a_driver_takes_only_the_token_of_an_open_run(): void
     {
         $this->withExceptionHandling();
 
@@ -59,7 +59,7 @@ final class ActAsDriverRunTest extends EngineTestCase
         }
     }
 
-    public function test_a_run_is_refused_at_the_address_of_another_program(): void
+    public function test_a_run_is_refused_at_the_address_of_another_driver(): void
     {
         $this->withExceptionHandling();
         $this->dispatch(new CreateDriverRunCommand($this->actor()->actorId(), '01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));

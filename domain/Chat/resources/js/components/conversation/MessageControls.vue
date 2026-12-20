@@ -8,8 +8,8 @@ import MessageTicks from "./MessageTicks.vue";
 import type { ChatConversationData, ChatEntryData } from "@generated/types/chat";
 
 /**
- * The line under a message with what can be done with it, its menu, its time and the ticks of your own. It always takes
- * its room, and shows while the pointer or the focus is on the message, or all the time when it is asked to.
+ * The line under a message with what can be done with it, its menu, its time and, for the viewer's own message, its
+ * ticks. The time comes first under another actor's message and last under the viewer's own. It always takes its room, and shows while the pointer or the focus is on the message, or all the time when it is asked to.
  */
 
 // ----------[ Types ]----------
@@ -74,7 +74,13 @@ function choose(control: MenuItemData): void {
                 />
             </template>
             <ItemMenuButton :mark="menuMark" :subject="message.author.name" />
-            <span class="px-1.5 text-meta whitespace-nowrap text-text-3 tabular-nums" data-chat-time>{{ time }}</span>
+            <span
+                class="text-meta whitespace-nowrap text-text-3 tabular-nums"
+                :class="message.isByViewer ? 'px-1.5' : 'order-first pr-1.5 pl-1'"
+                data-chat-time
+            >
+                {{ time }}
+            </span>
             <template v-if="message.isByViewer">
                 <MessageTicks :delivery="message.delivery" />
             </template>

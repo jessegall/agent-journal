@@ -54,7 +54,7 @@ final class LeftoverLoginsScriptTest extends EngineTestCase
         $this->assertDirectoryExists("{$docker->home}/project/.journal/server/chat-1");
     }
 
-    public function test_a_folder_with_the_login_file_of_any_program_is_listed(): void
+    public function test_a_folder_with_the_login_file_of_any_driver_is_listed(): void
     {
         foreach ($this->app->make(AccountProviderRegistry::class)->all() as $provider) {
             $docker = $this->worldWithOldLogin($provider->loginFile());

@@ -17,7 +17,7 @@ final readonly class AgentContainer
     public function __construct(private string $actorId) {}
 
     /**
-     * The name the program of the agent's running turn is stopped by, beside the processes the agent started.
+     * The name the driver of the agent's running turn is stopped by, beside the processes the agent started.
      */
     public const string TURN_PROCESS = 'turn';
 

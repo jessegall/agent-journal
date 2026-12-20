@@ -46,11 +46,11 @@ leave_out_private() {
             /.journal/* | */.git/*) continue ;;
         esac
         printf '%s\t%s\n' "$state" "$path"
-    done | leave_out_program_files
+    done | leave_out_driver_files
 }
 
 # Leaves out each path whose file name is one of PRIVATE_FILES, in any folder.
-leave_out_program_files() {
+leave_out_driver_files() {
     local names
     names=$(printf '%s\n' "${PRIVATE_FILES:-}" | grep -v '^$' | sed 's#[]\\/.*^$|+?(){}[]#\\&#g' | paste -sd '|' -)
     if [ -z "$names" ]; then

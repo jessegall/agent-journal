@@ -18,9 +18,9 @@ interface ProfileContract extends ApiRecord
     public string $name { get; }
 
     /**
-     * The program its agents run.
+     * The driver its agents run.
      */
-    public AccountProvider $program { get; }
+    public AccountProvider $driver { get; }
 
     /**
      * The model its agents run.

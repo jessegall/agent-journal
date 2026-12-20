@@ -18,7 +18,7 @@ use Domain\Terminals\Data\CreateTerminalChatData;
 use Domain\Terminals\Data\TerminalAgentData;
 
 /**
- * Creates the chat of a terminal on the user's machine: its agent on the account chosen for its program, or else on the
+ * Creates the chat of a terminal on the user's machine: its agent on the account chosen for its driver, or else on the
  * user's local account, working in a project, the inbox of the user and the agent, and the driver run it reports to. The
  * local account is made with the given id when the user has none yet; the same start code gives back the chat made before.
  *

@@ -70,7 +70,7 @@ final class ClientFilesFileTest extends EngineTestCase
         parent::tearDown();
     }
 
-    public function test_the_journal_command_runs_the_installed_client_registers_the_chat_and_starts_the_program(): void
+    public function test_the_journal_command_runs_the_installed_client_registers_the_chat_and_starts_the_driver(): void
     {
         $home = sys_get_temp_dir().'/terminal-'.Str::random(8);
         $project = "{$home}/project";
@@ -91,7 +91,7 @@ final class ClientFilesFileTest extends EngineTestCase
             $report['fields']['skip'],
         ]);
 
-        $ran = explode("\n", trim(File::get("{$home}/program-ran")));
+        $ran = explode("\n", trim(File::get("{$home}/driver-ran")));
 
         $this->assertContains('sonnet', $ran);
         $this->assertContains("config={$server}/chats/01kterminalchat", $ran);
@@ -113,7 +113,7 @@ final class ClientFilesFileTest extends EngineTestCase
         $this->assertSame('http://journal.test/chats/01kterminalchat', trim(File::get("{$home}/opened")));
     }
 
-    public function test_a_program_and_options_on_the_command_line_start_without_a_screen(): void
+    public function test_a_driver_and_options_on_the_command_line_start_without_a_screen(): void
     {
         $home = sys_get_temp_dir().'/terminal-'.Str::random(8);
 
@@ -125,10 +125,10 @@ final class ClientFilesFileTest extends EngineTestCase
 
         $this->assertSame('codex', $fields['command']);
         $this->assertSame('gpt-6.1-terra', $fields['model']);
-        $this->assertFileExists("{$home}/program-ran");
+        $this->assertFileExists("{$home}/driver-ran");
     }
 
-    public function test_an_unknown_program_starts_nothing(): void
+    public function test_an_unknown_driver_starts_nothing(): void
     {
         $home = sys_get_temp_dir().'/terminal-'.Str::random(8);
 
@@ -139,7 +139,7 @@ final class ClientFilesFileTest extends EngineTestCase
         $this->assertFileDoesNotExist("{$home}/report.json");
     }
 
-    public function test_typing_journal_in_a_program_never_reaches_the_journal_or_the_model(): void
+    public function test_typing_journal_in_a_driver_never_reaches_the_journal_or_the_model(): void
     {
         $hook = base_path('app/Drivers/resources/journal-hook.sh');
         $prompt = json_encode(['prompt' => '/journal'], JSON_THROW_ON_ERROR);
@@ -210,7 +210,7 @@ final class ClientFilesFileTest extends EngineTestCase
         $this->assertFileDoesNotExist("{$home}/claude-ran");
     }
 
-    public function test_the_display_ends_with_the_program_also_when_no_key_is_pressed(): void
+    public function test_the_display_ends_with_the_driver_also_when_no_key_is_pressed(): void
     {
         $result = $this->runBehindDisplay('none');
 
@@ -219,7 +219,7 @@ final class ClientFilesFileTest extends EngineTestCase
         $this->assertStringNotContainsString("\033[?1049l", $result->output());
     }
 
-    public function test_what_a_program_writes_behind_the_settings_shows_once_they_are_left(): void
+    public function test_what_a_driver_writes_behind_the_settings_shows_once_they_are_left(): void
     {
         $result = $this->runBehindDisplay('switch');
         $afterSettings = Str::after($result->output(), 'left');
@@ -265,7 +265,7 @@ final class ClientFilesFileTest extends EngineTestCase
         $this->assertTrue($requested);
     }
 
-    public function test_a_paste_that_holds_the_bytes_of_the_switch_key_goes_to_the_program_whole(): void
+    public function test_a_paste_that_holds_the_bytes_of_the_switch_key_goes_to_the_driver_whole(): void
     {
         $result = $this->runBehindDisplay('paste');
 
@@ -274,7 +274,7 @@ final class ClientFilesFileTest extends EngineTestCase
         $this->assertStringNotContainsString('settings', $result->output());
     }
 
-    public function test_the_text_typed_around_the_switch_key_reaches_the_program(): void
+    public function test_the_text_typed_around_the_switch_key_reaches_the_driver(): void
     {
         $result = $this->runBehindDisplay('around');
 
@@ -329,7 +329,7 @@ final class ClientFilesFileTest extends EngineTestCase
             '{"jsonrpc":"2.0","id":2,"method":"tools/list"}',
         ])."\n");
 
-        $channel = base_path('resources/terminal-programs/claude/journal-channel.sh');
+        $channel = base_path('resources/terminal-drivers/claude/journal-channel.sh');
 
         $result = Process::timeout(20)->run([
             'sh',
@@ -402,7 +402,7 @@ final class ClientFilesFileTest extends EngineTestCase
     }
 
     /**
-     * Runs a program behind the terminal display with the keys none, switch, paste, around, typing or editing, and gives what the terminal showed.
+     * Runs a driver behind the terminal display with the keys none, switch, paste, around, typing or editing, and gives what the terminal showed.
      */
     private function runBehindDisplay(string $keys): ProcessResult
     {
@@ -419,7 +419,7 @@ final class ClientFilesFileTest extends EngineTestCase
                 'KEYS' => $keys,
                 'JOURNAL_SWITCH_KEY' => 'F12',
             ])
-            ->run(['sh', "{$fixtures}/run.sh", $client, "{$fixtures}/program.sh"]);
+            ->run(['sh', "{$fixtures}/run.sh", $client, "{$fixtures}/driver.sh"]);
 
         File::deleteDirectory($folder);
 
@@ -451,10 +451,10 @@ final class ClientFilesFileTest extends EngineTestCase
         File::copy(base_path('domain/Projects/resources/host-scripts/journal-stub.sh'), "{$project}/.journal/journal");
         File::ensureDirectoryExists("{$home}/bin");
 
-        $program = "#!/bin/sh\nprintf '%s\\n' \"\$@\" \"config=\$CLAUDE_CONFIG_DIR\" \"folder=\$PWD\" \"token=\$JOURNAL_TOKEN\" > \"\$HOME/program-ran\"\n";
+        $driver = "#!/bin/sh\nprintf '%s\\n' \"\$@\" \"config=\$CLAUDE_CONFIG_DIR\" \"folder=\$PWD\" \"token=\$JOURNAL_TOKEN\" > \"\$HOME/driver-ran\"\n";
 
         foreach (['claude', 'codex'] as $command) {
-            File::put("{$home}/bin/{$command}", $program);
+            File::put("{$home}/bin/{$command}", $driver);
 
             chmod("{$home}/bin/{$command}", 0755);
         }
@@ -497,11 +497,11 @@ final class ClientFilesFileTest extends EngineTestCase
     }
 
     /**
-     * Runs the waiter beside the program against a mock journal that names the way once, with a codex that writes what
+     * Runs the waiter beside the driver against a mock journal that names the way once, with a codex that writes what
      * it was asked into codex.log of the waiter's folder, and with a display folder beside it when it runs behind one.
      */
     private function runWaiter(
-        string $program,
+        string $driver,
         string $deliveryMethod,
         bool $isChannelOpen = false,
         bool $isBehindDisplay = false,
@@ -547,8 +547,8 @@ final class ClientFilesFileTest extends EngineTestCase
         try {
             return Process::timeout(20)->env($environment)->run([
                 'sh',
-                $this->waiterIn($folder, $program),
-                $program,
+                $this->waiterIn($folder, $driver),
+                $driver,
                 $folder,
             ]);
         } finally {

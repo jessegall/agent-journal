@@ -8,7 +8,7 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Codex\ExecDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Contracts\Driver;
-use App\Engine\Drivers\Data\ProgramImageData;
+use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
@@ -39,7 +39,7 @@ final class RecordAgentSessionTest extends EngineTestCase
             $session->version,
         ]);
 
-        $this->assertSame($this->receipt()->toArray(), $session->program_image->get()->toArray());
+        $this->assertSame($this->receipt()->toArray(), $session->driver_image->get()->toArray());
     }
 
     public function test_a_newer_session_of_the_same_agent_and_driver_replaces_the_older_one_one_version_up(): void
@@ -64,7 +64,7 @@ final class RecordAgentSessionTest extends EngineTestCase
         $this->dispatch(new EndDriverRunCommand($runId));
         $this->dispatch(new RecordAgentSessionCommand($actor->actorId(), StreamJsonDriver::class, 'after-end', $runId));
 
-        $this->assertTrue(AgentSession::query()->firstOrFail()->program_image->isEmpty());
+        $this->assertTrue(AgentSession::query()->firstOrFail()->driver_image->isEmpty());
 
         $othersRun = $this->runWith($other, StreamJsonDriver::class);
         $codexRun = $this->runWith($actor, ExecDriver::class);
@@ -91,7 +91,7 @@ final class RecordAgentSessionTest extends EngineTestCase
      */
     private function runWith(Actor $actor, string $driver): string
     {
-        $command = new CreateDriverRunCommand($actor->actorId(), 'session', DriverRun::hashOf(Str::random()), $driver, workingFolder: None::create(), programImage: new Some($this->receipt()));
+        $command = new CreateDriverRunCommand($actor->actorId(), 'session', DriverRun::hashOf(Str::random()), $driver, workingFolder: None::create(), driverImage: new Some($this->receipt()));
 
         return $this->dispatch($command)->id;
     }
@@ -99,9 +99,9 @@ final class RecordAgentSessionTest extends EngineTestCase
     /**
      * The receipt of an image a run ran on.
      */
-    private function receipt(): ProgramImageData
+    private function receipt(): DriverImageData
     {
-        return ProgramImageData::from([
+        return DriverImageData::from([
             'providerDigest' => 'provider-1',
             'machine' => 'machine-1',
             'platform' => 'linux/arm64',

@@ -18,7 +18,7 @@ use Override;
 final readonly class LockedFileDownloader implements LockedFileSource
 {
     /**
-     * The longest one download may take: the native program of a driver is some hundred megabytes.
+     * The longest one download may take: the native driver of a driver is some hundred megabytes.
      */
     private const int DOWNLOAD_SECONDS_LIMIT = 900;
 

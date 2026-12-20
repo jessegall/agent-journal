@@ -135,7 +135,7 @@ final class InstallScriptTest extends EngineTestCase
     {
         $docker = $this->installedDocker();
 
-        $docker->addProgram('systemctl', "#!/bin/sh\necho \"\$*\" >> \"\$HOME/systemctl-calls\"\n");
+        $docker->addExecutable('systemctl', "#!/bin/sh\necho \"\$*\" >> \"\$HOME/systemctl-calls\"\n");
 
         $run = $this->install($docker, [
             'APP_PORT' => (string) $this->freePort(),
@@ -404,7 +404,7 @@ final class InstallScriptTest extends EngineTestCase
         $this->writeOldInstallation($docker);
 
         // The keys of the new journal are made after the old one was set aside; the user stops the install there.
-        $docker->addProgram(
+        $docker->addExecutable(
             'base64',
             (string) file_get_contents(dirname(__DIR__).'/Fixtures/Install/stop-installer.sh'),
         );
@@ -440,7 +440,7 @@ final class InstallScriptTest extends EngineTestCase
         $this->writeOldInstallation($docker);
 
         // The old journal is moved aside and back, and the user stops the installer at both moves.
-        $docker->addProgram(
+        $docker->addExecutable(
             'mv',
             (string) file_get_contents(dirname(__DIR__).'/Fixtures/Install/stop-installer.sh'),
         );

@@ -93,12 +93,12 @@ final readonly class DispatchAgentHandler extends CommandHandler
     }
 
     /**
-     * Creates the subagent on the newest account of the profile's program, and puts it on the profile.
+     * Creates the subagent on the newest account of the profile's driver, and puts it on the profile.
      */
     private function startSubagent(ProfileContract $profile, DispatchAgentData $data): StartedConversationData
     {
         $account = Account::query()
-            ->heldFor($profile->program)
+            ->heldFor($profile->driver)
             ->newestFirst()
             ->option()
             ->getOrThrow(DelegationRefused::noAccount());
@@ -106,7 +106,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
         $conversation = $this->agents->startConversation(
             $account->id,
             label: $data->name,
-            driver: $profile->program->agentDriver(),
+            driver: $profile->driver->agentDriver(),
             model: $profile->model,
             effort: $profile->effort,
             name: $data->name,

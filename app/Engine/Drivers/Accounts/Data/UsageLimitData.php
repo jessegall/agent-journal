@@ -10,7 +10,7 @@ use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
 
 /**
- * One limit of an account's subscription, as its program reported it: the length of its window, how much of it is used,
+ * One limit of an account's subscription, as its driver reported it: the length of its window, how much of it is used,
  * when it starts again and when this was reported.
  */
 final class UsageLimitData extends JournalData
@@ -25,7 +25,7 @@ final class UsageLimitData extends JournalData
     ) {}
 
     /**
-     * The limit as a program reports it, its percent cut off at 100 and its end in seconds since 1970.
+     * The limit as a driver reports it, its percent cut off at 100 and its end in seconds since 1970.
      */
     public static function ofReport(int $windowMinutes, float $usedPercent, int $resetsAt): self
     {

@@ -10,7 +10,7 @@ use Domain\Scripts\Dto\SessionPayload;
 use Override;
 
 /**
- * The hook SubagentStopped: a native subagent of the agent's program stopped.
+ * The hook SubagentStopped: a native subagent of the agent's driver stopped.
  */
 final readonly class SubagentStoppedTrigger extends HookTrigger
 {

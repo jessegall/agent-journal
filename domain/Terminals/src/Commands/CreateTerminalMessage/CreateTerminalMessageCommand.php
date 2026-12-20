@@ -10,7 +10,7 @@ use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Terminals\Commands\TerminalCommand;
 
 /**
- * Writes what was typed in a terminal chat's program in its inbox, as the one who typed it, and has the others who were
+ * Writes what was typed in a terminal chat's driver in its inbox, as the one who typed it, and has the others who were
  * present read it.
  *
  * @extends TerminalCommand<MessageHeader>
@@ -22,7 +22,7 @@ final readonly class CreateTerminalMessageCommand extends TerminalCommand
      * @param  string  $writerId
      * @param  string  $inboxId
      * @param  CreateMessageData  $data
-     * @param  list<string>  $readerIds  the actors that already have the message, as they heard it in the program
+     * @param  list<string>  $readerIds  the actors that already have the message, as they heard it in the driver
      * @param  bool  $isTurnReply  whether the agent closed its turn with it
      */
     public function __construct(

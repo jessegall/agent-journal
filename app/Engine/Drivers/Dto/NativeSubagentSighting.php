@@ -9,7 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
- * What one hook payload says about a native child: its identity, its kind, the program's session and whether it started.
+ * What one hook payload says about a native child: its identity, its kind, the driver's session and whether it started.
  */
 final class NativeSubagentSighting extends JournalDto
 {
@@ -17,7 +17,7 @@ final class NativeSubagentSighting extends JournalDto
      * @param  string  $occurrence
      * @param  string  $session
      * @param  bool  $isStarted
-     * @param  Option<string>  $name  the kind of child the program named; none when it named none
+     * @param  Option<string>  $name  the kind of child the driver named; none when it named none
      */
     public function __construct(
         public readonly string $occurrence,
@@ -27,7 +27,7 @@ final class NativeSubagentSighting extends JournalDto
     ) {}
 
     /**
-     * The digest of the program's session the child ran in.
+     * The digest of the driver's session the child ran in.
      */
     public function sessionDigest(): string
     {

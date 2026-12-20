@@ -1,6 +1,6 @@
 # Claude Code, installed offline from its npm lock and the packages checked against it, with its settings already
 # written so it asks nothing on its first start: the journal's hooks and MCP server, permissions bypassed inside the
-# container, and the workspaces trusted. Its own install step only puts its native program in place.
+# container, and the workspaces trusted. Its own install step only puts its native driver in place.
 COPY npm/ /opt/provider/
 RUN cd /opt/provider \
     && for tarball in tarballs/*.tgz; do npm cache add "./$tarball" --cache ./cache --offline > /dev/null; done \
@@ -17,7 +17,7 @@ RUN install -d -o agent -g agent /home/agent/.claude
 RUN ln -s /journal/instructions/current/AGENTS.md /home/agent/.claude/CLAUDE.md \
     && ln -s /journal/instructions/current/skills /home/agent/.claude/skills
 COPY --chown=agent:agent claude.json /home/agent/.claude.json
-# The provider marks its working folder trusted through this script before the program starts.
+# The provider marks its working folder trusted through this script before the driver starts.
 COPY trust-folder.sh /usr/local/bin/journal-trust-folder
 RUN chmod 0755 /usr/local/bin/journal-trust-folder
 # Claude reports its context window only to its status line, which keeps it for the hook relay.

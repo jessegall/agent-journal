@@ -80,7 +80,7 @@ Route::post('/accounts/logins/{login}/code', SubmitAccountLoginCodeController::c
     ->name('accounts.logins.code');
 Route::post('/accounts/logins/{login}/cancel', CancelAccountLoginController::class)->middleware('auth')->name('accounts.logins.cancel');
 
-// A program calls these, with no form and no session; its text is read exactly as it was sent.
+// A driver calls these, with no form and no session; its text is read exactly as it was sent.
 Route::withoutMiddleware([PreventRequestForgery::class, TrimStrings::class, ConvertEmptyStringsToNull::class])
     ->group(function (): void {
         Route::post('/hooks/{provider}', HookController::class)->middleware(ActAsDriverRun::class)->name('hooks');

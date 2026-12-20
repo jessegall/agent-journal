@@ -18,7 +18,7 @@ final class CreateProfileToolTest extends EngineTestCase
 
         JournalServer::tool(CreateProfileTool::class, [
             'name' => 'Worker',
-            'program' => 'claude',
+            'driver' => 'claude',
             'model' => 'sonnet',
             'brief' => 'Write the code the task asks for.',
         ])->assertHasNoErrors();
@@ -26,13 +26,13 @@ final class CreateProfileToolTest extends EngineTestCase
         $this->assertDatabaseHas('profiles', ['name' => 'Worker']);
     }
 
-    public function test_a_model_of_a_different_program_is_refused(): void
+    public function test_a_model_of_a_different_driver_is_refused(): void
     {
         $this->actor();
 
         JournalServer::tool(CreateProfileTool::class, [
             'name' => 'Worker',
-            'program' => 'codex',
+            'driver' => 'codex',
             'model' => 'sonnet',
             'brief' => 'Write the code the task asks for.',
         ])->assertHasErrors();

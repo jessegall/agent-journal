@@ -15,7 +15,7 @@ final readonly class DeleteAccountHandler extends CommandHandler
     public function __construct(private LoginFileWriter $logins) {}
 
     /**
-     * Deletes the account, and erases its login so no program can use it any more.
+     * Deletes the account, and erases its login so no driver can use it any more.
      */
     public function handle(DeleteAccountCommand $command, Account $account): void
     {

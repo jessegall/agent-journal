@@ -11,7 +11,7 @@ use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\Builders\ImageChangeBuilder;
 use App\Engine\Sessions\Dto\Builders\ImageChangeBuilding;
 use App\Engine\Sessions\Enums\ImageOperation;
-use App\Engine\Sessions\Resources\ProgramImageResource;
+use App\Engine\Sessions\Resources\DriverImageResource;
 use Carbon\CarbonImmutable;
 
 /**
@@ -53,7 +53,7 @@ final class ImageChange extends JournalDto
     /**
      * The change that holds the image for the use until the time.
      */
-    public static function holdOf(ProgramImageResource $image, string $useKey, CarbonImmutable $expiresAt): self
+    public static function holdOf(DriverImageResource $image, string $useKey, CarbonImmutable $expiresAt): self
     {
         return self::changeTo($image, ImageOperation::Hold)->useKey($useKey)->expiresAt($expiresAt)->build();
     }
@@ -61,7 +61,7 @@ final class ImageChange extends JournalDto
     /**
      * The change that retires the image.
      */
-    public static function retirementOf(ProgramImageResource $image): self
+    public static function retirementOf(DriverImageResource $image): self
     {
         return self::changeTo($image, ImageOperation::Retire)->build();
     }
@@ -69,7 +69,7 @@ final class ImageChange extends JournalDto
     /**
      * The change that records that Docker holds the image's tag no more.
      */
-    public static function removalOf(ProgramImageResource $image): self
+    public static function removalOf(DriverImageResource $image): self
     {
         return self::changeTo($image, ImageOperation::StampRemoval)->build();
     }
@@ -77,7 +77,7 @@ final class ImageChange extends JournalDto
     /**
      * The builder of a change to the image, at once unless it is given a later time.
      */
-    private static function changeTo(ProgramImageResource $image, ImageOperation $operation): ImageChangeBuilding
+    private static function changeTo(DriverImageResource $image, ImageOperation $operation): ImageChangeBuilding
     {
         return self::builder()
             ->operation($operation)

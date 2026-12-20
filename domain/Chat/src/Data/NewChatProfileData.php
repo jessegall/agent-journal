@@ -9,7 +9,7 @@ use Domain\Profiles\Contracts\ProfileContract;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * A profile a new chat may start from: its name, and the program, model and effort it names.
+ * A profile a new chat may start from: its name, and the driver, model and effort it names.
  */
 #[TypeScript]
 final class NewChatProfileData extends JournalData
@@ -17,7 +17,7 @@ final class NewChatProfileData extends JournalData
     public function __construct(
         public readonly string $value,
         public readonly string $label,
-        public readonly string $program,
+        public readonly string $driver,
         public readonly string $model,
         public readonly string $effort,
     ) {}
@@ -27,6 +27,6 @@ final class NewChatProfileData extends JournalData
      */
     public static function fromProfile(ProfileContract $profile): self
     {
-        return new self($profile->id, $profile->name, $profile->program->key(), $profile->model, $profile->effort);
+        return new self($profile->id, $profile->name, $profile->driver->key(), $profile->model, $profile->effort);
     }
 }

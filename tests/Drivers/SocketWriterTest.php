@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Drivers;
 
-use App\Drivers\Contracts\ProgramSocket;
-use App\Drivers\Exceptions\ProgramUnreachable;
+use App\Drivers\Contracts\DriverSocket;
+use App\Drivers\Exceptions\DriverUnreachable;
 use App\Drivers\SocketTerminal;
 use App\Drivers\SocketWriter;
 use App\Engine\Testing\Attributes\EngineTest;
@@ -22,7 +22,7 @@ final class SocketWriterTest extends EngineTestCase
     private const int PROMPT_REPEATS = 130_000;
 
     /**
-     * What the program read so far.
+     * What the driver read so far.
      */
     private string $read = '';
 
@@ -44,7 +44,7 @@ final class SocketWriterTest extends EngineTestCase
     {
         [$writing, $reading] = $this->socketPair();
 
-        $this->expectExceptionObject(ProgramUnreachable::writeFailed());
+        $this->expectExceptionObject(DriverUnreachable::writeFailed());
 
         new SocketTerminal($this->socketOn($writing))->type(str_repeat('Run the tests. ', self::PROMPT_REPEATS));
 
@@ -53,7 +53,7 @@ final class SocketWriterTest extends EngineTestCase
 
     public function test_the_end_of_the_input_is_refused_on_what_is_no_open_socket(): void
     {
-        $this->expectExceptionObject(ProgramUnreachable::writeFailed());
+        $this->expectExceptionObject(DriverUnreachable::writeFailed());
 
         new SocketWriter($this->socketOn(fopen('php://memory', 'w')))->end();
     }
@@ -84,15 +84,15 @@ final class SocketWriterTest extends EngineTestCase
     }
 
     /**
-     * The program's socket on the stream, which first does the work each time it is asked for the stream.
+     * The driver's socket on the stream, which first does the work each time it is asked for the stream.
      *
      * @param  resource  $stream
      * @param  Closure(): void  $work
-     * @return ProgramSocket
+     * @return DriverSocket
      */
-    private function socketOn($stream, Closure $work = static function (): void {}): ProgramSocket
+    private function socketOn($stream, Closure $work = static function (): void {}): DriverSocket
     {
-        return new readonly class($stream, $work) implements ProgramSocket
+        return new readonly class($stream, $work) implements DriverSocket
         {
             /**
              * @param  resource  $stream

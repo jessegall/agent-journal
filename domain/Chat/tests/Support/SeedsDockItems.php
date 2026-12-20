@@ -127,7 +127,7 @@ trait SeedsDockItems
     }
 
     /**
-     * Records the run's program asking to run the shell command, as a hook call the states let through, and gives the
+     * Records the run's driver asking to run the shell command, as a hook call the states let through, and gives the
      * process it started.
      */
     protected function runShellCommand(string $runId, ShellCall $call): Process

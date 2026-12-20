@@ -7,7 +7,7 @@ namespace Domain\Core\Agents\Enums;
 use App\Engine\Domains\Concerns\ComparesSelf;
 
 /**
- * How a subagent was started: by the journal through agents_dispatch, or by its parent's own program.
+ * How a subagent was started: by the journal through agents_dispatch, or by its parent's own driver.
  */
 enum SubagentType: string
 {

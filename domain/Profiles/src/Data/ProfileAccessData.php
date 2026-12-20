@@ -44,11 +44,11 @@ final class ProfileAccessData extends JournalData
     private const string DISPATCH_TOOL = 'agents_dispatch';
 
     /**
-     * @param  list<ToolType>  $tools  what the program's own tools may do
+     * @param  list<ToolType>  $tools  what the driver's own tools may do
      * @param  list<string>  $journalTools  names of the journal's tools, such as scripts_update
      * @param  list<string>  $folders  the folders whose files it may change, from the root of the project
      * @param  bool  $canDispatchSubagents  whether its agents may start a subagent of the journal
-     * @param  bool  $canDispatchNativeSubagents  whether its agents may start a subagent of their own program, which needs the journal's too
+     * @param  bool  $canDispatchNativeSubagents  whether its agents may start a subagent of their own driver, which needs the journal's too
      */
     public function __construct(
         public readonly array $tools = [],

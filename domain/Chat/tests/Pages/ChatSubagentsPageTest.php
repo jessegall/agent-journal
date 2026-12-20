@@ -71,7 +71,7 @@ final class ChatSubagentsPageTest extends EngineTestCase
     }
 
     /**
-     * A chat of the signed-in user and a host agent, with a run of the host's program about the chat.
+     * A chat of the signed-in user and a host agent, with a run of the host's driver about the chat.
      *
      * @return array{string, string}
      */

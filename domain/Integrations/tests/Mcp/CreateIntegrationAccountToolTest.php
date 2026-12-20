@@ -22,7 +22,7 @@ final class CreateIntegrationAccountToolTest extends EngineTestCase
             ->assertSee($address)
             ->assertSee('recipient')
             ->assertDontSee('curl')
-            ->assertDontSee('/integrations/github/');
+            ->assertDontSee('/github/');
 
         $this->assertDatabaseHas('integration_accounts', [
             'actor_id' => $actor->actorId(),

@@ -12,7 +12,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
- * Ends a login whose program exited: it connects the account its folder now holds, or fails with the reason.
+ * Ends a login whose driver exited: it connects the account its folder now holds, or fails with the reason.
  *
  * @extends Command<AccountLoginResource>
  */

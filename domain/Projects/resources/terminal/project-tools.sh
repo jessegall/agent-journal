@@ -160,7 +160,7 @@ post_files() {
 }
 
 # A git bundle of the folder's whole history after showing its branches, commits, size and digest; refused with 1 when
-# any commit holds a program's private file or the .journal folder, also one deleted later, and with 2 when Git cannot
+# any commit holds a driver's private file or the .journal folder, also one deleted later, and with 2 when Git cannot
 # read it.
 pack_history() {
     local bundle names
@@ -179,12 +179,12 @@ pack_history() {
     printf '%s' "$bundle"
 }
 
-# The project's files for a transfer, without the programs' private files the bundle lists.
+# The project's files for a transfer, without the drivers' private files the bundle lists.
 list_project_files() {
     env FOLDER="$JOURNAL_PROJECT_ROOT" PRIVATE_FILES="$(cat "$JOURNAL_BUNDLE/private-files")" sh "$JOURNAL_BUNDLE/host/file-list.sh"
 }
 
-# Whether a path of the list lies in the .journal folder or names a private file of a program, as the bundle lists them.
+# Whether a path of the list lies in the .journal folder or names a private file of a driver, as the bundle lists them.
 hold_private_path() {
     printf '%s\n' "$1" | grep -q '^\.journal/' && return 0
     printf '%s\n' "$1" | sed 's|.*/||' | grep -qxF -f "$JOURNAL_BUNDLE/private-files"

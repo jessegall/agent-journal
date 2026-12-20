@@ -31,9 +31,9 @@ what a person sees and what happens, in ordinary sentences.
   works inside: no layers, images, editions, manifests, leases or megabytes.
 - A refusal says what is wrong and what to do: This chat has no room for another card. Close or unpin one.
 - A question names what happens: Delete this rule? A button says the same word as the question: Delete.
-- Claude Code, Codex and whatever else runs an agent is called a driver in every text, never a program: Change driver, Choose a driver.
+- Claude Code, Codex and whatever else runs an agent is called a driver in every text: Change driver, Choose a driver.
 - An empty page says what would stand there, in one line.
-- Raw output of a program stands behind Details.
+- Raw output of a command stands behind Details.
 
 Every text a person sees in the interface reads like a normal app or dashboard, never like a description of the code:
 

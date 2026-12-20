@@ -15,7 +15,7 @@ use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCo
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Drivers\Contracts\Driver;
-use App\Engine\Drivers\Data\ProgramImageData;
+use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Secrets\Contracts\SecretStorage;
@@ -164,7 +164,7 @@ abstract class EngineTestCase extends TestCase
      * @param  Actor  $actor
      * @param  class-string<Driver>  $driver
      * @param  string  $providerSessionId
-     * @param  Option<ProgramImageData>  $receipt
+     * @param  Option<DriverImageData>  $receipt
      * @return AgentSessionResource
      */
     protected function recordSession(
@@ -179,7 +179,7 @@ abstract class EngineTestCase extends TestCase
             DriverRun::hashOf(Str::random()),
             driver: $driver,
             workingFolder: None::create(),
-            programImage: $receipt,
+            driverImage: $receipt,
         );
 
         $runId = $this->dispatch($run)->id;
@@ -188,7 +188,7 @@ abstract class EngineTestCase extends TestCase
     }
 
     /**
-     * Starts a run of the actor for the inbox, and puts it behind what follows, as a request of its program does.
+     * Starts a run of the actor for the inbox, and puts it behind what follows, as a request of its driver does.
      */
     protected function workInRun(Actor $actor, string $inboxId): DriverRun
     {

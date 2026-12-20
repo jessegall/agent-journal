@@ -39,7 +39,7 @@ final class SwitchAgentAccountTest extends EngineTestCase
      */
     private const string COLOUR = 'The door is green.';
 
-    public function test_the_agent_stays_the_same_on_another_program(): void
+    public function test_the_agent_stays_the_same_on_another_driver(): void
     {
         $this->actor();
 
@@ -66,7 +66,7 @@ final class SwitchAgentAccountTest extends EngineTestCase
         $this->assertRaised(AgentSwitched::class);
     }
 
-    public function test_a_model_the_new_program_does_not_have_is_refused(): void
+    public function test_a_model_the_new_driver_does_not_have_is_refused(): void
     {
         $this->actor();
 
@@ -145,7 +145,7 @@ final class SwitchAgentAccountTest extends EngineTestCase
         ]);
     }
 
-    public function test_the_new_program_gets_the_chat_once_and_the_old_one_only_what_came_after(): void
+    public function test_the_new_driver_gets_the_chat_once_and_the_old_one_only_what_came_after(): void
     {
         Queue::fake();
 

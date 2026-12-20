@@ -134,7 +134,7 @@ final class RecordedDocker
     /**
      * Puts a program of the test's own on this world's PATH, such as a systemctl that only notes its calls.
      */
-    public function addProgram(string $name, string $script): void
+    public function addExecutable(string $name, string $script): void
     {
         // A name that links to the machine's own program is unlinked first, or the script would be written over that program.
         $this->files->delete($this->bin.'/'.$name);
@@ -148,7 +148,7 @@ final class RecordedDocker
      * Puts a program on this world's PATH that answers from the recording as docker does, each recorded call's first
      * argument being the program's name, such as kubectl or helm.
      */
-    public function addRecordedProgram(string $name, string $path): void
+    public function addRecordedExecutable(string $name, string $path): void
     {
         $this->files->copy(__DIR__.'/Docker/fake-docker.sh', $this->bin.'/'.$name);
 

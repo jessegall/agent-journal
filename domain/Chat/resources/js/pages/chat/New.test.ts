@@ -47,8 +47,8 @@ const form = {
     profileLabel: "Profile",
     noProfileLabel: "No profile",
     profiles: [
-        { value: "p1", label: "Coordinator", program: "claude", model: "opus", effort: "high" },
-        { value: "p2", label: "Reviewer", program: "claude", model: "sonnet", effort: "low" },
+        { value: "p1", label: "Coordinator", driver: "claude", model: "opus", effort: "high" },
+        { value: "p2", label: "Reviewer", driver: "claude", model: "sonnet", effort: "low" },
     ],
     defaultProfile: "p1",
     projectLabel: "Project",

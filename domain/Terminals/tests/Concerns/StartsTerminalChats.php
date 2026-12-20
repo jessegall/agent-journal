@@ -23,7 +23,7 @@ use Illuminate\Support\Str;
 trait StartsTerminalChats
 {
     /**
-     * The run of a new terminal chat of a new owner with the agent Grace in a project, its program calling with the token;
+     * The run of a new terminal chat of a new owner with the agent Grace in a project, its driver calling with the token;
      * another start code starts another chat.
      */
     private function startedChat(string $token = 'a-terminal-token', string $startCode = 'a1b2c3'): DriverRunResource
@@ -52,7 +52,7 @@ trait StartsTerminalChats
     }
 
     /**
-     * The run of a new terminal chat whose agent runs the provider's program on its terminal driver.
+     * The run of a new terminal chat whose agent runs the provider's driver on its terminal driver.
      *
      * @param  AccountProvider  $provider
      * @param  class-string<Driver>  $driver

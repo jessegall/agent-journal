@@ -16,7 +16,7 @@ final class LineWidth
     public function message(): string
     {
         // @righteous LineWidthDetector
-        return sprintf('A message the program shows is one source line, however long it reads: %s and so on.', 'it');
+        return sprintf('A message the driver shows is one source line, however long it reads: %s and so on.', 'it');
     }
 
     public function sum(int $first, int $second, int $third, int $fourth, int $fifth): int

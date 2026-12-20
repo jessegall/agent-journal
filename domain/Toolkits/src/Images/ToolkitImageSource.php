@@ -7,7 +7,7 @@ namespace Domain\Toolkits\Images;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\AgentImageSource;
-use App\Engine\Drivers\Data\ProgramImageData;
+use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Toolkits\Models\ToolkitBuild;
@@ -58,7 +58,7 @@ final readonly class ToolkitImageSource implements AgentImageSource
     /**
      * Whether an attempt of a build here made the image; never for an image with no proof of checks.
      */
-    private static function isMadeHere(ProgramImageData $receipt): bool
+    private static function isMadeHere(DriverImageData $receipt): bool
     {
         return $receipt->proofDigest->map(self::hasProof(...))->getOrElse(false);
     }

@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
-use App\Drivers\Contracts\ProgramSocket;
-use App\Engine\Drivers\Contracts\ProgramConnection;
+use App\Drivers\Contracts\DriverSocket;
+use App\Engine\Drivers\Contracts\DriverConnection;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Override;
 
 /**
- * The line connection to a program served on its container's socket.
+ * The line connection to a driver served on its container's socket.
  */
-final readonly class SocketConnection implements ProgramConnection
+final readonly class SocketConnection implements DriverConnection
 {
-    public function __construct(private ProgramSocket $socket) {}
+    public function __construct(private DriverSocket $socket) {}
 
     #[Override]
     public function write(string $line): void

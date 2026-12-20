@@ -10,13 +10,13 @@ use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Contracts;
-use App\Engine\Drivers\Contracts\DisposableProgram;
+use App\Engine\Drivers\Contracts\DisposableDriver;
 use App\Engine\Drivers\DisposableAgents\DisposableAgentSettings;
 use App\Engine\Drivers\DisposableAgents\Reply;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\Contracts\ProgramImageResolver;
+use App\Engine\Sessions\Contracts\DriverImageResolver;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Collection;
@@ -25,7 +25,7 @@ use Override;
 use Psr\Log\LoggerInterface;
 
 /**
- * Runs a provider's program in a container of its own for one reply, with only the prompt in its context.
+ * Runs a provider's driver in a container of its own for one reply, with only the prompt in its context.
  */
 final readonly class DisposableAgent implements Contracts\DisposableAgent
 {
@@ -35,7 +35,7 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent
     private const int ACCOUNTS_LIMIT = 2;
 
     /**
-     * How long, in seconds, the program may take.
+     * How long, in seconds, the driver may take.
      */
     private const int SECONDS_LIMIT = 30;
 
@@ -46,7 +46,7 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent
 
     public function __construct(
         private ShortLivedContainerRunner $containers,
-        private ProgramImageResolver $images,
+        private DriverImageResolver $images,
         private LoginFileWriter $logins,
         private DisposableAgentSettings $settings,
         private Filesystem $files,
@@ -86,7 +86,7 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent
     }
 
     /**
-     * The reply of the account's program; none when it gave no valid one in time.
+     * The reply of the account's driver; none when it gave no valid one in time.
      *
      * @template TReply of Reply
      *
@@ -97,20 +97,20 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent
      */
     private function replyOn(Account $account, string $prompt, string $reply): Option
     {
-        $program = $account->provider->disposableProgram();
+        $driver = $account->provider->disposableDriver();
         $name = 'journal-disposable-'.Str::lower((string) Str::ulid());
         $folder = "{$this->sharedRoot}/{$name}";
 
         try {
             $this->writePrompt($folder, $prompt, $reply::schema());
 
-            $start = $this->startOf($account, $name, $folder, $program, $reply::schema());
+            $start = $this->startOf($account, $name, $folder, $driver, $reply::schema());
             $result = $this->containers->resultOfStart($start, self::SECONDS_LIMIT);
         } finally {
             $this->files->deleteDirectory($folder);
         }
 
-        foreach ($program->replyIn($result->output) as $values) {
+        foreach ($driver->replyIn($result->output) as $values) {
             return $reply::ofValues($values);
         }
 
@@ -144,12 +144,12 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent
     }
 
     /**
-     * The container of the program: the prompt, the account's login and an empty settings folder, and nothing else.
+     * The container of the driver: the prompt, the account's login and an empty settings folder, and nothing else.
      *
      * @param  Account  $account
      * @param  string  $name
      * @param  string  $folder
-     * @param  DisposableProgram  $program
+     * @param  DisposableDriver  $driver
      * @param  array<string, mixed>  $schema
      * @return ContainerStart
      */
@@ -157,18 +157,18 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent
         Account $account,
         string $name,
         string $folder,
-        DisposableProgram $program,
+        DisposableDriver $driver,
         array $schema,
     ): ContainerStart {
         $provider = $account->provider;
         $loginPath = $this->logins->loginPathOf($account->id, $provider);
         $promptPath = Mount::PROMPT_FOLDER.'/prompt.json';
-        $settingsFolder = $program->settingsFolder();
+        $settingsFolder = $driver->settingsFolder();
         $loginTarget = $provider->loginFilePathInContainer();
         $image = $this->images->providerImage($provider);
         $model = $this->settings->modelFor($provider);
         $effort = $this->settings->effortFor($provider);
-        $command = $program->command($model, $effort, self::instruction(), self::jsonOf($schema));
+        $command = $driver->command($model, $effort, self::instruction(), self::jsonOf($schema));
 
         return new ContainerStart(
             image: $image->digest,
@@ -195,7 +195,7 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent
     }
 
     /**
-     * The one line the program is given beside the prompt.
+     * The one line the driver is given beside the prompt.
      */
     private static function instruction(): string
     {

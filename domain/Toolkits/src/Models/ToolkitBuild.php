@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Models;
 
 use App\Engine\Domains\RootModel;
-use App\Engine\Drivers\Data\ProgramImageData;
+use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -262,7 +262,7 @@ final class ToolkitBuild extends RootModel
     public function repair(string $missingDigest): bool
     {
         $isLost = $this->publishedImage()
-            ->filter(static fn (ProgramImageData $image): bool => $image->imageDigest === $missingDigest)
+            ->filter(static fn (DriverImageData $image): bool => $image->imageDigest === $missingDigest)
             ->isDefined();
 
         if ($this->isInProgress() || ! $isLost) {
@@ -340,7 +340,7 @@ final class ToolkitBuild extends RootModel
      * The image new starts run on, with the command names whose tools passed every check; none while no attempt is
      * published.
      *
-     * @return Option<ProgramImageData>
+     * @return Option<DriverImageData>
      */
     public function publishedImage(): Option
     {
@@ -393,7 +393,7 @@ final class ToolkitBuild extends RootModel
      */
     public function leftOutCommands(): array
     {
-        return $this->publishedProbes()->whereIn('tool', $this->failedTools())->pluck('alias')->values()->all();
+        return $this->commandsOf($this->failedTools());
     }
 
     /**
@@ -479,21 +479,29 @@ final class ToolkitBuild extends RootModel
     }
 
     /**
+     * The command names of these tools in the published attempt, in alphabetical order.
+     *
+     * @param  list<string>  $tools
+     * @return list<string>
+     */
+    private function commandsOf(array $tools): array
+    {
+        return $this->publishedProbes()->whereIn('tool', $tools)->pluck('alias')->sort()->values()->all();
+    }
+
+    /**
      * The receipt a session keeps of the attempt's image.
      */
-    private function receiptOf(ToolkitAttempt $attempt): ProgramImageData
+    private function receiptOf(ToolkitAttempt $attempt): DriverImageData
     {
-        $tools = $this->publishedTools();
-        $names = $this->publishedProbes()->whereIn('tool', $tools)->pluck('alias')->sort()->values()->all();
-
-        return ProgramImageData::from([
+        return DriverImageData::from([
             'selectionDigest' => $this->selection_digest,
             'providerDigest' => $this->target->providerDigest,
             'machine' => $this->target->machine,
             'platform' => $this->target->platform,
             'imageDigest' => $attempt->image_digest->get(),
             'proofDigest' => $attempt->proof_digest->get(),
-            'programs' => $names,
+            'commands' => $this->commandsOf($this->publishedTools()),
         ]);
     }
 

@@ -8,4 +8,4 @@
   another domain may use it.
 - No hand-rolled mock data: every answer a mock gives in a test is played from a real recording with only fake values in
   it: `RecordedDocker` for Docker, and the recordings of Claude Code and Codex. A missing answer is recorded from the real
-  program (Haiku on Claude Code, Luna on Codex), sanitized to fake values, and played.
+  driver (Haiku on Claude Code, Luna on Codex), sanitized to fake values, and played.

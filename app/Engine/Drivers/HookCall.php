@@ -11,7 +11,7 @@ use App\Engine\Options\Some;
 use App\Engine\States\Enums\HookType;
 
 /**
- * A hook a program called: its event, such as PreToolUse, the tool it is about when it is about one, the shell command
+ * A hook a driver called: its event, such as PreToolUse, the tool it is about when it is about one, the shell command
  * when that tool is the shell, and the payload.
  */
 final readonly class HookCall
@@ -80,7 +80,7 @@ final readonly class HookCall
     }
 
     /**
-     * A call of the hook type about no tool, the way a program sends a session start.
+     * A call of the hook type about no tool, the way a driver sends a session start.
      */
     public static function ofHookType(HookType $hookType): self
     {
@@ -124,7 +124,7 @@ final readonly class HookCall
     }
 
     /**
-     * The folder the program works in, as its hook reports it; none when it reports none.
+     * The folder the driver works in, as its hook reports it; none when it reports none.
      *
      * @return Option<string>
      */
@@ -162,7 +162,7 @@ final readonly class HookCall
     }
 
     /**
-     * The stop-hook flag the program sent; false when it sent none.
+     * The stop-hook flag the driver sent; false when it sent none.
      */
     public function isAfterRefusedStop(): bool
     {
@@ -170,7 +170,7 @@ final readonly class HookCall
     }
 
     /**
-     * How full the agent's context is, in whole percent of its window: as the program reported it against the window
+     * How full the agent's context is, in whole percent of its window: as the driver reported it against the window
      * the user set, else worked out from the tokens in use and the window; none when the call carries neither.
      *
      * @return Option<int>
@@ -219,7 +219,7 @@ final readonly class HookCall
     }
 
     /**
-     * The percent the program reported itself, when it did.
+     * The percent the driver reported itself, when it did.
      *
      * @return Option<int>
      */
@@ -235,7 +235,7 @@ final readonly class HookCall
     }
 
     /**
-     * The percent of its window the context's tokens fill, when the program reported both.
+     * The percent of its window the context's tokens fill, when the driver reported both.
      *
      * @return Option<int>
      */

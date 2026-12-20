@@ -8,7 +8,7 @@ use App\Drivers\Contracts\LockedFileSource;
 use App\Drivers\Jobs\BuildEveryAgentImage;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
-use App\Engine\Sessions\Models\ProgramImage;
+use App\Engine\Sessions\Models\DriverImage;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades;
@@ -28,7 +28,7 @@ final class BuildEveryAgentImageTest extends EngineTestCase
         $providers = $this->app->make(AccountProviderRegistry::class)->all();
 
         $this->assertCount(count($providers), $docker->builtImages);
-        $this->assertCount(count($providers), ProgramImage::query()->get());
+        $this->assertCount(count($providers), DriverImage::query()->get());
 
     }
 

@@ -5,7 +5,7 @@ Each place the journal runs has one language. Write code only in the language of
 - **PHP** runs only in our own server containers: the Laravel site and every container that runs one of our own
   services, such as app, queue, turns, images, signins, scheduler, credentials and reverb.
 - **Shell** runs everywhere else:
-  - in agent containers, beside the agent program. An agent image has no PHP installed;
+  - in agent containers, beside the driver. An agent image has no PHP installed;
   - on a user's machine: the installer, the terminal installations and the terminal bundle, the drivers on a host,
     a connected remote project and the menu library the terminals use.
 - **TypeScript and Vue** run in the browser.

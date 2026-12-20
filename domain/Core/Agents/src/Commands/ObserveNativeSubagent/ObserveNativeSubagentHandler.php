@@ -83,7 +83,7 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
 
     /**
      * The child's name, the type of child its driver reported, and the driver, model and effort of its host, whose
-     * program started it.
+     * driver started it.
      */
     private function settingsOf(Agent $host, NativeSubagentData $report): CreateAgentData
     {

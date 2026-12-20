@@ -25,6 +25,8 @@ readonly updatedAt: string,
 readonly deliveryMethod: DeliveryMethod | null,
 readonly usageWeek: string | null,
 readonly usedTokens: number,
+readonly subscription: string | null,
+readonly usageLimits: UsageLimitData[],
 readonly isLocal: boolean,
 };
 export type AccountSignInData = {
@@ -109,7 +111,7 @@ readonly providerSessionId: string,
 readonly driver: string,
 readonly createdAt: string,
 readonly updatedAt: string,
-readonly programImage: ProgramImageData | null,
+readonly driverImage: DriverImageData | null,
 readonly version: number,
 };
 export type AndOrNode = {
@@ -360,7 +362,7 @@ readonly tokenHash: string,
 readonly driver: string,
 readonly type: DriverRunType,
 readonly workingFolder: string | null,
-readonly programImage: ProgramImageData | null,
+readonly driverImage: DriverImageData | null,
 readonly folderKey: string | null,
 };
 export type CreateDriverRunHookCallData = {
@@ -599,6 +601,43 @@ export type DraftingOffData = {
 readonly text: string,
 readonly link: PageLinkData,
 };
+export type DriverImageData = {
+readonly providerDigest: string,
+readonly machine: string,
+readonly platform: string,
+readonly imageDigest: string,
+readonly commands: string[],
+readonly selectionDigest: string | null,
+readonly proofDigest: string | null,
+};
+export type DriverImageResource = {
+readonly id: string,
+readonly installation: string,
+readonly machine: string,
+readonly platform: string,
+readonly contentKey: string,
+readonly privateTag: string,
+readonly generation: number,
+readonly ownerHash: string | null,
+readonly expiresAt: undefined | null,
+readonly status: DriverImageStatus,
+readonly imageDigest: string | null,
+readonly lastUsedAt: string | null,
+readonly removedAt: string | null,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly uses: DriverImageUseResource[],
+};
+export type DriverImageStatus = 'reserved' | 'published' | 'retired' | 'removed';
+export type DriverImageUseResource = {
+readonly id: string,
+readonly driverImageId: string,
+readonly reservationKey: string,
+readonly expiresAt: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly root: DriverImageResource | null,
+};
 export type DriverMarkData = {
 readonly label: string,
 readonly markUrl: string,
@@ -649,7 +688,7 @@ readonly driver: string,
 readonly type: DriverRunType,
 readonly workingFolder: string | null,
 readonly isStopRequested: boolean,
-readonly programImage: ProgramImageData | null,
+readonly driverImage: DriverImageData | null,
 readonly contextPercent: number | null,
 readonly folderKey: string | null,
 readonly fileChanges: DriverRunFileChangeResource[],
@@ -1412,43 +1451,6 @@ readonly workingFolder: string | null,
 readonly driver: string,
 };
 export type ProcessStatus = 'running' | 'finished' | 'stopped';
-export type ProgramImageData = {
-readonly providerDigest: string,
-readonly machine: string,
-readonly platform: string,
-readonly imageDigest: string,
-readonly programs: string[],
-readonly selectionDigest: string | null,
-readonly proofDigest: string | null,
-};
-export type ProgramImageResource = {
-readonly id: string,
-readonly installation: string,
-readonly machine: string,
-readonly platform: string,
-readonly contentKey: string,
-readonly privateTag: string,
-readonly generation: number,
-readonly ownerHash: string | null,
-readonly expiresAt: undefined | null,
-readonly status: ProgramImageStatus,
-readonly imageDigest: string | null,
-readonly lastUsedAt: string | null,
-readonly removedAt: string | null,
-readonly createdAt: string,
-readonly updatedAt: string,
-readonly uses: ProgramImageUseResource[],
-};
-export type ProgramImageStatus = 'reserved' | 'published' | 'retired' | 'removed';
-export type ProgramImageUseResource = {
-readonly id: string,
-readonly programImageId: string,
-readonly reservationKey: string,
-readonly expiresAt: string,
-readonly createdAt: string,
-readonly updatedAt: string,
-readonly root: ProgramImageResource | null,
-};
 export type ProgramRuleSet = {
 readonly spellings: string[],
 readonly rules: ClassificationRule[],
@@ -1471,7 +1473,7 @@ readonly agents: AgentChangesData[],
 readonly publish: PageActionData | null,
 readonly upToDate: string,
 };
-export type PublicationRoot = 'program_home';
+export type PublicationRoot = 'driver_home';
 export type PublicationVersionResource = {
 readonly id: string,
 readonly publicationId: string,
@@ -1557,7 +1559,7 @@ readonly delete: PageActionData | null,
 export type RecordAgentSessionData = {
 readonly driver: string,
 readonly providerSessionId: string,
-readonly programImage: ProgramImageData | null,
+readonly driverImage: DriverImageData | null,
 };
 export type RecordFileChangesData = {
 readonly changes: FileChangeData[],

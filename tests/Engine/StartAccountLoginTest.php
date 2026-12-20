@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Queue;
 #[CommandTest(StartAccountLoginCommand::class)]
 final class StartAccountLoginTest extends EngineTestCase
 {
-    public function test_a_login_starts_and_its_program_is_run(): void
+    public function test_a_login_starts_and_its_driver_is_run(): void
     {
         $login = $this->startedLogin(new ClaudeAccountProvider());
 

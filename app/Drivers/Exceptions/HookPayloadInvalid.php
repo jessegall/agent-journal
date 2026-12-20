@@ -7,7 +7,7 @@ namespace App\Drivers\Exceptions;
 use LogicException;
 
 /**
- * A program sent a hook payload the journal cannot answer.
+ * A driver sent a hook payload the journal cannot answer.
  */
 final class HookPayloadInvalid extends LogicException
 {

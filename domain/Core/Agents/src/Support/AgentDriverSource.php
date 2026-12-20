@@ -11,7 +11,7 @@ use Domain\Core\Agents\Models\Agent;
 use Override;
 
 /**
- * The driver each agent runs its program on, kept on the agent itself.
+ * The driver each agent runs its driver on, kept on the agent itself.
  */
 final readonly class AgentDriverSource implements ActorDriverSource
 {

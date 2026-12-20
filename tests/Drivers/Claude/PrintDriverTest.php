@@ -7,7 +7,7 @@ namespace Tests\Drivers\Claude;
 use App\Drivers\Claude\Effort;
 use App\Drivers\Claude\Model;
 use App\Drivers\Claude\PrintDriver;
-use App\Engine\Drivers\Contracts\ProgramLauncher;
+use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\PromptDelivery;
@@ -15,7 +15,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\RecordedProgram;
+use App\Engine\Testing\RecordedDriver;
 use RuntimeException;
 use Tests\Drivers\CountedDelivery;
 use Tests\Drivers\EventRecorder;
@@ -27,7 +27,7 @@ final class PrintDriverTest extends EngineTestCase
 
     public function test_the_first_prompt_names_the_session_and_the_next_resumes_it(): void
     {
-        $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-hooks.jsonl'));
+        $launcher = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/claude-hooks.jsonl'));
         $events = new EventRecorder();
         $driver = new PrintDriver($launcher);
 
@@ -44,10 +44,10 @@ final class PrintDriverTest extends EngineTestCase
         $this->assertSame(self::SESSION, $run->sessionId());
     }
 
-    public function test_a_prompt_whose_program_never_started_is_never_taken(): void
+    public function test_a_prompt_whose_driver_never_started_is_never_taken(): void
     {
         $counted = new CountedDelivery();
-        $launcher = $this->createStub(ProgramLauncher::class);
+        $launcher = $this->createStub(DriverLauncher::class);
 
         $launcher->method('start')->willThrowException(new RuntimeException('The image is gone.'));
 
@@ -59,7 +59,7 @@ final class PrintDriverTest extends EngineTestCase
 
     public function test_an_effort_is_passed_to_claude(): void
     {
-        $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-hooks-effort.jsonl'));
+        $launcher = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/claude-hooks-effort.jsonl'));
         $run = new PrintDriver($launcher)->start(new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Haiku, '/work', self::SESSION, accountId: None::create(), effort: new Some(Effort::High), resumedSessionId: None::create()), new EventRecorder());
 
         $run->send('Reply with exactly the word: apple', PromptDelivery::unfollowed());

@@ -19,6 +19,7 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ShippedMigrationValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     /**

@@ -8,7 +8,7 @@ use App\Engine\Data\JournalData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * How a driver's program is shown: its name, the address of its product mark and whether the mark keeps its own colours
+ * How a driver is shown: its name, the address of its product mark and whether the mark keeps its own colours
  * or takes the text colour.
  */
 #[TypeScript]

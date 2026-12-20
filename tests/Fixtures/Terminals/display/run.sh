@@ -1,18 +1,18 @@
 #!/bin/sh
-# Runs a program behind the terminal display in a terminal of its own and prints all that terminal showed, ending as the
-# display does. With KEYS=switch the switch key is pressed once the program writes, with KEYS=paste a text holding its
+# Runs a driver behind the terminal display in a terminal of its own and prints all that terminal showed, ending as the
+# display does. With KEYS=switch the switch key is pressed once the driver writes, with KEYS=paste a text holding its
 # bytes is pasted, with KEYS=around text is typed on both sides of the switch key, with KEYS=typing half a line is
 # typed and left unsent, with KEYS=editing as well but corrected and followed by a terminal's reply; otherwise no key is
 # ever pressed.
-# Usage: run.sh <folder with the client> <program>
+# Usage: run.sh <folder with the client> <driver>
 set -u
 
 main() {
-    local client=$1 program=$2 status=0
+    local client=$1 driver=$2 status=0
     mkfifo "$client/keys"
     exec 3<> "$client/keys"
     [ "${KEYS:-none}" = none ] || send_keys "$client" &
-    script -q -e -c "sh '$client/lib/terminal-display.sh' sh '$program' '$client'" /dev/null <&3 || status=$?
+    script -q -e -c "sh '$client/lib/terminal-display.sh' sh '$driver' '$client'" /dev/null <&3 || status=$?
     exit "$status"
 }
 

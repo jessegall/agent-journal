@@ -7,24 +7,24 @@ namespace App\Engine\Drivers\Enums;
 use App\Engine\Domains\Concerns\ComparesSelf;
 
 /**
- * What became of a prompt handed to a program.
+ * What became of a prompt handed to a driver.
  */
 enum PromptOutcome
 {
     use ComparesSelf;
 
     /**
-     * The program has the whole prompt.
+     * The driver has the whole prompt.
      */
     case Taken;
 
     /**
-     * The program refused the prompt.
+     * The driver refused the prompt.
      */
     case Refused;
 
     /**
-     * The program ended before it reported whether it has the prompt.
+     * The driver ended before it reported whether it has the prompt.
      */
     case Unknown;
 }

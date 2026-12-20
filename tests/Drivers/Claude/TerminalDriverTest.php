@@ -17,7 +17,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\RecordedProgram;
+use App\Engine\Testing\RecordedDriver;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
@@ -42,7 +42,7 @@ final class TerminalDriverTest extends EngineTestCase
 
     public function test_the_first_prompt_is_the_last_argument_and_the_next_is_typed_while_idle(): void
     {
-        $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-terminal.jsonl'));
+        $launcher = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/claude-terminal.jsonl'));
         $events = new EventRecorder();
         $run = new TerminalDriver($launcher, $launcher->hookLog)->start($this->newStart(), $events);
 
@@ -68,7 +68,7 @@ final class TerminalDriverTest extends EngineTestCase
 
     public function test_a_stop_the_journal_refused_does_not_end_the_turn(): void
     {
-        $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-terminal.jsonl'));
+        $launcher = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/claude-terminal.jsonl'));
 
         $launcher->hookLog->refuseStop(1, 'Later.');
 
@@ -82,9 +82,9 @@ final class TerminalDriverTest extends EngineTestCase
         $this->assertSame([DriverOutputType::TurnCompleted], $events->turnEnds);
     }
 
-    public function test_a_prompt_sent_while_the_program_is_busy_is_refused(): void
+    public function test_a_prompt_sent_while_the_driver_is_busy_is_refused(): void
     {
-        $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-terminal.jsonl'));
+        $launcher = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/claude-terminal.jsonl'));
         $events = new SecondPromptSender();
 
         $run = new TerminalDriver($launcher, $launcher->hookLog)->start($this->newStart(), $events);
@@ -98,7 +98,7 @@ final class TerminalDriverTest extends EngineTestCase
 
     public function test_a_resumed_conversation_names_its_session_and_ends_its_turn_on_the_stop_hook(): void
     {
-        $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-terminal-resumed.jsonl'));
+        $launcher = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/claude-terminal-resumed.jsonl'));
         $events = new EventRecorder();
 
         $start = new DriverStartOptions(
@@ -120,9 +120,9 @@ final class TerminalDriverTest extends EngineTestCase
         $this->assertSame(self::SESSION, $run->sessionId());
     }
 
-    public function test_a_program_that_exits_before_its_stop_hook_fails_the_turn(): void
+    public function test_a_driver_that_exits_before_its_stop_hook_fails_the_turn(): void
     {
-        $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-terminal-exited.jsonl'));
+        $launcher = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/claude-terminal-exited.jsonl'));
         $events = new EventRecorder();
         $run = new TerminalDriver($launcher, $launcher->hookLog)->start($this->newStart(), $events);
 
@@ -156,7 +156,7 @@ final class TerminalDriverTest extends EngineTestCase
         $this->assertSame('100', trim($usage));
     }
 
-    public function test_its_image_trusts_the_folder_the_program_works_in(): void
+    public function test_its_image_trusts_the_folder_the_driver_works_in(): void
     {
         $home = $this->emptyHome();
 
@@ -191,7 +191,7 @@ final class TerminalDriverTest extends EngineTestCase
     }
 
     /**
-     * A home folder of its own for the image's trust script, with the program's settings folder in it.
+     * A home folder of its own for the image's trust script, with the driver's settings folder in it.
      */
     private function emptyHome(): string
     {
@@ -203,7 +203,7 @@ final class TerminalDriverTest extends EngineTestCase
     }
 
     /**
-     * Runs the image's trust script on the folder, as the provider does before the program starts.
+     * Runs the image's trust script on the folder, as the provider does before the driver starts.
      */
     private function trustFolder(string $home, string $folder): void
     {
@@ -214,7 +214,7 @@ final class TerminalDriverTest extends EngineTestCase
 
     public function test_an_effort_is_passed_to_claude(): void
     {
-        $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-terminal-effort.jsonl'));
+        $launcher = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/claude-terminal-effort.jsonl'));
 
         $start = new DriverStartOptions(
             '01JACTORAAAAAAAAAAAAAAAAAA',
@@ -234,7 +234,7 @@ final class TerminalDriverTest extends EngineTestCase
         $this->assertContains('--effort', $launcher->starts[0]->arguments);
     }
 
-    public function test_the_program_on_the_machine_signs_in_with_its_own_login_only(): void
+    public function test_the_driver_on_the_machine_signs_in_with_its_own_login_only(): void
     {
         $this->assertFalse(TerminalDriver::signsInWithHeldAccounts());
     }

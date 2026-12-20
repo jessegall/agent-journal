@@ -202,7 +202,7 @@ final class DockerCheckoutFileReaderTest extends EngineTestCase
         $this->assertSame(implode("\n", ['file', 'n']), $notImported);
     }
 
-    public function test_a_file_named_like_another_programs_private_file_is_read_when_the_program_names_none(): void
+    public function test_a_file_named_like_another_drivers_private_file_is_read_when_the_driver_names_none(): void
     {
         $folder = sys_get_temp_dir().'/checkout-'.Str::random(8);
 

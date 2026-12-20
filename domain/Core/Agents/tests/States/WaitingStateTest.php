@@ -257,7 +257,7 @@ final class WaitingStateTest extends EngineTestCase
     }
 
     /**
-     * The answer to a hook moment of the actor's program that names no tool.
+     * The answer to a hook moment of the actor's driver that names no tool.
      */
     private function hookOf(string $actorId, string $event): HookResponse
     {

@@ -224,7 +224,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     }
 
     /**
-     * Goes on with another account and its program from the next turn on. The session on the old program is kept, so the
+     * Goes on with another account and its driver from the next turn on. The session on the old driver is kept, so the
      * agent can go back to it.
      */
     public function switchTo(Account $account, SwitchAgentAccountData $data): void
@@ -420,7 +420,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     // ----------[ Predicates ]----------
 
     /**
-     * Whether the agent's program signs in with a login of the account's provider.
+     * Whether the agent's driver signs in with a login of the account's provider.
      */
     public function runsOn(Account $account): bool
     {
@@ -436,7 +436,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     }
 
     /**
-     * Whether the agent's own program started it, so the journal only observes it.
+     * Whether the agent's own driver started it, so the journal only observes it.
      */
     public function isNative(): bool
     {
@@ -641,7 +641,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     }
 
     /**
-     * Whether the type is that of a subagent its parent's own program started.
+     * Whether the type is that of a subagent its parent's own driver started.
      */
     private static function isNativeType(SubagentType $type): bool
     {
@@ -649,7 +649,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     }
 
     /**
-     * The provider whose program the agent's driver runs.
+     * The provider whose driver the agent's driver runs.
      */
     private function provider(): AccountProvider
     {

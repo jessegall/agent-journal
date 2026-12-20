@@ -21,7 +21,7 @@ final class UpdateProfileData extends CommandData
 {
     /**
      * @param  string|Optional  $name
-     * @param  AccountProvider|Optional  $program
+     * @param  AccountProvider|Optional  $driver
      * @param  string|Optional  $model
      * @param  string|Optional  $effort
      * @param  string|Optional  $brief
@@ -33,7 +33,7 @@ final class UpdateProfileData extends CommandData
         #[Trimmed]
         #[Filled, Max(120)]
         public readonly string|Optional $name = new Optional(),
-        public readonly AccountProvider|Optional $program = new Optional(),
+        public readonly AccountProvider|Optional $driver = new Optional(),
         #[Max(64)]
         public readonly string|Optional $model = new Optional(),
         #[Max(32)]
@@ -51,7 +51,7 @@ final class UpdateProfileData extends CommandData
      * The values, checked by their rules.
      *
      * @param  string|Optional  $name
-     * @param  AccountProvider|Optional  $program
+     * @param  AccountProvider|Optional  $driver
      * @param  string|Optional  $model
      * @param  string|Optional  $effort
      * @param  string|Optional  $brief
@@ -62,7 +62,7 @@ final class UpdateProfileData extends CommandData
      */
     public static function new(
         string|Optional $name = new Optional(),
-        AccountProvider|Optional $program = new Optional(),
+        AccountProvider|Optional $driver = new Optional(),
         string|Optional $model = new Optional(),
         string|Optional $effort = new Optional(),
         string|Optional $brief = new Optional(),
@@ -80,7 +80,7 @@ final class UpdateProfileData extends CommandData
     {
         return self::new(
             $data->name,
-            $data->program,
+            $data->driver,
             $data->model,
             $data->effort,
             $data->brief,

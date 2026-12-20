@@ -18,7 +18,7 @@ use Override;
 
 /**
  * The profiles a new terminal chat can start on, as a tab of the start screen; choosing one goes back to the start screen
- * with its program, model and effort.
+ * with its driver, model and effort.
  */
 final class ProfileMenu extends StartMenuTab
 {

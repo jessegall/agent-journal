@@ -9,7 +9,7 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\Contracts\ContainerExtension;
-use App\Engine\Drivers\ProgramStartOptions;
+use App\Engine\Drivers\DriverProcessOptions;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Upload;
 use Override;
@@ -26,7 +26,7 @@ final readonly class UploadContainerExtension implements ContainerExtension
      * {@inheritDoc}
      */
     #[Override]
-    public function extend(ContainerStart $container, ProgramStartOptions $start): ContainerStart
+    public function extend(ContainerStart $container, DriverProcessOptions $start): ContainerStart
     {
         $disk = Upload::disk();
         $extended = $container;
@@ -70,7 +70,7 @@ final readonly class UploadContainerExtension implements ContainerExtension
      * {@inheritDoc}
      */
     #[Override]
-    public function prepareTurn(ProgramStartOptions $start, string $containerId): void {}
+    public function prepareTurn(DriverProcessOptions $start, string $containerId): void {}
 
     /**
      * {@inheritDoc}

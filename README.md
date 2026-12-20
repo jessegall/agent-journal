@@ -24,7 +24,7 @@ one to use. You can also pass a server explicitly with `journal --server journal
 
 The project keeps its launcher in `.journal/journal`. Each server's origin, key and verified launcher bundles live
 in `.journal/<server>/`, and each chat has a private configuration home in `.journal/<server>/<chat>/`. The chat
-loads the skills its Journal profile was given and links the project's skills for that program. The launcher installs
+loads the skills its Journal profile was given and links the project's skills for that driver. The launcher installs
 in a writable directory already on `PATH` and the link adds a Git exclude for the project's `.journal/` directory.
 Rerunning the folder link moves the project's older home-directory links into this layout.
 

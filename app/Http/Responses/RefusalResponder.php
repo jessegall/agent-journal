@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation;
 
 /**
  * Answers a request whose change was refused: a page gets the refusal under its form field, or as a notice when it is
- * about no field, and a program gets it as a line of text.
+ * about no field, and a driver gets it as a line of text.
  */
 final readonly class RefusalResponder
 {
@@ -28,7 +28,7 @@ final readonly class RefusalResponder
      */
     public function responseTo(DomainRefusal $refusal, Request $request): HttpFoundation\Response
     {
-        if ($this->isFromProgram($request)) {
+        if ($this->isFromDriver($request)) {
             return new Response($refusal->getMessage(), Response::HTTP_FORBIDDEN, ['Content-Type' => 'text/plain']);
         }
 
@@ -38,9 +38,9 @@ final readonly class RefusalResponder
     }
 
     /**
-     * Whether a program sent the request: it carries a token, or nobody is signed in.
+     * Whether a driver sent the request: it carries a token, or nobody is signed in.
      */
-    private function isFromProgram(Request $request): bool
+    private function isFromDriver(Request $request): bool
     {
         return $request->bearerToken() !== null || $request->user() === null;
     }

@@ -1,7 +1,7 @@
 # Core or domain
 
 - Core is what the journal cannot run without: the machinery every part stands on (the bus, actors and access, agents, sessions and starts, records and links, the engine, settings, pages). Core never points to a domain: no core file names a domain's class.
-- Core never names a domain built on other domains, not even in a comment, a string or an example: the words come from each domain's `dependencies()`, never a written list, and memory, rule, actor, agent, instruction, message, script, document, terminal, project and skill stay core words; a skill is a word of every program the journal runs, which reads SKILL.md files (`CoreDomainWordValidator`).
+- Core never names a domain built on other domains, not even in a comment, a string or an example: the words come from each domain's `dependencies()`, never a written list, and memory, rule, actor, agent, instruction, message, script, document, terminal, project and skill stay core words; a skill is a word of every driver the journal runs, which reads SKILL.md files (`CoreDomainWordValidator`).
 - Core holds nothing of a domain either: no folder or request header named after it, no value of it that every page is
   sent, no file of the shell made for it. The domain adds that from its own class (`CoreDomainNameValidator`).
 - What is specific to a domain lives in that domain, its contracts included: the interfaces others fill in, their values,

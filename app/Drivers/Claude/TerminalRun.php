@@ -14,7 +14,7 @@ use Override;
 final class TerminalRun extends InteractiveRun
 {
     #[Override]
-    protected function program(): string
+    protected function executable(): string
     {
         return ClaudeAccountProvider::KEY;
     }
@@ -25,9 +25,9 @@ final class TerminalRun extends InteractiveRun
         if ($this->sessionId->isEmpty()) {
             $this->sessionId = Some::create($this->start->newSessionId);
 
-            return [...ClaudeProgram::opening($this->start, $this->sessionId()), $prompt];
+            return [...ClaudeArgumentBuilder::opening($this->start, $this->sessionId()), $prompt];
         }
 
-        return [...ClaudeProgram::resuming($this->start, $this->sessionId()), $prompt];
+        return [...ClaudeArgumentBuilder::resuming($this->start, $this->sessionId()), $prompt];
     }
 }

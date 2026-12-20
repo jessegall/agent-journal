@@ -10,7 +10,7 @@ import ShowProjectFilesMenuController from './ShowProjectFilesMenuController'
 import ShowTransferMenuController from './ShowTransferMenuController'
 import ChooseTransferMenuController from './ChooseTransferMenuController'
 import ShowProfileMenuController from './ShowProfileMenuController'
-import WakeTerminalProgramController from './WakeTerminalProgramController'
+import WakeTerminalDriverController from './WakeTerminalDriverController'
 import TakeTerminalProcessWorkController from './TakeTerminalProcessWorkController'
 import SignTerminalChatController from './SignTerminalChatController'
 import ShowSettingsMenuController from './ShowSettingsMenuController'
@@ -30,7 +30,7 @@ const Controllers = {
     ShowTransferMenuController: Object.assign(ShowTransferMenuController, ShowTransferMenuController),
     ChooseTransferMenuController: Object.assign(ChooseTransferMenuController, ChooseTransferMenuController),
     ShowProfileMenuController: Object.assign(ShowProfileMenuController, ShowProfileMenuController),
-    WakeTerminalProgramController: Object.assign(WakeTerminalProgramController, WakeTerminalProgramController),
+    WakeTerminalDriverController: Object.assign(WakeTerminalDriverController, WakeTerminalDriverController),
     TakeTerminalProcessWorkController: Object.assign(TakeTerminalProcessWorkController, TakeTerminalProcessWorkController),
     SignTerminalChatController: Object.assign(SignTerminalChatController, SignTerminalChatController),
     ShowSettingsMenuController: Object.assign(ShowSettingsMenuController, ShowSettingsMenuController),

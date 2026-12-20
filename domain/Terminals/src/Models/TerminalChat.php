@@ -38,7 +38,7 @@ use Override;
 
 /**
  * A chat started in a linked folder on a user's machine: the agent in it, the inbox the owner and the agent talk in,
- * the project and the run its program reports to.
+ * the project and the run its driver reports to.
  *
  * @property string $id
  * @property string $owner_id
@@ -85,7 +85,7 @@ final class TerminalChat extends RootModel
     use TerminalChatRelationApi;
 
     /**
-     * How long a chat counts as connected after the last sign from its program.
+     * How long a chat counts as connected after the last sign from its driver.
      */
     public const int QUIET_MINUTES = 2;
 
@@ -168,7 +168,7 @@ final class TerminalChat extends RootModel
     // ----------[ Mutations ]----------
 
     /**
-     * Keeps the chat connected for a while longer after a sign from its program.
+     * Keeps the chat connected for a while longer after a sign from its driver.
      */
     public function renewConnection(): void
     {
@@ -180,7 +180,7 @@ final class TerminalChat extends RootModel
     }
 
     /**
-     * Marks the chat offline: its program closed or went quiet, and the work for its agent waits.
+     * Marks the chat offline: its driver closed or went quiet, and the work for its agent waits.
      */
     public function disconnect(): void
     {
@@ -322,7 +322,7 @@ final class TerminalChat extends RootModel
     }
 
     /**
-     * Whether a terminal has the chat open: it is connected and its program gave a sign within the quiet minutes.
+     * Whether a terminal has the chat open: it is connected and its driver gave a sign within the quiet minutes.
      */
     public function isOpen(): bool
     {
@@ -425,7 +425,7 @@ final class TerminalChat extends RootModel
     // ----------[ Scopes ]----------
 
     /**
-     * Limits the chats to the one whose program reports to the run.
+     * Limits the chats to the one whose driver reports to the run.
      *
      * @param  Builder<self>  $query
      * @param  string  $runId
@@ -450,7 +450,7 @@ final class TerminalChat extends RootModel
     }
 
     /**
-     * Limits the chats to the connected ones that had no sign from their program since the time.
+     * Limits the chats to the connected ones that had no sign from their driver since the time.
      *
      * @param  Builder<self>  $query
      * @param  CarbonInterface  $time

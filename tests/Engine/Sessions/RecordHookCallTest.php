@@ -225,7 +225,7 @@ final class RecordHookCallTest extends EngineTestCase
     }
 
     /**
-     * The id of a run of the test actor's program.
+     * The id of a run of the test actor's driver.
      */
     private function startRun(DriverRunType $type = DriverRunType::Turn): string
     {
@@ -244,7 +244,7 @@ final class RecordHookCallTest extends EngineTestCase
     }
 
     /**
-     * Records a hook call of the run with what its program sent, and gives the kept call.
+     * Records a hook call of the run with what its driver sent, and gives the kept call.
      *
      * @param  string  $runId
      * @param  string  $event

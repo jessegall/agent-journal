@@ -108,7 +108,7 @@ final class ToolkitResolverTest extends EngineTestCase
     public function test_a_tool_offering_the_command_of_any_program_the_journal_runs_is_refused(): void
     {
         foreach ($this->app->make(AccountProviderRegistry::class)->all() as $provider) {
-            $name = $provider->programName();
+            $name = $provider->executableName();
             $source = new ListedEntrySource()->kit('box@1', ['shell@1'])->tool('shell@1', 'files@1', [$name])->step('files@1');
 
             $this->assertRefused($source, 'toolkit.program_name', $name, 'box@1');

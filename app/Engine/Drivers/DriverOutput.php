@@ -9,7 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
- * One piece of a program's output: a text, or the end of a turn with its final text.
+ * One piece of a driver's output: a text, or the end of a turn with its final text.
  */
 final readonly class DriverOutput
 {

@@ -156,12 +156,12 @@ final readonly class ServicesDataResolver implements PageResolver
                 $name,
                 DockerLoginLauncher::CONTAINER_PREFIX,
             ) => __('core.pages.settings.services.purposes.sign_in'),
-            default => __('core.pages.settings.services.purposes.program'),
+            default => __('core.pages.settings.services.purposes.driver'),
         };
     }
 
     /**
-     * The name of the agent whose program the container runs; none for a container of no agent.
+     * The name of the agent whose driver the container runs; none for a container of no agent.
      *
      * @param  ContainerSummary  $container
      * @return Option<string>

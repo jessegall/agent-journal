@@ -10,7 +10,7 @@ use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Resources\TerminalChatResource;
 
 /**
- * Marks a terminal chat offline once its program closed or gave no sign for a while.
+ * Marks a terminal chat offline once its driver closed or gave no sign for a while.
  *
  * @extends TerminalCommand<TerminalChatResource>
  */

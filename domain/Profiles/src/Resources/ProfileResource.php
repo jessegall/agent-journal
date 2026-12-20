@@ -36,7 +36,7 @@ final class ProfileResource extends JournalResource implements ActionNotice, Pro
      * @param  Option<string>  $textActorId
      * @param  int  $number
      * @param  string  $name
-     * @param  AccountProvider  $program
+     * @param  AccountProvider  $driver
      * @param  string  $model
      * @param  string  $brief
      * @param  Carbon  $createdAt
@@ -57,7 +57,7 @@ final class ProfileResource extends JournalResource implements ActionNotice, Pro
         public readonly Option $textActorId,
         public readonly int $number,
         public readonly string $name,
-        public readonly AccountProvider $program,
+        public readonly AccountProvider $driver,
         public readonly string $model,
         public readonly string $brief,
         public readonly Carbon $createdAt,

@@ -1,4 +1,4 @@
-# The text typed into the program and not sent yet: the text kept so far ($kept) after the keys of a chunk ($chunk).
+# The text typed into the driver and not sent yet: the text kept so far ($kept) after the keys of a chunk ($chunk).
 # Enter, Ctrl-C and Ctrl-U clear it, Backspace takes the last character, escape sequences and the terminal's replies,
 # such as ESC P > | tmux 3.6b ESC \, which run until ESC \ or BEL, are left out.
 def escape: 27;

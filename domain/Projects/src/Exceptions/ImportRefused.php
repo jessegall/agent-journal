@@ -28,7 +28,7 @@ final class ImportRefused extends DomainRefusal
     }
 
     /**
-     * The imported file is one the agent's program or the journal keeps private.
+     * The imported file is one the agent's driver or the journal keeps private.
      *
      * @param  list<string>  $chain
      * @return self

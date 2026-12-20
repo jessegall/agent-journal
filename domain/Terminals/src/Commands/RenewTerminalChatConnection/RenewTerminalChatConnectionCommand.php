@@ -10,7 +10,7 @@ use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Resources\TerminalChatResource;
 
 /**
- * Keeps a terminal chat connected a while longer after a sign from its program.
+ * Keeps a terminal chat connected a while longer after a sign from its driver.
  *
  * @extends TerminalCommand<TerminalChatResource>
  */

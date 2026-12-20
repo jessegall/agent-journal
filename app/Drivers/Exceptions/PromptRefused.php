@@ -7,12 +7,12 @@ namespace App\Drivers\Exceptions;
 use LogicException;
 
 /**
- * A prompt was sent to a program in a terminal while the program was still working on an earlier one.
+ * A prompt was sent to a driver in a terminal while the driver was still working on an earlier one.
  */
 final class PromptRefused extends LogicException
 {
     /**
-     * Refuses because typing the prompt would go over the program's work.
+     * Refuses because typing the prompt would go over the driver's work.
      */
     public static function whileBusy(string $run): self
     {

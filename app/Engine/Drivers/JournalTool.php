@@ -7,7 +7,7 @@ namespace App\Engine\Drivers;
 use Illuminate\Support\Str;
 
 /**
- * How an agent's program names a tool of the journal: the journal's prefix, then the tool's own name.
+ * How an agent's driver names a tool of the journal: the journal's prefix, then the tool's own name.
  */
 final class JournalTool
 {

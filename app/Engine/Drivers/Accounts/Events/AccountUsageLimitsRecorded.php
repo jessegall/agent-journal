@@ -7,7 +7,7 @@ namespace App\Engine\Drivers\Accounts\Events;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 
 /**
- * An account's program reported its subscription and how much of its limits is used.
+ * An account's driver reported its subscription and how much of its limits is used.
  */
 final readonly class AccountUsageLimitsRecorded implements AccountEvent
 {

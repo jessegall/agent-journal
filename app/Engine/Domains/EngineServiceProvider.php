@@ -140,7 +140,7 @@ final class EngineServiceProvider extends ServiceProvider
      * @var array<class-string, class-string>
      */
     public array $bindings = [
-        Contracts\ActorProgramReader::class => Actors\ActorProgramReader::class,
+        Contracts\ActorDriverReader::class => Actors\ActorDriverReader::class,
         Bus\Contracts\DisplayDelivery::class => Bus\DisplayDelivery::class,
         Docker\Contracts\DiskSpaceReader::class => Docker\DiskSpaceReader::class,
         Docker\Contracts\VolumeDiskReader::class => Docker\VolumeDiskReader::class,
@@ -163,7 +163,7 @@ final class EngineServiceProvider extends ServiceProvider
         Sessions\Contracts\CurrentRun::class => Sessions\CurrentRun::class,
         Sessions\Contracts\DriverRunStore::class => Sessions\DriverRunStore::class,
         Sessions\Contracts\PreparedStartRegistry::class => PreparedStartRegistry::class,
-        Sessions\Contracts\ProgramImageResolver::class => Sessions\ProgramImageResolver::class,
+        Sessions\Contracts\DriverImageResolver::class => Sessions\DriverImageResolver::class,
         Sessions\Contracts\SessionRunner::class => Sessions\SessionRunner::class,
         Settings\Contracts\InstallationId::class => Settings\InstallationId::class,
         Settings\Contracts\Settings::class => Settings\Settings::class,

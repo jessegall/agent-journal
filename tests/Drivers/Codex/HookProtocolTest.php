@@ -143,7 +143,7 @@ final class HookProtocolTest extends EngineTestCase
     }
 
     /**
-     * A hook payload recorded from the program.
+     * A hook payload recorded from the driver.
      *
      * @param  string  $name
      * @return array<string, mixed>

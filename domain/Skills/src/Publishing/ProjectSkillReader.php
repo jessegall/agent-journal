@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace Domain\Skills\Publishing;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\Contracts\ActorProgramReader;
+use App\Engine\Actors\Contracts\ActorDriverReader;
 use App\Engine\Projects\Contracts\CheckoutFileReader;
 use Domain\Skills\Support\SkillFolderName;
 
 /**
- * Reads which skills an actor's project brings itself, in the folders its program reads them from.
+ * Reads which skills an actor's project brings itself, in the folders its driver reads them from.
  */
 final readonly class ProjectSkillReader
 {
     public function __construct(
-        private ActorProgramReader $programs,
+        private ActorDriverReader $drivers,
         private CheckoutFileReader $files,
     ) {}
 
@@ -29,7 +29,7 @@ final readonly class ProjectSkillReader
     {
         $skillPaths = [];
 
-        foreach ($this->programs->containerProviderOf($actor) as $provider) {
+        foreach ($this->drivers->containerProviderOf($actor) as $provider) {
             foreach ($this->files->list($actor, $provider->skillFolders(), SkillFileSource::FILE_NAME) as $path) {
                 $folderName = SkillFolderName::of(basename(dirname($path)));
 

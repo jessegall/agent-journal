@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Drivers\Claude\StreamJsonDriver;
-use App\Engine\Drivers\Contracts\ProgramLauncher;
+use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Drivers\Exceptions\DriverUnknown;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\RecordedProgram;
+use App\Engine\Testing\RecordedDriver;
 
 #[EngineTest(DriverRegistry::class)]
 final class DriverRegistryTest extends EngineTestCase
@@ -19,7 +19,7 @@ final class DriverRegistryTest extends EngineTestCase
     {
         $recording = base_path('tests/Recordings/Drivers/claude-stream-json.jsonl');
 
-        $this->app->instance(ProgramLauncher::class, RecordedProgram::fromFile($recording));
+        $this->app->instance(DriverLauncher::class, RecordedDriver::fromFile($recording));
 
         $this->assertInstanceOf(StreamJsonDriver::class, $this->app->make(DriverRegistry::class)->driverFor(StreamJsonDriver::class));
     }

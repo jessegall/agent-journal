@@ -6,9 +6,9 @@ namespace App\Drivers;
 
 use App\Drivers\Exceptions\HookTokenMissing;
 use App\Drivers\Exceptions\PromptRefused;
+use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\HookLog;
-use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\RunningDriver;
 use App\Engine\Drivers\Contracts\TerminalConnection;
 use App\Engine\Drivers\DriverOutput;
@@ -24,9 +24,9 @@ use App\Engine\States\Enums\HookType;
 use Override;
 
 /**
- * A session held in the provider's own program running in a terminal: the first prompt is the program's last
- * argument, later prompts are typed while the program is idle, and the run's Stop hook call ends each turn with the
- * program's closing words. The program's exit before the Stop hook fails the turn.
+ * A session held in the provider's own driver running in a terminal: the first prompt is the driver's last
+ * argument, later prompts are typed while the driver is idle, and the run's Stop hook call ends each turn with the
+ * driver's closing words. The driver's exit before the Stop hook fails the turn.
  */
 abstract class InteractiveRun implements RunningDriver
 {
@@ -38,13 +38,13 @@ abstract class InteractiveRun implements RunningDriver
     private const string ENTER = "\r";
 
     /**
-     * How long the run waits for the program to paint before it looks at the hook calls again, and how long the
-     * program must stay quiet before the run takes it to have taken a typed prompt in.
+     * How long the run waits for the driver to paint before it looks at the hook calls again, and how long the
+     * driver must stay quiet before the run takes it to have taken a typed prompt in.
      */
     private const float QUIET_SECONDS = 0.5;
 
     /**
-     * The most reads a run waits for a program to go quiet.
+     * The most reads a run waits for a driver to go quiet.
      */
     private const int QUIET_READ_LIMIT = 20;
 
@@ -60,7 +60,7 @@ abstract class InteractiveRun implements RunningDriver
     private int $lastCallNumber = 0;
 
     public function __construct(
-        private readonly ProgramLauncher $launcher,
+        private readonly DriverLauncher $launcher,
         private readonly HookLog $hookLog,
         protected readonly DriverStartOptions $start,
         private readonly DriverListener $events,
@@ -110,12 +110,12 @@ abstract class InteractiveRun implements RunningDriver
     }
 
     /**
-     * The provider's program, such as claude.
+     * The provider's driver, such as claude.
      */
-    abstract protected function program(): string;
+    abstract protected function executable(): string;
 
     /**
-     * The program's arguments, ending with the prompt: those of a new session, or of one resuming the session.
+     * The driver's arguments, ending with the prompt: those of a new session, or of one resuming the session.
      *
      * @param  string  $prompt
      * @return list<string>
@@ -123,7 +123,7 @@ abstract class InteractiveRun implements RunningDriver
     abstract protected function argumentsFor(string $prompt): array;
 
     /**
-     * Types the prompt into the open terminal, or starts the program with it when none is open yet.
+     * Types the prompt into the open terminal, or starts the driver with it when none is open yet.
      */
     private function sendPrompt(string $prompt): TerminalConnection
     {
@@ -135,17 +135,17 @@ abstract class InteractiveRun implements RunningDriver
     }
 
     /**
-     * Starts the program in a terminal with the prompt as its argument.
+     * Starts the driver in a terminal with the prompt as its argument.
      */
     private function startWith(string $prompt): TerminalConnection
     {
-        $program = $this->start->programStart($this->program(), $this->argumentsFor($prompt));
+        $executable = $this->start->processStart($this->executable(), $this->argumentsFor($prompt));
 
-        return $this->launcher->startTerminal($program);
+        return $this->launcher->startTerminal($executable);
     }
 
     /**
-     * Types the prompt into the idle program, waits until the program has taken the text in, then types Enter.
+     * Types the prompt into the idle driver, waits until the driver has taken the text in, then types Enter.
      */
     private function typePrompt(TerminalConnection $terminal, string $prompt): TerminalConnection
     {
@@ -159,7 +159,7 @@ abstract class InteractiveRun implements RunningDriver
     }
 
     /**
-     * Reads the terminal until it paints nothing for a moment, or the program exits.
+     * Reads the terminal until it paints nothing for a moment, or the driver exits.
      */
     private function waitUntilQuiet(TerminalConnection $terminal): void
     {
@@ -172,7 +172,7 @@ abstract class InteractiveRun implements RunningDriver
 
     /**
      * Drains the terminal and reads the run's hook calls until a Stop hook the
-     * journal let through ends the turn, or the program exits.
+     * journal let through ends the turn, or the driver exits.
      */
     private function readTurn(TerminalConnection $terminal, string $token): void
     {
@@ -212,7 +212,7 @@ abstract class InteractiveRun implements RunningDriver
     }
 
     /**
-     * Whether the journal refused the stop, so the program works on. The refusal is recorded just after the call, so
+     * Whether the journal refused the stop, so the driver works on. The refusal is recorded just after the call, so
      * the call is read once more after a moment.
      */
     private function wasRefused(DriverRunHookCallResource $stop, TerminalConnection $terminal, string $token): bool
@@ -238,7 +238,7 @@ abstract class InteractiveRun implements RunningDriver
     }
 
     /**
-     * Ends the turn with the program's closing words, or fails it when the Stop hook carries none.
+     * Ends the turn with the driver's closing words, or fails it when the Stop hook carries none.
      */
     private function completeTurn(DriverRunHookCallResource $stop): void
     {
@@ -255,7 +255,7 @@ abstract class InteractiveRun implements RunningDriver
     }
 
     /**
-     * Fails the turn because the program exited before its Stop hook.
+     * Fails the turn because the driver exited before its Stop hook.
      */
     private function failTurn(): void
     {
@@ -265,7 +265,7 @@ abstract class InteractiveRun implements RunningDriver
     }
 
     /**
-     * Closes the program's terminal when there is one.
+     * Closes the driver's terminal when there is one.
      */
     private function closeTerminal(): void
     {
@@ -275,7 +275,7 @@ abstract class InteractiveRun implements RunningDriver
     }
 
     /**
-     * Passes one piece of the program's output on to the run's listener.
+     * Passes one piece of the driver's output on to the run's listener.
      *
      * @param  DriverOutputType  $type
      * @param  Option<string>  $text  none for a turn that ended without a word
@@ -287,7 +287,7 @@ abstract class InteractiveRun implements RunningDriver
     }
 
     /**
-     * Hands the prompt to the program: the start of a new terminal with the prompt, or the prompt typed into the one
+     * Hands the prompt to the driver: the start of a new terminal with the prompt, or the prompt typed into the one
      * that runs, ending with Enter.
      */
     private function handOver(string $prompt): void

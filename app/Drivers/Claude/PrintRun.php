@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Claude;
 
 use App\Drivers\OneShotRun;
-use App\Engine\Drivers\Contracts\ProgramConnection;
+use App\Engine\Drivers\Contracts\DriverConnection;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -18,7 +18,7 @@ use Override;
 final class PrintRun extends OneShotRun
 {
     #[Override]
-    protected function program(): string
+    protected function executable(): string
     {
         return ClaudeAccountProvider::KEY;
     }
@@ -29,14 +29,14 @@ final class PrintRun extends OneShotRun
         if ($this->sessionId->isEmpty()) {
             $this->sessionId = Some::create($this->start->newSessionId);
 
-            return ['--print', ...ClaudeProgram::opening($this->start, $this->sessionId())];
+            return ['--print', ...ClaudeArgumentBuilder::opening($this->start, $this->sessionId())];
         }
 
-        return ['--print', ...ClaudeProgram::resuming($this->start, $this->sessionId())];
+        return ['--print', ...ClaudeArgumentBuilder::resuming($this->start, $this->sessionId())];
     }
 
     #[Override]
-    protected function readTurn(ProgramConnection $connection): void
+    protected function readTurn(DriverConnection $connection): void
     {
         $lines = [...self::linesOf($connection)];
         $response = implode("\n", $lines);

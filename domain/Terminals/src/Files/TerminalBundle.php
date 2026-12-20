@@ -25,7 +25,7 @@ final readonly class TerminalBundle
     ];
 
     /**
-     * The files of the journal every program uses in a terminal, by their path in the bundle.
+     * The files of the journal every driver uses in a terminal, by their path in the bundle.
      */
     private const array SHARED_FILES = [
         'journal-hook.sh' => 'app/Drivers/resources/journal-hook.sh',
@@ -75,7 +75,7 @@ final readonly class TerminalBundle
     }
 
     /**
-     * The files a program brings to a terminal, its own and those it shares with its image: their path in the bundle and
+     * The files a driver brings to a terminal, its own and those it shares with its image: their path in the bundle and
      * on disk.
      *
      * @param  AccountProvider  $provider

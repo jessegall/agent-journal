@@ -30,7 +30,7 @@ final class DriverRunToolCall extends JournalDto
     ) {}
 
     /**
-     * The name of the tool, as the program calls it.
+     * The name of the tool, as the driver calls it.
      */
     public function toolName(): string
     {

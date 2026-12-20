@@ -631,7 +631,7 @@ readonly moreWaysLabel: string,
 export type NewChatProfileData = {
 readonly value: string,
 readonly label: string,
-readonly program: string,
+readonly driver: string,
 readonly model: string,
 readonly effort: string,
 };

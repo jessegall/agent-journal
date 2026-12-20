@@ -74,8 +74,8 @@ final class MenuListData extends JournalData implements MenuSection
     }
 
     /**
-     * A list of one item repeated for each row of the screen value, such as the programs running in a folder that
-     * only the machine has.
+     * A list of one item repeated for each row of the screen value, such as the folders that are only
+     * on the machine.
      */
     public static function repeated(string $key, string $valueName, TerminalMenuItemData $item): self
     {

@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
-use App\Drivers\Contracts\ProgramSocket;
-use App\Drivers\Exceptions\ProgramUnreachable;
+use App\Drivers\Contracts\DriverSocket;
+use App\Drivers\Exceptions\DriverUnreachable;
 
 /**
- * Writes to a program's socket until every byte is taken.
+ * Writes to a driver's socket until every byte is taken.
  */
 final readonly class SocketWriter
 {
-    public function __construct(private ProgramSocket $socket) {}
+    public function __construct(private DriverSocket $socket) {}
 
     /**
      * Writes the bytes whole; refused once the socket takes no more of them.
@@ -26,7 +26,7 @@ final readonly class SocketWriter
             $taken = (int) @fwrite($this->socket->stream(), substr($bytes, $written));
 
             if ($taken === 0) {
-                throw ProgramUnreachable::writeFailed();
+                throw DriverUnreachable::writeFailed();
             }
 
             $written += $taken;
@@ -34,12 +34,12 @@ final readonly class SocketWriter
     }
 
     /**
-     * Ends what is written, so the program reads to the end; refused when the socket is gone.
+     * Ends what is written, so the driver reads to the end; refused when the socket is gone.
      */
     public function end(): void
     {
         if (! @stream_socket_shutdown($this->socket->stream(), STREAM_SHUT_WR)) {
-            throw ProgramUnreachable::writeFailed();
+            throw DriverUnreachable::writeFailed();
         }
     }
 }

@@ -183,7 +183,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $this->assertFileExists("{$client}/{$commit}/launcher.sh");
     }
 
-    public function test_the_script_leaves_another_program_called_journal_alone_and_says_how_to_go_on(): void
+    public function test_the_script_leaves_another_driver_called_journal_alone_and_says_how_to_go_on(): void
     {
         $home = sys_get_temp_dir().'/link-'.Str::random(8);
         $folder = "{$home}/project";

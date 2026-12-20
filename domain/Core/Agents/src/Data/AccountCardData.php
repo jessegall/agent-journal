@@ -71,7 +71,7 @@ final class AccountCardData extends JournalData implements Contextual
     }
 
     /**
-     * The provider of the account, with its subscription when its program reported one.
+     * The provider of the account, with its subscription when its driver reported one.
      */
     private static function lineOf(Account $account): string
     {

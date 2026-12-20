@@ -71,7 +71,7 @@ final class StartScriptChatControllerTest extends EngineTestCase
 
         $this->assertSame(
             [$agent->driver::provider(), $agent->model->key(), $agent->effort->key()],
-            [$profile->program::class, $profile->model, $profile->effort],
+            [$profile->driver::class, $profile->model, $profile->effort],
         );
     }
 

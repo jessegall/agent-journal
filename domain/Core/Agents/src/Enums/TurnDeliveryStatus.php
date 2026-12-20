@@ -7,8 +7,8 @@ namespace Domain\Core\Agents\Enums;
 use App\Engine\Domains\Concerns\ComparesSelf;
 
 /**
- * Where the delivery of waiting messages to an agent's program stands: waiting for a turn, being handed over, or taken.
- * A delivery left being handed over by a turn that ended cannot say whether the program got it.
+ * Where the delivery of waiting messages to an agent's driver stands: waiting for a turn, being handed over, or taken.
+ * A delivery left being handed over by a turn that ended cannot say whether the driver got it.
  */
 enum TurnDeliveryStatus: string
 {

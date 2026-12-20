@@ -48,7 +48,7 @@ final readonly class ShippedProfileCreator
     }
 
     /**
-     * The profiles the journal ships on the provider's program, the coordinator first.
+     * The profiles the journal ships on the provider's driver, the coordinator first.
      *
      * @param  AccountProvider  $provider
      * @return list<CreateProfileData>

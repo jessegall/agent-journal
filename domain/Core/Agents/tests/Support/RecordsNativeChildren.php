@@ -19,7 +19,7 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Resources\AgentResource;
 
 /**
- * Seeds a host agent with a run of Claude Code or Codex, and plays the hook calls those programs were recorded making
+ * Seeds a host agent with a run of Claude Code or Codex, and plays the hook calls those drivers were recorded making
  * when they started and stopped a native child.
  */
 trait RecordsNativeChildren
@@ -35,22 +35,22 @@ trait RecordsNativeChildren
     }
 
     /**
-     * The id of a terminal run of the host's program, Claude Code or Codex, in the folder when one is given.
+     * The id of a terminal run of the host's driver, Claude Code or Codex, in the folder when one is given.
      *
      * @param  string  $hostActorId
-     * @param  string  $program
+     * @param  string  $driver
      * @param  Option<string>  $folder
      * @param  Option<string>  $folderKey
      * @return string
      */
     private function runOf(
         string $hostActorId,
-        string $program,
+        string $driver,
         Option $folder = new None(),
         Option $folderKey = new None(),
     ): string {
-        $driver = $program === 'claude' ? Claude\StreamJsonDriver::class : Codex\AppServerDriver::class;
-        $tokenHash = DriverRun::hashOf('token-'.$program);
+        $driver = $driver === 'claude' ? Claude\StreamJsonDriver::class : Codex\AppServerDriver::class;
+        $tokenHash = DriverRun::hashOf('token-'.$driver);
 
         $command = new CreateDriverRunCommand(
             $hostActorId,
@@ -84,12 +84,12 @@ trait RecordsNativeChildren
     }
 
     /**
-     * Plays the recorded hook call of the program on the run, for the child the id names.
+     * Plays the recorded hook call of the driver on the run, for the child the id names.
      */
-    private function play(string $runId, string $program, string $name, string $childId = 'agent-redacted'): void
+    private function play(string $runId, string $driver, string $name, string $childId = 'agent-redacted'): void
     {
         $recording = json_decode(
-            (string) file_get_contents(base_path("tests/Recordings/Hooks/{$program}-hooks.json")),
+            (string) file_get_contents(base_path("tests/Recordings/Hooks/{$driver}-hooks.json")),
             true,
         );
 
@@ -99,17 +99,17 @@ trait RecordsNativeChildren
             $payload['agent_id'] = $childId;
         }
 
-        $call = $this->protocolOf($program)->callOf($payload, None::create());
+        $call = $this->protocolOf($driver)->callOf($payload, None::create());
 
         $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
     }
 
     /**
-     * The hook protocol of the program.
+     * The hook protocol of the driver.
      */
-    private function protocolOf(string $program): ProviderHookProtocol
+    private function protocolOf(string $driver): ProviderHookProtocol
     {
-        if ($program === 'claude') {
+        if ($driver === 'claude') {
             return new Claude\HookProtocol();
         }
 

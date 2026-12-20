@@ -37,7 +37,7 @@ final class DispatchAgentTest extends EngineTestCase
         $runId = $this->mountedRunOf($host, 'claude');
 
         $profile = $this->profile([
-            'program' => 'codex',
+            'driver' => 'codex',
             'model' => 'gpt-6-luna',
             'effort' => 'low',
             'access' => ['tools' => ['read']],

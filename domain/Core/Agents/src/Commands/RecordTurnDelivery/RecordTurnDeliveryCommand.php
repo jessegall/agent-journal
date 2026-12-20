@@ -15,7 +15,7 @@ use Domain\Core\Inboxes\Models\Inbox;
 
 /**
  * Records where the delivery of a batch of an agent's waiting messages stands, and the agent as their reader once its
- * program has them; only the agent's turn sends it.
+ * driver has them; only the agent's turn sends it.
  *
  * @extends Command<TurnDeliveryResource>
  */
@@ -26,7 +26,7 @@ final readonly class RecordTurnDeliveryCommand extends Command implements Intern
      * @param  string  $actorId
      * @param  string  $inboxId
      * @param  DeliveryObservation  $observation
-     * @param  array<string, int>  $versions  the version of each message the program took, by its id
+     * @param  array<string, int>  $versions  the version of each message the driver took, by its id
      */
     public function __construct(
         #[Target(Actor::class)]

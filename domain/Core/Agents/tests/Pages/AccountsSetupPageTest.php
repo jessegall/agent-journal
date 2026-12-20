@@ -43,7 +43,7 @@ final class AccountsSetupPageTest extends EngineTestCase
      */
     private const string DEVICE_CODE = 'FAKE-CODE1';
 
-    public function test_the_step_offers_every_program_and_lists_the_connected_accounts(): void
+    public function test_the_step_offers_every_driver_and_lists_the_connected_accounts(): void
     {
         config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
 

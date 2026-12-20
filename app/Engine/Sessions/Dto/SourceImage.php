@@ -15,7 +15,7 @@ final class SourceImage extends JournalDto
     /**
      * @param  string  $key  its logical key, a full SHA-256
      * @param  string  $reference  the tag or digest Docker holds it under
-     * @param  string  $folder  the absolute folder it brings, such as /opt/programs/search-tools
+     * @param  string  $folder  the absolute folder it brings, such as /opt/drivers/search-tools
      * @param  string  $digest  the image id Docker gave it
      */
     public function __construct(

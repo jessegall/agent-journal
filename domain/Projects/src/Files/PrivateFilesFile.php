@@ -9,7 +9,7 @@ use App\Http\TerminalMenus\Contracts\PregeneratedFile;
 use Override;
 
 /**
- * The names of every program's private project files, one to a line, as each provider names its own; the scripts read
+ * The names of every driver's private project files, one to a line, as each provider names its own; the scripts read
  * them to keep those files out of what leaves the machine.
  */
 final readonly class PrivateFilesFile implements PregeneratedFile

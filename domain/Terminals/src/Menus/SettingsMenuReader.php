@@ -90,7 +90,7 @@ final readonly class SettingsMenuReader
     }
 
     /**
-     * The way a waiting message reaches the program of the run's chat; none for a run of no terminal chat.
+     * The way a waiting message reaches the driver of the run's chat; none for a run of no terminal chat.
      *
      * @param  string  $runId
      * @return Option<string>
@@ -101,7 +101,7 @@ final readonly class SettingsMenuReader
     }
 
     /**
-     * The way a waiting message reaches the program of the chat, as its owner chose it or else the program's default,
+     * The way a waiting message reaches the driver of the chat, as its owner chose it or else the driver's default,
      * among the ways its terminal can use.
      */
     private function deliveryMethodOfChat(TerminalChat $chat): string

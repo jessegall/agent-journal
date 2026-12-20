@@ -50,7 +50,7 @@ final readonly class OldCodeWordsValidator extends CodeValidator
     /**
      * Files that name another program's older protocol in its own words, each with the program it describes.
      */
-    private const array DIFFERENT_PROGRAMS = [
+    private const array DIFFERENT_DRIVERS = [
         'app/Mcp/Support/Frame.php' => 'an MCP client that still sends the initialize of an earlier MCP protocol',
         'app/Agents/Drivers/Codex/CodexSkills.php' => "Codex's own earlier skills folder",
         'app/Deprecated/Shell/Rules/BuiltIn/PackageShellRuleSet.php' => "npm's --legacy-peer-deps flag",
@@ -75,7 +75,7 @@ final readonly class OldCodeWordsValidator extends CodeValidator
     {
         $relative = substr($file->path, strlen(base_path()) + 1);
 
-        if (array_key_exists($relative, self::DIFFERENT_PROGRAMS)) {
+        if (array_key_exists($relative, self::DIFFERENT_DRIVERS)) {
             return [];
         }
 

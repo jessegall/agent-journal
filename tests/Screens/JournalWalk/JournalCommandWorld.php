@@ -26,7 +26,7 @@ enum JournalCommandWorld: string
     case UnsentFiles = 'journal tools with files the journal does not have';
     case RunningChat = 'journal settings beside a running chat';
     case RunningChats = 'journal settings beside two running chats';
-    case EndedChat = 'a chat the journal ended while its program ran';
+    case EndedChat = 'a chat the journal ended while its driver ran';
 
     /**
      * What the user types after journal.

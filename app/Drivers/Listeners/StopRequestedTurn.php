@@ -10,15 +10,15 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 
 /**
- * Ends the program of a turn in its agent's container as soon as a stop is requested, whatever the program is doing.
+ * Ends the driver of a turn in its agent's container as soon as a stop is requested, whatever the driver is doing.
  */
 final readonly class StopRequestedTurn
 {
     public function __construct(private ProcessLauncher $processes) {}
 
     /**
-     * Stops the turn's program in the agent's container when the run's driver ends a turn that way; any other driver's
-     * program stops at its next hook call, and a run the journal does not know is left alone.
+     * Stops the turn's driver in the agent's container when the run's driver ends a turn that way; any other driver's
+     * driver stops at its next hook call, and a run the journal does not know is left alone.
      */
     public function handle(DriverRunStopRequested $requested): void
     {
@@ -30,7 +30,7 @@ final readonly class StopRequestedTurn
     }
 
     /**
-     * Whether the run's agent works in its container, where its turn's program is stopped.
+     * Whether the run's agent works in its container, where its turn's driver is stopped.
      */
     private static function worksInAgentContainer(DriverRun $run): bool
     {

@@ -57,7 +57,7 @@ final readonly class StartTerminalSessionController
 
         return new JsonResponse([
             'session' => strtolower($run->id),
-            'programLabel' => $provider->label(),
+            'driverLabel' => $provider->label(),
             'deliveryMethod' => $deliveryMethod,
             'chatAddress' => route('chats.show', $chat->inbox_id),
         ]);

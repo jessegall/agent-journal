@@ -53,7 +53,7 @@ use Domain\Toolkits\ToolkitsDomain;
 use Override;
 
 /**
- * The Profiles domain: the settings an agent starts with: which program and model it runs on, and the brief it starts
+ * The Profiles domain: the settings an agent starts with: which driver and model it runs on, and the brief it starts
  * from.
  */
 final readonly class ProfilesDomain implements Domain, ExtensionProvider, PublishedChangeProvider, ScreenProvider

@@ -35,7 +35,7 @@ final readonly class InstructionComposer implements Contracts\InstructionCompose
     ) {}
 
     /**
-     * The actor's instructions as one text; the files its program reads itself come last, as they are.
+     * The actor's instructions as one text; the files its driver reads itself come last, as they are.
      */
     public function textFor(Actor $actor): string
     {
@@ -188,7 +188,7 @@ final readonly class InstructionComposer implements Contracts\InstructionCompose
     }
 
     /**
-     * The piece with the placeholders filled for the actor; a file its program reads itself stays as it is.
+     * The piece with the placeholders filled for the actor; a file its driver reads itself stays as it is.
      *
      * @param  Instruction  $piece
      * @param  Actor  $actor

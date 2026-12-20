@@ -8,7 +8,7 @@ use App\Drivers\Exceptions\SessionNotStarted;
 use App\Engine\Options\Option;
 
 /**
- * A run's session id, which the program gives once it starts it.
+ * A run's session id, which the driver gives once it starts it.
  */
 trait HasSessionId
 {
@@ -18,7 +18,7 @@ trait HasSessionId
     protected Option $sessionId;
 
     /**
-     * The id of the session the program started or resumed.
+     * The id of the session the driver started or resumed.
      */
     public function sessionId(): string
     {

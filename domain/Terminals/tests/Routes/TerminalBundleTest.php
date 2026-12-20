@@ -22,7 +22,7 @@ final class TerminalBundleTest extends EngineTestCase
         'resources/terminal',
         'domain/Projects/resources/terminal',
         'domain/Terminals/resources/terminal',
-        'resources/terminal-programs',
+        'resources/terminal-drivers',
         'app/Drivers',
     ];
 

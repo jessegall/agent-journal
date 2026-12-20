@@ -22,10 +22,10 @@ final class JournalCommandMachine implements TouredMachine
     public const string COMMIT = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 
     /**
-     * A program that ends as soon as it is started, and first notes in its chat folder that the journal ended the chat when
+     * A driver that ends as soon as it is started, and first notes in its chat folder that the journal ended the chat when
      * the machine says so.
      */
-    private const string PROGRAM = <<<'SHELL'
+    private const string DRIVER = <<<'SHELL'
         #!/bin/sh
         config=${CLAUDE_CONFIG_DIR:-${CODEX_HOME:-}}
         [ ! -f "$HOME/chat-ends" ] || [ -z "$config" ] || : > "$config/disconnected"
@@ -75,11 +75,11 @@ final class JournalCommandMachine implements TouredMachine
         $this->installClient();
 
         foreach (self::TOOLS as $tool) {
-            $this->world->addProgram($tool, "#!/bin/sh\nexec /usr/bin/{$tool} \"\$@\"\n");
+            $this->world->addExecutable($tool, "#!/bin/sh\nexec /usr/bin/{$tool} \"\$@\"\n");
         }
 
-        $this->world->addProgram('claude', self::PROGRAM);
-        $this->world->addProgram('codex', self::PROGRAM);
+        $this->world->addExecutable('claude', self::DRIVER);
+        $this->world->addExecutable('codex', self::DRIVER);
     }
 
     /**
@@ -129,7 +129,7 @@ final class JournalCommandMachine implements TouredMachine
     }
 
     /**
-     * The journal ends each chat while its program runs.
+     * The journal ends each chat while its driver runs.
      */
     public function endChats(): self
     {
@@ -149,9 +149,9 @@ final class JournalCommandMachine implements TouredMachine
     }
 
     /**
-     * Notes a conversation that runs in the project now, its program calling with the token.
+     * Notes a conversation that runs in the project now, its driver calling with the token.
      */
-    public function addRunningChat(string $session, string $token, string $program): self
+    public function addRunningChat(string $session, string $token, string $driver): self
     {
         $folder = "{$this->serverFolder()}/chats/{$session}";
 
@@ -162,7 +162,7 @@ final class JournalCommandMachine implements TouredMachine
         $this->files->put("{$folder}/running.json", (string) json_encode([
             'folder' => realpath($this->projectFolder()),
             'pid' => getmypid(),
-            'program' => $program,
+            'driver' => $driver,
             'started' => '09:00',
         ]));
 

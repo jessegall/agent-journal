@@ -92,7 +92,7 @@ final class DisconnectedMenu extends ChoiceListMenu
     }
 
     /**
-     * Starts the program again in the project on its own, without the journal.
+     * Starts the driver again in the project on its own, without the journal.
      */
     private static function workWithoutJournal(): MenuAction
     {

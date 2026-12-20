@@ -10,29 +10,29 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 
-#[ScriptTest('resources/terminal-programs/codex/run-with-waiter.sh')]
+#[ScriptTest('resources/terminal-drivers/codex/run-with-waiter.sh')]
 final class RunWithWaiterScriptTest extends EngineTestCase
 {
-    public function test_the_waiter_runs_beside_the_program_as_its_child_and_knows_the_display(): void
+    public function test_the_waiter_runs_beside_the_driver_as_its_child_and_knows_the_display(): void
     {
         $folder = sys_get_temp_dir().'/run-with-waiter-'.Str::random(8);
 
         File::ensureDirectoryExists($folder);
-        File::copy(base_path('resources/terminal-programs/codex/run-with-waiter.sh'), "{$folder}/run-with-waiter.sh");
+        File::copy(base_path('resources/terminal-drivers/codex/run-with-waiter.sh'), "{$folder}/run-with-waiter.sh");
         File::put("{$folder}/wait-for-work.sh", 'printf "%s" "$PPID $1 $2 $JOURNAL_DISPLAY_FOLDER" > "$2/waiter"');
 
-        $program = 'printf "%s" "$$ $1" > "$0/program"; while [ ! -s "$0/waiter" ]; do sleep 0.1; done';
+        $driver = 'printf "%s" "$$ $1" > "$0/driver"; while [ ! -s "$0/waiter" ]; do sleep 0.1; done';
 
         $result = Process::timeout(10)
             ->env(['JOURNAL_DISPLAY_FOLDER' => '/display'])
-            ->run(['sh', "{$folder}/run-with-waiter.sh", 'codex', $folder, 'sh', '-c', $program, $folder, 'two words']);
+            ->run(['sh', "{$folder}/run-with-waiter.sh", 'codex', $folder, 'sh', '-c', $driver, $folder, 'two words']);
 
         $this->assertTrue($result->successful(), $result->errorOutput());
 
-        $programId = Str::before(File::get("{$folder}/program"), ' ');
+        $driverId = Str::before(File::get("{$folder}/driver"), ' ');
 
-        $this->assertSame("{$programId} two words", File::get("{$folder}/program"));
-        $this->assertSame("{$programId} codex {$folder} /display", File::get("{$folder}/waiter"));
+        $this->assertSame("{$driverId} two words", File::get("{$folder}/driver"));
+        $this->assertSame("{$driverId} codex {$folder} /display", File::get("{$folder}/waiter"));
 
         File::deleteDirectory($folder);
     }

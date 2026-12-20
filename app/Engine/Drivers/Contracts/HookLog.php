@@ -7,7 +7,7 @@ namespace App\Engine\Drivers\Contracts;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 
 /**
- * The hook calls recorded for a run, which the run's driver reads while its program works in another process.
+ * The hook calls recorded for a run, which the journal reads while the driver works in another process.
  */
 interface HookLog
 {

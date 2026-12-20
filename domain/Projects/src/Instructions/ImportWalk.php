@@ -9,7 +9,7 @@ use App\Engine\Drivers\Accounts\Dto\InstructionFileFormat;
 use App\Engine\Options\Option;
 
 /**
- * Where an expansion of imports stands: whose folder, the program's format and import prefix, and the files imported on
+ * Where an expansion of imports stands: whose folder, the driver's format and import prefix, and the files imported on
  * the way here, the first one first.
  */
 final readonly class ImportWalk

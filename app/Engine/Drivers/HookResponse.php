@@ -9,7 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
- * The journal's answer to a hook call, with its reason, the context lines the program reads with it and who may read
+ * The journal's answer to a hook call, with its reason, the context lines the driver reads with it and who may read
  * those lines.
  */
 final readonly class HookResponse
@@ -18,7 +18,7 @@ final readonly class HookResponse
      * @param  HookDecision  $decision
      * @param  Option<string>  $reason
      * @param  Option<string>  $shellCommand  the line the requested shell tool runs in place of the one asked for
-     * @param  Option<string>  $context  the lines the program reads with the answer; none when there are none
+     * @param  Option<string>  $context  the lines the driver reads with the answer; none when there are none
      */
     public function __construct(
         public HookDecision $decision,
@@ -38,7 +38,7 @@ final readonly class HookResponse
     }
 
     /**
-     * An answer that neither allows nor denies, with no lines for the program to read.
+     * An answer that neither allows nor denies, with no lines for the driver to read.
      */
     public static function neutral(): self
     {

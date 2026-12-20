@@ -72,7 +72,7 @@ final readonly class ImportPath
     }
 
     /**
-     * Refuses a path outside the folder, one of the program's private files or the journal's folder, and a file already
+     * Refuses a path outside the folder, one of the driver's private files or the journal's folder, and a file already
      * on the chain, naming the chain.
      *
      * @param  list<string>  $chain

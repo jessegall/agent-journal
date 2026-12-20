@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Codex;
 
 use App\Drivers\OneShotRun;
-use App\Engine\Drivers\Contracts\ProgramConnection;
+use App\Engine\Drivers\Contracts\DriverConnection;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -39,7 +39,7 @@ final class ExecRun extends OneShotRun
      * {@inheritDoc}
      */
     #[Override]
-    protected function program(): string
+    protected function executable(): string
     {
         return CodexAccountProvider::KEY;
     }
@@ -70,7 +70,7 @@ final class ExecRun extends OneShotRun
      * Reads the call's lines, delivering each agent message, until the turn ends or the call does without ending it.
      */
     #[Override]
-    protected function readTurn(ProgramConnection $connection): void
+    protected function readTurn(DriverConnection $connection): void
     {
         $this->lastText = None::create();
 

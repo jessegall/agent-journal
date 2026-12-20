@@ -34,7 +34,10 @@ final class RecordUsageLimitsTest extends EngineTestCase
         $this->assertSame('plus', $account->subscription->get());
 
         $this->assertSame(
-            [300 => 76, 10080 => 30],
+            [
+                300 => 76,
+                10080 => 30,
+            ],
             array_column($account->usage_limits->all(), 'usedPercent', 'windowMinutes'),
         );
 
@@ -52,7 +55,7 @@ final class RecordUsageLimitsTest extends EngineTestCase
     }
 
     /**
-     * Records a report of the account's program, on the Plus subscription.
+     * Records a report of the account's driver, on the Plus subscription.
      */
     private function recordLimits(string $accountId, UsageLimitData ...$limits): void
     {

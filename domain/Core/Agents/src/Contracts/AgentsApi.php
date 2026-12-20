@@ -63,7 +63,7 @@ interface AgentsApi extends ResourceApi
     ): void;
 
     /**
-     * Holds work that waits for an agent running in a place of its own, which its program is sent at its next hook.
+     * Holds work that waits for an agent running in a place of its own, which its driver is sent at its next hook.
      */
     public function holdNotice(AgentNotice $notice): void;
 

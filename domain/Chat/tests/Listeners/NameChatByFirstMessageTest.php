@@ -93,7 +93,7 @@ final class NameChatByFirstMessageTest extends AgentContainerTestCase
     }
 
     /**
-     * Connects an account whose program replies with a name.
+     * Connects an account whose driver replies with a name.
      */
     private function agentRepliesWithAName(): void
     {

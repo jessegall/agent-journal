@@ -15,7 +15,7 @@ use Domain\Projects\Contracts\SetupOptionReader;
 use Domain\Terminals\Dto\StartSelection;
 
 /**
- * Reads the connection tab of a folder: what the folder is connected to, how each program signs in, and the ways the
+ * Reads the connection tab of a folder: what the folder is connected to, how each driver signs in, and the ways the
  * enabled domains offer to connect a project.
  */
 final readonly class ConnectionMenuReader
@@ -39,7 +39,7 @@ final readonly class ConnectionMenuReader
     }
 
     /**
-     * The folder, and each program with how it signs in; the journal and the project stand under the tab's title.
+     * The folder, and each driver with how it signs in; the journal and the project stand under the tab's title.
      *
      * @param  ProjectContract  $project
      * @return list<TerminalMenuItemData>
@@ -51,32 +51,32 @@ final readonly class ConnectionMenuReader
             __('terminals.menus.connection.folder'),
         );
 
-        $programItems = array_map(self::programItemOf(...), $this->providers->all());
+        $driverItems = array_map(self::driverItemOf(...), $this->providers->all());
 
         foreach ($project->linkedFolder() as $location) {
             $folder = $folder->withLine($location);
         }
 
-        return [$folder, ...$programItems];
+        return [$folder, ...$driverItems];
     }
 
     /**
-     * A program and how it signs in: with an account the journal holds, or as it is signed in on the machine.
+     * A driver and how it signs in: with an account the journal holds, or as it is signed in on the machine.
      */
-    private static function programItemOf(AccountProvider $provider): TerminalMenuItemData
+    private static function driverItemOf(AccountProvider $provider): TerminalMenuItemData
     {
         $isHeld = Account::query()->heldFor($provider)->exists();
 
-        $programItem = TerminalMenuItemData::of(
-            "program-{$provider->key()}",
+        $driverItem = TerminalMenuItemData::of(
+            "driver-{$provider->key()}",
             $provider->label(),
         );
 
         if ($isHeld) {
-            return $programItem->withLine(__('terminals.menus.connection.signed_in'));
+            return $driverItem->withLine(__('terminals.menus.connection.signed_in'));
         }
 
-        return $programItem->withLine(__('terminals.menus.connection.machine_sign_in'));
+        return $driverItem->withLine(__('terminals.menus.connection.machine_sign_in'));
     }
 
     /**

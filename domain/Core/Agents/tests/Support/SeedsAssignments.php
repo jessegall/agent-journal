@@ -22,7 +22,7 @@ use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 
 /**
- * Seeds a parent agent and its journal subagent with their assignment, and plays their programs' hook calls.
+ * Seeds a parent agent and its journal subagent with their assignment, and plays their drivers' hook calls.
  */
 trait SeedsAssignments
 {
@@ -63,7 +63,7 @@ trait SeedsAssignments
     }
 
     /**
-     * Opens a run of the actor's program in the chat of the inbox.
+     * Opens a run of the actor's driver in the chat of the inbox.
      */
     private function openRun(Actor $actor, string $inboxId): void
     {
@@ -76,7 +76,7 @@ trait SeedsAssignments
     }
 
     /**
-     * The answer to the actor's program asking to use the shell.
+     * The answer to the actor's driver asking to use the shell.
      */
     private function toolRequestOf(Actor $actor): HookResponse
     {
@@ -89,7 +89,7 @@ trait SeedsAssignments
     }
 
     /**
-     * The answer to the actor's program starting a session.
+     * The answer to the actor's driver starting a session.
      */
     private function sessionStartOf(Actor $actor): HookResponse
     {

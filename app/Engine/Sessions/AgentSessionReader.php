@@ -10,7 +10,7 @@ use App\Engine\Sessions\Models\AgentSession;
 use Override;
 
 /**
- * Reads when an agent worked with which program, from the sessions it has on each.
+ * Reads when an agent worked with which driver, from the sessions it has on each.
  */
 final readonly class AgentSessionReader implements Contracts\AgentSessionReader
 {
@@ -42,6 +42,6 @@ final readonly class AgentSessionReader implements Contracts\AgentSessionReader
     #[Override]
     public function countOnImages(array $actorIds): int
     {
-        return AgentSession::query()->forActorIds($actorIds)->onChosenPrograms()->count();
+        return AgentSession::query()->forActorIds($actorIds)->onChosenToolkits()->count();
     }
 }

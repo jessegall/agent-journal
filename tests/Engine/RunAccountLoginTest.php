@@ -117,7 +117,7 @@ final class RunAccountLoginTest extends EngineTestCase
         $this->assertSame($written, file_get_contents("{$root}/{$login->id}/.credentials.json"));
     }
 
-    public function test_a_claude_login_whose_code_the_program_refused_fails_with_a_reason_its_page_shows(): void
+    public function test_a_claude_login_whose_code_the_driver_refused_fails_with_a_reason_its_page_shows(): void
     {
         $this->accountsRoot();
 

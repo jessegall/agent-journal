@@ -72,7 +72,7 @@ final class RecordToolRefusalTest extends EngineTestCase
     }
 
     /**
-     * The id of a run of the test actor's program.
+     * The id of a run of the test actor's driver.
      */
     private function startRun(): string
     {
@@ -90,7 +90,7 @@ final class RecordToolRefusalTest extends EngineTestCase
     }
 
     /**
-     * Records the program's request of the tool on the run, and gives the kept call's id.
+     * Records the driver's request of the tool on the run, and gives the kept call's id.
      */
     private function request(string $runId, string $toolName): string
     {

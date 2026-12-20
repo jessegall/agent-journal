@@ -14,7 +14,7 @@ RUN ln -s /journal/instructions/current/AGENTS.md /home/agent/.codex/AGENTS.md \
     && install -d -o agent -g agent /home/agent/.agents \
     && ln -s /journal/instructions/current/skills /home/agent/.agents/skills
 COPY --chown=agent:agent config.toml /home/agent/.codex/
-# The provider marks its working folder trusted through this script before the program starts.
+# The provider marks its working folder trusted through this script before the driver starts.
 COPY trust-folder.sh /usr/local/bin/journal-trust-folder
 RUN chmod 0755 /usr/local/bin/journal-trust-folder
 # Codex runs each command with the agent's login shell as <shell> -c <command>, and takes only a shell it knows by its

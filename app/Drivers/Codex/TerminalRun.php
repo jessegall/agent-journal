@@ -8,7 +8,7 @@ use App\Drivers\InteractiveRun;
 use Override;
 
 /**
- * A Codex session in its own terminal: the thread is Codex's own, learnt from the program's first hook call, and
+ * A Codex session in its own terminal: the thread is Codex's own, learnt from the driver's first hook call, and
  * a later start resumes it.
  */
 final class TerminalRun extends InteractiveRun
@@ -19,7 +19,7 @@ final class TerminalRun extends InteractiveRun
     private const array OPTIONS = ['--dangerously-bypass-approvals-and-sandbox'];
 
     #[Override]
-    protected function program(): string
+    protected function executable(): string
     {
         return CodexAccountProvider::KEY;
     }

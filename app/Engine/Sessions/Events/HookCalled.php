@@ -12,7 +12,7 @@ use App\Engine\Options\Option;
 use App\Engine\States\Enums\HookType;
 
 /**
- * A running program called one of its hooks: the run, its actor, the record it works for, the hook, its tool, the
+ * A running driver called one of its hooks: the run, its actor, the record it works for, the hook, its tool, the
  * shell command when the tool is the shell, the folder the run works in, the id the journal saved the call under and
  * what it decided.
  */

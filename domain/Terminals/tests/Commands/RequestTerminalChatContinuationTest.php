@@ -66,7 +66,7 @@ final class RequestTerminalChatContinuationTest extends EngineTestCase
     }
 
     /**
-     * The command that goes on with the chat under the secret, with the version the terminal showed and its program's new
+     * The command that goes on with the chat under the secret, with the version the terminal showed and its driver's new
      * token.
      */
     private static function reconnectOf(

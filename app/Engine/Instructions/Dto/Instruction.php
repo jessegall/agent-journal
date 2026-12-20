@@ -76,7 +76,7 @@ final class Instruction extends JournalDto
     }
 
     /**
-     * Whether the piece is a file the agent's program reads itself, which stays as it is and in the order it came.
+     * Whether the piece is a file the agent's driver reads itself, which stays as it is and in the order it came.
      */
     public function isFile(): bool
     {

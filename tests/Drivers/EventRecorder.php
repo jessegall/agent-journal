@@ -13,7 +13,7 @@ use App\Engine\Drivers\HookResponse;
 use Override;
 
 /**
- * What a test receives from a running program.
+ * What a test receives from a running driver.
  */
 class EventRecorder implements DriverListener
 {
@@ -56,7 +56,7 @@ class EventRecorder implements DriverListener
     public array $usageLimits = [];
 
     /**
-     * Each text the program wrote word by word: its type, then its pieces.
+     * Each text the driver wrote word by word: its type, then its pieces.
      *
      * @var list<list<DriverTextType|string>>
      */

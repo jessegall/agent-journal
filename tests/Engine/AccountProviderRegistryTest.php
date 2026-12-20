@@ -8,7 +8,7 @@ use App\Drivers\Claude;
 use App\Drivers\Codex;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Drivers\DriverRegistry;
-use App\Engine\Drivers\Exceptions\ProgramKeyTaken;
+use App\Engine\Drivers\Exceptions\DriverKeyTaken;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 
@@ -73,13 +73,13 @@ final class AccountProviderRegistryTest extends EngineTestCase
             Claude\ClaudeAccountProvider::class,
         ];
 
-        $this->assertThrows(fn () => new AccountProviderRegistry($providers, $this->app), ProgramKeyTaken::class);
+        $this->assertThrows(fn () => new AccountProviderRegistry($providers, $this->app), DriverKeyTaken::class);
     }
 
     public function test_two_drivers_of_one_key_are_refused(): void
     {
         $drivers = [Claude\PrintDriver::class, Claude\PrintDriver::class];
 
-        $this->assertThrows(fn () => new DriverRegistry($this->app, $drivers), ProgramKeyTaken::class);
+        $this->assertThrows(fn () => new DriverRegistry($this->app, $drivers), DriverKeyTaken::class);
     }
 }

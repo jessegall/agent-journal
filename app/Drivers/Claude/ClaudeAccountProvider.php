@@ -116,7 +116,7 @@ final readonly class ClaudeAccountProvider extends AccountProvider
     #[Override]
     public function terminalFolder(): string
     {
-        return resource_path('terminal-programs/claude');
+        return resource_path('terminal-drivers/claude');
     }
 
     /**
@@ -213,9 +213,9 @@ final readonly class ClaudeAccountProvider extends AccountProvider
      * {@inheritDoc}
      */
     #[Override]
-    public function disposableProgram(): Contracts\DisposableProgram
+    public function disposableDriver(): Contracts\DisposableDriver
     {
-        return new DisposableProgram();
+        return new DisposableDriver();
     }
 
     /**

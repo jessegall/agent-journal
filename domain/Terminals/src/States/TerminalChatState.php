@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\States;
 
-use App\Engine\Actors\Contracts\ActorProgramReader;
+use App\Engine\Actors\Contracts\ActorDriverReader;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
@@ -24,7 +24,7 @@ use Generator;
 use Override;
 
 /**
- * The root state of every agent for chats started in a terminal: what the user types in the program becomes a message
+ * The root state of every agent for chats started in a terminal: what the user types in the driver becomes a message
  * of the user in the chat, and the state beside it writes the agent's closing words of a turn.
  */
 #[State(AgentActorType::class, 'terminals.root', isRoot: true)]
@@ -32,7 +32,7 @@ final class TerminalChatState extends ActorState
 {
     public function __construct(
         private readonly StateBuilder $states,
-        private readonly ActorProgramReader $programs,
+        private readonly ActorDriverReader $drivers,
         private readonly ActorResolver $actors,
     ) {}
 
@@ -52,7 +52,7 @@ final class TerminalChatState extends ActorState
     // ----------[ Hooks ]----------
 
     /**
-     * Writes what the user typed in the program in the chat as the user's message, which the agent already has.
+     * Writes what the user typed in the driver in the chat as the user's message, which the agent already has.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, AtomicCommandBatch>
@@ -88,7 +88,7 @@ final class TerminalChatState extends ActorState
     }
 
     /**
-     * Whether the prompt is empty, the journal's own or the program's own feedback, so the user did not write it.
+     * Whether the prompt is empty, the journal's own or the driver's own feedback, so the user did not write it.
      */
     private function isNotTyped(string $prompt): bool
     {
@@ -96,7 +96,7 @@ final class TerminalChatState extends ActorState
             return true;
         }
 
-        foreach ($this->programs->providerOf($this->actors->actorOf($this->actorId)) as $provider) {
+        foreach ($this->drivers->providerOf($this->actors->actorOf($this->actorId)) as $provider) {
             return self::isFeedbackOf($provider, $prompt);
         }
 
@@ -104,10 +104,10 @@ final class TerminalChatState extends ActorState
     }
 
     /**
-     * Whether the provider's hook protocol reads the prompt as its program's own feedback.
+     * Whether the provider's hook protocol reads the prompt as its driver's own feedback.
      */
     private static function isFeedbackOf(AccountProvider $provider, string $prompt): bool
     {
-        return $provider->hookProtocol()::isProgramFeedback($prompt);
+        return $provider->hookProtocol()::isDriverFeedback($prompt);
     }
 }

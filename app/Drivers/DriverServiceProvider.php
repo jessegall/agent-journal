@@ -17,7 +17,7 @@ use App\Engine\Drivers\Accounts;
 use App\Engine\Drivers\Accounts\Contracts\LoginLauncher;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Drivers\Contracts\DisposableAgent;
-use App\Engine\Drivers\Contracts\ProgramLauncher;
+use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Contracts\ProviderImageDescriber;
 use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Presence\Events\ActorPresenceWentOffline;
@@ -33,7 +33,7 @@ use Illuminate\Support\ServiceProvider;
 use Override;
 
 /**
- * Lists each program once, by its account provider, which brings its drivers, its hooks and its files.
+ * Lists each driver once, by its account provider, which brings its drivers, its hooks and its files.
  */
 final class DriverServiceProvider extends ServiceProvider
 {
@@ -75,7 +75,7 @@ final class DriverServiceProvider extends ServiceProvider
      */
     private function bindDockerImplementations(): void
     {
-        $this->app->bind(ProgramLauncher::class, DockerProgramLauncher::class);
+        $this->app->bind(DriverLauncher::class, DockerDriverLauncher::class);
         $this->app->bind(LockedFileSource::class, LockedFileDownloader::class);
         $this->app->bind(ProviderImageDescriber::class, AgentImageBuilder::class);
         $this->app->bind(ProcessLauncher::class, DockerProcessLauncher::class);
@@ -89,7 +89,7 @@ final class DriverServiceProvider extends ServiceProvider
     }
 
     /**
-     * Has a program stopped once its agent is offline or its turn must end, and image builds' scratch removed every
+     * Has a driver stopped once its agent is offline or its turn must end, and image builds' scratch removed every
      * hour.
      */
     public function boot(Dispatcher $events): void

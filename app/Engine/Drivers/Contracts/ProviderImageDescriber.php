@@ -8,7 +8,7 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Sessions\Dto\ImageDefinition;
 
 /**
- * Describes the image of a provider's agent program from its pinned files, and prepares its build folder when it is
+ * Describes the image of a provider's agent driver from its pinned files, and prepares its build folder when it is
  * built.
  */
 interface ProviderImageDescriber

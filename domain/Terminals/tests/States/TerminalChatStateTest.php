@@ -72,7 +72,7 @@ final class TerminalChatStateTest extends EngineTestCase
         );
     }
 
-    public function test_the_line_the_journal_typed_to_wake_the_program_is_not_written(): void
+    public function test_the_line_the_journal_typed_to_wake_the_driver_is_not_written(): void
     {
         $chat = $this->chat();
 
@@ -164,7 +164,7 @@ final class TerminalChatStateTest extends EngineTestCase
     }
 
     /**
-     * Sends the hook call through the run, as the program's request to the journal does.
+     * Sends the hook call through the run, as the driver's request to the journal does.
      *
      * @param  string  $runId
      * @param  TerminalChat  $chat

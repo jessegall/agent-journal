@@ -49,7 +49,7 @@ final class ServiceLogPageTest extends EngineTestCase
             ->where('panel.component.path', 'pages/settings/partials/ServiceLogPanel')
             ->where('panel.closeHref', route('settings.services'))
             ->where('panel.heading', ServiceLogPage::label())
-            ->has('panel.tabs', 0)
+            ->has('panel.tabs', 1)
             ->where('serviceLog.container', 'journal-fake-app-1')
             ->has('serviceLog.lines', 2)
             ->where('serviceLog.lines.0.time', '2026-12-15T18:19:23.567393182Z')

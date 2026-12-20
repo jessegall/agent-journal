@@ -11,14 +11,14 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Engine\Drivers\Contracts\ProgramConnection;
-use App\Engine\Drivers\Contracts\ProgramLauncher;
+use App\Engine\Drivers\Contracts\DriverConnection;
+use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Contracts\TerminalConnection;
+use App\Engine\Drivers\DriverProcessOptions;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
-use App\Engine\Drivers\ProgramStartOptions;
 use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -33,7 +33,7 @@ use App\Engine\Sessions\SessionSettings;
 use App\Engine\States\Enums\HookType;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\RecordedProgram;
+use App\Engine\Testing\RecordedDriver;
 use App\Engine\Testing\WorkingLauncher;
 use Closure;
 use Override;
@@ -48,11 +48,11 @@ final class SessionRunnerTest extends EngineTestCase
      */
     private const string REFUSED_STOP_TEXT = 'It has stopped.';
 
-    public function test_a_turn_whose_program_fails_to_start_ends_its_run(): void
+    public function test_a_turn_whose_driver_fails_to_start_ends_its_run(): void
     {
-        $failure = new RuntimeException('The program did not start.');
+        $failure = new RuntimeException('The driver did not start.');
 
-        $this->app->instance(ProgramLauncher::class, $this->launcherFailingWith($failure));
+        $this->app->instance(DriverLauncher::class, $this->launcherFailingWith($failure));
 
         $settings = new SessionSettings(PrintDriver::class, $this->accountId(), Model::Haiku, Effort::Low, '/work', 'chat');
         $actor = $this->actor();
@@ -72,9 +72,9 @@ final class SessionRunnerTest extends EngineTestCase
 
     public function test_the_reply_of_a_turn_holds_what_the_agent_wrote_at_a_refused_stop(): void
     {
-        $recording = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl'));
+        $recording = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl'));
 
-        $this->app->instance(ProgramLauncher::class, $this->launcherRefusingStops($recording, [
+        $this->app->instance(DriverLauncher::class, $this->launcherRefusingStops($recording, [
             self::REFUSED_STOP_TEXT,
             self::REFUSED_STOP_TEXT,
             '',
@@ -94,9 +94,9 @@ final class SessionRunnerTest extends EngineTestCase
 
     public function test_the_tokens_of_a_turn_are_added_to_its_accounts_week(): void
     {
-        $recording = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl'));
+        $recording = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl'));
 
-        $this->app->instance(ProgramLauncher::class, $this->launcherAfter($recording, static fn (): null => null));
+        $this->app->instance(DriverLauncher::class, $this->launcherAfter($recording, static fn (): null => null));
 
         $accountId = $this->accountId();
         $settings = new SessionSettings(StreamJsonDriver::class, $accountId, Model::Haiku, Effort::Low, WorkingFolderReader::SCRATCH_FOLDER, 'chat');
@@ -111,12 +111,12 @@ final class SessionRunnerTest extends EngineTestCase
         $this->assertSame(99, $account->usage_limits->toCollection()->sole()->usedPercent);
     }
 
-    public function test_a_turn_stopped_while_its_program_starts_never_gets_the_prompt(): void
+    public function test_a_turn_stopped_while_its_driver_starts_never_gets_the_prompt(): void
     {
-        $recording = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl'));
+        $recording = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl'));
         $stopRun = fn () => $this->dispatch(new StopDriverRunCommand(DriverRun::query()->sole()->id));
 
-        $this->app->instance(ProgramLauncher::class, $this->launcherAfter($recording, $stopRun));
+        $this->app->instance(DriverLauncher::class, $this->launcherAfter($recording, $stopRun));
 
         $settings = new SessionSettings(StreamJsonDriver::class, $this->accountId(), Model::Haiku, Effort::Low, WorkingFolderReader::SCRATCH_FOLDER, 'chat');
 
@@ -131,19 +131,19 @@ final class SessionRunnerTest extends EngineTestCase
     /**
      * A launcher that plays the recording after the run's agent wanted to stop with each of the words and was refused.
      *
-     * @param  RecordedProgram  $recording
+     * @param  RecordedDriver  $recording
      * @param  list<string>  $words
-     * @return ProgramLauncher
+     * @return DriverLauncher
      */
-    private function launcherRefusingStops(RecordedProgram $recording, array $words): ProgramLauncher
+    private function launcherRefusingStops(RecordedDriver $recording, array $words): DriverLauncher
     {
         return $this->launcherAfter($recording, fn () => array_map($this->refuseStop(...), $words));
     }
 
     /**
-     * A launcher that does the work as the program starts, and then plays the recording.
+     * A launcher that does the work as the driver starts, and then plays the recording.
      */
-    private function launcherAfter(RecordedProgram $recording, Closure $work): ProgramLauncher
+    private function launcherAfter(RecordedDriver $recording, Closure $work): DriverLauncher
     {
         return new WorkingLauncher($recording, $work);
     }
@@ -164,22 +164,22 @@ final class SessionRunnerTest extends EngineTestCase
 
     /**
      * @param  RuntimeException  $failure
-     * @return ProgramLauncher
+     * @return DriverLauncher
      */
-    private function launcherFailingWith(RuntimeException $failure): ProgramLauncher
+    private function launcherFailingWith(RuntimeException $failure): DriverLauncher
     {
-        return new readonly class($failure) implements ProgramLauncher
+        return new readonly class($failure) implements DriverLauncher
         {
             public function __construct(private RuntimeException $failure) {}
 
             #[Override]
-            public function start(ProgramStartOptions $start): ProgramConnection
+            public function start(DriverProcessOptions $start): DriverConnection
             {
                 throw $this->failure;
             }
 
             #[Override]
-            public function startTerminal(ProgramStartOptions $start): TerminalConnection
+            public function startTerminal(DriverProcessOptions $start): TerminalConnection
             {
                 throw $this->failure;
             }
@@ -194,10 +194,10 @@ final class SessionRunnerTest extends EngineTestCase
             public function stopAgentContainer(string $actorId): void {}
 
             #[Override]
-            public function assertStartable(ProgramStartOptions $start): void {}
+            public function assertStartable(DriverProcessOptions $start): void {}
 
             #[Override]
-            public function programImageFor(Actor $actor, AccountProvider $provider, Option $session = new None()): Option
+            public function driverImageFor(Actor $actor, AccountProvider $provider, Option $session = new None()): Option
             {
                 return None::create();
             }

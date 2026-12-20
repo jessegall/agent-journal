@@ -20,6 +20,7 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class MigrationLister extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
     /**

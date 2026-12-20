@@ -25,8 +25,8 @@ use Domain\Projects\Support\ProjectFolderSource;
 use Tests\Drivers\SeenDocker;
 
 /**
- * Seeds a host agent with a ready checkout of a project's own folder and a run of its program mounted there, for the
- * native children its program starts.
+ * Seeds a host agent with a ready checkout of a project's own folder and a run of its driver mounted there, for the
+ * native children its driver starts.
  */
 trait SeedsNativeHosts
 {
@@ -90,15 +90,15 @@ trait SeedsNativeHosts
     }
 
     /**
-     * The id of a run of the host's program mounted in the project folder.
+     * The id of a run of the host's driver mounted in the project folder.
      */
-    private function mountedRunOf(AgentResource $host, string $program): string
+    private function mountedRunOf(AgentResource $host, string $driver): string
     {
         $checkout = ProjectCheckout::query()->activeOf($host->actorId)->firstOrFail();
 
         return $this->runOf(
             $host->actorId,
-            $program,
+            $driver,
             new Some(ProjectFolderSource::FOLDER),
             new Some($checkout->mountKey()),
         );
@@ -110,7 +110,7 @@ trait SeedsNativeHosts
     private function readerOf(AgentResource $host, string $runId): Actor
     {
         $profile = $this->profile([
-            'program' => 'codex',
+            'driver' => 'codex',
             'model' => 'gpt-6-luna',
             'effort' => 'low',
             'access' => ['tools' => ['read']],

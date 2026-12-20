@@ -66,7 +66,7 @@ final readonly class ProfileMenuReader
     }
 
     /**
-     * A profile with its program and model, leading to the start screen with them chosen.
+     * A profile with its driver and model, leading to the start screen with them chosen.
      */
     private function itemOf(ProfileContract $profile, StartSelection $selection): TerminalMenuItemData
     {
@@ -79,20 +79,20 @@ final readonly class ProfileMenuReader
             return $option->withLine(__('terminals.menus.profile.current'));
         }
 
-        return $option->withLine("{$profile->program->label()} · {$profile->model}");
+        return $option->withLine("{$profile->driver->label()} · {$profile->model}");
     }
 
     /**
-     * The start's choices with the profile and what it runs on; the account stays only while the program does.
+     * The start's choices with the profile and what it runs on; the account stays only while the driver does.
      */
     private static function chosen(ProfileContract $profile, StartSelection $selection): StartSelection
     {
-        $program = $profile->program->key();
-        $isSameProgram = $selection->program->select($program)->isDefined();
-        $account = $isSameProgram ? $selection->account : new None();
+        $driver = $profile->driver->key();
+        $isSameDriver = $selection->driver->select($driver)->isDefined();
+        $account = $isSameDriver ? $selection->account : new None();
 
         return $selection->with([
-            'program' => $program,
+            'driver' => $driver,
             'account' => $account,
             'model' => $profile->model,
             'effort' => $profile->effort,

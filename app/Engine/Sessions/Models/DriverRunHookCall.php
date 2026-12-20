@@ -29,7 +29,7 @@ use Illuminate\Support\Carbon;
 use Override;
 
 /**
- * One hook call a run's program made, numbered in the order the run received them.
+ * One hook call a run's driver made, numbered in the order the run received them.
  *
  * @property string $id
  * @property string $driver_run_id
@@ -97,7 +97,7 @@ final class DriverRunHookCall extends ChildModel
 
     /**
      * Made only by its run, as the run's call after the ones it has, under the id the journal gave the call when it has
-     * one; its event carries what may be kept of what the program sent.
+     * one; its event carries what may be kept of what the driver sent.
      */
     public static function create(DriverRun $run, ObservedHookCall $observed, CreateDriverRunHookCallData $data): self
     {
@@ -213,7 +213,7 @@ final class DriverRunHookCall extends ChildModel
     // ----------[ Internals ]----------
 
     /**
-     * Whether the decision keeps the program from going on as it requested.
+     * Whether the decision keeps the driver from going on as it requested.
      */
     private static function isRefusal(HookDecision $decision): bool
     {
@@ -269,7 +269,7 @@ final class DriverRunHookCall extends ChildModel
     }
 
     /**
-     * Limits the query to the calls made as the program requested to use a tool, the newest first.
+     * Limits the query to the calls made as the driver requested to use a tool, the newest first.
      *
      * @param  Builder<self>  $query
      */
@@ -280,7 +280,7 @@ final class DriverRunHookCall extends ChildModel
     }
 
     /**
-     * Limits the query to the calls made as the program requested to use a tool or as a tool finished.
+     * Limits the query to the calls made as the driver requested to use a tool or as a tool finished.
      *
      * @param  Builder<self>  $query
      */
@@ -327,7 +327,7 @@ final class DriverRunHookCall extends ChildModel
     }
 
     /**
-     * Limits the query to the calls of the journal tool, which a program names with its own prefix.
+     * Limits the query to the calls of the journal tool, which a driver names with its own prefix.
      *
      * @param  Builder<self>  $query
      * @param  string  $toolName

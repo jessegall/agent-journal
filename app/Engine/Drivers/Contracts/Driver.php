@@ -14,7 +14,7 @@ use App\Engine\Options\Option;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 
 /**
- * One way a provider's program runs, such as Claude's stream-json mode: it starts the program and hands back the run.
+ * One way a provider's driver runs, such as Claude's stream-json mode: it starts the driver and hands back the run.
  */
 interface Driver
 {
@@ -24,19 +24,19 @@ interface Driver
     public static function key(): string;
 
     /**
-     * The provider whose program the driver runs.
+     * The provider whose driver the driver runs.
      *
      * @return class-string<AccountProvider>
      */
     public static function provider(): string;
 
     /**
-     * Starts the driver's program and reports its output, hook calls and end to the events.
+     * Starts the driver and reports its output, hook calls and end to the events.
      */
     public function start(DriverStartOptions $start, DriverListener $events): RunningDriver;
 
     /**
-     * How the driver's program is shown: its name and its product mark.
+     * How the driver is shown: its name and its product mark.
      */
     public function mark(): DriverMarkData;
 

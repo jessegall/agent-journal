@@ -29,7 +29,7 @@ use Illuminate\Support\Carbon;
 use Override;
 
 /**
- * The delivery of a batch of an agent's waiting messages to its program: waiting, being handed over, or taken. It never
+ * The delivery of a batch of an agent's waiting messages to its driver: waiting, being handed over, or taken. It never
  * goes back, so a batch left being handed over by a turn that ended is never handed over again by itself.
  *
  * @property string $id
@@ -279,7 +279,7 @@ final class TurnDelivery extends RootModel
     }
 
     /**
-     * Limits the deliveries to those a turn left being handed over, which cannot say whether the program got them.
+     * Limits the deliveries to those a turn left being handed over, which cannot say whether the driver got them.
      *
      * @param  Builder<self>  $query
      */

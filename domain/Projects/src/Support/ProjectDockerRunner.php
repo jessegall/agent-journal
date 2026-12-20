@@ -11,7 +11,7 @@ use App\Engine\Docker\Dto\DiskSpace;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Domains\Contracts\DomainRegistry;
 use App\Engine\Drivers\Contracts\ContainerExtension;
-use App\Engine\Drivers\ProgramStartOptions;
+use App\Engine\Drivers\DriverProcessOptions;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Shell\Contracts\ProcessReader;
@@ -73,7 +73,7 @@ final readonly class ProjectDockerRunner implements ContainerExtension
      * The container with the socket of its project's own Docker, for an eligible writer of a project that allows it.
      */
     #[Override]
-    public function extend(ContainerStart $container, ProgramStartOptions $start): ContainerStart
+    public function extend(ContainerStart $container, DriverProcessOptions $start): ContainerStart
     {
         foreach ($this->folderFor($start) as $folder) {
             $this->files->ensureDirectoryExists($folder);
@@ -93,10 +93,10 @@ final readonly class ProjectDockerRunner implements ContainerExtension
      * The folder the agent reaches its project's Docker through; none when the start is not an eligible writer of a
      * project that allows Docker.
      *
-     * @param  ProgramStartOptions  $start
+     * @param  DriverProcessOptions  $start
      * @return Option<string>
      */
-    public function folderFor(ProgramStartOptions $start): Option
+    public function folderFor(DriverProcessOptions $start): Option
     {
         return $this->eligibleCheckout($start->actorId)->map($this->socketFolderOf(...));
     }
@@ -106,7 +106,7 @@ final readonly class ProjectDockerRunner implements ContainerExtension
      * link key its Docker could reach gets none, and its store says why.
      */
     #[Override]
-    public function prepareTurn(ProgramStartOptions $start, string $containerId): void
+    public function prepareTurn(DriverProcessOptions $start, string $containerId): void
     {
         foreach ($this->eligibleCheckout($start->actorId) as $checkout) {
             if ($this->keys->holdsKey($this->projectMountsOf($start))) {
@@ -120,7 +120,7 @@ final readonly class ProjectDockerRunner implements ContainerExtension
     /**
      * Records the container as the folder's live writer and starts the folder's Docker.
      */
-    private function grantAndStart(ProgramStartOptions $start, ProjectCheckout $checkout, string $containerId): void
+    private function grantAndStart(DriverProcessOptions $start, ProjectCheckout $checkout, string $containerId): void
     {
         $grant = new GrantProjectDockerCommand(
             $checkout->project_id,
@@ -212,10 +212,10 @@ final readonly class ProjectDockerRunner implements ContainerExtension
     /**
      * The mounts of the start's project folder and what is hidden in it, so the daemon sees its files where the agent does.
      *
-     * @param  ProgramStartOptions  $start
+     * @param  DriverProcessOptions  $start
      * @return list<Mount>
      */
-    private function projectMountsOf(ProgramStartOptions $start): array
+    private function projectMountsOf(DriverProcessOptions $start): array
     {
         return array_values(array_filter($start->mounts, self::isInProjectFolder(...)));
     }

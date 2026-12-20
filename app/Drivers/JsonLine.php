@@ -10,7 +10,7 @@ use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\DecodesAnyJson;
 
 /**
- * One JSON line a program wrote, read by the path to a value inside it.
+ * One JSON line a driver wrote, read by the path to a value inside it.
  */
 final readonly class JsonLine
 {

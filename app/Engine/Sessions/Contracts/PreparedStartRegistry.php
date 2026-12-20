@@ -27,7 +27,7 @@ interface PreparedStartRegistry
      * @param  RunOrigin  $origin
      * @param  string  $hookId
      * @param  bool  $isAfterCompaction
-     * @param  Option<string>  $hook  the reply's text; none when the program was given nothing to read
+     * @param  Option<string>  $hook  the reply's text; none when the driver was given nothing to read
      * @return void
      */
     public function keep(RunOrigin $origin, string $hookId, bool $isAfterCompaction, Option $hook = new None()): void;

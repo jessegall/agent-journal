@@ -10,11 +10,11 @@ use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Contracts\ProviderImageDescriber;
+use App\Engine\Sessions\DriverImageResolver;
 use App\Engine\Sessions\Dto\ImageDefinition;
-use App\Engine\Sessions\Enums\ProgramImageStatus;
+use App\Engine\Sessions\Enums\DriverImageStatus;
 use App\Engine\Sessions\IdleImageCleaner;
-use App\Engine\Sessions\Models\ProgramImage;
-use App\Engine\Sessions\ProgramImageResolver;
+use App\Engine\Sessions\Models\DriverImage;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Carbon\CarbonImmutable;
@@ -55,7 +55,7 @@ final class IdleImageCleanerTest extends EngineTestCase
         $this->clean();
 
         $this->assertArrayNotHasKey($image->private_tag, $this->docker->heldImages);
-        $this->assertTrue($image->refresh()->status->is(ProgramImageStatus::Removed));
+        $this->assertTrue($image->refresh()->status->is(DriverImageStatus::Removed));
         $this->assertTrue($image->removed_at->isDefined());
     }
 
@@ -88,7 +88,7 @@ final class IdleImageCleanerTest extends EngineTestCase
 
         $this->travel(8)->days();
 
-        $name = "program-image:{$image->installation}:{$image->machine}:{$image->platform}:{$image->content_key}";
+        $name = "driver-image:{$image->installation}:{$image->machine}:{$image->platform}:{$image->content_key}";
 
         $this->assertTrue(Cache::lock($name, 60)->get());
 
@@ -108,7 +108,7 @@ final class IdleImageCleanerTest extends EngineTestCase
     /**
      * An image of a key no driver has.
      */
-    private function builtImage(string $key): ProgramImage
+    private function builtImage(string $key): DriverImage
     {
         $definition = ImageDefinition::of(hash('sha256', $key), '/', [], $this->claudeDefinition()->recipe);
 
@@ -128,15 +128,15 @@ final class IdleImageCleanerTest extends EngineTestCase
     /**
      * The image of the plan, built and published.
      */
-    private function publishedImage(ImageDefinition $definition): ProgramImage
+    private function publishedImage(ImageDefinition $definition): DriverImage
     {
-        $this->app->make(ProgramImageResolver::class)->obtain(
+        $this->app->make(DriverImageResolver::class)->obtain(
             $definition,
             CarbonImmutable::now()->addMinutes(5),
             static function (): void {},
             static function (): void {},
         );
 
-        return ProgramImage::query()->where('content_key', $definition->key)->sole();
+        return DriverImage::query()->where('content_key', $definition->key)->sole();
     }
 }

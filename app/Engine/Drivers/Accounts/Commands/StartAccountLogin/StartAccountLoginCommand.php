@@ -11,7 +11,7 @@ use App\Engine\Drivers\Accounts\Data\StartAccountLoginData;
 use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
 
 /**
- * Starts a provider login: its program runs in a container, and its challenge shows once it printed it.
+ * Starts a provider login: its driver runs in a container, and its challenge shows once it printed it.
  *
  * @extends Command<AccountLoginResource>
  */

@@ -5,7 +5,7 @@ import type { InstructionPreviewData } from "@/generated/types/core";
 
 /**
  * Exactly what one agent reads, in reading order: whose access it is shown with, the whole size, which pieces to
- * shorten when the program reads less, and each piece with its source and size.
+ * shorten when the driver reads less, and each piece with its source and size.
  */
 
 // ----------[ Setup ]----------

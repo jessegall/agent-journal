@@ -6,7 +6,7 @@ namespace Domain\Core\Agents\Data;
 
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
-use App\Engine\Drivers\Data\ProgramImageData;
+use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -143,7 +143,7 @@ final class AgentReaderData extends RecordReaderData
     }
 
     /**
-     * One setting of the agent with a choice for each value its program offers, the current one marked.
+     * One setting of the agent with a choice for each value its driver offers, the current one marked.
      *
      * @param  string  $title
      * @param  string  $agentId
@@ -213,17 +213,17 @@ final class AgentReaderData extends RecordReaderData
     }
 
     /**
-     * A saved session of the agent: its driver's program, the programs its image offered and when it was last used,
+     * A saved session of the agent: its driver, the commands its image offered and when it was last used,
      * with Start fresh, which forgets it once confirmed.
      */
     private static function sessionLineOf(AgentSession $session): ReaderLineData
     {
         $providerClass = $session->driver::provider();
-        $program = new $providerClass()->label();
-        $programs = $session->program_image->flatMap(self::programsOf(...));
+        $driver = new $providerClass()->label();
+        $commands = $session->driver_image->flatMap(self::commandsOf(...));
         $lastUsed = __('agents.reader.session_used', ['time' => $session->updated_at?->since()]);
 
-        $pieces = [...$programs, $lastUsed];
+        $pieces = [...$commands, $lastUsed];
 
         $note = implode(' ', $pieces);
 
@@ -238,24 +238,24 @@ final class AgentReaderData extends RecordReaderData
             $session->actor_id,
             $values,
         )
-            ->withConfirm(__('agents.reader.start_fresh_confirm', ['program' => $program]));
+            ->withConfirm(__('agents.reader.start_fresh_confirm', ['driver' => $driver]));
 
-        return ReaderLineData::withAction($program, $note, $action);
+        return ReaderLineData::withAction($driver, $note, $action);
     }
 
     /**
-     * The programs an image offered, as a short line; none when it offered none.
+     * The commands an image offered, as a short line; none when it offered none.
      *
-     * @param  ProgramImageData  $receipt
+     * @param  DriverImageData  $receipt
      * @return Option<string>
      */
-    private static function programsOf(ProgramImageData $receipt): Option
+    private static function commandsOf(DriverImageData $receipt): Option
     {
-        if ($receipt->programs === []) {
+        if ($receipt->commands === []) {
             return new None();
         }
 
-        $line = __('agents.reader.session_programs', ['names' => implode(', ', $receipt->programs)]);
+        $line = __('agents.reader.session_commands', ['names' => implode(', ', $receipt->commands)]);
 
         return new Some($line);
     }

@@ -6,7 +6,7 @@ return [
     // ----------[ Access ]----------
 
     'access.dispatch_off' => 'Your profile does not let you start subagents. Do the work yourself, or ask the user to turn on Journal subagents in your profile.',
-    'access.native_off' => 'This profile does not let its agents start subagents of their own program. Start one with agents_dispatch, or turn on Native subagents in the profile.',
+    'access.native_off' => 'This profile does not let its agents start subagents of their own driver. Start one with agents_dispatch, or turn on Native subagents in the profile.',
     'access.refusal_of_files' => 'Your profile lets you change files in :folders only, not :file.',
     'access.refusal_of_journal_tool' => 'Your profile does not allow the journal tool :name. It allows :allowed.',
     'access.refusal_of_tool' => 'Your profile does not allow :label. It allows :allowed.',
@@ -73,7 +73,7 @@ return [
     'form.journal_dispatch_hint' => 'Agents may start a subagent of the journal, on any profile offered. Even a reader can start a writer.',
     'form.journal_tools_hint' => 'Reading and answering messages is always allowed.',
     'form.native_dispatch' => 'Native subagents',
-    'form.native_dispatch_hint' => 'Agents may start a subagent of their own program. It shares their files and needs Journal subagents on.',
+    'form.native_dispatch_hint' => 'Agents may start a subagent of their own driver. It shares their files and needs Journal subagents on.',
     'form.no_requirements' => 'None. The agent stops when it is done.',
     'form.requirements_field.add_label' => 'Add a check',
     'form.requirements_field.label.checks_before_it' => 'Checks before stopping',
@@ -151,14 +151,14 @@ return [
     'mcp.schema.access.folders.description' => 'The folders whose files it may change, from the root of the project; empty for all.',
     'mcp.schema.access.journal_dispatch.description' => 'Whether agents on the profile may start a journal subagent with agents_dispatch. Off when left out.',
     'mcp.schema.access.journal_tools.description' => 'Names of the journal\'s tools it may use, such as scripts_update; empty for every one.',
-    'mcp.schema.access.native_dispatch.description' => 'Whether agents on the profile may start a subagent of their own program; it needs canDispatchSubagents too. Off when left out.',
+    'mcp.schema.access.native_dispatch.description' => 'Whether agents on the profile may start a subagent of their own driver; it needs canDispatchSubagents too. Off when left out.',
     'mcp.schema.access.tools.description' => 'What the driver\'s own tools may do; empty for everything.',
     'mcp.schema.requirements.command.description' => 'One command, without && or a pipe.',
     'mcp.schema.requirements.description' => 'The commands that must pass before an agent that changed files stops.',
     'mcp.schema.requirements.name.description' => 'What it checks in a word or two, such as Tests.',
     'mcp.schema.start.effort_text' => 'How hard the agent thinks. :value.',
     'mcp.schema.start.model_text' => 'The model the agent runs on. :value.',
-    'mcp.schema.start.program.description' => 'The driver the agent runs on.',
+    'mcp.schema.start.driver.description' => 'The driver the agent runs on.',
     'mcp.tools.add_agent.actor.description' => 'The actor id of the agent.',
     'mcp.tools.add_agent.description' => 'Makes an agent work by a profile, in place of the one it had.',
     'mcp.tools.add_agent.profile.description' => 'The number of the profile.',
@@ -220,9 +220,9 @@ return [
 
     'reader_model' => 'Model',
 
-    // ----------[ Reader Program ]----------
+    // ----------[ Reader Driver ]----------
 
-    'reader_program' => 'Driver',
+    'reader_driver' => 'Driver',
 
     // ----------[ Reader Requirements ]----------
 
@@ -252,7 +252,7 @@ return [
 
     'start_field.fields.label.effort' => 'Effort',
     'start_field.fields.label.model' => 'Model',
-    'start_field.fields.label.program' => 'Driver',
+    'start_field.fields.label.driver' => 'Driver',
 
     // ----------[ States ]----------
 

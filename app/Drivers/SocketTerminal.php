@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
-use App\Drivers\Contracts\ProgramSocket;
+use App\Drivers\Contracts\DriverSocket;
 use App\Engine\Drivers\Contracts\TerminalConnection;
 use App\Engine\Drivers\Dto\ScreenRead;
 use App\Engine\Options\Option;
 use Override;
 
 /**
- * A program's terminal served on its container's socket: what is typed goes in as it is, and what it paints comes
+ * A driver's terminal served on its container's socket: what is typed goes in as it is, and what it paints comes
  * back as raw bytes.
  */
 final readonly class SocketTerminal implements TerminalConnection
@@ -26,7 +26,7 @@ final readonly class SocketTerminal implements TerminalConnection
      */
     private const int MICROSECONDS = 1_000_000;
 
-    public function __construct(private ProgramSocket $socket) {}
+    public function __construct(private DriverSocket $socket) {}
 
     /**
      * Types the text into the terminal.
@@ -71,7 +71,7 @@ final readonly class SocketTerminal implements TerminalConnection
     }
 
     /**
-     * The next chunk the stream holds, or a closed read once the program closed it.
+     * The next chunk the stream holds, or a closed read once the driver closed it.
      *
      * @param  resource  $stream
      * @return ScreenRead
@@ -89,7 +89,7 @@ final readonly class SocketTerminal implements TerminalConnection
     }
 
     /**
-     * Closes the terminal and ends the program's container.
+     * Closes the terminal and ends the driver's container.
      */
     #[Override]
     public function close(): void

@@ -30,7 +30,7 @@ final class ShowProfileMenuControllerTest extends EngineTestCase
      */
     private const string TOKEN = 'a-terminal-token';
 
-    public function test_a_profile_leads_to_the_start_screen_with_its_program_and_model_chosen(): void
+    public function test_a_profile_leads_to_the_start_screen_with_its_driver_and_model_chosen(): void
     {
         $key = $this->linkedFolderKey($this->actor());
         $profile = $this->codexProfile();
@@ -42,7 +42,7 @@ final class ShowProfileMenuControllerTest extends EngineTestCase
         $lines = array_column($start->json('sections.1.items'), 'line', 'key');
 
         $this->assertSame('start', $start->json('key'));
-        $this->assertSame('codex', $start->json('values.program'));
+        $this->assertSame('codex', $start->json('values.driver'));
         $this->assertSame('gpt-6.1-terra', $start->json('values.model'));
         $this->assertSame($profile->id, $start->json('values.tab-profiles'));
         $this->assertSame('Grace', $lines['profiles']);

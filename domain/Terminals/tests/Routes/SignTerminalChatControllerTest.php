@@ -15,9 +15,9 @@ final class SignTerminalChatControllerTest extends EngineTestCase
 {
     use StartsTerminalChats;
 
-    private const string TOKEN = 'a-token-of-the-program-in-the-terminal';
+    private const string TOKEN = 'a-token-of-the-driver-in-the-terminal';
 
-    public function test_a_sign_of_the_program_keeps_its_chat_connected(): void
+    public function test_a_sign_of_the_driver_keeps_its_chat_connected(): void
     {
         $run = $this->startedChat(self::TOKEN);
 

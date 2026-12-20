@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Sessions\Resources;
+
+use App\Engine\Attributes\Generated;
+use App\Engine\Data\Attributes\RelatedResourceOf;
+use App\Engine\Data\JournalResource;
+use App\Engine\Options\Option;
+use App\Engine\Sessions\Models\DriverImage;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Carbon;
+use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+
+/**
+ * A hold on a built image, as the server reads it.
+ */
+#[Generated('resource-shapes')]
+#[MapInputName(SnakeCaseMapper::class)]
+final class DriverImageUseResource extends JournalResource
+{
+    /**
+     * @param  string  $id
+     * @param  string  $driverImageId
+     * @param  string  $reservationKey
+     * @param  CarbonImmutable  $expiresAt
+     * @param  Carbon  $createdAt
+     * @param  Carbon  $updatedAt
+     * @param  Option<DriverImageResource>  $root
+     */
+    public function __construct(
+        public readonly string $id,
+        public readonly string $driverImageId,
+        public readonly string $reservationKey,
+        public readonly CarbonImmutable $expiresAt,
+        public readonly Carbon $createdAt,
+        public readonly Carbon $updatedAt,
+        #[RelatedResourceOf(DriverImage::class)]
+        public readonly Option $root,
+    ) {}
+}

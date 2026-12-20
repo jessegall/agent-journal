@@ -12,13 +12,13 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
- * How an actor's program runs: the driver key, the account, the model and the folder it works in.
+ * How an actor's driver runs: the driver key, the account, the model and the folder it works in.
  */
 final readonly class SessionSettings
 {
     /**
      * @param  list<Mount>  $mounts  folders the agent's container holds besides its own, such as the files given to it
-     * @param  string  $accountId  the account whose login the program runs with
+     * @param  string  $accountId  the account whose login the driver runs with
      * @param  DriverModel  $model
      * @param  DriverEffort  $effort  how hard the model thinks
      * @param  string  $workingFolder

@@ -25,7 +25,7 @@ final readonly class MarkPreviewFilter
     /**
      * The programs whose names a chat may show; any other shows as a command.
      */
-    private const array KNOWN_PROGRAMS = [
+    private const array KNOWN_EXECUTABLES = [
         'cat',
         'cd',
         'composer',
@@ -99,8 +99,8 @@ final readonly class MarkPreviewFilter
     {
         $segments = $this->reader->read($command, ShellDialect::Bash)->segments;
         $first = Option::fromValue($segments[0] ?? null);
-        $program = $first->flatMap(self::programOf(...))->map(self::baseNameOf(...));
-        $known = $program->filter(self::isKnownProgram(...));
+        $executable = $first->flatMap(self::executableOf(...))->map(self::baseNameOf(...));
+        $known = $executable->filter(self::isKnownExecutable(...));
 
         foreach ($known as $name) {
             return $this->lineOf($name);
@@ -112,9 +112,9 @@ final readonly class MarkPreviewFilter
     /**
      * Whether the program is one whose name a line may show.
      */
-    private static function isKnownProgram(string $program): bool
+    private static function isKnownExecutable(string $executable): bool
     {
-        return in_array($program, self::KNOWN_PROGRAMS, true);
+        return in_array($executable, self::KNOWN_EXECUTABLES, true);
     }
 
     /**
@@ -147,7 +147,7 @@ final readonly class MarkPreviewFilter
      * @param  CommandSegment  $segment
      * @return Option<string>
      */
-    private static function programOf(CommandSegment $segment): Option
+    private static function executableOf(CommandSegment $segment): Option
     {
         return $segment->programName();
     }
@@ -155,8 +155,8 @@ final readonly class MarkPreviewFilter
     /**
      * The name of a program without the folder it was run from.
      */
-    private static function baseNameOf(string $program): string
+    private static function baseNameOf(string $executable): string
     {
-        return basename($program);
+        return basename($executable);
     }
 }

@@ -9,7 +9,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Options\Option;
-use App\Engine\Sessions\Contracts\ProgramImageResolver;
+use App\Engine\Sessions\Contracts\DriverImageResolver;
 use App\Engine\Sessions\Dto\SourceImage;
 use Carbon\CarbonImmutable;
 use Domain\Toolkits\Catalog\InstalledCatalogueReader;
@@ -37,7 +37,7 @@ final readonly class ToolkitImageInstaller
 
     public function __construct(
         private CommandBus $commands,
-        private ProgramImageResolver $images,
+        private DriverImageResolver $images,
         private InstallStepRenderer $renderer,
         private AccountProviderRegistry $providers,
         private InstalledCatalogueReader $catalogue,
@@ -97,7 +97,7 @@ final readonly class ToolkitImageInstaller
     private function checkedImage(BuildWork $work, CollectedOutput $printed): SourceImage
     {
         $image = $this->assembledImage($work, $printed);
-        $driverProgram = $this->providers->of($work->provider)->programName();
+        $driverProgram = $this->providers->of($work->provider)->executableName();
 
         foreach ($this->probes->verify($image, $work, $driverProgram) as $probe) {
             $this->sendObservation($work, AttemptObservation::checked($work, $probe));

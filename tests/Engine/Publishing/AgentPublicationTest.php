@@ -46,7 +46,7 @@ final class AgentPublicationTest extends EngineTestCase
         $files = $reader->snapshotInUse($actorId)->get();
 
         $this->assertSame(
-            ['program_home/AGENTS.md'],
+            ['driver_home/AGENTS.md'],
             array_map(static fn ($file): string => $file->destination, $files),
         );
     }
@@ -58,7 +58,7 @@ final class AgentPublicationTest extends EngineTestCase
     {
         return CreatePublicationVersionData::new([
             [
-                'destination' => 'program_home/AGENTS.md',
+                'destination' => 'driver_home/AGENTS.md',
                 'digest' => $digest,
                 'bytes' => 4,
             ],

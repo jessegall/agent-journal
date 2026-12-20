@@ -7,7 +7,7 @@ namespace App\Drivers;
 use App\Engine\Parsing\MatchRemover;
 
 /**
- * Takes the colours and the cursor moves out of what a program printed in a terminal, so its words can be searched.
+ * Takes the colours and the cursor moves out of what a driver printed in a terminal, so its words can be searched.
  */
 final class EscapeRemover
 {

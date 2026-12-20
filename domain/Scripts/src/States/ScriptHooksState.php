@@ -87,7 +87,7 @@ final class ScriptHooksState extends ActorState
     }
 
     /**
-     * Runs the scripts that wait for a native subagent of the program to start.
+     * Runs the scripts that wait for a native subagent of the driver to start.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, mixed>
@@ -99,7 +99,7 @@ final class ScriptHooksState extends ActorState
     }
 
     /**
-     * Runs the scripts that wait for a native subagent of the program to stop.
+     * Runs the scripts that wait for a native subagent of the driver to stop.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, mixed>

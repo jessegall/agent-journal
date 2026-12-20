@@ -42,7 +42,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * The journal command walked end to end on its real screens: the installed command runs in a real terminal, its requests
- * are answered by the real routes, and only the programs it starts are mocks. Run with composer test:screens.
+ * are answered by the real routes, and only the drivers it starts are mocks. Run with composer test:screens.
  */
 #[WalkerTest]
 #[TimeLimit(240, 'it walks every move of every screen a user of the journal command can reach')]
@@ -62,7 +62,7 @@ final class JournalCommandScreensTest extends EngineTestCase
     private const string START_CODE = 'a1b2c3';
 
     /**
-     * The token of the earlier chat's program.
+     * The token of the earlier chat's driver.
      */
     private const string TOKEN = 'a-terminal-token';
 
@@ -247,7 +247,7 @@ final class JournalCommandScreensTest extends EngineTestCase
     }
 
     /**
-     * Starts a chat of each agent from the folder, whose programs run on the machine.
+     * Starts a chat of each agent from the folder, whose drivers run on the machine.
      */
     private function runChats(JournalCommandMachine $machine, string $key, string ...$agents): void
     {

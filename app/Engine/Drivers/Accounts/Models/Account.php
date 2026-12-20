@@ -130,7 +130,7 @@ final class Account extends RootModel
     }
 
     /**
-     * The actor's local account for the program: the login on their own machine, which the journal does not hold.
+     * The actor's local account for the driver: the login on their own machine, which the journal does not hold.
      */
     public static function createLocal(string $id, Actor $actor, CreateLocalAccountData $data): self
     {
@@ -181,7 +181,7 @@ final class Account extends RootModel
     // ----------[ Mutations ]----------
 
     /**
-     * Gives the account the name it shows under, and a local account the way a waiting message reaches its owner's program.
+     * Gives the account the name it shows under, and a local account the way a waiting message reaches its owner's driver.
      */
     public function updateWith(UpdateAccountData $data): void
     {
@@ -254,7 +254,7 @@ final class Account extends RootModel
     // ----------[ Getters ]----------
 
     /**
-     * The lowest effort the account's program offers.
+     * The lowest effort the account's driver offers.
      */
     public function lowestEffort(): DriverEffort
     {
@@ -262,7 +262,7 @@ final class Account extends RootModel
     }
 
     /**
-     * The model of the account's program for everyday work.
+     * The model of the account's driver for everyday work.
      */
     public function everydayModel(): DriverModel
     {
@@ -295,7 +295,7 @@ final class Account extends RootModel
     // ----------[ Asserts ]----------
 
     /**
-     * Refused when the account's login is not of the program's provider.
+     * Refused when the account's login is not of the driver's provider.
      */
     public function assertProvider(AccountProvider $provider): void
     {
@@ -305,7 +305,7 @@ final class Account extends RootModel
     }
 
     /**
-     * Refused when the provider's terminal driver does not offer the way to reach its program.
+     * Refused when the provider's terminal driver does not offer the way to reach its driver.
      */
     private function assertDeliveryMethodOffered(DeliveryMethod $deliveryMethod): void
     {
@@ -365,7 +365,7 @@ final class Account extends RootModel
     }
 
     /**
-     * The value as given; refused for a way to reach the program that the provider's terminal driver does not offer.
+     * The value as given; refused for a way to reach the driver that the provider's terminal driver does not offer.
      */
     private function offeredValue(mixed $value, string $property): mixed
     {
@@ -413,7 +413,7 @@ final class Account extends RootModel
     }
 
     /**
-     * Limits the accounts to the actor's local account for the program.
+     * Limits the accounts to the actor's local account for the driver.
      *
      * @param  Builder<self>  $query
      * @param  string  $actorId
@@ -426,7 +426,7 @@ final class Account extends RootModel
     }
 
     /**
-     * Limits the accounts to those the actor may run the program on: their own account of the program, and the ones the
+     * Limits the accounts to those the actor may run the driver on: their own account of the driver, and the ones the
      * journal holds for it.
      *
      * @param  Builder<self>  $query

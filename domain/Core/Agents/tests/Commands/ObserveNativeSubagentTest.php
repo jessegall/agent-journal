@@ -25,7 +25,7 @@ final class ObserveNativeSubagentTest extends EngineTestCase
     /**
      * @return array<string, array{string}>
      */
-    public static function programs(): array
+    public static function drivers(): array
     {
         return [
             'Claude Code' => ['claude'],
@@ -33,16 +33,16 @@ final class ObserveNativeSubagentTest extends EngineTestCase
         ];
     }
 
-    #[DataProvider('programs')]
+    #[DataProvider('drivers')]
     public function test_a_reported_start_makes_one_native_child_of_the_host_and_its_stop_finishes_it(
-        string $program,
+        string $driver,
     ): void {
         $host = $this->host();
-        $runId = $this->runOf($host->actorId, $program, None::create());
+        $runId = $this->runOf($host->actorId, $driver, None::create());
 
-        $this->play($runId, $program, 'subagent launch');
-        $this->play($runId, $program, 'subagent start');
-        $this->play($runId, $program, 'subagent stop');
+        $this->play($runId, $driver, 'subagent launch');
+        $this->play($runId, $driver, 'subagent start');
+        $this->play($runId, $driver, 'subagent stop');
 
         $this->assertDatabaseHas('agents', [
             'parent_id' => $host->id,
@@ -58,28 +58,28 @@ final class ObserveNativeSubagentTest extends EngineTestCase
         ]);
     }
 
-    #[DataProvider('programs')]
-    public function test_a_repeated_start_keeps_one_child(string $program): void
+    #[DataProvider('drivers')]
+    public function test_a_repeated_start_keeps_one_child(string $driver): void
     {
         $host = $this->host();
-        $runId = $this->runOf($host->actorId, $program, None::create());
+        $runId = $this->runOf($host->actorId, $driver, None::create());
 
-        $this->play($runId, $program, 'subagent start');
-        $this->play($runId, $program, 'subagent start');
+        $this->play($runId, $driver, 'subagent start');
+        $this->play($runId, $driver, 'subagent start');
 
         $this->assertDatabaseCount('agents', 2);
         $this->assertDatabaseCount('native_occurrences', 1);
     }
 
-    #[DataProvider('programs')]
-    public function test_two_children_at_once_each_end_by_their_own_stop(string $program): void
+    #[DataProvider('drivers')]
+    public function test_two_children_at_once_each_end_by_their_own_stop(string $driver): void
     {
         $host = $this->host();
-        $runId = $this->runOf($host->actorId, $program, None::create());
+        $runId = $this->runOf($host->actorId, $driver, None::create());
 
-        $this->play($runId, $program, 'subagent start', 'reviewer-one');
-        $this->play($runId, $program, 'subagent start', 'reviewer-two');
-        $this->play($runId, $program, 'subagent stop', 'reviewer-two');
+        $this->play($runId, $driver, 'subagent start', 'reviewer-one');
+        $this->play($runId, $driver, 'subagent start', 'reviewer-two');
+        $this->play($runId, $driver, 'subagent stop', 'reviewer-two');
 
         $this->assertDatabaseCount('agents', 3);
 

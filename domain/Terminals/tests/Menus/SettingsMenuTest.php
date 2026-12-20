@@ -37,11 +37,11 @@ final class SettingsMenuTest extends EngineTestCase
         ], array_column($screen->sections[3]->keys, 'label'));
     }
 
-    public function test_a_terminal_with_a_switch_key_can_return_to_its_program(): void
+    public function test_a_terminal_with_a_switch_key_can_return_to_its_driver(): void
     {
         $screen = new SettingsMenu('Ada', 'Claude', [], [], 'ctrl-b')->toMenuResponse();
 
-        $label = __('terminals.menus.settings.back_to', ['program' => 'Claude']);
+        $label = __('terminals.menus.settings.back_to', ['driver' => 'Claude']);
         $labels = array_column($screen->sections[3]->keys, 'label');
 
         $this->assertCount(3, $labels);

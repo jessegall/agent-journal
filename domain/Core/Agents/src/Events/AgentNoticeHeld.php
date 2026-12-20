@@ -8,7 +8,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
- * Work waits for an agent that runs in a place of its own, to be sent to its program at its next hook.
+ * Work waits for an agent that runs in a place of its own, to be sent to its driver at its next hook.
  */
 final readonly class AgentNoticeHeld implements AgentNoticeEvent
 {

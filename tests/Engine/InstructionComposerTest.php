@@ -77,7 +77,7 @@ final class InstructionComposerTest extends EngineTestCase
         $this->assertStringNotContainsString(self::heading('skills'), $this->textFor());
     }
 
-    public function test_the_project_files_of_the_agents_program_come_last_as_they_are(): void
+    public function test_the_project_files_of_the_agents_driver_come_last_as_they_are(): void
     {
         $this->actor();
 
@@ -126,7 +126,7 @@ final class InstructionComposerTest extends EngineTestCase
     }
 
     /**
-     * A new agent whose program runs on the driver.
+     * A new agent whose driver runs on the driver.
      *
      * @param  class-string<Driver>  $driver
      * @return Actor

@@ -14,7 +14,7 @@ use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Terminals\Dto\Builders\StartSelectionBuilder;
 
 /**
- * What a new chat in a folder starts with as the journal command last showed it: the program, the account, the model
+ * What a new chat in a folder starts with as the journal command last showed it: the driver, the account, the model
  * and the effort by their keys, each none when none was chosen yet, and the choices with nothing chosen left out.
  */
 #[Buildable]
@@ -29,14 +29,14 @@ final class StartSelection extends JournalDto
 
     /**
      * @param  array<string, string>  $tabChoices
-     * @param  bool  $canType  whether the terminal can type a waiting message into its program
+     * @param  bool  $canType  whether the terminal can type a waiting message into its driver
      * @param  string  $folder  here to work in this folder, copy to work in a separate git worktree of it
      * @param  bool  $isGitRepository  whether the folder lies in a git repository
-     * @param  Option<string>  $wake  the way a waiting message reaches the program; none when none was chosen
-     * @param  Option<string>  $skip  on when the program starts without asking permission for each tool, off when it
+     * @param  Option<string>  $wake  the way a waiting message reaches the driver; none when none was chosen
+     * @param  Option<string>  $skip  on when the driver starts without asking permission for each tool, off when it
      *                                asks; none when none was chosen
      * @param  Option<string>  $name  what the chat is called; none when the journal command names it
-     * @param  Option<string>  $program  the key of the program; none when none was chosen
+     * @param  Option<string>  $driver  the key of the driver; none when none was chosen
      * @param  Option<string>  $account  the id of the account; none when none was chosen
      * @param  Option<string>  $model  the key of the model; none when none was chosen
      * @param  Option<string>  $effort  the key of the effort; none when none was chosen
@@ -49,7 +49,7 @@ final class StartSelection extends JournalDto
         public readonly Option $wake = new None(),
         public readonly Option $skip = new None(),
         public readonly Option $name = new None(),
-        public readonly Option $program = new None(),
+        public readonly Option $driver = new None(),
         public readonly Option $account = new None(),
         public readonly Option $model = new None(),
         public readonly Option $effort = new None(),
@@ -80,12 +80,12 @@ final class StartSelection extends JournalDto
     }
 
     /**
-     * What the agent runs on: the program of its account, its account, its model and its effort.
+     * What the agent runs on: the driver of its account, its account, its model and its effort.
      */
     public static function ofAgent(AgentContract $agent, AccountProvider $provider): self
     {
         return new self(
-            program: new Some($provider->key()),
+            driver: new Some($provider->key()),
             account: new Some($agent->accountId),
             model: new Some($agent->model->key()),
             effort: new Some($agent->effort->key()),
@@ -102,7 +102,7 @@ final class StartSelection extends JournalDto
     public static function ofValues(array $values, bool $canType): self
     {
         return self::builder()
-            ->program(Option::fromArraysValue($values, 'program'))
+            ->driver(Option::fromArraysValue($values, 'driver'))
             ->account(Option::fromArraysValue($values, 'account'))
             ->model(Option::fromArraysValue($values, 'model'))
             ->effort(Option::fromArraysValue($values, 'effort'))
@@ -136,7 +136,7 @@ final class StartSelection extends JournalDto
     public function values(): array
     {
         $choices = [
-            'program' => $this->program,
+            'driver' => $this->driver,
             'account' => $this->account,
             'model' => $this->model,
             'effort' => $this->effort,

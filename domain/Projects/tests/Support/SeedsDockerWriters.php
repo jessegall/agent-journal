@@ -6,12 +6,12 @@ namespace Domain\Projects\Tests\Support;
 
 use App\Drivers\AgentContainer;
 use App\Drivers\Contracts\LockedFileSource;
-use App\Drivers\DockerProgramLauncher;
+use App\Drivers\DockerDriverLauncher;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Domains\ModelQuery;
-use App\Engine\Drivers\ProgramStartOptions;
+use App\Engine\Drivers\DriverProcessOptions;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
@@ -111,20 +111,20 @@ trait SeedsDockerWriters
 
         File::ensureDirectoryExists(new AgentContainer($agent->actorId())->sharedFolderIn($stdioRoot));
 
-        $this->app->make(DockerProgramLauncher::class)->start($this->startOf($agent));
+        $this->app->make(DockerDriverLauncher::class)->start($this->startOf($agent));
 
         return $docker;
     }
 
     /**
-     * The start of the agent's program in its checkout.
+     * The start of the agent's driver in its checkout.
      */
-    private function startOf(Actor $agent): ProgramStartOptions
+    private function startOf(Actor $agent): DriverProcessOptions
     {
         $folder = Mount::writable("/srv/journal/projects/{$agent->actorId()}", ProjectFolderSource::FOLDER);
         $mask = Mount::mask(ProjectFolderSource::FOLDER.'/.journal/server');
 
-        return new ProgramStartOptions(
+        return new DriverProcessOptions(
             $agent->actorId(),
             'claude',
             ['--print'],

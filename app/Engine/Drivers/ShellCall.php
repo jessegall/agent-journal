@@ -9,7 +9,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 
 /**
- * A shell command a program runs through its shell tool: the id of the tool call (the journal's own for a request, the
+ * A shell command a driver runs through its shell tool: the id of the tool call (the journal's own for a request, the
  * driver's for a finish, none when the driver gave none), the command line and what it printed, none before it ran.
  */
 final readonly class ShellCall
@@ -26,7 +26,7 @@ final readonly class ShellCall
     ) {}
 
     /**
-     * A command the program wants to run: it has printed nothing yet.
+     * A command the driver wants to run: it has printed nothing yet.
      */
     public static function requested(string $toolCallId, string $command): self
     {

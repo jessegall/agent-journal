@@ -21,8 +21,8 @@ load_launcher() {
 }
 
 write_names() {
-    build_chat_values '{"program":"claude","name":"My chat"}' | jq -r .name > "$HOME/named"
-    build_chat_values '{"program":"claude","name":""}' | jq -r .name > "$HOME/unnamed"
+    build_chat_values '{"driver":"claude","name":"My chat"}' | jq -r .name > "$HOME/named"
+    build_chat_values '{"driver":"claude","name":""}' | jq -r .name > "$HOME/unnamed"
 }
 
 make_copy() {

@@ -250,7 +250,7 @@ final readonly class ComparedValueScan extends CodeValidator
                 return [
                     'namespace' => $class->namespaceName(),
                     'folder' => dirname($class->fileName()->get()),
-                    'words' => [$provider->key(), $provider->programName(), ...$driverKeys],
+                    'words' => [$provider->key(), $provider->executableName(), ...$driverKeys],
                 ];
             }
 

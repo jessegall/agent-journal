@@ -58,7 +58,7 @@ final readonly class HookProtocol extends JsonHookProtocol
     }
 
     /**
-     * The options that set how hard Codex reasons; none when the start leaves it to the program.
+     * The options that set how hard Codex reasons; none when the start leaves it to the driver.
      *
      * @param  DriverStartOptions  $start
      * @return list<string>

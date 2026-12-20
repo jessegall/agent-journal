@@ -7,12 +7,12 @@ namespace Domain\Terminals\Exceptions;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Thrown when the account chosen for a terminal chat is not one the user may run its program on.
+ * Thrown when the account chosen for a terminal chat is not one the user may run its driver on.
  */
 final class TerminalAccountRefused
 {
     /**
-     * The refusal of an account of another user or of another program, on the account field.
+     * The refusal of an account of another user or of another driver, on the account field.
      */
     public static function notUsable(): ValidationException
     {

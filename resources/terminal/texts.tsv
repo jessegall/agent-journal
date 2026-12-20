@@ -132,14 +132,14 @@ installation.volume	the Docker volume :volume
 launcher.address_unfollowed	the journal named an address this command does not follow
 launcher.continuation_refused	The journal did not let this terminal go on with that conversation.
 launcher.copy_failed	journal: a separate copy of this folder could not be made. Nothing was started.
+launcher.driver_unknown	journal: this version of the journal command cannot start that driver; link the folder again to update it.
 launcher.gone	this is no longer there
-launcher.no_program	journal: there is no driver called :program. Run journal to choose one.
+launcher.no_driver	journal: there is no driver called :driver. Run journal to choose one.
 launcher.no_run	journal: no conversation runs in this folder; start one with journal.
 launcher.not_renewed	journal: the newer journal command could not be installed; this one goes on.
 launcher.nothing_to_continue	journal: no chat of this folder can be continued here, so a new one starts.
 launcher.old_link	This folder was linked with an older journal command: link it again from its project page to install the new one.
 launcher.plain_http	journal: :address is plain HTTP, so the folder key travels unencrypted. A domain with HTTPS keeps it private.
-launcher.program_unknown	journal: this version of the journal command cannot start that driver; link the folder again to update it.
 launcher.refused_title	Cannot go on here
 launcher.screen_missing	this version asks for a screen the journal does not have; update the journal
 launcher.screen_unknown	the journal sends a screen this version cannot draw; update the journal command by linking the folder again
@@ -203,7 +203,7 @@ tools.files_not_listed	The files of this folder could not be listed.
 tools.files_not_packed	The journal could not pack the files. Look again and get.
 tools.files_not_taken	The journal did not take the files. Look again and send.
 tools.history_heading	History to send:
-tools.history_holds_private_file	The history holds a private file of your program or the journal's folder. Send without --history.
+tools.history_holds_private_file	The history holds a private file of your driver or the journal's folder. Send without --history.
 tools.history_not_read	The history could not be read. Send without --history, or try again.
 tools.history_summary	:commits commits, :bytes bytes, digest :digest
 tools.journal_asked_for_file	The journal asked for a file that is not offered: :path

@@ -7,14 +7,14 @@ namespace Domain\Terminals\Tests\Support;
 use Illuminate\Support\Facades\File;
 
 /**
- * Lays out the terminal waiter as the bundle holds it, beside the wake file of a program, for a script test.
+ * Lays out the terminal waiter as the bundle holds it, beside the wake file of a driver, for a script test.
  */
 trait BundlesWaiter
 {
     /**
-     * The path of the waiter in a bundle folder inside the folder, with the process runner and the program's wake file beside it.
+     * The path of the waiter in a bundle folder inside the folder, with the process runner and the driver's wake file beside it.
      */
-    private function waiterIn(string $folder, string $program): string
+    private function waiterIn(string $folder, string $driver): string
     {
         $bundle = "{$folder}/bundle";
 
@@ -22,7 +22,7 @@ trait BundlesWaiter
 
         File::copy(base_path('domain/Terminals/resources/terminal/wait-for-work.sh'), "{$bundle}/wait-for-work.sh");
         File::copy(base_path('domain/Terminals/resources/terminal/run-process.sh'), "{$bundle}/run-process.sh");
-        File::copy(base_path("resources/terminal-programs/{$program}/lib/wake/{$program}.sh"), "{$bundle}/lib/wake/{$program}.sh");
+        File::copy(base_path("resources/terminal-drivers/{$driver}/lib/wake/{$driver}.sh"), "{$bundle}/lib/wake/{$driver}.sh");
 
         return "{$bundle}/wait-for-work.sh";
     }

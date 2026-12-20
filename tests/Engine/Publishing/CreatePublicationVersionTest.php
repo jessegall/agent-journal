@@ -110,7 +110,7 @@ final class CreatePublicationVersionTest extends EngineTestCase
     {
         return CreatePublicationVersionData::new([
             [
-                'destination' => 'program_home/AGENTS.md',
+                'destination' => 'driver_home/AGENTS.md',
                 'digest' => $digest,
                 'bytes' => 4,
             ],

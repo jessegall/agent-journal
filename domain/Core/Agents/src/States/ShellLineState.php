@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\States;
 
-use App\Engine\Actors\Contracts\ActorProgramReader;
+use App\Engine\Actors\Contracts\ActorDriverReader;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Models\Actor;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
@@ -48,14 +48,14 @@ final class ShellLineState extends ActorState
         private readonly CommandClassifier $classifier,
         private readonly SegmentShape $shapes,
         private readonly StateBuilder $states,
-        private readonly ActorProgramReader $programs,
+        private readonly ActorDriverReader $drivers,
         private readonly ActorResolver $actors,
     ) {}
 
     // ----------[ Hooks ]----------
 
     /**
-     * Rewrites a requested shell line so each segment that runs a program runs inside the wrapper, keeps those
+     * Rewrites a requested shell line so each segment that runs a command runs inside the wrapper, keeps those
      * segments, and gives the agent each segment without a rule to classify.
      *
      * @param  HookCall  $call
@@ -78,11 +78,11 @@ final class ShellLineState extends ActorState
     // ----------[ Internals ]----------
 
     /**
-     * Whether the agent's program runs a rewritten shell line, which its hook protocol answers.
+     * Whether the agent's driver runs a rewritten shell line, which its hook protocol answers.
      */
     private function runsRewrittenShellLines(): bool
     {
-        $provider = $this->programs->providerOf($this->actors->actorOf($this->actorId));
+        $provider = $this->drivers->providerOf($this->actors->actorOf($this->actorId));
 
         return $provider->filter(self::runsRewrittenShellLinesOn(...))->isDefined();
     }
@@ -172,7 +172,7 @@ final class ShellLineState extends ActorState
     }
 
     /**
-     * Whether a reason only says the rules lack the program, subcommand or option.
+     * Whether a reason only says the rules lack the command, subcommand or option.
      */
     private static function isReasonUnknownToRules(UnresolvedReason $reason): bool
     {

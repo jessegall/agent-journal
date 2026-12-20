@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 /**
- * Ends the run of a terminal chat when its program closes: the run the token was made for and no other, also when it
+ * Ends the run of a terminal chat when its driver closes: the run the token was made for and no other, also when it
  * already ended.
  */
 final readonly class EndTerminalChatController

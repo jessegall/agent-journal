@@ -12,7 +12,7 @@ use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Optional;
 
 /**
- * The name an account shows under, and for a local account the way a waiting message reaches its owner's program.
+ * The name an account shows under, and for a local account the way a waiting message reaches its owner's driver.
  */
 final class UpdateAccountData extends CommandData
 {

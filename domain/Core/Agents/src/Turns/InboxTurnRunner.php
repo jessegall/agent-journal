@@ -77,7 +77,7 @@ final readonly class InboxTurnRunner
 
     /**
      * Runs the turn on the prompt, which holds these messages, oldest first: the agent has read exactly those once its
-     * program takes the prompt, and its reply is to the newest of them. A turn that ends without a reply, such as one that
+     * driver takes the prompt, and its reply is to the newest of them. A turn that ends without a reply, such as one that
      * failed, writes nothing.
      *
      * @param  string  $actorId
@@ -119,7 +119,7 @@ final readonly class InboxTurnRunner
     }
 
     /**
-     * The delivery of the messages: recorded as being handed over just before the program may take them, and as taken,
+     * The delivery of the messages: recorded as being handed over just before the driver may take them, and as taken,
      * with the agent recorded as their reader, once it did; refused, they wait for Resume. A turn about something else
      * follows nothing.
      *
@@ -153,7 +153,7 @@ final readonly class InboxTurnRunner
      * @param  string  $actorId
      * @param  string  $inboxId
      * @param  DeliveryObservation  $observation
-     * @param  array<string, int>  $versions  the version of each message the program took, by its id
+     * @param  array<string, int>  $versions  the version of each message the driver took, by its id
      */
     private function record(
         string $actorId,

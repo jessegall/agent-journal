@@ -16,7 +16,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\RecordedProgram;
+use App\Engine\Testing\RecordedDriver;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Tests\Drivers\EventRecorder;
 
@@ -27,7 +27,7 @@ final class ExecDriverTest extends EngineTestCase
 
     public function test_the_first_prompt_opens_a_thread_and_the_next_resumes_it(): void
     {
-        $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-exec.jsonl'));
+        $launcher = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/codex-exec.jsonl'));
         $events = new EventRecorder();
         $driver = new ExecDriver($launcher);
 
@@ -59,7 +59,7 @@ final class ExecDriverTest extends EngineTestCase
 
     public function test_an_effort_is_passed_to_codex_as_its_reasoning_effort(): void
     {
-        $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/codex-exec-effort.jsonl'));
+        $launcher = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/codex-exec-effort.jsonl'));
         $driver = new ExecDriver($launcher);
 
         $run = $driver->start(

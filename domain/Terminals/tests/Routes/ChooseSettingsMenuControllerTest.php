@@ -44,7 +44,7 @@ final class ChooseSettingsMenuControllerTest extends EngineTestCase
         $this->assertSame('gpt-6.1-terra', $again->json('values.model'));
     }
 
-    public function test_a_chosen_way_to_wake_the_program_is_kept_on_the_owners_local_account(): void
+    public function test_a_chosen_way_to_wake_the_driver_is_kept_on_the_owners_local_account(): void
     {
         $this->actor();
 
@@ -74,7 +74,7 @@ final class ChooseSettingsMenuControllerTest extends EngineTestCase
         $this->assertDatabaseHas('accounts', ['delivery_method' => DeliveryMethod::Typing->value]);
     }
 
-    public function test_a_way_the_program_cannot_be_woken_is_refused(): void
+    public function test_a_way_the_driver_cannot_be_woken_is_refused(): void
     {
         $this->actor();
 

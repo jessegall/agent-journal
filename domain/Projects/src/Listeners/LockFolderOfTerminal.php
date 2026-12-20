@@ -16,8 +16,8 @@ use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Models\StorageLock;
 
 /**
- * Locks a project's linked folder for a program that starts in the user's own terminal there, as a turn on the server
- * does, so no agent writes in it at the same time; the lock goes once the program ended its session.
+ * Locks a project's linked folder for a driver that starts in the user's own terminal there, as a turn on the server
+ * does, so no agent writes in it at the same time; the lock goes once the driver ended its session.
  */
 final readonly class LockFolderOfTerminal
 {

@@ -6,12 +6,12 @@ namespace App\Engine\Drivers\Contracts;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Engine\Drivers\Data\ProgramImageData;
+use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
- * A domain's way to give an agent an image with programs beyond its provider's: it answers with a checked image, or
+ * A domain's way to give an agent an image with commands beyond its provider's: it answers with a checked image, or
  * none when it has nothing configured for the agent.
  */
 interface AgentImageSource
@@ -22,8 +22,8 @@ interface AgentImageSource
      *
      * @param  Actor  $actor
      * @param  AccountProvider  $provider
-     * @param  Option<ProgramImageData>  $pin  the image the agent's session ran on
-     * @return Option<ProgramImageData>
+     * @param  Option<DriverImageData>  $pin  the image the agent's session ran on
+     * @return Option<DriverImageData>
      */
     public function imageFor(Actor $actor, AccountProvider $provider, Option $pin = new None()): Option;
 

@@ -8,7 +8,7 @@ use App\Drivers\OneShotDriver;
 use Override;
 
 /**
- * Codex as `codex exec`: one program call for each prompt, the first opening a thread and each later one resuming it.
+ * Codex as `codex exec`: one driver call for each prompt, the first opening a thread and each later one resuming it.
  */
 final readonly class ExecDriver extends OneShotDriver
 {

@@ -57,7 +57,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> usingAnyKey(list<string> $keys)
  * @method static \App\Engine\Domains\ModelQuery<static> usingKey(string $key)
- * @method static \App\Engine\Domains\ModelQuery<static> withPrograms()
+ * @method static \App\Engine\Domains\ModelQuery<static> withToolkits()
  *
  * @mixin \Eloquent
  */
@@ -352,7 +352,7 @@ final class ToolkitSelection extends RootModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function withPrograms(Builder $query): void
+    protected function withToolkits(Builder $query): void
     {
         $query->whereJsonLength('applied_keys', '>', 0);
     }

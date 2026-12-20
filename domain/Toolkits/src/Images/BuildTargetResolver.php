@@ -10,7 +10,7 @@ use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Sessions\Contracts\ProgramImageResolver;
+use App\Engine\Sessions\Contracts\DriverImageResolver;
 use App\Engine\Sessions\Dto\SourceImage;
 use Domain\Toolkits\Catalog\InstalledCatalogueReader;
 use Domain\Toolkits\Data\BuildTargetData;
@@ -29,7 +29,7 @@ final readonly class BuildTargetResolver
     private const string POLICY = 'checks/1';
 
     public function __construct(
-        private ProgramImageResolver $images,
+        private DriverImageResolver $images,
         private DockerService $docker,
         private AccountProviderRegistry $providers,
         private InstalledCatalogueReader $catalogue,

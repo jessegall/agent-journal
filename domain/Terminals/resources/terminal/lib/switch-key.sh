@@ -1,5 +1,5 @@
 #!/bin/sh
-# The key that switches between a running program and its settings, kept for this user on this machine: a function key
+# The key that switches between a running driver and its settings, kept for this user on this machine: a function key
 # from F1 to F12, or off.
 
 # The file that holds the switch key's name.

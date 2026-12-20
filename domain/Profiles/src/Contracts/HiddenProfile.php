@@ -27,7 +27,7 @@ interface HiddenProfile
     public function brief(): string;
 
     /**
-     * What the tools of the agent's own program may do.
+     * What the tools of the agent's own driver may do.
      *
      * @return list<ToolType>
      */

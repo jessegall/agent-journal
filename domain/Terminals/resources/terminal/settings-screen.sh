@@ -1,5 +1,5 @@
 #!/bin/sh
-# Shows the settings of the running conversation over its program until Esc or F12; an item opens its list, and the
+# Shows the settings of the running conversation over its driver until Esc or F12; an item opens its list, and the
 # option chosen is kept for the conversation's agent.
 set -u
 

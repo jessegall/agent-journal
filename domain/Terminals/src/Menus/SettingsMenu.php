@@ -13,13 +13,13 @@ use Override;
 
 /**
  * The settings of a running conversation: its account, model and effort, chosen on the same lists as at the start, while
- * its program keeps working.
+ * its driver keeps working.
  */
 final class SettingsMenu extends TerminalMenu
 {
     /**
      * @param  string  $line
-     * @param  string  $program
+     * @param  string  $driver
      * @param  list<TerminalMenuItemData>  $items
      * @param  array<string, string>  $chosen
      * @param  string  $switchKey
@@ -27,7 +27,7 @@ final class SettingsMenu extends TerminalMenu
      */
     public function __construct(
         public readonly string $line,
-        public readonly string $program,
+        public readonly string $driver,
         public readonly array $items,
         public readonly array $chosen,
         public readonly string $switchKey,
@@ -72,7 +72,7 @@ final class SettingsMenu extends TerminalMenu
         if ($this->isWorking) {
             $sections[] = Menu::spinner(
                 'working',
-                __('terminals.menus.settings.working', ['program' => $this->program]),
+                __('terminals.menus.settings.working', ['driver' => $this->driver]),
             );
         }
 
@@ -85,7 +85,7 @@ final class SettingsMenu extends TerminalMenu
     }
 
     /**
-     * Enter to edit, the switch key back to the program when the terminal has one, and Esc back.
+     * Enter to edit, the switch key back to the driver when the terminal has one, and Esc back.
      *
      * @return list<MenuAction>
      */
@@ -99,8 +99,8 @@ final class SettingsMenu extends TerminalMenu
             return [$edit, $back];
         }
 
-        $label = __('terminals.menus.settings.back_to', ['program' => $this->program]);
-        $switch = MenuAction::named('return_to_program', $label, MenuKey::named($this->switchKey));
+        $label = __('terminals.menus.settings.back_to', ['driver' => $this->driver]);
+        $switch = MenuAction::named('return_to_driver', $label, MenuKey::named($this->switchKey));
 
         return [$edit, $switch, $back];
     }

@@ -176,6 +176,6 @@ final readonly class ToolkitResolver
     {
         $providers = $this->providers->all();
 
-        return array_map(static fn (AccountProvider $provider): string => $provider->programName(), $providers);
+        return array_map(static fn (AccountProvider $provider): string => $provider->executableName(), $providers);
     }
 }

@@ -66,7 +66,7 @@ services:
             - driver-stdio-data:/srv/journal/driver-stdio:ro
             # The system bridge: the machine's folder the installer shared, read only (journal.system_bridge).
             - ${JOURNAL_BRIDGE_FOLDER:-./installer/bridge-off}:/srv/journal/host:ro
-            # One folder per account with the login files its agents' programs read (journal.docker.accounts_root).
+            # One folder per account with the login files its agents' drivers read (journal.docker.accounts_root).
             - accounts-data:/srv/journal/accounts
             # One folder per session with the skills it was handed (journal.accounts.session_skills_root).
             - session-skills-data:/srv/journal/session-skills

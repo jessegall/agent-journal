@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
+use App\Engine\Drivers\Contracts\DriverConnection;
 use App\Engine\Drivers\Contracts\DriverListener;
-use App\Engine\Drivers\Contracts\ProgramConnection;
 use App\Engine\Drivers\Contracts\RunningDriver;
 use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\Enums\DriverOutputType;
@@ -15,7 +15,7 @@ use App\Engine\Options\Some;
 use Override;
 
 /**
- * A running program that reads and writes JSON lines. It ends once, whether the program finished or was stopped.
+ * A running driver that reads and writes JSON lines. It ends once, whether the driver finished or was stopped.
  */
 abstract class JsonLinesRun implements RunningDriver
 {
@@ -24,7 +24,7 @@ abstract class JsonLinesRun implements RunningDriver
     private bool $hasEnded = false;
 
     public function __construct(
-        private readonly ProgramConnection $connection,
+        private readonly DriverConnection $connection,
         protected readonly DriverListener $events,
     ) {
         $this->sessionId = None::create();
@@ -46,7 +46,7 @@ abstract class JsonLinesRun implements RunningDriver
     }
 
     /**
-     * The next line the program wrote; none, and the run's end, once it has ended.
+     * The next line the driver wrote; none, and the run's end, once it has ended.
      *
      * @return Option<JsonLine>
      */
@@ -64,7 +64,7 @@ abstract class JsonLinesRun implements RunningDriver
     }
 
     /**
-     * Writes the value to the program as one JSON line.
+     * Writes the value to the driver as one JSON line.
      *
      * @param  array<string, mixed>  $value
      */
@@ -76,7 +76,7 @@ abstract class JsonLinesRun implements RunningDriver
     }
 
     /**
-     * Passes the tokens the program reported on to the run's listener.
+     * Passes the tokens the driver reported on to the run's listener.
      */
     final protected function notifyTokens(int $tokens): void
     {
@@ -84,7 +84,7 @@ abstract class JsonLinesRun implements RunningDriver
     }
 
     /**
-     * Passes one piece of the program's output on to the run's listener.
+     * Passes one piece of the driver's output on to the run's listener.
      *
      * @param  DriverOutputType  $type
      * @param  Option<string>  $text  none for a turn that ended without a word

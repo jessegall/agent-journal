@@ -62,7 +62,7 @@ final class AbandonedTurnCleanerTest extends AgentContainerTestCase
         $this->assertFalse($this->isEnded($runId));
     }
 
-    public function test_a_turn_that_just_started_and_a_program_in_a_terminal_are_left_alone(): void
+    public function test_a_turn_that_just_started_and_a_driver_in_a_terminal_are_left_alone(): void
     {
         $terminalId = $this->openRun(DriverRunType::Terminal);
 

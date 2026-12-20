@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Mcp;
 
-use App\Engine\Drivers\Contracts\ProgramLauncher;
+use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Events\ShellSegmentStopped;
@@ -53,7 +53,7 @@ final class StopProcessToolTest extends AgentContainerTestCase
         $actorId = $this->workingAgent();
         $process = $this->startProcess();
 
-        $this->app->make(ProgramLauncher::class)->stopAgentContainer($actorId);
+        $this->app->make(DriverLauncher::class)->stopAgentContainer($actorId);
 
         $this->assertSame(ProcessStatus::Stopped, Process::query()->findOrFail($process->id)->status);
     }

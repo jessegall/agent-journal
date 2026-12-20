@@ -239,7 +239,7 @@ final readonly class ProfileForm
     }
 
     /**
-     * What the program's own tools do; the journal's tools have a field of their own.
+     * What the driver's own tools do; the journal's tools have a field of their own.
      *
      * @return list<CreationOptionData>
      */

@@ -100,7 +100,7 @@ final class AgentsRootStateTest extends EngineTestCase
     }
 
     /**
-     * The answer to the waiter beside the actor's program asking whether work waits.
+     * The answer to the waiter beside the actor's driver asking whether work waits.
      */
     private function wakeOf(string $actorId): HookResponse
     {
@@ -108,7 +108,7 @@ final class AgentsRootStateTest extends EngineTestCase
     }
 
     /**
-     * The answer to the actor's program asking to use the shell.
+     * The answer to the actor's driver asking to use the shell.
      */
     private function toolRequestOf(string $actorId): HookResponse
     {

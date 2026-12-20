@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Listeners;
 
-use App\Engine\Drivers\Contracts\ProgramLauncher;
+use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Presence\Events\ActorPresenceWentOffline;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
@@ -14,7 +14,7 @@ use App\Engine\Sessions\Models\DriverRun;
  */
 final readonly class StopOfflineAgentContainer
 {
-    public function __construct(private ProgramLauncher $launcher, private DriverRunStore $runs) {}
+    public function __construct(private DriverLauncher $launcher, private DriverRunStore $runs) {}
 
     /**
      * Stops the container of an agent that went offline, when its newest run's driver works in one; a user or an agent

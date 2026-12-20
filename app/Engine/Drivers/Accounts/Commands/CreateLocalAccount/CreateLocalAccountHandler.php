@@ -14,7 +14,7 @@ use App\Engine\Drivers\Accounts\Models\Account;
 final readonly class CreateLocalAccountHandler extends CommandHandler
 {
     /**
-     * Creates the actor's local account for the program.
+     * Creates the actor's local account for the driver.
      */
     public function handle(CreateLocalAccountCommand $command, Actor $actor, CreateLocalAccountData $data): Account
     {

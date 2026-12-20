@@ -50,7 +50,7 @@ final readonly class SaveToolkitSelectionHandler extends CommandHandler
         $selection->saveChoice($actor, $review);
 
         if ($review->mode->isApplying()) {
-            yield new RequestProfileToolkitBuild($review->manifest->pins(), $profile->program->key());
+            yield new RequestProfileToolkitBuild($review->manifest->pins(), $profile->driver->key());
         }
 
         return $selection;

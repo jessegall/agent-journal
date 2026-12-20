@@ -15,9 +15,9 @@ use Override;
 /**
  * Every driver by its class, and the class of each key a driver is stored under, as the account providers name them.
  *
- * @extends ProgramRegistry<Driver>
+ * @extends KeyedClassRegistry<Driver>
  */
-final readonly class DriverRegistry extends ProgramRegistry implements Contracts\DriverRegistry
+final readonly class DriverRegistry extends KeyedClassRegistry implements Contracts\DriverRegistry
 {
     /**
      * @param  Container  $container

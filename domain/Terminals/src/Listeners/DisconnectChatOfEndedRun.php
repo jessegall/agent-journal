@@ -10,7 +10,7 @@ use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatComma
 use Domain\Terminals\Models\TerminalChat;
 
 /**
- * Marks a terminal chat offline once the run its program reported to ended.
+ * Marks a terminal chat offline once the run its driver reported to ended.
  */
 final readonly class DisconnectChatOfEndedRun
 {

@@ -26,11 +26,11 @@ interface CheckoutFileReader
 
     /**
      * One file another instruction file imports, read as read() does but refused when it is private by its real path:
-     * one of the program's private files, the journal's folder or a file Git ignores.
+     * one of the driver's private files, the journal's folder or a file Git ignores.
      *
      * @param  Actor  $actor
      * @param  string  $path
-     * @param  list<string>  $privateFiles  the names of the program's files of one user
+     * @param  list<string>  $privateFiles  the names of the driver's files of one user
      * @return Option<string>
      *
      * @throws CheckoutFileRefused when the file is private, too large or its path leads out of the folder

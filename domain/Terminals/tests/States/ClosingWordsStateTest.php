@@ -167,7 +167,7 @@ final class ClosingWordsStateTest extends EngineTestCase
     }
 
     /**
-     * Sends the hook call through the run, as the program's request to the journal does.
+     * Sends the hook call through the run, as the driver's request to the journal does.
      *
      * @param  string  $runId
      * @param  TerminalChat  $chat

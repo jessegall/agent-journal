@@ -25,7 +25,7 @@ use Generator;
 use Override;
 
 /**
- * The state every agent starts with: it gives an agent back from another program what it missed, and pushes a small
+ * The state every agent starts with: it gives an agent back from another driver what it missed, and pushes a small
  * state for each piece of its work.
  */
 #[State(AgentActorType::class, 'agents.root', isRoot: true)]
@@ -56,7 +56,7 @@ final class AgentsRootState extends ActorState
     // ----------[ Hooks ]----------
 
     /**
-     * Gives an agent back from another program what was written in the inbox while it was away.
+     * Gives an agent back from another driver what was written in the inbox while it was away.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine>
@@ -160,7 +160,7 @@ final class AgentsRootState extends ActorState
     }
 
     /**
-     * What was written in the inbox while the actor worked with another program; none when it did not.
+     * What was written in the inbox while the actor worked with another driver; none when it did not.
      *
      * @param  string  $inboxId
      * @return Option<string>

@@ -11,7 +11,7 @@ use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Drivers\Accounts\Resources\AccountResource;
 
 /**
- * Creates the actor's local account for a program: the login on their own machine, which the journal does not hold.
+ * Creates the actor's local account for a driver: the login on their own machine, which the journal does not hold.
  *
  * @extends Command<AccountResource>
  */

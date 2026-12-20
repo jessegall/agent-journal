@@ -85,13 +85,13 @@ final class ServicesSettingsPageTest extends EngineTestCase
             ->etc());
     }
 
-    public function test_a_container_running_an_agents_program_names_that_agent_whatever_its_name(): void
+    public function test_a_container_running_an_agents_driver_names_that_agent_whatever_its_name(): void
     {
         $user = $this->actor();
         $docker = new SeenDocker();
         $label = [ContainerStart::ACTOR_LABEL => $user->actorId()];
 
-        $docker->startContainer(ContainerStart::shortLived('journal-program', new EnvironmentVariableBag(), [])->withLabels($label));
+        $docker->startContainer(ContainerStart::shortLived('journal-driver', new EnvironmentVariableBag(), [])->withLabels($label));
 
         $this->app->instance(DockerService::class, $docker);
 

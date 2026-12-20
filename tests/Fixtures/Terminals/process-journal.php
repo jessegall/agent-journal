@@ -5,7 +5,7 @@ declare(strict_types=1);
 /*
  * A journal answering the waiter beside a terminal chat and its process runner: it adds one line per request to the file
  * REPORT_FILE names, answers the first ask for process work with the start of PROCESS_COMMAND, and has no work to wake
- * the program with, or answers its ask for that work with the status WAKE_STATUS names.
+ * the driver with, or answers its ask for that work with the status WAKE_STATUS names.
  */
 $path = parse_url((string) $_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $line = [

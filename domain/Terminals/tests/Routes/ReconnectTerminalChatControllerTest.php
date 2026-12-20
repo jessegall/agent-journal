@@ -79,7 +79,7 @@ final class ReconnectTerminalChatControllerTest extends EngineTestCase
         $reconnectAddress = route('terminals.chats.reconnect', $chat->id);
 
         $this->withToken($key)->postJson($reconnectAddress, $reconnect)->assertOk()->assertJson([
-            'programLabel' => 'Codex',
+            'driverLabel' => 'Codex',
             'deliveryMethod' => DeliveryMethod::Queue->value,
         ]);
 

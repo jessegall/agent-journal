@@ -15,7 +15,7 @@ use Domain\Projects\Exceptions\ImportRefused;
 
 /**
  * Replaces each import of a project's instruction file with the text of the file it names, relative to the file that
- * holds it, down to the depth the program reads; text in a code block or span that only looks like an import stays.
+ * holds it, down to the depth the driver reads; text in a code block or span that only looks like an import stays.
  */
 final readonly class ImportExpander
 {
@@ -27,7 +27,7 @@ final readonly class ImportExpander
     public function __construct(private CheckoutFileReader $files) {}
 
     /**
-     * The file's text with its imports expanded; the text as it is for a program that has no imports.
+     * The file's text with its imports expanded; the text as it is for a driver that has no imports.
      */
     public function expand(Actor $actor, InstructionFileFormat $format, string $path, string $text): string
     {
@@ -112,7 +112,7 @@ final readonly class ImportExpander
     }
 
     /**
-     * The text an import stands for: the named file expanded in turn, none for one of the program's own files, and the
+     * The text an import stands for: the named file expanded in turn, none for one of the driver's own files, and the
      * import as it is once the depth is used up; refused for a file no import may read.
      *
      * @param  ImportWalk  $walk

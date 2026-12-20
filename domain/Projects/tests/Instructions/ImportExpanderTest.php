@@ -44,7 +44,7 @@ final class ImportExpanderTest extends EngineTestCase
         $this->assertSame(implode("\n", $format->privateFiles), $reader->environment->valueOf('PRIVATE_FILES')->get());
     }
 
-    public function test_text_in_code_and_a_program_without_imports_stay_as_they_are(): void
+    public function test_text_in_code_and_a_driver_without_imports_stay_as_they_are(): void
     {
         $actor = $this->actor();
         $docker = $this->readyCheckout();

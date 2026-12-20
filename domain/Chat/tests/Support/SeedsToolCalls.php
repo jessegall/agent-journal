@@ -44,7 +44,7 @@ trait SeedsToolCalls
     }
 
     /**
-     * Puts the run behind what follows, as a request of its program does.
+     * Puts the run behind what follows, as a request of its driver does.
      */
     protected function enterChatRun(string $runId): void
     {
@@ -52,7 +52,7 @@ trait SeedsToolCalls
     }
 
     /**
-     * Records that the run's program requested a tool, answered with the decision, and gives the hook call's id.
+     * Records that the run's driver requested a tool, answered with the decision, and gives the hook call's id.
      */
     protected function useTool(
         string $runId,

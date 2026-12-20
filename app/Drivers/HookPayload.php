@@ -10,7 +10,7 @@ use App\Engine\Options\Some;
 use App\Engine\States\Enums\HookType;
 
 /**
- * The JSON a program sends a hook: the event, the tool, the shell tool's command and what the tool answered.
+ * The JSON a driver sends a hook: the event, the tool, the shell tool's command and what the tool answered.
  */
 final readonly class HookPayload
 {
@@ -35,7 +35,7 @@ final readonly class HookPayload
     private const string AGENT_TYPE = 'agent_type';
 
     /**
-     * The field that holds the program's own session.
+     * The field that holds the driver's own session.
      */
     private const string SESSION_ID = 'session_id';
 
@@ -70,7 +70,7 @@ final readonly class HookPayload
     private const string SESSION_SOURCE = 'source';
 
     /**
-     * The reason a session started when the program resumed an earlier one.
+     * The reason a session started when the driver resumed an earlier one.
      */
     private const string RESUME_SOURCE = 'resume';
 
@@ -139,7 +139,7 @@ final readonly class HookPayload
     }
 
     /**
-     * The kind of native child the hook is about; none when the program does not say.
+     * The kind of native child the hook is about; none when the driver does not say.
      *
      * @return Option<string>
      */
@@ -149,7 +149,7 @@ final readonly class HookPayload
     }
 
     /**
-     * The program's own session; none when the program does not say.
+     * The driver's own session; none when the driver does not say.
      *
      * @return Option<string>
      */
@@ -159,7 +159,7 @@ final readonly class HookPayload
     }
 
     /**
-     * The folder the agent is in; none when the program does not say.
+     * The folder the agent is in; none when the driver does not say.
      *
      * @return Option<string>
      */
