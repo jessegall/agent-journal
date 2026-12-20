@@ -142,6 +142,13 @@ final class RenameMember extends RefactorTool implements ArgumentReceiver
                             self::COLUMN_FIXTURES.'/Parcel.php',
                         ],
                     ),
+                    new ToolFixtureCase(
+                        'a property of an object whose class the code does not say stays, also when no other class of ours has the name',
+                        new RenameMember([
+                            ['property', 'Tests\\Fixtures\\RefactorTools\\RenameUnknown\\Crate', 'shelf', 'rack'],
+                        ], []),
+                        ['tests/Fixtures/RefactorTools/RenameUnknown/Crate.php'],
+                    ),
                 ];
             }
 

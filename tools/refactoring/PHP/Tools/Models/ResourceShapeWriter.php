@@ -408,9 +408,9 @@ final class ResourceShapeWriter extends CodeGenerator
                 $type .= '|Optional';
             }
 
-            $parts = ['     * @param', $type, "\${$name}", ...($descriptions[$name] ?? [])];
+            $words = ['     * @param', $type, "\${$name}", ...($descriptions[$name] ?? [])];
 
-            $lines[] = implode('  ', $parts);
+            $lines[] = implode('  ', $words);
         }
 
         $lines[] = '     */';

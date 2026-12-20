@@ -14,6 +14,6 @@ final class Caller
      */
     public function run($thing): string
     {
-        return $thing->listen('a');
+        return $thing->hear('a');
     }
 }

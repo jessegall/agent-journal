@@ -756,11 +756,9 @@ final readonly class RenameMembersStep implements RefactorStep
             array_filter($index, static fn (array $entry, string $type) => ! isset($family[$type]) && in_array($old, $entry[$what], true), ARRAY_FILTER_USE_BOTH),
         );
 
-        // with no other project class declaring the name, every call by that name is the family's, except one whose
-        // receiver resolves to a class outside it, such as a collection's take
+        // a receiver whose class the code does not say may be a library's, so it is listed and never changed
         $receiverOf = match (true) {
             $what === 'constant', $static => static fn (Node\Expr $receiver): string => self::IN_FAMILY,
-            $others === [] => static fn (Node\Expr $receiver): string => self::outsideOrFamily(self::receiverType($receiver, $index), $family),
             default => static fn (Node\Expr $receiver): string => self::receiverIn(self::receiverType($receiver, $index), $family),
         };
 
@@ -855,23 +853,6 @@ final readonly class RenameMembersStep implements RefactorStep
         }
 
         return null;
-    }
-
-    /**
-     * Where a receiver lies when no other project class declares the name: elsewhere when it resolves outside the family,
-     * else in it.
-     *
-     * @param  string|null  $type
-     * @param  array<string, true>  $family
-     * @return string
-     */
-    private static function outsideOrFamily(string|null $type, array $family): string
-    {
-        if (self::receiverIn($type, $family) === self::ELSEWHERE) {
-            return self::ELSEWHERE;
-        }
-
-        return self::IN_FAMILY;
     }
 
     /**
