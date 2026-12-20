@@ -70,11 +70,11 @@ final class CreateUploadTest extends EngineTestCase
         Storage::fake('uploads');
 
         $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$this->actor()]);
-        $file = CreateUploadData::new(UploadedFile::fake()->create('notes.txt', 2));
+        $data = CreateUploadData::new(UploadedFile::fake()->create('notes.txt', 2));
 
         try {
-            DB::transaction(function () use ($inbox, $file): void {
-                $this->dispatch(new CreateUploadCommand($inbox->id, $file));
+            DB::transaction(function () use ($inbox, $data): void {
+                $this->dispatch(new CreateUploadCommand($inbox->id, $data));
 
                 throw new RuntimeException();
             });

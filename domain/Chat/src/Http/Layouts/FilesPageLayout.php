@@ -73,9 +73,9 @@ abstract class FilesPageLayout extends ListPageLayout
         $member = $this->current->actor();
         $words = $this->searchWords();
         $filter = $this->filterIn(FileFilter::class);
-        $shown = UploadFilters::forActor($member)->matching($filter)->nameContains($words);
+        $filters = UploadFilters::forActor($member)->matching($filter)->nameContains($words);
 
-        return new FinishedPage($this->inboxes->paginateUploads(self::PAGE_SIZE, $shown));
+        return new FinishedPage($this->inboxes->paginateUploads(self::PAGE_SIZE, $filters));
     }
 
     /**

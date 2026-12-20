@@ -106,10 +106,12 @@ final class TaggedReplyTest extends EngineTestCase
 
         $this->assertSame('Before.'."\n", $text->lead);
 
+        $actual = array_column(array_map(fn (TaggedReplyBody $reply) => (array) $reply, $text->replies), 'messageNumber');
+
         $this->assertSame([
             3,
             5,
-        ], array_column(array_map(fn (TaggedReplyBody $reply) => (array) $reply, $text->replies), 'messageNumber'));
+        ], $actual);
 
         $this->assertSame('First answer.'."\n".$inline, $text->replies[0]->body);
     }

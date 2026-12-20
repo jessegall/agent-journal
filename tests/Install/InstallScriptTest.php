@@ -104,9 +104,11 @@ final class InstallScriptTest extends EngineTestCase
         $this->assertIsInt($start);
         $this->assertGreaterThan($start, $migration);
 
+        $actual = array_search(self::SAMPLE_COMPOSE_BUILD_EVERY_AGENT_IMAGE, $docker->calls(), true);
+
         $this->assertGreaterThan(
             $migration,
-            array_search(self::SAMPLE_COMPOSE_BUILD_EVERY_AGENT_IMAGE, $docker->calls(), true),
+            $actual,
         );
 
         $this->assertStringContainsString("http://localhost:$port/setup", $run->output);
@@ -190,9 +192,11 @@ final class InstallScriptTest extends EngineTestCase
 
         $this->assertNotSame($firstName, $this->composeNameOf($second));
 
+        $haystack = (string) file_get_contents($first.'/.env');
+
         $this->assertStringContainsString(
             "SESSION_COOKIE={$firstName}-session\n",
-            (string) file_get_contents($first.'/.env'),
+            $haystack,
         );
 
         $environment = [
@@ -229,12 +233,14 @@ final class InstallScriptTest extends EngineTestCase
         $this->assertSame('60', $this->buildProgressOf($halfBuilt, 0));
         $this->assertSame('24', $this->buildProgressOf($halfBuilt, 50));
 
+        $actual = $this->buildProgressOf(
+            $halfBuilt."\n#8 DONE 1s\n#9 [app php 4/4] RUN c\n#9 DONE 1s\n#10 [web 2/2] COPY x\n#10 DONE 0s",
+            0,
+        );
+
         $this->assertSame(
             '99',
-            $this->buildProgressOf(
-                $halfBuilt."\n#8 DONE 1s\n#9 [app php 4/4] RUN c\n#9 DONE 1s\n#10 [web 2/2] COPY x\n#10 DONE 0s",
-                0,
-            ),
+            $actual,
         );
     }
 
@@ -939,9 +945,11 @@ final class InstallScriptTest extends EngineTestCase
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertStringContainsString('-r', (string) file_get_contents($docker->home.'/parsed'));
 
+        $haystack = (string) file_get_contents($docker->home.'/apparmor/journal-agent-daemon');
+
         $this->assertStringContainsString(
             'userns',
-            (string) file_get_contents($docker->home.'/apparmor/journal-agent-daemon'),
+            $haystack,
         );
 
         $this->assertSame('journal-agent-daemon', $this->settings($docker)['AGENT_DAEMON_APPARMOR']);

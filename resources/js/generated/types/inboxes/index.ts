@@ -36,9 +36,9 @@ readonly inboxId: string,
 readonly actorId: string,
 readonly createdAt: string,
 readonly isHidden: boolean,
-readonly isPinned: boolean,
 readonly openedAt: string,
 readonly tabPosition: number,
+readonly isPinned: boolean,
 readonly root: InboxResource | null,
 };
 export type InboxReaderData = {

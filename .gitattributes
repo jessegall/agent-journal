@@ -6,6 +6,26 @@
 *.md diff=markdown
 *.php diff=php
 
-CHANGELOG.md export-ignore
-README.md export-ignore
-.github/workflows/browser-tests.yml export-ignore
+# What an installation never uses is left out of the release GitHub gives it. The scripts of an installation, the
+# installer and every folder .dockerignore names stay.
+/.ai export-ignore
+/.commandments export-ignore
+/.githooks export-ignore
+/.github export-ignore
+/integration export-ignore
+/tests export-ignore
+/tools export-ignore
+/stubs export-ignore
+/domain/*/tests export-ignore
+/domain/Core/*/tests export-ignore
+/CHANGELOG.md export-ignore
+/CLAUDE.md export-ignore
+/HANDOFF.md export-ignore
+/JOURNAL.md export-ignore
+/README.md export-ignore
+/components.json export-ignore
+/phpstan.neon export-ignore
+/phpunit.xml export-ignore
+/.shellcheckrc export-ignore
+/pint.json export-ignore
+/pnpm-workspace.yaml export-ignore

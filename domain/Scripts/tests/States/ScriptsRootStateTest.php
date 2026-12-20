@@ -694,9 +694,11 @@ final class ScriptsRootStateTest extends EngineTestCase
             toolSummary: None::create(),
         );
 
+        $haystack = $this->dispatch(new ListenHookCommand($agent->actorId(), $startCall))->context->getOrElse('');
+
         $this->assertStringContainsString(
             'reviews=2',
-            $this->dispatch(new ListenHookCommand($agent->actorId(), $startCall))->context->getOrElse(''),
+            $haystack,
         );
 
         $this->assertDatabaseHas('script_store_values', [
@@ -722,9 +724,11 @@ final class ScriptsRootStateTest extends EngineTestCase
             fn () => $this->domain(InboxesApi::class)->send($inbox->id, self::SAMPLE_TASK),
         );
 
+        $haystack = array_map(static fn (MessageContract $message): string => $message->body, $this->messagesIn($inbox->id));
+
         $this->assertNotContains(
             self::SAMPLE_SEEN,
-            array_map(static fn (MessageContract $message): string => $message->body, $this->messagesIn($inbox->id)),
+            $haystack,
         );
     }
 

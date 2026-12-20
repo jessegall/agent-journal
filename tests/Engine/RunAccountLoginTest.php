@@ -114,7 +114,10 @@ final class RunAccountLoginTest extends EngineTestCase
         $written = new ClaudeAccountProvider()->loginFileContentsFor(self::SETUP_TOKEN);
 
         $this->assertSame(AccountLoginStatus::Connected, $login->status);
-        $this->assertSame($written, file_get_contents("{$root}/{$login->id}/.credentials.json"));
+
+        $actual = file_get_contents("{$root}/{$login->id}/.credentials.json");
+
+        $this->assertSame($written, $actual);
     }
 
     public function test_a_claude_login_whose_code_the_driver_refused_fails_with_a_reason_its_page_shows(): void

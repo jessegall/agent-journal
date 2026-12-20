@@ -22,10 +22,12 @@ final class ChatPlanPageTest extends EngineTestCase
     {
         [$chatId, $dockItemId] = $this->dockedChat();
 
-        $this->get(route('chats.plans.show', [
+        $uri = route('chats.plans.show', [
             'inbox' => $chatId,
             'dock' => $dockItemId,
-        ]))
+        ]);
+
+        $this->get($uri)
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->where('layout.panel.openKey', ChatPlanPage::key())
                 ->has('record.title'));

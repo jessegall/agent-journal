@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { noteStaleNames, CAUSE_HEADER } from "@shared/automaticRequests";
-import { ignoreMissingReloads } from "./missingPages";
+import { MissingReloadMiddleware } from "./missingPages";
+import { useRouterMiddleware } from "./routerMiddleware";
 
 const { on } = vi.hoisted(() => ({ on: vi.fn() }));
 vi.mock("@inertiajs/vue3", () => ({ router: { on }, http: { onRequest: vi.fn() } }));
@@ -16,10 +17,10 @@ function raise(event: string, detail: object): unknown {
     return listener({ detail });
 }
 
-describe("ignoreMissingReloads", () => {
+describe("MissingReloadMiddleware", () => {
     beforeEach(() => {
         on.mockClear();
-        ignoreMissingReloads();
+        useRouterMiddleware([new MissingReloadMiddleware()]);
     });
 
     it("keeps the page when a background reload of a part of it finds nothing", () => {

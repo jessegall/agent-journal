@@ -195,7 +195,9 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
         $files = [];
 
         foreach (self::FRONTEND_FOLDERS as $folder) {
-            array_push($files, ...$tree->textFilesUnder("{$this->root}/{$folder}", self::PATTERNS));
+            $textFilesUnder = $tree->textFilesUnder("{$this->root}/{$folder}", self::PATTERNS);
+
+            array_push($files, ...$textFilesUnder);
         }
 
         return array_values(array_filter($files, fn (TreeFile $file) => ! str_contains($file->path, 'node_modules/')));

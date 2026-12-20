@@ -59,9 +59,12 @@ final class DataFeaturesTest extends TestCase
 
     public function test_a_collection_mapped_by_hand_belongs_to_the_mapped_collection_rule(): void
     {
+        $expected = [self::FIXTURES.'/Collection/BookCollection.php:24'];
+        $actual = MappedCollectionRule::in([base_path(self::FIXTURES.'/Collection')]);
+
         $this->assertSame(
-            [self::FIXTURES.'/Collection/BookCollection.php:24'],
-            MappedCollectionRule::in([base_path(self::FIXTURES.'/Collection')]),
+            $expected,
+            $actual,
         );
     }
 
@@ -78,9 +81,12 @@ final class DataFeaturesTest extends TestCase
 
     public function test_a_rename_in_to_array_belongs_to_the_renaming_rule(): void
     {
+        $expected = [self::FIXTURES.'/Mapping/RenamedByHand.php:17'];
+        $actual = ValueClassFindingReader::locationsIn(RenamingToArrayScan::class, [base_path(self::FIXTURES.'/Mapping')]);
+
         $this->assertSame(
-            [self::FIXTURES.'/Mapping/RenamedByHand.php:17'],
-            ValueClassFindingReader::locationsIn(RenamingToArrayScan::class, [base_path(self::FIXTURES.'/Mapping')]),
+            $expected,
+            $actual,
         );
     }
 

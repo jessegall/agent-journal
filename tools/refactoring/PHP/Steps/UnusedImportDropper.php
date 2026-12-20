@@ -47,10 +47,12 @@ final readonly class UnusedImportDropper implements RefactorStep
                 continue;
             }
 
-            $kept = array_values(array_filter(
+            $uses = array_filter(
                 $import->uses,
                 self::isUsed(?, $used, $comments),
-            ));
+            );
+
+            $kept = array_values($uses);
 
             if (count($kept) === count($import->uses)) {
                 continue;

@@ -856,8 +856,10 @@ final readonly class FrontendImportValidator extends CodeValidator
                     'imported-domain' => 'domain/ImportedDomain/resources/js',
                 ]);
 
+                $findings = $validator->validate(CodeValidatorRegistry::findingsByFile($validator, [$project]));
+
                 $found = FrontendImportValidator::ofType(
-                    $validator->validate(CodeValidatorRegistry::findingsByFile($validator, [$project])),
+                    $findings,
                     FrontendImportValidator::BOUNDARY,
                 );
 

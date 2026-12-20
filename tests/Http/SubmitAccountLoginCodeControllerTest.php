@@ -39,6 +39,8 @@ final class SubmitAccountLoginCodeControllerTest extends EngineTestCase
             ->post("/accounts/logins/{$login->id}/code", ['code' => 'fake-code'])
             ->assertRedirect('/agents');
 
-        $this->assertSame('fake-code', file_get_contents("{$root}/logins/{$login->id}/reply/code"));
+        $actual = file_get_contents("{$root}/logins/{$login->id}/reply/code");
+
+        $this->assertSame('fake-code', $actual);
     }
 }

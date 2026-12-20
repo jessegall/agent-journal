@@ -191,12 +191,17 @@ final class InstallerMachine implements TouredMachine
             $folders[$folder] = $this->folderStatus($folder);
         }
 
+        $dockerCalls = $this->docker->calls();
+        $hasDocker = $this->files->exists($this->docker->home.'/bin/docker');
+        $keepsSavedStep = $this->files->exists($this->docker->home.'/.local/state/journal/install-place.json');
+        $keepsUserFiles = $this->files->exists($this->defaultFolder().'/notes.txt');
+
         return new MachineState(
             $folders,
-            $this->docker->calls(),
-            $this->files->exists($this->docker->home.'/bin/docker'),
-            $this->files->exists($this->docker->home.'/.local/state/journal/install-place.json'),
-            $this->files->exists($this->defaultFolder().'/notes.txt'),
+            $dockerCalls,
+            $hasDocker,
+            $keepsSavedStep,
+            $keepsUserFiles,
         );
     }
 

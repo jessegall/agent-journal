@@ -119,9 +119,10 @@ final readonly class DomainDependencyReader
     private static function namedIn(ClassLike $class, string $list): array
     {
         $method = $class->getMethod(self::METHOD);
+        $findInstance = NodeIndex::findInstanceOf($method ?? [], Arg::class);
 
         $lists = array_filter(
-            NodeIndex::findInstanceOf($method ?? [], Arg::class),
+            $findInstance,
             static fn (Arg $argument): bool => $argument->name?->toString() === $list,
         );
 

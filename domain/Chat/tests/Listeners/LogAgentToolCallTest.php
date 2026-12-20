@@ -85,9 +85,11 @@ final class LogAgentToolCallTest extends EngineTestCase
         $this->assertSame($this->app->make(ToolLabelReader::class)->labelOf('Read'), $shown->title);
         $this->assertTrue($shown->subject->isEmpty());
 
+        $haystack = json_encode($this->recentOf($runId, $this->chatId), JSON_THROW_ON_ERROR);
+
         $this->assertStringNotContainsString(
             self::SECRET,
-            json_encode($this->recentOf($runId, $this->chatId), JSON_THROW_ON_ERROR),
+            $haystack,
         );
     }
 
@@ -131,9 +133,10 @@ final class LogAgentToolCallTest extends EngineTestCase
         $this->requestTool($runId, 'mcp__journal__tasks_create', self::SECRET);
 
         $shown = $this->recentOf($runId, $this->chatId)[0];
+        $expected = $this->app->make(ToolLabelReader::class)->labelOf('mcp__journal__tasks_create');
 
         $this->assertSame(
-            $this->app->make(ToolLabelReader::class)->labelOf('mcp__journal__tasks_create'),
+            $expected,
             $shown->title,
         );
 

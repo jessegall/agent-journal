@@ -88,8 +88,10 @@ trait RecordsNativeChildren
      */
     private function play(string $runId, string $driver, string $name, string $childId = 'agent-redacted'): void
     {
+        $json = (string) file_get_contents(base_path("tests/Recordings/Hooks/{$driver}-hooks.json"));
+
         $recording = json_decode(
-            (string) file_get_contents(base_path("tests/Recordings/Hooks/{$driver}-hooks.json")),
+            $json,
             true,
         );
 

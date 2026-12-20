@@ -286,6 +286,11 @@ return [
     'engine.updates.update_step.progressive.build' => 'building',
     'engine.updates.update_step.progressive.install' => 'installing',
     'engine.updates.update_step.progressive.restart' => 'restarting',
+    'engine.settings.group.system_log.label' => 'System log',
+    'engine.settings.group.system_log.line' => 'What the journal logged, and every error.',
+    'engine.system_log.severity.error' => 'Error',
+    'engine.system_log.severity.notice' => 'Notice',
+    'engine.system_log.severity.warning' => 'Warning',
 
     // ----------[ Frontend ]----------
 
@@ -448,6 +453,8 @@ return [
     'mcp.tools.update_setting.description.gives_a_setting' => 'Gives a setting a value.',
     'mcp.tools.update_setting.description.its_new_value' => 'Its new value.',
     'mcp.tools.update_setting.key.description' => 'The setting\'s key, such as agents.default_model.',
+    'mcp.tools.index_system_log.description' => 'List what the journal logged, newest first: errors, warnings and notes with their data and where they came from. Use it to find out why something in the journal failed.',
+    'mcp.tools.index_system_log.words' => 'Only entries whose message holds these words.',
 
     // ----------[ Page Action ]----------
 
@@ -521,6 +528,10 @@ return [
     'pages.settings.request_log.empty_text' => 'No requests recorded yet.',
     'pages.settings.request_log.entry_label' => 'Request',
     'pages.settings.request_log.method_label' => 'Method',
+    'pages.settings.request_log.payload' => 'Payload',
+    'pages.settings.request_log.response' => 'Response',
+    'pages.settings.request_log.request_headers' => 'Request headers',
+    'pages.settings.request_log.response_headers' => 'Response headers',
     'pages.settings.request_log.path_label' => 'Path',
     'pages.settings.request_log.request_label' => 'Request',
     'pages.settings.request_log.status_label' => 'Status',
@@ -647,6 +658,25 @@ return [
     'pages.setups.first_account.welcome.line' => 'Let\'s set up your account.',
     'pages.setups.first_account.welcome.primary.label' => 'Get started',
     'pages.setups.first_account.welcome.title' => 'Welcome to your journal',
+    'pages.settings.system_log.data_label' => 'Data',
+    'pages.settings.system_log.empty_text' => 'Nothing logged yet.',
+    'pages.settings.system_log.entry_label' => 'Log entry',
+    'pages.settings.system_log.exception_label' => 'Exception',
+    'pages.settings.system_log.file_label' => 'File',
+    'pages.settings.system_log.first_label' => 'First logged',
+    'pages.settings.system_log.last_label' => 'Last logged',
+    'pages.settings.system_log.message_label' => 'Message',
+    'pages.settings.system_log.no_match' => 'Nothing found.',
+    'pages.settings.system_log.search_label' => 'Search log',
+    'pages.settings.system_log.severity_label' => 'Severity',
+    'pages.settings.system_log.source_label' => 'From',
+    'pages.settings.system_log.time_label' => 'Time',
+    'pages.settings.system_log.times_label' => 'Times',
+    'pages.settings.system_log.trace_label' => 'Trace',
+
+    // ----------[ Support ]----------
+
+    'support.served_content.cut' => 'The first :kept of :length characters.',
 
     // ----------[ Publishing ]----------
 
@@ -991,7 +1021,7 @@ return [
     'terminal_texts.update.app_unhealthy' => 'The new app did not become healthy.',
     'terminal_texts.update.backing_up' => 'Backing up the database to :file',
     'terminal_texts.update.backup_failed' => 'The database could not be backed up, so it was not migrated.',
-    'terminal_texts.update.building' => 'Building :service',
+    'terminal_texts.update.building' => 'Building the new version',
     'terminal_texts.update.busy' => 'Another update is running (process :process): wait for it, then run this again.',
     'terminal_texts.update.compose_rejected' => 'Compose does not accept the new release\'s compose.yaml.',
     'terminal_texts.update.docker_needed' => 'Docker is needed: install Docker Desktop or Docker Engine first.',
@@ -1000,10 +1030,9 @@ return [
     'terminal_texts.update.download_failed' => 'The branch could not be downloaded, so nothing changed. Retry when the network is back.',
     'terminal_texts.update.earlier_stopped' => 'An earlier update stopped at: :phase. The installed commit is :commit.',
     'terminal_texts.update.failed' => 'Update failed: :reason',
-    'terminal_texts.update.image_not_built' => 'The :service image did not build.',
+    'terminal_texts.update.image_not_built' => 'The new version could not be built.',
     'terminal_texts.update.journal_silent' => 'The journal does not answer at port :port after the update.',
     'terminal_texts.update.migration_failed' => 'The migration failed. The database backup is in :folder.',
-    'terminal_texts.update.no_image_changed' => 'No image changed: nothing to build.',
     'terminal_texts.update.no_installed_commit' => 'This folder has no .installed-commit: it was not installed with install.sh.',
     'terminal_texts.update.not_stopped' => 'The journal could not stop taking new work, so nothing changed.',
     'terminal_texts.update.old_release_back' => 'The installed commit is still :commit; the files are the old release again.',
@@ -1029,4 +1058,10 @@ return [
     'usage.days' => '{1} 1 day|[2,*] :count days',
     'usage.hours' => '{1} 1 hour|[2,*] :count hours',
     'usage.limits_of' => 'Limits of :label',
+
+    // ----------[ Filters ]----------
+
+    'filters.system_log.all' => 'All',
+    'filters.system_log.errors' => 'Errors',
+    'filters.system_log.warnings' => 'Warnings',
 ];

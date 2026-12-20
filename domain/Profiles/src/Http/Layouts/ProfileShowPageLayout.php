@@ -15,6 +15,7 @@ use App\Http\Data\PublicationReviewData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
 use App\Http\Pages\Concerns\HasPublicationReview;
+use App\Http\Screens\Attributes\KeptValue;
 use App\Http\Screens\Contracts\ChildScreenRegistry;
 use App\Http\Screens\Data\PagePanelData;
 use Domain\Profiles\Http\Requests\ProfileRequest;
@@ -44,6 +45,7 @@ abstract class ProfileShowPageLayout extends ProfilesPageLayout
     #[Hidden, FromContainer(ChildScreenRegistry::class)]
     public ChildScreenRegistry $childScreens;
 
+    #[KeptValue('profile')]
     #[RecordReader(ProfileRequest::class)]
     public LiveProp|RecordReaderData $reader;
 

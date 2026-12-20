@@ -26,9 +26,11 @@ final class InboxFiltersTest extends EngineTestCase
 
         $this->assertSame([$second->id, $first->id], $inboxes->findMany([$second->id, $first->id])->keys()->all());
 
+        $actual = $inboxes->findMany($second->id, 'gone', $first->id)->keys()->all();
+
         $this->assertSame(
             [$second->id, $first->id],
-            $inboxes->findMany($second->id, 'gone', $first->id)->keys()->all(),
+            $actual,
         );
 
         $this->assertSame(

@@ -5,21 +5,19 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Http\Menus;
 
 use App\Engine\Drivers\Accounts\Commands\DeleteAccount\DeleteAccountCommand;
-use App\Engine\Drivers\Accounts\Commands\UpdateAccount\UpdateAccountCommand;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Actions\ReaderActionAddress;
-use App\Http\Data\CreationFieldData;
-use App\Http\Data\CreationFormData;
-use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Menus\Contracts\ContextMenu;
 use App\Http\Menus\Contracts\LazyMenu;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
+use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\MenuRequest;
 use Domain\Core\Agents\Data\AddAccountDialogData;
+use Domain\Core\Agents\Http\Menus\Actions\RenameAccountMenuActionData;
 use Override;
 
 /**
@@ -58,43 +56,24 @@ final readonly class AccountMenu implements ContextMenu, LazyMenu
         $removal = new Some(self::removalOf($account));
 
         return MenuData::forSubject(self::KEY, $account->id, [MenuGroupData::ofDelete($removal)])
-            ->withGroup(MenuGroupData::ofActions('account', self::actionsOf($account)))
-            ->withForm(__('agents.account.rename'), self::renameFormOf($account));
+            ->withGroup(MenuGroupData::items('account', self::itemsOf($account)));
     }
 
     /**
-     * Signing in to the account again, for a login the journal holds.
+     * Giving the account another name in its card, and signing in to it again for a login the journal holds.
      *
      * @param  Account  $account
-     * @return list<PageActionData>
+     * @return list<MenuItemData>
      */
-    private static function actionsOf(Account $account): array
+    private static function itemsOf(Account $account): array
     {
+        $rename = MenuItemData::action('rename', __('agents.account.rename'), RenameAccountMenuActionData::from([]));
+
         if ($account->isLocal()) {
-            return [];
+            return [$rename];
         }
 
-        return [AddAccountDialogData::signInAgainAction()];
-    }
-
-    /**
-     * The form that gives the account another name, filled with the one it has.
-     */
-    private static function renameFormOf(Account $account): CreationFormData
-    {
-        $url = ReaderActionAddress::of(
-            UpdateAccountCommand::class,
-            $account->id,
-            ['notice' => __('agents.account.renamed')],
-        );
-
-        $dialog = DialogReferenceData::to(UpdateAccountCommand::class);
-        $label = __('agents.account.rename');
-        $nameLabel = __('agents.account.name_label');
-        $placeholder = __('agents.account.name_placeholder');
-        $fields = [CreationFieldData::text('label', $nameLabel, $placeholder, Option::fromValue($account->label))];
-
-        return CreationFormData::of($dialog, $label, $fields, $label, $url);
+        return [$rename, MenuItemData::from(AddAccountDialogData::signInAgainAction())];
     }
 
     /**

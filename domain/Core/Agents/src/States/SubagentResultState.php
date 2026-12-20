@@ -181,9 +181,9 @@ final class SubagentResultState extends ActorState
     private function messagesOf(array $page): Collection
     {
         $messageIds = array_map(strval(...), array_keys($page));
-        $quotable = MessageFilters::acrossInboxes()->only($messageIds);
+        $filters = MessageFilters::acrossInboxes()->only($messageIds);
 
-        return $this->current->withoutActor(fn (): Collection => $this->inboxes->findMessages($quotable));
+        return $this->current->withoutActor(fn (): Collection => $this->inboxes->findMessages($filters));
     }
 
     /**

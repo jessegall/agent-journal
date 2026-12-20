@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\RequestLog\Models;
 
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\RequestLog\Data\RecordServedRequestData;
 use App\Engine\RequestLog\Resources\RequestLogEntryResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -14,7 +15,7 @@ use Illuminate\Support\Carbon;
 use Override;
 
 /**
- * A request the journal served: its method, path, status and duration.
+ * A request the journal served: its method, path, status and duration, what it sent and what it was answered.
  *
  * @property string $id
  * @property string $method
@@ -22,11 +23,16 @@ use Override;
  * @property int $status
  * @property int $duration_ms
  * @property Carbon $created_at
+ * @property ClearableOption<string> $request_headers
+ * @property ClearableOption<string> $request_body
+ * @property ClearableOption<string> $response_headers
+ * @property ClearableOption<string> $response_body
  *
  * @method static \App\Engine\Domains\ModelQuery<static> beyondNewest(int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> onlyListedColumns()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
@@ -40,6 +46,11 @@ final class RequestLogEntry extends RootModel
     public const null UPDATED_AT = null;
 
     /**
+     * @column request_headers \App\Engine\Options\ClearableOption<string>
+     * @column request_body \App\Engine\Options\ClearableOption<string>
+     * @column response_headers \App\Engine\Options\ClearableOption<string>
+     * @column response_body \App\Engine\Options\ClearableOption<string>
+     *
      * @return array<string, string>
      */
     #[Override]
@@ -48,6 +59,10 @@ final class RequestLogEntry extends RootModel
         return [
             'status' => 'integer',
             'duration_ms' => 'integer',
+            'request_headers' => ClearableOption::class,
+            'request_body' => ClearableOption::class,
+            'response_headers' => ClearableOption::class,
+            'response_body' => ClearableOption::class,
         ];
     }
 
@@ -100,6 +115,17 @@ final class RequestLogEntry extends RootModel
     protected function beyondNewest(Builder $query, int $limit): void
     {
         $query->whereNotIn('id', self::query()->newestFirst()->limit($limit)->select('id'));
+    }
+
+    /**
+     * The entries without what was sent and answered, for a list that shows neither.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function onlyListedColumns(Builder $query): void
+    {
+        $query->select(['id', 'method', 'path', 'status', 'duration_ms', 'created_at']);
     }
 
     /**

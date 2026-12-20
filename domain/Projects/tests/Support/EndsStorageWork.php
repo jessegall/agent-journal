@@ -28,10 +28,12 @@ trait EndsStorageWork
         StorageStepResultData $result,
         int $progress = 1,
     ): void {
-        $data = UpdateStorageOperationData::new(StorageOperationStateData::from([
+        $state = StorageOperationStateData::from([
             'status' => $status,
             'progress' => $progress,
-        ]), $result);
+        ]);
+
+        $data = UpdateStorageOperationData::new($state, $result);
 
         $this->dispatch(new UpdateStorageOperationCommand($projectId, $operationId, $data));
     }

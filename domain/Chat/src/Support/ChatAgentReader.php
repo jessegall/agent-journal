@@ -30,9 +30,9 @@ final readonly class ChatAgentReader
      */
     public function agentOf(InboxContract $inbox): Option
     {
-        $newest = AgentFilters::forActors($inbox->memberActorIds())->limit(1);
+        $filters = AgentFilters::forActors($inbox->memberActorIds())->limit(1);
 
-        return Option::fromValue($this->agents->findMany($newest)->first());
+        return Option::fromValue($this->agents->findMany($filters)->first());
     }
 
     /**

@@ -1,0 +1,2 @@
+# Every sh the scripts run on has local: dash, busybox and the sh of macOS.
+disable=SC3043

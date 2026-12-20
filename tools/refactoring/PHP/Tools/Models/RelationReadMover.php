@@ -117,10 +117,12 @@ final class RelationReadMover extends RefactorTool
                 }
 
                 if ($isOnlyRead) {
-                    $class->stmts = array_values(array_filter(
+                    $stmts = array_filter(
                         $class->stmts,
                         static fn (object $statement): bool => $statement !== $method,
-                    ));
+                    );
+
+                    $class->stmts = array_values($stmts);
                 }
             }
         }

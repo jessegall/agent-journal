@@ -63,12 +63,14 @@ final class TerminalChatStateTest extends EngineTestCase
 
         $agent = $this->domain(ActorResolver::class)->actorOf($chat->agent_actor_id);
 
+        $actual = $this->domain(InboxesApi::class)
+            ->messageHeaders(MessageFilters::inInbox($chat->inbox_id)->unreadBy($agent))
+            ->keys()
+            ->all();
+
         $this->assertSame(
             [],
-            $this->domain(InboxesApi::class)
-                ->messageHeaders(MessageFilters::inInbox($chat->inbox_id)->unreadBy($agent))
-                ->keys()
-                ->all(),
+            $actual,
         );
     }
 

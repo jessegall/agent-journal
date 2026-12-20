@@ -29,13 +29,19 @@ final class UpdateToolkitEntryTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $updated = $this->entryOf($this->dispatch(new UpdateToolkitEntryCommand($search->id, $this->update($search, 1, [
+        $update = $this->update($search, 1, [
             'rg@1',
             'jq@1',
-        ]))));
+        ]);
+
+        $resource = $this->dispatch(new UpdateToolkitEntryCommand($search->id, $update));
+
+        $updated = $this->entryOf($resource);
 
         $this->assertSame(2, $updated->version);
         $this->assertSame(2, $updated->countRevisions());
+
+        $actual = $updated->firstRevisionsNumbered(2)->get()->reachable_keys;
 
         $this->assertEqualsCanonicalizing([
             'rg-files',
@@ -43,7 +49,7 @@ final class UpdateToolkitEntryTest extends EngineTestCase
             'jq',
             'rg',
             'search',
-        ], $updated->firstRevisionsNumbered(2)->get()->reachable_keys);
+        ], $actual);
 
         $this->assertSame(['rg-files', 'rg', 'search'], $updated->firstRevisionsNumbered(1)->get()->reachable_keys);
         $this->assertRaised(ToolkitEntryUpdated::class);

@@ -11,6 +11,7 @@ use App\Http\Attributes\RecordReader;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
+use App\Http\Screens\Attributes\KeptValue;
 use App\Http\Screens\Attributes\ParentPage;
 use App\Http\Screens\Contracts\ChildScreen;
 use App\Http\Screens\Contracts\ChildScreenRegistry;
@@ -47,15 +48,19 @@ abstract class ScriptPanelPageLayout extends ScriptsPageLayout implements ChildS
     #[Hidden, FromContainer(ChildScreenRegistry::class)]
     public ChildScreenRegistry $childScreens;
 
+    #[KeptValue('script')]
     #[RecordReader(ScriptRequest::class)]
     public LiveProp|RecordReaderData $reader;
 
+    #[KeptValue('script')]
     #[DataResolver(ScriptVocabularyDataResolver::class)]
     public ClosureLazy|ScriptVocabularyData $vocabulary;
 
+    #[KeptValue('script')]
     #[DataResolver(ScriptResourceResolver::class, reloadSignals: [ScriptEvent::class])]
     public LiveProp|ScriptResource $script;
 
+    #[KeptValue('script')]
     #[DataResolver(ScriptCompilationDataResolver::class, reloadSignals: [ScriptEvent::class])]
     public LiveProp|ScriptCompilationData $compilation;
 

@@ -40,8 +40,10 @@ final class KeepSensitiveResponsesPrivateTest extends EngineTestCase
 
     public function test_the_front_door_and_the_app_leave_every_sensitive_address_out_of_their_logs(): void
     {
+        $routes = $this->app->make(Router::class)->getRoutes()->getRoutes();
+
         $marked = array_filter(
-            $this->app->make(Router::class)->getRoutes()->getRoutes(),
+            $routes,
             static fn (Route $route): bool => isset($route->defaults[SensitiveRoute::DEFAULT]),
         );
 

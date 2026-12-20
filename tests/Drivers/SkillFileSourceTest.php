@@ -142,11 +142,13 @@ final class SkillFileSourceTest extends EngineTestCase
 
         $published = $this->app->make(PublishedFileReader::class);
 
+        $read = $published->read(
+            $agent->actorId(),
+            PublicationPath::of(PublicationRoot::DriverHome, 'skills/deploy/SKILL.md'),
+        );
+
         $deployByItself = $this->bodyOf(
-            $published->read(
-                $agent->actorId(),
-                PublicationPath::of(PublicationRoot::DriverHome, 'skills/deploy/SKILL.md'),
-            ),
+            $read,
         );
 
         $reviewByItself = $this->bodyOf(

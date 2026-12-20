@@ -57,7 +57,6 @@ final class ChatTabData extends JournalData implements Contextual
      * @param  Option<ChatAgentMarkData>  $agent
      * @param  bool  $isOpen
      * @param  bool  $isWaiting
-     * @param  bool  $isPinned  whether the viewer pinned the tab, so it stands first and stays
      * @param  int  $openedRank
      * @return self
      */

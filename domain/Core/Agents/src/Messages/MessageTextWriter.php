@@ -38,8 +38,8 @@ final readonly class MessageTextWriter
      */
     public function textsOf(string $inboxId, array $messageIds, Actor $reader): MessageBatch
     {
-        $chosen = MessageFilters::inInbox($inboxId)->only($messageIds)->withQuoteAndFiles();
-        $messages = $this->current->withoutActor(fn (): Collection => $this->inboxes->findMessages($chosen));
+        $filters = MessageFilters::inInbox($inboxId)->only($messageIds)->withQuoteAndFiles();
+        $messages = $this->current->withoutActor(fn (): Collection => $this->inboxes->findMessages($filters));
 
         $subject = $this->records->lineOf($inboxId);
         $files = $this->filesOf($messages, $reader);

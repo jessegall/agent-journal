@@ -281,12 +281,15 @@ final readonly class AffectedTestPicker
 
         foreach ($paths as $path) {
             if (isset($tests[$path])) {
+                $class = $tests[$path]->declares[0] ?? '';
+                $connections = count(array_intersect($tests[$path]->names, $classes));
+
                 $ranked[] = new RankedTest(
                     file: $path,
-                    class: $tests[$path]->declares[0] ?? '',
+                    class: $class,
                     methods: $tests[$path]->testMethods,
                     step: $step,
-                    connections: count(array_intersect($tests[$path]->names, $classes)),
+                    connections: $connections,
                 );
             }
         }

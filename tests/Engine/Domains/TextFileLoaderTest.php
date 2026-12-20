@@ -18,6 +18,9 @@ final class TextFileLoaderTest extends EngineTestCase
      */
     private array $folders = [];
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function tearDown(): void
     {
@@ -53,6 +56,7 @@ final class TextFileLoaderTest extends EngineTestCase
     public function test_the_prompts_of_another_owner_stay_with_that_owner(): void
     {
         $lamps = $this->languageFolder(['lamps' => ['title' => 'Lamps']]);
+
         $rooms = $this->languageFolder([
             'rooms' => ['title' => 'Rooms'],
             'prompts' => ['dark' => 'Dark'],
@@ -77,6 +81,7 @@ final class TextFileLoaderTest extends EngineTestCase
     {
         $disk = new Filesystem();
         $folder = sys_get_temp_dir().'/texts-'.bin2hex(random_bytes(6));
+
         $this->folders[] = $folder;
 
         $disk->ensureDirectoryExists("{$folder}/en");

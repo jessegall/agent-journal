@@ -57,8 +57,8 @@ final readonly class DockMenuExtension implements MenuExtension
             return $menu;
         }
 
-        $active = InboxFilters::forActor($request->actor)->matching(ArchiveFilter::Active);
-        $chats = $this->inboxes->findMany($active)->map(self::optionOf(...))->values()->all();
+        $filters = InboxFilters::forActor($request->actor)->matching(ArchiveFilter::Active);
+        $chats = $this->inboxes->findMany($filters)->map(self::optionOf(...))->values()->all();
 
         if ($chats === []) {
             return $menu->withGroup(self::unavailableGroup());

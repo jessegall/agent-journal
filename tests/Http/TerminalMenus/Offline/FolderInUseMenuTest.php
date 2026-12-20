@@ -24,13 +24,14 @@ final class FolderInUseMenuTest extends EngineTestCase
     {
         $sections = app(FolderInUseMenu::class)->toMenuResponse()->sections;
         $choices = $sections[2];
+        $actual = array_column(array_map($this->describe(...), $sections), 'type');
 
         $this->assertSame([
             'header',
             'text',
             'list',
             'keys',
-        ], array_column(array_map($this->describe(...), $sections), 'type'));
+        ], $actual);
 
         $this->assertSame($this->selectionsOf([MenuAction::goBack()]), array_map($this->itemSelection(...), $choices->items));
         $this->assertEquals([MenuAction::choose()->hint(), MenuAction::goBack()->hint()], $sections[3]->keys);

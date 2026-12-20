@@ -87,9 +87,9 @@ final class PrepareProjectVolumeTest extends EngineTestCase
         $this->assertCount($volumes, $this->docker->volumes);
         $this->assertSame(StorageOperationStatus::Done, $operation->fresh()->status);
 
-        $gone = (string) Str::ulid();
+        $projectId = (string) Str::ulid();
 
-        $this->app->make(Dispatcher::class)->dispatchSync(new PrepareProjectVolume($gone, $operation->id));
+        $this->app->make(Dispatcher::class)->dispatchSync(new PrepareProjectVolume($projectId, $operation->id));
 
         $this->assertCount($volumes, $this->docker->volumes);
     }

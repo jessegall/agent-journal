@@ -52,6 +52,7 @@ abstract class SettingsPageLayout extends PageObject implements Screen
      * @var array<string, SettingGroup>
      */
     private const array DIAGNOSTIC_SECTIONS = [
+        'settings.system-log' => SettingGroup::SystemLog,
         'settings.request-log' => SettingGroup::RequestLog,
         'settings.services' => SettingGroup::Services,
     ];

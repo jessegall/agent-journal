@@ -58,8 +58,8 @@ final readonly class TakeoverTextWriter
      */
     private function missedBy(Agent $agent, string $inboxId): Collection
     {
-        $seen = MessageFilters::inInbox($inboxId)->seenBy($agent)->last(self::LIMIT);
-        $missed = $this->sessions->lastTurnOn($agent, $agent->driver)->map($seen->since(...))->getOrElse($seen);
+        $filters = MessageFilters::inInbox($inboxId)->seenBy($agent)->last(self::LIMIT);
+        $missed = $this->sessions->lastTurnOn($agent, $agent->driver)->map($filters->since(...))->getOrElse($filters);
 
         return $this->inboxes->findMessages($missed);
     }

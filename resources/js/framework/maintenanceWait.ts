@@ -1,6 +1,7 @@
 import { router } from "@inertiajs/vue3";
 import type { ActiveVisit, HttpExceptionResponse } from "@inertiajs/core";
 import { isBackgroundReload } from "@shared/automaticRequests";
+import type { RouterHandlers, RouterMiddleware } from "./routerMiddleware";
 
 /**
  * The status the journal answers with while an update holds new work.
@@ -22,13 +23,15 @@ const RETRY_LIMIT = 60;
  * with no pop-up, until it answers or a minute has passed; a background reload is left for the next one. A request with a
  * password or a key comes back without a Retry-After and is never sent again.
  */
-class MaintenanceWait {
+export class MaintenanceWaitMiddleware implements RouterMiddleware {
     private isHeld = false;
     private retries = 0;
 
-    watch(): void {
-        router.on("httpException", ({ detail: { response } }) => this.noteResponse(response));
-        router.on("finish", ({ detail: { visit } }) => this.followUp(visit));
+    handlers(): RouterHandlers {
+        return {
+            httpException: ({ response }) => this.noteResponse(response),
+            finish: ({ visit }) => this.followUp(visit),
+        };
     }
 
     private noteResponse({ status, headers }: HttpExceptionResponse): boolean {
@@ -65,8 +68,3 @@ class MaintenanceWait {
         });
     }
 }
-
-/**
- * The page's wait for an update that holds new work.
- */
-export const maintenanceWait = new MaintenanceWait();

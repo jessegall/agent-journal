@@ -104,12 +104,15 @@ trait SeedsToolkitEntries
 
         Http::fake([$url => Http::response($bytes)]);
 
+        $sha256 = hash('sha256', $bytes);
+        $programs = array_map(self::archivedProgramOf(...), $commands);
+
         $data = VerifyToolkitArchiveData::new(
             $name,
             $url,
-            hash('sha256', $bytes),
+            $sha256,
             'linux/arm64',
-            array_map(self::archivedProgramOf(...), $commands),
+            $programs,
         );
 
         $this->asActor($this->newActor(), fn () => $this->importArchive($data));

@@ -7,6 +7,7 @@ namespace App\Http\Middleware;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\RequestLog\Commands\RecordServedRequest\RecordServedRequestCommand;
 use App\Engine\RequestLog\Data\RecordServedRequestData;
+use App\Http\Support\ServedContentReader;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -65,7 +66,7 @@ final readonly class ServedRequestRecorder
     }
 
     /**
-     * What was served and how long it took, with a method and a path too long for the log cut off.
+     * What was served and how long it took, with what was sent and answered.
      */
     private static function dataOf(
         Request $request,
@@ -76,6 +77,15 @@ final readonly class ServedRequestRecorder
         $path = Str::substr('/'.ltrim($request->path(), '/'), 0, self::PATH_LIMIT);
         $durationMs = (int) round((microtime(true) - $startedAt) * 1000);
 
-        return RecordServedRequestData::new($method, $path, $response->getStatusCode(), $durationMs);
+        return RecordServedRequestData::new(
+            method: $method,
+            path: $path,
+            status: $response->getStatusCode(),
+            durationMs: $durationMs,
+            requestHeaders: ServedContentReader::headersOf($request->headers),
+            requestBody: ServedContentReader::bodyOfRequest($request),
+            responseHeaders: ServedContentReader::headersOf($response->headers),
+            responseBody: ServedContentReader::bodyOfResponse($response),
+        );
     }
 }

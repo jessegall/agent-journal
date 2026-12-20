@@ -35,9 +35,11 @@ final class UploadContainerExtensionTest extends EngineTestCase
 
         $this->assertSame($withFile->id, $message->inboxId);
 
+        $actual = array_map(static fn (Mount $mount): string => $mount->target, $mounts);
+
         $this->assertSame(
             ['/uploads/shared', "/uploads/inboxes/{$withFile->id}"],
-            array_map(static fn (Mount $mount): string => $mount->target, $mounts),
+            $actual,
         );
 
         $this->assertTrue($disk->directoryExists('shared'));

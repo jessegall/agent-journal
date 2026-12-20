@@ -134,8 +134,10 @@ final class CommandDataWriter extends RefactorTool
                 $isData = $parameter->type instanceof Name && str_ends_with($parameter->type->getLast(), 'Data');
 
                 if ($isData) {
+                    $toString = ($parameter->type->getAttribute('resolvedName') ?? $parameter->type)->toString();
+
                     $names[] = ltrim(
-                        ($parameter->type->getAttribute('resolvedName') ?? $parameter->type)->toString(),
+                        $toString,
                         '\\',
                     );
                 }

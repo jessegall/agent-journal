@@ -11,9 +11,11 @@ vi.mock("@inertiajs/vue3", () => ({
     },
 }));
 
+const { useRouterMiddleware } = await import("./routerMiddleware");
 const { CONTROL_ATTRIBUTE, pressedControlRegistry } = await import("./pressedControls");
 
-pressedControlRegistry.watch();
+pressedControlRegistry.watchPresses();
+useRouterMiddleware([pressedControlRegistry]);
 
 function emit(name: string, id: string, method = "post"): void {
     listeners.get(name)?.forEach((listener) => listener({ detail: { visit: { id, method } } }));

@@ -53,7 +53,9 @@ final class CancelFolderAccessTest extends EngineTestCase
 
         $this->dispatch(new CancelFolderAccessCommand($project->id, $storage->id));
 
-        $this->assertSame("take {$storage->id}\n", file_get_contents("{$exports}/request.{$storage->id}"));
+        $actual = file_get_contents("{$exports}/request.{$storage->id}");
+
+        $this->assertSame("take {$storage->id}\n", $actual);
     }
 
     public function test_a_folder_the_server_gave_already_is_not_forgotten_here(): void

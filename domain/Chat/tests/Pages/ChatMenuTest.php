@@ -23,10 +23,12 @@ final class ChatMenuTest extends EngineTestCase
         [$related, $tab, $delete] = $this->open($chat->id)->get()->toArray()['groups'];
 
         $page = $delete['items'][0]['action']['page'];
+        $expected = [__('chat.chat_actions.rename'), __('chat.chat_actions.archive')];
+        $actual = array_column($related['items'], 'label');
 
         $this->assertSame(
-            [__('chat.chat_actions.rename'), __('chat.chat_actions.archive')],
-            array_column($related['items'], 'label'),
+            $expected,
+            $actual,
         );
 
         $this->assertSame(route('chats.archive', $chat->id), $related['items'][1]['action']['page']['href']);
@@ -57,12 +59,12 @@ final class ChatMenuTest extends EngineTestCase
     public function test_a_pinned_tab_offers_to_be_unpinned(): void
     {
         $inboxes = $this->domain(InboxesApi::class);
-        $viewer = $this->actor();
-        $chat = $inboxes->create(label: 'Talk', members: [$viewer]);
+        $actor = $this->actor();
+        $chat = $inboxes->create(label: 'Talk', members: [$actor]);
 
         $inboxes->pin($chat->id);
 
-        $request = new MenuRequest(ChatMenu::KEY, $chat->id, $viewer);
+        $request = new MenuRequest(ChatMenu::KEY, $chat->id, $actor);
         [, $tab] = $this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'];
 
         $this->assertSame(__('chat.chat_actions.unpin_tab'), $tab['items'][0]['label']);

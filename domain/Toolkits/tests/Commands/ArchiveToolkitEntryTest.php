@@ -34,10 +34,12 @@ final class ArchiveToolkitEntryTest extends EngineTestCase
         $this->assertSame(2, $archived->version);
         $this->assertTrue(ToolkitEntry::query()->available()->whereKey($search->id)->doesntExist());
 
+        $condition = $this->app->make(RecordTypeRegistry::class)
+            ->findRecord(RecordReference::to(ToolkitEntry::class, $search->id))
+            ->isEmpty();
+
         $this->assertTrue(
-            $this->app->make(RecordTypeRegistry::class)
-                ->findRecord(RecordReference::to(ToolkitEntry::class, $search->id))
-                ->isEmpty(),
+            $condition,
         );
 
         $this->assertSame(1, $archived->countRevisions());

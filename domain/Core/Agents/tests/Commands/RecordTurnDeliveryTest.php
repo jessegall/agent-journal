@@ -50,17 +50,17 @@ final class RecordTurnDeliveryTest extends EngineTestCase
     public function test_messages_the_driver_refused_wait_again_with_the_reason(): void
     {
         $actorId = $this->actor()->actorId();
-        $sending = $this->observed(TurnDeliveryStatus::Sending);
+        $sendingObservation = $this->observed(TurnDeliveryStatus::Sending);
 
-        $refused = new DeliveryObservation(
-            $sending->causeKey,
-            $sending->messageIds,
+        $refusedObservation = new DeliveryObservation(
+            $sendingObservation->causeKey,
+            $sendingObservation->messageIds,
             TurnDeliveryStatus::Waiting,
             new Some('The driver did not take them.'),
         );
 
-        $this->dispatch(new RecordTurnDeliveryCommand($actorId, $this->inboxId(), $sending));
-        $this->dispatch(new RecordTurnDeliveryCommand($actorId, $this->inboxId(), $refused));
+        $this->dispatch(new RecordTurnDeliveryCommand($actorId, $this->inboxId(), $sendingObservation));
+        $this->dispatch(new RecordTurnDeliveryCommand($actorId, $this->inboxId(), $refusedObservation));
 
         $delivery = TurnDelivery::query()->sole();
 
@@ -90,13 +90,13 @@ final class RecordTurnDeliveryTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $sent = $this->asActor($writer, fn () => $inboxes->send($this->inboxId(), 'First'));
         $message = $this->asActor($writer, fn () => $inboxes->findMessage($sent->id)->get());
-        $accepted = $this->observedOf([$message->id], TurnDeliveryStatus::Accepted);
-        $unread = MessageFilters::inInbox($this->inboxId())->unreadBy($reader);
+        $observation = $this->observedOf([$message->id], TurnDeliveryStatus::Accepted);
+        $filters = MessageFilters::inInbox($this->inboxId())->unreadBy($reader);
 
         $taken = new RecordTurnDeliveryCommand(
             $reader->actorId(),
             $this->inboxId(),
-            $accepted,
+            $observation,
             [$message->id => $message->version],
         );
 
@@ -107,7 +107,7 @@ final class RecordTurnDeliveryTest extends EngineTestCase
         $this->dispatch($taken);
         $this->dispatch($taken);
 
-        $this->assertSame([$message->id], $inboxes->messageHeaders($unread)->keys()->all());
+        $this->assertSame([$message->id], $inboxes->messageHeaders($filters)->keys()->all());
     }
 
     public function test_a_retry_holds_only_the_messages_still_waiting(): void

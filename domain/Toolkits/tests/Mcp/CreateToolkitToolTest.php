@@ -41,11 +41,12 @@ final class CreateToolkitToolTest extends EngineTestCase
             ->assertSee('"key":"data-work"');
 
         $toolkit = $this->entryWithKey('data-work');
+        $actual = collect($toolkit->frozen()->linkedPins())->keys()->sort()->values()->all();
 
         $this->assertSame([
             'demo-kit@1',
             'extra@1',
-        ], collect($toolkit->frozen()->linkedPins())->keys()->sort()->values()->all());
+        ], $actual);
     }
 
     public function test_a_key_that_is_in_no_list_is_refused_by_its_name(): void

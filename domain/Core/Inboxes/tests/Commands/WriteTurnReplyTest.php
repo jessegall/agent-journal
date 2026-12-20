@@ -250,9 +250,11 @@ final class WriteTurnReplyTest extends EngineTestCase
         string|null $givenId = null,
         array $files = [],
     ): MessageResource {
+        $runId = $this->runOf($inbox, $agent)->id;
+
         $command = new WriteTurnReplyCommand(
             $inbox->id,
-            $this->runOf($inbox, $agent)->id,
+            $runId,
             CreateMessageData::new($words, files: $files),
             Option::fromValue($givenId),
         );

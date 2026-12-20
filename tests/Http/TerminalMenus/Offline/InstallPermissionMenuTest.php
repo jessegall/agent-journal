@@ -26,10 +26,14 @@ final class InstallPermissionMenuTest extends EngineTestCase
 
         $this->assertSame(['header', 'text', 'list', 'keys'], $this->typesOf($sections));
 
-        $this->assertSame($this->selectionsOf([
+        $expected = $this->selectionsOf([
             MenuAction::goBack(),
             MenuAction::goOn(),
-        ]), array_map($this->selectionOf(...), $sections[2]->items));
+        ]);
+
+        $actual = array_map($this->selectionOf(...), $sections[2]->items);
+
+        $this->assertSame($expected, $actual);
 
         $this->assertEquals([MenuAction::move()->hint(), MenuAction::choose()->hint(), MenuAction::goBack()->hint()], $sections[3]->keys);
     }

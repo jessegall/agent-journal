@@ -95,18 +95,18 @@ final class MessageFiltersTest extends EngineTestCase
         $reader = $this->newActor();
         $inbox = $this->inboxWith($this->actor(), $reader);
         $message = $inboxes->send($inbox->id, 'Hello');
-        $here = MessageFilters::inInbox($inbox->id)->last(5);
+        $filters = MessageFilters::inInbox($inbox->id)->last(5);
 
         $this->recordEvents();
 
         $inboxes = $this->domain(InboxesApi::class);
 
-        $this->asActor($reader, fn () => $inboxes->messageHeaders($here));
+        $this->asActor($reader, fn () => $inboxes->messageHeaders($filters));
 
         $this->assertNotRaised(MessageRead::class);
 
-        $this->asActor($reader, fn () => $inboxes->findMessages($here));
-        $this->asActor($reader, fn () => $inboxes->findMessages($here));
+        $this->asActor($reader, fn () => $inboxes->findMessages($filters));
+        $this->asActor($reader, fn () => $inboxes->findMessages($filters));
 
         $this->assertRaisedTimes(MessageRead::class, 1);
 
@@ -123,14 +123,14 @@ final class MessageFiltersTest extends EngineTestCase
         $inbox = $this->inboxWith($viewer);
         $message = $inboxes->send($inbox->id, 'Hello');
         $selected = $inboxes->findMessage($message->id, MessageFilters::acrossInboxes()->withQuoteAndFiles())->get();
-        $strangerTab = InboxFilters::all()->withTabPosition($this->newActor());
+        $filters = InboxFilters::all()->withTabPosition($this->newActor());
 
         $this->assertTrue($selected->quotedMessage()->isEmpty());
 
         $selected->attachedUploads()->push('changed by one caller');
 
         $this->assertCount(0, $selected->attachedUploads());
-        $this->assertTrue($inboxes->findOrFail($inbox->id, $strangerTab)->tabPosition()->isEmpty());
+        $this->assertTrue($inboxes->findOrFail($inbox->id, $filters)->tabPosition()->isEmpty());
 
         $this->assertThrows(
             fn () => $inboxes->findMessage($message->id)->get()->quotedMessage(),
@@ -194,9 +194,9 @@ final class MessageFiltersTest extends EngineTestCase
         $inbox = $this->inboxWith($this->actor(), $reader);
         $question = $inboxes->send($inbox->id, 'Why?');
         $reply = $inboxes->send($inbox->id, 'So', new Some($question->id));
-        $selection = MessageFilters::inInbox($inbox->id)->withQuoteAndFiles();
+        $filters = MessageFilters::inInbox($inbox->id)->withQuoteAndFiles();
 
-        $found = $this->asActor($reader, fn () => $inboxes->findMessage($reply->id, $selection))->get();
+        $found = $this->asActor($reader, fn () => $inboxes->findMessage($reply->id, $filters))->get();
 
         $this->assertSame('Why?', $found->quotedMessage()->get()->body);
 
@@ -214,9 +214,9 @@ final class MessageFiltersTest extends EngineTestCase
         $this->assertThrows(fn () => $plain->awaitsOthers(), RelationNotSelected::class);
         $this->assertThrows(fn () => $plain->attachedUploads(), RelationNotSelected::class);
 
-        $here = MessageFilters::inInbox($inbox->id);
+        $filters = MessageFilters::inInbox($inbox->id);
 
-        $this->assertTrue($inboxes->findMessage($message->id, $here->withDelivery($viewer))->get()->awaitsOthers());
+        $this->assertTrue($inboxes->findMessage($message->id, $filters->withDelivery($viewer))->get()->awaitsOthers());
     }
 
     public function test_a_message_waits_for_a_member_from_when_it_joined_until_it_read_it(): void
@@ -233,13 +233,13 @@ final class MessageFiltersTest extends EngineTestCase
 
         $first = $inboxes->send($inbox->id, 'First');
         $second = $inboxes->send($inbox->id, 'Second');
-        $waiting = MessageFilters::inInbox($inbox->id)->waitingFor($agent);
+        $filters = MessageFilters::inInbox($inbox->id)->waitingFor($agent);
 
-        $this->assertSame([$first->id, $second->id], $inboxes->messageHeaders($waiting)->keys()->all());
+        $this->assertSame([$first->id, $second->id], $inboxes->messageHeaders($filters)->keys()->all());
 
         $this->asActor($agent, fn () => $inboxes->findMessage($first->id));
 
-        $this->assertSame([$second->id], $inboxes->messageHeaders($waiting)->keys()->all());
+        $this->assertSame([$second->id], $inboxes->messageHeaders($filters)->keys()->all());
     }
 
     public function test_a_reply_to_a_message_of_another_inbox_is_refused_and_null_starts_a_new_thread(): void
@@ -275,12 +275,13 @@ final class MessageFiltersTest extends EngineTestCase
         $inbox = $this->inboxWith($this->actor());
         $files = [UploadedFile::fake()->create('one.txt', 1), UploadedFile::fake()->create('two.txt', 1)];
         $message = $inboxes->send($inbox->id, 'Both', files: $files);
-        $selection = MessageFilters::inInbox($inbox->id)->withQuoteAndFiles();
-        $uploads = $inboxes->findMessage($message->id, $selection)->get()->attachedUploads();
+        $filters = MessageFilters::inInbox($inbox->id)->withQuoteAndFiles();
+        $uploads = $inboxes->findMessage($message->id, $filters)->get()->attachedUploads();
+        $actual = $uploads->map(static fn ($upload): string => $upload->name)->values()->all();
 
         $this->assertSame(
             ['one.txt', 'two.txt'],
-            $uploads->map(static fn ($upload): string => $upload->name)->values()->all(),
+            $actual,
         );
 
         $this->assertFalse($uploads->contains(static fn ($upload): bool => $upload->isShared()));

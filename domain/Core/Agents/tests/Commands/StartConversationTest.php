@@ -38,9 +38,11 @@ final class StartConversationTest extends EngineTestCase
 
         $this->assertEqualsCanonicalizing([$user->actorId(), $conversation->agentActorId], $members);
 
+        $haystack = $this->domain(AgentsApi::class)->findMany(AgentFilters::forActors($conversation->agentActorId));
+
         $this->assertCount(
             1,
-            $this->domain(AgentsApi::class)->findMany(AgentFilters::forActors($conversation->agentActorId)),
+            $haystack,
         );
 
         $this->assertSame('Ada', $this->app->make(ActorResolver::class)->actorOf($conversation->agentActorId)->name());
@@ -93,9 +95,11 @@ final class StartConversationTest extends EngineTestCase
      */
     private function nameless(string $driver = StreamJsonDriver::class): StartConversationData
     {
+        $agent = CreateAgentData::new($driver, $driver === Codex\AppServerDriver::class ? 'gpt-6-luna' : 'haiku', 'low');
+
         return StartConversationData::new(
             'Talk',
-            CreateAgentData::new($driver, $driver === Codex\AppServerDriver::class ? 'gpt-6-luna' : 'haiku', 'low'),
+            $agent,
         );
     }
 

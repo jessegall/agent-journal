@@ -122,9 +122,11 @@ final class CloneRepositoryTest extends EngineTestCase
         $fill = Project::query()->findOrFail($project->id)->allOperations()
             ->firstWhere('type', StorageOperationType::Fill);
 
+        $actual = Project::query()->findOrFail($project->id)->allVolumeStorages()->sole()->status;
+
         $this->assertSame(
             ProjectStorageStatus::Ready,
-            Project::query()->findOrFail($project->id)->allVolumeStorages()->sole()->status,
+            $actual,
         );
 
         $this->assertSame(StorageOperationStatus::Done, $fill->status);
@@ -144,9 +146,11 @@ final class CloneRepositoryTest extends EngineTestCase
         $this->assertSame(StorageOperationStatus::Failed, $fill->status);
         $this->assertSame(__('integrations.clone.commit_gone'), $fill->outcome->get());
 
+        $actual = Project::query()->findOrFail($project->id)->allVolumeStorages()->sole()->status;
+
         $this->assertSame(
             ProjectStorageStatus::WaitingForFiles,
-            Project::query()->findOrFail($project->id)->allVolumeStorages()->sole()->status,
+            $actual,
         );
     }
 
@@ -342,9 +346,11 @@ final class CloneRepositoryTest extends EngineTestCase
             RepositoryImport::query()->whereKey($import->id)->update(['attempt' => 1]);
         }
 
+        $dockerEndingWith = $this->dockerEndingWith($exitCode, $hasLeftAttempt ? "journal-clone-{$import->id}-1" : '');
+
         $this->app->instance(
             DockerService::class,
-            $this->dockerEndingWith($exitCode, $hasLeftAttempt ? "journal-clone-{$import->id}-1" : ''),
+            $dockerEndingWith,
         );
 
         return $import;

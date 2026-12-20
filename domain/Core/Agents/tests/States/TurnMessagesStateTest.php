@@ -80,12 +80,14 @@ final class TurnMessagesStateTest extends EngineTestCase
         $this->assertStringContainsString(self::TEXT, $first->context->getOrElse(''));
         $this->assertStringNotContainsString(self::TEXT, $second->context->getOrElse(''));
 
+        $actual = $this->inboxes()
+            ->messageHeaders(MessageFilters::inInbox($this->inboxId)->unreadBy($this->agent))
+            ->keys()
+            ->all();
+
         $this->assertSame(
             [],
-            $this->inboxes()
-                ->messageHeaders(MessageFilters::inInbox($this->inboxId)->unreadBy($this->agent))
-                ->keys()
-                ->all(),
+            $actual,
         );
     }
 
@@ -115,12 +117,14 @@ final class TurnMessagesStateTest extends EngineTestCase
 
         $this->assertStringNotContainsString(self::TEXT, $response->context->getOrElse(''));
 
+        $haystack = $this->inboxes()
+            ->messageHeaders(MessageFilters::inInbox($second->id)->unreadBy($this->agent))
+            ->keys()
+            ->all();
+
         $this->assertCount(
             1,
-            $this->inboxes()
-                ->messageHeaders(MessageFilters::inInbox($second->id)->unreadBy($this->agent))
-                ->keys()
-                ->all(),
+            $haystack,
         );
     }
 

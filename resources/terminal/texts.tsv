@@ -233,7 +233,7 @@ update.already_newest	Already at the newest commit: :commit
 update.app_unhealthy	The new app did not become healthy.
 update.backing_up	Backing up the database to :file
 update.backup_failed	The database could not be backed up, so it was not migrated.
-update.building	Building :service
+update.building	Building the new version
 update.busy	Another update is running (process :process): wait for it, then run this again.
 update.compose_rejected	Compose does not accept the new release's compose.yaml.
 update.docker_needed	Docker is needed: install Docker Desktop or Docker Engine first.
@@ -242,10 +242,9 @@ update.download_empty	The download holds no commit, so nothing changed.
 update.download_failed	The branch could not be downloaded, so nothing changed. Retry when the network is back.
 update.earlier_stopped	An earlier update stopped at: :phase. The installed commit is :commit.
 update.failed	Update failed: :reason
-update.image_not_built	The :service image did not build.
+update.image_not_built	The new version could not be built.
 update.journal_silent	The journal does not answer at port :port after the update.
 update.migration_failed	The migration failed. The database backup is in :folder.
-update.no_image_changed	No image changed: nothing to build.
 update.no_installed_commit	This folder has no .installed-commit: it was not installed with install.sh.
 update.not_stopped	The journal could not stop taking new work, so nothing changed.
 update.old_release_back	The installed commit is still :commit; the files are the old release again.

@@ -33,12 +33,14 @@ final class RecordUsageLimitsTest extends EngineTestCase
 
         $this->assertSame('plus', $account->subscription->get());
 
+        $actual = array_column($account->usage_limits->all(), 'usedPercent', 'windowMinutes');
+
         $this->assertSame(
             [
                 300 => 76,
                 10080 => 30,
             ],
-            array_column($account->usage_limits->all(), 'usedPercent', 'windowMinutes'),
+            $actual,
         );
 
         $this->assertRaised(AccountUsageLimitsRecorded::class);

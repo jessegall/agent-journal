@@ -105,8 +105,8 @@ final class MessageTextWriterTest extends EngineTestCase
 
         $message = $inboxes->send($inbox->id, body: 'Read this.', files: [$file]);
 
-        $here = MessageFilters::inInbox($inbox->id)->withQuoteAndFiles();
-        $upload = $inboxes->findMessage($message->id, $here)->get()->attachedUploads()->sole();
+        $filters = MessageFilters::inInbox($inbox->id)->withQuoteAndFiles();
+        $upload = $inboxes->findMessage($message->id, $filters)->get()->attachedUploads()->sole();
 
         return [
             $this->app->make(MessageTextWriter::class)->textsOf($inbox->id, [$message->id], $agentActor)->text,

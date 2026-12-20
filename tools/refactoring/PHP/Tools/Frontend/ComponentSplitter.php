@@ -119,9 +119,11 @@ final class ComponentSplitter extends RefactorTool implements ArgumentReceiver
         }
 
         if ($edits !== []) {
-            $files->write($file->path, VueFileRewriter::rewritten($file, $edits, array_values($paths), [
+            $rewritten = VueFileRewriter::rewritten($file, $edits, array_values($paths), [
                 $this->component,
-            ]));
+            ]);
+
+            $files->write($file->path, $rewritten);
         }
     }
 

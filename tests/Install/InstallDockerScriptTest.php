@@ -73,11 +73,13 @@ final class InstallDockerScriptTest extends EngineTestCase
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
         $this->assertSame('', $run->output);
 
+        $actual = file("{$docker->home}/engine.log", FILE_IGNORE_NEW_LINES);
+
         $this->assertSame([
             'source-added-for-ubuntu',
             'packages-installed',
             'docker-enable',
-        ], file("{$docker->home}/engine.log", FILE_IGNORE_NEW_LINES));
+        ], $actual);
     }
 
     public function test_a_step_that_fails_stops_the_engine_before_docker_is_started(): void
@@ -88,10 +90,12 @@ final class InstallDockerScriptTest extends EngineTestCase
 
         $this->assertNotSame(0, $run->exitCode);
 
+        $actual = file("{$docker->home}/engine.log", FILE_IGNORE_NEW_LINES);
+
         $this->assertSame([
             'source-added-for-ubuntu',
             'packages-installed',
-        ], file("{$docker->home}/engine.log", FILE_IGNORE_NEW_LINES));
+        ], $actual);
     }
 
     public function test_compose_is_installed_from_dockers_source_with_what_it_prints_in_the_log(): void
@@ -102,10 +106,12 @@ final class InstallDockerScriptTest extends EngineTestCase
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
 
+        $actual = file("{$docker->home}/compose.log", FILE_IGNORE_NEW_LINES);
+
         $this->assertSame([
             'source-added-for-ubuntu',
             'compose-installed',
-        ], file("{$docker->home}/compose.log", FILE_IGNORE_NEW_LINES));
+        ], $actual);
     }
 
     public function test_root_gets_the_agents_profile_added_without_a_password_screen(): void
@@ -238,9 +244,11 @@ final class InstallDockerScriptTest extends EngineTestCase
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
 
+        $actual = file("{$docker->home}/shown", FILE_IGNORE_NEW_LINES);
+
         $this->assertSame(
             ['install-guide', 'install-guide', 'install-guide'],
-            file("{$docker->home}/shown", FILE_IGNORE_NEW_LINES),
+            $actual,
         );
     }
 

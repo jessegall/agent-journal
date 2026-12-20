@@ -30,11 +30,13 @@ final class ShowConnectionMenuControllerTest extends EngineTestCase
         $this->assertStringContainsString('Journal', $screen->json('sections.0.line'));
         $this->assertSame('/Users/someone/journal', $connected['folder']);
 
+        $actual = array_column($screen->json('sections.4.items'), 'key');
+
         $this->assertSame([
             'connect-folder',
             'connect-new',
             'connect-github',
-        ], array_column($screen->json('sections.4.items'), 'key'));
+        ], $actual);
 
         $this->assertSame(route('setup.connect.new'), $screen->json('sections.4.items.1.onSelect.values.address'));
         $this->assertSame(route('setup.connect.folder'), $screen->json('sections.4.items.0.onSelect.values.address'));

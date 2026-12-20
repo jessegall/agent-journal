@@ -22,20 +22,24 @@ final class StartDockerMenuTest extends EngineTestCase
     public function test_the_choices_start_docker_or_close(): void
     {
         $list = $this->app->make(StartDockerMenu::class)->toMenuResponse()->sections[2];
+        $expected = [['start', MenuAction::start()->selection()], ['close', MenuAction::close()->selection()]];
+        $actual = array_map(static fn ($item): array => [$item->key, $item->onSelect], $list->items);
 
         $this->assertSame(
-            [['start', MenuAction::start()->selection()], ['close', MenuAction::close()->selection()]],
-            array_map(static fn ($item): array => [$item->key, $item->onSelect], $list->items),
+            $expected,
+            $actual,
         );
     }
 
     public function test_the_keys_move_choose_and_quit(): void
     {
         $keys = $this->app->make(StartDockerMenu::class)->toMenuResponse()->sections[3];
+        $expected = [MenuAction::move()->selection(), MenuAction::choose()->selection(), MenuAction::quit()->selection()];
+        $actual = array_map(static fn ($key): array => $key->onSelect, $keys->keys);
 
         $this->assertSame(
-            [MenuAction::move()->selection(), MenuAction::choose()->selection(), MenuAction::quit()->selection()],
-            array_map(static fn ($key): array => $key->onSelect, $keys->keys),
+            $expected,
+            $actual,
         );
     }
 }

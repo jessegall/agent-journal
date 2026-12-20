@@ -30,10 +30,11 @@ final class CreateAgentToolTest extends EngineTestCase
     public function test_the_driver_is_one_of_the_keys_every_driver_declares(): void
     {
         $offered = $this->app->make(CreateAgentTool::class)->toArray()['inputSchema']['properties']['driver']['enum'];
+        $drivers = $this->app->make(AccountProviderRegistry::class)->drivers();
 
         $keys = array_map(
             static fn (string $driver): string => $driver::key(),
-            $this->app->make(AccountProviderRegistry::class)->drivers(),
+            $drivers,
         );
 
         sort($offered);

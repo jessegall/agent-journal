@@ -173,7 +173,9 @@ final class ComponentExtractor extends RefactorTool implements ArgumentReceiver
         $vue = array_filter($named, static fn (TreeFile $file): bool => str_ends_with($file->path, '.vue'));
 
         foreach ($vue === [] ? self::FRONTEND_FOLDERS : [] as $folder) {
-            array_push($vue, ...$tree->textFilesUnder("{$tree->root()}/{$folder}", ['*.vue']));
+            $textFilesUnder = $tree->textFilesUnder("{$tree->root()}/{$folder}", ['*.vue']);
+
+            array_push($vue, ...$textFilesUnder);
         }
 
         $files = [];
@@ -330,9 +332,12 @@ final class ComponentExtractor extends RefactorTool implements ArgumentReceiver
         throw_if($values > self::VALUE_LIMIT, MarkupLeft::because("the component would be given {$values} values"));
         throw_if(count($draft->slots) > self::SLOT_LIMIT, MarkupLeft::because('the component would be mostly slots'));
 
+        $condition = $classes > self::CLASSES_LIMIT;
+        $exception = MarkupLeft::because("{$classes} of its inner elements look different, so choose one look first");
+
         throw_if(
-            $classes > self::CLASSES_LIMIT,
-            MarkupLeft::because("{$classes} of its inner elements look different, so choose one look first"),
+            $condition,
+            $exception,
         );
 
         throw_if(

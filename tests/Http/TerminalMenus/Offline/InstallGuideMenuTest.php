@@ -26,10 +26,14 @@ final class InstallGuideMenuTest extends EngineTestCase
 
         $this->assertSame(['header', 'text', 'list', 'keys'], $this->typesOf($sections));
 
-        $this->assertSame($this->selectionsOf([
+        $expected = $this->selectionsOf([
             MenuAction::goOn(),
             MenuAction::close(),
-        ]), array_map($this->selectionOf(...), $sections[2]->items));
+        ]);
+
+        $actual = array_map($this->selectionOf(...), $sections[2]->items);
+
+        $this->assertSame($expected, $actual);
 
         $this->assertEquals([MenuAction::move()->hint(), MenuAction::choose()->hint(), MenuAction::quit()->hint()], $sections[3]->keys);
     }

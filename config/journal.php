@@ -226,6 +226,8 @@ return [
 
     'request_log' => ['entries_limit' => 500],
 
+    'system_log' => ['entries_limit' => 1000],
+
     'secrets' => [
 
         /*

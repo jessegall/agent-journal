@@ -23,24 +23,36 @@ use Override;
  */
 final readonly class TestDomain implements Domain, ExtensionProvider
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function title(): string
     {
         return 'Boxes';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function description(): string
     {
         return '';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function commands(): array
     {
@@ -62,42 +74,63 @@ final readonly class TestDomain implements Domain, ExtensionProvider
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function tools(): array
     {
         return [];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function listeners(): array
     {
         return [];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function migrations(): string
     {
         return __DIR__.'/migrations';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function routes(): array
     {
         return [];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function recordTypes(): array
     {
         return ['box' => Box::class];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function searchProvider(): SearchProvider
     {
         return new NothingToSearch();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function settings(): array
     {
@@ -132,6 +165,9 @@ final readonly class TestDomain implements Domain, ExtensionProvider
         return [SettingChoiceData::of('small', 'Small'), SettingChoiceData::of('large', 'Large')];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function states(): array
     {
@@ -144,12 +180,18 @@ final readonly class TestDomain implements Domain, ExtensionProvider
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function navigation(): Navigation
     {
         return Navigation::of(new NavigationItem('boxes.index', 'Boxes', Icon::Records));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function extensions(): array
     {

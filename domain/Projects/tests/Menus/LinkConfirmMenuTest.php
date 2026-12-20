@@ -22,10 +22,12 @@ final class LinkConfirmMenuTest extends EngineTestCase
     public function test_enter_links_the_folder_and_esc_cancels(): void
     {
         $keys = $this->app->make(LinkConfirmMenu::class)->toMenuResponse()->sections[4];
+        $expected = [MenuAction::goOn()->selection(), MenuAction::cancel()->selection()];
+        $actual = array_map(static fn ($key): array => $key->onSelect, $keys->keys);
 
         $this->assertSame(
-            [MenuAction::goOn()->selection(), MenuAction::cancel()->selection()],
-            array_map(static fn ($key): array => $key->onSelect, $keys->keys),
+            $expected,
+            $actual,
         );
     }
 }

@@ -59,6 +59,10 @@ return [
     'chat_actions.delete_question' => 'Delete this chat?',
     'chat_actions.rename' => 'Rename',
     'chat_actions.unarchive' => 'Unarchive',
+    'chat_actions.close_other_tabs' => 'Close other tabs',
+    'chat_actions.close_tab' => 'Close tab',
+    'chat_actions.pin_tab' => 'Pin tab',
+    'chat_actions.unpin_tab' => 'Unpin tab',
 
     // ----------[ Chat Mark Refused ]----------
 
@@ -397,16 +401,6 @@ return [
     'choices.needs_you' => 'Needs you',
     'choices.open' => 'Open chats',
     'choices.recent' => 'Recent',
-
-    // ----------[ Chat Actions ]----------
-
-    'chat_actions.close_other_tabs' => 'Close other tabs',
-    'chat_actions.close_tab' => 'Close tab',
-    'chat_actions.pin_tab' => 'Pin tab',
-    'chat_actions.unpin_tab' => 'Unpin tab',
-
-    // ----------[ Archived Notice ]----------
-
 
     // ----------[ Unnamed ]----------
 

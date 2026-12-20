@@ -1,18 +1,19 @@
 import { describe, expect, it, vi } from "vitest";
-import { RequestBurst, RequestBurstGuard, watchRequestBursts } from "./requestBursts";
+import { RequestBurst, RequestBurstGuard, RequestBurstMiddleware } from "./requestBursts";
+import { useRouterMiddleware } from "./routerMiddleware";
 
 const { on } = vi.hoisted(() => ({ on: vi.fn() }));
 vi.mock("@inertiajs/vue3", () => ({ router: { on } }));
 
 describe("RequestBurstGuard", () => {
     it("allows all of Inertia's first-paint deferred visits without counting them in a burst", () => {
-        watchRequestBursts();
+        useRouterMiddleware([new RequestBurstMiddleware()]);
         const before = on.mock.calls[0][1];
         const url = new URL("https://journal.test/links/github");
         const visit = { method: "get", url, headers: {}, only: ["repositories"] };
 
         for (const deferredProps of [true, true, true, false]) {
-            expect(before({ detail: { visit: { ...visit, deferredProps } } })).toBe(true);
+            expect(before({ detail: { visit: { ...visit, deferredProps } } })).not.toBe(false);
         }
     });
 

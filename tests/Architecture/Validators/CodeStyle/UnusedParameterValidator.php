@@ -241,8 +241,10 @@ final readonly class UnusedParameterValidator extends CodeValidator
      */
     private static function readsEveryVariable(ClassMethod $method): bool
     {
+        $findInstance = NodeIndex::findInstanceOf($method->stmts ?? [], FuncCall::class);
+
         return array_any(
-            NodeIndex::findInstanceOf($method->stmts ?? [], FuncCall::class),
+            $findInstance,
             static fn (FuncCall $call): bool => $call->name instanceof Name && $call->name->getLast() === 'get_defined_vars',
         );
     }

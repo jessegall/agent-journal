@@ -58,9 +58,11 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->assertFileExists("{$folder}/ran");
         $this->assertFileDoesNotExist("{$folder}/storage/installation/updates/request");
 
+        $haystack = (string) file_get_contents("{$folder}/storage/installation/updates/status");
+
         $this->assertStringContainsString(
             'result=updated',
-            (string) file_get_contents("{$folder}/storage/installation/updates/status"),
+            $haystack,
         );
     }
 
@@ -233,9 +235,11 @@ final class UpdaterScriptTest extends EngineTestCase
 
         $this->assertDirectoryDoesNotExist($folder);
 
+        $haystack = (string) file_get_contents($apt);
+
         $this->assertStringContainsString(
             'purge -y docker-ce* docker-*-plugin containerd.io',
-            (string) file_get_contents($apt),
+            $haystack,
         );
     }
 
@@ -314,6 +318,7 @@ final class UpdaterScriptTest extends EngineTestCase
         $folder = $this->installation();
 
         $this->knowNewest($folder);
+
         $this->recordGitReply('0042'.self::LATER.' refs/heads/version-6'."\n0000");
 
         file_put_contents("{$folder}/storage/installation/updates/checked", (time() - 61)."\n");
@@ -358,9 +363,12 @@ final class UpdaterScriptTest extends EngineTestCase
 
         $this->assertFileDoesNotExist("{$folder}/ran");
 
+        $needle = 'newest='.self::NEWEST;
+        $haystack = (string) file_get_contents("{$folder}/storage/installation/updates/status");
+
         $this->assertStringContainsString(
-            'newest='.self::NEWEST,
-            (string) file_get_contents("{$folder}/storage/installation/updates/status"),
+            $needle,
+            $haystack,
         );
     }
 
@@ -378,9 +386,11 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->assertStringContainsString('/up', (string) file_get_contents("{$updates}/logs/journal-fake-app-1"));
         $this->assertFileExists("{$updates}/logs/journal-fake-web-1");
 
+        $haystack = (string) file_get_contents("{$updates}/usage");
+
         $this->assertStringContainsString(
             "journal-fake-app-1\t13.02%\t356MiB / 13.7GiB",
-            (string) file_get_contents("{$updates}/usage"),
+            $haystack,
         );
 
         $this->assertFileExists("{$updates}/reported");

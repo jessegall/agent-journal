@@ -38,9 +38,11 @@ final class ReconnectProjectStorageTest extends EngineTestCase
         $this->assertSame('/srv/work/atlas-moved', $reconnected->location);
         $this->assertSame(ProjectStorageStatus::WaitingForAccess, $reconnected->status);
 
+        $haystack = (string) file_get_contents("{$exports}/request.{$storage->id}");
+
         $this->assertStringContainsString(
             $storage->id,
-            (string) file_get_contents("{$exports}/request.{$storage->id}"),
+            $haystack,
         );
     }
 

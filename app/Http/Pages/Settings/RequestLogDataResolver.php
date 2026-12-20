@@ -32,7 +32,7 @@ final readonly class RequestLogDataResolver implements PageResolver
     #[Override]
     public function resolve(): RequestLogData
     {
-        $entries = RequestLogEntry::query()->newestFirst()->limit(self::SHOWN_ENTRIES)->get();
+        $entries = RequestLogEntry::query()->onlyListedColumns()->newestFirst()->limit(self::SHOWN_ENTRIES)->get();
         $items = $entries->map(fn (RequestLogEntry $entry): RequestLogItemData => $this->itemOf($entry->asResource()));
 
         return RequestLogData::from([

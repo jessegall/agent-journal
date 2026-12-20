@@ -43,6 +43,19 @@ node_modules, and this project's rule for pages.
   challenge stays its own no-store request, so no page prop or history entry holds its secret.
 - A post from a page with open state passes `only` and `preserveState`.
 
+## A page opened from another one sends only what it adds
+
+- A prop with the same value on every page of its layout is marked `#[KeptProp]` where it is declared, and one about a
+  record with the route values it depends on: `#[KeptProp('inbox')]`. A visit names the address shown, the server leaves
+  out the marked props both pages have, and the browser puts them back. A page does nothing for it.
+- A prop that a page below the layout changes, such as a title, a selected key or an open panel, is never marked. A page
+  that narrows its list with `#[Scoped]` keeps none.
+- `RenderPageControllerTest` proves that what is sent and what was shown make the whole page: add a page pair to it with
+  each new mark.
+- What changes every visit, reload or request of the browser is a `RouterMiddleware`: one small class in
+  `resources/js/framework`, named in the one list of `useRouterMiddleware([...])` in `app.ts`. No page or component
+  listens to the router for it.
+
 ## Corrections to the official skill
 
 - Deferred props: use `<Deferred data="users">` with a `#fallback` slot (the component throws without one); the

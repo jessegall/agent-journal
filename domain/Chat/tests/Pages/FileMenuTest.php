@@ -38,10 +38,12 @@ final class FileMenuTest extends EngineTestCase
 
         [$primary, $related, $copy] = $this->open($upload->id, $actor)->get()->toArray()['groups'];
 
-        $this->assertSame(route('chats.uploads.show', [
+        $expected = route('chats.uploads.show', [
             $chat->id,
             $upload->id,
-        ]), $primary['items'][0]['action']['page']['href']);
+        ]);
+
+        $this->assertSame($expected, $primary['items'][0]['action']['page']['href']);
 
         $this->assertTrue($primary['items'][0]['action']['page']['isDownload']);
         $this->assertSame(route('chats.show', $chat->id), $primary['items'][1]['action']['page']['href']);

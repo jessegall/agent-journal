@@ -26,9 +26,9 @@ final class InboxMemberResource extends JournalResource
      * @param  string  $actorId
      * @param  Carbon  $createdAt
      * @param  bool  $isHidden
-     * @param  bool  $isPinned
      * @param  Carbon  $openedAt
      * @param  float  $tabPosition
+     * @param  bool  $isPinned
      * @param  Option<InboxResource>  $root
      */
     public function __construct(
@@ -37,9 +37,9 @@ final class InboxMemberResource extends JournalResource
         public readonly string $actorId,
         public readonly Carbon $createdAt,
         public readonly bool $isHidden,
-        public readonly bool $isPinned,
         public readonly Carbon $openedAt,
         public readonly float $tabPosition,
+        public readonly bool $isPinned,
         #[RelatedResourceOf(Inbox::class)]
         public readonly Option $root,
     ) {}

@@ -1,0 +1,78 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Http;
+
+use App\Engine\Testing\Attributes\EngineTest;
+use App\Engine\Testing\EngineTestCase;
+use App\Engine\Utils\SensitiveTextMasker;
+use App\Http\Support\ServedContentReader;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Http\UploadedFile;
+use Symfony\Component\HttpFoundation\HeaderBag;
+
+#[EngineTest(ServedContentReader::class)]
+final class ServedContentReaderTest extends EngineTestCase
+{
+    public function test_what_a_request_sent_is_kept_with_its_passwords_masked(): void
+    {
+        $request = Request::create('/accounts', 'POST', [
+            'name' => 'Work',
+            'login' => ['password' => 'fake-password'],
+        ]);
+
+        $sent = json_decode(ServedContentReader::bodyOfRequest($request)->get(), true);
+
+        $this->assertSame(['name' => 'Work', 'login' => ['password' => SensitiveTextMasker::MASK]], $sent);
+    }
+
+    public function test_a_file_is_kept_as_its_name_and_size(): void
+    {
+        $file = UploadedFile::fake()->createWithContent('notes.txt', 'private words');
+        $request = Request::create('/uploads', 'POST', files: ['file' => $file]);
+
+        $sent = ServedContentReader::bodyOfRequest($request)->get();
+
+        $this->assertStringContainsString('notes.txt', $sent);
+        $this->assertStringNotContainsString('private words', $sent);
+    }
+
+    public function test_a_cookie_and_a_key_in_the_headers_are_masked(): void
+    {
+        $headers = new HeaderBag(['Cookie' => 'fake-session', 'Authorization' => 'Bearer fake-key', 'Accept' => 'text/html']);
+
+        $kept = json_decode(ServedContentReader::headersOf($headers)->get(), true);
+
+        $this->assertSame([
+            'cookie' => SensitiveTextMasker::MASK,
+            'authorization' => SensitiveTextMasker::MASK,
+            'accept' => 'text/html',
+        ], $kept);
+    }
+
+    public function test_json_that_came_back_is_kept_and_a_page_is_not(): void
+    {
+        $json = ServedContentReader::bodyOfResponse(new JsonResponse(['token' => 'fake-token', 'count' => 2]));
+        $page = ServedContentReader::bodyOfResponse(new Response('<html></html>'));
+
+        $this->assertSame(['token' => SensitiveTextMasker::MASK, 'count' => 2], json_decode($json->get(), true));
+        $this->assertTrue($page->isEmpty());
+    }
+
+    public function test_a_long_text_is_cut(): void
+    {
+        $request = Request::create('/messages', 'POST', ['text' => str_repeat('a', 30000)]);
+
+        $sent = ServedContentReader::bodyOfRequest($request)->get();
+
+        $this->assertLessThan(20200, strlen($sent));
+    }
+
+    public function test_a_request_that_sent_nothing_keeps_nothing(): void
+    {
+        $this->assertTrue(ServedContentReader::bodyOfRequest(Request::create('/accounts'))->isEmpty());
+    }
+}

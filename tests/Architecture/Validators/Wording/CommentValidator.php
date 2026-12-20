@@ -82,9 +82,12 @@ final readonly class CommentValidator extends CodeValidator
             return [];
         }
 
+        $commentWords = ParsedFile::textOf(base_path(self::WORDS.'/comment-words.txt'));
+        $forbiddenWords = ParsedFile::textOf(base_path(self::WORDS.'/forbidden-words.txt'));
+
         $rules = CommentProse::rulesFrom(
-            ParsedFile::textOf(base_path(self::WORDS.'/comment-words.txt')),
-            ParsedFile::textOf(base_path(self::WORDS.'/forbidden-words.txt')),
+            $commentWords,
+            $forbiddenWords,
         );
 
         $faults = [];

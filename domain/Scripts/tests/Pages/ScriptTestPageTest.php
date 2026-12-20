@@ -59,10 +59,12 @@ final class ScriptTestPageTest extends EngineTestCase
             ->where('test.failedLabel', null)
             ->etc());
 
-        $this->get(route('scripts.test', [
+        $uri = route('scripts.test', [
             'script' => $script->id,
             'testRun' => $first->id,
-        ]))->assertInertia(fn (AssertableInertia $page) => $page
+        ]);
+
+        $this->get($uri)->assertInertia(fn (AssertableInertia $page) => $page
             ->where('test.runId', $first->id)
             ->where('test.items.1.hasPassed', false)
             ->where('test.items.1.lines', [4])

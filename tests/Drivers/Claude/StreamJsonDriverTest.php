@@ -84,6 +84,7 @@ final class StreamJsonDriverTest extends EngineTestCase
 
         $this->assertSame([2], $events->contextPercents);
         $this->assertSame(['Max'], $events->subscriptions);
+
         $this->assertSame([10080, 76, 1797109200], [
             $limit->windowMinutes,
             $limit->usedPercent,

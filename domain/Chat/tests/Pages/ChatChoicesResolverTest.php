@@ -27,6 +27,7 @@ final class ChatChoicesResolverTest extends EngineTestCase
         $waiting = $inboxes->create(label: 'Waiting one', members: [$viewer]);
 
         $this->workInRun($viewer, $waiting->id);
+
         $this->dockQuestion($waiting->id);
 
         $this->get("/chats/{$open->id}")->assertInertia(fn (AssertableInertia $page) => $page
@@ -46,6 +47,7 @@ final class ChatChoicesResolverTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $viewer = $this->actor();
         $open = $inboxes->create(label: 'Garden notes', members: [$viewer]);
+
         $inboxes->create(label: 'Mail four', members: [$viewer]);
 
         $this->get("/chats/{$open->id}?find=garden")->assertInertia(fn (AssertableInertia $page) => $page

@@ -29,10 +29,12 @@ final class WaitForDockerMenuTest extends EngineTestCase
     public function test_the_only_key_quits(): void
     {
         $keys = $this->app->make(WaitForDockerMenu::class)->toMenuResponse()->sections[3];
+        $expected = [MenuAction::quit()->selection()];
+        $actual = array_map(static fn ($key): array => $key->onSelect, $keys->keys);
 
         $this->assertSame(
-            [MenuAction::quit()->selection()],
-            array_map(static fn ($key): array => $key->onSelect, $keys->keys),
+            $expected,
+            $actual,
         );
     }
 }

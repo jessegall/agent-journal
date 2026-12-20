@@ -480,7 +480,9 @@ final class DeadCode
         $folders = [];
 
         foreach (self::ROOT_PATHS as $path) {
-            array_push($folders, ...DomainFileReader::foldersMatching("{$root}/{$path}"));
+            $foldersMatching = DomainFileReader::foldersMatching("{$root}/{$path}");
+
+            array_push($folders, ...$foldersMatching);
         }
 
         return self::phpFilesUnder($folders);

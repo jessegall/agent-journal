@@ -117,9 +117,11 @@ final class ChooseStartMenuControllerTest extends EngineTestCase
         $this->assertSame('notice', $response->json('sections.1.type'));
         $this->assertSame(__('terminals.menus.start.changed.title'), $response->json('sections.1.notice.title'));
 
+        $actual = $this->queryValueOf($response->json('refreshAddress'), 'notice');
+
         $this->assertSame(
             'changed',
-            $this->queryValueOf($response->json('refreshAddress'), 'notice'),
+            $actual,
         );
 
         $this->assertNotSame($values['revision'], $response->json('values.revision'));

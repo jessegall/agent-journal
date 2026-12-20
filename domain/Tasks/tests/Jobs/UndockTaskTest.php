@@ -26,19 +26,19 @@ final class UndockTaskTest extends EngineTestCase
 
     public function test_deleted_tasks_leave_the_dock_also_when_their_cards_are_pinned(): void
     {
-        $chatId = $this->workingChat();
+        $inboxId = $this->workingChat();
         $taskIds = [$this->createTask(), $this->createTask()];
-        $pinned = DockItem::query()->openIn($chatId)->firstOrFail();
+        $pinned = DockItem::query()->openIn($inboxId)->firstOrFail();
 
-        $pin = UpdateDockItemData::new($pinned->version, DockItemPinData::from(['isPinned' => true]));
+        $data = UpdateDockItemData::new($pinned->version, DockItemPinData::from(['isPinned' => true]));
 
-        $this->dispatch(new UpdateDockItemCommand($chatId, $pinned->id, $pin));
+        $this->dispatch(new UpdateDockItemCommand($inboxId, $pinned->id, $data));
 
         foreach ($taskIds as $taskId) {
             $this->dispatch(new DeleteTaskCommand($taskId));
         }
 
-        $this->assertSame(0, DockItem::query()->openIn($chatId)->count());
+        $this->assertSame(0, DockItem::query()->openIn($inboxId)->count());
     }
 
     public function test_without_chat_a_task_is_deleted_and_its_card_left_alone(): void

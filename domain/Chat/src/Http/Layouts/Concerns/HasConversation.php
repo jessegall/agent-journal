@@ -10,6 +10,7 @@ use App\Engine\Options\Some;
 use App\Engine\Presence\Events\PresenceEvent;
 use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Http\Attributes\DataResolver;
+use App\Http\Screens\Attributes\KeptValue;
 use App\Http\Screens\Contracts\ChildScreenRegistry;
 use Domain\Chat\Broadcasts\ChatAgentActivityShown;
 use Domain\Chat\Data\ChatAgentActivityData;
@@ -68,6 +69,7 @@ trait HasConversation
     #[Hidden, FromContainer(ChildScreenRegistry::class)]
     public ChildScreenRegistry $childScreens;
 
+    #[KeptValue('inbox')]
     #[DataResolver(ChatAgentBarDataResolver::class, reloadSignals: [
         ChatEvent::class,
         DriverRunEvent::class,
@@ -90,6 +92,7 @@ trait HasConversation
      *
      * @phpstan-var ScrollProp<ChatEntryListData>|ChatEntryListData
      */
+    #[KeptValue('inbox')]
     #[DataResolver(ChatEntriesDataResolver::class)]
     public ScrollProp|ChatEntryListData $entries;
 
@@ -99,6 +102,7 @@ trait HasConversation
      * @var LiveProp|Option<ChatEntryListData>
      */
     #[Optional]
+    #[KeptValue('inbox')]
     #[TypeScriptType(Option::class.'<'.ChatEntryListData::class.'>')]
     #[DataResolver(NewestChatEntriesDataResolver::class, reloadSignals: ChatPageLayout::CONVERSATION_EVENTS)]
     public LiveProp|Option $newestEntries;
@@ -108,6 +112,7 @@ trait HasConversation
      *
      * @var list<ChatAgentActivityData>
      */
+    #[KeptValue('inbox')]
     #[DataCollectionOf(ChatAgentActivityData::class)]
     #[TypeScriptType('list<'.ChatAgentActivityData::class.'>')]
     #[DataResolver(ChatAgentActivityDataResolver::class, reloadSignals: [ChatAgentActivityShown::class], throttle: new Some(0))]
@@ -119,6 +124,7 @@ trait HasConversation
      *
      * @var LiveProp|Option<ChatAgentTextData>
      */
+    #[KeptValue('inbox')]
     #[TypeScriptType(Option::class.'<'.ChatAgentTextData::class.'>')]
     #[DataResolver(ChatAgentTextResolver::class, reloadSignals: [DriverRunEvent::class])]
     public LiveProp|Option $agentText;
@@ -133,6 +139,7 @@ trait HasConversation
      * The cards docked above the message box, read again when a card is docked, pinned or closed, or its record changes.
      */
     #[Computed]
+    #[KeptValue('inbox')]
     public LiveProp|ChatDockData $dock {
         get => DataResolver::liveReadOf($this->dockResolver->resolve(...), [
             DockItemEvent::class,
@@ -148,6 +155,7 @@ trait HasConversation
      */
     #[Computed]
     #[Optional]
+    #[KeptValue('inbox')]
     #[TypeScriptType(Option::class.'<'.ChatAgentMenuData::class.'>')]
     public LiveProp|Option $agentMenu {
         get => DataResolver::liveReadOf($this->agentMenuOf(...), [
@@ -161,6 +169,7 @@ trait HasConversation
      * Which chat the conversation is and its texts.
      */
     #[Computed]
+    #[KeptValue('inbox')]
     public ClosureLazy|ChatConversationData $conversation {
         get => Lazy::closure($this->conversationOf(...));
     }

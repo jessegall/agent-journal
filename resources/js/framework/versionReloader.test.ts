@@ -11,8 +11,10 @@ vi.mock("@inertiajs/vue3", () => ({
 }));
 
 const { versionReloader } = await import("./versionReloader");
+const { useRouterMiddleware } = await import("./routerMiddleware");
 
-versionReloader.watch();
+versionReloader.watchTyping();
+useRouterMiddleware([versionReloader]);
 
 function answerFromNewVersion(): void {
     listeners.forEach((listener) => listener({ detail: { versionChange: true } }));

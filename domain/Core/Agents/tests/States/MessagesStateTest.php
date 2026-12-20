@@ -221,9 +221,11 @@ final class MessagesStateTest extends EngineTestCase
             'driver' => StreamJsonDriver::key(),
         ]);
 
+        $actual = $inboxes->messageHeaders(MessageFilters::inInbox($inbox->id)->unreadBy($agentActor))->keys()->all();
+
         $this->assertSame(
             [],
-            $inboxes->messageHeaders(MessageFilters::inInbox($inbox->id)->unreadBy($agentActor))->keys()->all(),
+            $actual,
         );
 
         $owed = ActorFrame::query()->forActor($agentActor->actorId())->forTypes(['agents.reply_to_message'])->count();
@@ -330,17 +332,21 @@ final class MessagesStateTest extends EngineTestCase
 
         $this->assertCount(1, $launcher->starts);
 
+        $actual = $this->domain(InboxesApi::class)
+            ->messageHeaders(MessageFilters::inInbox($inboxId)->unreadBy($agent))
+            ->keys()
+            ->all();
+
         $this->assertSame(
             [],
-            $this->domain(InboxesApi::class)
-                ->messageHeaders(MessageFilters::inInbox($inboxId)->unreadBy($agent))
-                ->keys()
-                ->all(),
+            $actual,
         );
+
+        $messagesWrittenBy = $this->messagesWrittenBy($inboxId, $agent->actorId());
 
         $replyTargets = array_map(
             static fn (MessageContract $message): string => $message->repliesToMessageId->getOrElse(''),
-            $this->messagesWrittenBy($inboxId, $agent->actorId()),
+            $messagesWrittenBy,
         );
 
         $this->assertContains($messageIds[1], $replyTargets);
@@ -366,12 +372,14 @@ final class MessagesStateTest extends EngineTestCase
             'handle',
         ]), RuntimeException::class);
 
+        $actual = $this->domain(InboxesApi::class)
+            ->messageHeaders(MessageFilters::inInbox($inboxId)->unreadBy($agent))
+            ->keys()
+            ->all();
+
         $this->assertSame(
             $messageIds,
-            $this->domain(InboxesApi::class)
-                ->messageHeaders(MessageFilters::inInbox($inboxId)->unreadBy($agent))
-                ->keys()
-                ->all(),
+            $actual,
         );
 
         $this->assertSame(0, TurnDelivery::query()->count());
@@ -399,12 +407,14 @@ final class MessagesStateTest extends EngineTestCase
 
         $this->assertCount(0, $launcher->starts);
 
+        $actual = $this->domain(InboxesApi::class)
+            ->messageHeaders(MessageFilters::inInbox($inboxId)->unreadBy($agent))
+            ->keys()
+            ->all();
+
         $this->assertSame(
             $messageIds,
-            $this->domain(InboxesApi::class)
-                ->messageHeaders(MessageFilters::inInbox($inboxId)->unreadBy($agent))
-                ->keys()
-                ->all(),
+            $actual,
         );
     }
 

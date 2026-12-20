@@ -1,5 +1,5 @@
-import { router } from "@inertiajs/vue3";
 import { shallowRef } from "vue";
+import type { RouterHandlers, RouterMiddleware } from "./routerMiddleware";
 
 /**
  * The attribute that names a control which shows that the request its press sent is on its way.
@@ -15,16 +15,24 @@ const READ_DELAY_MILLISECONDS = 120;
  * Notes each control that is pressed, and holds it busy for the Inertia visit its press started until that visit
  * finishes: a write at once, a read after a moment.
  */
-class PressedControlRegistry {
+class PressedControlRegistry implements RouterMiddleware {
     private readonly busyKeys = shallowRef<ReadonlySet<string>>(new Set());
     private readonly keysByVisit = new Map<string, string>();
     private readonly timersByVisit = new Map<string, number>();
     private pressedKey: string | null = null;
 
-    watch(): void {
+    handlers(): RouterHandlers {
+        return {
+            start: ({ visit }) => this.holdPressed(visit.id, visit.method),
+            finish: ({ visit }) => this.release(visit.id),
+        };
+    }
+
+    /**
+     * Notes each control that is pressed.
+     */
+    watchPresses(): void {
         document.addEventListener("click", (event) => this.notePress(event), true);
-        router.on("start", ({ detail: { visit } }) => this.holdPressed(visit.id, visit.method));
-        router.on("finish", ({ detail: { visit } }) => this.release(visit.id));
     }
 
     isBusy(key: string): boolean {

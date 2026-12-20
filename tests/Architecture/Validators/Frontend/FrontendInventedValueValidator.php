@@ -556,8 +556,10 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
             return false;
         }
 
+        $segments = self::segmentsOf(substr($literal, 1, -1));
+
         return array_any(
-            self::segmentsOf(substr($literal, 1, -1)),
+            $segments,
             fn (string $segment) => self::buildsGenerated($segment, $arrays - 1),
         );
     }

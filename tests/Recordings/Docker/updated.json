@@ -45,21 +45,10 @@
     {
         "arguments": [
             "compose",
-            "build",
-            "app"
+            "build"
         ],
         "output": "",
-        "error": "#1 [app internal] load build definition from Dockerfile\n#1 DONE 0.0s\n\n#2 [app 1/2] FROM docker.io/library/alpine:latest\n#2 CACHED\n\n#3 [app 2/2] COPY . /app\n#3 DONE 0.1s\n\n#4 exporting to image\n#4 exporting layers 0.1s done\n#4 naming to docker.io/library/journal-fake-app done\n#4 DONE 0.1s\n\n Image journal-fake-app  Built\n",
-        "exit": 0
-    },
-    {
-        "arguments": [
-            "compose",
-            "build",
-            "web"
-        ],
-        "output": "",
-        "error": "#1 [web internal] load build definition from Dockerfile\n#1 DONE 0.0s\n\n#2 [web 1/2] FROM docker.io/library/alpine:latest\n#2 CACHED\n\n#3 [web 2/2] COPY . /web\n#3 DONE 0.1s\n\n#4 exporting to image\n#4 exporting layers 0.1s done\n#4 naming to docker.io/library/journal-fake-web done\n#4 DONE 0.1s\n\n Image journal-fake-web  Built\n",
+        "error": "#1 [app internal] load build definition from Dockerfile\n#1 DONE 0.0s\n\n#2 [app 1/2] FROM docker.io/library/alpine:latest\n#2 CACHED\n\n#3 [app 2/2] COPY . /app\n#3 DONE 0.1s\n\n#4 exporting to image\n#4 exporting layers 0.1s done\n#4 naming to docker.io/library/journal-fake-app done\n#4 DONE 0.1s\n\n Image journal-fake-app  Built\n#1 [web internal] load build definition from Dockerfile\n#1 DONE 0.0s\n\n#2 [web 1/2] FROM docker.io/library/alpine:latest\n#2 CACHED\n\n#3 [web 2/2] COPY . /web\n#3 DONE 0.1s\n\n#4 exporting to image\n#4 exporting layers 0.1s done\n#4 naming to docker.io/library/journal-fake-web done\n#4 DONE 0.1s\n\n Image journal-fake-web  Built\n",
         "exit": 0
     },
     {

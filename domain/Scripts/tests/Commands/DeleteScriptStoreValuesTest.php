@@ -52,13 +52,17 @@ final class DeleteScriptStoreValuesTest extends EngineTestCase
      */
     private function createScript(string $name): string
     {
+        $binding = None::create();
+
+        $createScriptData = CreateScriptData::new(
+            name: $name,
+            source: "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
+        );
+
         return $this->dispatch(
             new CreateScriptCommand(
-                None::create(),
-                CreateScriptData::new(
-                    name: $name,
-                    source: "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
-                ),
+                $binding,
+                $createScriptData,
             ),
         )
             ->id;

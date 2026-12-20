@@ -46,10 +46,12 @@ final class IntegrationListPageTest extends EngineTestCase
 
         Http::fake();
 
-        $this->get(route('integrations.list', [
+        $uri = route('integrations.list', [
             'integration' => $account->id,
             'tool' => 'repositories',
-        ]))
+        ]);
+
+        $this->get($uri)
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->where('reader.facts.0', __('integrations.not_ready.approval_needed')));
 

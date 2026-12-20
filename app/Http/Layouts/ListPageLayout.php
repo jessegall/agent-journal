@@ -45,6 +45,7 @@ use App\Http\Pages\Contracts\DialogDraftEvent;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\PageObject;
 use App\Http\Requests\ListPageRequest;
+use App\Http\Screens\Attributes\KeptValue;
 use App\Http\Screens\Contracts\Screen;
 use BackedEnum;
 use Closure;
@@ -118,6 +119,7 @@ abstract class ListPageLayout extends PageObject implements Screen
     /**
      * One page of the list's items, with its pager, read again after each event that changes the records.
      */
+    #[KeptValue]
     #[Computed]
     public LiveProp|ClosureLazy|ListResultsData $results {
         get => $this->withEvents($this->readResults(...));
@@ -138,6 +140,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      *
      * @var LiveProp|ClosureLazy|Option<ListLandingData>
      */
+    #[KeptValue]
     #[Computed]
     public LiveProp|ClosureLazy|Option $landing {
         get => $this->withEvents($this->landing(...));
@@ -146,6 +149,7 @@ abstract class ListPageLayout extends PageObject implements Screen
     /**
      * The list's filters and its address without one.
      */
+    #[KeptValue]
     #[Computed]
     public ClosureLazy|ListFiltersData $filters {
         get => Lazy::closure($this->buildFilters(...));
@@ -166,6 +170,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      *
      * @var LiveProp|Option<PageActionData>
      */
+    #[KeptValue]
     #[Computed]
     public LiveProp|Option $pendingAction {
         get => $this->readPendingAction();
@@ -758,14 +763,7 @@ abstract class ListPageLayout extends PageObject implements Screen
         $choices = $this->filterChoices();
         $search = $this->listSearch();
 
-        return ListFiltersData::from([
-            'listHref' => $listHref,
-            'choices' => $choices,
-            'search' => $search,
-            'noneHere' => $this->noneHereNotice($choices),
-            'filterLabel' => __('core.list.filter_menu.filter'),
-            'removeLabel' => __('core.list.filter_menu.remove'),
-        ]);
+        return ListFiltersData::ofChoices($listHref, $choices, $search, $this->noneHereNotice($choices));
     }
 
     /**
@@ -799,16 +797,13 @@ abstract class ListPageLayout extends PageObject implements Screen
             return None::create();
         }
 
-        $href = $this->layoutRequest->fullUrlWithoutQuery([ListPageRequest::SEARCH, ListPageRequest::PAGE]);
+        $title = ['lower_title' => $this->lowerTitle()];
 
-        $search = ListSearchData::from([
-            'label' => __('core.list.list_search.label', ['lower_title' => $this->lowerTitle()]),
-            'words' => $this->searchWords(),
-            'noMatch' => __('core.list.list_search.no_match', ['lower_title' => $this->lowerTitle()]),
-            'clearLabel' => __('core.list.list_search.clear_label'),
-            'parameter' => ListPageRequest::SEARCH,
-            'href' => $href,
-        ]);
+        $search = ListSearchData::ofRequest(
+            $this->layoutRequest,
+            __('core.list.list_search.label', $title),
+            __('core.list.list_search.no_match', $title),
+        );
 
         return new Some($search);
     }
@@ -851,7 +846,7 @@ abstract class ListPageLayout extends PageObject implements Screen
     {
         $filterValue = self::isFirstCase($filter) ? null : $filter->value;
 
-        $href = $this->layoutRequest->fullUrlWithQuery([
+        $href = $this->layoutRequest->linkWith([
             ListPageRequest::FILTER => $filterValue,
             ListPageRequest::PAGE => null,
         ]);

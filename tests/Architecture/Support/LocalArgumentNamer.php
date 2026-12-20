@@ -7,15 +7,19 @@ namespace Tests\Architecture\Support;
 use Closure;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
+use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Assign;
+use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
+use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Support\ScanCache\NodeIndex;
 
 /**
- * Locals named otherwise than the constructor parameter they fill: a local assigned once and handed to new X(...) takes
+ * Locals named otherwise than what they hold: a local that holds a chain of filters is called $filters, and a local assigned once and handed to new X(...) takes
  * that parameter's name when every such call agrees on it and no other variable holds it; when two locals would take
  * the same name, each keeps the fewest leading words that set it apart in front ($loginSource, $sessionsSource).
  */
@@ -27,17 +31,24 @@ final class LocalArgumentNamer
     private const string GENERIC_NAME = 'value';
 
     /**
+     * The name of a local that holds a chain of filters.
+     */
+    private const string FILTERS_NAME = 'filters';
+
+    /**
      * Each local to rename in the method: its name, the name it takes, and the line it is assigned on.
      *
      * @param  ClassMethod  $method
      * @param  Closure(string): (list<string>|null)  $parametersOf  the constructor's parameter names of a class, null
      *                                                              when they cannot be read
+     * @param  Closure(string, string): bool  $givesFilters  whether the class is one of the filters of a domain's API and
+     *                                                       its method gives them back
      * @return list<array{string, string, int}>
      */
-    public static function renamesIn(ClassMethod $method, Closure $parametersOf): array
+    public static function renamesIn(ClassMethod $method, Closure $parametersOf, Closure $givesFilters): array
     {
         $assignments = self::singleAssignmentsIn($method);
-        $wanted = [];
+        $wanted = self::filtersLocalsIn($method, $assignments, $givesFilters);
 
         foreach (NodeIndex::findInstanceOf($method->stmts ?? [], New_::class) as $new) {
             $names = $new->class instanceof Name ? $parametersOf(self::fullNameOf($new->class)) : null;
@@ -46,7 +57,7 @@ final class LocalArgumentNamer
                 $local = $argument instanceof Arg && $argument->value instanceof Variable ? $argument->value->name : null;
                 $parameter = $argument instanceof Arg ? ($argument->name?->toString() ?? $names[$location] ?? null) : null;
 
-                if (is_string($local) && isset($assignments[$local]) && $parameter !== null && $parameter !== self::GENERIC_NAME) {
+                if (is_string($local) && ! isset($wanted[$local][self::FILTERS_NAME]) && isset($assignments[$local]) && $parameter !== null && $parameter !== self::GENERIC_NAME) {
                     $wanted[$local][$parameter] = true;
                 }
             }
@@ -76,6 +87,59 @@ final class LocalArgumentNamer
         }
 
         return $renames;
+    }
+
+    /**
+     * The locals that hold a chain of filters, each with the name it takes.
+     *
+     * @param  ClassMethod  $method
+     * @param  array<string, int>  $assignments
+     * @param  Closure(string, string): bool  $givesFilters
+     * @return array<string, array<string, true>>
+     */
+    private static function filtersLocalsIn(ClassMethod $method, array $assignments, Closure $givesFilters): array
+    {
+        $classes = [];
+
+        foreach (NodeIndex::findInstanceOf($method->stmts ?? [], Assign::class) as $assign) {
+            $local = $assign->var instanceof Variable && is_string($assign->var->name) ? $assign->var->name : null;
+            $class = self::filtersClassOf($assign->expr, $classes, $givesFilters);
+
+            if ($class !== null && $local !== null && isset($assignments[$local])) {
+                $classes[$local] = $class;
+            }
+        }
+
+        return array_map(static fn (): array => [self::FILTERS_NAME => true], $classes);
+    }
+
+    /**
+     * The class of the filters the chain gives back, null when it gives anything else.
+     *
+     * @param  Expr  $expression
+     * @param  array<string, string>  $classes  the class of each local that holds filters
+     * @param  Closure(string, string): bool  $givesFilters
+     * @return string|null
+     */
+    private static function filtersClassOf(Expr $expression, array $classes, Closure $givesFilters): string|null
+    {
+        $isCall = $expression instanceof MethodCall || $expression instanceof StaticCall;
+
+        if (! $isCall || ! $expression->name instanceof Identifier) {
+            return null;
+        }
+
+        $class = match (true) {
+            $expression instanceof StaticCall => $expression->class instanceof Name ? self::fullNameOf($expression->class) : null,
+            $expression->var instanceof Variable => is_string($expression->var->name) ? $classes[$expression->var->name] ?? null : null,
+            default => self::filtersClassOf($expression->var, $classes, $givesFilters),
+        };
+
+        if ($class !== null && $givesFilters($class, $expression->name->toString())) {
+            return $class;
+        }
+
+        return null;
     }
 
     /**

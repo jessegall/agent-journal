@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, DriverMarkData, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, TextBlockData, MenuItemData, DriverRunFileChangeResource, PagePanelData, IconStatus, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderStateData, PageComponentData, CreationOptionData, DriverTextType } from '../core';
+import { PageActionData, CreationFormData, Icon, DriverMarkData, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, TextBlockData, MenuItemData, DriverRunFileChangeResource, PagePanelData, IconStatus, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderStateData, PageComponentData, CreationOptionData, DriverTextType } from '../core';
 export type CardSupport = {
 readonly types: string[],
 };

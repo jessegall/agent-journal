@@ -587,8 +587,10 @@ final class InstallChosenFolderTest extends EngineTestCase
      */
     private function valuesOfScreen(RecordedDocker $docker, int $number): array
     {
+        $json = (string) file_get_contents("{$docker->home}/values-{$number}");
+
         return json_decode(
-            (string) file_get_contents("{$docker->home}/values-{$number}"),
+            $json,
             true,
             flags: JSON_THROW_ON_ERROR,
         );

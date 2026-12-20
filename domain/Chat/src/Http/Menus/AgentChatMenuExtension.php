@@ -116,8 +116,8 @@ final readonly class AgentChatMenuExtension implements MenuExtension
      */
     private function chatOf(AgentContract $agent): Option
     {
-        $newest = InboxFilters::forActor($agent)->limit(1);
+        $filters = InboxFilters::forActor($agent)->limit(1);
 
-        return Option::fromValue($this->inboxes->findMany($newest)->first());
+        return Option::fromValue($this->inboxes->findMany($filters)->first());
     }
 }

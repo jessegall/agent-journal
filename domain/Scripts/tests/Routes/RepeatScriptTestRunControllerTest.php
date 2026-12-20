@@ -24,10 +24,12 @@ final class RepeatScriptTestRunControllerTest extends EngineTestCase
 
         $this->testRunOf($script, [$this->greetingCase()]);
 
-        $this->post(route('scripts.test-runs.store', [
+        $uri = route('scripts.test-runs.store', [
             'script' => $script->id,
             'testRun' => $first->id,
-        ]))->assertRedirect(route('scripts.test', $script->id));
+        ]);
+
+        $this->post($uri)->assertRedirect(route('scripts.test', $script->id));
 
         $latest = Script::query()->findOrFail($script->id)->testRuns()->newestFirst()->firstOrFail();
 

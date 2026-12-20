@@ -29,6 +29,20 @@ final class ServedRequestRecorderTest extends EngineTestCase
         $this->assertGreaterThanOrEqual(0, RequestLogEntry::query()->firstOrFail()->duration_ms);
     }
 
+    public function test_what_was_sent_and_what_came_back_is_recorded_without_its_secrets(): void
+    {
+        $this->actor();
+
+        $this->get(route('setup.accounts', ['search' => 'work', 'token' => 'fake-token']), ['Accept-Language' => 'nl']);
+
+        $entry = RequestLogEntry::query()->sole();
+
+        $this->assertStringContainsString('work', $entry->request_body->get());
+        $this->assertStringContainsString('accept-language', $entry->request_headers->get());
+        $this->assertTrue($entry->response_headers->isDefined());
+        $this->assertStringNotContainsString('fake-token', $entry->toJson());
+    }
+
     public function test_the_health_route_is_not_recorded(): void
     {
         $this->get('/up');

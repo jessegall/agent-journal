@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Pages;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Options\Option;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
@@ -13,6 +12,7 @@ use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\MenuRequest;
 use Domain\Core\Agents\Data\AddAccountDialogData;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
+use Domain\Core\Agents\Http\Menus\Actions\RenameAccountMenuActionData;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 
 #[Tests(AccountMenu::class)]
@@ -58,16 +58,17 @@ final class AccountMenuTest extends EngineTestCase
         $this->assertStringContainsString($consequence, end($groups)['items'][0]['action']['page']['confirm']);
     }
 
-    public function test_the_rename_form_gives_the_account_the_name_it_was_sent(): void
+    public function test_every_account_can_be_renamed_in_its_card(): void
     {
         $actor = $this->actor();
         $accountId = $this->codexAccount('Work');
 
-        $form = $this->open($accountId, $actor)->get()->forms[0];
+        $menu = $this->open($accountId, $actor)->get()->toArray();
+        $items = array_merge(...array_column($menu['groups'], 'items'));
+        $types = array_column(array_column($items, 'action'), 'type');
 
-        $this->from('/accounts')->post($form->url, ['label' => 'Home'])->assertRedirect('/accounts');
-
-        $this->assertSame('Home', Account::query()->findOrFail($accountId)->label);
+        $this->assertContains(RenameAccountMenuActionData::TYPENAME, $types);
+        $this->assertSame([], $menu['forms']);
     }
 
     public function test_an_unknown_account_is_unavailable(): void

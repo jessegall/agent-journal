@@ -51,24 +51,36 @@ final readonly class PromptTextValidator extends CodeValidator
      */
     private const array PROMPT_WORDS = ['prompt', 'refusal'];
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'prompt-texts:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function codeFiles(): array
     {
         return [base_path('tests/Architecture/Support/LanguageFile.php')];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
         return [base_path('app'), base_path('domain'), base_path('lang')];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -94,6 +106,9 @@ final readonly class PromptTextValidator extends CodeValidator
         return $findings;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -129,7 +144,11 @@ final readonly class PromptTextValidator extends CodeValidator
         $isTranslation = $call->name instanceof Name && $call->name->toString() === '__' && ! $call->isPartialFunctionApplication();
         $key = $isTranslation ? $call->getArgs()[0]->value ?? null : null;
 
-        return $key instanceof String_ ? $key->value : null;
+        if ($key instanceof String_) {
+            return $key->value;
+        }
+
+        return null;
     }
 
     /**
@@ -205,6 +224,9 @@ final readonly class PromptTextValidator extends CodeValidator
 
     // ----------[ Tests ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {

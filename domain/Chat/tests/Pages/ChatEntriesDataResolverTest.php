@@ -53,30 +53,34 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
 
     public function test_a_page_whose_messages_were_all_deleted_since_still_leads_to_the_pages_beside_it(): void
     {
-        $chatId = $this->chatWith($this->actor());
+        $inboxId = $this->chatWith($this->actor());
 
-        $this->writeMessages($chatId, self::MESSAGE_COUNT);
+        $this->writeMessages($inboxId, self::MESSAGE_COUNT);
 
-        $newest = $this->entriesOf($chatId);
+        $newest = $this->entriesOf($inboxId);
         $cursor = ChatEntryCursor::fromText(ChatEntryCursor::olderThan($newest['items'][0]['position']));
-        $inbox = $this->domain(InboxesApi::class)->findOrFail($chatId, InboxFilters::all()->withMembers());
+        $inbox = $this->domain(InboxesApi::class)->findOrFail($inboxId, InboxFilters::all()->withMembers());
         $page = $this->app->make(ChatEntryPager::class)->at($inbox, $cursor);
 
         foreach ($page->messageIds() as $messageId) {
-            $this->dispatch(new DeleteMessageCommand($chatId, $messageId));
+            $this->dispatch(new DeleteMessageCommand($inboxId, $messageId));
         }
 
         $entries = $this->app->make(ChatEntryReader::class)->listOf($inbox, $page);
 
         $this->assertSame([], $entries->items);
 
+        $expected = ChatEntryCursor::olderThan($page->firstPosition()->get()->toText());
+
         $this->assertSame(
-            ChatEntryCursor::olderThan($page->firstPosition()->get()->toText()),
+            $expected,
             $entries->scroll()->getPreviousPage(),
         );
 
+        $newerThan = ChatEntryCursor::newerThan($page->lastPosition()->get()->toText());
+
         $this->assertSame(
-            ChatEntryCursor::newerThan($page->lastPosition()->get()->toText()),
+            $newerThan,
             $entries->scroll()->getNextPage(),
         );
     }

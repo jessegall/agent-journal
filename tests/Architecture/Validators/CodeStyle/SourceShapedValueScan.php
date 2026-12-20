@@ -232,9 +232,11 @@ final readonly class SourceShapedValueScan extends CodeValidator
             {
                 $path = base_path('tests/Fixtures/SourceShapedValues/ReadCursor.php');
 
-                $this->assertSame([12, 13, 17, 18], CodeValidatorRegistry::findings(SourceShapedValueScan::class, [
+                $findings = CodeValidatorRegistry::findings(SourceShapedValueScan::class, [
                     $path,
-                ]));
+                ]);
+
+                $this->assertSame([12, 13, 17, 18], $findings);
             }
         };
     }

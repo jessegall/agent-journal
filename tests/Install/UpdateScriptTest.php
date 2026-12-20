@@ -31,9 +31,9 @@ final class UpdateScriptTest extends EngineTestCase
     private const string SAMPLE_DETAILS_FORMAT_SERVERVERSION = 'info --format {{.ServerVersion}}';
 
     /**
-     * The sample compose build web.
+     * The sample compose build.
      */
-    private const string SAMPLE_COMPOSE_BUILD_WEB = 'compose build web';
+    private const string SAMPLE_COMPOSE_BUILD = 'compose build';
 
     /**
      * The sample running storage work.
@@ -44,11 +44,6 @@ final class UpdateScriptTest extends EngineTestCase
      * The sample compose exec running work.
      */
     private const string SAMPLE_COMPOSE_EXEC_RUNNING_WORK = 'compose exec -T app php artisan journal:running-work';
-
-    /**
-     * The sample compose build app.
-     */
-    private const string SAMPLE_COMPOSE_BUILD_APP = 'compose build app';
 
     /**
      * The sample postgresql database dump.
@@ -163,7 +158,7 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertSame($this->installedCommit, $this->commitFile());
     }
 
-    public function test_only_the_image_whose_inputs_changed_is_built_and_the_commit_moves_after_the_journal_returns(): void
+    public function test_docker_builds_the_images_and_the_commit_moves_after_the_journal_returns(): void
     {
         $this->installation();
 
@@ -182,8 +177,7 @@ final class UpdateScriptTest extends EngineTestCase
 
         $calls = array_slice($this->docker()->calls(), $before);
 
-        $this->assertContains(self::SAMPLE_COMPOSE_BUILD_WEB, $calls);
-        $this->assertNotContains(self::SAMPLE_COMPOSE_BUILD_APP, $calls);
+        $this->assertContains(self::SAMPLE_COMPOSE_BUILD, $calls);
         $this->assertSame($tip, $this->commitFile());
         $this->assertFileExists($this->folder().'/services/web/new.txt');
         $this->assertFileDoesNotExist($this->folder().'/services/web/old.txt');
@@ -213,6 +207,7 @@ final class UpdateScriptTest extends EngineTestCase
     public function test_a_release_whose_script_takes_no_update_over_is_installed_by_the_one_that_runs(): void
     {
         $this->installation();
+
         $this->repository()->write('update.sh', "#!/bin/sh\nexit 9\n");
 
         $tip = $this->publishWebChange();
@@ -238,9 +233,6 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
 
         $calls = array_slice($this->docker()->calls(), $before);
-
-        $this->assertNotContains(self::SAMPLE_COMPOSE_BUILD_APP, $calls);
-        $this->assertNotContains(self::SAMPLE_COMPOSE_BUILD_WEB, $calls);
 
         $dump = array_search('compose exec -T postgres pg_dump -U journal -d journal', $calls, true);
         $migrate = array_search(self::SAMPLE_COMPOSE_RUN_RM, $calls, true);
@@ -341,7 +333,9 @@ final class UpdateScriptTest extends EngineTestCase
 
     public function test_the_projects_folder_and_the_backups_stay_when_a_failed_update_restores_the_old_release(): void
     {
-        $this->installation('build-failed');
+        $this->installation();
+
+        $this->docker()->respondOnceFrom($this->recording('build-failed'), self::SAMPLE_COMPOSE_BUILD);
 
         mkdir($this->folder().'/projects/atlas', 0777, true);
 
@@ -359,9 +353,11 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertSame("kept\n", file_get_contents($this->folder().'/backups/projects/b1.tar.age'));
     }
 
-    public function test_a_failed_build_keeps_the_old_release_and_names_the_service(): void
+    public function test_a_failed_build_keeps_the_old_release_and_shows_what_docker_says(): void
     {
-        $this->installation('build-failed');
+        $this->installation();
+
+        $this->docker()->respondOnceFrom($this->recording('build-failed'), self::SAMPLE_COMPOSE_BUILD);
 
         $before = count($this->docker()->calls());
 
@@ -569,7 +565,7 @@ final class UpdateScriptTest extends EngineTestCase
     public static function cuts(): array
     {
         return [
-            'while the new files hold and an image builds' => [self::SAMPLE_COMPOSE_BUILD_WEB],
+            'while the new files hold and an image builds' => [self::SAMPLE_COMPOSE_BUILD],
             'while the database migrates' => [self::SAMPLE_COMPOSE_RUN_RM],
             'while the services restart' => [self::SAMPLE_COMPOSE_UP_D],
             'after the restart and before the new commit is written' => [self::SAMPLE_COMPOSE_EXEC_UP],

@@ -107,9 +107,12 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
 
         $this->assertSame(ProjectCheckoutStatus::Failed, $checkout->fresh()->status);
 
+        $expected = ProjectRefused::checkoutNotPrepared()->getMessage();
+        $actual = $project->getOperation($checkout->operation_id)->outcome->get();
+
         $this->assertSame(
-            ProjectRefused::checkoutNotPrepared()->getMessage(),
-            $project->getOperation($checkout->operation_id)->outcome->get(),
+            $expected,
+            $actual,
         );
     }
 
@@ -157,9 +160,12 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
         $this->assertSame(ProjectCheckoutStatus::Failed, $checkout->fresh()->status);
         $this->assertSame(StorageOperationStatus::Failed, $project->getOperation($checkout->operation_id)->status);
 
+        $expected = ProjectRefused::noGit()->getMessage();
+        $actual = $project->getOperation($checkout->operation_id)->outcome->get();
+
         $this->assertSame(
-            ProjectRefused::noGit()->getMessage(),
-            $project->getOperation($checkout->operation_id)->outcome->get(),
+            $expected,
+            $actual,
         );
     }
 
@@ -175,9 +181,12 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
 
         $this->runJob($project, $checkout);
 
+        $expected = ProjectRefused::emptyRepository()->getMessage();
+        $actual = $project->getOperation($checkout->operation_id)->outcome->get();
+
         $this->assertSame(
-            ProjectRefused::emptyRepository()->getMessage(),
-            $project->getOperation($checkout->operation_id)->outcome->get(),
+            $expected,
+            $actual,
         );
     }
 

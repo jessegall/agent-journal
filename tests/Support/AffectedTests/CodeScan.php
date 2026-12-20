@@ -111,12 +111,14 @@ final class CodeScan
             }
         }
 
+        $names = array_values(array_unique(array_map(
+            fn (Name\FullyQualified $name): string => $name->toString(),
+            $this->finder->findInstanceOf($statements, Name\FullyQualified::class),
+        )));
+
         return new FileSummary(
             declares: $declares,
-            names: array_values(array_unique(array_map(
-                fn (Name\FullyQualified $name): string => $name->toString(),
-                $this->finder->findInstanceOf($statements, Name\FullyQualified::class),
-            ))),
+            names: $names,
             serves: array_values(array_unique($serves)),
             links: $this->linksOf($statements),
             testMethods: $testMethods,

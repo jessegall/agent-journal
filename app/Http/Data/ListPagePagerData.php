@@ -7,6 +7,7 @@ namespace App\Http\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Str;
 use Spatie\LaravelData\Attributes\MapOutputName;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -46,14 +47,29 @@ final class ListPagePagerData extends JournalData
     public static function fromPaginator(LengthAwarePaginator $paginator): self
     {
         $lastPage = $paginator->lastPage();
+        $path = $paginator->path();
 
         return self::from([
             'page' => $paginator->currentPage(),
             'lastPage' => $lastPage,
-            'firstPageUrl' => $paginator->url(1),
-            'previousPageUrl' => $paginator->previousPageUrl(),
-            'nextPageUrl' => $paginator->nextPageUrl(),
-            'lastPageUrl' => $paginator->url($lastPage),
+            'firstPageUrl' => self::linkOf($paginator->url(1), $path),
+            'previousPageUrl' => self::linkOf($paginator->previousPageUrl(), $path),
+            'nextPageUrl' => self::linkOf($paginator->nextPageUrl(), $path),
+            'lastPageUrl' => self::linkOf($paginator->url($lastPage), $path),
         ]);
+    }
+
+    /**
+     * The address as a link of its query alone, which stays on the page that shows the list, also when another page read
+     * it; none for a page that is not there.
+     *
+     * @param  string|null  $url
+     * @param  string|null  $path
+     * @return Option<string>
+     */
+    private static function linkOf(string|null $url, string|null $path): Option
+    {
+        return Option::fromValue($url)
+            ->map(static fn (string $address): string => Str::after($address, (string) $path));
     }
 }

@@ -142,7 +142,9 @@ final readonly class VueTree
         }
 
         foreach ($files === [] ? self::FOLDERS : [] as $folder) {
-            array_push($files, ...$tree->textFilesUnder("{$tree->root()}/{$folder}", ['*.vue']));
+            $textFilesUnder = $tree->textFilesUnder("{$tree->root()}/{$folder}", ['*.vue']);
+
+            array_push($files, ...$textFilesUnder);
         }
 
         return $files;

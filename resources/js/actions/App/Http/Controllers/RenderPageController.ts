@@ -161,6 +161,104 @@ RenderPageController4b87d2df7e3aa853f6720faea796e36c.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/system-log'
+*/
+const RenderPageController8c02eb9d7fced3c59deb128a7b36e1d5 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController8c02eb9d7fced3c59deb128a7b36e1d5.url(options),
+    method: 'get',
+})
+
+RenderPageController8c02eb9d7fced3c59deb128a7b36e1d5.definition = {
+    methods: ["get","head"],
+    url: '/settings/system-log',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/system-log'
+*/
+RenderPageController8c02eb9d7fced3c59deb128a7b36e1d5.url = (options?: RouteQueryOptions) => {
+    return RenderPageController8c02eb9d7fced3c59deb128a7b36e1d5.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/system-log'
+*/
+RenderPageController8c02eb9d7fced3c59deb128a7b36e1d5.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController8c02eb9d7fced3c59deb128a7b36e1d5.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/system-log'
+*/
+RenderPageController8c02eb9d7fced3c59deb128a7b36e1d5.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController8c02eb9d7fced3c59deb128a7b36e1d5.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/system-log/{entry}'
+*/
+const RenderPageControllere5c4a42a4ff557ad93de7db9e3a49c10 = (args: { entry: string | number } | [entry: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllere5c4a42a4ff557ad93de7db9e3a49c10.url(args, options),
+    method: 'get',
+})
+
+RenderPageControllere5c4a42a4ff557ad93de7db9e3a49c10.definition = {
+    methods: ["get","head"],
+    url: '/settings/system-log/{entry}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/system-log/{entry}'
+*/
+RenderPageControllere5c4a42a4ff557ad93de7db9e3a49c10.url = (args: { entry: string | number } | [entry: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { entry: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            entry: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        entry: args.entry,
+    }
+
+    return RenderPageControllere5c4a42a4ff557ad93de7db9e3a49c10.definition.url
+            .replace('{entry}', parsedArgs.entry.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/system-log/{entry}'
+*/
+RenderPageControllere5c4a42a4ff557ad93de7db9e3a49c10.get = (args: { entry: string | number } | [entry: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllere5c4a42a4ff557ad93de7db9e3a49c10.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/system-log/{entry}'
+*/
+RenderPageControllere5c4a42a4ff557ad93de7db9e3a49c10.head = (args: { entry: string | number } | [entry: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageControllere5c4a42a4ff557ad93de7db9e3a49c10.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/settings/request-log'
 */
 const RenderPageController0b380b80ad0d3f1c79b61e65696d86b1 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -5855,6 +5953,8 @@ const RenderPageController = {
     '/login/code': RenderPageController9e779959ab583f8eda7eff35e243b367,
     '/login/backup-code': RenderPageController4793e5c19dcb25941f3eaebdd0a9b6ff,
     '/settings': RenderPageController4b87d2df7e3aa853f6720faea796e36c,
+    '/settings/system-log': RenderPageController8c02eb9d7fced3c59deb128a7b36e1d5,
+    '/settings/system-log/{entry}': RenderPageControllere5c4a42a4ff557ad93de7db9e3a49c10,
     '/settings/request-log': RenderPageController0b380b80ad0d3f1c79b61e65696d86b1,
     '/settings/request-log/{entry}': RenderPageController3fa30e93ad0a85c50e59bf564ea65607,
     '/settings/services': RenderPageController576b9eb552441ad33548067b8fe839f1,

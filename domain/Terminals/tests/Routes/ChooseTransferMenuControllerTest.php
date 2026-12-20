@@ -52,10 +52,12 @@ final class ChooseTransferMenuControllerTest extends EngineTestCase
             'values' => ['history' => 'no'],
         ])->assertSuccessful();
 
+        $actual = $project->fresh()->getTransfer($transfer->id)->chosenPaths();
+
         $this->assertEqualsCanonicalizing([
             'README',
             'notes.md',
-        ], $project->fresh()->getTransfer($transfer->id)->chosenPaths());
+        ], $actual);
     }
 
     public function test_the_git_history_goes_along_only_once_it_is_chosen(): void

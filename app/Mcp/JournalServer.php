@@ -6,6 +6,7 @@ namespace App\Mcp;
 
 use App\Mcp\Tools\CreateLinkTool;
 use App\Mcp\Tools\DeleteLinkTool;
+use App\Mcp\Tools\IndexSystemLogTool;
 use App\Mcp\Tools\LearnShellClassificationTool;
 use App\Mcp\Tools\ReadProcessTool;
 use App\Mcp\Tools\ResetSettingTool;
@@ -34,6 +35,7 @@ final class JournalServer extends Server
         LearnShellClassificationTool::class,
         DeleteLinkTool::class,
         SearchTool::class,
+        IndexSystemLogTool::class,
         UpdateSettingTool::class,
         ResetSettingTool::class,
         StartProcessTool::class,

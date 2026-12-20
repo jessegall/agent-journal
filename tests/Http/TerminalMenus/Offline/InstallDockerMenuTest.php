@@ -27,10 +27,14 @@ final class InstallDockerMenuTest extends EngineTestCase
 
         $this->assertSame(['header', 'text', 'list', 'keys'], $this->typesOf($sections));
 
-        $this->assertSame($this->selectionsOf([
+        $expected = $this->selectionsOf([
             MenuAction::installDocker(),
             MenuAction::showDockerGuide(),
-        ]), array_map($this->selectionOf(...), $sections[2]->items));
+        ]);
+
+        $actual = array_map($this->selectionOf(...), $sections[2]->items);
+
+        $this->assertSame($expected, $actual);
 
         $this->assertEquals(Menu::keys([MenuAction::move(), MenuAction::choose(), MenuAction::quit()]), $sections[3]);
     }

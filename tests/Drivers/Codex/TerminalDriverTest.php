@@ -181,10 +181,12 @@ final class TerminalDriverTest extends EngineTestCase
 
         $machine = Account::query()->findOrFail($this->accountId());
         $held = Account::query()->findOrFail($this->codexAccount('Work'));
+        $expected = $machine->provider->terminalDriver();
+        $actual = TerminalDriver::driverOn($machine->asResource())->get();
 
         $this->assertSame(
-            $machine->provider->terminalDriver(),
-            TerminalDriver::driverOn($machine->asResource())->get(),
+            $expected,
+            $actual,
         );
 
         $this->assertTrue(TerminalDriver::driverOn($held->asResource())->isEmpty());

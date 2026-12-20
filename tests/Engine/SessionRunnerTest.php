@@ -74,11 +74,13 @@ final class SessionRunnerTest extends EngineTestCase
     {
         $recording = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl'));
 
-        $this->app->instance(DriverLauncher::class, $this->launcherRefusingStops($recording, [
+        $launcherRefusingStops = $this->launcherRefusingStops($recording, [
             self::REFUSED_STOP_TEXT,
             self::REFUSED_STOP_TEXT,
             '',
-        ]));
+        ]);
+
+        $this->app->instance(DriverLauncher::class, $launcherRefusingStops);
 
         $settings = new SessionSettings(StreamJsonDriver::class, $this->accountId(), Model::Haiku, Effort::Low, WorkingFolderReader::SCRATCH_FOLDER, 'chat');
 

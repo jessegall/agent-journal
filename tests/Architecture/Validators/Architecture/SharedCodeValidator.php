@@ -58,6 +58,7 @@ final readonly class SharedCodeValidator extends CodeValidator
         'creationForms',
         'commands',
         'extensions',
+        'screens',
         'tests',
         'paths',
     ];
@@ -77,7 +78,7 @@ final readonly class SharedCodeValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'shared-code:2';
+        return 'shared-code:3';
     }
 
     /**

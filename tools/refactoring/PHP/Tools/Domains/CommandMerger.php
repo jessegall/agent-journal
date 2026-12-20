@@ -518,10 +518,12 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
             #[Override]
             public function fixtures(): array
             {
+                $tool = CommandMerger::fromArguments([self::RETIRED.' | '.self::REPLACEMENT.' | {ticketId}, true']);
+
                 return [
                     new ToolFixtureCase(
                         'a retired command is built as its replacement from the template and its type follows',
-                        CommandMerger::fromArguments([self::RETIRED.' | '.self::REPLACEMENT.' | {ticketId}, true']),
+                        $tool,
                         ['tests/Fixtures/RefactorTools/MergeCommands/Desk.php'],
                     ),
                     new ToolFixtureCase(

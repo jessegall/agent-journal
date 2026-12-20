@@ -90,12 +90,13 @@ final class DriverRunStoreTest extends EngineTestCase
         ]);
 
         $calls = $this->runs()->toolCallsOfTypes('inbox:chat', [ToolType::Read]);
+        $actual = array_map(static fn (DriverRunToolCall $call): bool => $call->output->isDefined(), $calls);
 
         $this->assertSame([
             false,
             false,
             true,
-        ], array_map(static fn (DriverRunToolCall $call): bool => $call->output->isDefined(), $calls));
+        ], $actual);
     }
 
     public function test_a_stopping_run_is_no_longer_active(): void
@@ -126,10 +127,12 @@ final class DriverRunStoreTest extends EngineTestCase
 
         $this->assertSame([1, 2, 3], array_map(static fn ($call): int => $call->number, $all));
 
+        $actual = array_map(static fn ($call): string => $call->event, $afterFirst);
+
         $this->assertSame([
             'UserPromptSubmit',
             'Stop',
-        ], array_map(static fn ($call): string => $call->event, $afterFirst));
+        ], $actual);
 
         $this->assertSame([], $log->callsAfter('token', 3));
     }

@@ -129,7 +129,7 @@ final class ToolkitsIndexPageTest extends EngineTestCase
         $this->assertSame('data-work', $review['key']);
         $this->assertNull($review['problem']);
 
-        $this->assertSame(['python', 'python3', 'pip', 'pip3', 'rg'], collect($review['commands'])->sortBy(
+        $actual = collect($review['commands'])->sortBy(
             static fn (string $command): int|false => array_search($command, [
                 'python',
                 'python3',
@@ -137,7 +137,9 @@ final class ToolkitsIndexPageTest extends EngineTestCase
                 'pip3',
                 'rg',
             ], true),
-        )->values()->all());
+        )->values()->all();
+
+        $this->assertSame(['python', 'python3', 'pip', 'pip3', 'rg'], $actual);
 
         $this->post(ReaderActionAddress::withoutRecord(CreateToolkitEntryCommand::class), [
             'name' => 'Data work',

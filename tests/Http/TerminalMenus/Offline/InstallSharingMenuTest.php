@@ -19,12 +19,16 @@ final class InstallSharingMenuTest extends EngineTestCase
 
         $this->assertSame('install-sharing', $response->key);
 
+        $expected = [
+            ['private', MenuAction::setValue('bridge', 'off')->selection()],
+            ['shared', MenuAction::setValue('bridge', 'on')->selection()],
+        ];
+
+        $actual = array_map(static fn ($item): array => [$item->key, $item->onSelect], $list->items);
+
         $this->assertSame(
-            [
-                ['private', MenuAction::setValue('bridge', 'off')->selection()],
-                ['shared', MenuAction::setValue('bridge', 'on')->selection()],
-            ],
-            array_map(static fn ($item): array => [$item->key, $item->onSelect], $list->items),
+            $expected,
+            $actual,
         );
     }
 }

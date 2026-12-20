@@ -66,9 +66,11 @@ final class DockerDriverLauncherTest extends EngineTestCase
         $this->assertCount(1, $docker->builtImages);
         $this->assertStringStartsWith('journal-image:', $docker->builtImages[0]->name());
 
+        $haystack = (string) file_get_contents($docker->builtImages[0]->dockerfile());
+
         $this->assertStringContainsString(
             '@anthropic-ai/claude-code',
-            (string) file_get_contents($docker->builtImages[0]->dockerfile()),
+            $haystack,
         );
 
         $this->assertCount(1, $docker->startedContainers);

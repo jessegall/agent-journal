@@ -1,0 +1,100 @@
+<script setup lang="ts">
+import { router } from "@inertiajs/vue3";
+import { computed, ref } from "vue";
+import DataTable from "@components/display/DataTable.vue";
+import type { DataTableColumn } from "@components/display/DataTable.vue";
+import SearchField from "@components/form/SearchField.vue";
+import FilterMenu from "@components/list/FilterMenu.vue";
+import QuietLine from "@components/list/QuietLine.vue";
+import SystemLogCell from "./SystemLogCell.vue";
+import type { SystemLogData, SystemLogItemData } from "@/generated/types/core";
+
+/**
+ * The System log section: what the journal logged, the newest first, with a search and a filter on severity above it; a
+ * row opens its details in the panel beside the log.
+ */
+
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    systemLog: SystemLogData;
+}>();
+
+defineOptions({
+    inheritAttrs: false,
+});
+
+const SEARCH_DELAY = 300;
+
+// ----------[ State ]----------
+
+const words = ref(props.systemLog.filters.search?.words ?? "");
+
+// ----------[ Computed ]----------
+
+const columns = computed<DataTableColumn[]>(() => [
+    { key: "severity", label: props.systemLog.severityLabel },
+    { key: "message", label: props.systemLog.messageLabel },
+    { key: "times", label: props.systemLog.timesLabel, isNumeric: true },
+    { key: "time", label: props.systemLog.timeLabel },
+]);
+
+// ----------[ Methods ]----------
+
+function keyOf(item: SystemLogItemData): string {
+    return item.id;
+}
+
+function hrefOf(item: SystemLogItemData): string {
+    return item.href;
+}
+
+function isOpen(item: SystemLogItemData): boolean {
+    return item.isOpen;
+}
+
+function search(searched: string): void {
+    const field = props.systemLog.filters.search;
+
+    if (!field) return;
+
+    router.get(
+        field.href,
+        { [field.parameter]: searched || undefined },
+        { preserveState: true, preserveScroll: true, replace: true, only: ["systemLog"] },
+    );
+}
+</script>
+
+<template>
+    <section data-system-log>
+        <div class="flex items-center gap-2 px-8 py-2.5">
+            <SearchField
+                v-model="words"
+                inset
+                :label="systemLog.filters.search?.label ?? ''"
+                :search-delay="SEARCH_DELAY"
+                class="max-w-90 min-w-0 flex-1"
+                data-system-log-search
+                @search="search"
+            />
+            <FilterMenu :filters="systemLog.filters" :only="['systemLog']" />
+        </div>
+        <template v-if="systemLog.items.length > 0">
+            <DataTable
+                :columns="columns"
+                :items="systemLog.items"
+                :item-key="keyOf"
+                :item-href="hrefOf"
+                :is-open="isOpen"
+            >
+                <template #cell="{ column, item }">
+                    <SystemLogCell :column="column.key" :item="item" />
+                </template>
+            </DataTable>
+        </template>
+        <template v-else>
+            <QuietLine :icon="null" :text="systemLog.emptyText" />
+        </template>
+    </section>
+</template>

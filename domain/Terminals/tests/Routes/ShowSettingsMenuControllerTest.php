@@ -30,12 +30,14 @@ final class ShowSettingsMenuControllerTest extends EngineTestCase
 
         $this->assertSame('settings', $settings->json('key'));
 
+        $actual = array_column($settings->json('sections.1.items'), 'key');
+
         $this->assertSame([
             'account',
             'model',
             'effort',
             'wake',
-        ], array_column($settings->json('sections.1.items'), 'key'));
+        ], $actual);
 
         $this->assertSame('gpt-6-luna', $settings->json('values.model'));
     }

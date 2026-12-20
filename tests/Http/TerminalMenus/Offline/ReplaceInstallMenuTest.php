@@ -25,19 +25,24 @@ final class ReplaceInstallMenuTest extends EngineTestCase
 
         $this->assertSame('confirm', $confirm->type);
 
+        $expected = [['keep', MenuAction::cancel()->selection()], ['replace', MenuAction::goOn()->selection()]];
+        $actual = array_map(static fn ($item): array => [$item->key, $item->onSelect], $confirm->items);
+
         $this->assertSame(
-            [['keep', MenuAction::cancel()->selection()], ['replace', MenuAction::goOn()->selection()]],
-            array_map(static fn ($item): array => [$item->key, $item->onSelect], $confirm->items),
+            $expected,
+            $actual,
         );
     }
 
     public function test_the_keys_choose_move_on_and_cancel(): void
     {
         $keys = $this->app->make(ReplaceInstallMenu::class)->toMenuResponse()->sections[2];
+        $expected = [MenuAction::choose()->selection(), MenuAction::next()->selection(), MenuAction::cancel()->selection()];
+        $actual = array_map(static fn ($key): array => $key->onSelect, $keys->keys);
 
         $this->assertSame(
-            [MenuAction::choose()->selection(), MenuAction::next()->selection(), MenuAction::cancel()->selection()],
-            array_map(static fn ($key): array => $key->onSelect, $keys->keys),
+            $expected,
+            $actual,
         );
     }
 }

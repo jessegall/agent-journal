@@ -39,10 +39,11 @@ final class ShowConnectScriptControllerTest extends EngineTestCase
         $code = $this->codeOf($account->id);
 
         $address = config('app.url')."/github/{$code}";
+        $actual = IntegrationAccount::query()->findOrFail($account->id)->connect_command->get();
 
         $this->assertSame(
             "curl -fsSL \"{$address}\" | sh",
-            IntegrationAccount::query()->findOrFail($account->id)->connect_command->get(),
+            $actual,
         );
     }
 

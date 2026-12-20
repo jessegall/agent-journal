@@ -634,12 +634,7 @@ final class TreeValueTypeReader
      */
     private function returnedTypeOf(string $className, string $methodName, \Closure $read): string|null
     {
-        $isValueMethod = $methodName === DataTypeBridge::VALUE_METHOD && DataTypeBridge::isValueClass(
-            $className,
-            $this->types,
-        );
-
-        if ($isValueMethod) {
+        if ($this->isValueMethod($className, $methodName)) {
             return $className;
         }
 
@@ -661,6 +656,21 @@ final class TreeValueTypeReader
         }
 
         return null;
+    }
+
+    /**
+     * Whether it is value method.
+     *
+     * @param  string  $className
+     * @param  string  $methodName
+     * @return bool
+     */
+    private function isValueMethod(string $className, string $methodName): bool
+    {
+        return $methodName === DataTypeBridge::VALUE_METHOD && DataTypeBridge::isValueClass(
+            $className,
+            $this->types,
+        );
     }
 
     /**

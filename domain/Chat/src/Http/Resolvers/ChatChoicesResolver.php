@@ -109,7 +109,7 @@ final readonly class ChatChoicesResolver implements PageResolver
      */
     private function defaultGroups(Collection $opened, InboxFilters $everyChat): array
     {
-        $openedIds = $opened->pluck('id')->all();
+        $openedIds = self::idsOf($opened);
         $recent = $this->inboxes->findMany($everyChat->except($openedIds, $this->request->recordId())->limit(self::RECENT_LIMIT))->values();
         $choices = $this->choicesOf($opened->concat($recent)->values());
 
@@ -124,6 +124,17 @@ final readonly class ChatChoicesResolver implements PageResolver
         ];
 
         return array_values(array_filter($groups, static fn (ChatChoiceGroupData $group): bool => $group->items !== []));
+    }
+
+    /**
+     * The ids of the inboxes, in their order.
+     *
+     * @param  Collection<int, InboxContract>  $inboxes
+     * @return list<string>
+     */
+    private static function idsOf(Collection $inboxes): array
+    {
+        return $inboxes->map(static fn (InboxContract $inbox): string => $inbox->id)->values()->all();
     }
 
     /**
@@ -159,7 +170,7 @@ final readonly class ChatChoicesResolver implements PageResolver
     private function choicesOf(Collection $inboxes): array
     {
         $marks = $this->agentMarks->marksOf($inboxes);
-        $waitingIds = DockItem::query()->waitingInAny($inboxes->pluck('id')->all())->pluck('inbox_id')->all();
+        $waitingIds = DockItem::query()->waitingInAny(self::idsOf($inboxes))->pluck('inbox_id')->all();
         $choices = [];
 
         foreach ($inboxes as $inbox) {

@@ -6,6 +6,7 @@ namespace App\Engine\RequestLog\Resources;
 
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
+use App\Engine\Options\Option;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -24,6 +25,10 @@ final class RequestLogEntryResource extends JournalResource
      * @param  int  $status
      * @param  int  $durationMs
      * @param  Carbon  $createdAt
+     * @param  Option<string>  $requestHeaders
+     * @param  Option<string>  $requestBody
+     * @param  Option<string>  $responseHeaders
+     * @param  Option<string>  $responseBody
      */
     public function __construct(
         public readonly string $id,
@@ -32,5 +37,9 @@ final class RequestLogEntryResource extends JournalResource
         public readonly int $status,
         public readonly int $durationMs,
         public readonly Carbon $createdAt,
+        public readonly Option $requestHeaders,
+        public readonly Option $requestBody,
+        public readonly Option $responseHeaders,
+        public readonly Option $responseBody,
     ) {}
 }

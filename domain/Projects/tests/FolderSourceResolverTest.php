@@ -27,9 +27,11 @@ final class FolderSourceResolverTest extends EngineTestCase
 
         config(['projects.host_folders' => false]);
 
+        $actual = $this->app->make(FolderSourceResolver::class)->sourceOf($volume->asResource());
+
         $this->assertSame(
             $volume->location,
-            $this->app->make(FolderSourceResolver::class)->sourceOf($volume->asResource()),
+            $actual,
         );
     }
 
@@ -57,10 +59,11 @@ final class FolderSourceResolverTest extends EngineTestCase
         Bus::fake([InspectFolder::class]);
 
         $folder = $this->projectIn('/projects/atlas')->getFolderStorage();
+        $actual = $this->app->make(FolderSourceResolver::class)->sourceOf($folder->asResource());
 
         $this->assertSame(
             '/projects/atlas',
-            $this->app->make(FolderSourceResolver::class)->sourceOf($folder->asResource()),
+            $actual,
         );
     }
 }

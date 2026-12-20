@@ -36,13 +36,14 @@ final class CodexPatchWatcherTest extends EngineTestCase
         $call = new HookCall('PostToolUse', ['tool_input' => ['command' => $patch]], ToolType::Write, toolName: new Some('apply_patch'), shellCall: None::create(), toolSummary: None::create());
 
         $changes = new CodexPatchWatcher()->changesOf($call);
+        $actual = array_map(fn ($change) => $change->path, $changes);
 
         $this->assertSame([
             'notes.md',
             'fresh.md',
             'moved.md',
             'gone.md',
-        ], array_map(fn ($change) => $change->path, $changes));
+        ], $actual);
 
         $this->assertSame([1, 1], [$changes[0]->added, $changes[0]->removed]);
         $this->assertSame(FileChangeType::Create, $changes[1]->type);

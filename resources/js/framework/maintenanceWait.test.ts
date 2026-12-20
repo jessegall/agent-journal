@@ -14,9 +14,10 @@ vi.mock("@inertiajs/vue3", () => ({
     http: { onRequest: () => undefined },
 }));
 
-const { maintenanceWait } = await import("./maintenanceWait");
+const { MaintenanceWaitMiddleware } = await import("./maintenanceWait");
+const { useRouterMiddleware } = await import("./routerMiddleware");
 
-maintenanceWait.watch();
+useRouterMiddleware([new MaintenanceWaitMiddleware()]);
 
 const SAVE = { id: "v1", url: "/notes", method: "post", data: { body: "Hi" }, only: [], except: [], headers: {} };
 

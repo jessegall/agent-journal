@@ -120,10 +120,12 @@ final class MethodRemover extends RefactorTool implements ArgumentReceiver, Fail
      */
     private static function remove(TreeFile $file, ClassLike $declaration, string $method): void
     {
-        $declaration->stmts = array_values(array_filter(
+        $stmts = array_filter(
             $declaration->stmts,
             static fn ($member): bool => ! $member instanceof ClassMethod || $member->name->toString() !== $method,
-        ));
+        );
+
+        $declaration->stmts = array_values($stmts);
 
         $file->markChanged();
     }

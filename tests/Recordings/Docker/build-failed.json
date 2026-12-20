@@ -2,8 +2,7 @@
   {
     "arguments": [
       "compose",
-      "build",
-      "web"
+      "build"
     ],
     "output": "",
     "error": "#1 [web internal] load build definition from Dockerfile\n#1 DONE 0.0s\n\n#2 [web 2/2] RUN exit 1\n#2 ERROR: process \"/bin/sh -c exit 1\" did not complete successfully: exit code: 1\n\nfailed to solve: process \"/bin/sh -c exit 1\" did not complete successfully: exit code: 1\n",

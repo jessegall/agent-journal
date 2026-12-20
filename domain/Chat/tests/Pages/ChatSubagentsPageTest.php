@@ -63,10 +63,12 @@ final class ChatSubagentsPageTest extends EngineTestCase
             ->has('items.items', 25)
             ->where('items.pager.lastPage', 2));
 
-        $this->get(route('chats.subagents', [
+        $uri = route('chats.subagents', [
             'inbox' => $chatId,
             'page' => 2,
-        ]))->assertInertia(fn (AssertableInertia $page) => $page
+        ]);
+
+        $this->get($uri)->assertInertia(fn (AssertableInertia $page) => $page
             ->has('items.items', 1));
     }
 

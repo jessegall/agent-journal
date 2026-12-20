@@ -41,9 +41,11 @@ final class InspectFolderTest extends EngineTestCase
         $this->assertSame('2049:131072', $storage->identity->get());
         $this->assertTrue($this->docker->startedContainers[0]->mounts[0]->isReadOnly);
 
+        $actual = $this->docker->startedContainers[0]->environment->valueOf('SHOWN_FOLDER')->get();
+
         $this->assertSame(
             '/projects/atlas',
-            $this->docker->startedContainers[0]->environment->valueOf('SHOWN_FOLDER')->get(),
+            $actual,
         );
     }
 

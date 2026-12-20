@@ -3,12 +3,14 @@ import type { DefineComponent } from "vue";
 import { echoLive } from "@inertiajs/core/echo";
 import { journalEcho } from "@shared/echo";
 import { resolvePage } from "@/framework/pages";
-import { ignoreMissingReloads } from "@/framework/missingPages";
+import { KeptPropsMiddleware } from "@/framework/keptProps";
+import { MissingReloadMiddleware } from "@/framework/missingPages";
+import { useRouterMiddleware } from "@/framework/routerMiddleware";
 import { markLiveReloadsAutomatic } from "@shared/automaticRequests";
-import { watchRequestBursts } from "@/framework/requestBursts";
+import { RequestBurstMiddleware } from "@/framework/requestBursts";
 import { watchBrowserErrors } from "@/framework/browserErrors";
 import { pressedControlRegistry } from "@/framework/pressedControls";
-import { maintenanceWait } from "@/framework/maintenanceWait";
+import { MaintenanceWaitMiddleware } from "@/framework/maintenanceWait";
 import { versionReloader } from "@/framework/versionReloader";
 import AppSidebarLayout from "@layouts/AppSidebarLayout.vue";
 
@@ -19,13 +21,21 @@ const browserErrors = watchBrowserErrors(window, import.meta.url, import.meta.en
 
 import.meta.hot?.dispose(browserErrors.stop);
 
-if (import.meta.env.DEV) watchRequestBursts();
-
-ignoreMissingReloads();
 markLiveReloadsAutomatic();
-pressedControlRegistry.watch();
-maintenanceWait.watch();
-versionReloader.watch();
+pressedControlRegistry.watchPresses();
+versionReloader.watchTyping();
+
+const developmentMiddleware = import.meta.env.DEV ? [new RequestBurstMiddleware()] : [];
+
+// Everything that changes how Inertia's router works, each a small class of its own.
+useRouterMiddleware([
+    new KeptPropsMiddleware(() => journalEcho().connectionStatus() === "connected"),
+    new MissingReloadMiddleware(),
+    new MaintenanceWaitMiddleware(),
+    versionReloader,
+    pressedControlRegistry,
+    ...developmentMiddleware,
+]);
 
 function layoutOf(name: string): DefineComponent | null {
     if (PAGE_PREFIXES_WITHOUT_FRAME.some((prefix) => name.startsWith(prefix))) return null;

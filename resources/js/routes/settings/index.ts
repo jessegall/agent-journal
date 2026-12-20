@@ -1,4 +1,5 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
+import systemLog956ac2 from './system-log'
 import requestLog127614 from './request-log'
 import services11ad26 from './services'
 import domains from './domains'
@@ -129,6 +130,46 @@ reset.url = (args: { setting: string | number } | [setting: string | number ] | 
 reset.post = (args: { setting: string | number } | [setting: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: reset.url(args, options),
     method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/system-log'
+*/
+export const systemLog = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: systemLog.url(options),
+    method: 'get',
+})
+
+systemLog.definition = {
+    methods: ["get","head"],
+    url: '/settings/system-log',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/system-log'
+*/
+systemLog.url = (options?: RouteQueryOptions) => {
+    return systemLog.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/system-log'
+*/
+systemLog.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: systemLog.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/system-log'
+*/
+systemLog.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: systemLog.url(options),
+    method: 'head',
 })
 
 /**
@@ -270,6 +311,7 @@ store.head = (args: { domain: string | number } | [domain: string | number ] | s
 })
 
 const settings = {
+    systemLog: Object.assign(systemLog, systemLog956ac2),
     requestLog: Object.assign(requestLog, requestLog127614),
     services: Object.assign(services, services11ad26),
     domains: Object.assign(domains, domains),

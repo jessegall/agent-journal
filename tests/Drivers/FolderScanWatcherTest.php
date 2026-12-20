@@ -74,12 +74,13 @@ final class FolderScanWatcherTest extends EngineTestCase
         $report = $this->scan(0);
 
         $changes = collect($report['changes'])->keyBy('path');
+        $actual = collect($changes['src/notes.md'])->only('type', 'added', 'removed')->all();
 
         $this->assertSame([
             'type' => 'update',
             'added' => 1,
             'removed' => 1,
-        ], collect($changes['src/notes.md'])->only('type', 'added', 'removed')->all());
+        ], $actual);
 
         $this->assertContains([
             'type' => 'del',

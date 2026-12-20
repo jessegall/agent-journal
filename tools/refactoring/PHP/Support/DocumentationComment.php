@@ -127,10 +127,12 @@ final class DocumentationComment
         /** @var PhpDocNode $changed */
         [$changed] = $traverser->traverse([$original]);
 
-        $kept = array_values(array_filter(
+        $children = array_filter(
             $changed->children,
             static fn (PhpDocChildNode $child): bool => ! self::isTagNamed($child, $name),
-        ));
+        );
+
+        $kept = array_values($children);
 
         $last = $kept === [] ? null : $kept[array_key_last($kept)];
 

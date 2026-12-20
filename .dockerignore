@@ -1,36 +1,29 @@
-.git
-.env
-.journal
-.agents
-.claude
-node_modules
-vendor
-frankenphp
-# Everything a running journal writes under storage changes between builds; the image keeps only its folder
-# skeleton, which git holds as .gitignore files.
-storage/**
-!storage/**/.gitignore
+# An image holds only what is named here: the journal's code and what its frontend is built from. Everything else, such as
+# tests, documents, tools and the guidelines, is never part of one, so a change of it renews no image. Name each file and
+# folder in full: with a pattern Docker reads every folder of an installation, its projects and backups included.
+*
+!.docker
+!app
+!artisan
+!bootstrap
+!composer.json
+!composer.lock
+!config
+!database
+!domain
+!lang
+!package.json
+!package-lock.json
+!public
+!resources
+!routes
+!tsconfig.json
+!tsconfig.paths.json
+!vite.config.ts
+!vite.quiet-reloads.ts
+domain/*/tests
+domain/Core/*/tests
+**/*.test.ts
 public/build
 public/build-sharing
 public/hot
-corpus
-tools/shell-oracle/bin
-# The saved agent and runner images (build.sh): loaded into the agent daemon, never part of another image.
-images
-project-checkouts
-# Build and browser-test output, rewritten by every local build or run and never part of an image.
-.build
-.playwright-mcp
-# Documents, tests and the tools no image runs are never part of an image, so a push of only those rebuilds nothing.
-designs
-docs
-tests
-domain/*/tests
-tools/checks
-tools/code-style
-tools/container-run
-tools/container-run.sh
-tools/design-compare
-tools/processes
-tools/refactoring
-tools/shell-oracle

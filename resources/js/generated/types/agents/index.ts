@@ -9,6 +9,7 @@ readonly accountLimits: AccountLimitsData | null,
 readonly models: string,
 readonly weeklyTokens: string,
 readonly contextMenu: MenuReferenceData | null,
+readonly renameUrl: string,
 };
 export type AccountProviderChoiceData = {
 readonly value: string,
@@ -317,6 +318,9 @@ readonly occurrence: string,
 readonly sequence: number,
 readonly status: NativeStatus,
 readonly sessionDigest: string,
+};
+export type RenameAccountMenuActionData = {
+type: string,
 };
 export type StartAgentWaitData = {
 readonly command: string,

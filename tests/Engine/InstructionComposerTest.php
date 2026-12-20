@@ -116,10 +116,12 @@ final class InstructionComposerTest extends EngineTestCase
     {
         $agent = $this->agentOn(StreamJsonDriver::class);
         $docker = $this->agentsDocker();
+        $needle = self::heading('CLAUDE.md');
+        $haystack = $this->app->make(InstructionComposer::class)->textFor($agent);
 
         $this->assertStringNotContainsString(
-            self::heading('CLAUDE.md'),
-            $this->app->make(InstructionComposer::class)->textFor($agent),
+            $needle,
+            $haystack,
         );
 
         $this->assertSame([], $docker->startedContainers);

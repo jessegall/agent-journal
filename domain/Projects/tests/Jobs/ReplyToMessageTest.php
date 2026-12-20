@@ -48,9 +48,11 @@ final class ReplyToMessageTest extends EngineTestCase
 
         $this->assertSame([], $this->bodiesWrittenBy($inbox->id, $agentActor->actorId()));
 
+        $actual = $inboxes->messageHeaders(MessageFilters::inInbox($inbox->id)->unreadBy($agentActor))->keys()->all();
+
         $this->assertSame(
             [$message->id],
-            $inboxes->messageHeaders(MessageFilters::inInbox($inbox->id)->unreadBy($agentActor))->keys()->all(),
+            $actual,
         );
 
         $this->assertDatabaseMissing('agent_sessions', ['actor_id' => $agentActor->actorId()]);
@@ -75,9 +77,11 @@ final class ReplyToMessageTest extends EngineTestCase
 
         $this->assertCount(1, $this->messagesIn($inbox->id));
 
+        $actual = $inboxes->messageHeaders(MessageFilters::inInbox($inbox->id)->unreadBy($agentActor))->keys()->all();
+
         $this->assertSame(
             [$message->id],
-            $inboxes->messageHeaders(MessageFilters::inInbox($inbox->id)->unreadBy($agentActor))->keys()->all(),
+            $actual,
         );
     }
 
@@ -121,9 +125,12 @@ final class ReplyToMessageTest extends EngineTestCase
 
         $inboxes->send($inbox->id, 'Run the tests');
 
+        $expected = [ProjectRefused::emptyRepository()->getMessage()];
+        $actual = $this->bodiesWrittenBy($inbox->id, $agentActor->actorId());
+
         $this->assertSame(
-            [ProjectRefused::emptyRepository()->getMessage()],
-            $this->bodiesWrittenBy($inbox->id, $agentActor->actorId()),
+            $expected,
+            $actual,
         );
 
         $this->assertSame(ProjectCheckoutStatus::Preparing, $checkout->fresh()->status);

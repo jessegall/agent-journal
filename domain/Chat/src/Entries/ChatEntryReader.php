@@ -90,13 +90,13 @@ final readonly class ChatEntryReader
      */
     private function messagesOf(InboxContract $inbox, ChatEntryPage $page, Actor $viewer): Collection
     {
-        $shown = MessageFilters::inInbox($inbox->id)
+        $filters = MessageFilters::inInbox($inbox->id)
             ->only($page->messageIds())
             ->withQuoteAndFiles()
             ->withReactions()
             ->withDelivery($viewer);
 
-        return $this->inboxes->findMessages($shown);
+        return $this->inboxes->findMessages($filters);
     }
 
     /**

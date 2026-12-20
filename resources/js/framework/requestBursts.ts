@@ -1,5 +1,5 @@
 import type { PendingVisit } from "@inertiajs/core";
-import { router } from "@inertiajs/vue3";
+import type { RouterHandlers, RouterMiddleware } from "./routerMiddleware";
 
 /**
  * How close together the same request must start again to count as a repeat; different requests may start together.
@@ -43,20 +43,18 @@ export class RequestBurstGuard {
 /**
  * In development, throws a RequestBurst in the console naming each request of a burst; every request still goes on.
  */
-export function watchRequestBursts(): void {
-    const bursts = new RequestBurstGuard(throwInConsole);
+export class RequestBurstMiddleware implements RouterMiddleware {
+    private readonly bursts = new RequestBurstGuard(throwInConsole);
 
-    router.on("before", (event) => {
-        const visit = event.detail.visit;
+    handlers(): RouterHandlers {
+        return { before: ({ visit }) => this.note(visit) };
+    }
 
-        if ("deferredProps" in visit && visit.deferredProps === true) {
-            return true;
-        }
+    private note(visit: PendingVisit): void {
+        const isDeferred = "deferredProps" in visit && visit.deferredProps === true;
 
-        bursts.isBurst(describe(visit), performance.now());
-
-        return true;
-    });
+        if (!isDeferred) this.bursts.isBurst(describe(visit), performance.now());
+    }
 }
 
 /**

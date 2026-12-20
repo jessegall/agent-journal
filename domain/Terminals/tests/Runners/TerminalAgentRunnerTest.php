@@ -92,10 +92,11 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $firstContext = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse('');
         $nextContext = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse('');
+        $actual = $inboxes->messageHeaders(MessageFilters::inInbox($chat->inbox_id)->unreadBy($agent))->keys()->all();
 
         $this->assertSame(
             [$message->id],
-            $inboxes->messageHeaders(MessageFilters::inInbox($chat->inbox_id)->unreadBy($agent))->keys()->all(),
+            $actual,
         );
 
         $this->assertSame(1, DriverRun::query()->count());
@@ -197,9 +198,11 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $this->assertStringContainsString(self::WORDS, $context);
 
+        $actual = $inboxes->messageHeaders(MessageFilters::inInbox($chat->inbox_id)->unreadBy($agent))->keys()->all();
+
         $this->assertSame(
             [],
-            $inboxes->messageHeaders(MessageFilters::inInbox($chat->inbox_id)->unreadBy($agent))->keys()->all(),
+            $actual,
         );
 
         $this->assertStringNotContainsString(self::WORDS, $again);

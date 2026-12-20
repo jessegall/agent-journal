@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
+use App\Engine\Domains\ResourceFilters;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
@@ -14,10 +16,11 @@ use Tests\Architecture\Support\LocalArgumentNamer;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\RelationApiWriter;
+use Tools\Refactoring\PHP\Support\TypeFamilyIndex;
 
 /**
- * Renames each local handed to a constructor after the parameter it fills, where every such call agrees on the name
- * and no other variable of the method holds it. Takes no arguments.
+ * Renames each local handed to a constructor after the parameter it fills, and each that holds a chain of filters to
+ * $filters, where every such call agrees on the name and no other variable of the method holds it. Takes no arguments.
  */
 final class LocalArgumentRenamer extends RefactorTool
 {
@@ -39,10 +42,14 @@ final class LocalArgumentRenamer extends RefactorTool
     private function renameLocals(CodebaseTree $tree): void
     {
         $parametersOf = self::constructorParametersOf($tree, ?);
+        $families = new TypeFamilyIndex($tree);
 
-        foreach ($tree->files('new ') as $file) {
+        $givesFilters = static fn (string $class, string $name): bool => $families->isBelow($class, ResourceFilters::class)
+            && self::givesItself($tree->methodOf($class, $name));
+
+        foreach ($tree->files(['new ', 'Filters::']) as $file) {
             foreach ($file->nodesOf(ClassMethod::class) as $method) {
-                foreach (LocalArgumentNamer::renamesIn($method, $parametersOf) as [$local, $parameter]) {
+                foreach (LocalArgumentNamer::renamesIn($method, $parametersOf, $givesFilters) as [$local, $parameter]) {
                     foreach ($file->find(static fn (Node $node): bool => $node instanceof Variable && $node->name === $local) as $variable) {
                         if ($variable instanceof Variable && self::isInside($variable, $method)) {
                             $variable->name = $parameter;
@@ -53,6 +60,16 @@ final class LocalArgumentRenamer extends RefactorTool
                 }
             }
         }
+    }
+
+    /**
+     * Whether the method gives back an object of its own class.
+     */
+    private static function givesItself(ClassMethod|null $method): bool
+    {
+        $type = $method?->returnType;
+
+        return $type instanceof Name && in_array($type->toLowerString(), ['static', 'self'], true);
     }
 
     /**
@@ -110,6 +127,14 @@ final class LocalArgumentRenamer extends RefactorTool
                         [
                             'tests/Fixtures/RefactorTools/LocalArgumentRenames/ShelfLabel.php',
                             'tests/Fixtures/RefactorTools/LocalArgumentRenames/ShelfMaker.php',
+                        ],
+                    ),
+                    new ToolFixtureCase(
+                        'A local that holds a chain of filters is called filters.',
+                        new LocalArgumentRenamer(),
+                        [
+                            'tests/Fixtures/RefactorTools/LocalArgumentRenames/ShelfFilters.php',
+                            'tests/Fixtures/RefactorTools/LocalArgumentRenames/ShelfReader.php',
                         ],
                     ),
                 ];

@@ -16,13 +16,17 @@ final class InstallReachMenuTest extends EngineTestCase
     {
         $list = $this->app->make(InstallReachMenu::class)->toMenuResponse()->sections[1];
 
+        $expected = [
+            ['address', MenuAction::setValue('reach', 'address')->selection()],
+            ['proxy', MenuAction::setValue('reach', 'proxy')->selection()],
+            ['served', MenuAction::setValue('reach', 'served')->selection()],
+        ];
+
+        $actual = array_map(static fn ($item): array => [$item->key, $item->onSelect], $list->items);
+
         $this->assertSame(
-            [
-                ['address', MenuAction::setValue('reach', 'address')->selection()],
-                ['proxy', MenuAction::setValue('reach', 'proxy')->selection()],
-                ['served', MenuAction::setValue('reach', 'served')->selection()],
-            ],
-            array_map(static fn ($item): array => [$item->key, $item->onSelect], $list->items),
+            $expected,
+            $actual,
         );
     }
 }

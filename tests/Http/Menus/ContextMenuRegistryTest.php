@@ -38,10 +38,11 @@ final class ContextMenuRegistryTest extends EngineTestCase
         $this->assertNotContains('message-pins', $keys);
 
         $readerKeys = array_column($this->get("/documents/{$document->id}")->inertiaProps('reader.menu.groups'), 'key');
+        $actual = array_values(array_intersect($readerKeys, [PinRecordMenuExtension::GROUP]));
 
         $this->assertSame(
             [PinRecordMenuExtension::GROUP],
-            array_values(array_intersect($readerKeys, [PinRecordMenuExtension::GROUP])),
+            $actual,
         );
 
         $this->assertSame(MenuGroupData::DELETE, array_last($readerKeys));

@@ -4,12 +4,19 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\RedirectingPage;
 use App\Http\Pages\PageObject;
+use App\Http\Screens\Data\KeptPropsData;
+use App\Http\Screens\Dto\PageAddress;
+use App\Http\Screens\KeptValueReader;
+use App\Http\Screens\PageAddressReader;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Response;
 use Inertia\ResponseFactory;
+use Inertia\Support\Header;
 
 /**
  * Renders the page object a route names: the one way a page is drawn.
@@ -21,10 +28,25 @@ final readonly class RenderPageController
      */
     public const string PAGE = 'page';
 
-    public function __construct(private ResponseFactory $inertia) {}
+    /**
+     * The header of a visit that names the address the browser shows.
+     */
+    public const string SHOWN_PAGE_HEADER = 'Journal-Shown-Page';
+
+    /**
+     * The prop that names what the page leaves out.
+     */
+    private const string KEPT_PROPS = 'keptProps';
+
+    public function __construct(
+        private ResponseFactory $inertia,
+        private PageAddressReader $addresses,
+        private KeptValueReader $keptProps,
+    ) {}
 
     /**
      * Makes the route's page object for the request and renders its component with it, or redirects when the page says so.
+     * The props the browser has from the page it shows are left out.
      */
     public function __invoke(Request $request): Response|RedirectResponse
     {
@@ -40,6 +62,40 @@ final readonly class RenderPageController
             }
         }
 
+        foreach ($this->keptPropsOf($request) as $kept) {
+            $props = $page->except(...$kept->names)->toArray();
+
+            return $this->inertia->render($page->component(), [...$props, self::KEPT_PROPS => $kept]);
+        }
+
         return $this->inertia->render($page->component(), $page);
+    }
+
+    /**
+     * The props of the page that the browser has already; none for a visit that does not name the page it shows, for one
+     * that reads a part of a page, and when the two pages have nothing in common.
+     *
+     * @param  Request  $request
+     * @return Option<KeptPropsData>
+     */
+    private function keptPropsOf(Request $request): Option
+    {
+        $isPartial = $request->headers->has(Header::PARTIAL_COMPONENT);
+
+        $address = Option::fromValue($request->header(self::SHOWN_PAGE_HEADER))
+            ->filterNot(static fn (): bool => $isPartial);
+
+        foreach ($address as $from) {
+            foreach ($this->addresses->pageAt($from) as $shown) {
+                $names = $this->keptProps->namesBetween($shown, PageAddress::ofRequest($request));
+
+                return Option::when($names !== [], static fn (): KeptPropsData => KeptPropsData::from([
+                    'from' => $from,
+                    'names' => $names,
+                ]));
+            }
+        }
+
+        return new None();
     }
 }

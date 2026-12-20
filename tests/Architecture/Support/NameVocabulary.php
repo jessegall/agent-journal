@@ -35,14 +35,20 @@ final readonly class NameVocabulary
     {
         $types = array_filter($names, fn (DeclaredName $declared) => $declared->declarationType === 'class');
         $inflected = NameGrammar::inflectedVerbsOf($names);
+        $verbs = [...NameGrammar::verbsOf($names, shouldIncludeActionClasses: true), ...$inflected];
+        $commandVerbs = [...NameGrammar::verbsOf($names, shouldIncludeActionClasses: false), ...$inflected];
+        $nouns = NameGrammar::nounsOf($names);
+        $sharedVerbs = NameGrammar::sharedActionWordsOf($names);
+        $happenings = NameGrammar::happeningsOf($names);
+        $typeNames = array_fill_keys(array_map(fn (DeclaredName $declared) => $declared->name, $types), true);
 
         return new self(
-            [...NameGrammar::verbsOf($names, shouldIncludeActionClasses: true), ...$inflected],
-            [...NameGrammar::verbsOf($names, shouldIncludeActionClasses: false), ...$inflected],
-            NameGrammar::nounsOf($names),
-            NameGrammar::sharedActionWordsOf($names),
-            NameGrammar::happeningsOf($names),
-            array_fill_keys(array_map(fn (DeclaredName $declared) => $declared->name, $types), true),
+            $verbs,
+            $commandVerbs,
+            $nouns,
+            $sharedVerbs,
+            $happenings,
+            $typeNames,
         );
     }
 

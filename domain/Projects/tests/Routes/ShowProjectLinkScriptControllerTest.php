@@ -91,10 +91,11 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $commit = $this->releaseIn($home);
 
         $linkAddress = $journal->address().'/link';
+        $script = $this->scriptFor($linkAddress, 'http://journal.test', "file://{$home}/repository");
 
         File::put(
             "{$home}/link.sh",
-            $this->scriptFor($linkAddress, 'http://journal.test', "file://{$home}/repository"),
+            $script,
         );
 
         $result = Process::path($folder)
@@ -118,7 +119,9 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
             "{$client}/{$commit}/launcher.sh",
         );
 
-        $this->assertSame("file://{$home}/repository\n", File::get("{$client}/{$commit}/repository"));
+        $actual = File::get("{$client}/{$commit}/repository");
+
+        $this->assertSame("file://{$home}/repository\n", $actual);
 
         $report = File::json("{$home}/report.json");
 

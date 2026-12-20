@@ -25,6 +25,7 @@ final class ExistingInstallMenuTest extends EngineTestCase
     {
         $sections = app(ExistingInstallMenu::class)->toMenuResponse()->sections;
         $choices = $sections[3];
+        $actual = array_column(array_map($this->describe(...), $sections), 'type');
 
         $this->assertSame([
             'header',
@@ -32,7 +33,7 @@ final class ExistingInstallMenuTest extends EngineTestCase
             'notice',
             'list',
             'keys',
-        ], array_column(array_map($this->describe(...), $sections), 'type'));
+        ], $actual);
 
         $this->assertSame($this->selectionsOf([
             MenuAction::goBack(),

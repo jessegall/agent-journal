@@ -41,10 +41,10 @@ final class ClearableColumnExtension implements PropertiesClassReflectionExtensi
     #[Override]
     public function getProperty(ClassReflection $classReflection, string $propertyName): PropertyReflection
     {
-        $type = $classReflection->getPropertyTags()[$propertyName]->getReadableType();
+        $readableType = $classReflection->getPropertyTags()[$propertyName]->getReadableType();
 
-        assert($type !== null);
+        assert($readableType !== null);
 
-        return new ClearableColumnReflection($classReflection, $propertyName, $type);
+        return new ClearableColumnReflection($classReflection, $propertyName, $readableType);
     }
 }

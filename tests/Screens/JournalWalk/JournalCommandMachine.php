@@ -159,12 +159,14 @@ final class JournalCommandMachine implements TouredMachine
 
         $this->files->put("{$folder}/token", $token);
 
-        $this->files->put("{$folder}/running.json", (string) json_encode([
+        $contents = (string) json_encode([
             'folder' => realpath($this->projectFolder()),
             'pid' => getmypid(),
             'driver' => $driver,
             'started' => '09:00',
-        ]));
+        ]);
+
+        $this->files->put("{$folder}/running.json", $contents);
 
         return $this;
     }
@@ -298,8 +300,9 @@ final class JournalCommandMachine implements TouredMachine
 
         foreach ($lines as $line) {
             [$target, $source] = explode("\t", $line);
+            $path = dirname("{$client}/{$target}");
 
-            $this->files->ensureDirectoryExists(dirname("{$client}/{$target}"));
+            $this->files->ensureDirectoryExists($path);
             $this->files->copy(self::root()."/{$source}", "{$client}/{$target}");
             $this->files->chmod("{$client}/{$target}", fileperms(self::root()."/{$source}") & 0777);
 
@@ -307,8 +310,9 @@ final class JournalCommandMachine implements TouredMachine
 
             if ($isScreen) {
                 $key = basename($target, '.json');
+                $screen = $this->files->json("{$client}/{$target}");
 
-                $this->screens[$key] = WalkedScreen::fromJson($key, $this->files->json("{$client}/{$target}"));
+                $this->screens[$key] = WalkedScreen::fromJson($key, $screen);
             }
         }
 

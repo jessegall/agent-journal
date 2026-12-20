@@ -100,14 +100,16 @@ final class TraitAdder extends RefactorTool implements ArgumentReceiver
             {
                 $namespace = 'Tests\\Fixtures\\RefactorTools\\AddTrait';
 
+                $tool = TraitAdder::fromArguments([
+                    "{$namespace}\\Concerns\\RingsBell",
+                    "{$namespace}\\Door",
+                    "{$namespace}\\Gate",
+                ]);
+
                 return [
                     new ToolFixtureCase(
                         'a class without the trait gets it with its import, and one that has it is left',
-                        TraitAdder::fromArguments([
-                            "{$namespace}\\Concerns\\RingsBell",
-                            "{$namespace}\\Door",
-                            "{$namespace}\\Gate",
-                        ]),
+                        $tool,
                         [
                             'tests/Fixtures/RefactorTools/AddTrait/Concerns/RingsBell.php',
                             'tests/Fixtures/RefactorTools/AddTrait/Door.php',

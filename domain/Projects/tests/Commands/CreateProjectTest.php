@@ -64,11 +64,15 @@ final class CreateProjectTest extends EngineTestCase
 
         $this->assertSame(ProjectStorageStatus::WaitingForAccess, $storage->status);
 
-        $this->assertSame(implode(' ', [
+        $expected = implode(' ', [
             'give',
             $storage->id,
             '/srv/work/atlas',
-        ])."\n", file_get_contents("{$exports}/request.{$storage->id}"));
+        ])."\n";
+
+        $actual = file_get_contents("{$exports}/request.{$storage->id}");
+
+        $this->assertSame($expected, $actual);
     }
 
     public function test_a_folder_is_refused_and_nothing_written_where_the_installation_has_no_host_folders(): void

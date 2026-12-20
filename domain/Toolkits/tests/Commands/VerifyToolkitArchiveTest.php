@@ -33,10 +33,14 @@ final class VerifyToolkitArchiveTest extends EngineTestCase
     {
         $program = $this->program('linux/arm64');
 
-        $archive = $this->checkedArchive($this->servedArchive($this->zipOf([
+        $zip = $this->zipOf([
             'duckdb' => $program,
             'LICENSE' => 'Free.',
-        ])));
+        ]);
+
+        $servedArchive = $this->servedArchive($zip);
+
+        $archive = $this->checkedArchive($servedArchive);
 
         $this->assertTrue($archive->status->is(ArchiveStatus::Checked));
         $this->assertSame(hash('sha256', $program), $archive->programList()[0]->sha256->get());

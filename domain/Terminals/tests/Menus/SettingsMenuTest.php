@@ -31,10 +31,14 @@ final class SettingsMenuTest extends EngineTestCase
     {
         $screen = new SettingsMenu('Ada', 'Claude', [], [], 'off')->toMenuResponse();
 
-        $this->assertSame([
+        $expected = [
             MenuAction::edit()->hint()->label,
             MenuAction::goBack()->hint()->label,
-        ], array_column($screen->sections[3]->keys, 'label'));
+        ];
+
+        $actual = array_column($screen->sections[3]->keys, 'label');
+
+        $this->assertSame($expected, $actual);
     }
 
     public function test_a_terminal_with_a_switch_key_can_return_to_its_driver(): void

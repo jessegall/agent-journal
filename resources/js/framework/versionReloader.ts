@@ -1,5 +1,5 @@
-import { router } from "@inertiajs/vue3";
 import { ref } from "vue";
+import type { RouterHandlers, RouterMiddleware } from "./routerMiddleware";
 
 /**
  * How long a page that holds typed text waits before it looks again whether it can be loaded anew, in milliseconds.
@@ -13,7 +13,7 @@ type TextField = HTMLInputElement | HTMLTextAreaElement;
  * answer of a background reload, so an open page would show its last values forever. A page with text someone typed
  * waits until that text is sent or cleared.
  */
-export class VersionReloader {
+export class VersionReloader implements RouterMiddleware {
     /**
      * Whether the page waits with loading the new version for the text typed in it.
      */
@@ -21,9 +21,15 @@ export class VersionReloader {
 
     private readonly typedFields = new Set<HTMLElement>();
 
-    watch(): void {
+    handlers(): RouterHandlers {
+        return { location: ({ versionChange }) => this.noteLocation(versionChange) };
+    }
+
+    /**
+     * Notes each field someone types in, so the page knows what would be lost.
+     */
+    watchTyping(): void {
         document.addEventListener("input", (event) => this.noteTyped(event), { capture: true });
-        router.on("location", ({ detail }) => this.noteLocation(detail.versionChange));
     }
 
     /**

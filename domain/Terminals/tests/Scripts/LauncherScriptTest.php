@@ -110,8 +110,9 @@ final class LauncherScriptTest extends EngineTestCase
     {
         $home = $this->startIn('codex');
         $config = "{$home}/project/.journal/server/chats/chatone";
+        $actual = file_get_contents("{$config}/skills/{$skill}/SKILL.md");
 
-        $this->assertSame("{$skill}\n", file_get_contents("{$config}/skills/{$skill}/SKILL.md"));
+        $this->assertSame("{$skill}\n", $actual);
         $this->assertContains("config={$config}", explode("\n", trim((string) file_get_contents("{$home}/args"), "\n")));
     }
 
@@ -119,10 +120,12 @@ final class LauncherScriptTest extends EngineTestCase
     {
         $home = $this->startIn('claude');
 
-        $this->assertSame(['SKILL.md'], array_values(array_diff(scandir("{$home}/project/.claude/skills/mine") ?: [], [
+        $actual = array_values(array_diff(scandir("{$home}/project/.claude/skills/mine") ?: [], [
             '.',
             '..',
-        ])));
+        ]));
+
+        $this->assertSame(['SKILL.md'], $actual);
     }
 
     // ----------[ Driver flags ]----------

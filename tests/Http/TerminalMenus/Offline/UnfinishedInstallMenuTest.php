@@ -23,23 +23,29 @@ final class UnfinishedInstallMenuTest extends EngineTestCase
     {
         $list = $this->app->make(UnfinishedInstallMenu::class)->toMenuResponse()->sections[2];
 
+        $expected = [
+            ['resume', MenuAction::goOn()->selection()],
+            ['start_over', MenuAction::startOver()->selection()],
+            ['another', MenuAction::goBack()->selection()],
+        ];
+
+        $actual = array_map(static fn ($item): array => [$item->key, $item->onSelect], $list->items);
+
         $this->assertSame(
-            [
-                ['resume', MenuAction::goOn()->selection()],
-                ['start_over', MenuAction::startOver()->selection()],
-                ['another', MenuAction::goBack()->selection()],
-            ],
-            array_map(static fn ($item): array => [$item->key, $item->onSelect], $list->items),
+            $expected,
+            $actual,
         );
     }
 
     public function test_the_keys_move_choose_and_go_back(): void
     {
         $keys = $this->app->make(UnfinishedInstallMenu::class)->toMenuResponse()->sections[3];
+        $expected = [MenuAction::move()->selection(), MenuAction::choose()->selection(), MenuAction::goBack()->selection()];
+        $actual = array_map(static fn ($key): array => $key->onSelect, $keys->keys);
 
         $this->assertSame(
-            [MenuAction::move()->selection(), MenuAction::choose()->selection(), MenuAction::goBack()->selection()],
-            array_map(static fn ($key): array => $key->onSelect, $keys->keys),
+            $expected,
+            $actual,
         );
     }
 }

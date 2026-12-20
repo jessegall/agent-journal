@@ -52,10 +52,12 @@ final class CopyToolkitEntryTest extends EngineTestCase
 
         DB::table('toolkit_entries')->where('id', $search->id)->update(['origin' => 'shipped']);
 
+        $resource = $this->dispatch(
+            new CopyToolkitEntryCommand($search->id, $this->copy($search->refresh(), 1, 'my-search', [])),
+        );
+
         $copy = $this->entryOf(
-            $this->dispatch(
-                new CopyToolkitEntryCommand($search->id, $this->copy($search->refresh(), 1, 'my-search', [])),
-            ),
+            $resource,
         );
 
         $this->assertTrue($copy->origin->is(EntryOrigin::Local));
@@ -67,9 +69,11 @@ final class CopyToolkitEntryTest extends EngineTestCase
 
         $rg = ToolkitEntry::query()->withKeys(['rg'])->sole();
 
-        $copy = $this->entryOf($this->dispatch(new CopyToolkitEntryCommand($rg->id, $this->copy($rg, 1, 'ripgrep', [
+        $resource = $this->dispatch(new CopyToolkitEntryCommand($rg->id, $this->copy($rg, 1, 'ripgrep', [
             'rg' => 'ripgrep',
-        ]))));
+        ])));
+
+        $copy = $this->entryOf($resource);
 
         $typed = $copy->definition->typed();
 

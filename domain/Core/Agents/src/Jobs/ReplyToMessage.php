@@ -105,9 +105,9 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
      */
     private function waitingIds(InboxesApi $inboxes, Actor $actor): array
     {
-        $waiting = MessageFilters::inInbox($this->inboxId)->waitingFor($actor);
+        $filters = MessageFilters::inInbox($this->inboxId)->waitingFor($actor);
 
-        $waitingIds = $inboxes->messageHeaders($waiting)->keys()->values()->all();
+        $waitingIds = $inboxes->messageHeaders($filters)->keys()->values()->all();
 
         return $this->deliverableIdsOf($waitingIds);
     }

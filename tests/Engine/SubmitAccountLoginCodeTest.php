@@ -35,7 +35,9 @@ final class SubmitAccountLoginCodeTest extends EngineTestCase
 
         $this->dispatch(new SubmitAccountLoginCodeCommand($login->id, ' fake-code '));
 
-        $this->assertSame('fake-code', file_get_contents("{$root}/logins/{$login->id}/reply/code"));
+        $actual = file_get_contents("{$root}/logins/{$login->id}/reply/code");
+
+        $this->assertSame('fake-code', $actual);
     }
 
     public function test_a_login_that_waits_for_no_code_refuses_one(): void

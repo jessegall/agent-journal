@@ -86,6 +86,7 @@ final class TurnDispatcherTest extends EngineTestCase
         $dispatcher->dispatch(self::ignoreOutput(...));
 
         File::delete("{$folder}/request");
+
         File::put("{$folder}/status", "running=yes\nbeat=".time()."\n");
 
         $dispatcher->dispatch(self::ignoreOutput(...));

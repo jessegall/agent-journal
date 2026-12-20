@@ -80,10 +80,12 @@ final class ProfileToolkitChoiceSourceTest extends EngineTestCase
         $this->assertSame(['demo'], $image->commands);
         $this->assertSame($build->firstAttemptsNumbered(1)->get()->image_digest->get(), $image->imageDigest);
 
-        $this->assertSame([$image->imageDigest], $this->source()->protectedImages([
+        $actual = $this->source()->protectedImages([
             $image->imageDigest,
             'sha256:other',
-        ]));
+        ]);
+
+        $this->assertSame([$image->imageDigest], $actual);
     }
 
     public function test_a_profile_without_toolkits_and_an_agent_without_a_profile_get_no_toolkit_image(): void
@@ -168,10 +170,12 @@ final class ProfileToolkitChoiceSourceTest extends EngineTestCase
 
         $this->saveKits($writer, 0, ['my-kit@1']);
 
+        $expectedMessage = ToolkitRefused::inUse(1, [$writer->name])->getMessage();
+
         $this->assertThrows(
             fn () => $this->dispatch($archive),
             ToolkitRefused::class,
-            ToolkitRefused::inUse(1, [$writer->name])->getMessage(),
+            $expectedMessage,
         );
 
         $this->dispatch(new DeleteProfileCommand($writer->id));

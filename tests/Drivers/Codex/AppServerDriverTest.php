@@ -6,7 +6,6 @@ namespace Tests\Drivers\Codex;
 
 use App\Drivers\Codex\AppServerDriver;
 use App\Drivers\Codex\Effort;
-use App\Drivers\Codex\ExecDriver;
 use App\Drivers\Codex\Model;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\DriverStartOptions;
@@ -54,9 +53,9 @@ final class AppServerDriverTest extends EngineTestCase
     {
         $counted = new CountedDelivery();
         $events = new EventRecorder();
-        $driver = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/codex-app-server-refused-turn.jsonl'));
+        $launcher = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/codex-app-server-refused-turn.jsonl'));
 
-        $run = new AppServerDriver($driver)->start(
+        $run = new AppServerDriver($launcher)->start(
             new DriverStartOptions(
                 '01JACTORAAAAAAAAAAAAAAAAAA',
                 Model::Luna,
@@ -91,6 +90,7 @@ final class AppServerDriverTest extends EngineTestCase
         $this->assertContains(5, $events->contextPercents);
 
         $this->assertSame('fake-planType', $events->subscriptions[0]);
+
         $this->assertSame([10080, 69, 1797124613], [
             $limit->windowMinutes,
             $limit->usedPercent,
@@ -212,7 +212,7 @@ final class AppServerDriverTest extends EngineTestCase
         $held = Account::query()->findOrFail($this->codexAccount('Work'));
 
         $this->assertSame($machine->provider->agentDriver(), AppServerDriver::driverOn($machine->asResource())->get());
-        $this->assertSame(ExecDriver::class, AppServerDriver::driverOn($held->asResource())->get());
+        $this->assertSame(AppServerDriver::class, AppServerDriver::driverOn($held->asResource())->get());
     }
 
     public function test_its_agent_works_in_its_container(): void

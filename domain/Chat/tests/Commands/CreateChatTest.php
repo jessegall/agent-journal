@@ -63,9 +63,12 @@ final class CreateChatTest extends EngineTestCase
 
         $this->assertSame(self::LABEL, $chat->label);
 
+        $expected = [$viewer->actorId(), $agent->actor_id];
+        $actual = $this->domain(InboxesApi::class)->findOrFail($chat->id, InboxFilters::all()->withMembers())->memberActorIds();
+
         $this->assertEqualsCanonicalizing(
-            [$viewer->actorId(), $agent->actor_id],
-            $this->domain(InboxesApi::class)->findOrFail($chat->id, InboxFilters::all()->withMembers())->memberActorIds(),
+            $expected,
+            $actual,
         );
 
         $this->assertSame([new CodexAccountProvider()->agentDriver(), Model::Luna, Effort::High], [

@@ -212,11 +212,13 @@ final class ModelSectionReader
     {
         $marked = self::markedSections($source);
 
-        return array_values(array_filter(
+        $methods = array_filter(
             $class->getMethods(),
             fn (ClassMethod $method) => $method->isPublic() && $method->isStatic()
                 && self::currentSectionOf($marked, $method) === 'Constructors',
-        ));
+        );
+
+        return array_values($methods);
     }
 
     /**

@@ -26,10 +26,12 @@ final class WeighMemoriesTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $this->dispatch(new WeighMemoriesCommand([$first->id, $second->id], WeighMemoriesData::new([
+        $weighMemoriesData = WeighMemoriesData::new([
             $first->number => 9,
             $second->number => 0,
-        ])));
+        ]);
+
+        $this->dispatch(new WeighMemoriesCommand([$first->id, $second->id], $weighMemoriesData));
 
         $this->assertDatabaseHas('memories', [
             'id' => $first->id,

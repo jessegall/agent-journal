@@ -87,8 +87,8 @@ final class NameChat implements Job, ShouldBeUnique, ShouldQueue
      */
     private function messageOf(InboxesApi $inboxes, CurrentActor $current): Option
     {
-        $chosen = MessageFilters::inInbox($this->inboxId)->only([$this->messageId])->withQuoteAndFiles();
-        $messages = $current->withoutActor(static fn (): Collection => $inboxes->findMessages($chosen));
+        $filters = MessageFilters::inInbox($this->inboxId)->only([$this->messageId])->withQuoteAndFiles();
+        $messages = $current->withoutActor(static fn (): Collection => $inboxes->findMessages($filters));
 
         return Option::fromValue($messages->first());
     }

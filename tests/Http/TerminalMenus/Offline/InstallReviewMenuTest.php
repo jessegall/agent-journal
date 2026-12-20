@@ -22,20 +22,24 @@ final class InstallReviewMenuTest extends EngineTestCase
     public function test_the_choices_run_their_actions_with_the_safe_one_first(): void
     {
         $list = $this->app->make(InstallReviewMenu::class)->toMenuResponse()->sections[2];
+        $expected = [['keep', MenuAction::goBack()->selection()], ['delete', MenuAction::goOn()->selection()]];
+        $actual = array_map(static fn ($item): array => [$item->key, $item->onSelect], $list->items);
 
         $this->assertSame(
-            [['keep', MenuAction::goBack()->selection()], ['delete', MenuAction::goOn()->selection()]],
-            array_map(static fn ($item): array => [$item->key, $item->onSelect], $list->items),
+            $expected,
+            $actual,
         );
     }
 
     public function test_the_keys_move_choose_and_go_back(): void
     {
         $keys = $this->app->make(InstallReviewMenu::class)->toMenuResponse()->sections[3];
+        $expected = [MenuAction::move()->selection(), MenuAction::choose()->selection(), MenuAction::goBack()->selection()];
+        $actual = array_map(static fn ($key): array => $key->onSelect, $keys->keys);
 
         $this->assertSame(
-            [MenuAction::move()->selection(), MenuAction::choose()->selection(), MenuAction::goBack()->selection()],
-            array_map(static fn ($key): array => $key->onSelect, $keys->keys),
+            $expected,
+            $actual,
         );
     }
 }

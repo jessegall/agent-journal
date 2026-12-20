@@ -43,10 +43,12 @@ final class ChatTasksPageTest extends EngineTestCase
 
         $list = $this->get(route('chats.tasks', ['inbox' => $chatId]))->viewData('page');
 
-        $record = $this->get(route('chats.tasks.show', [
+        $uri = route('chats.tasks.show', [
             'inbox' => $chatId,
             'dock' => $dockItemId,
-        ]))->viewData('page');
+        ]);
+
+        $record = $this->get($uri)->viewData('page');
 
         $listListeners = json_encode($list['liveProps']['items'], JSON_THROW_ON_ERROR);
         $recordListeners = json_encode($record['liveProps']['record'], JSON_THROW_ON_ERROR);

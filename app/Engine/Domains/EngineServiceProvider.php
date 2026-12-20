@@ -109,6 +109,7 @@ final class EngineServiceProvider extends ServiceProvider
         'Publishing/migrations',
         'Setups/migrations',
         'RequestLog/migrations',
+        'SystemLog/migrations',
         'DomainSwitches/migrations',
         'Records/migrations',
         'Sessions/migrations',

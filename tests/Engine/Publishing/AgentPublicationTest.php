@@ -44,10 +44,11 @@ final class AgentPublicationTest extends EngineTestCase
         $this->dispatch(new CreatePublicationVersionCommand($actorId, 0, self::filesOf('aaaa')));
 
         $files = $reader->snapshotInUse($actorId)->get();
+        $actual = array_map(static fn ($file): string => $file->destination, $files);
 
         $this->assertSame(
             ['driver_home/AGENTS.md'],
-            array_map(static fn ($file): string => $file->destination, $files),
+            $actual,
         );
     }
 

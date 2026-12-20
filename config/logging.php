@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Engine\SystemLog\SystemLogHandler;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
@@ -56,8 +57,8 @@ return [
 
         'stack' => [
             'driver' => 'stack',
-            'channels' => explode(',', (string) env('LOG_STACK', 'single')),
-            'ignore_exceptions' => false,
+            'channels' => explode(',', (string) env('LOG_STACK', 'single,journal')),
+            'ignore_exceptions' => true,
         ],
 
         'single' => [
@@ -65,6 +66,14 @@ return [
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'info'),
             'replace_placeholders' => true,
+        ],
+
+        // Everything that is logged, on the System log page of the journal.
+        'journal' => [
+            'driver' => 'monolog',
+            'level' => env('LOG_LEVEL', 'info'),
+            'handler' => SystemLogHandler::class,
+            'processors' => [PsrLogMessageProcessor::class],
         ],
 
         'search' => [

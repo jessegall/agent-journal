@@ -78,8 +78,8 @@ final class UpdateUploadTest extends EngineTestCase
         Storage::fake('uploads');
 
         $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$this->actor()]);
-        $file = CreateUploadData::new(UploadedFile::fake()->create('notes.txt', 2));
-        $upload = $this->dispatch(new CreateUploadCommand($inbox->id, $file));
+        $data = CreateUploadData::new(UploadedFile::fake()->create('notes.txt', 2));
+        $upload = $this->dispatch(new CreateUploadCommand($inbox->id, $data));
         $stored = Inbox::query()->findOrFail($inbox->id)->getUpload($upload->id)->stored_path;
 
         try {

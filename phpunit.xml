@@ -134,6 +134,7 @@
         <env name="SHELL_DB_CONNECTION" value="pgsql"/>
         <env name="DB_URL" value=""/>
         <env name="INERTIA_SSR_ENABLED" value="false"/>
+        <env name="LOG_STACK" value="single" force="true"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="TURN_QUEUE_DRIVER" value="sync"/>

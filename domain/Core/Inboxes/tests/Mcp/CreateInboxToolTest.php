@@ -49,10 +49,12 @@ final class CreateInboxToolTest extends EngineTestCase
             ])->assertHasNoErrors();
 
             $inbox = Inbox::query()->firstWhere('label', $label);
+            $expected = [$creator->actorId(), $agent->actorId()];
+            $actual = $inbox->members()->pluck('actor_id')->all();
 
             $this->assertEqualsCanonicalizing(
-                [$creator->actorId(), $agent->actorId()],
-                $inbox->members()->pluck('actor_id')->all(),
+                $expected,
+                $actual,
             );
         }
     }

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Wording;
 
+use App\Engine\Domains\ResourceFilters;
+use App\Engine\Options\Option;
+use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\ReflectedParameter;
 use App\Engine\Reflection\Reflector;
@@ -19,7 +22,8 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Tools\CodeStyle\LocalArgumentRenamer;
 
 /**
- * A local handed to one of the project's constructors takes the name of the parameter it fills, never an invented one.
+ * A local handed to one of the project's constructors takes the name of the parameter it fills, and one that holds a
+ * chain of filters is called $filters, never an invented name.
  * Each fault is "line<TAB>$local is $parameter".
  *
  * @extends CodeValidator<string>
@@ -35,7 +39,7 @@ final readonly class LocalArgumentNameValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'local-argument-name:1';
+        return 'local-argument-name:2';
     }
 
     /**
@@ -58,10 +62,16 @@ final readonly class LocalArgumentNameValidator extends CodeValidator
             ->map(static fn (ReflectedMethod $constructor): array => array_map(static fn (ReflectedParameter $parameter): string => $parameter->name(), $constructor->parameters()))
             ->getOrElse(null);
 
+        $givesFilters = static fn (string $class, string $name): bool => self::isProjectClass($class) && $file->reflectorOf($class)
+            ->filter(static fn (Reflector $reflector): bool => $reflector->isSubclassOf(ResourceFilters::class) && $reflector->hasMethod($name))
+            ->flatMap(static fn (Reflector $reflector): Option => $reflector->method($name)->returnType())
+            ->filter(static fn (DeclaredType $type): bool => array_intersect($type->names(), ['static', 'self', $class]) !== [])
+            ->isDefined();
+
         $faults = [];
 
         foreach (NodeIndex::findInstanceOf($file->statements, ClassMethod::class) as $method) {
-            foreach (LocalArgumentNamer::renamesIn($method, $parametersOf) as [$local, $parameter, $line]) {
+            foreach (LocalArgumentNamer::renamesIn($method, $parametersOf, $givesFilters) as [$local, $parameter, $line]) {
                 $faults[] = "{$line}\t\${$local} is \${$parameter}";
             }
         }
@@ -83,7 +93,7 @@ final readonly class LocalArgumentNameValidator extends CodeValidator
     #[Override]
     public function message(): string
     {
-        return 'Name a local after the parameter it fills: php tools/refactor local-argument-renames --apply';
+        return 'Name a local after the parameter it fills, and a chain of filters $filters: php tools/refactor local-argument-renames --apply';
     }
 
     /**
@@ -116,6 +126,12 @@ final readonly class LocalArgumentNameValidator extends CodeValidator
                         'a local named otherwise than the parameter it fills is found, and one already so named is not',
                         ['tests/Fixtures/LocalArgumentNames'],
                         ["14\t\$read is \$text"],
+                        leftAfterTool: [],
+                    ),
+                    new FixtureCase(
+                        'a local that holds a chain of filters is called filters, and two of them keep the word that tells them apart',
+                        ['tests/Fixtures/FiltersLocals'],
+                        ["14\t\$chosen is \$filters", "24\t\$here is \$hereFilters", "25\t\$older is \$olderFilters"],
                         leftAfterTool: [],
                     ),
                 ];

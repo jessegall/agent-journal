@@ -19,9 +19,9 @@ final readonly class DownloadChatUploadController
      */
     public function __invoke(ChatUploadRequest $request): StreamedResponse
     {
-        $here = UploadFilters::inInbox($request->inboxId());
+        $filters = UploadFilters::inInbox($request->inboxId());
 
-        return $this->inboxes->findUpload($request->uploadId(), $here)
+        return $this->inboxes->findUpload($request->uploadId(), $filters)
             ->getOrThrow(new NotFoundHttpException())
             ->download();
     }

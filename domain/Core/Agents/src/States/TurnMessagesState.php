@@ -173,9 +173,9 @@ final class TurnMessagesState extends ActorState
 
         $messageIds = array_map(strval(...), array_keys($numbers));
         $reader = $this->actors->actorOf($this->actorId);
-        $pending = MessageFilters::inInbox($this->inboxId)->forActor($reader)->only($messageIds);
+        $filters = MessageFilters::inInbox($this->inboxId)->forActor($reader)->only($messageIds);
 
-        return $this->inboxes->messageHeaders($pending)->keys()->values()->all();
+        return $this->inboxes->messageHeaders($filters)->keys()->values()->all();
     }
 
     /**

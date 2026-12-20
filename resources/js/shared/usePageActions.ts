@@ -38,9 +38,9 @@ export class DialogOpenerMissing extends Error {
 
 /** Whether an address is the open page's own, ignoring its query and fragment. */
 function isAddressOfOpenPage(href: string): boolean {
-    const origin = window.location.origin;
+    const shown = new URL(usePage().url, window.location.origin);
 
-    return new URL(href, origin).pathname === new URL(usePage().url, origin).pathname;
+    return new URL(href, shown).pathname === shown.pathname;
 }
 
 /** The form among the given ones that the action opens; none when none of them is its dialog. */

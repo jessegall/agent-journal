@@ -99,10 +99,14 @@ final class SubagentStateTest extends EngineTestCase
 
         $this->openRun($child, $inboxId);
 
-        $this->assertStringContainsString(__('agents.prompts.subagent_brief', [
+        $needle = __('agents.prompts.subagent_brief', [
             'inbox' => $inboxId,
             'number' => 2,
-        ]), $this->sessionStartOf($child)->context->getOrElse(''));
+        ]);
+
+        $haystack = $this->sessionStartOf($child)->context->getOrElse('');
+
+        $this->assertStringContainsString($needle, $haystack);
     }
 
     public function test_the_parent_deleting_its_brief_withdraws_the_work(): void
@@ -113,30 +117,39 @@ final class SubagentStateTest extends EngineTestCase
 
         $this->openRun($child, $inboxId);
 
-        $this->assertStringNotContainsString(__('agents.prompts.subagent_brief', [
+        $needle = __('agents.prompts.subagent_brief', [
             'inbox' => $inboxId,
             'number' => 1,
-        ]), $this->sessionStartOf($child)->context->getOrElse(''));
+        ]);
+
+        $haystack = $this->sessionStartOf($child)->context->getOrElse('');
+
+        $this->assertStringNotContainsString($needle, $haystack);
     }
 
     public function test_deleting_the_parent_ends_the_work(): void
     {
         [$parent, $child, $inboxId] = $this->assignedFamily();
         $agents = $this->domain(AgentsApi::class);
+        $agentId = $agents->findMany(AgentFilters::forActors($parent->actorId()))->sole()->id;
 
         $this->dispatch(
             new DeleteAgentCommand(
-                $agents->findMany(AgentFilters::forActors($parent->actorId()))->sole()->id,
+                $agentId,
                 DeleteAgentData::new(),
             ),
         );
 
         $this->openRun($child, $inboxId);
 
-        $this->assertStringNotContainsString(__('agents.prompts.subagent_brief', [
+        $needle = __('agents.prompts.subagent_brief', [
             'inbox' => $inboxId,
             'number' => 1,
-        ]), $this->sessionStartOf($child)->context->getOrElse(''));
+        ]);
+
+        $haystack = $this->sessionStartOf($child)->context->getOrElse('');
+
+        $this->assertStringNotContainsString($needle, $haystack);
     }
 
     public function test_a_child_of_a_deleted_parent_owes_no_answers(): void
@@ -148,9 +161,11 @@ final class SubagentStateTest extends EngineTestCase
         $this->assertTrue($triggers->isTriggeredBy($parent->actorId(), $inboxId, $child->actorId()));
         $this->assertSame([$briefId], array_column($triggers->triggersFor($child), 'id'));
 
+        $agentId = $agents->findMany(AgentFilters::forActors($parent->actorId()))->sole()->id;
+
         $this->dispatch(
             new DeleteAgentCommand(
-                $agents->findMany(AgentFilters::forActors($parent->actorId()))->sole()->id,
+                $agentId,
                 DeleteAgentData::new(),
             ),
         );

@@ -22,7 +22,7 @@ final class AccountCardDataBuilding extends ValueBuilding
     /**
      * The values the class cannot be built without.
      */
-    private const array REQUIRED = ['id', 'name', 'mark', 'line', 'state', 'models', 'weeklyTokens'];
+    private const array REQUIRED = ['id', 'name', 'mark', 'line', 'state', 'models', 'weeklyTokens', 'renameUrl'];
 
     /**
      * The builder with the id set.
@@ -121,6 +121,17 @@ final class AccountCardDataBuilding extends ValueBuilding
     public function contextMenu(mixed $contextMenu): self
     {
         return $this->with('contextMenu', $contextMenu);
+    }
+
+    /**
+     * The builder with the rename url set.
+     *
+     * @param  string  $renameUrl
+     * @return self
+     */
+    public function renameUrl(string $renameUrl): self
+    {
+        return $this->with('renameUrl', $renameUrl);
     }
 
     /**

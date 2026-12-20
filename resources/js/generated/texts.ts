@@ -2,6 +2,7 @@
 export const texts = {
     "agents.frontend.account_card.models": "Models",
     "agents.frontend.account_card.this_week": "This week",
+    "agents.frontend.account_name.label": "Name",
     "chat.frontend.composables.use_chat_choices_shortcut.find_a_chat": "Find or open a chat",
     "chat.frontend.dialog.mark.close": "Close",
     "chat.frontend.dialog.mark.reading": "Loading",

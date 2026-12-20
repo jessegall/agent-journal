@@ -51,10 +51,11 @@ final class UploadFiltersTest extends EngineTestCase
         $actor = $this->actor();
         $upload = $this->uploadIn($this->inboxWith($actor)->id, 'plan.txt');
         $files = $this->domain(InboxesApi::class)->paginateUploads(10, UploadFilters::forActor($actor));
+        $actual = $files->getCollection()->map(static fn (UploadContract $upload): string => $upload->id)->values()->all();
 
         $this->assertSame(
             [$upload->id],
-            $files->getCollection()->map(static fn (UploadContract $upload): string => $upload->id)->values()->all(),
+            $actual,
         );
 
         $this->assertSame(1, $files->total());
@@ -74,9 +75,11 @@ final class UploadFiltersTest extends EngineTestCase
             UploadFilters::forActor($actor)->nameContains('%_'),
         );
 
+        $actual = $files->getCollection()->map(static fn (UploadContract $upload): string => $upload->id)->values()->all();
+
         $this->assertSame(
             [$named->id],
-            $files->getCollection()->map(static fn (UploadContract $upload): string => $upload->id)->values()->all(),
+            $actual,
         );
     }
 
@@ -113,8 +116,8 @@ final class UploadFiltersTest extends EngineTestCase
     {
         $inboxes = $this->domain(InboxesApi::class);
         $message = $inboxes->send($inboxId, 'Here', files: UploadedFile::fake()->create($name, 1));
-        $selection = MessageFilters::inInbox($inboxId)->withQuoteAndFiles();
+        $filters = MessageFilters::inInbox($inboxId)->withQuoteAndFiles();
 
-        return $inboxes->findMessage($message->id, $selection)->get()->attachedUploads()->firstOrFail();
+        return $inboxes->findMessage($message->id, $filters)->get()->attachedUploads()->firstOrFail();
     }
 }

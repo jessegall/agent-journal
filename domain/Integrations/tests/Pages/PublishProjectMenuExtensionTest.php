@@ -42,10 +42,12 @@ final class PublishProjectMenuExtensionTest extends EngineTestCase
         );
 
         $fields = collect($form['fields'])->keyBy('name');
+        $needle = DialogReferenceData::to(CreateRepositoryPublicationCommand::class)->key;
+        $haystack = array_column($menu['groups'], 'key');
 
         $this->assertContains(
-            DialogReferenceData::to(CreateRepositoryPublicationCommand::class)->key,
-            array_column($menu['groups'], 'key'),
+            $needle,
+            $haystack,
         );
 
         $this->assertSame(
@@ -96,10 +98,12 @@ final class PublishProjectMenuExtensionTest extends EngineTestCase
         $this->fakeGithubRepositories();
 
         $project = $this->publishableProject();
+        $needle = DialogReferenceData::to(CreateRepositoryPublicationCommand::class)->key;
+        $haystack = array_column($this->menuOf($project->id)['groups'], 'key');
 
         $this->assertNotContains(
-            DialogReferenceData::to(CreateRepositoryPublicationCommand::class)->key,
-            array_column($this->menuOf($project->id)['groups'], 'key'),
+            $needle,
+            $haystack,
         );
 
         $this->connectedAccount($actor);

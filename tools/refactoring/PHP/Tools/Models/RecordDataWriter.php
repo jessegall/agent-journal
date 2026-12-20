@@ -641,10 +641,12 @@ final class RecordDataWriter extends RefactorTool
             }
 
             if ($member instanceof ClassConst) {
-                $member->consts = array_values(array_filter(
+                $consts = array_filter(
                     $member->consts,
                     static fn (Node\Const_ $constant): bool => ! in_array($constant->name->toString(), $constants, true),
-                ));
+                );
+
+                $member->consts = array_values($consts);
 
                 if ($member->consts === []) {
                     continue;

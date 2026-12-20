@@ -923,6 +923,10 @@ export type Join = 'and' | 'or' | 'pipe' | 'pipe_with_errors' | 'sequence' | 'ba
 export type JournalData = object;
 export type JournalDto = object;
 export type JournalResource = object;
+export type KeptPropsData = {
+readonly from: string,
+readonly names: string[],
+};
 export type KeyboardHelpMenuActionData = {
 type: string,
 };
@@ -932,6 +936,10 @@ readonly takesValue: boolean,
 readonly isRequired: boolean,
 readonly actions: Action[],
 readonly isUncertain: boolean,
+};
+export type LabelledTextData = {
+readonly heading: string,
+readonly text: string,
 };
 export type LearnShellClassificationData = {
 readonly segment: string,
@@ -1069,6 +1077,13 @@ readonly digest: string,
 export type LogLineData = {
 readonly time: string | null,
 readonly text: string,
+};
+export type LogSeverity = 'notice' | 'warning' | 'error';
+export type LoggedExceptionData = {
+readonly class: string,
+readonly file: string,
+readonly line: number,
+readonly trace: string[],
 };
 export type LoginChallengeData = {
 readonly url: string,
@@ -1361,6 +1376,11 @@ readonly primary?: PageActionData,
 readonly secondary: PageActionData[],
 readonly menu?: PageMenuData,
 };
+export type PageAddress = {
+readonly page: string,
+readonly routeValues: Record<string, string>,
+readonly query: Record<string, any>,
+};
 export type PageComponentData = {
 readonly owner: string | null,
 readonly path: string,
@@ -1590,6 +1610,10 @@ readonly method: string,
 readonly path: string,
 readonly status: number,
 readonly durationMs: number,
+readonly requestHeaders: string | null,
+readonly requestBody: string | null,
+readonly responseHeaders: string | null,
+readonly responseBody: string | null,
 };
 export type RecordSetupProgressData = {
 readonly change: SetupRunChange,
@@ -1599,6 +1623,13 @@ export type RecordShellSegmentSignalData = {
 readonly signal: ShellSegmentSignal,
 readonly at: number,
 readonly exitCode: number,
+};
+export type RecordSystemLogEntryData = {
+readonly severity: LogSeverity,
+readonly message: string,
+readonly source: string | null,
+readonly data: string | null,
+readonly exception: LoggedExceptionData | null,
 };
 export type RecordUsageLimitsData = {
 readonly usageLimits: UsageLimitData[],
@@ -1689,6 +1720,7 @@ readonly pathLabel: string,
 readonly statusLabel: string,
 readonly durationLabel: string,
 readonly timeLabel: string,
+readonly contents: LabelledTextData[],
 };
 export type RequestLogEntryResource = {
 readonly id: string,
@@ -1697,6 +1729,10 @@ readonly path: string,
 readonly status: number,
 readonly durationMs: number,
 readonly createdAt: string,
+readonly requestHeaders: string | null,
+readonly requestBody: string | null,
+readonly responseHeaders: string | null,
+readonly responseBody: string | null,
 };
 export type RequestLogItemData = {
 readonly entry: RequestLogEntryResource,
@@ -1908,7 +1944,7 @@ readonly unit: string | null,
 readonly isChanged: boolean,
 readonly choices: SettingChoiceData[],
 };
-export type SettingGroup = 'system' | 'request-log' | 'services' | 'domain' | 'disposable-agents';
+export type SettingGroup = 'system' | 'system-log' | 'request-log' | 'services' | 'domain' | 'disposable-agents';
 export type SettingGroupData = {
 readonly key: string,
 readonly title: string,
@@ -2129,6 +2165,107 @@ readonly runningWork: string[],
 export type SystemData = {
 readonly version: string,
 readonly isUpdating: boolean,
+};
+export type SystemLogData = {
+readonly items: SystemLogItemData[],
+readonly filters: ListFiltersData,
+readonly severityLabel: string,
+readonly messageLabel: string,
+readonly timesLabel: string,
+readonly timeLabel: string,
+readonly emptyText: string,
+};
+export type SystemLogEntryPage = {
+systemLogEntry?: SystemLogEntryPanelData,
+systemLog?: SystemLogData,
+title: string,
+section?: SettingGroupData,
+sectionGroups: SectionLinkGroupData[],
+sectionComponent?: PageComponentData | null,
+sectionFooterComponent?: PageComponentData | null,
+changedLabel: string,
+savingLabel: string,
+savedLabel: string,
+searchLabel: string,
+clearSearchLabel: string,
+openSectionLabel: string,
+searchSections: SettingSearchSectionData[],
+emptyText: string,
+panel?: PagePanelData,
+hasTopBar: boolean,
+};
+export type SystemLogEntryPanelData = {
+severity: string,
+severityTone: StateTone,
+readonly entry: SystemLogEntryResource,
+readonly severityLabel: string,
+readonly sourceLabel: string,
+readonly timesLabel: string,
+readonly firstLabel: string,
+readonly lastLabel: string,
+readonly exceptionLabel: string,
+readonly fileLabel: string,
+readonly dataLabel: string,
+readonly traceLabel: string,
+};
+export type SystemLogEntryResource = {
+readonly id: string,
+readonly severity: LogSeverity,
+readonly message: string,
+readonly source: string | null,
+readonly data: string | null,
+readonly exception: LoggedExceptionData | null,
+readonly fingerprint: string,
+readonly timesLogged: number,
+readonly lastLoggedAt: string,
+readonly createdAt: string,
+};
+export type SystemLogFilter = 'all' | 'errors' | 'warnings';
+export type SystemLogItemData = {
+readonly id: string,
+readonly message: string,
+readonly severityLabel: string,
+readonly severityTone: StateTone,
+readonly timesLogged: number,
+readonly lastLoggedAt: string,
+readonly href: string,
+readonly isOpen: boolean,
+};
+export type SystemLogPageLayout = {
+systemLog?: SystemLogData,
+title: string,
+section?: SettingGroupData,
+sectionGroups: SectionLinkGroupData[],
+sectionComponent?: PageComponentData | null,
+sectionFooterComponent?: PageComponentData | null,
+changedLabel: string,
+savingLabel: string,
+savedLabel: string,
+searchLabel: string,
+clearSearchLabel: string,
+openSectionLabel: string,
+searchSections: SettingSearchSectionData[],
+emptyText: string,
+panel?: PagePanelData,
+hasTopBar: boolean,
+};
+export type SystemLogSettingsPage = {
+systemLog?: SystemLogData,
+title: string,
+section?: SettingGroupData,
+sectionGroups: SectionLinkGroupData[],
+sectionComponent?: PageComponentData | null,
+sectionFooterComponent?: PageComponentData | null,
+changedLabel: string,
+savingLabel: string,
+savedLabel: string,
+searchLabel: string,
+clearSearchLabel: string,
+openSectionLabel: string,
+searchSections: SettingSearchSectionData[],
+emptyText: string,
+panel?: PagePanelData,
+hasTopBar: boolean,
 };
 export type TerminalMenuItemData = {
 readonly key: string,

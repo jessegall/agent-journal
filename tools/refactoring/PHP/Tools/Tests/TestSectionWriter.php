@@ -112,8 +112,10 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
 
         $this->registered = self::listsOf($tester, $this->home()->registryLists);
 
+        $files = iterator_to_array($tree->files('namespace '.$this->home()->testsNamespace.';'), false);
+
         $tests = array_filter(
-            iterator_to_array($tree->files('namespace '.$this->home()->testsNamespace.';'), false),
+            $files,
             static fn (TreeFile $file): bool => dirname($file->path) === $folder,
         );
 

@@ -76,13 +76,13 @@ final class CompiledScriptCacheTest extends EngineTestCase
         $this->actor();
 
         $kept = $this->createScript('Kept', self::FIRST_TEXT);
-        $changed = $this->createScript('Changed', self::FIRST_TEXT);
+        $scriptId = $this->createScript('Changed', self::FIRST_TEXT);
         $cache = $this->domain(CompiledScriptCache::class);
         $before = $cache->blocksOf(self::TRIGGER);
 
         $this->dispatch(
             new UpdateScriptCommand(
-                $changed,
+                $scriptId,
                 None::create(),
                 UpdateScriptData::new(source: self::sourceOf(self::SECOND_TEXT)),
             ),

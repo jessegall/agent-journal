@@ -93,6 +93,8 @@ FROM php AS runtime
 COPY --from=tunler /out/tunler /opt/sharing/bin/tunler
 COPY --from=ngrok /out/ngrok /opt/sharing/bin/ngrok
 RUN mkdir -p bootstrap/cache storage/app/integrations storage/integration-secrets storage/app/process-output \
+        storage/app/private storage/app/public storage/framework/cache/data storage/framework/cache/locks \
+        storage/framework/sessions storage/framework/testing storage/framework/views storage/installation storage/logs \
     && chmod 0700 storage/integration-secrets storage/app/process-output
 
 # The journal's PHP console: the runtime, the packages and the code, copied last; a code change copies the code again

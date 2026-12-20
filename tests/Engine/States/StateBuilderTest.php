@@ -16,11 +16,12 @@ final class StateBuilderTest extends EngineTestCase
     public function test_a_state_takes_the_values_it_is_given_and_keeps_its_defaults(): void
     {
         $state = app(StateBuilder::class)->build(LampState::class, ['room' => 'hall'], 'actor-1');
+        $actual = app(StateBuilder::class)->valuesOf($state);
 
         $this->assertSame([
             'room' => 'hall',
             'isOn' => false,
-        ], app(StateBuilder::class)->valuesOf($state));
+        ], $actual);
     }
 
     public function test_a_state_built_without_a_value_it_has_no_default_for_is_refused(): void

@@ -13,6 +13,8 @@ use App\Http\Pages\Settings\RequestLogSettingsPage;
 use App\Http\Pages\Settings\ServiceLogPage;
 use App\Http\Pages\Settings\ServicesSettingsPage;
 use App\Http\Pages\Settings\SettingsPage;
+use App\Http\Pages\Settings\SystemLogEntryPage;
+use App\Http\Pages\Settings\SystemLogSettingsPage;
 use App\Http\Pages\Setups\FirstAccount\BackupCodesSetupPage;
 use App\Http\Pages\Setups\FirstAccount\DoneSetupPage;
 use App\Http\Pages\Setups\FirstAccount\EmailSetupPage;
@@ -38,6 +40,8 @@ final readonly class CoreScreenProvider implements ScreenProvider
             AppCodeChallengePage::class,
             BackupCodeChallengePage::class,
             SettingsPage::class,
+            SystemLogSettingsPage::class,
+            SystemLogEntryPage::class,
             RequestLogSettingsPage::class,
             RequestLogEntryPage::class,
             ServicesSettingsPage::class,

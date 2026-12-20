@@ -36,8 +36,8 @@ final readonly class PlanPhasesResolver implements PageResolver
         $phases = $plan->phases()->inOrder()->get()->load('phaseTasks')->values()->all();
         $taskIds = $this->taskIdsOf($phases);
         $held = $this->tasks->findMany($taskIds);
-        $open = TaskFilters::all()->notEnded()->except($taskIds)->limit(self::OFFERED_TASK_MAXIMUM);
-        $offered = $this->tasks->findMany($open)->values()->all();
+        $filters = TaskFilters::all()->notEnded()->except($taskIds)->limit(self::OFFERED_TASK_MAXIMUM);
+        $offered = $this->tasks->findMany($filters)->values()->all();
 
         return PlanPhasesData::fromPhases($phases, $offered, $held->all());
     }

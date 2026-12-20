@@ -8,13 +8,10 @@ return [
     'account.consequence_of' => 'Its agents will keep using :label.',
     'account.consequence_of.get_or_else' => 'Its agents wait until you connect another :label account.',
     'account.local' => 'On your own machine',
-    'account.name_label' => 'Name',
-    'account.name_placeholder' => 'Work account',
     'account.removal_of.with_confirm' => 'Delete :label? :consequence',
     'account.remove' => 'Delete',
     'account.removed' => 'Account deleted.',
     'account.rename' => 'Rename',
-    'account.renamed' => 'Account renamed.',
     'account.signed_in' => 'Signed in',
     'account.subscription_line' => ':provider · :subscription plan',
     'account.used_tokens' => '{0} No tokens yet|{1} 1 token|[2,*] :count tokens',
@@ -100,6 +97,7 @@ return [
 
     // ----------[ Frontend ]----------
 
+    'frontend.account_name.label' => 'Name',
     'frontend.account_card.models' => 'Models',
     'frontend.account_card.this_week' => 'This week',
 

@@ -120,15 +120,19 @@ final class PieceDrafter
 
         $this->assertMovedWhole();
 
+        $imports = array_values(array_unique($this->imports));
+        $declarations = array_reverse($this->declarations);
+        $types = array_values(array_unique($this->typeNames));
+
         return new PieceDraft(
             $this->piece,
-            array_values(array_unique($this->imports)),
+            $imports,
             $values,
             $this->models,
             $this->listeners,
             $this->slots,
-            array_reverse($this->declarations),
-            array_values(array_unique($this->typeNames)),
+            $declarations,
+            $types,
         );
     }
 
@@ -214,10 +218,12 @@ final class PieceDrafter
     {
         $isSlot = str_starts_with($attribute->name, '#') || str_starts_with($attribute->name, 'v-slot');
 
-        throw_if(in_array($attribute->name, [
+        $condition = in_array($attribute->name, [
             'ref',
             ':ref',
-        ], true), MarkupLeft::because('the script of its file holds one of its elements'));
+        ], true);
+
+        throw_if($condition, MarkupLeft::because('the script of its file holds one of its elements'));
 
         if (! $attribute->isBound() || $isSlot || $attribute->value === null) {
             return;

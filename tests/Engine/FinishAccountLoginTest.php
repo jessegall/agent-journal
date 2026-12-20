@@ -90,7 +90,10 @@ final class FinishAccountLoginTest extends EngineTestCase
         $this->assertSame(AccountLoginStatus::Failed, $second->status);
         $this->assertSame(__('core.engine.drivers.accounts.finish_login.already_connected'), $second->failure->get());
         $this->assertNull(Account::query()->find($second->id));
-        $this->assertSame('new', file_get_contents("{$root}/{$first->id}/auth.json"));
+
+        $actual = file_get_contents("{$root}/{$first->id}/auth.json");
+
+        $this->assertSame('new', $actual);
         $this->assertDirectoryDoesNotExist("{$root}/{$second->id}");
     }
 

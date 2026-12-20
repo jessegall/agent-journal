@@ -70,9 +70,12 @@ final class AgentsRootStateTest extends EngineTestCase
 
         $this->assertSame(2, $converted);
 
+        $expected = JournalPrompt::of(__('agents.prompts.message_waiting'));
+        $actual = $this->wakeOf($actorId)->context->getOrElse('');
+
         $this->assertSame(
-            JournalPrompt::of(__('agents.prompts.message_waiting')),
-            $this->wakeOf($actorId)->context->getOrElse(''),
+            $expected,
+            $actual,
         );
 
         $this->assertStringContainsString($notice, $this->toolRequestOf($actorId)->context->getOrElse(''));

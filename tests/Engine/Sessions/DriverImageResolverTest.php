@@ -127,10 +127,11 @@ final class DriverImageResolverTest extends EngineTestCase
     private function wantedChange(string $key): ImageChange
     {
         $machine = $this->docker->imageMachine();
+        $installation = $this->app->make(InstallationId::class)->value();
 
         return new ImageChange(
             operation: ImageOperation::Hold,
-            installation: $this->app->make(InstallationId::class)->value(),
+            installation: $installation,
             machine: $machine->id,
             platform: $machine->platform(),
             key: $key,

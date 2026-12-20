@@ -46,9 +46,12 @@ final class HeldNoticesStateTest extends EngineTestCase
 
         $this->dispatch(new HoldAgentNoticeCommand($actorId, $data));
 
+        $expected = JournalPrompt::of(__('agents.prompts.message_waiting'));
+        $actual = $this->wakeOf($actorId)->context->getOrElse('');
+
         $this->assertSame(
-            JournalPrompt::of(__('agents.prompts.message_waiting')),
-            $this->wakeOf($actorId)->context->getOrElse(''),
+            $expected,
+            $actual,
         );
 
         $this->assertTrue($this->wakeOf($actorId)->context->isEmpty());
@@ -115,7 +118,7 @@ final class HeldNoticesStateTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create('Talk', $this->actor(), $agent);
         $message = $inboxes->send($inbox->id, 'Hello');
-        $unread = MessageFilters::inInbox($inbox->id)->unreadBy($agent);
+        $filters = MessageFilters::inInbox($inbox->id)->unreadBy($agent);
         $source = "message:{$message->id}";
 
         $this->dispatch(
@@ -126,7 +129,7 @@ final class HeldNoticesStateTest extends EngineTestCase
 
         $this->asActor($agent, fn (): HookResponse => $this->toolRequestOf($agent->actorId()));
 
-        $this->assertSame([$message->id], $inboxes->messageHeaders($unread)->keys()->all());
+        $this->assertSame([$message->id], $inboxes->messageHeaders($filters)->keys()->all());
 
         $this->dispatch(
             new HoldAgentNoticeCommand($agent->actorId(), HoldAgentNoticeData::new($source, 'Goodbye', $inbox->id, 2)),
@@ -136,7 +139,7 @@ final class HeldNoticesStateTest extends EngineTestCase
 
         $this->assertStringContainsString('Goodbye', $response->context->getOrElse(''));
 
-        $this->assertSame([], $inboxes->messageHeaders($unread)->keys()->all());
+        $this->assertSame([], $inboxes->messageHeaders($filters)->keys()->all());
     }
 
     public function test_held_work_of_a_deleted_message_is_let_go(): void
@@ -153,9 +156,11 @@ final class HeldNoticesStateTest extends EngineTestCase
         $this->dispatch(new HoldAgentNoticeCommand($agent->actorId(), $data));
         $this->dispatch(new DeleteMessageCommand($inbox->id, $message->id));
 
+        $haystack = $this->toolRequestOf($agent->actorId())->context->getOrElse('');
+
         $this->assertStringNotContainsString(
             $data->text,
-            $this->toolRequestOf($agent->actorId())->context->getOrElse(''),
+            $haystack,
         );
     }
 
@@ -174,9 +179,11 @@ final class HeldNoticesStateTest extends EngineTestCase
 
         $this->dispatch(new RemoveInboxMemberCommand($inbox->id, $agent->actorId()));
 
+        $haystack = $this->toolRequestOf($agent->actorId())->context->getOrElse('');
+
         $this->assertStringNotContainsString(
             $data->text,
-            $this->toolRequestOf($agent->actorId())->context->getOrElse(''),
+            $haystack,
         );
     }
 

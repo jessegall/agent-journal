@@ -286,13 +286,15 @@ final class AgentShowPageTest extends EngineTestCase
 
         $groups = $this->get("/agents/{$agent->id}")->inertiaProps('reader.menu.forms');
 
+        $actual = array_find(
+            $groups,
+            static fn (array $found): bool => $found['dialog']['key'] === DialogReferenceData::to(
+                SwitchAgentAccountCommand::class,
+            )->key,
+        );
+
         $this->assertNull(
-            array_find(
-                $groups,
-                static fn (array $found): bool => $found['dialog']['key'] === DialogReferenceData::to(
-                    SwitchAgentAccountCommand::class,
-                )->key,
-            ),
+            $actual,
         );
     }
 

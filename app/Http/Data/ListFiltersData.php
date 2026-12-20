@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -32,4 +33,29 @@ final class ListFiltersData extends JournalData
         public readonly string $filterLabel,
         public readonly string $removeLabel,
     ) {}
+
+    /**
+     * The filters of a list, with what its menu calls them.
+     *
+     * @param  string  $listHref
+     * @param  list<PageLinkData>  $choices
+     * @param  ListSearchData|Option<ListSearchData>  $search
+     * @param  Option<PageNoticeData>  $noneHere
+     * @return self
+     */
+    public static function ofChoices(
+        string $listHref,
+        array $choices,
+        ListSearchData|Option $search,
+        Option $noneHere = new None(),
+    ): self {
+        return self::from([
+            'listHref' => $listHref,
+            'choices' => $choices,
+            'search' => $search,
+            'noneHere' => $noneHere,
+            'filterLabel' => __('core.list.filter_menu.filter'),
+            'removeLabel' => __('core.list.filter_menu.remove'),
+        ]);
+    }
 }

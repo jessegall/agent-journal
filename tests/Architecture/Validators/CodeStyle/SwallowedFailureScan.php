@@ -13,6 +13,7 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt;
 use Spatie\LaravelData\Exceptions\CannotCreateData;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
@@ -42,7 +43,7 @@ final readonly class SwallowedFailureScan extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'swallowed-failures-2';
+        return 'swallowed-failures-3';
     }
 
     /**
@@ -129,8 +130,23 @@ final readonly class SwallowedFailureScan extends CodeValidator
 
         $types = array_map(fn (Name $type) => $type->toString(), $catch->types);
 
+        if ($types === [HttpExceptionInterface::class]) {
+            return NodeIndex::findFirst($attempt->stmts, self::matchesRoute(...)) !== null;
+        }
+
         return in_array(JsonException::class, $types, true) && array_diff($types, self::INPUT_FAILURES) === []
             && NodeIndex::findFirst($attempt->stmts, self::decodesJson(...)) !== null;
+    }
+
+    /**
+     * Whether the node finds the route of an address, which may well open nothing.
+     *
+     * @param  Node  $node
+     * @return bool
+     */
+    private static function matchesRoute(Node $node): bool
+    {
+        return $node instanceof Expr\MethodCall && $node->name instanceof Identifier && $node->name->toString() === 'match';
     }
 
     /**

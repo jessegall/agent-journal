@@ -310,10 +310,12 @@ final class DeleteProjectVolumeTest extends EngineTestCase
      */
     private function contentsOf(string $folder): StorageContentsData
     {
-        return StorageContentsData::fromPrinted($this->script([
+        $printed = $this->script([
             'MODE' => 'contents',
             'SOURCE' => $folder,
-        ]));
+        ]);
+
+        return StorageContentsData::fromPrinted($printed);
     }
 
     /**

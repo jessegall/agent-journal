@@ -79,10 +79,12 @@ final class ToolCommandWriter extends RefactorTool
         }
 
         if (ToolCommandValidator::isNeedless($method)) {
-            $class->stmts = array_values(array_filter(
+            $stmts = array_filter(
                 $class->stmts,
                 static fn (Stmt $statement): bool => $statement !== $method,
-            ));
+            );
+
+            $class->stmts = array_values($stmts);
 
             $file->markChanged();
         }

@@ -19,12 +19,13 @@ final class SafeMarkdownTest extends EngineTestCase
         $markdown = implode("\n", ['Before.', '', '    first();', '      second();', '', 'After.']);
 
         $blocks = SafeMarkdown::blocksOf($markdown);
+        $actual = array_map(static fn (MarkdownBlock $block): string|null => $block->code->getOrElse(null), $blocks);
 
         $this->assertSame([
             null,
             $code,
             null,
-        ], array_map(static fn (MarkdownBlock $block): string|null => $block->code->getOrElse(null), $blocks));
+        ], $actual);
 
         $this->assertStringContainsString('Before.', (string) $blocks[0]->html->getOrElse(null));
         $this->assertStringContainsString('After.', (string) $blocks[2]->html->getOrElse(null));
@@ -32,7 +33,7 @@ final class SafeMarkdownTest extends EngineTestCase
 
     public function test_a_line_break_joins_the_lines_of_a_file_and_stays_in_a_message(): void
     {
-        $poem = "Roses\nViolets";
+        $poem = implode("\n", ['Roses', 'Violets']);
         $keptBreak = '<br>'.PHP_EOL;
         $blocks = SafeMarkdown::blocksOf($poem, LineBreakStyle::Kept);
 

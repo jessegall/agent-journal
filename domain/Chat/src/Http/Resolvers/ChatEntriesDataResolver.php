@@ -53,9 +53,9 @@ final readonly class ChatEntriesDataResolver implements PageResolver
      */
     private function firstPageOf(InboxContract $inbox): ChatEntryListData
     {
-        $unread = MessageFilters::inInbox($inbox->id)->unreadBy($this->current->actor());
+        $filters = MessageFilters::inInbox($inbox->id)->unreadBy($this->current->actor());
 
-        foreach ($this->inboxes->messageHeaders($unread->first(1)) as $firstUnread) {
+        foreach ($this->inboxes->messageHeaders($filters->first(1)) as $firstUnread) {
             $position = ChronologicalPosition::at($firstUnread->createdAt, $firstUnread->id);
             $page = $this->pager->around($inbox, $position);
 

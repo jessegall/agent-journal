@@ -60,9 +60,12 @@ final class TerminalAgentMenuExtensionTest extends EngineTestCase
 
         $this->assertNull($this->runWithoutItem($chat)['disabledReason']);
 
+        $expected = __('terminals.run_without.question');
+        $actual = $this->runWithoutItem($chat)['action']['page']['confirm'];
+
         $this->assertSame(
-            __('terminals.run_without.question'),
-            $this->runWithoutItem($chat)['action']['page']['confirm'],
+            $expected,
+            $actual,
         );
     }
 

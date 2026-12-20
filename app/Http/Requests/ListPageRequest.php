@@ -58,6 +58,20 @@ final class ListPageRequest extends FormRequest
     }
 
     /**
+     * A link of a query alone, so it stays on the page that shows the list, also when another page read it. A value of
+     * null leaves its name out.
+     *
+     * @param  array<string, string|int|null>  $changes
+     * @return string
+     */
+    public function linkWith(array $changes): string
+    {
+        $values = http_build_query([...$this->query(), ...$changes]);
+
+        return "?{$values}";
+    }
+
+    /**
      * The address holds nothing to validate.
      *
      * @return array<string, mixed>

@@ -68,11 +68,13 @@ final class ApplyProjectTransferTest extends EngineTestCase
 
         Bus::fake([PackProjectTransfer::class]);
 
+        $chosen = self::chosen(ListedFolder::fromPrinted(self::MACHINE_LIST)->digest);
+
         $this->dispatch(
             new ApplyProjectTransferCommand(
                 $project->id,
                 $transfer->id,
-                self::chosen(ListedFolder::fromPrinted(self::MACHINE_LIST)->digest),
+                $chosen,
             ),
         );
 

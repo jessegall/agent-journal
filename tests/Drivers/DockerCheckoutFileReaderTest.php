@@ -88,9 +88,12 @@ final class DockerCheckoutFileReaderTest extends EngineTestCase
 
         $this->assertSame(['.claude/skills/deploy/SKILL.md', '.agents/skills/review/SKILL.md'], $paths);
 
+        $expected = implode(' ', $folders);
+        $actual = $docker->startedContainers[0]->environment->valueOf('FOLDERS')->get();
+
         $this->assertSame(
-            implode(' ', $folders),
-            $docker->startedContainers[0]->environment->valueOf('FOLDERS')->get(),
+            $expected,
+            $actual,
         );
 
         $docker->output = "too_many\n";
@@ -122,15 +125,21 @@ final class DockerCheckoutFileReaderTest extends EngineTestCase
 
         symlink('/etc/hostname', "{$folder}/CLAUDE.md");
 
-        $this->assertSame(implode("\n", ['file', self::INSTRUCTIONS]), $this->readerPrints($folder, [
+        $expected = implode("\n", ['file', self::INSTRUCTIONS]);
+
+        $actual = $this->readerPrints($folder, [
             'MODE' => 'read',
             'FILE' => 'AGENTS.md',
-        ]));
+        ]);
 
-        $this->assertSame("missing\n", $this->readerPrints($folder, [
+        $this->assertSame($expected, $actual);
+
+        $readerPrints = $this->readerPrints($folder, [
             'MODE' => 'read',
             'FILE' => 'GEMINI.md',
-        ]));
+        ]);
+
+        $this->assertSame("missing\n", $readerPrints);
 
         $this->assertSame("outside\n", $this->readerPrints($folder, [
             'MODE' => 'read',

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Drivers\Codex;
 
+use App\Drivers\Codex\AppServerDriver;
 use App\Drivers\Codex\Effort;
 use App\Drivers\Codex\ExecDriver;
 use App\Drivers\Codex\HookProtocol;
@@ -96,9 +97,11 @@ final class ExecDriverTest extends EngineTestCase
 
         $this->assertSame([], HookProtocol::instructionArguments($start));
 
+        $haystack = HookProtocol::instructionArguments($start->withInstructions('/srv/journal/instructions/01jactor'));
+
         $this->assertContains(
             'project_doc_max_bytes=0',
-            HookProtocol::instructionArguments($start->withInstructions('/srv/journal/instructions/01jactor')),
+            $haystack,
         );
     }
 
@@ -110,7 +113,7 @@ final class ExecDriverTest extends EngineTestCase
         $held = Account::query()->findOrFail($this->codexAccount('Work'));
 
         $this->assertSame($machine->provider->agentDriver(), ExecDriver::driverOn($machine->asResource())->get());
-        $this->assertSame(ExecDriver::class, ExecDriver::driverOn($held->asResource())->get());
+        $this->assertSame(AppServerDriver::class, ExecDriver::driverOn($held->asResource())->get());
     }
 
     public function test_its_agent_works_in_its_container(): void

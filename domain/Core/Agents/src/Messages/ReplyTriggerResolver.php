@@ -84,8 +84,8 @@ final readonly class ReplyTriggerResolver
      */
     private function waitingPagesFor(Actor $actor): Generator
     {
-        $waiting = MessageFilters::acrossInboxes()->waitingFor($actor)->first(self::PAGE_SIZE);
-        $page = $this->inboxes->messageHeaders($waiting);
+        $filters = MessageFilters::acrossInboxes()->waitingFor($actor)->first(self::PAGE_SIZE);
+        $page = $this->inboxes->messageHeaders($filters);
 
         while ($page->isNotEmpty()) {
             yield $page;
@@ -93,7 +93,7 @@ final readonly class ReplyTriggerResolver
             $last = $page->last();
 
             $page = $this->inboxes->messageHeaders(
-                $waiting->after(ChronologicalPosition::at($last->createdAt, $last->id)),
+                $filters->after(ChronologicalPosition::at($last->createdAt, $last->id)),
             );
         }
     }
@@ -110,8 +110,8 @@ final readonly class ReplyTriggerResolver
     {
         $inboxIds = $messages->pluck('inboxId')->unique()->values()->all();
         $assignments = AgentAssignment::query()->forInboxes($inboxIds)->get();
-        $addressed = MessageFilters::acrossInboxes()->only($messages->keys()->values()->all())->addressedTo($reader);
-        $addressedIds = $this->inboxes->messageHeaders($addressed)->keys()->all();
+        $filters = MessageFilters::acrossInboxes()->only($messages->keys()->values()->all())->addressedTo($reader);
+        $addressedIds = $this->inboxes->messageHeaders($filters)->keys()->all();
         $agentIds = $this->agentWriterIdsOf($messages);
         $triggers = [];
 

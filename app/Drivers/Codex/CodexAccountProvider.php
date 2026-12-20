@@ -127,7 +127,7 @@ final readonly class CodexAccountProvider extends AccountProvider
     #[Override]
     public function agentDriver(): string
     {
-        return ExecDriver::class;
+        return AppServerDriver::class;
     }
 
     /**

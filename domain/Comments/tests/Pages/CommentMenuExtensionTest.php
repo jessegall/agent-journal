@@ -95,9 +95,12 @@ final class CommentMenuExtensionTest extends EngineTestCase
             new CreateCommentCommand(CreateCommentData::new(text: 'Looks good', record: "document:{$document->id}")),
         );
 
+        $needle = DialogReferenceData::to(CommentForm::class)->key;
+        $haystack = $this->groupKeysOf("comment:{$comment->id}");
+
         $this->assertNotContains(
-            DialogReferenceData::to(CommentForm::class)->key,
-            $this->groupKeysOf("comment:{$comment->id}"),
+            $needle,
+            $haystack,
         );
     }
 
@@ -106,10 +109,12 @@ final class CommentMenuExtensionTest extends EngineTestCase
         $this->actor();
 
         $memory = $this->dispatch(new CreateMemoryCommand(CreateMemoryData::new(text: 'Use tabs', weight: 5)));
+        $needle = DialogReferenceData::to(CommentForm::class)->key;
+        $haystack = $this->groupKeysOf("memory:{$memory->id}");
 
         $this->assertNotContains(
-            DialogReferenceData::to(CommentForm::class)->key,
-            $this->groupKeysOf("memory:{$memory->id}"),
+            $needle,
+            $haystack,
         );
     }
 
@@ -123,9 +128,12 @@ final class CommentMenuExtensionTest extends EngineTestCase
 
         $this->app->forgetInstance(DomainRegistry::class);
 
+        $needle = DialogReferenceData::to(CommentForm::class)->key;
+        $haystack = $this->groupKeysOf("document:{$document->id}");
+
         $this->assertNotContains(
-            DialogReferenceData::to(CommentForm::class)->key,
-            $this->groupKeysOf("document:{$document->id}"),
+            $needle,
+            $haystack,
         );
     }
 

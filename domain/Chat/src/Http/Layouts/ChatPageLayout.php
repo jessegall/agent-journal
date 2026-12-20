@@ -234,7 +234,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
         $shown = self::withTabFacts(InboxFilters::shownTo($actor), $actor)->except($openInboxId);
 
         $inboxes = new Collection([...$open, ...$this->inboxes->findMany($shown)->values()]);
-        $inboxIds = $inboxes->pluck('id')->all();
+        $inboxIds = $inboxes->map(static fn (InboxContract $inbox): string => $inbox->id)->values()->all();
         $ranks = array_flip($inboxIds);
         $waitingInboxIds = DockItem::query()->waitingInAny($inboxIds)->pluck('inbox_id')->all();
         $agentMarks = $this->agentMarks->marksOf($inboxes);
@@ -270,9 +270,9 @@ abstract class ChatPageLayout extends PageObject implements Screen
     {
         $subject = InboxSubject::of($inbox->id);
 
-        $newest = AgentFilters::forActors($inbox->memberActorIds())->limit(1);
+        $filters = AgentFilters::forActors($inbox->memberActorIds())->limit(1);
 
-        return Option::fromValue($this->agents->findMany($newest)->first())
+        return Option::fromValue($this->agents->findMany($filters)->first())
             ->filter(self::isLocalAgent(...))
             ->filterNot(fn (AgentContract $agent): bool => $this->runs->hasActiveRunIn($agent->actorId, $subject))
             ->map(static fn (): string => __('chat.layout_of.offline_notice'));

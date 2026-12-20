@@ -1,10 +1,15 @@
 <script setup lang="ts">
+import { useTemplateRef } from "vue";
 import UsageLimits from "@components/feedback/UsageLimits.vue";
 import DriverMark from "@components/icon/DriverMark.vue";
 import IconTile from "@components/icon/IconTile.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import { translate } from "@shared/translate";
+import { provideMenuCapability } from "@shared/menuActions";
+import { splitMark, useMenuTarget } from "@shared/useContextMenu";
+import { accountCard } from "../../menuActions";
 import AccountFact from "./AccountFact.vue";
+import AccountName from "./AccountName.vue";
 import type { AccountCardData } from "@generated/types/agents";
 
 /**
@@ -14,10 +19,21 @@ import type { AccountCardData } from "@generated/types/agents";
 
 // ----------[ Setup ]----------
 
-defineProps<{
+const props = defineProps<{
     account: AccountCardData;
     isMarked?: boolean;
 }>();
+
+// ----------[ State ]----------
+
+const name = useTemplateRef<InstanceType<typeof AccountName>>("name");
+
+// ----------[ Composables ]----------
+
+const cardMenu = useMenuTarget(() => ({
+    ...splitMark(props.account.contextMenu?.mark ?? ""),
+    capabilities: [provideMenuCapability(accountCard, { rename: () => void name.value?.rename() })],
+}));
 </script>
 
 <template>
@@ -25,20 +41,14 @@ defineProps<{
         class="row-span-3 grid min-w-0 grid-rows-subgrid gap-3.5 rounded-[12px] border bg-bg p-3.5 transition-colors duration-500"
         :class="isMarked ? 'border-text-3' : 'border-border'"
         :aria-label="account.name"
-        :data-context-menu="account.contextMenu?.mark"
+        :data-context-menu="cardMenu.mark"
         data-account-card
     >
         <header class="flex min-w-0 items-center gap-2.5">
             <IconTile><DriverMark :mark="account.mark" /></IconTile>
-            <div class="min-w-0 flex-1">
-                <div class="flex h-7 min-w-0 items-center gap-1">
-                    <h2 class="truncate text-empty font-semibold text-text">{{ account.name }}</h2>
-                    <template v-if="account.contextMenu">
-                        <ItemMenuButton :mark="account.contextMenu.mark" :subject="account.name" round />
-                    </template>
-                </div>
-                <p class="truncate text-small text-text-3">{{ account.line }}</p>
-            </div>
+            <AccountName ref="name" :account="account">
+                <ItemMenuButton :mark="cardMenu.mark" :subject="account.name" round />
+            </AccountName>
             <span class="flex-none self-start pt-1.25 text-small text-text-3">{{ account.state }}</span>
         </header>
         <div class="min-w-0">

@@ -30,9 +30,11 @@ final class ReadMessagesTest extends EngineTestCase
 
         $this->dispatch(new ReadMessagesCommand([$inbox->id], [$first->id => 1]));
 
+        $actual = $inboxes->messageHeaders(MessageFilters::inInbox($inbox->id)->unreadBy($reader))->keys()->all();
+
         $this->assertSame(
             [$second->id],
-            $inboxes->messageHeaders(MessageFilters::inInbox($inbox->id)->unreadBy($reader))->keys()->all(),
+            $actual,
         );
     }
 
@@ -50,13 +52,13 @@ final class ReadMessagesTest extends EngineTestCase
 
         $inboxes->read($inbox->id, [$shown->id => 1]);
 
-        $unread = MessageFilters::inInbox($inbox->id)->unreadBy($reader);
+        $filters = MessageFilters::inInbox($inbox->id)->unreadBy($reader);
 
-        $this->assertSame([$shown->id], $inboxes->messageHeaders($unread)->keys()->all());
+        $this->assertSame([$shown->id], $inboxes->messageHeaders($filters)->keys()->all());
 
         $inboxes->read($inbox->id, [$shown->id => 2]);
 
-        $this->assertSame([], $inboxes->messageHeaders($unread)->keys()->all());
+        $this->assertSame([], $inboxes->messageHeaders($filters)->keys()->all());
     }
 
     public function test_messages_of_several_inboxes_are_read_at_once(): void

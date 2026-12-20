@@ -130,17 +130,19 @@ final class StoredProjectChoiceSourceTest extends EngineTestCase
         $this->linkWithGit($withGit, '/Users/someone/zebra');
         $this->linkWithoutGit($taken, '/Users/someone/banana');
 
-        $lockData = CreateStorageLockData::new('Ada');
+        $data = CreateStorageLockData::new('Ada');
         $storage = $taken->allReadySources()->sole();
 
-        $this->dispatch(new CreateStorageLockCommand($taken->id, $storage->id, $writer->actorId(), $lockData));
+        $this->dispatch(new CreateStorageLockCommand($taken->id, $storage->id, $writer->actorId(), $data));
 
         $choices = array_slice($this->choicesFor($actor), 0, 3);
 
-        $this->assertSame([$withGit->id, $plain->id, $taken->id], array_map(
+        $actual = array_map(
             static fn (ProjectChoiceData $choice): string => $choice->option->value,
             $choices,
-        ));
+        );
+
+        $this->assertSame([$withGit->id, $plain->id, $taken->id], $actual);
 
         $this->assertSame([false, false, true], array_map(
             static fn (ProjectChoiceData $choice): bool => $choice->option->isUnavailable,

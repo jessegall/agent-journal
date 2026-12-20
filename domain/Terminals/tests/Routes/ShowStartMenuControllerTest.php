@@ -43,13 +43,15 @@ final class ShowStartMenuControllerTest extends EngineTestCase
         $this->assertSame('start', $response->json('key'));
         $this->assertSame('Journal', $response->json('sections.0.line'));
 
+        $actual = array_column($response->json('sections'), 'type');
+
         $this->assertSame([
             'header',
             'list',
             'field',
             'button',
             'keys',
-        ], array_column($response->json('sections'), 'type'));
+        ], $actual);
 
         $items = $response->json('sections.1.items');
         $actions = array_column($items, 'onSelect', 'key');

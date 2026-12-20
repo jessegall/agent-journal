@@ -23,33 +23,40 @@ final class InstallWhereMenuTest extends EngineTestCase
     {
         $list = $this->app->make(InstallWhereMenu::class)->toMenuResponse()->sections[1];
 
+        $expected = [
+            ['machine', MenuAction::setValue('place', 'machine')->selection()],
+            ['server', MenuAction::setValue('place', 'server')->selection()],
+            ['cluster', MenuAction::setValue('place', 'cluster')->selection()],
+        ];
+
+        $actual = array_map(static fn ($item): array => [$item->key, $item->onSelect], $list->items);
+
         $this->assertSame(
-            [
-                ['machine', MenuAction::setValue('place', 'machine')->selection()],
-                ['server', MenuAction::setValue('place', 'server')->selection()],
-                ['cluster', MenuAction::setValue('place', 'cluster')->selection()],
-            ],
-            array_map(static fn ($item): array => [$item->key, $item->onSelect], $list->items),
+            $expected,
+            $actual,
         );
     }
 
     public function test_only_the_cluster_waits_for_one_that_answers(): void
     {
         $list = $this->app->make(InstallWhereMenu::class)->toMenuResponse()->sections[1];
+        $actual = array_map(static fn ($item): bool => $item->showsWith->isDefined(), $list->items);
 
         $this->assertSame(
             [false, false, true],
-            array_map(static fn ($item): bool => $item->showsWith->isDefined(), $list->items),
+            $actual,
         );
     }
 
     public function test_the_keys_move_choose_and_go_back(): void
     {
         $keys = $this->app->make(InstallWhereMenu::class)->toMenuResponse()->sections[2];
+        $expected = [MenuAction::move()->selection(), MenuAction::choose()->selection(), MenuAction::goBack()->selection()];
+        $actual = array_map(static fn ($key): array => $key->onSelect, $keys->keys);
 
         $this->assertSame(
-            [MenuAction::move()->selection(), MenuAction::choose()->selection(), MenuAction::goBack()->selection()],
-            array_map(static fn ($key): array => $key->onSelect, $keys->keys),
+            $expected,
+            $actual,
         );
     }
 }

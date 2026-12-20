@@ -42,9 +42,12 @@ final class CopyToolkitToolTest extends EngineTestCase
 
         $this->assertSame(1, $copy->version);
 
+        $expected = array_keys($this->entryWithKey('demo-kit')->frozen()->linkedPins());
+        $actual = array_keys($copy->frozen()->linkedPins());
+
         $this->assertSame(
-            array_keys($this->entryWithKey('demo-kit')->frozen()->linkedPins()),
-            array_keys($copy->frozen()->linkedPins()),
+            $expected,
+            $actual,
         );
     }
 }

@@ -59,12 +59,14 @@ final class MarkStoppedRunTest extends EngineTestCase
         $events->dispatch(new DriverRunStopRequested($runId, $actorId, "inbox:{$this->chatId}"));
         $events->dispatch(new DriverRunStopRequested($runId, $actorId, "inbox:{$this->chatId}"));
 
+        $actual = DB::table('chat_marks')
+            ->where('inbox_id', $this->chatId)
+            ->where('mark_key', MarkRegistry::STOPPED)
+            ->count();
+
         $this->assertSame(
             1,
-            DB::table('chat_marks')
-                ->where('inbox_id', $this->chatId)
-                ->where('mark_key', MarkRegistry::STOPPED)
-                ->count(),
+            $actual,
         );
     }
 

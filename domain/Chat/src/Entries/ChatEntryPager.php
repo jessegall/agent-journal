@@ -86,8 +86,8 @@ final readonly class ChatEntryPager
         bool $hasNewer,
         Option $position = new None(),
     ): ChatEntryPage {
-        $here = MessageFilters::inInbox($inbox->id);
-        $older = $position->map($here->before(...))->getOrElse($here);
+        $filters = MessageFilters::inInbox($inbox->id);
+        $older = $position->map($filters->before(...))->getOrElse($filters);
         $messages = $this->inboxes->messageHeaders($older->last($size + 1));
         $marks = self::marksBefore($inbox, $size + 1, $position);
         $nearest = self::inOrder($messages, $marks)->reverse()->values();
@@ -107,8 +107,8 @@ final readonly class ChatEntryPager
      */
     private function newerThan(InboxContract $inbox, Option $position = new None()): ChatEntryPage
     {
-        $here = MessageFilters::inInbox($inbox->id);
-        $newer = $position->map($here->after(...))->getOrElse($here);
+        $filters = MessageFilters::inInbox($inbox->id);
+        $newer = $position->map($filters->after(...))->getOrElse($filters);
         $messages = $this->inboxes->messageHeaders($newer->first(self::PAGE_SIZE + 1));
         $marks = self::marksAfter($inbox, self::PAGE_SIZE + 1, $position);
         $nearest = self::inOrder($messages, $marks);

@@ -30,12 +30,16 @@ final class InstallReadyMenuTest extends EngineTestCase
     {
         $list = $this->app->make(InstallReadyMenu::class)->toMenuResponse()->sections[4];
 
+        $expected = [
+            MenuAction::setValue('build_cache', 'keep')->selection(),
+            MenuAction::setValue('build_cache', 'clear')->selection(),
+        ];
+
+        $actual = array_map(static fn ($item): array => $item->onSelect, $list->items);
+
         $this->assertSame(
-            [
-                MenuAction::setValue('build_cache', 'keep')->selection(),
-                MenuAction::setValue('build_cache', 'clear')->selection(),
-            ],
-            array_map(static fn ($item): array => $item->onSelect, $list->items),
+            $expected,
+            $actual,
         );
     }
 
@@ -43,13 +47,17 @@ final class InstallReadyMenuTest extends EngineTestCase
     {
         $keys = $this->app->make(InstallReadyMenu::class)->toMenuResponse()->sections[5];
 
+        $expected = [
+            MenuAction::choose()->selection(),
+            MenuAction::openInBrowser('setup_address')->selection(),
+            MenuAction::close()->selection(),
+        ];
+
+        $actual = array_map(static fn ($key): array => $key->onSelect, $keys->keys);
+
         $this->assertSame(
-            [
-                MenuAction::choose()->selection(),
-                MenuAction::openInBrowser('setup_address')->selection(),
-                MenuAction::close()->selection(),
-            ],
-            array_map(static fn ($key): array => $key->onSelect, $keys->keys),
+            $expected,
+            $actual,
         );
     }
 

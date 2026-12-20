@@ -117,12 +117,15 @@ trait WorksToolkitAttempts
         Option $probe = new None(),
         Option $step = new None(),
     ): void {
+        $attemptOperation = AttemptOperation::from($operation);
+        $release = $this->app->make(InstalledCatalogueReader::class)->digest();
+
         $observation = new AttemptObservation(
-            operation: AttemptOperation::from($operation),
+            operation: $attemptOperation,
             queuedVersion: $queuedVersion,
             number: $number,
             secret: $secret,
-            release: $this->app->make(InstalledCatalogueReader::class)->digest(),
+            release: $release,
             step: $step,
             probe: $probe,
             imageDigest: new Some('sha256:'.str_repeat('f', 64)),

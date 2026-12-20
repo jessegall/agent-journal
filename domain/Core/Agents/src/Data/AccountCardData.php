@@ -6,9 +6,11 @@ namespace Domain\Core\Agents\Data;
 
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
+use App\Engine\Drivers\Accounts\Commands\UpdateAccount\UpdateAccountCommand;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Options\Option;
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\AccountLimitsData;
 use App\Http\Menus\Contracts\Contextual;
 use App\Http\Menus\Data\MenuReferenceData;
@@ -38,6 +40,7 @@ final class AccountCardData extends JournalData implements Contextual
      * @param  string  $models
      * @param  string  $weeklyTokens
      * @param  Option<MenuReferenceData>  $contextMenu
+     * @param  string  $renameUrl
      */
     public function __construct(
         #[Ulid]
@@ -50,6 +53,7 @@ final class AccountCardData extends JournalData implements Contextual
         public readonly string $models,
         public readonly string $weeklyTokens,
         public readonly Option $contextMenu,
+        public readonly string $renameUrl,
     ) {}
 
     /**
@@ -67,6 +71,7 @@ final class AccountCardData extends JournalData implements Contextual
             ->models(implode(', ', $account->provider->modelNames()))
             ->weeklyTokens(self::weeklyTokensOf($account))
             ->contextMenu(MenuReferenceData::to(AccountMenu::class, $account->id))
+            ->renameUrl(ReaderActionAddress::of(UpdateAccountCommand::class, $account->id))
             ->build();
     }
 

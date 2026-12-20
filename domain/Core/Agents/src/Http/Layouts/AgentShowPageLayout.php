@@ -13,6 +13,7 @@ use App\Http\Data\DeletionData;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
+use App\Http\Screens\Attributes\KeptValue;
 use App\Http\Screens\Contracts\ChildScreenRegistry;
 use App\Http\Screens\Data\PagePanelData;
 use App\Http\Support\AgentFilesDialog;
@@ -41,6 +42,7 @@ abstract class AgentShowPageLayout extends AgentsPageLayout
     #[Hidden, FromContainer(ChildScreenRegistry::class)]
     public ChildScreenRegistry $childScreens;
 
+    #[KeptValue('agent')]
     #[RecordReader(AgentRequest::class)]
     public LiveProp|RecordReaderData $reader;
 

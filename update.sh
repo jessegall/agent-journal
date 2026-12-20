@@ -1,10 +1,10 @@
 #!/bin/sh
 # Updates this installation to the tip of its branch; run it by hand: ./update.sh
-#   Builds only the images whose inputs changed, backs up the database, migrates it and restarts the services.
+#   Builds its images, backs up the database, migrates it and restarts the services.
 set -eu
 
 main() {
-    local folder scripts installed tip work lock config rebuilt
+    local folder scripts installed tip work lock
     umask 077
     scripts=$(find_script_folder "$0")
     folder=${JOURNAL_UPDATE_FOLDER:-$scripts}
@@ -24,10 +24,9 @@ main() {
     mark_phase "$lock" "swap to $tip"
     swap_in_candidate "$work"
     allow_live_origins
-    config=$(docker compose config) || abort_update "$work" "$(print_text update.compose_rejected)"
-    rebuilt=$(list_changed_images "$config" "$work/previous")
+    docker compose config > /dev/null || abort_update "$work" "$(print_text update.compose_rejected)"
     mark_phase "$lock" "build $tip"
-    build_images "$work" "$rebuilt"
+    build_images "$work"
     mark_phase "$lock" "check $tip"
     verify_release "$work"
     # The old release serves while the new one builds and while running work ends; only then does new work wait, and
@@ -136,7 +135,7 @@ find_script_folder() {
 # The shell code the update shares with the installer, from the release this script belongs to.
 load_libraries() {
     local library
-    for library in settings installation release lock fingerprint; do
+    for library in settings installation release lock; do
         # shellcheck disable=SC1090
         . "$1/scripts/lib/$library.sh"
     done
@@ -241,108 +240,43 @@ add_missing_entries() {
     done
 }
 
-# Prints the image of each service whose build inputs changed, as "service image" lines, comparing the new release
-# with the previous one.
-list_changed_images() {
-    local previous=$2 service image context ignored
-    ignored=$(list_kept_entries)
-    echo "$1" | build_services | while read -r service image context; do
-        [ "$(hash_context "$context" .dockerignore $ignored)" != "$(hash_context "$previous/$context" .dockerignore $ignored)" ] || continue
-        echo "$service $image"
-    done
-}
-
-# Reads the service, image and build context of every service Compose builds, as compose config prints them.
-build_services() {
-    local line entry name= image= context= inside=no building=no
+# Prints the name and the image of every service Compose builds, one a line, as compose config names them.
+list_built_images() {
+    local line name= image= is_built=no
     while IFS= read -r line; do
         case $line in
-            services:*)
-                inside=yes
-                continue
+            '  '[a-zA-Z0-9_-]*:)
+                print_built_image "$is_built" "$name" "$image"
+                name=${line#  }
+                name=${name%:}
+                image=$name
+                is_built=no
                 ;;
             [a-z]*)
-                print_built_service "$name" "$image" "$context"
-                context=
-                inside=no
+                print_built_image "$is_built" "$name" "$image"
+                is_built=no
                 ;;
-        esac
-        [ "$inside" = yes ] || continue
-        entry=${line#  }
-        entry=${entry%:}
-        case $line in
-            '  '[a-zA-Z0-9_-]*:)
-                if is_service_name "$entry"; then
-                    print_built_service "$name" "$image" "$context"
-                    context=
-                    name=$entry
-                    image=$entry
-                    building=no
-                fi
-                ;;
-            '    image:'*)
-                image=$(second_word "$line")
-                building=no
-                ;;
-            '    build:'*)
-                building=yes
-                ;;
-            '    '[a-z]*)
-                building=no
-                ;;
-            '      context:'*)
-                [ "$building" = no ] || context=$(second_word "$line")
-                ;;
+            '    image: '*) image=${line#    image: } ;;
+            '    build:'*) is_built=yes ;;
         esac
     done
-    print_built_service "$name" "$image" "$context"
+    print_built_image "$is_built" "$name" "$image"
 }
 
-is_service_name() {
-    case $1 in
-        '' | *[!a-zA-Z0-9_-]*) return 1 ;;
-    esac
+print_built_image() {
+    [ "$1" = no ] || printf '%s %s\n' "$2" "$3"
 }
 
-# The second word of the line, as words split by blanks.
-second_word() {
-    local first second rest
-    read -r first second rest << LINE
-$1
-LINE
-    printf '%s\n' "$second"
-}
-
-# Prints the service, its image and its build context from the installation folder, for a service Compose builds.
-print_built_service() {
-    local context
-    [ -n "$1" ] && [ -n "$3" ] || return 0
-    case $3 in
-        "$PWD"*)
-            context=${3#"$PWD"}
-            context=${context#/}
-            ;;
-        *) context=$3 ;;
-    esac
-    printf '%s %s %s\n' "$1" "$2" "${context:-.}"
-}
-
-# Builds each changed image, one by one so a failure names its service, keeping the image it replaces as :previous.
+# Builds every image Compose builds, keeping the one it replaces as :previous; Docker builds again only the steps whose
+# files changed, and starting the services replaces only the containers whose image is new.
 build_images() {
-    local service image services=
+    local service image
+    docker compose config | list_built_images > "$1/images"
     while read -r service image; do
-        [ -n "$service" ] || continue
-        echo "$service $image" >> "$1/rebuilt"
         docker tag "$image" "$image:previous" 2>/dev/null || true
-        print_text update.building service "$service"
-        services="$services $service"
-    done <<EOF_IMAGES
-$2
-EOF_IMAGES
-    [ -n "$2" ] || { print_text update.no_image_changed; return 0; }
-    # One build of every changed image reads the folder once and builds their shared stages once, side by side.
-    # shellcheck disable=SC2086
-    docker compose build $services || abort_update "$1" "$(print_text update.image_not_built service "${services# }")"
+    done < "$1/images"
+    print_text update.building
+    docker compose build || abort_update "$1" "$(print_text update.image_not_built)"
 }
 
 # A database dump of what the old release left, kept in the backups folder.
@@ -427,10 +361,10 @@ abort_update() {
 # Tags each image the update built back to the one it replaced.
 restore_images() {
     local service image
-    [ -f "$1/rebuilt" ] || return 0
+    [ -f "$1/images" ] || return 0
     while read -r service image; do
         docker tag "$image:previous" "$image" 2>/dev/null || true
-    done < "$1/rebuilt"
+    done < "$1/images"
 }
 
 fail() {

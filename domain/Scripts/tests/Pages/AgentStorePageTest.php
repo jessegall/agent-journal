@@ -29,13 +29,17 @@ final class AgentStorePageTest extends EngineTestCase
         $agent = $this->agentOn($this->codexAccount('Store'));
 
         foreach (['First', 'Second', 'Third'] as $name) {
+            $binding = None::create();
+
+            $createScriptData = CreateScriptData::new(
+                name: $name,
+                source: "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
+            );
+
             $script = $this->dispatch(
                 new CreateScriptCommand(
-                    None::create(),
-                    CreateScriptData::new(
-                        name: $name,
-                        source: "ON Journal.Agents.Hooks.StopRequested AS hook\n  STOP\nEND\n",
-                    ),
+                    $binding,
+                    $createScriptData,
                 ),
             );
 

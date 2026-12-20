@@ -49,9 +49,11 @@ final class StartScriptChatControllerTest extends EngineTestCase
             'inbox' => $chat->id,
         ]));
 
+        $haystack = array_map(static fn (MessageContract $message): string => $message->body, $this->messagesIn($chat->id));
+
         $this->assertContains(
             self::MESSAGE,
-            array_map(static fn (MessageContract $message): string => $message->body, $this->messagesIn($chat->id)),
+            $haystack,
         );
 
         $links = $this->app->make(LinkReader::class)->of(RecordReference::to(Script::class, $script->id));

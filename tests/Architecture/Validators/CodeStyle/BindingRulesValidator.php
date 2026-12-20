@@ -370,9 +370,10 @@ final readonly class BindingRulesValidator extends CodeValidator
                 $folders = [base_path('app'), ...DomainFileReader::domainCode()];
 
                 $validator = new BindingRulesValidator();
+                $facts = $validator->validate(CodeValidatorRegistry::findingsInFolders(BindingRulesValidator::class, $folders));
 
                 $violations = BindingRulesValidator::faultsOf(
-                    $validator->validate(CodeValidatorRegistry::findingsInFolders(BindingRulesValidator::class, $folders)),
+                    $facts,
                     $owners,
                 );
 
@@ -411,10 +412,14 @@ final readonly class BindingRulesValidator extends CodeValidator
 
                 $validator = new BindingRulesValidator();
 
+                $findingsInFolders = CodeValidatorRegistry::findingsInFolders(BindingRulesValidator::class, [
+                    $fixtures,
+                ]);
+
+                $facts = $validator->validate($findingsInFolders);
+
                 $violations = BindingRulesValidator::faultsOf(
-                    $validator->validate(CodeValidatorRegistry::findingsInFolders(BindingRulesValidator::class, [
-                        $fixtures,
-                    ])),
+                    $facts,
                     $owners,
                 );
 

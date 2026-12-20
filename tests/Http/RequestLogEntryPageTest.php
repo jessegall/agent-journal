@@ -31,6 +31,8 @@ final class RequestLogEntryPageTest extends EngineTestCase
             ->has('panel.tabs', 1)
             ->where('requestLogEntry.entry.path', '/settings/domains/memory')
             ->where('requestLogEntry.entry.status', 200)
+            ->where('requestLogEntry.contents.0.heading', __('core.pages.settings.request_log.request_headers'))
+            ->has('requestLogEntry.contents.0.text')
             ->where('requestLogEntry.pathLabel', __('core.pages.settings.request_log.path_label'))
             ->where('requestLog.items.0.href', $href)
             ->where('requestLog.items.0.isOpen', true)
