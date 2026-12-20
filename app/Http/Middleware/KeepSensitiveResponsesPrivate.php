@@ -9,12 +9,14 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Keeps the answer of a route marked sensitive out of every cache and every referrer, such as a sign-in handoff.
+ * Keeps the answer of a route marked sensitive out of every cache and every referrer, and what was sent to it out of the
+ * session.
  */
 final class KeepSensitiveResponsesPrivate
 {
     /**
-     * Answers the request, marking a sensitive route's answer as never stored and never referred to.
+     * Answers the request, marking a sensitive route's answer as never stored and never referred to, and keeps no input to refill
+     * its form with.
      */
     public function handle(Request $request, Closure $next): Response
     {
@@ -26,6 +28,8 @@ final class KeepSensitiveResponsesPrivate
             $response->headers->addCacheControlDirective('no-store');
 
             $response->headers->set('Referrer-Policy', 'no-referrer');
+
+            $request->session()->forget('_old_input');
         }
 
         return $response;

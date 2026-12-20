@@ -60,6 +60,20 @@ final class ObservedHookCall extends JournalDto
     }
 
     /**
+     * The text the tool gave back, as it may be kept: none for a sensitive call.
+     *
+     * @return Option<string>
+     */
+    public function keptResponse(): Option
+    {
+        if ($this->isSensitive) {
+            return None::create();
+        }
+
+        return $this->call->responseText();
+    }
+
+    /**
      * Why the states refused the call, as it may be kept: none for a sensitive call.
      *
      * @return Option<string>

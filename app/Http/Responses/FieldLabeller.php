@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Responses;
 
 use App\Engine\Options\Option;
+use App\Http\Middleware\SensitiveRoute;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
@@ -27,7 +28,7 @@ final readonly class FieldLabeller
      */
     public function labelled(ValidationException $refused): ValidationException
     {
-        $labels = $this->request->collect(self::LABELS);
+        $labels = $this->submittedLabels();
         $validator = $refused->validator;
         $isNotLabelled = $labels->isEmpty() || ! $validator instanceof Validator || $validator->getRules() === [];
 
@@ -40,6 +41,20 @@ final readonly class FieldLabeller
         $validator->addCustomAttributes($names)->passes();
 
         return new ValidationException($validator, $refused->response, $refused->errorBag);
+    }
+
+    /**
+     * The labels the form sent; none from a form that carries a secret, as its refusals repeat nothing that was sent.
+     *
+     * @return Collection<array-key, mixed>
+     */
+    private function submittedLabels(): Collection
+    {
+        if (SensitiveRoute::isSensitive($this->request)) {
+            return new Collection();
+        }
+
+        return $this->request->collect(self::LABELS);
     }
 
     /**

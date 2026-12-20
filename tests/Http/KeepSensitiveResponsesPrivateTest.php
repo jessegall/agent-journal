@@ -7,6 +7,11 @@ namespace Tests\Http;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Middleware\KeepSensitiveResponsesPrivate;
+use App\Http\Middleware\SensitiveRoute;
+use Illuminate\Routing\Route;
+use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 #[EngineTest(KeepSensitiveResponsesPrivate::class)]
 final class KeepSensitiveResponsesPrivateTest extends EngineTestCase
@@ -21,6 +26,38 @@ final class KeepSensitiveResponsesPrivateTest extends EngineTestCase
         $this->assertSame('no-referrer', $response->headers->get('Referrer-Policy'));
     }
 
+    public function test_what_was_sent_to_a_sensitive_route_is_not_kept_to_refill_its_form(): void
+    {
+        $this->withExceptionHandling();
+
+        $this->post(route('login.store'), [
+            'password' => 'hidden-words',
+            'note' => 'hidden-words',
+        ])
+            ->assertSessionHasErrors()
+            ->assertSessionMissing('_old_input');
+    }
+
+    public function test_the_front_door_and_the_app_leave_every_sensitive_address_out_of_their_logs(): void
+    {
+        $marked = array_filter(
+            $this->app->make(Router::class)->getRoutes()->getRoutes(),
+            static fn (Route $route): bool => isset($route->defaults[SensitiveRoute::DEFAULT]),
+        );
+
+        $this->assertNotEmpty($marked);
+
+        foreach (['.docker/web/Caddyfile', '.docker/app/Caddyfile'] as $file) {
+            $patterns = self::secretPathsOf($file);
+
+            foreach ($marked as $route) {
+                $path = '/'.preg_replace('/\{[^}]+\}/', 'x', $route->uri());
+
+                $this->assertTrue(Str::is($patterns, $path), "{$file} logs {$path}");
+            }
+        }
+    }
+
     public function test_the_answer_of_any_other_page_keeps_its_own_headers(): void
     {
         $this->actor();
@@ -28,5 +65,18 @@ final class KeepSensitiveResponsesPrivateTest extends EngineTestCase
         $response = $this->get(route('setup.accounts'));
 
         $this->assertNull($response->headers->get('Referrer-Policy'));
+    }
+
+    /**
+     * The paths the file keeps out of its log.
+     *
+     * @param  string  $file
+     * @return list<string>
+     */
+    private static function secretPathsOf(string $file): array
+    {
+        $line = Str::match('/@secret path (.+)/', File::get(base_path($file)));
+
+        return explode(' ', $line);
     }
 }

@@ -11,6 +11,7 @@ use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Sessions\Contracts\CurrentRun;
+use App\Mcp\Contracts\SensitiveTool;
 use App\Mcp\Events\ToolRefused;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -49,13 +50,25 @@ abstract class CommandTool extends JournalTool
             $result = $commands->dispatch($this->commandFor($request));
         } catch (DomainRefusal $refusal) {
             foreach ($run->origin() as $origin) {
-                $events->dispatch(new ToolRefused($this->name(), $origin, $refusal->getMessage()));
+                $events->dispatch(new ToolRefused($this->name(), $origin, $this->keptReasonOf($refusal)));
             }
 
             return Response::error($refusal->getMessage());
         }
 
         return self::responseOf($this->outputOf($result));
+    }
+
+    /**
+     * Why the call was refused, as it may be kept; a sensitive tool's own reason only reaches the agent that called it.
+     */
+    private function keptReasonOf(DomainRefusal $refusal): string
+    {
+        if ($this instanceof SensitiveTool) {
+            return __('core.mcp.command_tool.refused');
+        }
+
+        return $refusal->getMessage();
     }
 
     /**

@@ -97,7 +97,7 @@ final class DriverRunHookCall extends ChildModel
 
     /**
      * Made only by its run, as the run's call after the ones it has, under the id the journal gave the call when it has
-     * one; its event carries what the program sent, as observed.
+     * one; its event carries what may be kept of what the program sent.
      */
     public static function create(DriverRun $run, ObservedHookCall $observed, CreateDriverRunHookCallData $data): self
     {
@@ -117,9 +117,9 @@ final class DriverRunHookCall extends ChildModel
             $call->event,
             toolName: $call->toolName,
             shell: $call->shellCall,
-            detail: $call->toolSummary,
+            detail: $observed->keptDetail(),
             toolUseId: $call->toolUseId(),
-            response: $call->responseText(),
+            response: $observed->keptResponse(),
             workingFolder: $run->working_folder,
             hookId: $hookCall->id,
             decision: $observed->response->decision,

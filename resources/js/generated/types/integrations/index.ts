@@ -96,8 +96,7 @@ readonly approval?: string,
 };
 export type CreateRepositoryImportData = {
 readonly repository: string,
-readonly branch: string,
-readonly commit: string,
+readonly commit: string | null,
 };
 export type CreateRepositoryPublicationData = {
 readonly name: string,

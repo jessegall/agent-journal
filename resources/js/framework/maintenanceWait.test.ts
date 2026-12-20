@@ -20,8 +20,10 @@ maintenanceWait.watch();
 
 const SAVE = { id: "v1", url: "/notes", method: "post", data: { body: "Hi" }, only: [], except: [], headers: {} };
 
-function answer(status: number): boolean | void {
-    return listeners.get("httpException")?.map((listener) => listener({ detail: { response: { status } } }))[0];
+function answer(status: number, headers: Record<string, string> = { "retry-after": "1" }): boolean | void {
+    const response = { status, headers };
+
+    return listeners.get("httpException")?.map((listener) => listener({ detail: { response } }))[0];
 }
 
 function finish(): void {
@@ -43,6 +45,17 @@ describe("maintenance wait", () => {
         vi.advanceTimersByTime(1000);
 
         expect(visit).toHaveBeenCalledWith("/notes", expect.objectContaining({ method: "post", data: { body: "Hi" } }));
+    });
+
+    it("never sends a request again that came back without a Retry-After, such as a sign-in", () => {
+        vi.useFakeTimers();
+
+        expect(answer(503, {})).toBe(true);
+
+        finish();
+        vi.advanceTimersByTime(1000);
+
+        expect(visit).not.toHaveBeenCalled();
     });
 
     it("leaves any other failure to the usual pop-up", () => {

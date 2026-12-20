@@ -49,6 +49,19 @@ final class HoldRequestsDuringUpdateTest extends EngineTestCase
         $this->get('/login?from=chat')->assertStatus(307)->assertRedirect(url('/login?from=chat'));
     }
 
+    public function test_a_sign_in_is_refused_at_once_and_never_sent_a_second_time(): void
+    {
+        $this->withExceptionHandling();
+
+        $this->app->maintenanceMode()->activate(['status' => 503]);
+
+        $this->app->make(UpdateHold::class)->handOver();
+
+        $this->post('/login')->assertServiceUnavailable()->assertHeaderMissing('Retry-After');
+
+        Sleep::assertNeverSlept();
+    }
+
     public function test_the_health_check_answers_at_once_while_the_app_is_held(): void
     {
         $this->app->maintenanceMode()->activate(['status' => 503]);
@@ -64,7 +77,7 @@ final class HoldRequestsDuringUpdateTest extends EngineTestCase
 
         $this->app->maintenanceMode()->activate(['status' => 503]);
 
-        $this->get('/login')->assertServiceUnavailable();
+        $this->get('/login')->assertServiceUnavailable()->assertHeader('Retry-After', 1);
     }
 
     public function test_a_held_request_is_refused_before_the_request_time_limit_cuts_it_off(): void

@@ -403,6 +403,7 @@ return [
     // ----------[ Mcp ]----------
 
     'mcp.command_tool.done' => 'Done.',
+    'mcp.command_tool.refused' => 'The request was refused.',
     'mcp.index_tool.filter' => 'Which records to list; the first one when left out.',
     'mcp.index_tool.page' => 'The page to give, from 1.',
     'mcp.index_tool.page_size' => 'How many records a page holds, at most 100; 20 when left out.',

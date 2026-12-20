@@ -1,5 +1,5 @@
 import { router } from "@inertiajs/vue3";
-import type { ActiveVisit } from "@inertiajs/core";
+import type { ActiveVisit, HttpExceptionResponse } from "@inertiajs/core";
 import { isBackgroundReload } from "@shared/automaticRequests";
 
 /**
@@ -19,19 +19,20 @@ const RETRY_LIMIT = 60;
 
 /**
  * Waits out the moment an update holds new work: a request the journal answered with 503 is sent again each second,
- * with no pop-up, until it answers or a minute has passed; a background reload is left for the next one.
+ * with no pop-up, until it answers or a minute has passed; a background reload is left for the next one. A request with a
+ * password or a key comes back without a Retry-After and is never sent again.
  */
 class MaintenanceWait {
     private isHeld = false;
     private retries = 0;
 
     watch(): void {
-        router.on("httpException", ({ detail: { response } }) => this.noteAnswer(response.status));
+        router.on("httpException", ({ detail: { response } }) => this.noteResponse(response));
         router.on("finish", ({ detail: { visit } }) => this.followUp(visit));
     }
 
-    private noteAnswer(status: number): boolean {
-        this.isHeld = status === UNAVAILABLE && this.retries < RETRY_LIMIT;
+    private noteResponse({ status, headers }: HttpExceptionResponse): boolean {
+        this.isHeld = status === UNAVAILABLE && "retry-after" in headers && this.retries < RETRY_LIMIT;
 
         return !this.isHeld;
     }

@@ -19,9 +19,9 @@
 		format console
 	}
 
-	# A sign-in handoff or a credential request carries a secret in its address or body: it never reaches the log.
-	@handoff path /integrations/github/* /integrations/connect/* /integrations/*/credentials /setup/github/account
-	log_skip @handoff
+	# A sign-in, a handoff or a credential request carries a secret in its address or body: it never reaches the log.
+	@secret path /login /login/code /accounts/logins/*/code /git/credentials /integrations/github/* /integrations/connect/* /integrations/*/credentials /integrations/*/approve /setup/github/account
+	log_skip @secret
 
 	@websocket path /app/* /apps/*
 	reverse_proxy @websocket reverb:54705
@@ -33,6 +33,13 @@
 		lb_try_duration 30s
 		lb_try_interval 250ms
 		fail_duration 10s
+	}
+
+	# No app took the request: a page sends it again after a second, unless it carries a secret.
+	handle_errors 503 {
+		header Retry-After 1
+		header @secret -Retry-After
+		respond 503
 	}
 }
 

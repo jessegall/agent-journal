@@ -30,18 +30,22 @@ use App\Http\Controllers\SignIn\SignInController;
 use App\Http\Controllers\SignIn\SignOutController;
 use App\Http\Middleware\ActAsDriverRun;
 use App\Http\Middleware\RedirectWhenSetUp;
+use App\Http\Middleware\SensitiveRoute;
 use App\Http\Responses\NotFoundResponder;
 use Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Http\Middleware\TrimStrings;
 use Illuminate\Support\Facades\Route;
 
-Route::post('/login', SignInController::class)->middleware('guest')->name('login.store');
+Route::post('/login', SignInController::class)
+    ->middleware('guest')
+    ->defaults(SensitiveRoute::DEFAULT, true)
+    ->name('login.store');
 
 Route::post('/login/code', ConfirmSignInCodeController::class)->middleware([
     'guest',
     'throttle:5,1',
-])->name('login.code.store');
+])->defaults(SensitiveRoute::DEFAULT, true)->name('login.code.store');
 
 Route::post('/logout', SignOutController::class)->middleware('auth')->name('logout');
 Route::post('/actions/{command}/{target?}', RunReaderActionController::class)->middleware('auth')->name('actions.run');
@@ -70,7 +74,10 @@ Route::post('/setup/scan', ConfirmTwoStepController::class)->middleware('auth')-
 Route::post('/setups/{setup}', RecordSetupProgressController::class)->middleware('auth')->name('setups.update');
 Route::post('/setup/accounts', CreateAccountController::class)->middleware('auth')->name('setup.accounts.store');
 Route::post('/accounts/logins', StartAccountLoginController::class)->middleware('auth')->name('accounts.logins.store');
-Route::post('/accounts/logins/{login}/code', SubmitAccountLoginCodeController::class)->middleware('auth')->name('accounts.logins.code');
+Route::post('/accounts/logins/{login}/code', SubmitAccountLoginCodeController::class)
+    ->middleware('auth')
+    ->defaults(SensitiveRoute::DEFAULT, true)
+    ->name('accounts.logins.code');
 Route::post('/accounts/logins/{login}/cancel', CancelAccountLoginController::class)->middleware('auth')->name('accounts.logins.cancel');
 
 // A program calls these, with no form and no session; its text is read exactly as it was sent.

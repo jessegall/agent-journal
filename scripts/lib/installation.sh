@@ -54,6 +54,8 @@ write_reach() {
     set_setting APP_URL "https://$2"
     [ "$1" = served ] || return 0
     set_setting JOURNAL_DOMAIN "$2"
+    # Everyone comes in over HTTPS there, so the plain port answers this machine alone.
+    set_setting APP_BIND 127.0.0.1
     add_compose_file compose.domain.yaml
 }
 

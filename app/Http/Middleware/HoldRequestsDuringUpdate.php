@@ -10,13 +10,16 @@ use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Router;
 use Illuminate\Support\Sleep;
 use Override;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 
 /**
  * Lets a request wait while an update holds the journal and serves it once the hold ends, in place of refusing it;
- * a request on an app the update stops is sent back to the front door, which passes it to the new app.
+ * a request on an app the update stops is sent back to the front door, which passes it to the new app. One that carries
+ * a password or a key is refused at once.
  */
 final class HoldRequestsDuringUpdate extends PreventRequestsDuringMaintenance
 {
@@ -36,11 +39,17 @@ final class HoldRequestsDuringUpdate extends PreventRequestsDuringMaintenance
      */
     private const int HAND_OVER_DELAY = 500;
 
+    /**
+     * How long, in seconds, a page waits before it sends a refused request again.
+     */
+    private const int SECONDS_UNTIL_RETRY = 1;
+
     public function __construct(
         Application $app,
         private readonly UpdateHold $hold,
         #[Config('octane.max_execution_time')]
         private readonly int $requestSeconds,
+        private readonly Router $router,
     ) {
         parent::__construct($app);
     }
@@ -55,6 +64,8 @@ final class HoldRequestsDuringUpdate extends PreventRequestsDuringMaintenance
             return parent::handle($request, $next);
         }
 
+        $this->assertNotSensitive($request);
+
         $this->waitForUpdate();
 
         if ($this->app->maintenanceMode()->active() && $this->hold->isHandedOver()) {
@@ -62,6 +73,31 @@ final class HoldRequestsDuringUpdate extends PreventRequestsDuringMaintenance
         }
 
         return parent::handle($request, $next);
+    }
+
+    /**
+     * The headers of a refused request: the page may send it again after a second.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, int|string>
+     */
+    #[Override]
+    protected function getHeaders($data): array
+    {
+        return [
+            ...parent::getHeaders($data),
+            'Retry-After' => self::SECONDS_UNTIL_RETRY,
+        ];
+    }
+
+    /**
+     * Refuses a request that carries a password or a key at once, so it is neither held nor sent a second time.
+     */
+    private function assertNotSensitive(Request $request): void
+    {
+        if ($this->app->maintenanceMode()->active() && SensitiveRoute::isAheadOf($request, $this->router)) {
+            throw new ServiceUnavailableHttpException();
+        }
     }
 
     /**

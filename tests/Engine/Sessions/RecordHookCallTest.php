@@ -43,6 +43,31 @@ final class RecordHookCallTest extends EngineTestCase
         $this->assertRaisedTimes(HookCalled::class, 2);
     }
 
+    public function test_the_event_of_a_call_that_may_hold_a_key_carries_nothing_of_it(): void
+    {
+        $runId = $this->startRun();
+
+        $this->recordEvents();
+
+        $call = new HookCall(
+            'PostToolUse',
+            ['tool_response' => 'a-hidden-key'],
+            ToolType::Journal,
+            toolName: new Some('mcp__journal__integrations_connect'),
+            shellCall: None::create(),
+            toolSummary: new Some('a-hidden-key'),
+        );
+
+        $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
+
+        $this->assertRaised(
+            HookCalled::class,
+            static fn (HookCalled $called): bool => $called->toolName->isDefined()
+                && $called->detail->isEmpty()
+                && $called->response->isEmpty(),
+        );
+    }
+
     public function test_a_run_keeps_the_newest_context_fill_its_calls_report(): void
     {
         $runId = $this->startRun();

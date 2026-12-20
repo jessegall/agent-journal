@@ -443,7 +443,7 @@ run_with_progress() {
             shown=$done
         fi
         printed=$(print_new_lines "$log" "$printed")
-        sleep 1
+        sleep 0.2
     done
     wait "$worker" || status=$?
     [ "$status" -ne 0 ] || show_step_progress 100 100

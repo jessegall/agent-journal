@@ -562,6 +562,7 @@ final class InstallScriptTest extends EngineTestCase
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertStringContainsString('APP_URL=https://journal.example.com', $settings);
         $this->assertStringContainsString('JOURNAL_DOMAIN=journal.example.com', $settings);
+        $this->assertStringContainsString('APP_BIND=127.0.0.1', $settings);
         $this->assertStringContainsString('COMPOSE_FILE=compose.yaml:compose.domain.yaml', $settings);
     }
 
@@ -694,7 +695,7 @@ final class InstallScriptTest extends EngineTestCase
 
         $this->docker = $docker;
 
-        $run = $this->install($docker, []);
+        $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort()]);
         $settings = $this->settings($docker);
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
@@ -733,7 +734,7 @@ final class InstallScriptTest extends EngineTestCase
     {
         $docker = $this->installedDocker();
 
-        $run = $this->install($docker, []);
+        $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort()]);
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
 
@@ -1015,7 +1016,7 @@ final class InstallScriptTest extends EngineTestCase
     }
 
     /**
-     * The environment that names the range files of that world.
+     * The environment that names the range files of that world, and a port no other test has.
      *
      * @param  RecordedDocker  $docker
      * @return array<string, string>
@@ -1023,6 +1024,7 @@ final class InstallScriptTest extends EngineTestCase
     private function idEnvironment(RecordedDocker $docker): array
     {
         return [
+            'APP_PORT' => (string) $this->freePort(),
             'JOURNAL_SUBUID_FILE' => $docker->home.'/subuid',
             'JOURNAL_SUBGID_FILE' => $docker->home.'/subgid',
         ];
