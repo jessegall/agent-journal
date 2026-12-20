@@ -36,7 +36,7 @@ allow_agents() {
     require_safe_address "$origin"
     is_lockable_folder "$JOURNAL_PROJECT_ROOT" || fail agents.folder_too_wide folder "$JOURNAL_PROJECT_ROOT"
     docker version --format '{{.Server.Version}}' > /dev/null 2>&1 || fail agents.no_docker
-    has_service_manager || fail agents.no_service
+    can_keep_service || fail agents.no_service
     ( : < /dev/tty ) 2> /dev/null || fail agents.no_terminal
     confirm_agents "$origin" < /dev/tty > /dev/null 2> /dev/tty || exit 1
     make_image "$image" || fail agents.no_image image "$image"
@@ -94,7 +94,7 @@ copy_scripts() {
 }
 
 # What starts the service again after a restart of the machine.
-has_service_manager() {
+can_keep_service() {
     [ "$(uname -s)" = Darwin ] || command -v systemctl > /dev/null 2>&1
 }
 

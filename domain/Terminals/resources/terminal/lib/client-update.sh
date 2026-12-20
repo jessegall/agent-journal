@@ -1,7 +1,7 @@
-# Renews the client this command runs on when the journal runs a newer commit and the user says yes: downloads that
+# Renews the client this command runs on when the journal runs a newer commit and the user allows it: downloads that
 # commit's release, installs it beside this one and starts its launcher. Anything that fails leaves the running client.
 
-# Runs the newer client's launcher in place of this one, once the user said yes. A journal may name only a newer commit
+# Runs the newer client's launcher in place of this one, once the user allowed it. A journal may name only a newer commit
 # of the branch this client was installed from: GitHub serves the commits of every fork at the same address.
 renew_client() {
     local origin=$1 key=$2 commit repository branch work
@@ -10,7 +10,7 @@ renew_client() {
     [ -f "$JOURNAL_BUNDLE/repository" ] || return 0
     commit=$(read_journal_commit "$origin" "$key") || return 0
     [ "$commit" != "${JOURNAL_BUNDLE##*/}" ] || return 0
-    ! is_declined "$commit" && has_menu_terminal || return 0
+    ! is_refused "$commit" && has_menu_terminal || return 0
     repository=$(cat "$JOURNAL_BUNDLE/repository")
     branch=$(cat "$JOURNAL_BUNDLE/branch" 2> /dev/null) || branch=
     work=$(mktemp -d) || return 0
@@ -21,13 +21,13 @@ renew_client() {
     fi
     if ! is_newer_on_branch "$work" "$commit"; then
         rm -rf -- "$work"
-        decline_commit "$commit"
+        refuse_commit "$commit"
         print_text launcher.renewal_refused >&2
         return 0
     fi
     if ! confirm_renewal "$origin"; then
         rm -rf -- "$work"
-        decline_commit "$commit"
+        refuse_commit "$commit"
         return 0
     fi
     if install_commit "$work" "$commit" "$repository" "$branch"; then
@@ -55,14 +55,14 @@ read_journal_commit() {
     printf '%s\n' "$commit"
 }
 
-# Whether this commit was declined less than a day ago, by the user or because it is no newer one of the branch.
-is_declined() {
-    local note=$JOURNAL_BUNDLE/declined-commit
+# Whether this commit was refused less than a day ago, by the user or because it is no newer one of the branch.
+is_refused() {
+    local note=$JOURNAL_BUNDLE/refused-commit
     [ "$(cat "$note" 2> /dev/null)" = "$1" ] && [ -n "$(find "$note" -mtime -1)" ]
 }
 
-decline_commit() {
-    printf '%s\n' "$1" > "$JOURNAL_BUNDLE/declined-commit"
+refuse_commit() {
+    printf '%s\n' "$1" > "$JOURNAL_BUNDLE/refused-commit"
 }
 
 # Fetches the commits of the branch into the folder, without their files.

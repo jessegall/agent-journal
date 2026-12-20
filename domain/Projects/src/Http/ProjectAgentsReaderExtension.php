@@ -109,12 +109,9 @@ final readonly class ProjectAgentsReaderExtension implements ReaderExtension
     private function folderAgentLinesOf(Project $project): array
     {
         $names = $this->names->namesOf($project->folderAgentActorIds());
-        $place = __('projects.choices.local_start_label');
+        $location = __('projects.choices.local_start_label');
 
-        return array_map(
-            static fn (string $name): ReaderLineData => ReaderLineData::withLineUnder($name, $place),
-            array_values($names),
-        );
+        return array_map(ReaderLineData::withLineUnder(?, $location), array_values($names));
     }
 
     /**
