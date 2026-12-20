@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\Contracts;
 
 use App\Engine\Drivers\DisposableAgents\Reply;
-use App\Engine\Options\None;
-use Closure;
+use App\Engine\Options\Option;
 
 /**
  * An agent that replies to one prompt and is gone: it has no name, tools, instructions or history.
@@ -14,16 +13,13 @@ use Closure;
 interface DisposableAgent
 {
     /**
-     * The reply to the prompt, in the shape of the reply class; what the fallback gives when no account gives a valid
-     * one, which is nothing by itself.
+     * The reply to the prompt, in the shape of the reply class; none when no account gives a valid one.
      *
      * @template TReply of Reply
-     * @template TFallback of Reply|None = None
      *
      * @param  string  $prompt
      * @param  class-string<TReply>  $reply
-     * @param  Closure(): TFallback  $fallback
-     * @return TReply|TFallback
+     * @return Option<TReply>
      */
-    public function ask(string $prompt, string $reply, Closure $fallback = None::create(...)): Reply|None;
+    public function ask(string $prompt, string $reply): Option;
 }

@@ -7,6 +7,7 @@ namespace Domain\Chat\Tests\Pages;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
@@ -114,10 +115,10 @@ final class CommandCardTest extends EngineTestCase
      * A process in the given state, as a reader observes it, started a minute ago.
      *
      * @param  ProcessStatus  $status
-     * @param  Some<string>|None  $name
+     * @param  Option<string>  $name
      * @return ProcessObservation
      */
-    private function process(ProcessStatus $status, Some|None $name): ProcessObservation
+    private function process(ProcessStatus $status, Option $name): ProcessObservation
     {
         $process = ProcessResource::from([
             'id' => (string) Str::ulid(),

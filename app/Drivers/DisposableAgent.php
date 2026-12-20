@@ -17,7 +17,6 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\ProgramImageResolver;
-use Closure;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Collection;
@@ -60,15 +59,15 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent
      * {@inheritDoc}
      */
     #[Override]
-    public function ask(string $prompt, string $reply, Closure $fallback = None::create(...)): Reply|None
+    public function ask(string $prompt, string $reply): Option
     {
         foreach ($this->accounts() as $account) {
             foreach ($this->replyOn($account, $prompt, $reply) as $given) {
-                return $given;
+                return new Some($given);
             }
         }
 
-        return $fallback();
+        return None::create();
     }
 
     /**

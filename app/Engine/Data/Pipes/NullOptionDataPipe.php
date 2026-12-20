@@ -64,8 +64,12 @@ final class NullOptionDataPipe implements DataPipe
 
     /**
      * None when the value class is made of a model that was read with the fact, else the mark of a fact left out.
+     *
+     * @param  string  $name
+     * @param  mixed  $payload
+     * @return Option<never>|Optional
      */
-    private static function unselectedValueOf(string $name, mixed $payload): None|Optional
+    private static function unselectedValueOf(string $name, mixed $payload): Option|Optional
     {
         if ($payload instanceof Model && self::isReadWith($name, $payload)) {
             return None::create();

@@ -13,6 +13,7 @@ use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts;
+use App\Engine\Options\Option;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Testing\Attributes\EngineTest;
 use Illuminate\Support\Facades\File;
@@ -26,11 +27,6 @@ final class DisposableAgentTest extends AgentContainerTestCase
      * The prompt the tests ask.
      */
     private const string PROMPT = 'Give this chat a name: the export of invoices crashes when a row is empty';
-
-    /**
-     * The name that stands in for a reply.
-     */
-    private const string FALLBACK = 'No name';
 
     /**
      * {@inheritDoc}
@@ -51,7 +47,7 @@ final class DisposableAgentTest extends AgentContainerTestCase
 
         $this->docker->output = $this->recorded('claude-disposable.json');
 
-        $reply = $this->ask();
+        $reply = $this->ask()->get();
 
         $this->assertStringContainsString($reply->name, $this->docker->output);
     }
@@ -100,7 +96,7 @@ final class DisposableAgentTest extends AgentContainerTestCase
 
         $this->docker->output = $this->recorded('codex-disposable.jsonl');
 
-        $reply = $this->ask();
+        $reply = $this->ask()->get();
         $start = $this->docker->startedContainers[0];
 
         $this->assertStringContainsString($reply->name, $this->recorded('codex-disposable.jsonl'));
@@ -119,26 +115,28 @@ final class DisposableAgentTest extends AgentContainerTestCase
             $this->recorded('codex-disposable.jsonl'),
         ];
 
-        $reply = $this->ask();
+        $reply = $this->ask()->get();
 
         $this->assertCount(2, $this->docker->startedContainers);
         $this->assertStringContainsString($reply->name, $this->recorded('codex-disposable.jsonl'));
     }
 
-    public function test_without_an_account_the_fallback_stands_in_and_nothing_starts(): void
+    public function test_without_an_account_there_is_no_reply_and_nothing_starts(): void
     {
-        $this->assertSame(self::FALLBACK, $this->ask()->name);
+        $this->assertTrue($this->ask()->isEmpty());
         $this->assertSame([], $this->docker->startedContainers);
     }
 
     /**
      * The reply of a disposable agent to the prompt of the tests.
+     *
+     * @return Option<NamedReply>
      */
-    private function ask(): NamedReply
+    private function ask(): Option
     {
         $agent = $this->app->make(Contracts\DisposableAgent::class);
 
-        return $agent->ask(self::PROMPT, NamedReply::class, static fn (): NamedReply => new NamedReply(self::FALLBACK));
+        return $agent->ask(self::PROMPT, NamedReply::class);
     }
 
     /**

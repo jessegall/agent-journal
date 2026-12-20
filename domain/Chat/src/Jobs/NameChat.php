@@ -57,8 +57,8 @@ final class NameChat implements Job, ShouldBeUnique, ShouldQueue
     {
         foreach ($this->messageOf($inboxes, $current) as $message) {
             $prompt = self::promptOf($message);
-            $fallback = ChatNameReply::ofFirstWords($message);
-            $reply = $disposableAgent->ask($prompt, ChatNameReply::class, static fn (): ChatNameReply => $fallback);
+            $firstWords = ChatNameReply::ofFirstWords($message);
+            $reply = $disposableAgent->ask($prompt, ChatNameReply::class)->getOrElse($firstWords);
 
             if ($this->isUnnamed($inboxes)) {
                 $inboxes->rename($this->inboxId, $reply->name);

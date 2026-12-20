@@ -1129,9 +1129,9 @@ final class Reflector implements InstanceComparator
      * The Reflector of the parent class, none when there is none.
      *
      * @param  ReflectionClass<object>|false  $parent
-     * @return None|Some<Reflector<object>>
+     * @return Option<Reflector<object>>
      */
-    private function parentReflector(ReflectionClass|false $parent): None|Some
+    private function parentReflector(ReflectionClass|false $parent): Option
     {
         if ($parent === false) {
             return None::create();
@@ -1144,9 +1144,9 @@ final class Reflector implements InstanceComparator
      * The constructor of the type, none when there is none.
      *
      * @param  Option<ReflectionMethod>  $constructor
-     * @return None|Some<ReflectedMethod>
+     * @return Option<ReflectedMethod>
      */
-    private function constructorMethod(Option $constructor = new None()): None|Some
+    private function constructorMethod(Option $constructor = new None()): Option
     {
         if ($constructor->isEmpty()) {
             return None::create();
@@ -1159,9 +1159,9 @@ final class Reflector implements InstanceComparator
      * The file the type is declared in, none when PHP or an extension declares it.
      *
      * @param  string|false  $file
-     * @return None|Some<string>
+     * @return Option<string>
      */
-    private function sourceFileName(string|false $file): None|Some
+    private function sourceFileName(string|false $file): Option
     {
         if ($file === false) {
             return None::create();
@@ -1174,9 +1174,9 @@ final class Reflector implements InstanceComparator
      * The name of the scalar type that backs the enum, none when it has none.
      *
      * @param  Option<ReflectionNamedType>  $backing
-     * @return None|Some<string>
+     * @return Option<string>
      */
-    private function backingTypeName(Option $backing = new None()): None|Some
+    private function backingTypeName(Option $backing = new None()): Option
     {
         if ($backing->isEmpty()) {
             return None::create();

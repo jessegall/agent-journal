@@ -197,6 +197,9 @@ public function assignMessage(Message $message): void
   that may be missing is `LiveProp|Option` with its resolver giving the `Option`, a setting that may be missing comes in
   through `#[ConfigOption('<key>')]`, and what a vendor gives goes into `Option::fromValue()` where it comes in
   (`NullableTypeValidator`, `php tools/refactor null-options --apply`, which lists what it leaves for a hand fix).
+- No type is a value or `None` (`Reply|None`), nor `None|Some`: it is an `Option`, so its reader has to unpack it. What stands in
+  for a missing value is the caller's choice, at the place it unpacks: `$agent->ask(...)->getOrElse($firstWords)`, never a
+  fallback argument of the method (`OptionUnionValidator`).
 - A yes or no is never an `Option`, as that gives three answers: it is the plain bool. A fact that has to be asked for is a
   method that throws when it was not, and a third answer is an enum (`BooleanOptionValidator`).
 - A value there only sometimes is made with one maker, never a ternary between `new Some(...)` and `new None()`:

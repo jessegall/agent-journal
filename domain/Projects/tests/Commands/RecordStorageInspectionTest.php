@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Commands;
 
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
@@ -41,11 +42,20 @@ final class RecordStorageInspectionTest extends EngineTestCase
         ]);
     }
 
+    /**
+     * What a check of the storage found.
+     *
+     * @param  string  $storageId
+     * @param  string  $generation
+     * @param  Option<int>  $free
+     * @param  Option<int>  $total
+     * @return StorageInspectionData
+     */
     private function inspectionOf(
         string $storageId,
         string $generation,
-        Some|None $free,
-        Some|None $total,
+        Option $free,
+        Option $total,
     ): StorageInspectionData {
         return StorageInspectionData::from([
             'storageId' => $storageId,
