@@ -6,7 +6,7 @@ import type { NavigationItemData } from "@/generated/types/all";
 
 /**
  * One navigation item of the sidebar: its icon and label, marked as the current page when it is, and its visible children indented below it in the full
- * form. The current page has the selection colour, weight 500 and the brand's marker bar at the sidebar's edge. An item without a link of its own is shown but cannot be followed.
+ * form. The current page has the selection colour, weight 500 and the brand's marker bar at the sidebar's edge. An item without a link of its own is shown but cannot be followed. The page of an item is fetched while the pointer rests on it.
  */
 
 // ----------[ Setup ]----------
@@ -17,6 +17,8 @@ const props = defineProps<{
     isMini: boolean;
     depth: number;
 }>();
+
+const PREFETCHED_FOR = "5s";
 
 // ----------[ Computed ]----------
 
@@ -33,6 +35,8 @@ const itemClass = computed(() => [
     <template v-if="item.url">
         <Link
             :href="item.url"
+            prefetch
+            :cache-for="PREFETCHED_FOR"
             :title="isMini ? item.label : undefined"
             class="relative flex shrink-0 items-center gap-[9px] rounded-button text-body whitespace-nowrap hover:bg-hover hover:text-text-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
             :class="itemClass"

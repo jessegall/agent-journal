@@ -118,6 +118,7 @@ describe("the sidebar", () => {
         expect(headings).toEqual([]);
         expect(view.find('[aria-current="page"]').attributes("href")).toBe("/boards?state=open");
         expect(view.find('a[href="/boards?state=waiting"]').text()).toBe("Waiting");
+        expect(view.findAll("nav a").every((link) => link.attributes("prefetch") !== undefined)).toBe(true);
         expect(view.find('nav[aria-label="More pages"]').text()).toContain("Help");
         expect(view.find('nav[aria-label="Pages"]').text()).not.toContain("Help");
     });

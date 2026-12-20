@@ -38,15 +38,15 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
     {
         $code = $this->waitingCode();
 
-        $this->get("/projects/link/{$code}.sh")->assertOk()->assertSee($code, false);
+        $this->get("/link/{$code}")->assertOk()->assertSee($code, false);
     }
 
     public function test_only_an_address_that_says_so_gives_a_script_that_opens_the_journal(): void
     {
         $code = $this->waitingCode();
 
-        $this->get("/projects/link/{$code}.sh")->assertSee("OPENS=''", false);
-        $this->get("/projects/link/{$code}.sh?opens=1")->assertSee("OPENS='yes'", false);
+        $this->get("/link/{$code}")->assertSee("OPENS=''", false);
+        $this->get("/link/{$code}?opens=1")->assertSee("OPENS='yes'", false);
     }
 
     public function test_an_unknown_code_is_not_found(): void
@@ -54,7 +54,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $this->actor();
         $this->withExceptionHandling();
 
-        $this->get('/projects/link/'.str_repeat('0', 64).'.sh')->assertNotFound();
+        $this->get('/link/'.str_repeat('0', 12))->assertNotFound();
     }
 
     public function test_the_script_links_a_git_folder_copies_nothing_and_installs_the_journal_commands(): void

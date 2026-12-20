@@ -9,7 +9,7 @@ import { provideSetupSubmission } from "@shared/setupSubmission";
 
 /**
  * The setup frame as the server configures it: the bar with its name, stage dots and header slot, then the step sliding
- * in from its side. The step is drawn from the layout with the page's mark, content and buttons, or by the page's own
+ * in from its side. The step is drawn from the layout with the page's content and buttons, or by the page's own
  * step component in the `step` slot, which draws the same step in a dialog too.
  */
 
@@ -75,7 +75,6 @@ provideSetupSubmission(() => ({
                     @primary="emit('primary')"
                     @option="emit('option', $event)"
                 >
-                    <template v-if="$slots.mark" #mark><slot name="mark" /></template>
                     <slot />
                     <template v-if="$slots.leading" #leading><slot name="leading" /></template>
                     <template v-if="$slots.actions" #actions><slot name="actions" /></template>

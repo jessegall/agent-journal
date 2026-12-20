@@ -209,15 +209,6 @@ abstract class ListPageLayout extends PageObject implements Screen
     }
 
     /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    protected function showsTopBar(): bool
-    {
-        return false;
-    }
-
-    /**
      * The page's title, above its list.
      */
     #[Override]

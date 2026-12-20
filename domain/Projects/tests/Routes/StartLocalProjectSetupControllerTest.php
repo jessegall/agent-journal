@@ -30,7 +30,7 @@ final class StartLocalProjectSetupControllerTest extends EngineTestCase
         $this->post('/setup/local', ['next' => '/chats/new'])->assertRedirect('/chats/new');
 
         $project = Project::query()->newestNumberFirst()->firstOrFail();
-        $openingCommand = str_replace('.sh"', '.sh?opens=1"', $project->linkCommand()->get());
+        $openingCommand = str_replace('" | sh', '?opens=1" | sh', $project->linkCommand()->get());
 
         $this->assertSame($openingCommand, $project->linkAndOpenCommand()->get());
     }

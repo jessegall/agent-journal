@@ -30,7 +30,7 @@ final class AddLocalProjectPageTest extends EngineTestCase
             ->where('body.path', 'components/setups/LocalProjectStep')
             ->where('layout.title', LinkCommandData::title())
             ->where('layout.back.href', route('projects.add.folder').'?back=1')
-            ->where('linkCommand.command', str_contains(?, '/projects/link/'))
+            ->where('linkCommand.command', str_contains(?, '/link/'))
             ->where('linkCommand.isLinked', false)
             ->where('nextHref', route('projects.add.connected', $project->id)));
     }

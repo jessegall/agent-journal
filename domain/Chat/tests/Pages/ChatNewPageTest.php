@@ -186,7 +186,7 @@ final class ChatNewPageTest extends EngineTestCase
 
         $this->get('/chats/new?connecting=1')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('form.isConnecting', true)
-            ->where('form.localStarts.0.command', str_ends_with(?, '.sh?opens=1" | sh'))
+            ->where('form.localStarts.0.command', str_contains(?, '?opens=1'))
             ->where('form.localStarts.0.expiresAt', fn (string $time): bool => $time !== '')
             ->where('form.localStarts.0.cancelHref', route('setup.connect.local.destroy'))
             ->where('form.startedChatHref', null));
@@ -209,7 +209,7 @@ final class ChatNewPageTest extends EngineTestCase
         $this->post($renewal['href'])->assertRedirect();
 
         $this->get('/chats/new?connecting=1')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('form.localStarts.0.command', str_ends_with(?, '.sh?opens=1" | sh'))
+            ->where('form.localStarts.0.command', str_contains(?, '?opens=1'))
             ->where('form.localStarts.0.renewal', null));
     }
 

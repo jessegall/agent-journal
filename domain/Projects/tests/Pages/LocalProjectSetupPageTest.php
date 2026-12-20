@@ -26,7 +26,7 @@ final class LocalProjectSetupPageTest extends EngineTestCase
         $this->get('/setup/local')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('setups/LocalProject')
             ->where('header.stage', 2)
-            ->where('linkCommand.command', str_contains(?, '/projects/link/'))
+            ->where('linkCommand.command', str_contains(?, '/link/'))
             ->has('linkCommand.expiresAt')
             ->missing('linkCommand.notice')
             ->where('linkCommand.isLinked', false));

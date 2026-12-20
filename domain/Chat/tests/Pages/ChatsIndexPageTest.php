@@ -21,6 +21,7 @@ final class ChatsIndexPageTest extends EngineTestCase
         $this->get('/chats')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
             ->where('frame.title', 'Chats')
+            ->where('hasTopBar', true)
             ->where('results.items.0.key', $chat->id)
             ->where('landing.ways.0.line', __('chat.landing.way_line'))
             ->where('frame.actions.primary.href', route('chats.new')));

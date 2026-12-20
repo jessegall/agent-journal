@@ -10,7 +10,7 @@ import { visitWhen } from "@shared/visitWhen";
 import { stepHeadingSize } from "@/composables/stepHeading";
 
 /**
- * A step of a setup as the server configures it, wherever it stands: its mark, title, line, option cards, content and
+ * A step of a setup as the server configures it, wherever it stands: its title, line, option cards, content and
  * buttons. A form step is a form that Enter submits, with the cursor in its first field; a step given the address it goes
  * on to goes there by itself, once; a step whose only way on is a card the page acts on takes it by itself.
  */
@@ -107,7 +107,6 @@ function choose(option: SetupOptionData): void {
                 <Icon name="tick" :size="22" />
             </OutcomeMark>
         </template>
-        <slot name="mark" />
         <div class="flex flex-col gap-2" :class="layout.isCentred ? 'items-center text-center' : ''" data-setup-heading>
             <h1 class="m-0 font-semibold text-text" :class="HEADING_CLASSES[HEADING_SIZE]">
                 {{ layout.title }}
