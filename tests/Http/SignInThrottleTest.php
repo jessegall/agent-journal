@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Engine\Actors\Commands\ConfirmTwoStep\ConfirmTwoStepCommand;
+use App\Engine\Testing\EngineTestCase;
 use App\Http\Middleware\SignInThrottle;
 use App\Models\User;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\Attributes\EngineTest;
-use Tests\Support\EngineTestCase;
 
 #[EngineTest(SignInThrottle::class)]
 final class SignInThrottleTest extends EngineTestCase

@@ -84,7 +84,8 @@ class JournalFilesystem extends Filesystem implements Contracts\JournalFilesyste
             return None::create();
         }
 
-        $file = fopen($path, self::READ_WITHOUT_WAIT);
+        // The file may be gone or replaced since it was looked at.
+        $file = @fopen($path, self::READ_WITHOUT_WAIT);
 
         if ($file === false) {
             return None::create();

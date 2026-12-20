@@ -5,20 +5,21 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Listeners;
 
 use App\Drivers\Codex\CodexAccountProvider;
+use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\Accounts\Commands\DeleteAccount\DeleteAccountCommand;
 use App\Engine\Drivers\Accounts\LoginFileWriter;
-use App\Engine\Testing\Attributes\ListenerTest;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Listeners\MoveAgentsWithoutAccount;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\File;
+use Tests\Drivers\SeenDocker;
+use App\Engine\Testing\Attributes\ListenerTest;
+use App\Engine\Testing\EngineTestCase;
 
 #[ListenerTest(MoveAgentsWithoutAccount::class)]
 final class MoveAgentsWithoutAccountTest extends EngineTestCase
 {
     use SeedsAccounts;
-
-    private const string SESSION = 'a session';
 
     public function test_the_agents_of_a_removed_account_go_on_with_another_one_and_keep_their_sessions(): void
     {
@@ -27,9 +28,13 @@ final class MoveAgentsWithoutAccountTest extends EngineTestCase
         $accountId = $this->codexAccount('Work');
         $agent = $this->agentOn($accountId);
         $nextId = $this->codexAccount('Home');
+        $docker = new SeenDocker();
+
+        $this->app->instance(DockerService::class, $docker);
+
         $logins = $this->app->make(LoginFileWriter::class);
 
-        File::put($logins->sessionsPathOf($accountId).'/session.jsonl', self::SESSION);
+        File::put($logins->sessionsPathOf($accountId).'/session.jsonl', 'a session');
 
         $this->dispatch(new DeleteAccountCommand($accountId));
 
@@ -38,7 +43,12 @@ final class MoveAgentsWithoutAccountTest extends EngineTestCase
             'account_id' => $nextId,
         ]);
 
-        $this->assertSame(self::SESSION, File::get($logins->sessionsPathOf($nextId).'/session.jsonl'));
+        $this->assertEquals([
+            Mount::readOnly($logins->sessionsPathOf($accountId), '/source'),
+            Mount::writable($logins->sessionsPathOf($nextId), '/target'),
+        ], $docker->startedContainers[0]->mounts);
+
+        $this->assertTrue($docker->startedContainers[0]->isOffline);
         $this->assertFalse($logins->hasLogin($accountId, new CodexAccountProvider()));
     }
 
