@@ -1,7 +1,8 @@
-# Renews the client this command runs on when the journal runs a newer commit: downloads that commit's release,
-# installs it beside this one and starts its launcher. Anything that fails leaves the running client as it is.
+# Renews the client this command runs on when the journal runs a newer commit and the user says yes: downloads that
+# commit's release, installs it beside this one and starts its launcher. Anything that fails leaves the running client.
 
-# Runs the newer client's launcher in place of this one when the journal's commit is not this client's.
+# Runs the newer client's launcher in place of this one, once the user said yes. A journal may name only a newer commit
+# of the branch this client was installed from: GitHub serves the commits of every fork at the same address.
 renew_client() {
     local origin=$1 key=$2 commit repository branch work
     shift 2
@@ -9,9 +10,26 @@ renew_client() {
     [ -f "$JOURNAL_BUNDLE/repository" ] || return 0
     commit=$(read_journal_commit "$origin" "$key") || return 0
     [ "$commit" != "${JOURNAL_BUNDLE##*/}" ] || return 0
+    ! is_declined "$commit" && has_menu_terminal || return 0
     repository=$(cat "$JOURNAL_BUNDLE/repository")
     branch=$(cat "$JOURNAL_BUNDLE/branch" 2> /dev/null) || branch=
     work=$(mktemp -d) || return 0
+    if ! fetch_history "$work" "$repository" "$branch"; then
+        rm -rf -- "$work"
+        print_text launcher.not_renewed >&2
+        return 0
+    fi
+    if ! is_newer_on_branch "$work" "$commit"; then
+        rm -rf -- "$work"
+        decline_commit "$commit"
+        print_text launcher.renewal_refused >&2
+        return 0
+    fi
+    if ! confirm_renewal "$origin"; then
+        rm -rf -- "$work"
+        decline_commit "$commit"
+        return 0
+    fi
     if install_commit "$work" "$commit" "$repository" "$branch"; then
         rm -rf -- "$work"
         remove_work_folder
@@ -35,6 +53,37 @@ read_journal_commit() {
     esac
     [ "${#commit}" -eq 40 ] || return 1
     printf '%s\n' "$commit"
+}
+
+# Whether this commit was declined less than a day ago, by the user or because it is no newer one of the branch.
+is_declined() {
+    local note=$JOURNAL_BUNDLE/declined-commit
+    [ "$(cat "$note" 2> /dev/null)" = "$1" ] && [ -n "$(find "$note" -mtime -1)" ]
+}
+
+decline_commit() {
+    printf '%s\n' "$1" > "$JOURNAL_BUNDLE/declined-commit"
+}
+
+# Fetches the commits of the branch into the folder, without their files.
+fetch_history() {
+    GIT_TERMINAL_PROMPT=0 git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=20 clone --quiet --bare --filter=tree:0 \
+        --single-branch ${3:+--branch "$3"} -- "$2" "$1/history" 2> /dev/null
+}
+
+# Whether the commit lies on the fetched branch, after the commit of this client.
+is_newer_on_branch() {
+    GIT_NO_LAZY_FETCH=1 git -C "$1/history" merge-base --is-ancestor "${JOURNAL_BUNDLE##*/}" "$2" 2> /dev/null &&
+        GIT_NO_LAZY_FETCH=1 git -C "$1/history" merge-base --is-ancestor "$2" HEAD 2> /dev/null
+}
+
+confirm_renewal() {
+    local values status=0
+    values=$(mktemp) || return 1
+    jq -n --arg journal "$1" '{journal: $journal}' > "$values" &&
+        run_screen "$JOURNAL_BUNDLE/offline/renew-client.json" "$values" < /dev/tty 2> /dev/tty || status=1
+    rm -f -- "$values"
+    return "$status"
 }
 
 # Downloads the commit's release into the folder and installs it as the client the command runs.

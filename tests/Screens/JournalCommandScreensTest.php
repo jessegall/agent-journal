@@ -28,6 +28,7 @@ use Domain\Terminals\Tests\Concerns\LinksFolders;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Screens\JournalWalk\JournalCommandMachine;
 use Tests\Screens\JournalWalk\JournalCommandWorld;
@@ -129,6 +130,8 @@ final class JournalCommandScreensTest extends EngineTestCase
             JournalCommandWorld::SeveralJournals => $machine->link($key, 'second.example'),
             JournalCommandWorld::AllowedChat => $this->startAndEndChat($key),
             JournalCommandWorld::LeftoverLogins => $machine->addOldLogin(),
+            JournalCommandWorld::NewerClient => $this->runNewerClient($machine),
+            JournalCommandWorld::AllowAgents => $machine->addDocker(),
             JournalCommandWorld::UnsentFiles => $machine->addProjectFile('README', 'new'),
             JournalCommandWorld::RunningChat => $this->runChats($machine, $key, 'Grace'),
             JournalCommandWorld::RunningChats => $this->runChats($machine, $key, 'Grace', 'Ada'),
@@ -143,6 +146,24 @@ final class JournalCommandScreensTest extends EngineTestCase
         if ($world->isNot(JournalCommandWorld::JournalDown)) {
             $server->start();
         }
+
+        return $machine;
+    }
+
+    /**
+     * Lets the journal run a newer commit of the branch the machine's client was installed from.
+     */
+    private function runNewerClient(JournalCommandMachine $machine): JournalCommandMachine
+    {
+        // One folder for every walk of the world, as the journal reads its place once.
+        $folder = sys_get_temp_dir().'/journal-updates-'.getmypid();
+
+        config(['journal.updates.folder' => $folder]);
+
+        $this->beforeApplicationDestroyed(static fn (): bool => File::deleteDirectory($folder));
+
+        File::ensureDirectoryExists($folder);
+        File::put("{$folder}/status", "installed={$machine->addNewerCommit()}\n");
 
         return $machine;
     }

@@ -23,6 +23,7 @@ agents.ids_skipped	Projects will not get a Docker of their own: your Docker runs
 agents.journal_not_told	The journal could not be reached. Nothing runs here any more.
 agents.no_docker	Docker does not answer. Start Docker and try again.
 agents.no_image	The image :image is not on this computer.
+agents.no_service	This computer has no systemd, which keeps the work of agents going. Agents cannot work here.
 agents.no_terminal	Run this in a terminal, so you can say yes.
 agents.none	Agents may not work in any folder here.
 agents.not_allowed	Agents may not work in :folder.
@@ -156,6 +157,7 @@ launcher.nothing_to_continue	journal: no chat of this folder can be continued he
 launcher.old_link	This folder was linked with an older journal command: link it again from its project page to install the new one.
 launcher.plain_http	journal: :address is plain HTTP, so the folder key travels unencrypted. A domain with HTTPS keeps it private.
 launcher.refused_title	Cannot go on here
+launcher.renewal_refused	journal: the journal named a version of this command that is not a newer one. Nothing was changed.
 launcher.screen_missing	this version asks for a screen the journal does not have; update the journal
 launcher.screen_unknown	the journal sends a screen this version cannot draw; update the journal command by linking the folder again
 launcher.screen_unsent	the journal did not send its screen

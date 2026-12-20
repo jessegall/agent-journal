@@ -1,11 +1,27 @@
 #!/bin/sh
 # Loads the launcher's functions beside an installed client, puts a mock curl in front that plays the journal and
-# its release archive, and runs the renewal that STEP names: newer (the journal runs a newer commit), same (it runs this
-# client's commit) and failed (the archive cannot be downloaded). Writes what happened to files in the home folder.
+# its release archive, and runs the renewal that STEP names against a real repository with a main branch and another one.
+# Writes what happened to files in the home folder.
 set -u
 
-OLD_COMMIT=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-NEW_COMMIT=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+# Commits before this client's, this client's, a newer one, and one of another branch.
+make_repository() {
+    REPOSITORY=$HOME/repository
+    git init --quiet --initial-branch main "$REPOSITORY"
+    EARLIER_COMMIT=$(add_commit earlier)
+    OLD_COMMIT=$(add_commit old)
+    NEW_COMMIT=$(add_commit new)
+    git -C "$REPOSITORY" checkout --quiet -b other
+    OTHER_COMMIT=$(add_commit other)
+    git -C "$REPOSITORY" checkout --quiet main
+    printf '%s\n' "$OLD_COMMIT" > "$HOME/old-commit"
+    printf '%s\n' "$NEW_COMMIT" > "$HOME/new-commit"
+}
+
+add_commit() {
+    git -C "$REPOSITORY" -c user.name=Test -c user.email=test@example.test commit --quiet --allow-empty -m "$1"
+    git -C "$REPOSITORY" rev-parse HEAD
+}
 
 install_old_client() {
     XDG_DATA_HOME=$HOME/data
@@ -18,13 +34,23 @@ install_old_client() {
     # shellcheck disable=SC1091
     . "$RELEASE/installer/lib/client.sh"
     copy_client_files "$RELEASE" "$JOURNAL_BUNDLE"
-    printf '%s\n' https://example.test/repository > "$JOURNAL_BUNDLE/repository"
+    printf '%s\n' "$REPOSITORY" > "$JOURNAL_BUNDLE/repository"
     printf '%s\n' main > "$JOURNAL_BUNDLE/branch"
     printf '%s\n' "$OLD_COMMIT" > "$XDG_DATA_HOME/journal/current"
     # The launcher without its last line, which would start it.
     sed '$d' "$JOURNAL_BUNDLE/launcher.sh" > "$HOME/launcher-functions.sh"
     # shellcheck disable=SC1091
     . "$HOME/launcher-functions.sh"
+}
+
+# A user at a terminal who gives the answer; each question is noted.
+answer_with() {
+    ANSWER=$1
+    has_menu_terminal() { return 0; }
+    confirm_renewal() {
+        printf 'asked\n' >> "$HOME/asked"
+        return "$ANSWER"
+    }
 }
 
 # A curl that answers the journal's commit and serves the archive when there is one.
@@ -84,6 +110,32 @@ failed() {
     run_renewal "$NEW_COMMIT"
 }
 
+older() {
+    make_archive
+    run_renewal "$EARLIER_COMMIT"
+}
+
+other_branch() {
+    make_archive
+    run_renewal "$OTHER_COMMIT"
+}
+
+# The second start on the same day is no reason to ask again.
+declined() {
+    make_archive
+    answer_with 1
+    run_renewal "$NEW_COMMIT"
+    run_renewal "$NEW_COMMIT"
+}
+
+without_terminal() {
+    make_archive
+    has_menu_terminal() { return 1; }
+    run_renewal "$NEW_COMMIT"
+}
+
+make_repository
 install_old_client
+answer_with 0
 mock_curl
 "$STEP"

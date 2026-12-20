@@ -22,6 +22,8 @@ enum JournalCommandWorld: string
     case AllowedChat = 'a folder with an earlier chat its owner allows to go on';
     case JournalDown = 'a journal that does not answer until it is tried again';
     case LeftoverLogins = 'a folder that still holds logins of old chats';
+    case NewerClient = 'a journal that runs a newer journal command';
+    case AllowAgents = 'journal agents allow';
     case SwitchKey = 'journal switch-key';
     case ProjectFiles = 'journal tools';
     case UnsentFiles = 'journal tools with files the journal does not have';
@@ -37,6 +39,7 @@ enum JournalCommandWorld: string
     public function arguments(): array
     {
         return match ($this) {
+            self::AllowAgents => ['agents', 'allow', '--image', 'an-image'],
             self::SwitchKey => ['switch-key'],
             self::ProjectFiles, self::UnsentFiles => ['tools'],
             self::RunningChat, self::RunningChats => ['settings'],
@@ -50,13 +53,13 @@ enum JournalCommandWorld: string
     public function passingMove(WalkedScreen $screen, int $visit): ScreenMove|null
     {
         $moves = match ($this) {
-            self::NotLinked, self::FirstChat, self::SwitchKey, self::ProjectFiles, self::RunningChat => [],
+            self::NotLinked, self::FirstChat, self::SwitchKey, self::ProjectFiles, self::RunningChat, self::AllowAgents => [],
             self::AllowedChat => ['start' => 'key:text:c'],
             self::UnknownFolder => ['start' => 'key:escape'],
             self::LeftoverLogins, self::EndedChat => ['start' => 'item:start'],
             self::UnsentFiles => ['project-files' => 'item:send'],
             self::RunningChats => ['settings' => 'key:escape'],
-            self::SeveralJournals, self::JournalDown => ['start' => 'key:escape'],
+            self::SeveralJournals, self::JournalDown, self::NewerClient => ['start' => 'key:escape'],
         };
 
         if (! isset($moves[$screen->key])) {
@@ -85,6 +88,8 @@ enum JournalCommandWorld: string
             self::AllowedChat => ['chats', 'waiting-for-owner'],
             self::JournalDown => ['journal-offline'],
             self::LeftoverLogins => ['leftover-logins'],
+            self::NewerClient => ['renew-client'],
+            self::AllowAgents => ['allow-agents'],
             self::SwitchKey => ['switch-key'],
             self::ProjectFiles => ['project-files', 'open-page', 'comparing'],
             self::UnsentFiles => ['transfer', 'confirm-send', 'moving'],

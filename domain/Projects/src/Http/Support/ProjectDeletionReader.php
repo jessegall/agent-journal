@@ -63,7 +63,8 @@ final readonly class ProjectDeletionReader
      */
     private function agentSectionOf(Project $project): ReaderSectionData
     {
-        $actorIds = $project->allWorkingCheckouts()->map(self::actorOf(...))->unique()->values()->all();
+        $checkoutActorIds = $project->allWorkingCheckouts()->map(self::actorOf(...))->unique()->values()->all();
+        $actorIds = [...$checkoutActorIds, ...$project->folderAgentActorIds()];
         $names = array_values($this->actorNames->namesOf($actorIds));
         $texts = Option::fromValue($names)->getOrElse([__('projects.project_delete_dialog.no_agent')]);
 

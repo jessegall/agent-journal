@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Scripts;
 
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\ScriptTest;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDocker;
@@ -16,16 +17,6 @@ use Tests\Support\RecordedDocker;
 #[ScriptTest('domain/Terminals/resources/terminal/lib/client-update.sh')]
 final class ClientRenewalScriptTest extends EngineTestCase
 {
-    /**
-     * The old commit.
-     */
-    private const string OLD_COMMIT = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
-
-    /**
-     * The new commit.
-     */
-    private const string NEW_COMMIT = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
-
     private RecordedDocker|null $docker = null;
 
     /**
@@ -43,16 +34,42 @@ final class ClientRenewalScriptTest extends EngineTestCase
     {
         $home = $this->runFixture('newer');
 
-        $this->assertSame(self::NEW_COMMIT, $this->written($home, 'data/journal/current'));
-        $this->assertSame("{$home}/data/journal/".self::NEW_COMMIT.' one two', $this->written($home, 'ran'));
+        $this->assertSame($this->written($home, 'new-commit'), $this->written($home, 'data/journal/current'));
+        $this->assertSame("{$home}/data/journal/".$this->written($home, 'new-commit').' one two', $this->written($home, 'ran'));
         $this->assertFileDoesNotExist("{$home}/continued");
+    }
+
+    #[TestWith(['older'])]
+    #[TestWith(['other_branch'])]
+    public function test_a_commit_that_is_no_newer_one_of_the_branch_changes_nothing(string $step): void
+    {
+        $home = $this->runFixture($step);
+
+        $this->assertClientKept($home);
+        $this->assertFileDoesNotExist("{$home}/asked");
+        $this->assertNotSame('', $this->written($home, 'stderr'));
+    }
+
+    public function test_a_no_keeps_the_running_client_and_is_not_asked_again_that_day(): void
+    {
+        $home = $this->runFixture('declined');
+
+        $this->assertClientKept($home);
+        $this->assertSame('asked', $this->written($home, 'asked'));
+    }
+
+    public function test_nothing_is_renewed_without_a_terminal_to_ask_in(): void
+    {
+        $home = $this->runFixture('without_terminal');
+
+        $this->assertClientKept($home);
     }
 
     public function test_the_same_commit_downloads_nothing(): void
     {
         $home = $this->runFixture('same');
 
-        $this->assertSame(self::OLD_COMMIT, $this->written($home, 'data/journal/current'));
+        $this->assertSame($this->written($home, 'old-commit'), $this->written($home, 'data/journal/current'));
         $this->assertSame('http://127.0.0.1:1/terminal/client', $this->written($home, 'curl-calls'));
         $this->assertFileExists("{$home}/continued");
     }
@@ -61,10 +78,21 @@ final class ClientRenewalScriptTest extends EngineTestCase
     {
         $home = $this->runFixture('failed');
 
-        $this->assertSame(self::OLD_COMMIT, $this->written($home, 'data/journal/current'));
+        $this->assertSame($this->written($home, 'old-commit'), $this->written($home, 'data/journal/current'));
         $this->assertFileDoesNotExist("{$home}/ran");
         $this->assertFileExists("{$home}/continued");
         $this->assertNotSame('', $this->written($home, 'stderr'));
+    }
+
+    /**
+     * Asserts that the machine still runs the client it had, and downloaded no release.
+     */
+    private function assertClientKept(string $home): void
+    {
+        $this->assertSame($this->written($home, 'old-commit'), $this->written($home, 'data/journal/current'));
+        $this->assertStringNotContainsString('/archive/', $this->written($home, 'curl-calls'));
+        $this->assertFileDoesNotExist("{$home}/ran");
+        $this->assertFileExists("{$home}/continued");
     }
 
     /**
@@ -73,6 +101,10 @@ final class ClientRenewalScriptTest extends EngineTestCase
     private function runFixture(string $step): string
     {
         $this->docker = RecordedDocker::missing();
+
+        foreach (['find', 'git'] as $tool) {
+            $this->docker->addExecutable($tool, "#!/bin/sh\nexec /usr/bin/{$tool} \"\$@\"\n");
+        }
 
         $run = $this->docker->run(dirname(__DIR__, 4).'/tests/Fixtures/TerminalMenu/client-renewal.sh', [
             'RELEASE' => dirname(__DIR__, 4),

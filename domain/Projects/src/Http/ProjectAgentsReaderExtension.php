@@ -61,12 +61,11 @@ final readonly class ProjectAgentsReaderExtension implements ReaderExtension
     {
         $project = Project::query()->findOrFail($projectId);
         $checkouts = $project->allWorkingCheckouts()->all();
+        $lines = [...$this->linesOf($projectId, $checkouts), ...$this->folderAgentLinesOf($project)];
 
-        if ($checkouts === []) {
+        if ($lines === []) {
             return $reader;
         }
-
-        $lines = $this->linesOf($projectId, $checkouts);
 
         return $reader->withFactSection(__('projects.agents_reader_extension.section'), $lines);
     }
@@ -99,6 +98,23 @@ final readonly class ProjectAgentsReaderExtension implements ReaderExtension
         }
 
         return $lines;
+    }
+
+    /**
+     * One line per agent that works in the linked folder, on the machine of its user.
+     *
+     * @param  Project  $project
+     * @return list<ReaderLineData>
+     */
+    private function folderAgentLinesOf(Project $project): array
+    {
+        $names = $this->names->namesOf($project->folderAgentActorIds());
+        $place = __('projects.choices.local_start_label');
+
+        return array_map(
+            static fn (string $name): ReaderLineData => ReaderLineData::withLineUnder($name, $place),
+            array_values($names),
+        );
     }
 
     /**

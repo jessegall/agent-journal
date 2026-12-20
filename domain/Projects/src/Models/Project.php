@@ -1224,6 +1224,16 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     // ----------[ Getters ]----------
 
     /**
+     * The actors of the agents that work in the linked folder.
+     *
+     * @return list<string>
+     */
+    public function folderAgentActorIds(): array
+    {
+        return array_column($this->allFolderAgents()->all(), 'actor_id');
+    }
+
+    /**
      * The key with which the machine of the linked folder fetches the work of agents; none while no agent may work there.
      *
      * @return Option<string>

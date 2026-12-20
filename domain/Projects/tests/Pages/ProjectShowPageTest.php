@@ -9,6 +9,7 @@ use App\Engine\Docker\Dto\ContainerStart;
 use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
+use Domain\Projects\Commands\AddProjectFolderAgent\AddProjectFolderAgentCommand;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
@@ -44,6 +45,7 @@ use Domain\Projects\Http\Dialogs\GetFilesDialog;
 use Domain\Projects\Http\Dialogs\ProjectDockerDialog;
 use Domain\Projects\Http\Dialogs\SendFilesDialog;
 use Domain\Projects\Http\Pages\ProjectShowPage;
+use Domain\Projects\Http\Support\ProjectDeletionReader;
 use Domain\Projects\Jobs\BackUpProjectStorage;
 use Domain\Projects\Jobs\InspectFolder;
 use Domain\Projects\Jobs\RemoveProjectLeftover;
@@ -51,6 +53,7 @@ use Domain\Projects\Jobs\RestoreBackupIntoVolume;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Resources\ProjectResource;
+use Domain\Projects\Tests\Support\AllowsFolderAgents;
 use Domain\Projects\Tests\Support\EndsStorageWork;
 use Domain\Projects\Tests\Support\SeedsDockerWriters;
 use Domain\Projects\Tests\Support\SeedsTransfers;
@@ -68,6 +71,7 @@ use Tests\Support\EngineTestCase;
 #[PageTest(ProjectShowPage::class)]
 final class ProjectShowPageTest extends EngineTestCase
 {
+    use AllowsFolderAgents;
     use EndsStorageWork;
     use SeedsDockerWriters;
     use SeedsTransfers;
@@ -530,6 +534,26 @@ final class ProjectShowPageTest extends EngineTestCase
                 array $line,
             ): bool => $line['text'] === __('projects.reader.backup_running')
                 && $line['line'] === __('projects.reader.backup_writing'))));
+    }
+
+    public function test_an_agent_on_the_user_machine_is_listed_and_named_before_the_project_is_deleted(): void
+    {
+        $project = $this->projectWithFolderAgents($this->actor());
+        $agent = $this->newActor();
+
+        $this->asActor($agent, fn () => $this->dispatch(new AddProjectFolderAgentCommand($project->id)));
+
+        $section = __('projects.agents_reader_extension.section');
+        $name = $agent->name();
+
+        $isListed = static fn (array $found): bool => $found['title'] === $section && $found['lines'][0]['text'] === $name;
+
+        $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.factSections', fn (Collection $sections): bool => $sections->contains($isListed)));
+
+        $deletion = $this->app->make(ProjectDeletionReader::class)->deletionOf($project->fresh());
+
+        $this->assertStringContainsString($name, $deletion->toJson());
     }
 
     public function test_work_on_the_files_that_failed_shows_with_its_reason_until_newer_work_starts(): void

@@ -611,6 +611,7 @@ return [
     'terminal_texts.agents.journal_not_told' => 'The journal could not be reached. Nothing runs here any more.',
     'terminal_texts.agents.no_docker' => 'Docker does not answer. Start Docker and try again.',
     'terminal_texts.agents.no_image' => 'The image :image is not on this computer.',
+    'terminal_texts.agents.no_service' => 'This computer has no systemd, which keeps the work of agents going. Agents cannot work here.',
     'terminal_texts.agents.no_terminal' => 'Run this in a terminal, so you can say yes.',
     'terminal_texts.agents.none' => 'Agents may not work in any folder here.',
     'terminal_texts.agents.not_allowed' => 'Agents may not work in :folder.',

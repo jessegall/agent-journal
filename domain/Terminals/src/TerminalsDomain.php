@@ -35,6 +35,7 @@ use Domain\Terminals\Menus\JournalOfflineMenu;
 use Domain\Terminals\Menus\LeftoverLoginsMenu;
 use Domain\Terminals\Menus\ProfileMenu;
 use Domain\Terminals\Menus\ProjectFilesMenu;
+use Domain\Terminals\Menus\RenewClientMenu;
 use Domain\Terminals\Menus\RunningConversationsMenu;
 use Domain\Terminals\Menus\SwitchKeyMenu;
 use Domain\Terminals\Menus\WaitingForOwnerMenu;
@@ -67,6 +68,7 @@ use Override;
         DisconnectedMenu::class,
         JournalOfflineMenu::class,
         LeftoverLoginsMenu::class,
+        RenewClientMenu::class,
         RunningConversationsMenu::class,
         SwitchKeyMenu::class,
         WaitingForOwnerMenu::class,

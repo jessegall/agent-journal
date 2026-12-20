@@ -54,6 +54,7 @@ offline/folder-not-connected.json	domain/Projects/resources/terminal/offline/fol
 offline/journal-offline.json	domain/Terminals/resources/terminal/offline/journal-offline.json
 offline/leftover-logins.json	domain/Terminals/resources/terminal/offline/leftover-logins.json
 offline/link-confirm.json	domain/Projects/resources/terminal/offline/link-confirm.json
+offline/renew-client.json	domain/Terminals/resources/terminal/offline/renew-client.json
 offline/running-conversations.json	domain/Terminals/resources/terminal/offline/running-conversations.json
 offline/switch-key.json	domain/Terminals/resources/terminal/offline/switch-key.json
 offline/unknown-folder.json	domain/Projects/resources/terminal/offline/unknown-folder.json

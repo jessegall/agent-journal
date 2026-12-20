@@ -36,6 +36,7 @@ allow_agents() {
     require_safe_address "$origin"
     is_lockable_folder "$JOURNAL_PROJECT_ROOT" || fail agents.folder_too_wide folder "$JOURNAL_PROJECT_ROOT"
     docker version --format '{{.Server.Version}}' > /dev/null 2>&1 || fail agents.no_docker
+    has_service_manager || fail agents.no_service
     ( : < /dev/tty ) 2> /dev/null || fail agents.no_terminal
     confirm_agents "$origin" < /dev/tty > /dev/null 2> /dev/tty || exit 1
     make_image "$image" || fail agents.no_image image "$image"
@@ -54,10 +55,11 @@ require_safe_address() {
 }
 
 confirm_agents() (
-    values=$(mktemp) || exit 1
-    jq -n --arg folder "$JOURNAL_PROJECT_ROOT" --arg journal "$1" '{folder: $folder, journal: $journal}' > "$values" || exit 1
     # shellcheck disable=SC1091
     . "$JOURNAL_BUNDLE/lib/menu.sh"
+    keep_work_folder
+    values=$(mktemp) || exit 1
+    jq -n --arg folder "$JOURNAL_PROJECT_ROOT" --arg journal "$1" '{folder: $folder, journal: $journal}' > "$values" || exit 1
     run_one_screen "$JOURNAL_BUNDLE/offline/allow-agents.json" "$values"
 )
 
@@ -89,6 +91,11 @@ copy_scripts() {
     mkdir -p "$scripts/folder-work" "$scripts/lib" && chmod 700 "$(print_agents_home)" "$scripts" || return 1
     cp "$JOURNAL_BUNDLE/folder-work/serve.sh" "$JOURNAL_BUNDLE/folder-work/work.sh" "$scripts/folder-work/" || return 1
     cp "$JOURNAL_BUNDLE/lib/run-locked.sh" "$JOURNAL_BUNDLE/lib/agent-folders.sh" "$scripts/lib/"
+}
+
+# What starts the service again after a restart of the machine.
+has_service_manager() {
+    [ "$(uname -s)" = Darwin ] || command -v systemctl > /dev/null 2>&1
 }
 
 install_service() {

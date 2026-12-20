@@ -48,7 +48,7 @@ enum InstallerWorld: string
             self::DockerRefusesUser => $machine->refuseUser(),
             self::FolderInUse => $machine->fillDefaultFolder(),
             self::PortTaken => $machine->takePortForAddress(),
-            self::BuildFails => $machine->failOnce('build-failed', 'compose build web', 'compose build'),
+            self::BuildFails => $machine->failOnce('build-failed', 'compose build', 'compose build'),
             self::MigrationFails => $machine->failOnce(
                 'migration-failed',
                 'compose run --rm app php artisan migrate --force',

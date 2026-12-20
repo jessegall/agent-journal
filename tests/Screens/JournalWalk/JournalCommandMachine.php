@@ -6,6 +6,7 @@ namespace Tests\Screens\JournalWalk;
 
 use Closure;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Facades\Process;
 use Override;
 use Tests\Support\RecordedDocker;
 use Tests\Support\ScreenWalk\TouredMachine;
@@ -152,6 +153,36 @@ final class JournalCommandMachine implements TouredMachine
     public function endChats(): self
     {
         $this->files->put($this->world->home.'/chat-ends', 'yes');
+
+        return $this;
+    }
+
+    /**
+     * Gives the client a repository with the commit it was installed from and a newer one; gives back the newer one.
+     */
+    public function addNewerCommit(): string
+    {
+        $clients = "{$this->world->home}/.local/share/journal";
+        $repository = "{$this->world->home}/repository";
+
+        Process::run(['git', 'init', '--quiet', $repository])->throw();
+
+        $installed = $this->addCommit($repository);
+
+        $this->files->moveDirectory("{$clients}/".self::COMMIT, "{$clients}/{$installed}");
+        $this->files->put("{$clients}/{$installed}/repository", "{$repository}\n");
+        $this->files->put("{$clients}/current", "{$installed}\n");
+
+        return $this->addCommit($repository);
+    }
+
+    /**
+     * Puts a docker and a systemctl on the machine that do whatever they are told.
+     */
+    public function addDocker(): self
+    {
+        $this->world->addExecutable('docker', "#!/bin/sh\nexit 0\n");
+        $this->world->addExecutable('systemctl', "#!/bin/sh\nexit 0\n");
 
         return $this;
     }
@@ -336,6 +367,19 @@ final class JournalCommandMachine implements TouredMachine
 
         $this->files->put("{$client}/repository", "https://example.com/journal\n");
         $this->files->put("{$clients}/current", self::COMMIT."\n");
+    }
+
+    /**
+     * Adds an empty commit to the repository; gives its hash.
+     */
+    private function addCommit(string $repository): string
+    {
+        $author = ['-c', 'user.name=Test', '-c', 'user.email=test@example.test'];
+        $commit = ['commit', '--quiet', '--allow-empty', '--message', 'change'];
+
+        Process::path($repository)->run(['git', ...$author, ...$commit])->throw();
+
+        return trim(Process::path($repository)->run(['git', 'rev-parse', 'HEAD'])->throw()->output());
     }
 
     /**

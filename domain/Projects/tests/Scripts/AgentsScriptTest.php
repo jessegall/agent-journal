@@ -47,6 +47,8 @@ final class AgentsScriptTest extends EngineTestCase
 
         File::copy(base_path('tests/Fixtures/Terminals/docker-stand-in.sh'), "{$this->home}/bin/docker");
         File::chmod("{$this->home}/bin/docker", 0755);
+        File::put("{$this->home}/bin/systemctl", "#!/bin/sh\n");
+        File::chmod("{$this->home}/bin/systemctl", 0755);
         File::copyDirectory("{$scripts}/folder-work", "{$this->home}/client/folder-work");
         File::copy("{$scripts}/agents.sh", "{$this->home}/client/agents.sh");
         File::copy("{$scripts}/lib/agent-folders.sh", "{$this->home}/client/lib/agent-folders.sh");
