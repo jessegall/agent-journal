@@ -161,6 +161,7 @@ launcher.renewal_refused	journal: the journal named a version of this command th
 launcher.screen_missing	this version asks for a screen the journal does not have; update the journal
 launcher.screen_unknown	the journal sends a screen this version cannot draw; update the journal command by linking the folder again
 launcher.screen_unsent	the journal did not send its screen
+launcher.session_missing	journal: the earlier session is no longer in this folder on this machine. The driver was not started.
 launcher.settings_elsewhere	:key cannot open the settings in this terminal. Open them with journal settings in another terminal.
 launcher.unconfigured	journal: the chat configuration could not be written. No driver was started.
 launcher.unlinked	this folder is no longer linked to the journal; link it again from its project page

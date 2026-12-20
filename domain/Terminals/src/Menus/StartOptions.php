@@ -223,6 +223,14 @@ final readonly class StartOptions
     }
 
     /**
+     * Whether the chosen driver can carry on one of its earlier sessions of this folder in a new chat.
+     */
+    public function resumesSessions(): bool
+    {
+        return $this->provider->terminalDriver()::resumesSessions();
+    }
+
+    /**
      * The owner's accounts for the driver, the one on the machine first, by their id; the machine's login when the owner
      * has none there yet, and only that one when the driver cannot sign in with an account the journal holds.
      *

@@ -148,6 +148,21 @@ final class JournalCommandMachine implements TouredMachine
     }
 
     /**
+     * Leaves an earlier Claude Code session of the project folder in the home, where Claude Code keeps it.
+     */
+    public function addResumableSession(): self
+    {
+        $name = (string) preg_replace('/[^A-Za-z0-9]/', '-', (string) realpath($this->projectFolder()));
+        $folder = "{$this->world->home}/.claude/projects/{$name}";
+
+        $this->files->ensureDirectoryExists($folder);
+
+        $this->files->put("{$folder}/session-one.jsonl", '{"type":"ai-title","aiTitle":"Fix the login"}'.PHP_EOL);
+
+        return $this;
+    }
+
+    /**
      * The journal ends each chat while its driver runs.
      */
     public function endChats(): self

@@ -31,6 +31,7 @@ use Domain\Terminals\Jobs\EndQuietTerminalRun;
 use Domain\Terminals\Listeners\DisconnectChatOfEndedRun;
 use Domain\Terminals\Menus\ConnectionMenu;
 use Domain\Terminals\Menus\DisconnectedMenu;
+use Domain\Terminals\Menus\DriverSessionsMenu;
 use Domain\Terminals\Menus\JournalOfflineMenu;
 use Domain\Terminals\Menus\LeftoverLoginsMenu;
 use Domain\Terminals\Menus\ProfileMenu;
@@ -69,6 +70,7 @@ use Override;
         JournalOfflineMenu::class,
         LeftoverLoginsMenu::class,
         RenewClientMenu::class,
+        DriverSessionsMenu::class,
         RunningConversationsMenu::class,
         SwitchKeyMenu::class,
         WaitingForOwnerMenu::class,

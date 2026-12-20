@@ -48,6 +48,16 @@ final class LauncherScriptTest extends EngineTestCase
      */
     private const int LEFT = 130;
 
+    /**
+     * The title of the newer past session the fixture writes.
+     */
+    private const string SESSION_TITLE = 'Fix the login';
+
+    /**
+     * The last prompt of the newer past session the fixture writes, over two lines.
+     */
+    private const string SESSION_PROMPT = "Run the\ntests";
+
     private RecordedDocker|null $docker = null;
 
     /**
@@ -301,6 +311,32 @@ final class LauncherScriptTest extends EngineTestCase
         $this->assertMatchesRegularExpression('/curl\serror\s7\b/', $stderr);
     }
 
+    // ----------[ Past sessions ]----------
+
+    public function test_claude_lists_the_past_sessions_of_the_folder_newest_first_with_their_title_and_last_prompt(): void
+    {
+        $home = $this->resumeSession();
+        $values = json_decode((string) file_get_contents("{$home}/sessions.json"), true);
+
+        $this->assertSame('project', $values['project']);
+        $this->assertSame(['newer', 'older'], array_column($values['sessions'], 'key'));
+        $oneLinePrompt = str_replace("\n", ' ', self::SESSION_PROMPT);
+
+        $this->assertSame(self::SESSION_TITLE, $values['sessions'][0]['title']);
+        $this->assertSame($oneLinePrompt, $values['sessions'][0]['prompt']);
+        $this->assertSame('older', $values['sessions'][1]['title']);
+    }
+
+    public function test_a_chat_that_carries_on_a_session_finds_it_in_its_chat_folder_and_claude_resumes_it(): void
+    {
+        $home = $this->resumeSession();
+        $arguments = explode("\n", trim((string) file_get_contents("{$home}/args"), "\n"));
+        $resumedFolder = $this->written($home, 'resumed-folder');
+
+        $this->assertFileExists("{$resumedFolder}/newer.jsonl");
+        $this->assertSame('newer', $arguments[(int) array_search('--resume', $arguments, true) + 1]);
+    }
+
     // ----------[ Runs ]----------
 
     /**
@@ -339,6 +375,24 @@ final class LauncherScriptTest extends EngineTestCase
         ]);
 
         return explode("\n", trim((string) file_get_contents("{$this->docker->home}/args"), "\n"));
+    }
+
+    /**
+     * Runs the past sessions fixture and gives the home folder it wrote its files in.
+     */
+    private function resumeSession(): string
+    {
+        $this->docker = RecordedDocker::missing();
+
+        $run = $this->docker->run(dirname(__DIR__, 4).'/tests/Fixtures/TerminalMenu/resume-session.sh', [
+            'RELEASE' => dirname(__DIR__, 4),
+            'TITLE' => self::SESSION_TITLE,
+            'PROMPT' => self::SESSION_PROMPT,
+        ]);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+
+        return $this->docker->home;
     }
 
     /**

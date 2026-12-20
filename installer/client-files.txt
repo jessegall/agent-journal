@@ -6,6 +6,7 @@ claude-channel.json	resources/terminal-drivers/claude/claude-channel.json
 claude-context-usage.jq	app/Drivers/Claude/resources/context-usage.jq
 claude-journal-command.md	resources/terminal-drivers/claude/claude-journal-command.md
 claude-mcp.json	resources/terminal-drivers/claude/claude-mcp.json
+claude-session-item.jq	resources/terminal-drivers/claude/claude-session-item.jq
 claude-settings.json	resources/terminal-drivers/claude/claude-settings.json
 claude-state.jq	resources/terminal-drivers/claude/claude-state.jq
 codex-config.toml	resources/terminal-drivers/codex/codex-config.toml
@@ -49,6 +50,7 @@ menu-state.jq	resources/terminal/menu-state.jq
 offline/allow-agents.json	domain/Projects/resources/terminal/offline/allow-agents.json
 offline/choose-server.json	domain/Projects/resources/terminal/offline/choose-server.json
 offline/disconnected.json	domain/Terminals/resources/terminal/offline/disconnected.json
+offline/driver-sessions.json	domain/Terminals/resources/terminal/offline/driver-sessions.json
 offline/failure.json	resources/terminal/offline/failure.json
 offline/folder-not-connected.json	domain/Projects/resources/terminal/offline/folder-not-connected.json
 offline/journal-offline.json	domain/Terminals/resources/terminal/offline/journal-offline.json

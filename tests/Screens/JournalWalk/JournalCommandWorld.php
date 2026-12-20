@@ -30,6 +30,7 @@ enum JournalCommandWorld: string
     case RunningChat = 'journal settings beside a running chat';
     case RunningChats = 'journal settings beside two running chats';
     case EndedChat = 'a chat the journal ended while its driver ran';
+    case ResumableSession = 'journal in a folder with an earlier Claude Code session';
 
     /**
      * What the user types after journal.
@@ -58,6 +59,7 @@ enum JournalCommandWorld: string
             self::UnknownFolder => ['start' => 'key:escape'],
             self::LeftoverLogins, self::EndedChat => ['start' => 'item:start'],
             self::UnsentFiles => ['project-files' => 'item:send'],
+            self::ResumableSession => ['start' => 'item:resume'],
             self::RunningChats => ['settings' => 'key:escape'],
             self::SeveralJournals, self::JournalDown, self::NewerClient => ['start' => 'key:escape'],
         };
@@ -96,6 +98,7 @@ enum JournalCommandWorld: string
             self::RunningChat => ['settings', 'start-choice model'],
             self::RunningChats => ['running-conversations'],
             self::EndedChat => ['disconnected'],
+            self::ResumableSession => ['driver-sessions'],
         };
     }
 }

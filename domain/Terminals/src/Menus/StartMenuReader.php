@@ -88,6 +88,7 @@ final readonly class StartMenuReader
                 ...self::skipItemsOf($options, $startAddress),
                 self::folderItemOf($options, $startAddress),
                 self::chatsItem(),
+                ...self::resumeItemsOf($options),
                 ...$tabItems,
             ],
             keys: self::startKeys(),
@@ -227,6 +228,25 @@ final readonly class StartMenuReader
         $line = __('terminals.menus.start.chats_line');
 
         return TerminalMenuItemData::choosing('chats', $label, $line, self::continueConversation());
+    }
+
+    /**
+     * The item of the start screen that lists the chosen driver's earlier sessions of this folder, one of which a new chat
+     * carries on; none for a driver that cannot.
+     *
+     * @param  StartOptions  $options
+     * @return list<TerminalMenuItemData>
+     */
+    private static function resumeItemsOf(StartOptions $options): array
+    {
+        if (! $options->resumesSessions()) {
+            return [];
+        }
+
+        $label = __('terminals.menus.start.resume');
+        $line = __('terminals.menus.start.resume_line');
+
+        return [TerminalMenuItemData::choosing('resume', $label, $line, self::resumeSession())];
     }
 
     /**
@@ -394,5 +414,13 @@ final readonly class StartMenuReader
             __('terminals.menus.actions.continue_conversation'),
             MenuKey::letter('c'),
         );
+    }
+
+    /**
+     * The action that lists the chosen driver's earlier sessions of this folder, with R as its key.
+     */
+    private static function resumeSession(): MenuAction
+    {
+        return MenuAction::named('resume_session', __('terminals.menus.actions.resume_session'), MenuKey::letter('r'));
     }
 }

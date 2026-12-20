@@ -12,9 +12,9 @@ use App\Engine\Attributes\Generated;
 #[Generated('model-api')]
 trait ProjectCheckoutRelationApi
 {
-    use ProjectCheckoutAssignmentInboxApi;
     use ProjectCheckoutProjectApi;
-    use ProjectCheckoutSharedFromApi;
-    use ProjectCheckoutSourceApi;
     use ProjectCheckoutStorageApi;
+    use ProjectCheckoutSourceApi;
+    use ProjectCheckoutSharedFromApi;
+    use ProjectCheckoutAssignmentInboxApi;
 }

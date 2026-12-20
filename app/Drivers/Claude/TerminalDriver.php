@@ -98,4 +98,10 @@ final readonly class TerminalDriver implements Contracts\TerminalDriver
     {
         return false;
     }
+
+    #[Override]
+    public static function resumesSessions(): bool
+    {
+        return true;
+    }
 }

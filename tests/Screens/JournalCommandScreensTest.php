@@ -136,6 +136,7 @@ final class JournalCommandScreensTest extends EngineTestCase
             JournalCommandWorld::RunningChat => $this->runChats($machine, $key, 'Grace'),
             JournalCommandWorld::RunningChats => $this->runChats($machine, $key, 'Grace', 'Ada'),
             JournalCommandWorld::EndedChat => $machine->endChats(),
+            JournalCommandWorld::ResumableSession => $machine->addResumableSession(),
             default => $machine,
         };
 

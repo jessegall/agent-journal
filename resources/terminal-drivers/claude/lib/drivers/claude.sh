@@ -29,10 +29,17 @@ run_provider() {
         # Claude asks the user to confirm the development channel at each start.
         set -- --mcp-config "$config/channel-mcp.json" --dangerously-load-development-channels server:journal-channel "$@"
     fi
+    if is_session_resumed "$config"; then
+        set -- --resume "$(cat "$config/resumed")" "$@"
+    fi
     # The journal's segment wrapper, which the rewritten shell lines run, is found on the driver's path.
     # Only the chat folder's settings load; the project's skills were copied into it.
     run_shown env PATH="$JOURNAL_BUNDLE/bin:$PATH" CLAUDE_CONFIG_DIR="$config" claude --setting-sources user \
         --strict-mcp-config --mcp-config "$config/journal-mcp.json" --model "$model" --effort "$effort" "$@"
+}
+
+is_session_resumed() {
+    [ -s "$1/resumed" ]
 }
 
 is_channel_chosen() {
@@ -43,4 +50,44 @@ is_channel_chosen() {
 write_channel_config() {
     jq -n --arg script "$JOURNAL_BUNDLE/journal-channel.sh" --arg folder "$1" \
         '{mcpServers: {"journal-channel": {command: "sh", args: [$script, $folder]}}}' > "$1/channel-mcp.json"
+}
+
+# The values of the earlier sessions screen: the newest sessions of the folder on this machine, each read only from its
+# end: list_driver_sessions <folder>
+list_driver_sessions() {
+    local folder transcript
+    folder=$(print_sessions_folder "$HOME/.claude" "$1")
+    list_newest_transcripts "$folder" | while IFS= read -r transcript; do
+        print_session_item "$transcript"
+    done | jq -s --arg project "$(basename "$1")" '{project: $project, sessions: .}'
+}
+
+# Copies an earlier session of the folder into the chat folder, where the driver looks for it to resume it:
+# copy_driver_session <config> <folder> <session id>
+copy_driver_session() {
+    local from to
+    from=$(print_sessions_folder "$HOME/.claude" "$2")/$3.jsonl
+    to=$(print_sessions_folder "$1" "$2")
+    [ -f "$from" ] || return 1
+    mkdir -p "$to" && cp "$from" "$to/$3.jsonl"
+}
+
+# Claude Code keeps a folder's sessions under its own folder, named after the path with every other sign than a letter
+# or a digit as -.
+print_sessions_folder() {
+    printf '%s/projects/%s\n' "$1" "$(printf '%s' "$2" | tr -c 'A-Za-z0-9' '-')"
+}
+
+list_newest_transcripts() {
+    # The names are Claude Code's own session ids, without spaces.
+    # shellcheck disable=SC2012
+    ls -t "$1"/*.jsonl 2> /dev/null | head -n 20
+}
+
+# A transcript is read only from its last 64 KiB, whose first line may be cut.
+print_session_item() {
+    local changed
+    changed=$(date -r "$1" '+%Y-%m-%d %H:%M')
+    tail -c 65536 "$1" | tail -n +2 | jq -R 'fromjson? // empty' |
+        jq -sc --arg key "$(basename "$1" .jsonl)" --arg changed "$changed" -f "$JOURNAL_BUNDLE/claude-session-item.jq"
 }

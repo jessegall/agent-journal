@@ -162,7 +162,7 @@ show_start_screen() {
         post_start "$origin" "$key" "$folder" || posted=$?
         case "$posted" in
             0)
-                jq -c '.values' "$folder/action.json"
+                print_start_values "$folder"
                 break
                 ;;
             7) show_refused_start "$folder" ;;
@@ -188,6 +188,13 @@ post_start() {
     jq --slurpfile seen "$saw" '($seen[0] // {}) as $saw | if $saw | has("revision") then .values = $saw else . end' \
         "$folder/screen.json" > "$made" || return 1
     post_choice "$1" "$2" "$START_SCREEN" start start "$made" "$folder/action.json" "$folder/values.json.typed"
+}
+
+# The values the journal answered Start with, with the earlier session the chat carries on when one was chosen.
+print_start_values() {
+    local resumed
+    resumed=$(cat "$1/resumed" 2> /dev/null || :)
+    jq -c --arg resumed "$resumed" '.values + (if $resumed == "" then {} else {resume: $resumed} end)' "$1/action.json"
 }
 
 # The start screen the journal answered a refused start with, such as the changed choices with their notice, is shown in
@@ -224,6 +231,28 @@ continue_chat() {
 action_continue_conversation() {
     continue_chat "$JOURNAL_ORIGIN" "$JOURNAL_SCREEN_KEY" > "$START_FOLDER/continued" || :
     [ -s "$START_FOLDER/continued" ] || return 3
+}
+
+# R on the start screen: the chosen driver's earlier sessions of this folder; one chosen there is carried on by the chat
+# that starts at once.
+action_resume_session() {
+    choose_driver_session "$(jq -r '.values.driver // empty' "$START_FOLDER/screen.json")" > "$START_FOLDER/resumed" || :
+    [ -s "$START_FOLDER/resumed" ] || return 3
+}
+
+# Prints the session chosen on the driver's list of its earlier sessions of this folder; nothing when none was chosen or
+# the driver keeps none.
+choose_driver_session() {
+    local folder choice=
+    load_driver "$1" || return 1
+    command -v list_driver_sessions > /dev/null || return 1
+    folder=$(mktemp -d) || return 1
+    if list_driver_sessions "$JOURNAL_PROJECT_ROOT" > "$folder/values.json"; then
+        cp "$JOURNAL_BUNDLE/offline/driver-sessions.json" "$folder/screen.json"
+        choice=$(run_one_screen "$folder/screen.json" "$folder/values.json" < /dev/tty 2> /dev/tty) || choice=
+    fi
+    rm -rf -- "$folder"
+    printf '%s\n' "$choice" | jq -er '.key | select(. != null and . != "")'
 }
 
 # A conversation chosen on the list goes on here once the journal and its owner allow it, and the list ends.
@@ -606,17 +635,14 @@ start_driver() {
     export JOURNAL_PROJECT_ROOT
     cd "$JOURNAL_PROJECT_ROOT" || stop_copy_failed
     driver=$(start_value "$values" driver)
-    case "$driver" in
-        '' | *[!0-9a-z-]*) driver=none ;;
-    esac
-    if [ ! -f "$JOURNAL_BUNDLE/lib/drivers/$driver.sh" ]; then
+    if ! load_driver "$driver"; then
         print_text launcher.driver_unknown >&2
         exit 1
     fi
-    . "$JOURNAL_BUNDLE/lib/drivers/$driver.sh"
     config=$(write_chat_config "$origin" "$(start_value "$values" session)") || stop_unconfigured
     remember_run "$config" "$token" "$(start_value "$values" driverLabel)"
     start_value "$values" deliveryMethod > "$config/delivery-method"
+    copy_resumed_session "$config" "$(start_value "$values" resume)"
     run_driver "$driver" "$config" "$token" "$(start_value "$values" model)" "$(start_value "$values" effort)" \
         "$(start_value "$values" skipFlag)" "$@"
 }
@@ -647,6 +673,28 @@ make_copy_folder() {
     mkdir -p "$parent" || return 1
     git -C "$JOURNAL_PROJECT_ROOT" worktree add --detach "$copy" HEAD > /dev/null 2>&1 || return 1
     printf '%s\n' "$copy"
+}
+
+# Loads the shell file of the driver of that name; fails for a name no driver has.
+load_driver() {
+    case "$1" in
+        '' | *[!0-9a-z-]*) return 1 ;;
+    esac
+    [ -f "$JOURNAL_BUNDLE/lib/drivers/$1.sh" ] || return 1
+    . "$JOURNAL_BUNDLE/lib/drivers/$1.sh"
+}
+
+# The earlier session the chat carries on, when one was chosen, is copied where the driver finds it, and its id is kept
+# in the chat folder for the driver's start: copy_resumed_session <config> <session id>
+copy_resumed_session() {
+    [ -n "$2" ] || return 0
+    copy_driver_session "$1" "$JOURNAL_PROJECT_ROOT" "$2" || stop_session_missing
+    printf '%s\n' "$2" > "$1/resumed"
+}
+
+stop_session_missing() {
+    print_text launcher.session_missing >&2
+    exit 1
 }
 
 stop_copy_failed() {

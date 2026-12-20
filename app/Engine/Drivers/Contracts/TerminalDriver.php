@@ -23,4 +23,10 @@ interface TerminalDriver extends Driver
      * on the machine's own login, and a start offers no other account.
      */
     public static function signsInWithHeldAccounts(): bool;
+
+    /**
+     * Whether a new start can carry on one of the driver's own past sessions of the folder, which it keeps on the user's
+     * machine.
+     */
+    public static function resumesSessions(): bool;
 }

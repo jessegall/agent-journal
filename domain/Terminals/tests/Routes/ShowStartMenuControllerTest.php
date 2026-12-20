@@ -100,6 +100,20 @@ final class ShowStartMenuControllerTest extends EngineTestCase
         $this->assertSame('yes', $git->json('values.git'));
     }
 
+    public function test_resume_a_session_is_offered_only_for_a_driver_that_resumes_its_earlier_sessions(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+
+        $claude = $this->withToken($key)->getJson('/terminal/menus/v1/start?driver=claude')->assertOk();
+        $codex = $this->withToken($key)->getJson('/terminal/menus/v1/start?driver=codex')->assertOk();
+
+        $claudeActions = array_column($claude->json('sections.1.items'), 'onSelect', 'key');
+        $codexActions = array_column($codex->json('sections.1.items'), 'onSelect', 'key');
+
+        $this->assertSame('resume_session', $claudeActions['resume']['type']);
+        $this->assertArrayNotHasKey('resume', $codexActions);
+    }
+
     public function test_permission_questions_are_skipped_by_default_with_the_drivers_flag(): void
     {
         $key = $this->linkedFolderKey($this->actor());
