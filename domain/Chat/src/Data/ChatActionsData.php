@@ -27,6 +27,25 @@ final class ChatActionsData extends RecordActionsData
     }
 
     /**
+     * What can be done with the viewer's tab of the chat: pin it or unpin it, close it, and close the other tabs.
+     *
+     * @param  InboxContract  $chat
+     * @return list<PageActionData>
+     */
+    public static function tabActionsOf(InboxContract $chat): array
+    {
+        $isPinned = $chat->isPinned();
+        $pinLabel = $isPinned ? __('chat.chat_actions.unpin_tab') : __('chat.chat_actions.pin_tab');
+        $pinRoute = $isPinned ? 'chats.unpin' : 'chats.pin';
+
+        return [
+            PageActionData::post($pinLabel, route($pinRoute, $chat->id)),
+            PageActionData::post(__('chat.chat_actions.close_tab'), route('chats.close', $chat->id)),
+            PageActionData::post(__('chat.chat_actions.close_other_tabs'), route('chats.closeOthers', $chat->id)),
+        ];
+    }
+
+    /**
      * The form that gives the chat another name, filled with the one it has.
      */
     private static function renameFormOf(InboxContract $chat): CreationFormData

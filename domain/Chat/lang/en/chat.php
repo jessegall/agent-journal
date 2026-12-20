@@ -191,6 +191,7 @@ return [
     'frontend.display.terminal_panel.show' => 'Show',
     'frontend.display.terminal_panel.with_output' => 'With output',
     'frontend.dock.dock_back' => 'Dock back',
+    'frontend.dock.finished' => ':count finished',
     'frontend.dock.resize' => 'Resize',
     'frontend.dock.undock' => 'Undock',
     'frontend.exports.process_mark.exit' => 'Exit :code',
@@ -396,6 +397,10 @@ return [
 
     'chat_actions.rename' => 'Rename',
     'chat_actions.archive' => 'Archive',
+    'chat_actions.close_other_tabs' => 'Close other tabs',
+    'chat_actions.close_tab' => 'Close tab',
+    'chat_actions.pin_tab' => 'Pin tab',
+    'chat_actions.unpin_tab' => 'Unpin tab',
     'chat_actions.unarchive' => 'Unarchive',
     'chat_actions.delete_question' => 'Delete this chat?',
     'chat_actions.delete_line' => 'The chat and its messages are gone for good.',

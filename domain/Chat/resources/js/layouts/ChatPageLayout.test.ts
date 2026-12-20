@@ -30,6 +30,8 @@ const layout: ChatLayoutData = {
             moveUrl: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA/move",
             count: 0,
             isWaiting: false,
+            isPinned: false,
+            contextMenu: null,
             openedRank: 0,
             agent: null,
         },
@@ -122,6 +124,20 @@ describe("ChatPageLayout", () => {
         expect(offline.find("[data-notice-bar]").text()).toBe("Offline");
         expect(offline.html().indexOf("data-chat-bar")).toBeLessThan(offline.html().indexOf("data-notice-bar"));
         expect(online.find("[data-notice-bar]").exists()).toBe(false);
+    });
+
+    it("gives a pinned tab no close button", () => {
+        const pinned = {
+            ...layout,
+            tabs: [
+                { ...layout.tabs[0], isPinned: true },
+                { ...layout.tabs[0], key: "02JBBBBBBBBBBBBBBBBBBBBBBB", href: "/chats/b", isPinned: false },
+            ],
+        };
+        const page = mount(menuHosted(ChatPageLayout), { props: { layout: pinned }, slots });
+
+        expect(page.find(`[data-tab-key="${layout.currentKey}"] button`).exists()).toBe(false);
+        expect(page.find('[data-tab-key="02JBBBBBBBBBBBBBBBBBBBBBBB"] button').exists()).toBe(true);
     });
 
     it("opens the chat to the left when the open tab closes", async () => {

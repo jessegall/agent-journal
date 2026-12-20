@@ -19,6 +19,7 @@ export const texts = {
     "chat.frontend.display.terminal_panel.show": "Show",
     "chat.frontend.display.terminal_panel.with_output": "With output",
     "chat.frontend.dock.dock_back": "Dock back",
+    "chat.frontend.dock.finished": ":count finished",
     "chat.frontend.dock.resize": "Resize",
     "chat.frontend.dock.undock": "Undock",
     "chat.frontend.exports.process_mark.exit": "Exit :code",

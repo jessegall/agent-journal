@@ -42,6 +42,15 @@ interface InboxContract extends ApiRecord
     public function tabPosition(): Option;
 
     /**
+     * Whether the actor pinned its tab of the inbox.
+     *
+     * @return bool
+     *
+     * @throws RelationNotSelected when the pinned tab was not selected
+     */
+    public function isPinned(): bool;
+
+    /**
      * The ids of the actors in the inbox.
      *
      * @return list<string>

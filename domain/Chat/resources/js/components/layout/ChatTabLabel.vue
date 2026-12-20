@@ -7,7 +7,7 @@ import type { ChatTabData } from "@generated/types/chat";
 import UnreadBadge from "../display/UnreadBadge.vue";
 
 /**
- * What a chat's tab holds: its agent's mark, its name, how many messages you have not read, and a small arrow on the
+ * What a chat's tab holds: its agent's mark, a pin when you pinned it, its name, how many messages you have not read, and a small arrow on the
  * open chat's tab, which opens the list of chats.
  */
 
@@ -26,6 +26,9 @@ const state = computed<AgentState | undefined>(() => (props.tab.isWaiting ? "wai
 <template>
     <template v-if="tab.agent">
         <DriverMark :mark="tab.agent.mark" :size="12" :state="state" />
+    </template>
+    <template v-if="tab.isPinned">
+        <Icon name="pin" size="sm" class="text-text-3" />
     </template>
     <span class="min-w-0 truncate">{{ tab.label }}</span>
     <UnreadBadge :count="tab.count" />

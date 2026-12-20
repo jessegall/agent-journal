@@ -176,6 +176,6 @@ final readonly class ChatChoicesResolver implements PageResolver
      */
     private static function withFacts(InboxFilters $filters, Actor $actor): InboxFilters
     {
-        return $filters->withMembers()->withUnreadCount($actor);
+        return $filters->withMembers()->withUnreadCount($actor)->withPinned($actor);
     }
 }

@@ -12,6 +12,8 @@ use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Events\InboxMemberHidden;
 use Domain\Core\Inboxes\Events\InboxMemberMoved;
 use Domain\Core\Inboxes\Events\InboxMemberOpened;
+use Domain\Core\Inboxes\Events\InboxMemberPinned;
+use Domain\Core\Inboxes\Events\InboxMemberUnpinned;
 use Domain\Core\Inboxes\Models\Concerns\Api\InboxMemberRelationApi;
 use Domain\Core\Inboxes\Resources\InboxMemberResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -29,6 +31,7 @@ use Override;
  * @property string $actor_id
  * @property Carbon $created_at
  * @property bool $is_hidden
+ * @property bool $is_pinned
  * @property Carbon $opened_at
  * @property float $tab_position
  * @property-read Inbox $root
@@ -37,6 +40,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> pinned()
  * @method static \App\Engine\Domains\ModelQuery<static> notReadersFor(\App\Engine\Actors\Contracts\Actor $viewer)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
@@ -56,7 +60,10 @@ final class InboxMember extends ChildModel
     /**
      * @var array<string, mixed>
      */
-    protected $attributes = ['is_hidden' => false];
+    protected $attributes = [
+        'is_hidden' => false,
+        'is_pinned' => false,
+    ];
 
     /**
      * {@inheritDoc}
@@ -66,6 +73,7 @@ final class InboxMember extends ChildModel
     {
         return [
             'is_hidden' => 'boolean',
+            'is_pinned' => 'boolean',
             'opened_at' => 'datetime',
             'tab_position' => 'float',
         ];
@@ -146,6 +154,38 @@ final class InboxMember extends ChildModel
         $this->raise(new InboxMemberMoved($this->inbox_id, $this->actor_id));
     }
 
+    /**
+     * Pins the member's tab of the inbox; nothing for one that is pinned already.
+     */
+    public function pin(): void
+    {
+        if ($this->is_pinned) {
+            return;
+        }
+
+        $this->is_pinned = true;
+
+        $this->save();
+
+        $this->raise(new InboxMemberPinned($this->inbox_id, $this->actor_id));
+    }
+
+    /**
+     * Takes the member's tab of the inbox off its pinned tabs; nothing for one that is not pinned.
+     */
+    public function unpin(): void
+    {
+        if (! $this->is_pinned) {
+            return;
+        }
+
+        $this->is_pinned = false;
+
+        $this->save();
+
+        $this->raise(new InboxMemberUnpinned($this->inbox_id, $this->actor_id));
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -169,6 +209,17 @@ final class InboxMember extends ChildModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the members whose tab of the inbox is pinned.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function pinned(Builder $query): void
+    {
+        $query->where('is_pinned', true);
+    }
 
     /**
      * Keeps, in a query about messages, the members who have not read the message, apart from its writer and the viewer.

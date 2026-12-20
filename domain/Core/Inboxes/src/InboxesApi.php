@@ -22,9 +22,11 @@ use Domain\Core\Inboxes\Commands\DeleteUpload\DeleteUploadCommand;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
 use Domain\Core\Inboxes\Commands\MoveInboxMember\MoveInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\OpenInbox\OpenInboxCommand;
+use Domain\Core\Inboxes\Commands\PinInboxMember\PinInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Commands\RemoveMessageReaction\RemoveMessageReactionCommand;
 use Domain\Core\Inboxes\Commands\UnarchiveInbox\UnarchiveInboxCommand;
+use Domain\Core\Inboxes\Commands\UnpinInboxMember\UnpinInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\UpdateInbox\UpdateInboxCommand;
 use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
 use Domain\Core\Inboxes\Commands\WriteTurnReply\WriteTurnReplyCommand;
@@ -129,6 +131,24 @@ final readonly class InboxesApi implements Contracts\InboxesApi
     public function hide(string $inboxId): void
     {
         $this->commands->dispatch(new HideInboxCommand($inboxId));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function pin(string $inboxId): void
+    {
+        $this->commands->dispatch(new PinInboxMemberCommand($inboxId));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function unpin(string $inboxId): void
+    {
+        $this->commands->dispatch(new UnpinInboxMemberCommand($inboxId));
     }
 
     /**

@@ -4,6 +4,9 @@ import WriteChatMessageController from './WriteChatMessageController'
 import OpenChatController from './OpenChatController'
 import MoveChatTabController from './MoveChatTabController'
 import CloseChatTabController from './CloseChatTabController'
+import KeepOnlyChatTabController from './KeepOnlyChatTabController'
+import PinChatTabController from './PinChatTabController'
+import UnpinChatTabController from './UnpinChatTabController'
 import RenameChatController from './RenameChatController'
 import ArchiveChatController from './ArchiveChatController'
 import UnarchiveChatController from './UnarchiveChatController'
@@ -20,6 +23,9 @@ const Controllers = {
     OpenChatController: Object.assign(OpenChatController, OpenChatController),
     MoveChatTabController: Object.assign(MoveChatTabController, MoveChatTabController),
     CloseChatTabController: Object.assign(CloseChatTabController, CloseChatTabController),
+    KeepOnlyChatTabController: Object.assign(KeepOnlyChatTabController, KeepOnlyChatTabController),
+    PinChatTabController: Object.assign(PinChatTabController, PinChatTabController),
+    UnpinChatTabController: Object.assign(UnpinChatTabController, UnpinChatTabController),
     RenameChatController: Object.assign(RenameChatController, RenameChatController),
     ArchiveChatController: Object.assign(ArchiveChatController, ArchiveChatController),
     UnarchiveChatController: Object.assign(UnarchiveChatController, UnarchiveChatController),

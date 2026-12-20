@@ -78,6 +78,14 @@ final readonly class InboxFilters extends ResourceFilters
     }
 
     /**
+     * Gives each inbox with whether the actor pinned its tab of it.
+     */
+    public function withPinned(Actor $actor): self
+    {
+        return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->withPinned($actor));
+    }
+
+    /**
      * Gives each inbox with where the actor's tab of it stands.
      */
     public function withTabPosition(Actor $actor): self

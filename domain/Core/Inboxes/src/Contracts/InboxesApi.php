@@ -70,6 +70,16 @@ interface InboxesApi extends ResourceApi
     public function hide(string $inboxId): void;
 
     /**
+     * Pins the acting member's tab of the inbox, so it stands first among its tabs.
+     */
+    public function pin(string $inboxId): void;
+
+    /**
+     * Takes the acting member's tab of the inbox off its pinned tabs.
+     */
+    public function unpin(string $inboxId): void;
+
+    /**
      * Moves the acting member's tab of the inbox between its tabs of the two inboxes; none for an end, and
      * refused when one of them is gone or the member left it.
      *

@@ -370,8 +370,10 @@ readonly closeUrl: string,
 readonly moveUrl: string,
 readonly count: number,
 readonly isWaiting: boolean,
+readonly isPinned: boolean,
 readonly openedRank: number,
 readonly agent: ChatAgentMarkData | null,
+readonly contextMenu: MenuReferenceData | null,
 };
 export type ChatTerminalLineData = {
 readonly key: string,

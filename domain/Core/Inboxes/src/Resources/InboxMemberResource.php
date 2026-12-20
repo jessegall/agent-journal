@@ -26,6 +26,7 @@ final class InboxMemberResource extends JournalResource
      * @param  string  $actorId
      * @param  Carbon  $createdAt
      * @param  bool  $isHidden
+     * @param  bool  $isPinned
      * @param  Carbon  $openedAt
      * @param  float  $tabPosition
      * @param  Option<InboxResource>  $root
@@ -36,6 +37,7 @@ final class InboxMemberResource extends JournalResource
         public readonly string $actorId,
         public readonly Carbon $createdAt,
         public readonly bool $isHidden,
+        public readonly bool $isPinned,
         public readonly Carbon $openedAt,
         public readonly float $tabPosition,
         #[RelatedResourceOf(Inbox::class)]

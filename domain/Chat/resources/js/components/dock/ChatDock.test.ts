@@ -130,4 +130,31 @@ describe("ChatDock", () => {
 
         expect(again.findAll("[data-record-card-toggle]")[0].attributes("aria-expanded")).toBe("false");
     });
+
+    it("puts the cards that are done on one line and keeps the others, pinned ones and failed ones on their own", async () => {
+        const done = (key: string, extra: Partial<DockItemData> = {}): DockItemData => ({
+            ...item(key),
+            card: { ...item(key).card, status: "ended" },
+            ...extra,
+        });
+        const failed = { ...done("failed"), card: { ...done("failed").card, iconStatus: "failed" as const } };
+        const view = mount(hosted(ChatDock), {
+            props: { dock: dock([done("a"), done("b"), done("pinned", { isPinned: true }), failed, item("running")]) },
+        });
+
+        expect(view.get("[data-dock-finished-toggle]").text()).toContain("2");
+        expect(view.findAll("[data-dock-card-frame]")).toHaveLength(3);
+
+        await view.get("[data-dock-finished-toggle]").trigger("click");
+
+        expect(view.findAll("[data-dock-card-frame]")).toHaveLength(5);
+    });
+
+    it("keeps a single finished card on its own line", () => {
+        const done = { ...item("a"), card: { ...item("a").card, status: "ended" as const } };
+        const view = mount(hosted(ChatDock), { props: { dock: dock([done, item("b")]) } });
+
+        expect(view.find("[data-dock-finished]").exists()).toBe(false);
+        expect(view.findAll("[data-dock-card-frame]")).toHaveLength(2);
+    });
 });

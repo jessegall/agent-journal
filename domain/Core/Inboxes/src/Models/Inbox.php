@@ -72,6 +72,7 @@ use Override;
  * @property-read int|null $uploads_count
  * @property-read int $unread_count
  * @property-read float $tab_position
+ * @property-read int $pinned_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> archived()
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
@@ -85,6 +86,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> shownTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withMember(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> withPinned(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withTabPosition(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withUnreadCount(\App\Engine\Actors\Contracts\Actor $actor)
  *
@@ -114,6 +116,7 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
             'is_archived' => 'boolean',
             'unread_count' => 'integer',
             'tab_position' => 'float',
+            'pinned_count' => 'integer',
         ];
     }
 
@@ -209,6 +212,22 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     public function hideFrom(Actor $actor): void
     {
         $this->membershipOf($actor)->hide();
+    }
+
+    /**
+     * Pins the actor's tab of the inbox.
+     */
+    public function pinMember(Actor $actor): void
+    {
+        $this->membershipOf($actor)->pin();
+    }
+
+    /**
+     * Takes the actor's tab of the inbox off its pinned tabs.
+     */
+    public function unpinMember(Actor $actor): void
+    {
+        $this->membershipOf($actor)->unpin();
     }
 
     /**
@@ -573,6 +592,18 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     }
 
     /**
+     * Limits the members to the actor's, when its tab is pinned.
+     *
+     * @param  Builder<InboxMember>  $members
+     * @param  Actor  $actor
+     * @return Builder<InboxMember>
+     */
+    private static function pinnedMembershipOf(Builder $members, Actor $actor): Builder
+    {
+        return $members->forActor($actor)->pinned();
+    }
+
+    /**
      * Limits the messages to those the actor has not read.
      *
      * @param  Builder<Message>  $messages
@@ -695,6 +726,18 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     protected function withTabPosition(Builder $query, Actor $actor): void
     {
         $query->withMax(['members as tab_position' => self::membershipOfActor(?, $actor)], 'tab_position');
+    }
+
+    /**
+     * Adds to each inbox whether the actor pinned its tab, as pinned_count: 1 when it did and 0 when it did not.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $actor
+     */
+    #[Scope]
+    protected function withPinned(Builder $query, Actor $actor): void
+    {
+        $query->withCount(['members as pinned_count' => self::pinnedMembershipOf(?, $actor)]);
     }
 
     /**

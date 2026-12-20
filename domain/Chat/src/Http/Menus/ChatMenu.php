@@ -13,6 +13,7 @@ use App\Http\Menus\MenuRequest;
 use Domain\Chat\Data\ChatActionsData;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
 use Override;
 
 /**
@@ -42,7 +43,9 @@ final readonly class ChatMenu implements ContextMenu, LazyMenu
     #[Override]
     public function open(MenuRequest $request): Option
     {
-        return $this->inboxes->find($request->subject)->map(self::menuOf(...));
+        $filters = InboxFilters::all()->withPinned($request->actor);
+
+        return $this->inboxes->find($request->subject, $filters)->map(self::menuOf(...));
     }
 
     /**
@@ -54,6 +57,7 @@ final readonly class ChatMenu implements ContextMenu, LazyMenu
 
         return MenuData::forSubject(self::KEY, $chat->id, [
             MenuGroupData::ofActions('related', $actions->actions),
+            MenuGroupData::ofActions('tab', ChatActionsData::tabActionsOf($chat)),
             MenuGroupData::ofDelete($actions->delete),
         ], $actions->forms);
     }

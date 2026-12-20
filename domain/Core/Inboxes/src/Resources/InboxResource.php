@@ -37,6 +37,7 @@ final class InboxResource extends JournalResource implements ActionNotice, Inbox
      * @param  bool  $isArchived
      * @param  Option<int>  $unreadCount
      * @param  Option<float>|Optional  $tabPosition
+     * @param  Option<int>  $pinnedCount
      * @param  Option<Collection<int, InboxMemberResource>>  $members
      * @param  Option<Collection<int, MessageResource>>  $messages
      * @param  Option<Collection<int, MessageResource>>  $newestMessages
@@ -51,6 +52,7 @@ final class InboxResource extends JournalResource implements ActionNotice, Inbox
         public readonly bool $isArchived,
         public readonly Option $unreadCount,
         public readonly Option|Optional $tabPosition,
+        public readonly Option $pinnedCount,
         #[RelatedResourceOf(InboxMember::class)]
         public readonly Option $members,
         #[RelatedResourceOf(Message::class)]
@@ -83,6 +85,15 @@ final class InboxResource extends JournalResource implements ActionNotice, Inbox
         }
 
         return $this->tabPosition;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function isPinned(): bool
+    {
+        return $this->pinnedCount->getOrThrow(RelationNotSelected::named('pinnedCount')) > 0;
     }
 
     /**

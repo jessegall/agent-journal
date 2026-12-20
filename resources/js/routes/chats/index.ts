@@ -183,6 +183,153 @@ close.post = (args: { inbox: string | number } | [inbox: string | number ] | str
 })
 
 /**
+* @see \Domain\Chat\Http\Controllers\KeepOnlyChatTabController::__invoke
+* @route '/chats/{inbox}/close-others'
+*/
+export const closeOthers = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: closeOthers.url(args, options),
+    method: 'post',
+})
+
+closeOthers.definition = {
+    methods: ["post"],
+    url: '/chats/{inbox}/close-others',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Chat\Http\Controllers\KeepOnlyChatTabController::__invoke
+* @route '/chats/{inbox}/close-others'
+*/
+closeOthers.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { inbox: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            inbox: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        inbox: args.inbox,
+    }
+
+    return closeOthers.definition.url
+            .replace('{inbox}', parsedArgs.inbox.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Chat\Http\Controllers\KeepOnlyChatTabController::__invoke
+* @route '/chats/{inbox}/close-others'
+*/
+closeOthers.post = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: closeOthers.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Chat\Http\Controllers\PinChatTabController::__invoke
+* @route '/chats/{inbox}/pin'
+*/
+export const pin = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: pin.url(args, options),
+    method: 'post',
+})
+
+pin.definition = {
+    methods: ["post"],
+    url: '/chats/{inbox}/pin',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Chat\Http\Controllers\PinChatTabController::__invoke
+* @route '/chats/{inbox}/pin'
+*/
+pin.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { inbox: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            inbox: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        inbox: args.inbox,
+    }
+
+    return pin.definition.url
+            .replace('{inbox}', parsedArgs.inbox.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Chat\Http\Controllers\PinChatTabController::__invoke
+* @route '/chats/{inbox}/pin'
+*/
+pin.post = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: pin.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Chat\Http\Controllers\UnpinChatTabController::__invoke
+* @route '/chats/{inbox}/unpin'
+*/
+export const unpin = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: unpin.url(args, options),
+    method: 'post',
+})
+
+unpin.definition = {
+    methods: ["post"],
+    url: '/chats/{inbox}/unpin',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Chat\Http\Controllers\UnpinChatTabController::__invoke
+* @route '/chats/{inbox}/unpin'
+*/
+unpin.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { inbox: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            inbox: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        inbox: args.inbox,
+    }
+
+    return unpin.definition.url
+            .replace('{inbox}', parsedArgs.inbox.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Chat\Http\Controllers\UnpinChatTabController::__invoke
+* @route '/chats/{inbox}/unpin'
+*/
+unpin.post = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: unpin.url(args, options),
+    method: 'post',
+})
+
+/**
 * @see \Domain\Chat\Http\Controllers\RenameChatController::__invoke
 * @route '/chats/{inbox}/rename'
 */
@@ -986,6 +1133,9 @@ const chats = {
     open: Object.assign(open, open),
     move: Object.assign(move, move),
     close: Object.assign(close, close),
+    closeOthers: Object.assign(closeOthers, closeOthers),
+    pin: Object.assign(pin, pin),
+    unpin: Object.assign(unpin, unpin),
     rename: Object.assign(rename, rename),
     archive: Object.assign(archive, archive),
     unarchive: Object.assign(unarchive, unarchive),

@@ -77,7 +77,7 @@ function widthOf(key: string): number {
 }
 
 function isKept(tab: ChatTabData): boolean {
-    return tab.key === props.layout.currentKey;
+    return tab.key === props.layout.currentKey || tab.isPinned;
 }
 
 function fit(): void {
@@ -132,7 +132,8 @@ function openChoicesFromKey(event: KeyboardEvent): void {
                     <Tab
                         bare
                         pill
-                        closable
+                        :closable="!tab.isPinned"
+                        :data-context-menu="tab.contextMenu?.mark"
                         :alone="isAlone"
                         :value="tab.key"
                         :label="tab.label"

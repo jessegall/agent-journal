@@ -20,7 +20,7 @@ final class ChatMenuTest extends EngineTestCase
     {
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()]);
 
-        [$related, $delete] = $this->open($chat->id)->get()->toArray()['groups'];
+        [$related, $tab, $delete] = $this->open($chat->id)->get()->toArray()['groups'];
 
         $page = $delete['items'][0]['action']['page'];
 
@@ -30,6 +30,13 @@ final class ChatMenuTest extends EngineTestCase
         );
 
         $this->assertSame(route('chats.archive', $chat->id), $related['items'][1]['action']['page']['href']);
+
+        $this->assertSame(
+            [__('chat.chat_actions.pin_tab'), __('chat.chat_actions.close_tab'), __('chat.chat_actions.close_other_tabs')],
+            array_column($tab['items'], 'label'),
+        );
+
+        $this->assertSame(route('chats.pin', $chat->id), $tab['items'][0]['action']['page']['href']);
         $this->assertSame(route('chats.delete', $chat->id), $page['href']);
         $this->assertSame(__('chat.chat_actions.delete_question'), $page['confirm']);
         $this->assertSame(__('chat.chat_actions.delete_line'), $page['confirmLine']);
@@ -45,6 +52,21 @@ final class ChatMenuTest extends EngineTestCase
         [$related] = $this->open($chat->id)->get()->toArray()['groups'];
 
         $this->assertSame(route('chats.unarchive', $chat->id), $related['items'][1]['action']['page']['href']);
+    }
+
+    public function test_a_pinned_tab_offers_to_be_unpinned(): void
+    {
+        $inboxes = $this->domain(InboxesApi::class);
+        $viewer = $this->actor();
+        $chat = $inboxes->create(label: 'Talk', members: [$viewer]);
+
+        $inboxes->pin($chat->id);
+
+        $request = new MenuRequest(ChatMenu::KEY, $chat->id, $viewer);
+        [, $tab] = $this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'];
+
+        $this->assertSame(__('chat.chat_actions.unpin_tab'), $tab['items'][0]['label']);
+        $this->assertSame(route('chats.unpin', $chat->id), $tab['items'][0]['action']['page']['href']);
     }
 
     public function test_a_chat_that_is_gone_has_no_menu(): void

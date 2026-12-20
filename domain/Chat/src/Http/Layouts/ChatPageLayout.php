@@ -240,7 +240,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
         $agentMarks = $this->agentMarks->marksOf($inboxes);
         $tabs = [];
 
-        foreach ($inboxes->sortBy(self::tabPositionOf(...))->all() as $inbox) {
+        foreach ($inboxes->sort(self::compareTabs(...))->all() as $inbox) {
             $agent = Option::fromArraysValue($agentMarks, $inbox->id);
             $isWaiting = in_array($inbox->id, $waitingInboxIds, true);
 
@@ -257,7 +257,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
      */
     private static function withTabFacts(InboxFilters $filters, Actor $actor): InboxFilters
     {
-        return $filters->withMembers()->withUnreadCount($actor)->withTabPosition($actor);
+        return $filters->withMembers()->withUnreadCount($actor)->withTabPosition($actor)->withPinned($actor);
     }
 
     /**
@@ -284,6 +284,14 @@ abstract class ChatPageLayout extends PageObject implements Screen
     private static function isLocalAgent(AgentContract $agent): bool
     {
         return ! $agent->driver::worksInAgentContainer();
+    }
+
+    /**
+     * Orders two tabs: the pinned tabs first, each group by the tab position.
+     */
+    private static function compareTabs(InboxContract $one, InboxContract $other): int
+    {
+        return [$other->isPinned(), self::tabPositionOf($one)] <=> [$one->isPinned(), self::tabPositionOf($other)];
     }
 
     /**

@@ -6,16 +6,20 @@ namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
+use App\Http\Menus\Contracts\Contextual;
+use App\Http\Menus\Data\MenuReferenceData;
+use Domain\Chat\Http\Menus\ChatMenu;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One chat in the chat page's tabs: its inbox, its name, its address, how many of its messages the viewer has not read,
- * whether it waits for the viewer, how recently the viewer opened it, and its agent's mark and state.
+ * whether it waits for the viewer, whether it is pinned, how recently the viewer opened it, and its agent's mark and
+ * state.
  */
 #[TypeScript]
-final class ChatTabData extends JournalData
+final class ChatTabData extends JournalData implements Contextual
 {
     /**
      * @param  string  $key
@@ -25,8 +29,10 @@ final class ChatTabData extends JournalData
      * @param  string  $moveUrl
      * @param  int  $count  the messages the viewer has not read
      * @param  bool  $isWaiting  whether a card docked in the chat waits for the viewer
+     * @param  bool  $isPinned  whether the viewer pinned the tab, so it stands first and stays
      * @param  int  $openedRank  0 for the chat the viewer opened last, 1 for the one before it, and so on
      * @param  Option<ChatAgentMarkData>  $agent  the chat's agent; none for a chat without one
+     * @param  Option<MenuReferenceData>  $contextMenu  the chat's menu, which the tab opens on a right click
      */
     public function __construct(
         #[Ulid]
@@ -37,8 +43,10 @@ final class ChatTabData extends JournalData
         public readonly string $moveUrl,
         public readonly int $count,
         public readonly bool $isWaiting,
+        public readonly bool $isPinned,
         public readonly int $openedRank,
         public readonly Option $agent,
+        public readonly Option $contextMenu,
     ) {}
 
     /**
@@ -49,6 +57,7 @@ final class ChatTabData extends JournalData
      * @param  Option<ChatAgentMarkData>  $agent
      * @param  bool  $isOpen
      * @param  bool  $isWaiting
+     * @param  bool  $isPinned  whether the viewer pinned the tab, so it stands first and stays
      * @param  int  $openedRank
      * @return self
      */
@@ -60,17 +69,24 @@ final class ChatTabData extends JournalData
         int $openedRank,
     ): self {
         $unreadCount = $isOpen ? 0 : $inbox->unreadCount();
+        $href = route('chats.show', $inbox->id);
+        $closeUrl = route('chats.close', $inbox->id);
+        $moveUrl = route('chats.move', $inbox->id);
+        $isPinned = $inbox->isPinned();
+        $contextMenu = Option::fromValue(MenuReferenceData::to(ChatMenu::class, $inbox->id));
 
         return new self(
             $inbox->id,
             $inbox->label,
-            route('chats.show', $inbox->id),
-            route('chats.close', $inbox->id),
-            route('chats.move', $inbox->id),
+            $href,
+            $closeUrl,
+            $moveUrl,
             $unreadCount,
             $isWaiting,
+            $isPinned,
             $openedRank,
             $agent,
+            $contextMenu,
         );
     }
 }

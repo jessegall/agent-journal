@@ -117,6 +117,26 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('hasTopBar', false));
     }
 
+    public function test_a_pinned_tab_stands_first_and_every_tab_carries_the_chats_menu(): void
+    {
+        $viewer = $this->actor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $first = $inboxes->create(label: 'First', members: [$viewer]);
+
+        $this->travel(1)->seconds();
+
+        $second = $inboxes->create(label: 'Second', members: [$viewer]);
+
+        $inboxes->pin($second->id);
+
+        $this->get("/chats/{$first->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('layout.tabs.0.key', $second->id)
+            ->where('layout.tabs.0.isPinned', true)
+            ->where('layout.tabs.1.key', $first->id)
+            ->where('layout.tabs.1.isPinned', false)
+            ->where('layout.tabs.1.contextMenu.mark', str_ends_with(?, $first->id)));
+    }
+
     public function test_a_docked_task_shows_only_above_the_message_box_of_its_chat(): void
     {
         $chatId = $this->dockChat();
