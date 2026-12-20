@@ -16,6 +16,7 @@ function item(key: string, label: string, commands: string[]): ToolkitEntryListI
         iconStatus: null,
         iconStatusLabel: null,
         isUnread: false,
+        lineType: null,
         contextMenu: null,
         actions: [],
     };

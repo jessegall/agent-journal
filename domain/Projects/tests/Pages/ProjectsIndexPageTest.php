@@ -14,6 +14,7 @@ use App\Http\Menus\PageMenu;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Enums\ProjectSourceType;
 use Domain\Projects\Http\Pages\ProjectsIndexPage;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Resources\ProjectResource;
@@ -40,7 +41,7 @@ final class ProjectsIndexPageTest extends EngineTestCase
             ->where('results.items.0.key', $newest->id));
     }
 
-    public function test_a_linked_folder_shows_a_laptop_and_a_cloned_project_shows_github(): void
+    public function test_a_project_shows_what_it_is_and_where_its_files_come_from(): void
     {
         $this->actor();
 
@@ -48,6 +49,8 @@ final class ProjectsIndexPageTest extends EngineTestCase
         $linkedProject = Project::query()->findOrFail($linked->id);
 
         $this->sendReport($linkedProject, $this->linkOf($linkedProject)->oneTimeCode()->get());
+
+        $folder = $linkedProject->refresh()->linkedFolder()->get();
 
         $this->dispatch(
             new CreateProjectCommand(
@@ -57,7 +60,11 @@ final class ProjectsIndexPageTest extends EngineTestCase
 
         $this->get('/projects')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.items.0.icon', Icon::Github->value)
-            ->where('results.items.1.icon', Icon::Laptop->value));
+            ->where('results.items.0.lineType', ProjectSourceType::Repository->label())
+            ->where('results.items.0.line', 'someone/hello')
+            ->where('results.items.1.icon', Icon::Laptop->value)
+            ->where('results.items.1.lineType', ProjectSourceType::Machine->label())
+            ->where('results.items.1.line', $folder));
     }
 
     public function test_the_list_reads_the_database_as_often_for_one_project_as_for_three(): void

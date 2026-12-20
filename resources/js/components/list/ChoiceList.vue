@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { vAutoAnimate } from "@formkit/auto-animate/vue";
+import { LIST_MOTION } from "@shared/listMotion";
 import BaseButton from "@components/button/BaseButton.vue";
 import SkeletonBar from "@components/feedback/SkeletonBar.vue";
 import Icon, { type IconName } from "@components/icon/Icon.vue";
@@ -32,6 +34,7 @@ const shownChoices = computed(() => (props.isLoading ? [] : props.choices));
 
 <template>
     <ul
+        v-auto-animate="LIST_MOTION"
         class="m-0 flex w-full list-none flex-col divide-y divide-border overflow-y-auto rounded-card border border-border p-0"
         :class="isFilling ? 'h-full' : 'max-h-80'"
         :aria-busy="isLoading || undefined"

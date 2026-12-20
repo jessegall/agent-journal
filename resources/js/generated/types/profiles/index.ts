@@ -108,6 +108,7 @@ readonly actions: PageActionData[],
 readonly usageBar?: UsageData,
 readonly href: string | null,
 readonly isUnread: boolean,
+readonly lineType: string | null,
 };
 export type ProfilePanelPageLayout = {
 reader?: RecordReaderData,

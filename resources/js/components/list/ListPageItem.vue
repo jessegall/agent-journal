@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TypeLine from "@components/text/TypeLine.vue";
 import { Link } from "@inertiajs/vue3";
 import { computed } from "vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
@@ -60,7 +61,7 @@ const offersActions = computed(() => props.item.contextMenu !== null || props.it
                     <slot name="title">{{ item.label }}</slot>
                 </template>
                 <template #subline>
-                    <slot name="subline">{{ item.line }}</slot>
+                    <slot name="subline"><TypeLine :type="item.lineType" :text="item.line" /></slot>
                 </template>
                 <template v-if="item.usageBar" #extra>
                     <UsageBar class="mt-1.5" v-bind="item.usageBar" data-list-item-usage />

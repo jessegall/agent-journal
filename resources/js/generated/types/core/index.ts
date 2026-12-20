@@ -982,6 +982,7 @@ readonly actions: PageActionData[],
 readonly usageBar?: UsageData,
 readonly href: string | null,
 readonly isUnread: boolean,
+readonly lineType: string | null,
 };
 export type ListPageLayout<TRecord> = {
 results?: ListResultsData,
@@ -2083,9 +2084,6 @@ readonly at: string,
 export type SimpleCommandNode = {
 readonly segment: CommandSegment,
 readonly substitutions: CommandListNode[],
-};
-export type SimpleReply = {
-answer: string,
 };
 export type SourceImage = {
 readonly key: string,

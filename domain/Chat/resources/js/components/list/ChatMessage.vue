@@ -140,7 +140,7 @@ function run(item: MenuItemData): void {
                 </template>
                 <template v-for="control in controls" :key="control.key">
                     <IconButton
-                        :icon="control.icon ?? 'dots-vertical'"
+                        :icon="control.icon ?? 'dots'"
                         size="xs"
                         :label="control.label"
                         :data-chat-control="control.key"

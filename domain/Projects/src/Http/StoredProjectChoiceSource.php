@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Parsing\MatchRemover;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
@@ -21,9 +20,8 @@ use Domain\Chat\Data\ProjectChoiceData;
 use Domain\Chat\Data\ProjectLocationData;
 use Domain\Projects\Contracts\SetupOptionReader;
 use Domain\Projects\Data\SetupProjectData;
+use Domain\Projects\Dto\ProjectSource;
 use Domain\Projects\Enums\FolderMode;
-use Domain\Projects\Enums\ProjectSourceType;
-use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Events\ProjectEvent;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
@@ -41,11 +39,6 @@ use Override;
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
 {
-    /**
-     * The host whose repositories are written without it, as owner/repository.
-     */
-    private const string FAMILIAR_HOST = 'github.com';
-
     public function __construct(private SetupOptionReader $setupOptions) {}
 
     /**
@@ -203,9 +196,9 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
         $isFolderOffered = ! $locks->contains(self::isLockNear(?, $project->readySources->firstOrFail()));
         $isCopyOffered = self::isCopyOffered($link, $remote);
         $isUnavailable = ! $isFolderOffered && ! $isCopyOffered;
-        $sourceLine = self::lineOf($project, $link, $remote);
-        $line = self::shownLineOf($sourceLine, $isUnavailable);
-        $icon = self::sourceTypeOf($project, $link, $remote)->icon();
+        $source = ProjectSource::from($project);
+        $line = self::shownLineOf($source->line(), $isUnavailable);
+        $icon = $source->type->icon();
 
         $option = self::optionOf($project, $line, $isUnavailable, $icon);
 
@@ -266,8 +259,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
     private static function localChoiceOf(Project $project): ProjectChoiceData
     {
         $folder = $project->linkedFolder()->get();
-        $line = __('projects.choices.source.machine', ['folder' => self::homeShortened($folder)]);
-        $option = self::optionOf($project, $line, false, Icon::Laptop);
+        $option = self::optionOf($project, ProjectSource::from($project)->line(), false, Icon::Laptop);
 
         $startCommand = self::startCommandIn($folder);
 
@@ -308,60 +300,6 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
     }
 
     /**
-     * Where the project's files are, in one line: its Git repository, its folder on the user's machine, its folder on
-     * the server, or the journal itself.
-     *
-     * @param  Project  $project
-     * @param  Option<ProjectLink>  $link
-     * @param  Option<string>  $remote
-     * @return string
-     */
-    private static function lineOf(Project $project, Option $link = new None(), Option $remote = new None()): string
-    {
-        foreach ($remote as $address) {
-            return __('projects.choices.source.git', ['repository' => self::repositoryOf($address)]);
-        }
-
-        foreach ($link->flatMap(self::folderOf(...)) as $folder) {
-            return __('projects.choices.source.machine', ['folder' => self::homeShortened($folder)]);
-        }
-
-        foreach (self::firstSourceOf($project)->filter(self::isServerFolder(...)) as $storage) {
-            return __('projects.choices.source.server', ['folder' => $storage->location]);
-        }
-
-        return __('projects.choices.source.journal');
-    }
-
-    /**
-     * Where the project's files come from.
-     *
-     * @param  Project  $project
-     * @param  Option<ProjectLink>  $link
-     * @param  Option<string>  $remote
-     * @return ProjectSourceType
-     */
-    private static function sourceTypeOf(
-        Project $project,
-        Option $link = new None(),
-        Option $remote = new None(),
-    ): ProjectSourceType {
-        if ($remote->isDefined()) {
-            return ProjectSourceType::Repository;
-        }
-
-        if ($link->flatMap(self::folderOf(...))->isDefined()) {
-            return ProjectSourceType::Machine;
-        }
-
-        if (self::firstSourceOf($project)->filter(self::isServerFolder(...))->isDefined()) {
-            return ProjectSourceType::Server;
-        }
-
-        return ProjectSourceType::Journal;
-    }
-
-    /**
      * Whether a separate copy can be made: refused only for a folder on the user's machine that reported no repository,
      * as Git is read from no other source before it is copied.
      *
@@ -388,40 +326,6 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
     }
 
     /**
-     * Whether the storage is a folder on the server rather than a volume.
-     */
-    private static function isServerFolder(ProjectStorage $storage): bool
-    {
-        return $storage->type->is(StorageType::Folder);
-    }
-
-    /**
-     * The repository as a user writes it: owner/repository on the familiar host, the host and the path elsewhere.
-     */
-    private static function repositoryOf(string $remote): string
-    {
-        $withoutScheme = MatchRemover::remove('#^[a-z+]+://#i', $remote);
-        $withoutUser = MatchRemover::remove('#^[^@/]+@#', $withoutScheme);
-        $withSlash = (string) preg_replace('#^([^/:]+):(?!\d)#', '$1/', $withoutUser);
-        $address = MatchRemover::remove('#(\.git)?/*$#', $withSlash);
-        $familiarPrefix = self::FAMILIAR_HOST.'/';
-
-        if (str_starts_with($address, $familiarPrefix)) {
-            return substr($address, strlen($familiarPrefix));
-        }
-
-        return $address;
-    }
-
-    /**
-     * The folder with a home folder on macOS or Linux written as ~.
-     */
-    private static function homeShortened(string $folder): string
-    {
-        return (string) preg_replace('#^/(Users|home)/[^/]+#', '~', $folder);
-    }
-
-    /**
      * What puts a project with a Git repository first, and those alike by name.
      *
      * @param  Project  $project
@@ -430,17 +334,6 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
     private static function gitFirst(Project $project): array
     {
         return [$project->remoteAddress()->isEmpty(), $project->name];
-    }
-
-    /**
-     * The copy of the project's files that agents work from.
-     *
-     * @param  Project  $project
-     * @return Option<ProjectStorage>
-     */
-    private static function firstSourceOf(Project $project): Option
-    {
-        return Option::fromValue($project->readySources->first());
     }
 
     /**

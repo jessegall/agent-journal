@@ -2,11 +2,12 @@
 import Icon, { type IconName } from "@components/icon/Icon.vue";
 import RecordBack from "@components/reader/RecordBack.vue";
 import RecordClose from "@components/reader/RecordClose.vue";
-import type { IconStatus } from "@/generated/types/core";
+import ItemMenuButton from "@components/list/ItemMenuButton.vue";
+import type { IconStatus, MenuData, MenuReferenceData } from "@/generated/types/core";
 
 /**
  * A record's header on one line, as high as the header of the list beside it: its icon showing its state, its kind and
- * number, its title cut short, then its actions and Close.
+ * number, its title cut short with its menu directly after it, then its actions and Close.
  */
 
 // ----------[ Setup ]----------
@@ -16,6 +17,8 @@ defineProps<{
     meta?: string;
     icon?: IconName;
     iconStatus?: IconStatus | null;
+    contextMenu?: MenuReferenceData | null;
+    menu?: MenuData | null;
 }>();
 </script>
 
@@ -34,6 +37,9 @@ defineProps<{
             <span class="flex-none text-field whitespace-nowrap text-text-3 @max-2xl:hidden">{{ meta }}</span>
         </template>
         <h2 class="min-w-0 truncate text-empty font-semibold text-text">{{ title }}</h2>
+        <template v-if="contextMenu">
+            <ItemMenuButton :mark="contextMenu.mark" :subject="title" :menu="menu" round />
+        </template>
         <span class="flex-1" />
         <div class="flex flex-none items-center gap-1" data-reader-actions><slot /></div>
         <RecordClose />

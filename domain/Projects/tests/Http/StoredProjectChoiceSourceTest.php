@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Http;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Some;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
@@ -17,6 +18,8 @@ use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Data\LinkProjectFolderData;
 use Domain\Projects\Data\StorageStepResultData;
+use Domain\Projects\Dto\ProjectSource;
+use Domain\Projects\Enums\ProjectSourceType;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Http\StoredProjectChoiceSource;
 use Domain\Projects\Jobs\PrepareProjectRepository;
@@ -50,7 +53,7 @@ final class StoredProjectChoiceSourceTest extends EngineTestCase
         $this->assertFalse($choice->option->isUnavailable);
 
         $this->assertSame(
-            __('projects.choices.source.machine', ['folder' => '~/journal']),
+            self::lineOf(ProjectSourceType::Machine, '~/journal'),
             $choice->option->note->get(),
         );
 
@@ -67,7 +70,7 @@ final class StoredProjectChoiceSourceTest extends EngineTestCase
         $choice = $this->choicesFor($actor)[0];
 
         $this->assertSame(
-            __('projects.choices.source.server', ['folder' => '/projects/atlas']),
+            self::lineOf(ProjectSourceType::Server, '/projects/atlas'),
             $choice->option->note->get(),
         );
 
@@ -204,5 +207,13 @@ final class StoredProjectChoiceSourceTest extends EngineTestCase
     private function choicesFor(Actor $actor): array
     {
         return $this->app->make(StoredProjectChoiceSource::class)->choicesFor($actor);
+    }
+
+    /**
+     * The line of a project whose files come from the location.
+     */
+    private static function lineOf(ProjectSourceType $type, string $location): string
+    {
+        return new ProjectSource($type, new Some($location))->line();
     }
 }

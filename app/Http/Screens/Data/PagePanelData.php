@@ -84,8 +84,8 @@ final class PagePanelData extends JournalData
     }
 
     /**
-     * The panel of a page whose child screens are its tabs, with the open one's key and component, none for the page
-     * alone, and the address that closes it.
+     * The panel of a page whose child screens are its tabs, or its heading when there is one, with the open one's key and
+     * component, none for the page alone, and the address that closes it.
      *
      * @param  string  $key
      * @param  string  $label
@@ -105,13 +105,17 @@ final class PagePanelData extends JournalData
         $openComponent = $openPage->map(static fn (string $page): PageComponentData => $page::panelComponent());
         $component = $openComponent->getOrCall(Optional::create(...));
 
+        $shownTabs = count($tabs) > 1 ? $tabs : [];
+        $heading = $openPage->map(static fn (string $page): string => $page::label())->getOrCall(Optional::create(...));
+
         return new self(
             $key,
             $label,
-            $tabs,
+            $shownTabs,
             $openKey,
             $component,
             $closeHref,
+            $heading,
         );
     }
 }

@@ -50,6 +50,8 @@ provideActionScope({ forms: () => props.reader.menu?.forms ?? [] });
                 :meta="reader.meta"
                 :icon="reader.icon"
                 :icon-status="reader.iconStatus"
+                :context-menu="reader.contextMenu"
+                :menu="reader.menu"
             >
                 <slot name="headerActions">
                     <RecordActions :reader="reader" :has-page-primary="hasPagePrimary">

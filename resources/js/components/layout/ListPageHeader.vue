@@ -89,7 +89,7 @@ function closeSearch(): void {
             <h1 class="truncate text-empty font-semibold text-text">{{ frame.title }}</h1>
             <span class="pl-1 text-field text-text-3 tabular-nums" data-list-count>{{ results.total }}</span>
             <template v-if="frame.menu">
-                <ItemMenuButton icon="dots" :mark="menuMark" :subject="frame.title" :menu="frame.menu" round />
+                <ItemMenuButton :mark="menuMark" :subject="frame.title" :menu="frame.menu" round />
             </template>
             <span class="flex-1" />
             <template v-if="pendingAction">

@@ -192,7 +192,7 @@ defineExpose({
                     @keydown.up.prevent="openAt('last')"
                 >
                     <slot name="trigger">
-                        <Icon name="dots-vertical" />
+                        <Icon name="dots" />
                     </slot>
                 </BaseButton>
             </template>

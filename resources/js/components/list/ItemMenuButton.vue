@@ -2,12 +2,11 @@
 import { usePage } from "@inertiajs/vue3";
 import { computed } from "vue";
 import IconButton from "@components/button/IconButton.vue";
-import type { IconName } from "@components/icon/Icon.vue";
 import type { MenuData, ShellData } from "@/generated/types/core";
 import { useMenuHost } from "@shared/useContextMenu";
 
 /**
- * The visible way into a record's menu: a vertical ellipsis named after the record that opens, below itself, the menu
+ * The visible way into a record's menu: an ellipsis named after the record that opens, below itself, the menu
  * of its mark; a menu the page holds already opens at once.
  */
 
@@ -18,12 +17,10 @@ const props = withDefaults(
         mark: string;
         subject: string;
         menu?: MenuData | null;
-        icon?: IconName;
         round?: boolean;
     }>(),
     {
         menu: null,
-        icon: "dots-vertical",
         round: false,
     },
 );
@@ -54,7 +51,7 @@ function openMenu(event: MouseEvent): void {
 
 <template>
     <IconButton
-        :icon="icon"
+        icon="dots"
         :size="round ? 'lg' : 'md'"
         :round="round"
         :label="label"

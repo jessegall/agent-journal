@@ -136,7 +136,7 @@ describe("RecordReader", () => {
         expect(view.get("[data-reader-meta]").text()).toBe("Note 7");
         expect(view.find("[data-state-badge]").exists()).toBe(false);
 
-        await view.get("button").trigger("click");
+        await view.get("[data-reader-primary]").trigger("click");
 
         expect(document.body.textContent).toContain("Start note 7");
         view.unmount();

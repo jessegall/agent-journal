@@ -21,6 +21,19 @@ enum ProjectSourceType
     case Journal;
 
     /**
+     * What the source is called.
+     */
+    public function label(): string
+    {
+        return match ($this) {
+            self::Repository => __('projects.source.git'),
+            self::Machine => __('projects.source.local'),
+            self::Server => __('projects.source.server'),
+            self::Journal => __('projects.source.journal'),
+        };
+    }
+
+    /**
      * The icon of the source.
      */
     public function icon(): Icon

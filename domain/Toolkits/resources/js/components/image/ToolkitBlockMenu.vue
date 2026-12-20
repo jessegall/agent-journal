@@ -30,7 +30,7 @@ const emit = defineEmits<{
         align="right"
         trigger-class="grid size-5 place-items-center pointer-coarse:size-10 rounded-control text-text-3 hover:bg-hover hover:text-text"
     >
-        <template #trigger><Icon name="dots-vertical" :size="16" /></template>
+        <template #trigger><Icon name="dots" :size="16" /></template>
         <template v-if="href">
             <MenuItem :href="href">{{ translate("toolkits.frontend.image.open") }}</MenuItem>
         </template>

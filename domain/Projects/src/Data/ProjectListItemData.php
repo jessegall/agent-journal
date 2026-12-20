@@ -6,6 +6,7 @@ namespace Domain\Projects\Data;
 
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
+use Domain\Projects\Dto\ProjectSource;
 use Domain\Projects\Models\Project;
 
 /**
@@ -20,9 +21,8 @@ final class ProjectListItemData extends ListPageItemData
     {
         $item = self::of($project->id, $project->name, Icon::Project, route('projects.show', $project->id));
 
-        foreach ($project->folderLocation() as $location) {
-            $item = $item->withLine($location);
-        }
+        $source = ProjectSource::from($project);
+        $item = $item->withTypedLine($source->type->label(), $source->location);
 
         if ($project->remote->isDefined()) {
             return $item->withIcon(Icon::Github);

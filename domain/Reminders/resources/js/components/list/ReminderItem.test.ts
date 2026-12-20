@@ -17,6 +17,7 @@ it("shows when the reminder is due and its state", () => {
         iconStatus: null,
         iconStatusLabel: null,
         isUnread: false,
+        lineType: null,
         contextMenu: null,
         actions: [],
         dueAt: "2026-11-03T12:19:00+00:00",

@@ -28,6 +28,7 @@ class ListPageItemData extends JournalData implements Contextual
      * @param  string  $key
      * @param  string  $label
      * @param  Option<string>  $line
+     * @param  Option<string>  $lineType  what the record is, before its line; none for a line that stands alone
      * @param  Icon  $icon
      * @param  Option<IconStatus>  $iconStatus
      * @param  Option<string>  $iconStatusLabel
@@ -50,6 +51,7 @@ class ListPageItemData extends JournalData implements Contextual
         public readonly UsageData|Optional $usageBar = new Optional(),
         public readonly Option $href = new None(),
         public readonly bool $isUnread = false,
+        public readonly Option $lineType = new None(),
     ) {}
 
     /**
@@ -87,6 +89,21 @@ class ListPageItemData extends JournalData implements Contextual
         }
 
         return clone ($this, ['href' => $hrefBesideList]);
+    }
+
+    /**
+     * The item with what its record is under its label, and where that is when it is known.
+     *
+     * @param  string  $type
+     * @param  Option<string>  $location
+     * @return static
+     */
+    public function withTypedLine(string $type, Option $location): static
+    {
+        return clone ($this, [
+            'lineType' => new Some($type),
+            'line' => $location,
+        ]);
     }
 
     /**

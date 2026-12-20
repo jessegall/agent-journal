@@ -101,7 +101,7 @@ describe("PagePanelLayout", () => {
         expect(page.style.flex).toContain("100%");
     });
 
-    it("holds the view options and Close panel in one menu at the end of its head, and closes from it", async () => {
+    it("holds the view options behind the dots after its tabs, and closes with the cross at the end", async () => {
         const choose = vi.fn();
         const option = { label: "Lines", choices: [{ key: "open", label: "Open" }], chosen: "open", choose };
         const tab = defineComponent({
@@ -119,18 +119,18 @@ describe("PagePanelLayout", () => {
         const header = view.get("[data-page-panel] header").element;
 
         expect(view.findAll("[data-page-panel] header [data-panel-menu]")).toHaveLength(1);
-        expect(header.lastElementChild?.hasAttribute("data-panel-menu")).toBe(true);
+        expect(header.lastElementChild?.hasAttribute("data-panel-close")).toBe(true);
 
         await view.get("[data-panel-menu] button").trigger("click");
 
         const items = [...document.body.querySelectorAll<HTMLElement>('[role="menuitemradio"], [role="menuitem"]')];
 
-        expect(items.map((item) => item.textContent?.trim())).toEqual(["Open", "Close the panel"]);
+        expect(items.map((item) => item.textContent?.trim())).toEqual(["Open"]);
 
         items[0].click();
         expect(choose).toHaveBeenCalledWith("open");
 
-        items[1].click();
+        await view.get("[data-panel-close]").trigger("click");
         expect(visit).toHaveBeenCalledWith("/pages/1", expect.objectContaining({ preserveState: true }));
 
         view.unmount();
@@ -142,14 +142,14 @@ describe("PagePanelLayout", () => {
 
         expect(view.get("[data-page-panel-heading]").text()).toBe("First");
         expect(view.find("[data-page-panel-tabs]").exists()).toBe(false);
-        expect(view.find("[data-panel-menu]").exists()).toBe(true);
+        expect(view.find("[data-panel-close]").exists()).toBe(true);
     });
 
-    it("marks its header with Close panel when it can close, and offers no menu where there is nothing in it", () => {
+    it("marks its header with Close panel when it can close, and offers no cross where it cannot", () => {
         const menu = { key: "panel", subject: "notes", forms: [], groups: [] };
         const view = draw({ openKey: "activity", closeHref: "/notes/n1", menu });
 
         expect(view.get("[data-page-panel] header").attributes("data-context-menu")).toMatch(/^instance\//);
-        expect(draw({ openKey: "first" }).find("[data-panel-menu]").exists()).toBe(false);
+        expect(draw({ openKey: "first" }).find("[data-panel-close]").exists()).toBe(false);
     });
 });

@@ -13,6 +13,7 @@ const item: ChatListItemData = {
     iconStatus: null,
     iconStatusLabel: null,
     isUnread: false,
+    lineType: null,
     contextMenu: null,
     actions: [],
     count: 3,

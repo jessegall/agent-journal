@@ -132,11 +132,15 @@ return [
     'choices.local_start_label' => 'Start chat for local project',
     'choices.local_start_line' => 'Run one command in your project\'s folder',
     'choices.preparing_line' => 'Preparing the files',
-    'choices.source.git' => 'Git · :repository',
-    'choices.source.journal' => 'In the journal',
-    'choices.source.machine' => 'On your machine · :folder',
-    'choices.source.server' => 'On this server · :folder',
     'choices.unready_line' => 'The files are not ready. Open the project to see why.',
+
+    // ----------[ Source ]----------
+
+    'source.git' => 'Git',
+    'source.journal' => 'Journal',
+    'source.line' => ':type · :location',
+    'source.local' => 'Local',
+    'source.server' => 'Server',
 
     // ----------[ Controllers ]----------
 
@@ -247,10 +251,6 @@ return [
 
     'link_status.label.linked' => 'Linked',
     'link_status.label.waiting_for_its' => 'Waiting for its folder',
-
-    // ----------[ List ]----------
-
-    'list.cloned_label' => 'Cloned from GitHub',
 
     // ----------[ Mcp ]----------
 

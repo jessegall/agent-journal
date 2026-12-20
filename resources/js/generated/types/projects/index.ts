@@ -464,6 +464,7 @@ readonly actions: PageActionData[],
 readonly usageBar?: UsageData,
 readonly href: string | null,
 readonly isUnread: boolean,
+readonly lineType: string | null,
 };
 export type ProjectReaderData = {
 readonly title: string,
@@ -536,6 +537,10 @@ dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
 hasTopBar: boolean,
+};
+export type ProjectSource = {
+readonly type: undefined,
+readonly location: string | null,
 };
 export type ProjectStorageResource = {
 readonly id: string,
@@ -780,6 +785,7 @@ readonly actions: PageActionData[],
 readonly usageBar?: UsageData,
 readonly href: string | null,
 readonly isUnread: boolean,
+readonly lineType: string | null,
 };
 export type UnusedVolumeResource = {
 readonly id: string,

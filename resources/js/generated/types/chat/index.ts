@@ -194,6 +194,7 @@ readonly actions: PageActionData[],
 readonly usageBar?: UsageData,
 readonly href: string | null,
 readonly isUnread: boolean,
+readonly lineType: string | null,
 };
 export type ChatMarkDetailData = {
 readonly label: string,
@@ -221,7 +222,7 @@ readonly preview: string | null,
 };
 export type ChatMarkType = 'working' | 'using' | 'done' | 'failed' | 'activity' | 'stopped' | 'refused' | 'record';
 export type ChatNameReply = {
-name: string,
+readonly name: string,
 };
 export type ChatNewPage = {
 title: string,
@@ -517,6 +518,7 @@ readonly actions: PageActionData[],
 readonly usageBar?: UsageData,
 readonly href: string | null,
 readonly isUnread: boolean,
+readonly lineType: string | null,
 };
 export type FilesIndexPage = {
 results?: ListResultsData,

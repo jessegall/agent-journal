@@ -25,6 +25,7 @@ export function fileTile(key: string, given: Partial<FileTileData> = {}): FileTi
         iconStatus: null,
         iconStatusLabel: null,
         isUnread: false,
+        lineType: null,
         contextMenu: null,
         actions: [],
         thumbnail: filePreview({ text: "First line" }),

@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
-import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import type { MenuData, PageActionData, PageMenuActionData, RecordReaderData } from "@/generated/types/core";
 
 /**
- * The actions in a record's header: the record's leading actions as buttons, the main one first, what the page adds in
- * the slot, which may be the main one, and the menu that holds every action.
+ * The actions in a record's header: the record's leading actions as buttons, the main one first, and what the page adds
+ * in the slot, which may be the main one.
  */
 
 // ----------[ Setup ]----------
@@ -39,7 +38,4 @@ function leadingActionsOf(menu: MenuData | null): PageActionData[] {
         />
     </template>
     <slot />
-    <template v-if="reader.contextMenu">
-        <ItemMenuButton :mark="reader.contextMenu.mark" :subject="reader.title" :menu="reader.menu" round />
-    </template>
 </template>
