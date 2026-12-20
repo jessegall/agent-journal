@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Middleware\SensitiveRoute;
 use Domain\Projects\Http\Controllers\AddAgentProjectController;
+use Domain\Projects\Http\Controllers\AllowFolderAgentsController;
 use Domain\Projects\Http\Controllers\ApplyProjectTransferController;
 use Domain\Projects\Http\Controllers\CancelLocalProjectSetupController;
 use Domain\Projects\Http\Controllers\CompleteProjectTransferController;
@@ -11,12 +12,16 @@ use Domain\Projects\Http\Controllers\ConnectFolderSetupController;
 use Domain\Projects\Http\Controllers\CreateNewProjectController;
 use Domain\Projects\Http\Controllers\CreateProjectLinkController;
 use Domain\Projects\Http\Controllers\CreateProjectTransferController;
+use Domain\Projects\Http\Controllers\EndFolderWorkController;
+use Domain\Projects\Http\Controllers\KeepFolderWorkOutputController;
 use Domain\Projects\Http\Controllers\LinkProjectFolderController;
 use Domain\Projects\Http\Controllers\ShowProjectLinkScriptController;
 use Domain\Projects\Http\Controllers\ShowProjectTransferController;
 use Domain\Projects\Http\Controllers\ShowProjectTransferFilesController;
 use Domain\Projects\Http\Controllers\StartLocalProjectSetupController;
+use Domain\Projects\Http\Controllers\StopFolderAgentsController;
 use Domain\Projects\Http\Controllers\SwitchProjectCheckoutController;
+use Domain\Projects\Http\Controllers\TakeFolderWorkController;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 
@@ -74,3 +79,35 @@ Route::post('/projects/transfers/{transfer}/done', CompleteProjectTransferContro
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
     ->middleware('throttle:20,1')
     ->name('projects.transfers.done');
+
+// The machine of a linked folder gets a key for the work of agents with the folder's own key, once its user allowed it.
+Route::post('/projects/link/agents', AllowFolderAgentsController::class)
+    ->withoutMiddleware(['auth', PreventRequestForgery::class])
+    ->middleware('throttle:20,1')
+    ->defaults(SensitiveRoute::DEFAULT, true)
+    ->name('projects.link-agents.store');
+
+Route::post('/projects/link/agents/end', StopFolderAgentsController::class)
+    ->withoutMiddleware(['auth', PreventRequestForgery::class])
+    ->middleware('throttle:20,1')
+    ->name('projects.link-agents.end');
+
+// The machine asks every two seconds and reports every second while a command runs, for each of its folders.
+Route::post('/folder-work/next', TakeFolderWorkController::class)
+    ->withoutMiddleware(['auth', PreventRequestForgery::class])
+    ->middleware('throttle:1200,1')
+    ->defaults(SensitiveRoute::DEFAULT, true)
+    ->name('folder-work.next');
+
+Route::post('/folder-work/{work}/output', KeepFolderWorkOutputController::class)
+    ->where('work', '[0-9A-Za-z]{26}')
+    ->withoutMiddleware(['auth', PreventRequestForgery::class])
+    ->middleware('throttle:1200,1')
+    ->defaults(SensitiveRoute::DEFAULT, true)
+    ->name('folder-work.output');
+
+Route::post('/folder-work/{work}/end', EndFolderWorkController::class)
+    ->where('work', '[0-9A-Za-z]{26}')
+    ->withoutMiddleware(['auth', PreventRequestForgery::class])
+    ->middleware('throttle:1200,1')
+    ->name('folder-work.end');

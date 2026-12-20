@@ -30,6 +30,10 @@ main() {
         open_project_files "$origin" "$(cat "$JOURNAL_SERVER_FOLDER/key")"
         exit $?
     fi
+    if [ "${1:-}" = agents ]; then
+        shift
+        exec sh "$JOURNAL_BUNDLE/agents.sh" "$@"
+    fi
     keep_work_folder
     if [ "${1:-}" = settings ]; then
         open_settings

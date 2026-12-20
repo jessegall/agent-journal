@@ -22,8 +22,8 @@ use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Http\StoredProjectChoiceSource;
 use Domain\Projects\Jobs\PrepareProjectRepository;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Tests\Support\AllowsFolderAgents;
 use Domain\Projects\Tests\Support\EndsStorageWork;
-use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
@@ -33,8 +33,8 @@ use Tests\Support\EngineTestCase;
 #[Tests(StoredProjectChoiceSource::class)]
 final class StoredProjectChoiceSourceTest extends EngineTestCase
 {
+    use AllowsFolderAgents;
     use EndsStorageWork;
-    use SeedsLinks;
     use SeedsStorage;
 
     public function test_a_project_linked_to_a_user_machine_without_a_copy_starts_its_chat_from_its_folder(): void
@@ -59,6 +59,19 @@ final class StoredProjectChoiceSourceTest extends EngineTestCase
 
         $this->assertSame(Icon::Laptop, $choice->option->icon->get());
         $this->assertSame("cd '/Users/someone/journal' && journal", $choice->startCommand->get());
+    }
+
+    public function test_a_project_where_agents_may_work_on_the_user_machine_starts_its_chat_here(): void
+    {
+        $actor = $this->actor();
+        $project = $this->projectWithFolderAgents($actor);
+
+        $choice = $this->choicesFor($actor)[0];
+
+        $this->assertSame($project->id, $choice->option->value);
+        $this->assertTrue($choice->startCommand->isEmpty());
+        $this->assertFalse($choice->folders[0]->isUnavailable);
+        $this->assertTrue($this->app->make(StoredProjectChoiceSource::class)->offers($project->id));
     }
 
     public function test_a_project_in_a_server_folder_says_where_it_is_and_offers_both_workspaces(): void

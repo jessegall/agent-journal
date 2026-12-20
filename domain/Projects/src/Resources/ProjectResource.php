@@ -17,6 +17,7 @@ use Domain\Projects\Models\FolderDocker;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectBackup;
 use Domain\Projects\Models\ProjectCheckout;
+use Domain\Projects\Models\ProjectFolderAgent;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Models\ProjectTransfer;
@@ -49,6 +50,7 @@ final class ProjectResource extends JournalResource implements CreatedNotice, Pr
      * @param  Option<Collection<int, ProjectBackupResource>>  $backups
      * @param  Option<Collection<int, ProjectCheckoutResource>>  $checkouts
      * @param  Option<Collection<int, FolderDockerResource>>  $dockerStores
+     * @param  Option<Collection<int, ProjectFolderAgentResource>>  $folderAgents
      * @param  Option<ProjectStorageResource>  $folderStorage
      * @param  Option<Collection<int, ProjectStorageResource>>  $folderStorages
      * @param  Option<Collection<int, ProjectStorageResource>>  $foldersAwaitingAccess
@@ -86,6 +88,8 @@ final class ProjectResource extends JournalResource implements CreatedNotice, Pr
         public readonly Option $checkouts,
         #[RelatedResourceOf(FolderDocker::class)]
         public readonly Option $dockerStores,
+        #[RelatedResourceOf(ProjectFolderAgent::class)]
+        public readonly Option $folderAgents,
         #[RelatedResourceOf(ProjectStorage::class)]
         public readonly Option $folderStorage,
         #[RelatedResourceOf(ProjectStorage::class)]

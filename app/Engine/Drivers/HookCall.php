@@ -11,6 +11,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\States\Enums\HookType;
+use App\Mcp\Attributes\ToolUse;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -125,6 +126,20 @@ final readonly class HookCall
         return clone ($this, [
             'hookId' => new Some($hookId),
             'shellCall' => $shellCall,
+        ]);
+    }
+
+    /**
+     * The call as one of a tool of the type; one that writes changes the file it names.
+     */
+    public function withToolType(ToolType $type): self
+    {
+        $file = $this->payload['tool_input'][ToolUse::FILE] ?? null;
+        $files = $type->is(ToolType::Write) && is_string($file) ? [$file] : [];
+
+        return clone ($this, [
+            'toolType' => $type,
+            'targetFiles' => $files,
         ]);
     }
 

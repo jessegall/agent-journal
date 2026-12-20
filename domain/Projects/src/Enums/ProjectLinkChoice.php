@@ -14,4 +14,6 @@ enum ProjectLinkChoice: string
     use ComparesSelf;
 
     case KeepFiles = 'keep_files';
+    case StopAgents = 'stop_agents';
+    case Unlink = 'unlink';
 }

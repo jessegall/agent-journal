@@ -12,9 +12,11 @@ use App\Engine\Options\Some;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Projects\Commands\AddProjectFolderAgent\AddProjectFolderAgentCommand;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Enums\FolderMode;
+use Domain\Projects\Models\Project;
 
 /**
  * Gives an agent created on a project the folder it chose: the project folder or a separate copy, prepared as that agent
@@ -30,7 +32,8 @@ final readonly class CreateCheckoutOfNewAgent
     ) {}
 
     /**
-     * Creates the new agent's checkout on the project, in the folder chosen for it; a refused checkout, such as a folder
+     * Creates the new agent's checkout on the project, in the folder chosen for it, or lets it work in the folder on the
+     * user's machine where agents may; a refused checkout, such as a folder
      * another agent writes in, becomes the agent's first message in the new chat, so the chat itself is kept.
      */
     public function handle(ChatStartedInProject $event): void
@@ -43,13 +46,8 @@ final readonly class CreateCheckoutOfNewAgent
      */
     private function createCheckout(ChatStartedInProject $event): bool
     {
-        $mode = $event->folder->flatMap(FolderMode::findChosen(...))->getOrElse(FolderMode::ProjectFolder);
-        $data = CreateProjectCheckoutData::fromFolderMode($mode);
-        $inboxId = new Some($event->inboxId);
-        $command = new CreateProjectCheckoutCommand($event->project, $data, $inboxId);
-
         try {
-            $this->commands->dispatch($command);
+            $this->giveFolder($event);
         } catch (DomainRefusal $refusal) {
             $this->inboxes->send($event->inboxId, $refusal->getMessage());
 
@@ -57,5 +55,23 @@ final readonly class CreateCheckoutOfNewAgent
         }
 
         return true;
+    }
+
+    /**
+     * Lets the agent work in the folder on the user's machine where agents may, or creates its checkout of the project.
+     */
+    private function giveFolder(ChatStartedInProject $event): void
+    {
+        if (Project::query()->allowingFolderAgents()->whereKey($event->project)->exists()) {
+            $this->commands->dispatch(new AddProjectFolderAgentCommand($event->project));
+
+            return;
+        }
+
+        $mode = $event->folder->flatMap(FolderMode::findChosen(...))->getOrElse(FolderMode::ProjectFolder);
+        $data = CreateProjectCheckoutData::fromFolderMode($mode);
+        $inboxId = new Some($event->inboxId);
+
+        $this->commands->dispatch(new CreateProjectCheckoutCommand($event->project, $data, $inboxId));
     }
 }

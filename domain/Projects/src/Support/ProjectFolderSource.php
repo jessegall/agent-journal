@@ -13,6 +13,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Projects\Contracts\WorkingFolderSource;
 use App\Engine\Projects\Dto\WorkingFolder;
+use App\Engine\Projects\WorkingFolderReader;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Commands\RestartProjectCheckout\RestartProjectCheckoutCommand;
@@ -27,6 +28,7 @@ use Domain\Projects\Exceptions\FolderPreparing;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
+use Domain\Projects\Models\ProjectFolderAgent;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Models\StorageLock;
 use Illuminate\Contracts\Routing\UrlGenerator;
@@ -56,6 +58,10 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
     #[Override]
     public function folderFor(Actor $actor): Option
     {
+        if (ProjectFolderAgent::queryUnder(Project::query())->forActor($actor)->exists()) {
+            return new Some(new WorkingFolder(WorkingFolderReader::SCRATCH_FOLDER, [], hasDriverTools: false));
+        }
+
         $checkouts = ProjectCheckout::query()->activeOf($actor->actorId())->get();
         $others = $checkouts->skip(1)->filter(self::isReady(...))->values()->all();
 
@@ -198,7 +204,7 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
      */
     private static function folderAt(string $path, array $mounts, ProjectCheckout $checkout): WorkingFolder
     {
-        return new WorkingFolder($path, $mounts, Option::fromValue($checkout->mountKey()));
+        return new WorkingFolder($path, $mounts, key: Option::fromValue($checkout->mountKey()));
     }
 
     /**

@@ -11,6 +11,7 @@ return [
     // ----------[ Actions ]----------
 
     'actions.access_cancelled' => 'Request cancelled.',
+    'actions.agents_stopped' => 'Agents no longer work in the folder.',
     'actions.back_up' => 'Back up',
     'actions.backing_up' => 'Backing up. Agents wait until it finishes.',
     'actions.cancel_access' => 'Cancel request',
@@ -28,6 +29,7 @@ return [
     'actions.folder_label' => 'Folder on the server',
     'actions.folder_placeholder' => '/srv/projects/atlas',
     'actions.folder_reconnected' => 'Folder reconnected. It is checked before agents use it.',
+    'actions.folder_unlinked' => 'The folder is unlinked.',
     'actions.keep_files' => 'Keep files',
     'actions.label' => 'New project',
     'actions.link' => 'Link folder',
@@ -41,9 +43,11 @@ return [
     'actions.restore_question' => 'Restore this backup? The current files are kept.',
     'actions.restoring' => 'Restoring backup…',
     'actions.start_chat' => 'Start chat',
+    'actions.stop_agents' => 'Stop agents',
     'actions.turn_off_docker' => 'Turn off Docker',
     'actions.turn_on_docker' => 'Turn on Docker',
     'actions.unlink' => 'Unlink :folder',
+    'actions.unlink_folder' => 'Unlink folder',
     'actions.unlink_question' => 'Unlink this folder? Your files stay where they are; agents stop using it.',
     'actions.unlinking' => 'Unlinking the folder. Your files stay where they are.',
     'actions.use_files' => 'Use “:files”',
@@ -240,6 +244,11 @@ return [
     'link_status.label.linked' => 'Linked',
     'link_status.label.waiting_for_its' => 'Waiting for its folder',
 
+    // ----------[ Marks ]----------
+
+    'marks.folder_command' => 'Command on your computer',
+    'marks.folder_file' => 'File on your computer',
+
     // ----------[ Mcp ]----------
 
     'mcp.tools.backups_create.description' => 'Back up everything in a project\'s own folder, encrypted, with its key kept elsewhere. The backup is written after the call; agents stop writing in the folder while it is made.',
@@ -254,6 +263,18 @@ return [
     'mcp.tools.create.name.description' => 'The project\'s name.',
     'mcp.tools.delete.description' => 'Deletes a project.',
     'mcp.tools.delete.project.description' => 'The id of the project.',
+    'mcp.tools.folder_read.description' => 'Reads a text file in the folder on the user\'s computer. Gives its text and its version, which folder_write asks for.',
+    'mcp.tools.folder_read.file_path.description' => 'The path of the file from the root of the folder.',
+    'mcp.tools.folder_result.description' => 'Gives what a command of folder_run printed so far and whether it ended. Waits up to 20 seconds for its end.',
+    'mcp.tools.folder_result.id.description' => 'The id folder_run gave.',
+    'mcp.tools.folder_result.stop.description' => 'True to stop the command first.',
+    'mcp.tools.folder_run.description' => 'Runs a shell command in the folder on the user\'s computer, in a container without network. Use it to search, list, test and use Git. After 20 seconds it answers that the command still runs, with an id for folder_result.',
+    'mcp.tools.folder_run.line.description' => 'The shell command. It starts in the root of the folder.',
+    'mcp.tools.folder_write.description' => 'Writes a text file in the folder on the user\'s computer: the whole file, or one piece of it. Refused when the file changed since you read it.',
+    'mcp.tools.folder_write.file_path.description' => 'The path of the file from the root of the folder.',
+    'mcp.tools.folder_write.replace.description' => 'The exact piece to replace by text, which has to be in the file once. Leave it out to write the whole file.',
+    'mcp.tools.folder_write.text.description' => 'The new text of the file, or of the piece.',
+    'mcp.tools.folder_write.version.description' => 'The version folder_read gave, or new for a file that is not there yet.',
     'mcp.tools.index.description' => 'Lists the projects a page at a time, newest first, with their id, number and name.',
     'mcp.tools.update.description' => 'Changes a project; what is left out stays.',
     'mcp.tools.update.folder.description' => 'The full path of its folder on the host.',
@@ -262,6 +283,9 @@ return [
 
     // ----------[ Menus ]----------
 
+    'menus.allow_agents.after' => 'They can read and change every file in it and run commands there, in a container that holds only this folder. It may take a minute the first time.',
+    'menus.allow_agents.prompt' => 'Let agents on your server work in this folder?',
+    'menus.allow_agents.title' => 'Allow agents',
     'menus.choose_server.title' => 'Which journal?',
     'menus.confirm_get.consequence' => 'They replace the files in this folder. The ones they replace are kept outside it.',
     'menus.confirm_get.keep' => 'Keep mine',
@@ -364,6 +388,11 @@ return [
     'pages.unused_files.title' => 'Cleanup',
     'pages.unused_files.way_line' => 'Look for project files that nothing uses any more.',
 
+    // ----------[ Project Added Dialog ]----------
+
+    'project_added_dialog.line' => 'Agents can work in it now.',
+    'project_added_dialog.title' => ':name is added',
+
     // ----------[ Project Backup Report ]----------
 
     'project_backup_report.restore_damaged' => 'This backup is damaged and could not be opened. It was kept. Create a new backup.',
@@ -380,12 +409,16 @@ return [
     // ----------[ Reader ]----------
 
     'reader.agents' => 'Agents',
+    'reader.agents_allowed' => 'Agents on the server work in this folder, on your computer.',
+    'reader.agents_offline' => 'Offline',
+    'reader.agents_online' => 'Online',
     'reader.backup_not_tested' => 'Not tested yet.',
     'reader.backup_running' => 'Backing up',
     'reader.backup_tested' => 'Tested.',
     'reader.backup_testing' => 'Verifying backup…',
     'reader.backup_writing' => 'Creating backup…',
     'reader.backups' => 'Backups',
+    'reader.computer' => 'Computer',
     'reader.files' => 'Files',
     'reader.in_use' => 'In use',
     'reader.kept_on_machine' => 'The files stay on :machine. Agents work on them through a driver in your terminal there.',
@@ -432,15 +465,23 @@ return [
     'refused.disk_full' => 'Not enough disk space. :missing more is needed. Free some space under Cleanup.',
     'refused.empty_repository' => 'This repository has no commits yet, so it cannot be copied separately. Make a first commit, or use the project folder.',
     'refused.files_changed_since_looked' => 'The files changed, so nothing was deleted. Review them and try again.',
+    'refused.folder_agents_not_allowed' => 'Agents may not work in this folder. Allow it on that computer with: journal agents allow',
     'refused.folder_busy' => 'An agent is working in this folder. It will be moved later.',
     'refused.folder_changed' => 'This agent\'s folder is missing or has changed, so it cannot start. Reconnect or restore it on the project page.',
     'refused.folder_connected' => 'This folder is already connected to the project.',
+    'refused.folder_file_changed' => ':path changed since you read it. Read it again, then write.',
+    'refused.folder_file_failed' => ':path could not be used: :reason',
+    'refused.folder_file_large' => ':path is too large to read at once. Read a part of it with folder_run.',
+    'refused.folder_file_missing' => ':path is not there.',
+    'refused.folder_file_no_reason' => 'the command did not end in time',
+    'refused.folder_file_piece' => 'The piece to replace is not in :path exactly once. Give a longer piece.',
     'refused.folder_linked' => 'This folder is linked on your machine, so agents reach it only through a driver in a terminal there.',
     'refused.folder_locked_by' => ':name is working in this folder. Use a separate copy, or wait until it is done.',
     'refused.folder_preparing' => 'The folder is still being prepared. The agent starts when it is ready.',
     'refused.host_folders_unavailable' => 'Folders on this server cannot be used here. Clone, import or transfer the project instead.',
     'refused.link_code_refused' => 'This link has expired or was already used. Create a new one on the project page.',
     'refused.loss_needs_user' => 'This project has unsaved work that would be lost. Review and confirm the delete on the project page.',
+    'refused.machine_offline' => 'The computer with this folder is offline. Turn it on and try again.',
     'refused.no_checkout' => 'A subagent works in your project folder, and this turn has none. Choose a project with project_checkouts_create, then dispatch in your next turn.',
     'refused.no_git' => 'This folder is not a Git repository, so it cannot be copied separately. Run git init and make a first commit, or use the project folder.',
     'refused.not_linked' => 'No folder on your machine is linked yet.',
@@ -459,6 +500,7 @@ return [
     'refused.transfer_path_unknown' => ':path is not in the list. Choose a file from the list.',
     'refused.transfer_remote_unreachable' => 'Could not get the project from its repository. Make the repository public over HTTPS, or send all files.',
     'refused.transfer_server_changed' => 'The files in the journal changed. Check them again before you send.',
+    'refused.unknown_folder_work' => 'There is no such command. Use the id folder_run gave you.',
     'refused.worktree_not_removed' => 'This worktree has changed since it was checked. Look at it again before you delete it.',
 
     // ----------[ Resource ]----------
@@ -562,6 +604,22 @@ return [
 
     // ----------[ Terminal Texts ]----------
 
+    'terminal_texts.agents.allowed' => 'Agents may now work in :folder. Stop it with: journal agents stop',
+    'terminal_texts.agents.building' => 'Building the image commands run in. This happens once.',
+    'terminal_texts.agents.folder' => ':folder for :address, in the image :image',
+    'terminal_texts.agents.folder_too_wide' => 'Agents cannot work in :folder. Link the folder of one project.',
+    'terminal_texts.agents.journal_not_told' => 'The journal could not be reached. Nothing runs here any more.',
+    'terminal_texts.agents.no_docker' => 'Docker does not answer. Start Docker and try again.',
+    'terminal_texts.agents.no_image' => 'The image :image is not on this computer.',
+    'terminal_texts.agents.no_terminal' => 'Run this in a terminal, so you can say yes.',
+    'terminal_texts.agents.none' => 'Agents may not work in any folder here.',
+    'terminal_texts.agents.not_allowed' => 'Agents may not work in :folder.',
+    'terminal_texts.agents.not_started' => 'The service did not start. Try again.',
+    'terminal_texts.agents.not_stopped' => 'Agents could not be stopped. Try again.',
+    'terminal_texts.agents.refused' => 'The journal did not allow this. Link the folder again from its project page.',
+    'terminal_texts.agents.stopped' => 'Agents no longer work in :folder.',
+    'terminal_texts.agents.unsafe_address' => 'The journal at :address is not secure. Use an address with https.',
+    'terminal_texts.agents.usage' => '{0} Usage: journal agents allow|{1} status|[2,*] stop.',
     'terminal_texts.stub.changed_address' => 'journal: :folder now names another journal than the one you linked, at :address. If you changed it yourself, link the folder again from its project page.',
     'terminal_texts.stub.not_connected' => 'journal: this folder is not linked to a journal; paste its line from the Projects page here.',
     'terminal_texts.stub.not_linked' => 'journal: :server is not a server linked to this project.',
@@ -643,9 +701,4 @@ return [
     'volume_fault.label.not_current' => 'Contains unsaved work. Review it on the project page before deleting.',
     'volume_fault.label.not_recorded' => 'No project uses it',
     'volume_fault.label.other_labels' => 'Does not match its project',
-
-    // ----------[ Project Added Dialog ]----------
-
-    'project_added_dialog.line' => 'Agents can work in it now.',
-    'project_added_dialog.title' => ':name is added',
 ];

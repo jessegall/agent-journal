@@ -86,4 +86,19 @@ final readonly class HookProtocol extends JsonHookProtocol
             'project_doc_max_bytes=0',
         ])->getOrElse([]);
     }
+
+    /**
+     * The options that switch both shells off for an agent whose folder is on another machine; none for any other.
+     *
+     * @param  DriverStartOptions  $start
+     * @return list<string>
+     */
+    public static function toolArguments(DriverStartOptions $start): array
+    {
+        if ($start->hasDriverTools) {
+            return [];
+        }
+
+        return ['--config', 'features.shell_tool=false', '--config', 'features.unified_exec=false'];
+    }
 }

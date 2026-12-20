@@ -122,6 +122,8 @@ use Override;
  * @property-read int|null $checkouts_count
  * @property-read Collection<int, FolderDocker> $dockerStores
  * @property-read int|null $docker_stores_count
+ * @property-read Collection<int, ProjectFolderAgent> $folderAgents
+ * @property-read int|null $folder_agents_count
  * @property-read ProjectStorage|null $folderStorage
  * @property-read Collection<int, ProjectStorage> $folderStorages
  * @property-read int|null $folder_storages_count
@@ -153,6 +155,7 @@ use Override;
  * @property-read Collection<int, ProjectBackup> $writtenBackups
  * @property-read int|null $written_backups_count
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> allowingFolderAgents()
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -161,6 +164,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> holdingFolder(string $machine, string $folder, string $exceptId)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingLinkOfDigest(string $digest)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> linkedByAgentsKeyDigest(string $digest)
  * @method static \App\Engine\Domains\ModelQuery<static> linkedByKeyDigest(string $digest)
  * @method static \App\Engine\Domains\ModelQuery<static> linkedWithoutReadySource()
  * @method static \App\Engine\Domains\ModelQuery<static> listable()
@@ -375,7 +379,39 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
 
         match ($data->choice) {
             ProjectLinkChoice::KeepFiles => $this->keepLinkedFiles(),
+            ProjectLinkChoice::StopAgents => $this->stopFolderAgents(),
+            ProjectLinkChoice::Unlink => $this->getLink()->unlinkFolder($this),
         };
+    }
+
+    /**
+     * Lets agents on the server work in the project's linked folder.
+     */
+    public function allowFolderAgents(): void
+    {
+        $this->assertHasLink();
+
+        $this->getLink()->allowAgents($this);
+    }
+
+    /**
+     * Lets the agent work in the project's linked folder, refused while its user does not allow agents there.
+     */
+    public function addFolderAgent(Actor $actor): ProjectFolderAgent
+    {
+        $this->assertFolderAgentsAllowed();
+
+        return $this->createFolderAgent($actor);
+    }
+
+    /**
+     * Ends the work of agents on the server in the project's linked folder.
+     */
+    public function stopFolderAgents(): void
+    {
+        $this->assertHasLink();
+
+        $this->getLink()->stopAgents($this);
     }
 
     /**
@@ -893,6 +929,16 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     /**
+     * The agents on the server that work in the project's linked folder.
+     *
+     * @return HasMany<ProjectFolderAgent, $this>
+     */
+    public function folderAgents(): HasMany
+    {
+        return $this->hasMany(ProjectFolderAgent::class, 'project_id');
+    }
+
+    /**
      * The locks on the project's folders.
      *
      * @return HasMany<StorageLock, $this>
@@ -1176,6 +1222,16 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The key with which the machine of the linked folder fetches the work of agents; none while no agent may work there.
+     *
+     * @return Option<string>
+     */
+    public function folderAgentsKey(): Option
+    {
+        return $this->findLink()->flatMap(static fn (ProjectLink $link): Option => $link->agentsKey());
+    }
 
     /**
      * {@inheritDoc}
@@ -1600,7 +1656,19 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     // ----------[ Asserts ]----------
 
     /**
-     * Refuses a folder for a project that never made a link line.
+     * Refuses a project in whose linked folder no agent on the server may work.
+     */
+    private function assertFolderAgentsAllowed(): void
+    {
+        $allowing = $this->findLink()->filter(static fn (ProjectLink $link): bool => $link->allowsAgents());
+
+        if ($allowing->isEmpty()) {
+            throw ProjectRefused::folderAgentsNotAllowed();
+        }
+    }
+
+    /**
+     * Refuses a project without a link.
      */
     private function assertHasLink(): void
     {
@@ -2174,6 +2242,33 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     {
         $query->whereHas('link', static function (Builder $link) use ($digest): void {
             $link->where('key_digest', $digest);
+        });
+    }
+
+    /**
+     * Keeps the projects whose linked folder agents on the server may work in.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function allowingFolderAgents(Builder $query): void
+    {
+        $query->whereNull('joined_project_id')->whereHas('link', static function (Builder $link): void {
+            $link->whereNotNull('agents_key_digest');
+        });
+    }
+
+    /**
+     * Keeps the project in whose linked folder agents work with the key of the digest.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $digest
+     */
+    #[Scope]
+    protected function linkedByAgentsKeyDigest(Builder $query, string $digest): void
+    {
+        $query->whereHas('link', static function (Builder $link) use ($digest): void {
+            $link->where('agents_key_digest', $digest);
         });
     }
 

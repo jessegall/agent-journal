@@ -3,6 +3,7 @@ import newMethod from './new'
 import agents from './agents'
 import checkouts from './checkouts'
 import transfers from './transfers'
+import linkAgents from './link-agents'
 /**
 * @see \Domain\Projects\Http\Controllers\CreateProjectLinkController::__invoke
 * @route '/projects/{project}/link'
@@ -327,6 +328,7 @@ const projects = {
     linkScript: Object.assign(linkScript, linkScript),
     linkFolder: Object.assign(linkFolder, linkFolder),
     transfers: Object.assign(transfers, transfers),
+    linkAgents: Object.assign(linkAgents, linkAgents),
     index: Object.assign(index, index),
     unusedFiles: Object.assign(unusedFiles, unusedFiles),
     deleted: Object.assign(deleted, deleted),

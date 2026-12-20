@@ -4,15 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\States;
 
+use App\Engine\Actors\CurrentActor;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Projects\Commands\AddProjectFolderAgent\AddProjectFolderAgentCommand;
 use Domain\Projects\Commands\EndProjectCheckout\EndProjectCheckoutCommand;
 use Domain\Projects\Models\Project;
 use Domain\Projects\States\ProjectsRootState;
 use Domain\Projects\Support\ProjectFolderSource;
+use Domain\Projects\Tests\Support\AllowsFolderAgents;
 use Domain\Projects\Tests\Support\SeedsAgentProjects;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
@@ -20,6 +24,7 @@ use Tests\Support\EngineTestCase;
 #[StateTest(ProjectsRootState::class)]
 final class ProjectsRootStateTest extends EngineTestCase
 {
+    use AllowsFolderAgents;
     use SeedsAgentProjects;
 
     public function test_a_starting_session_gets_each_project_with_its_folder(): void
@@ -59,6 +64,35 @@ final class ProjectsRootStateTest extends EngineTestCase
         $this->dispatch(new EndProjectCheckoutCommand($oldest->project_id, $oldest->id));
 
         $this->assertSame([__('projects.prompts.no_project')], $this->projectLinesAt('UserPromptSubmit', $agent));
+    }
+
+    public function test_an_agent_on_the_user_s_machine_is_sent_there_and_kept_out_of_its_container(): void
+    {
+        $project = $this->projectWithFolderAgents($this->actor());
+        $agent = $this->agentWithProjects();
+        $command = new AddProjectFolderAgentCommand($project->id);
+
+        $this->app->make(CurrentActor::class)->actingAs($agent->actorId, fn () => $this->dispatch($command));
+
+        $line = __('projects.prompts.machine_project', ['name' => $project->fresh()->name]);
+        $calls = [
+            'apply_patch' => ToolType::Write,
+            'Bash' => ToolType::Shell,
+            'mcp__journal__processes_start' => ToolType::Journal,
+            'mcp__journal__folder_write' => ToolType::Write,
+            'Read' => ToolType::Read,
+        ];
+
+        $reasons = [];
+
+        foreach ($calls as $name => $type) {
+            $call = new HookCall('PreToolUse', [], $type, toolName: new Some($name));
+            $response = $this->dispatch(new ListenHookCommand($agent->actorId, $call));
+
+            $reasons[] = $response->reason->getOrElse('');
+        }
+
+        $this->assertSame([$line, $line, $line, '', ''], $reasons);
     }
 
     /**

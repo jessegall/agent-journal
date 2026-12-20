@@ -12,6 +12,11 @@ import ShowProjectTransferController from './ShowProjectTransferController'
 import ApplyProjectTransferController from './ApplyProjectTransferController'
 import ShowProjectTransferFilesController from './ShowProjectTransferFilesController'
 import CompleteProjectTransferController from './CompleteProjectTransferController'
+import AllowFolderAgentsController from './AllowFolderAgentsController'
+import StopFolderAgentsController from './StopFolderAgentsController'
+import TakeFolderWorkController from './TakeFolderWorkController'
+import KeepFolderWorkOutputController from './KeepFolderWorkOutputController'
+import EndFolderWorkController from './EndFolderWorkController'
 
 const Controllers = {
     StartLocalProjectSetupController: Object.assign(StartLocalProjectSetupController, StartLocalProjectSetupController),
@@ -28,6 +33,11 @@ const Controllers = {
     ApplyProjectTransferController: Object.assign(ApplyProjectTransferController, ApplyProjectTransferController),
     ShowProjectTransferFilesController: Object.assign(ShowProjectTransferFilesController, ShowProjectTransferFilesController),
     CompleteProjectTransferController: Object.assign(CompleteProjectTransferController, CompleteProjectTransferController),
+    AllowFolderAgentsController: Object.assign(AllowFolderAgentsController, AllowFolderAgentsController),
+    StopFolderAgentsController: Object.assign(StopFolderAgentsController, StopFolderAgentsController),
+    TakeFolderWorkController: Object.assign(TakeFolderWorkController, TakeFolderWorkController),
+    KeepFolderWorkOutputController: Object.assign(KeepFolderWorkOutputController, KeepFolderWorkOutputController),
+    EndFolderWorkController: Object.assign(EndFolderWorkController, EndFolderWorkController),
 }
 
 export default Controllers

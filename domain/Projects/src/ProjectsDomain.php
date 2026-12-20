@@ -22,6 +22,8 @@ use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Events\NativeOccurrenceChanged;
 use Domain\Core\Inboxes\InboxesDomain;
+use Domain\Projects\Commands\AddProjectFolderAgent\AddProjectFolderAgentCommand;
+use Domain\Projects\Commands\AllowFolderAgents\AllowFolderAgentsCommand;
 use Domain\Projects\Commands\ApplyProjectTransfer\ApplyProjectTransferCommand;
 use Domain\Projects\Commands\BreakOffStorageOperation\BreakOffStorageOperationCommand;
 use Domain\Projects\Commands\CancelFolderAccess\CancelFolderAccessCommand;
@@ -60,6 +62,7 @@ use Domain\Projects\Commands\ShareNativeCheckout\ShareNativeCheckoutCommand;
 use Domain\Projects\Commands\StartInstallationInspection\StartInstallationInspectionCommand;
 use Domain\Projects\Commands\StartStorageInspection\StartStorageInspectionCommand;
 use Domain\Projects\Commands\StartSubagentCheckout\StartSubagentCheckoutCommand;
+use Domain\Projects\Commands\StopFolderAgents\StopFolderAgentsCommand;
 use Domain\Projects\Commands\SwitchProjectStorage\SwitchProjectStorageCommand;
 use Domain\Projects\Commands\UnlinkProjectStorage\UnlinkProjectStorageCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
@@ -68,6 +71,9 @@ use Domain\Projects\Commands\UpdateProjectTransfer\UpdateProjectTransferCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Files\PrivateFilesFile;
 use Domain\Projects\Http\AgentProjectSetting;
+use Domain\Projects\Http\FolderCommandMark;
+use Domain\Projects\Http\FolderFileMark;
+use Domain\Projects\Http\MachineReaderExtension;
 use Domain\Projects\Http\Menus\ProjectChatMenuExtension;
 use Domain\Projects\Http\Menus\ProjectCheckoutMenuExtension;
 use Domain\Projects\Http\Pages\DeletedProjectsPage;
@@ -103,9 +109,14 @@ use Domain\Projects\Mcp\Tools\CreateProjectBackupTool;
 use Domain\Projects\Mcp\Tools\CreateProjectCheckoutTool;
 use Domain\Projects\Mcp\Tools\CreateProjectTool;
 use Domain\Projects\Mcp\Tools\DeleteProjectTool;
+use Domain\Projects\Mcp\Tools\FolderReadTool;
+use Domain\Projects\Mcp\Tools\FolderResultTool;
+use Domain\Projects\Mcp\Tools\FolderRunTool;
+use Domain\Projects\Mcp\Tools\FolderWriteTool;
 use Domain\Projects\Mcp\Tools\IndexProjectsTool;
 use Domain\Projects\Mcp\Tools\RestoreProjectBackupTool;
 use Domain\Projects\Mcp\Tools\UpdateProjectTool;
+use Domain\Projects\Menus\AllowAgentsMenu;
 use Domain\Projects\Menus\ChooseServerMenu;
 use Domain\Projects\Menus\ConfirmGetMenu;
 use Domain\Projects\Menus\ConfirmSendMenu;
@@ -144,6 +155,9 @@ use Override;
         CleanProjectLeftoverCommand::class,
         CreateProjectLinkCommand::class,
         LinkProjectFolderCommand::class,
+        AddProjectFolderAgentCommand::class,
+        AllowFolderAgentsCommand::class,
+        StopFolderAgentsCommand::class,
         UpdateProjectLinkCommand::class,
         StartStorageInspectionCommand::class,
         RecordStorageInspectionCommand::class,
@@ -177,6 +191,10 @@ use Override;
         RestoreProjectLeftoverCommand::class,
     ],
     tools: [
+        FolderReadTool::class,
+        FolderResultTool::class,
+        FolderRunTool::class,
+        FolderWriteTool::class,
         IndexProjectsTool::class,
         CreateProjectTool::class,
         UpdateProjectTool::class,
@@ -203,6 +221,9 @@ use Override;
         ProjectCard::class,
         ProjectCheckoutCard::class,
         ProjectDockerRunner::class,
+        FolderFileMark::class,
+        FolderCommandMark::class,
+        MachineReaderExtension::class,
         StoredProjectChoiceSource::class,
         AgentProjectSetting::class,
         FolderSetupOption::class,
@@ -218,6 +239,7 @@ use Override;
         ConfirmGetMenu::class,
         ConfirmSendMenu::class,
         FolderNotConnectedMenu::class,
+        AllowAgentsMenu::class,
         LinkConfirmMenu::class,
         UnknownFolderMenu::class,
         TransferComparingMenu::class,

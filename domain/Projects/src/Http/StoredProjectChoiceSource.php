@@ -25,6 +25,7 @@ use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Events\ProjectEvent;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
+use Domain\Projects\Models\ProjectFolderAgent;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Models\StorageLock;
@@ -100,7 +101,12 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
     {
         $isFolderKnown = $folder->isEmpty() || $folder->flatMap(FolderMode::findChosen(...))->isDefined();
 
-        return $isFolderKnown && Project::query()->withReadySource()->whereKey($projectId)->exists();
+        if (! $isFolderKnown) {
+            return false;
+        }
+
+        return Project::query()->withReadySource()->whereKey($projectId)->exists()
+            || Project::query()->allowingFolderAgents()->whereKey($projectId)->exists();
     }
 
     /**
@@ -111,7 +117,11 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
     {
         $checkout = ProjectCheckout::query()->activeOf($actorId)->option();
 
-        return $checkout->map(self::projectOfCheckout(...))->map(self::locationOfProject(...));
+        $machineAgent = ProjectFolderAgent::queryUnder(Project::query())->forActorId($actorId)->option();
+
+        return $checkout->map(self::projectOfCheckout(...))
+            ->orElse($machineAgent->map(static fn (ProjectFolderAgent $agent): Project => $agent->root))
+            ->map(self::locationOfProject(...));
     }
 
     /**
@@ -254,13 +264,17 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
     }
 
     /**
-     * A project whose files stay on the user's machine as a choice: its chat starts there, from the line that opens the
-     * journal in its folder.
+     * A project whose files stay on the user's machine as a choice: its chat starts here when agents may work there, else
+     * on the machine, from the line that opens the journal in its folder.
      */
     private static function localChoiceOf(Project $project): ProjectChoiceData
     {
         $folder = $project->linkedFolder()->get();
         $option = self::optionOf($project, ProjectSource::from($project)->line(), false, Icon::Laptop);
+
+        if ($project->getLink()->allowsAgents()) {
+            return ProjectChoiceData::withFolders($option, [self::folderOptionOf(true)]);
+        }
 
         $startCommand = self::startCommandIn($folder);
 

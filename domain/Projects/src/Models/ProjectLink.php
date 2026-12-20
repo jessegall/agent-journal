@@ -13,6 +13,8 @@ use App\Engine\Secrets\Concerns\HoldsOneTimeCode;
 use Domain\Projects\Data\LinkProjectFolderData;
 use Domain\Projects\Data\UpdateProjectLinkData;
 use Domain\Projects\Enums\ProjectLinkStatus;
+use Domain\Projects\Events\ProjectLinkAgentsAllowed;
+use Domain\Projects\Events\ProjectLinkAgentsStopped;
 use Domain\Projects\Events\ProjectLinkCancelled;
 use Domain\Projects\Events\ProjectLinkCreated;
 use Domain\Projects\Events\ProjectLinkFilesKept;
@@ -43,6 +45,8 @@ use Override;
  * @property ClearableOption<string> $key_issued_at
  * @property ClearableOption<string> $machine
  * @property bool $keeps_files
+ * @property ClearableOption<string> $agents_key_digest
+ * @property ClearableOption<string> $agents_key_issued_at
  * @property-read Project $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -68,9 +72,16 @@ final class ProjectLink extends ChildModel
     private const string KEY_PURPOSE = 'key';
 
     /**
+     * What the key of the agents is made from in place of it.
+     */
+    private const string AGENTS_KEY_PURPOSE = 'agents';
+
+    /**
      * @var array<string, mixed>
      */
     protected $attributes = [
+        'agents_key_digest' => Option::NONE,
+        'agents_key_issued_at' => Option::NONE,
         'folder' => Option::NONE,
         'key_digest' => Option::NONE,
         'key_issued_at' => Option::NONE,
@@ -87,6 +98,8 @@ final class ProjectLink extends ChildModel
     protected function casts(): array
     {
         return [
+            'agents_key_digest' => ClearableOption::class,
+            'agents_key_issued_at' => ClearableOption::class,
             'status' => ProjectLinkStatus::class,
             'code_digest' => ClearableOption::class,
             'code_expires_at' => 'datetime',
@@ -152,6 +165,8 @@ final class ProjectLink extends ChildModel
         $this->key_issued_at = now()->startOfSecond();
         $this->key_digest = $this->key()->map(self::digestOf(...));
 
+        $this->clearAgentsKey();
+
         $this->save();
 
         $this->raise(new ProjectLinkUpdated($project->id, $project->number));
@@ -187,6 +202,34 @@ final class ProjectLink extends ChildModel
         $this->save();
 
         $this->raise(new ProjectLinkFilesKept($project->id, $project->number));
+    }
+
+    /**
+     * Lets agents on the server work in the linked folder with a key of their own, new each time. Raises the event for
+     * it.
+     */
+    public function allowAgents(Project $project): void
+    {
+        $this->assertLinked();
+
+        $this->agents_key_issued_at = now()->startOfSecond();
+        $this->agents_key_digest = $this->agentsKey()->map(self::digestOf(...));
+
+        $this->save();
+
+        $this->raise(new ProjectLinkAgentsAllowed($project->id, $project->number));
+    }
+
+    /**
+     * Ends the work of agents in the linked folder: their key works no more. Raises the event for it.
+     */
+    public function stopAgents(Project $project): void
+    {
+        $this->clearAgentsKey();
+
+        $this->save();
+
+        $this->raise(new ProjectLinkAgentsStopped($project->id, $project->number));
     }
 
     /**
@@ -258,6 +301,14 @@ final class ProjectLink extends ChildModel
         return $this->status->is(ProjectLinkStatus::Waiting) && $this->pendingCode()->isOpen();
     }
 
+    /**
+     * Whether agents on the server may work in the linked folder.
+     */
+    public function allowsAgents(): bool
+    {
+        return $this->agents_key_digest->isDefined();
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -284,7 +335,17 @@ final class ProjectLink extends ChildModel
      */
     public function key(): Option
     {
-        return $this->key_issued_at->map($this->keyIssuedAt(...));
+        return $this->key_issued_at->map($this->keyIssuedAt(?, self::KEY_PURPOSE));
+    }
+
+    /**
+     * The key with which the machine fetches the work of agents; none while no agent may work in the folder.
+     *
+     * @return Option<string>
+     */
+    public function agentsKey(): Option
+    {
+        return $this->agents_key_issued_at->map($this->keyIssuedAt(?, self::AGENTS_KEY_PURPOSE));
     }
 
     // ----------[ Asserts ]----------
@@ -334,12 +395,21 @@ final class ProjectLink extends ChildModel
     }
 
     /**
-     * The key given out at that time.
+     * Takes the key of the agents away.
      */
-    private function keyIssuedAt(Carbon|string $issuedAt): string
+    private function clearAgentsKey(): void
+    {
+        $this->agents_key_digest->clear();
+        $this->agents_key_issued_at->clear();
+    }
+
+    /**
+     * The key given out at that time for the purpose.
+     */
+    private function keyIssuedAt(Carbon|string $issuedAt, string $purpose): string
     {
         $timestamp = Carbon::parse($issuedAt)->getTimestamp();
-        $source = "{$this->id}|{$timestamp}|".self::KEY_PURPOSE;
+        $source = "{$this->id}|{$timestamp}|{$purpose}";
 
         return hash_hmac('sha256', $source, (string) config('app.key'));
     }

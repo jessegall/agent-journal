@@ -25,6 +25,7 @@ final readonly class SessionSettings
      * @param  string  $inboxId  the inbox the run works for
      * @param  class-string<Driver>  $driver
      * @param  Option<string>  $folderKey  what the source of the working folder calls it
+     * @param  bool  $hasDriverTools  whether the driver works with its own tools for files and commands
      */
     public function __construct(
         public string $driver,
@@ -34,6 +35,7 @@ final readonly class SessionSettings
         public string $workingFolder,
         public string $inboxId,
         public array $mounts = [],
+        public bool $hasDriverTools = true,
         public Option $folderKey = new None(),
     ) {}
 }

@@ -19,6 +19,7 @@ use App\Engine\Sessions\Events\SessionReplyPrepared;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Enums\HookType;
 use App\Http\Middleware\ActAsDriverRun;
+use App\Mcp\ToolUseReader;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -38,6 +39,7 @@ final readonly class HookController
         private PreparedStartRegistry $starts,
         private DisplayDelivery $delivery,
         private Dispatcher $events,
+        private ToolUseReader $toolUses,
     ) {}
 
     /**
@@ -48,7 +50,8 @@ final readonly class HookController
         $hooks = $this->providers->hooksFor($provider)->getOrThrow(new NotFoundHttpException());
         $run = ActAsDriverRun::runOf($request);
         $hookId = (string) Str::ulid();
-        $call = $hooks->callOf($request->json()->all(), $run->working_folder)->withHookId($hookId);
+        $reported = $hooks->callOf($request->json()->all(), $run->working_folder);
+        $call = $this->toolUses->withToolUse($reported)->withHookId($hookId);
 
         if ($call->isOf(HookType::SessionStarted)) {
             return new JsonResponse($this->replyToStart($hooks, $run, $call, $hookId));

@@ -144,6 +144,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
             effort: new Some($settings->effort),
             resumedSessionId: $resumedSessionId,
             mounts: $settings->mounts,
+            hasDriverTools: $settings->hasDriverTools,
         );
     }
 

@@ -14,12 +14,28 @@ access.protected	it is or holds :folder
 access.refused	Docker refused the folder: read why in project-exports/refusal.txt.
 access.refused_mac	Docker refused the folder. On a Mac, share it with Docker Desktop under Settings, Resources, File sharing.
 access.waiting	Waiting until the running agents are done.
+agents.allowed	Agents may now work in :folder. Stop it with: journal agents stop
+agents.building	Building the image commands run in. This happens once.
+agents.folder	:folder for :address, in the image :image
+agents.folder_too_wide	Agents cannot work in :folder. Link the folder of one project.
 agents.ids_password	Projects can run their own Docker inside the one agents work in. Your Docker runs without root, so it needs more user numbers for that, which takes your password once.
 agents.ids_skipped	Projects will not get a Docker of their own: your Docker runs without root and has too few user numbers for it. Everything else works.
+agents.journal_not_told	The journal could not be reached. Nothing runs here any more.
+agents.no_docker	Docker does not answer. Start Docker and try again.
+agents.no_image	The image :image is not on this computer.
+agents.no_terminal	Run this in a terminal, so you can say yes.
+agents.none	Agents may not work in any folder here.
+agents.not_allowed	Agents may not work in :folder.
+agents.not_started	The service did not start. Try again.
+agents.not_stopped	Agents could not be stopped. Try again.
 agents.profile_failed	The rule for agents' Docker could not be added: nothing was installed.
 agents.profile_password	Agents work in a Docker of their own. This system only lets it start once a rule for it is added, which needs your password once.
 agents.profile_refused	Nothing was installed: the Docker that agents work in does not start without that rule.
 agents.profile_rights	This system needs a rule for the Docker that agents work in, which takes administrator rights: run the install line in a terminal, or as root.
+agents.refused	The journal did not allow this. Link the folder again from its project page.
+agents.stopped	Agents no longer work in :folder.
+agents.unsafe_address	The journal at :address is not secure. Use an address with https.
+agents.usage	{0} Usage: journal agents allow|{1} status|[2,*] stop.
 connection.in_git	journal: Git keeps the journal connection of this folder:
 connection.leftover_logins	journal: earlier chats left logins inside this project:
 connection.logins_out_of_git	Take those out of Git with git rm --cached, and sign in to the driver again to replace the login.

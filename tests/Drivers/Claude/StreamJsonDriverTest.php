@@ -177,6 +177,18 @@ final class StreamJsonDriverTest extends EngineTestCase
         $this->assertSame(['--resume', self::SESSION], array_slice($launcher->starts[1]->arguments, -2));
     }
 
+    public function test_an_agent_whose_folder_is_on_another_machine_gets_no_tools_for_files_and_commands(): void
+    {
+        $start = new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Haiku, '/work', self::SESSION, hasDriverTools: false);
+
+        $arguments = ClaudeArgumentBuilder::opening($start, self::SESSION);
+        $given = (string) array_find($arguments, static fn (string $word): bool => str_starts_with($word, '--tools='));
+        $tools = explode(',', substr($given, strlen('--tools=')));
+
+        $this->assertSame([], array_intersect(['Bash', 'Edit', 'Write'], $tools));
+        $this->assertContains('Read', $tools);
+    }
+
     public function test_an_effort_is_passed_to_claude(): void
     {
         $launcher = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json-effort.jsonl'));

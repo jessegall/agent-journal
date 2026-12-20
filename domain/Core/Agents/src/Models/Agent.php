@@ -555,6 +555,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
             $folder->path,
             $inboxId,
             $folder->mounts,
+            $folder->hasDriverTools,
             $folder->key,
         );
     }

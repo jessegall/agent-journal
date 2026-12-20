@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Drivers\Codex;
 
+use App\Drivers\Codex;
 use App\Drivers\Codex\AppServerDriver;
 use App\Drivers\Codex\Effort;
 use App\Drivers\Codex\Model;
@@ -183,6 +184,16 @@ final class AppServerDriverTest extends EngineTestCase
     private function recordedCodex(): RecordedDriver
     {
         return RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/codex-app-server.jsonl'));
+    }
+
+    public function test_an_agent_whose_folder_is_on_another_machine_gets_no_shell(): void
+    {
+        $start = new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Luna, 'fake-cwd', 'unused', hasDriverTools: false);
+
+        $arguments = Codex\HookProtocol::toolArguments($start);
+
+        $this->assertContains('features.shell_tool=false', $arguments);
+        $this->assertContains('features.unified_exec=false', $arguments);
     }
 
     public function test_an_effort_is_passed_to_the_app_server_as_its_reasoning_effort(): void

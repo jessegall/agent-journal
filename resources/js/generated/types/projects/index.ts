@@ -144,6 +144,10 @@ readonly createdAt: string,
 readonly updatedAt: string,
 readonly root: ProjectResource | null,
 };
+export type FolderFile = {
+readonly version: string,
+readonly text: string,
+};
 export type FolderInspection = {
 readonly faults: string[],
 readonly isFinished: boolean,
@@ -205,6 +209,16 @@ layout?: SetupStepLayoutData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type FolderWorkData = {
+readonly id: string,
+readonly actorId: string,
+readonly command: string,
+readonly input: string,
+readonly status: FolderWorkStatus,
+readonly isStopped: boolean,
+readonly exitCode: number | null,
+};
+export type FolderWorkStatus = 'waiting' | 'running' | 'ended' | 'not_run' | 'unknown';
 export type GitFolder = {
 readonly mounts: Mount[],
 readonly readMode: string,
@@ -425,6 +439,14 @@ readonly storageId: string,
 readonly generation: string,
 };
 export type ProjectDockerStatus = 'off' | 'running' | 'stopped' | 'refused';
+export type ProjectFolderAgentResource = {
+readonly id: string,
+readonly projectId: string,
+readonly actorId: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly root: ProjectResource | null,
+};
 export type ProjectLeftoverResource = {
 readonly id: string,
 readonly projectId: string,
@@ -439,7 +461,7 @@ readonly createdAt: string,
 readonly updatedAt: string,
 readonly project: ProjectResource | null,
 };
-export type ProjectLinkChoice = 'keep_files';
+export type ProjectLinkChoice = 'keep_files' | 'stop_agents' | 'unlink';
 export type ProjectLinkResource = {
 readonly id: string,
 readonly projectId: string,
@@ -454,6 +476,8 @@ readonly keyDigest: string | null,
 readonly keyIssuedAt: string | null,
 readonly machine: string | null,
 readonly keepsFiles: boolean,
+readonly agentsKeyDigest: string | null,
+readonly agentsKeyIssuedAt: string | null,
 readonly root: ProjectResource | null,
 };
 export type ProjectLinkStatus = 'waiting' | 'linked';
@@ -505,6 +529,7 @@ readonly remote: string | null,
 readonly backups: ProjectBackupResource[] | null,
 readonly checkouts: ProjectCheckoutResource[] | null,
 readonly dockerStores: FolderDockerResource[] | null,
+readonly folderAgents: ProjectFolderAgentResource[] | null,
 readonly folderStorage: ProjectStorageResource | null,
 readonly folderStorages: ProjectStorageResource[] | null,
 readonly foldersAwaitingAccess: ProjectStorageResource[] | null,

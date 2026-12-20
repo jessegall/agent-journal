@@ -1,0 +1,13 @@
+[Unit]
+Description=Agent Journal work in the folders of this machine
+
+[Service]
+Type=simple
+Environment="PATH={{path}}" "XDG_DATA_HOME={{data}}"
+ExecStart=/bin/sh "{{scripts}}/folder-work/serve.sh"
+Restart=always
+RestartSec=10
+UMask=0077
+
+[Install]
+WantedBy=default.target

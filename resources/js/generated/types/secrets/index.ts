@@ -58,7 +58,6 @@ export type SecretResource = {
 readonly id: string,
 readonly actorId: string,
 readonly name: string,
-readonly reference: string,
 readonly replacedAt: string,
 readonly createdAt: string,
 readonly updatedAt: string,

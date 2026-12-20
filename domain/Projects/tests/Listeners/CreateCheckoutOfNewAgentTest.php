@@ -18,6 +18,7 @@ use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Listeners\CreateCheckoutOfNewAgent;
+use Domain\Projects\Tests\Support\AllowsFolderAgents;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\ListenerTest;
@@ -26,6 +27,7 @@ use Tests\Support\EngineTestCase;
 #[ListenerTest(CreateCheckoutOfNewAgent::class)]
 final class CreateCheckoutOfNewAgentTest extends EngineTestCase
 {
+    use AllowsFolderAgents;
     use SeedsStorage;
 
     public function test_an_agent_given_a_project_gets_the_folder_it_chose_as_itself(): void
@@ -51,6 +53,19 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
         $this->assertSame($agentActorId, $checkout->actor_id);
         $this->assertSame(FolderMode::SeparateCopy, $checkout->mode);
         $this->assertSame(ProjectCheckoutStatus::Preparing, $checkout->status);
+    }
+
+    public function test_an_agent_works_on_the_user_s_machine_where_agents_may(): void
+    {
+        $project = $this->projectWithFolderAgents($this->actor());
+        $agent = $this->newActor();
+        $inboxId = $this->domain(InboxesApi::class)->create(label: 'Atlas', members: [$agent])->id;
+        $event = new ChatStartedInProject($inboxId, $agent->actorId(), $project->id);
+
+        $this->app->call([$this->app->make(CreateCheckoutOfNewAgent::class), 'handle'], ['event' => $event]);
+
+        $this->assertSame(0, $project->countCheckouts());
+        $this->assertSame($agent->actorId(), $project->folderAgents()->sole()->actor_id);
     }
 
     public function test_a_folder_another_agent_writes_in_keeps_the_chat_and_says_why_in_it(): void

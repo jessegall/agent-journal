@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Projects\States;
 
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\JournalTool;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\ActorState;
@@ -12,8 +15,11 @@ use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
+use App\Engine\States\StateResponse;
 use Domain\Core\Agents\AgentActorType;
+use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
+use Domain\Projects\Models\ProjectFolderAgent;
 use Domain\Projects\Support\ProjectFolderSource;
 use Generator;
 
@@ -23,6 +29,11 @@ use Generator;
 #[State(AgentActorType::class, 'projects.root', isRoot: true)]
 final class ProjectsRootState extends ActorState
 {
+    /**
+     * The tool that starts a command in the agent's container.
+     */
+    private const string PROCESS_TOOL = 'processes_start';
+
     /**
      * The lines the agent was sent last.
      *
@@ -75,7 +86,55 @@ final class ProjectsRootState extends ActorState
         yield from $this->contextLinesOf($lines);
     }
 
+    /**
+     * Refuses a tool that writes or runs in the container of an agent whose folder is on the user's machine, as nothing it
+     * does there reaches the project.
+     *
+     * @param  HookCall  $call
+     * @return Generator<int, StateResponse>
+     */
+    #[Hook(HookType::ToolRequested)]
+    public function onToolRequested(HookCall $call): Generator
+    {
+        if (! self::changesContainer($call)) {
+            return;
+        }
+
+        foreach ($this->machineProjectLine() as $line) {
+            yield StateResponse::deny($line);
+        }
+    }
+
     // ----------[ Internals ]----------
+
+    /**
+     * Whether the tool writes or runs in the agent's own container.
+     */
+    private static function changesContainer(HookCall $call): bool
+    {
+        $journalTool = $call->toolName->filter(JournalTool::isNamed(...))->map(JournalTool::nameOf(...));
+
+        foreach ($journalTool as $name) {
+            return $name === self::PROCESS_TOOL;
+        }
+
+        return $call->toolType->isOneOf(ToolType::Write, ToolType::Shell);
+    }
+
+    /**
+     * The line about the project on the user's machine the agent works in; none for an agent that works in none.
+     *
+     * @return Option<string>
+     */
+    private function machineProjectLine(): Option
+    {
+        return ProjectFolderAgent::queryUnder(Project::query())
+            ->forActorId($this->actorId)
+            ->option()
+            ->map(static fn (ProjectFolderAgent $agent): string => __('projects.prompts.machine_project', [
+                'name' => $agent->root->name,
+            ]));
+    }
 
     /**
      * A line for each project the agent holds, the one it works in first; none for an agent on a user's own machine.
@@ -91,6 +150,10 @@ final class ProjectsRootState extends ActorState
         }
 
         $lines = [];
+
+        foreach ($this->machineProjectLine() as $line) {
+            $lines[] = $line;
+        }
 
         foreach (ProjectCheckout::query()->activeOf($this->actorId)->get() as $checkout) {
             $lines[] = self::lineOf($checkout, $lines === []);

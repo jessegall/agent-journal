@@ -85,6 +85,18 @@ final class ProfileRootStateTest extends EngineTestCase
         );
     }
 
+    public function test_a_journal_tool_that_writes_or_runs_outside_the_journal_counts_as_that(): void
+    {
+        $this->limitTo(['tools' => ['read']]);
+
+        $decisions = array_map(
+            fn (ToolType $type): HookDecision => $this->request('mcp__journal__folder_write', $type)->decision,
+            [ToolType::Read, ToolType::Write, ToolType::Shell],
+        );
+
+        $this->assertSame([HookDecision::Neutral, HookDecision::Deny, HookDecision::Deny], $decisions);
+    }
+
     public function test_a_file_outside_the_folders_is_refused_by_name(): void
     {
         $this->limitTo(['folders' => ['docs/', './domain/Scripts']]);

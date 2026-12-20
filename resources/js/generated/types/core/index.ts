@@ -2509,6 +2509,7 @@ export type WorkingFolder = {
 readonly path: string,
 readonly mounts: Mount[],
 readonly key: string | null,
+readonly hasDriverTools: boolean,
 };
 export type WrappedLine = {
 readonly source: string,

@@ -52,6 +52,7 @@ final readonly class DriverStartOptions
      * @param  Option<string>  $accountId  the account whose login the driver runs with; none for none
      * @param  DriverModel  $model
      * @param  list<Mount>  $mounts  folders the driver's container holds besides its own
+     * @param  bool  $hasDriverTools  whether the driver has its own tools that change files and run commands
      */
     public function __construct(
         public string $actorId,
@@ -60,6 +61,7 @@ final readonly class DriverStartOptions
         public string $newSessionId,
         public EnvironmentVariableBag $environment = new EnvironmentVariableBag(),
         public array $mounts = [],
+        public bool $hasDriverTools = true,
         public Option $accountId = new None(),
         public Option $effort = new None(),
         public Option $resumedSessionId = new None(),

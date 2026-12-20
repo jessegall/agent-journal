@@ -384,14 +384,56 @@ final class ProjectActionsData extends RecordActionsData
                     __('projects.actions.keep_files'),
                     __('projects.actions.files_kept'),
                 ),
+                ...self::linkedFolderActionsOf($project),
             ];
         }
 
         if ($hasStorage) {
-            return [$inspection];
+            return [$inspection, ...self::linkedFolderActionsOf($project)];
         }
 
-        return [$inspection, self::storageActionOf($project)];
+        return [$inspection, self::storageActionOf($project), ...self::linkedFolderActionsOf($project)];
+    }
+
+    /**
+     * The actions that end the work of agents in the linked folder, and the link itself while no storage lies in it.
+     *
+     * @param  Project  $project
+     * @return list<PageActionData>
+     */
+    private static function linkedFolderActionsOf(Project $project): array
+    {
+        $actions = [];
+
+        foreach (Option::fromValue($project->link)->filter(self::isLinked(...)) as $link) {
+            if ($link->allowsAgents()) {
+                $actions[] = self::linkChoiceOf(
+                    $project,
+                    ProjectLinkChoice::StopAgents,
+                    __('projects.actions.stop_agents'),
+                    __('projects.actions.agents_stopped'),
+                );
+            }
+
+            if ($project->folderLocation()->isEmpty()) {
+                $actions[] = self::linkChoiceOf(
+                    $project,
+                    ProjectLinkChoice::Unlink,
+                    __('projects.actions.unlink_folder'),
+                    __('projects.actions.folder_unlinked'),
+                );
+            }
+        }
+
+        return $actions;
+    }
+
+    /**
+     * Whether the link is linked to a folder.
+     */
+    private static function isLinked(ProjectLink $link): bool
+    {
+        return $link->status->is(ProjectLinkStatus::Linked);
     }
 
     /**

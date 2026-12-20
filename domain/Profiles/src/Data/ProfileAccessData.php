@@ -130,11 +130,8 @@ final class ProfileAccessData extends JournalData
             return $this->dispatchRefusal(false);
         }
 
-        foreach ($journalToolName as $name) {
-            return $this->refusalOfJournalTool($name);
-        }
-
-        return $this->refusalOfTool($call->toolType)->orElse($this->refusalOfFiles($call->targetFiles));
+        return $journalToolName->flatMap($this->refusalOfJournalTool(...))
+            ->orElse($this->refusalOfCall($call));
     }
 
     /**
@@ -145,11 +142,7 @@ final class ProfileAccessData extends JournalData
      */
     private static function journalToolNameOf(HookCall $call): Option
     {
-        if ($call->toolType->isNot(ToolType::Journal)) {
-            return None::create();
-        }
-
-        return $call->toolName->map(JournalTool::nameOf(...));
+        return $call->toolName->filter(JournalTool::isNamed(...))->map(JournalTool::nameOf(...));
     }
 
     /**
@@ -224,6 +217,21 @@ final class ProfileAccessData extends JournalData
     private function isOutsideList(string $name): bool
     {
         return $this->journalTools !== [] && ! in_array($name, $this->journalTools, true);
+    }
+
+    /**
+     * The refusal of what the call does outside the journal, or of the files it changes; none for a tool of the journal.
+     *
+     * @param  HookCall  $call
+     * @return Option<string>
+     */
+    private function refusalOfCall(HookCall $call): Option
+    {
+        if ($call->toolType->is(ToolType::Journal)) {
+            return None::create();
+        }
+
+        return $this->refusalOfTool($call->toolType)->orElse($this->refusalOfFiles($call->targetFiles));
     }
 
     /**

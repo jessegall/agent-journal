@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+  <key>Label</key><string>nl.agent-journal.agents</string>
+  <key>ProgramArguments</key><array><string>/bin/sh</string><string>{{scripts}}/folder-work/serve.sh</string></array>
+  <key>EnvironmentVariables</key><dict><key>PATH</key><string>{{path}}</string><key>XDG_DATA_HOME</key><string>{{data}}</string></dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>10</integer>
+</dict></plist>

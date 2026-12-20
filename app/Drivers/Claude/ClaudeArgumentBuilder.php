@@ -20,6 +20,12 @@ final readonly class ClaudeArgumentBuilder
     private const string SETTING_SOURCES = '--setting-sources';
 
     /**
+     * Claude's own tools that change no file and run no command, for an agent whose folder is on another machine. A
+     * picture given to it is still read with Read.
+     */
+    private const string TOOLS_WITHOUT_FOLDER = 'Read,Skill,TodoWrite,ToolSearch,WebFetch,WebSearch';
+
+    /**
      * The arguments of a run that opens the session of this id.
      *
      * @param  DriverStartOptions  $start
@@ -58,6 +64,8 @@ final readonly class ClaudeArgumentBuilder
 
         $sources = $start->instructionsFolder->isDefined() ? 'user' : 'project';
 
-        return ['--model', $start->model->key(), ...$effort, self::SETTING_SOURCES, $sources];
+        $tools = $start->hasDriverTools ? [] : ['--tools='.self::TOOLS_WITHOUT_FOLDER];
+
+        return ['--model', $start->model->key(), ...$effort, ...$tools, self::SETTING_SOURCES, $sources];
     }
 }

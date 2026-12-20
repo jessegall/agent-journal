@@ -326,6 +326,30 @@ final class ProjectRefused extends DomainRefusal
     }
 
     /**
+     * The user of the machine does not let agents into the linked folder.
+     */
+    public static function folderAgentsNotAllowed(): self
+    {
+        return new self('project.folder_agents_not_allowed', __('projects.refused.folder_agents_not_allowed'));
+    }
+
+    /**
+     * An agent uses a folder tool for a command it never gave.
+     */
+    public static function unknownFolderWork(): self
+    {
+        return new self('project.unknown_folder_work', __('projects.refused.unknown_folder_work'));
+    }
+
+    /**
+     * An agent works in a folder on a machine that gives no sign.
+     */
+    public static function machineOffline(): self
+    {
+        return new self('project.machine_offline', __('projects.refused.machine_offline'));
+    }
+
+    /**
      * Files are kept on a machine before a folder there is linked.
      */
     public static function notLinked(): self

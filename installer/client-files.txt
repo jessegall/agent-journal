@@ -1,3 +1,4 @@
+agents.sh	domain/Projects/resources/terminal/agents.sh
 bin/journal-command-executor	app/Drivers/resources/journal-command-executor.sh
 browser/open-page.json	resources/terminal/browser/open-page.json
 chat-values.jq	domain/Terminals/resources/terminal/chat-values.jq
@@ -14,11 +15,17 @@ codex-journal-prompt.md	resources/terminal-drivers/codex/codex-journal-prompt.md
 commands/journal-send.md	domain/Projects/resources/terminal/commands/journal-send.md
 continue/waiting-for-owner.json	domain/Terminals/resources/terminal/continue/waiting-for-owner.json
 curl-values.jq	domain/Terminals/resources/terminal/curl-values.jq
+folder-work/Dockerfile	domain/Projects/resources/terminal/folder-work/Dockerfile
+folder-work/journal-agents.plist.in	domain/Projects/resources/terminal/folder-work/journal-agents.plist.in
+folder-work/journal-agents.service.in	domain/Projects/resources/terminal/folder-work/journal-agents.service.in
+folder-work/serve.sh	domain/Projects/resources/terminal/folder-work/serve.sh
+folder-work/work.sh	domain/Projects/resources/terminal/folder-work/work.sh
 host/file-list.sh	domain/Projects/resources/file-list/list.sh
 journal-channel.sh	resources/terminal-drivers/claude/journal-channel.sh
 journal-command.sh	domain/Projects/resources/terminal/journal-command.sh
 journal-hook.sh	app/Drivers/resources/journal-hook.sh
 launcher.sh	domain/Terminals/resources/terminal/launcher.sh
+lib/agent-folders.sh	domain/Projects/resources/terminal/lib/agent-folders.sh
 lib/claude-login.sh	resources/terminal-drivers/claude/lib/claude-login.sh
 lib/client-update.sh	domain/Terminals/resources/terminal/lib/client-update.sh
 lib/connection-check.sh	domain/Terminals/resources/terminal/lib/connection-check.sh
@@ -28,6 +35,7 @@ lib/linked-folders.sh	domain/Projects/resources/terminal/lib/linked-folders.sh
 lib/menu.sh	resources/terminal/lib/menu.sh
 lib/project-skills.sh	domain/Terminals/resources/terminal/lib/project-skills.sh
 lib/project-tools-commands.sh	domain/Projects/resources/terminal/lib/project-tools-commands.sh
+lib/run-locked.sh	domain/Projects/resources/terminal/lib/run-locked.sh
 lib/screen-requests.sh	domain/Terminals/resources/terminal/lib/screen-requests.sh
 lib/switch-key.sh	domain/Terminals/resources/terminal/lib/switch-key.sh
 lib/terminal-display.sh	domain/Terminals/resources/terminal/lib/terminal-display.sh
@@ -38,6 +46,7 @@ lib/wake/claude.sh	resources/terminal-drivers/claude/lib/wake/claude.sh
 lib/wake/codex.sh	resources/terminal-drivers/codex/lib/wake/codex.sh
 login-files	domain/Terminals/resources/terminal/login-files
 menu-state.jq	resources/terminal/menu-state.jq
+offline/allow-agents.json	domain/Projects/resources/terminal/offline/allow-agents.json
 offline/choose-server.json	domain/Projects/resources/terminal/offline/choose-server.json
 offline/disconnected.json	domain/Terminals/resources/terminal/offline/disconnected.json
 offline/failure.json	resources/terminal/offline/failure.json

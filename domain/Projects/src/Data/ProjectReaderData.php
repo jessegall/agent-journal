@@ -422,6 +422,10 @@ final class ProjectReaderData extends RecordReaderData
             }
         }
 
+        if ($link->allowsAgents()) {
+            return __('projects.reader.agents_allowed');
+        }
+
         return __('projects.reader.server_needs_files');
     }
 
