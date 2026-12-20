@@ -94,7 +94,7 @@ final class UpdateBarDataResolverTest extends EngineTestCase
                 'step' => 'building',
             ]))
             ->where('updateBar.detail', __('core.pages.settings.update_bar.detail.failed', ['commit' => '1111111']))
-            ->where('updateBar.logHref', route('settings'))
+            ->where('updateBar.logHref', route('settings', ['log' => 'open']))
             ->etc());
     }
 

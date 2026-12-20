@@ -1,0 +1,15 @@
+[
+    {
+        "arguments": [
+            "compose",
+            "logs",
+            "--no-color",
+            "--tail",
+            "100",
+            "app"
+        ],
+        "output": "app-2  |    INFO  Server running….\napp-2 exited with code 139 (restarting)\n",
+        "error": "",
+        "exit": 0
+    }
+]

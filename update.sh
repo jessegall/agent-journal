@@ -330,7 +330,7 @@ roll_app() {
     local seconds=$1 old container
     old=$(docker compose ps -q app) || return 1
     [ -n "$old" ] || return 0
-    if ! docker compose up -d --wait --wait-timeout "$seconds" --no-deps --no-recreate --scale app=2 app; then
+    if ! start_new_app "$seconds" && ! retry_new_app "$seconds"; then
         docker compose up -d --no-deps --no-recreate --scale app=1 app >/dev/null 2>&1 || :
         return 1
     fi
@@ -338,6 +338,18 @@ roll_app() {
         hand_over_requests "$container"
         docker stop "$container" >/dev/null && docker rm "$container" >/dev/null || return 1
     done
+}
+
+# Starts the new app and waits until it is healthy; one that runs already is only waited for.
+start_new_app() {
+    docker compose up -d --wait --wait-timeout "$1" --no-deps --no-recreate --scale app=2 app
+}
+
+# PHP crashes at some starts and not at the next, so an app that failed is started once more. What it printed goes into the
+# update's log first, as its container goes when the update is given up.
+retry_new_app() {
+    docker compose logs --no-color --tail 100 app 2>&1 || :
+    start_new_app "$1"
 }
 
 # Sends the requests the old app holds for the update back through the front door, which passes them to the new app.

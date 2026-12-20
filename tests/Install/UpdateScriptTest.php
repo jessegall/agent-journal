@@ -36,6 +36,11 @@ final class UpdateScriptTest extends EngineTestCase
     private const string SAMPLE_COMPOSE_BUILD = 'compose build';
 
     /**
+     * The log of a new app that failed.
+     */
+    private const string SAMPLE_APP_LOGS = 'compose logs --no-color --tail 100 app';
+
+    /**
      * The sample running storage work.
      */
     private const string SAMPLE_RUNNING_STORAGE_WORK = 'Storage work (backup) in project 5';
@@ -528,6 +533,21 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertFileExists($this->folder().'/services/web/old.txt');
         $this->assertContains(self::DROP_NEW_APP, $this->docker()->calls());
         $this->assertNotContains('stop '.self::OLD_APP, $this->docker()->calls());
+    }
+
+    public function test_a_new_app_that_fails_once_is_started_again_and_its_log_is_kept(): void
+    {
+        $this->installation('app-log');
+
+        $this->docker()->respondOnceFrom($this->recording('app-crashed'), self::ROLL_APP);
+
+        $this->publishWebChange();
+
+        $run = $this->update();
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertCount(2, array_keys($this->docker()->calls(), self::ROLL_APP, true));
+        $this->assertContains(self::SAMPLE_APP_LOGS, $this->docker()->calls());
     }
 
     public function test_a_journal_that_cannot_say_whether_work_runs_stops_the_update_with_its_reason(): void

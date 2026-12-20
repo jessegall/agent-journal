@@ -94,7 +94,7 @@ function search(searched: string): void {
             </DataTable>
         </template>
         <template v-else>
-            <QuietLine :icon="null" :text="systemLog.emptyText" />
+            <QuietLine :icon="null" :text="systemLog.emptyText" class="px-8 py-3" />
         </template>
     </section>
 </template>

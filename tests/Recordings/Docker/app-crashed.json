@@ -1,0 +1,20 @@
+[
+    {
+        "arguments": [
+            "compose",
+            "up",
+            "-d",
+            "--wait",
+            "--wait-timeout",
+            "600",
+            "--no-deps",
+            "--no-recreate",
+            "--scale",
+            "app=2",
+            "app"
+        ],
+        "output": "",
+        "error": " Container journal-fake-app-1  Running\n Container journal-fake-app-2  Creating\n Container journal-fake-app-2  Created\n Container journal-fake-app-2  Starting\n Container journal-fake-app-2  Started\n Container journal-fake-app-2  Waiting\n Container journal-fake-app-1  Waiting\ncontainer journal-fake-app-2 is unhealthy\n",
+        "exit": 1
+    }
+]
