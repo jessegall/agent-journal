@@ -8,7 +8,7 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Settings\Enums\SettingGroup;
-use App\Http\Layouts\Settings\SettingsPageLayout;
+use App\Http\Layouts\Settings\JournalSectionRegistry;
 use App\Http\Pages\Contracts\PageResolver;
 use Override;
 
@@ -24,6 +24,7 @@ final readonly class SettingSearchSectionsResolver implements PageResolver
         private Settings $settings,
         private DomainRegistry $domains,
         private DomainSwitchDataResolver $switches,
+        private JournalSectionRegistry $journalSections,
     ) {}
 
     /**
@@ -34,7 +35,7 @@ final readonly class SettingSearchSectionsResolver implements PageResolver
     #[Override]
     public function resolve(): array
     {
-        $sections = SettingsPageLayout::JOURNAL_SECTIONS;
+        $sections = $this->journalSections->all();
         $journalSections = array_map($this->journalSectionOf(...), array_keys($sections), $sections);
         $domainSections = array_map($this->domainSectionOf(...), $this->domains->listedByTitle());
 

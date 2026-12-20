@@ -33,10 +33,13 @@ Answer in order and stop at the first yes.
 
 ## This project
 
-- The journal you work through is version 5, and stays up whatever you do here. This project is version 6. Its containers are its
-  development stack: rebuild, restart or break them when the work needs it.
-- Everything the owner asks is about version 6, unless version 5 is named. Read its code before you say how it works.
-- An agent of version 6 works through MCP tools. It has no `journal` command.
+- The journal you work in may run from this checkout. Hot reload is off by default, so an edit never restarts it: a commit
+  reaches it when the owner presses Update now in the settings, which migrates and restarts it on the commit the checkout
+  points to.
+- Hot reload is switched in the settings under Developer, shown in local development only, with `JOURNAL_HOT_RELOAD` in
+  `.env` as its default. Switch it on only while no agent works in the journal.
+- Read the code before you say how something works.
+- An agent of the journal works through MCP tools. It has no `journal` command.
 
 ## Languages and scripts
 

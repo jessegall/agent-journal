@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\AppContext\Resolvers;
 
+use App\Engine\Settings\AppEnvironment;
 use App\Http\AppContext\InstallationData;
 use App\Http\Pages\Contracts\PageResolver;
 use Illuminate\Container\Attributes\Config;
@@ -22,17 +23,11 @@ final readonly class InstallationDataResolver implements PageResolver
      */
     private const string VERSION = '6';
 
-    /**
-     * The environment the journal runs in while it is developed.
-     */
-    private const string DEVELOPMENT = 'local';
-
     public function __construct(
         private Request $request,
         #[Config('app.name')]
         private string $installationName,
-        #[Config('app.env')]
-        private string $environment,
+        private AppEnvironment $environment,
     ) {}
 
     /**
@@ -49,7 +44,7 @@ final readonly class InstallationDataResolver implements PageResolver
             'version' => self::VERSION,
             'versionLabel' => $versionLabel,
             'host' => $host,
-            'isDevelopment' => $this->environment === self::DEVELOPMENT,
+            'isDevelopment' => $this->environment->isDevelopment(),
         ]);
     }
 }

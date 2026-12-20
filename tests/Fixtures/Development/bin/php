@@ -1,0 +1,10 @@
+#!/bin/sh
+# Stands in for PHP in the development updater's test: notes each artisan call, and migrates with the status asked for.
+set -eu
+
+main() {
+    printf '%s\n' "$*" >> php-calls
+    [ "$2" != migrate ] || return "${MIGRATE_STATUS:-0}"
+}
+
+main "$@"

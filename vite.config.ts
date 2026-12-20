@@ -5,13 +5,17 @@ import vue from '@vitejs/plugin-vue';
 import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
 import { fileURLToPath } from 'node:url';
-import { defineConfig, lazyPlugins } from 'vite-plus';
+import { defineConfig, lazyPlugins, loadEnv } from 'vite-plus';
 import { quietReloads } from './vite.quiet-reloads';
+
+// The Developer settings switch hot reload while the journal runs; JOURNAL_HOT_RELOAD in .env is its default.
+const hotReloadByDefault = loadEnv('development', process.cwd(), 'JOURNAL_').JOURNAL_HOT_RELOAD === 'yes';
 
 export default defineConfig({
     plugins: lazyPlugins(() => [
-        // Hot updates wait until nothing changed for ten seconds, so a burst of edits updates once.
-        quietReloads(10_000),
+        // Hot updates wait until nothing changed for ten seconds, so a burst of edits updates once, and only while hot
+        // reload is on.
+        quietReloads(10_000, hotReloadByDefault),
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.ts'],
             // A PHP change never reloads the page: Octane reloads its workers and the next request gets the new code.

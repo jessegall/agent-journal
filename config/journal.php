@@ -304,4 +304,19 @@ return [
         'hand_over_file' => storage_path('framework/handed-over'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Development
+    |--------------------------------------------------------------------------
+    |
+    | Whether the development stack restarts its services on each change of
+    | the code: off unless JOURNAL_HOT_RELOAD=yes, as an agent may work in it.
+    | The Developer section of the settings changes it while the journal runs.
+    |
+    */
+
+    'developer' => [
+        'hot_reload' => env('JOURNAL_HOT_RELOAD', 'no') === 'yes',
+    ],
+
 ];

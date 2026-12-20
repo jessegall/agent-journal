@@ -4,6 +4,8 @@
 # runs a round.
 set -eu
 
+. "$(dirname "$0")/lib/update-status.sh"
+
 main() {
     local folder updates digest
     folder=$(cd "$(dirname "$0")/.." && pwd -P)
@@ -241,30 +243,6 @@ write_logs() {
         docker logs --timestamps --tail 1000 "$name" > "$updates/logs/$name.new" 2>&1 || :
         mv -f "$updates/logs/$name.new" "$updates/logs/$name"
     done
-}
-
-# One value of the status written before; nothing when it holds none.
-read_status_value() {
-    sed -n "s/^$2=//p" "$1/status" 2> /dev/null || :
-}
-
-# The status the journal reads: one name=value line each, written whole so a reader never sees half of it. The step,
-# the start, the target commit and the finish are written only when given.
-write_status() {
-    {
-        printf 'installed=%s\nnewest=%s\nrunning=%s\nresult=%s\n' "$2" "$3" "$4" "$5"
-        print_value step "${6:-}"
-        print_value started "${7:-}"
-        print_value target "${8:-}"
-        print_value finished "${9:-}"
-        # A running update writes this every second; a heartbeat that stopped means the updater did.
-        print_value beat "$(date +%s)"
-    } > "$1/status.new"
-    mv -f "$1/status.new" "$1/status"
-}
-
-print_value() {
-    [ -z "$2" ] || printf '%s=%s\n' "$1" "$2"
 }
 
 main "$@"

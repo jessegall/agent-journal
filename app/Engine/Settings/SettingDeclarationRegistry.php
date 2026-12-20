@@ -8,14 +8,20 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Options\Option;
 use App\Engine\Settings\Enums\SettingGroup;
+use App\Engine\Settings\Enums\SettingType;
 use App\Engine\Updates\UpdateFolder;
+use Illuminate\Container\Attributes\Config;
 
 /**
  * Every setting the listed domains declare, by its key.
  */
 final readonly class SettingDeclarationRegistry
 {
-    public function __construct(private DomainRegistry $domains) {}
+    public function __construct(
+        private DomainRegistry $domains,
+        #[Config('journal.developer.hot_reload')]
+        private bool $isHotReloadOn,
+    ) {}
 
     /**
      * The declaration of the setting, none when no domain declares it.
@@ -39,7 +45,7 @@ final readonly class SettingDeclarationRegistry
     {
         $perDomain = array_map(self::settingsOf(...), $this->domains->domains());
 
-        $perDomain[] = self::engineSettings();
+        $perDomain[] = $this->engineSettings();
 
         return array_merge([], ...$perDomain);
     }
@@ -49,7 +55,7 @@ final readonly class SettingDeclarationRegistry
      *
      * @return list<SettingDeclaration>
      */
-    private static function engineSettings(): array
+    private function engineSettings(): array
     {
         return [
             SettingDeclaration::switch(
@@ -63,6 +69,15 @@ final readonly class SettingDeclarationRegistry
                 __('core.engine.settings.declaration_registry.engine_settings.clear_build_cache'),
                 __('core.engine.settings.declaration_registry.engine_settings.clear_build_cache_description'),
                 SettingGroup::System,
+            ),
+            new SettingDeclaration(
+                UpdateFolder::HOT_RELOAD,
+                __('core.engine.settings.declaration_registry.engine_settings.hot_reload'),
+                __('core.engine.settings.declaration_registry.engine_settings.hot_reload_description'),
+                SettingGroup::Developer,
+                SettingType::Switch,
+                default: $this->isHotReloadOn,
+                isForUsers: true,
             ),
         ];
     }

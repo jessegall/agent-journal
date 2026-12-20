@@ -73,6 +73,7 @@ use App\Http\Pages\Login\AppCodeChallengePage;
 use App\Http\Pages\Login\BackupCodeChallengePage;
 use App\Http\Pages\Login\LoginPage;
 use App\Http\Pages\PageObject;
+use App\Http\Pages\Settings\DeveloperSettingsPage;
 use App\Http\Pages\Settings\DomainSettingsPage;
 use App\Http\Pages\Settings\RequestLogEntryPage;
 use App\Http\Pages\Settings\RequestLogSettingsPage;
@@ -241,6 +242,7 @@ final class CoreClassRegistry
         SystemLogEntryPage::class,
         RequestLogSettingsPage::class,
         RequestLogEntryPage::class,
+        DeveloperSettingsPage::class,
         ServicesSettingsPage::class,
         ServiceLogPage::class,
         DomainSettingsPage::class,

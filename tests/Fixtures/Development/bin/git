@@ -1,0 +1,9 @@
+#!/bin/sh
+# Stands in for Git in the development updater's test: the checkout points to the commit asked for.
+set -eu
+
+main() {
+    printf '%s\n' "$CHECKOUT_COMMIT"
+}
+
+main "$@"

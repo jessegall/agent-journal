@@ -9,7 +9,7 @@ use App\Engine\Updates\UpdateFolder;
 
 /**
  * Writes for the host updater whether the journal updates by itself and whether it clears the build cache after an
- * update, each time one of those settings changes.
+ * update, and for the development stack whether it reloads on each change, each time one of those settings changes.
  */
 final readonly class WriteUpdateSwitch
 {
@@ -23,6 +23,7 @@ final readonly class WriteUpdateSwitch
         match ($updated->key) {
             UpdateFolder::AUTOMATIC => $this->folder->writeAutomatic(),
             UpdateFolder::CLEAR_BUILD_CACHE => $this->folder->writeBuildCache(),
+            UpdateFolder::HOT_RELOAD => $this->folder->writeHotReload(),
             default => null,
         };
     }

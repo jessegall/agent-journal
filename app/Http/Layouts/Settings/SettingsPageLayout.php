@@ -39,13 +39,6 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 abstract class SettingsPageLayout extends PageObject implements Screen
 {
     /**
-     * The sections of the journal's own settings, in the order they show, by the name of their page's route.
-     *
-     * @var array<string, SettingGroup>
-     */
-    public const array JOURNAL_SECTIONS = ['settings' => SettingGroup::System];
-
-    /**
      * The sections that show what the journal is doing, in the order they show, by the name of their page's route.
      *
      * @var array<string, SettingGroup>
@@ -64,6 +57,9 @@ abstract class SettingsPageLayout extends PageObject implements Screen
 
     #[Hidden, FromContainer(DomainRegistry::class)]
     public DomainRegistry $domains;
+
+    #[Hidden, FromContainer(JournalSectionRegistry::class)]
+    public JournalSectionRegistry $journalSections;
 
     #[Computed]
     public string $title {
@@ -248,7 +244,7 @@ abstract class SettingsPageLayout extends PageObject implements Screen
      */
     private function sectionGroupsOf(): array
     {
-        $journalLinks = $this->sectionLinksOf(self::JOURNAL_SECTIONS);
+        $journalLinks = $this->sectionLinksOf($this->journalSections->all());
         $domainLinks = array_map($this->domainLinkOf(...), $this->domains->listedByTitle());
         $diagnosticLinks = $this->sectionLinksOf(self::DIAGNOSTIC_SECTIONS);
 

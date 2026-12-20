@@ -27,6 +27,11 @@ interface UpdateFolder
     public function writeBuildCache(): void;
 
     /**
+     * Writes whether the development stack restarts its services on each change of the code, as the setting says now.
+     */
+    public function writeHotReload(): void;
+
+    /**
      * The status the updater last wrote; before it wrote one, only the commit the installer wrote down.
      */
     public function status(): UpdateStatus;

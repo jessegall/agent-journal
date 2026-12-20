@@ -43,4 +43,17 @@ final class WriteUpdateSwitchTest extends EngineTestCase
 
         $this->assertSame('clear', trim((string) file_get_contents("{$folder}/build-cache")));
     }
+
+    public function test_switching_hot_reload_on_writes_it_for_the_development_stack(): void
+    {
+        $folder = sys_get_temp_dir().'/journal-updates-'.bin2hex(random_bytes(4));
+
+        config(['journal.updates.folder' => $folder]);
+
+        $this->actor();
+
+        $this->dispatch(new UpdateSettingCommand(UpdateFolder::HOT_RELOAD, true));
+
+        $this->assertSame('on', trim((string) file_get_contents("{$folder}/hot-reload")));
+    }
 }

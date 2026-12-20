@@ -17,7 +17,8 @@ use Override;
 
 /**
  * The folder the journal shares with the host updater (scripts/updater.sh): the journal writes whether it updates by
- * itself and requests an update there, and reads the status the updater writes.
+ * itself and whether the development stack reloads on each change, requests an update there, and reads the status the
+ * updater writes.
  */
 final readonly class UpdateFolder implements Contracts\UpdateFolder
 {
@@ -30,6 +31,11 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
      * The setting that says whether the updater clears Docker's build cache after each update.
      */
     public const string CLEAR_BUILD_CACHE = 'updates.clear_build_cache';
+
+    /**
+     * The setting that says whether the development stack restarts its services on each change of the code.
+     */
+    public const string HOT_RELOAD = 'developer.hot_reload';
 
     /**
      * The file the updater keeps what the last update printed in.
@@ -59,6 +65,15 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
     public function writeBuildCache(): void
     {
         $this->writeSwitch(self::CLEAR_BUILD_CACHE, 'build-cache', 'clear', 'keep');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function writeHotReload(): void
+    {
+        $this->writeSwitch(self::HOT_RELOAD, 'hot-reload', 'on', 'off');
     }
 
     /**
