@@ -1,6 +1,7 @@
 # Code style
 
-`composer lint` writes most of this for you. What it cannot decide:
+`composer lint` runs Pint, and nothing else. The architecture rules find the rest and name the tool that fixes it. What
+neither can decide:
 
 ## A call reads as a sentence of named values
 

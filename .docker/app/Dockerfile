@@ -35,11 +35,6 @@ FROM dunglas/frankenphp:1-php8.6 AS php
 
 RUN install-php-extensions pcntl pdo_pgsql intl zip bcmath opcache mbstring
 
-# Every journal worker runs PHP's console, which compiles its code into its own memory unless opcache is on for it
-COPY .docker/app/php/opcache.ini $PHP_INI_DIR/conf.d/journal-opcache.ini
-COPY .docker/app/php/requests.ini $PHP_INI_DIR/conf.d/journal-requests.ini
-RUN mkdir -p /tmp/opcache && chmod 1777 /tmp/opcache
-
 # git for the tests that build temporary repositories, jq for the tests of the scripts that read JSON
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
     rm -f /etc/apt/apt.conf.d/docker-clean && apt-get update && apt-get install -y --no-install-recommends git jq
@@ -53,6 +48,11 @@ RUN git init -q /tmp/phpredis && cd /tmp/phpredis \
     && docker-php-ext-enable redis && rm -rf /tmp/phpredis
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+# Every journal worker runs PHP's console, which compiles its code into its own memory unless opcache is on for it
+COPY .docker/app/php/opcache.ini $PHP_INI_DIR/conf.d/journal-opcache.ini
+COPY .docker/app/php/requests.ini $PHP_INI_DIR/conf.d/journal-requests.ini
+RUN mkdir -p /tmp/opcache && chmod 1777 /tmp/opcache
 
 WORKDIR /app
 

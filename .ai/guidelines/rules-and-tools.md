@@ -5,6 +5,8 @@ do and which tool does it, so the other guidelines do not repeat it.
 
 ## Working with them
 
+- A refactoring tool runs only when a rule found something, and then only the tool that rule names. No script, check or
+  routine runs one by default.
 - `composer test:affected` judges the changed files. Every finding is fixed at its source, in the same piece of work, also one that
   was there before. Never loosen a rule to get past it. When a rule refuses a shape we agreed on, change the rule to fit the shape.
 - A rename, a move and any change that repeats across files goes through `php tools/refactor <tool> ... [--apply]`. Never by hand, with

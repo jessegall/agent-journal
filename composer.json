@@ -132,44 +132,8 @@
         "pint": [
             "@lint"
         ],
-        "lint": [
-            "@php tools/refactor relation-api --apply",
-            "@php tools/refactor typed-constants --in=app,domain,tests,tools --apply",
-            "@php tools/refactor ternary-returns --in=app,domain,tools --apply",
-            "@php tools/refactor attribute-order --in=app,domain --apply",
-            "@php tools/refactor standalone-attributes --in=app,domain --apply",
-            "@php tools/refactor array-lines --in=app,domain,tools --apply",
-            "@php tools/refactor returned-calls --in=app,domain,tests,tools --apply",
-            "@php tools/refactor model-sections --in=app,domain --apply",
-            "@php tools/refactor section-dividers --apply",
-            "@php tools/refactor doc-blocks --apply",
-            "@php tools/refactor statement-spacing --in=app,domain,tests,tools --apply",
-            "pint --parallel",
-            "@php tools/refactor constant-names --apply",
-            "@php tools/refactor component-sections --apply",
-            "@php tools/refactor language-files --apply",
-            "@php tools/refactor frontend-texts --apply",
-            "@php tools/refactor guideline-code --apply"
-        ],
-        "lint:check": [
-            "@php tools/refactor relation-api --check",
-            "pint --parallel --test",
-            "@php tools/refactor typed-constants --in=app,domain,tests,tools --check",
-            "@php tools/refactor ternary-returns --in=app,domain,tools --check",
-            "@php tools/refactor attribute-order --in=app,domain --check",
-            "@php tools/refactor standalone-attributes --in=app,domain --check",
-            "@php tools/refactor array-lines --in=app,domain,tools --check",
-            "@php tools/refactor returned-calls --in=app,domain,tests,tools --check",
-            "@php tools/refactor model-sections --in=app,domain --check",
-            "@php tools/refactor section-dividers --check",
-            "@php tools/refactor doc-blocks --check",
-            "@php tools/refactor statement-spacing --in=app,domain,tests,tools --check",
-            "@php tools/refactor constant-names --check",
-            "@php tools/refactor component-sections --check",
-            "@php tools/refactor language-files --check",
-            "@php tools/refactor frontend-texts --check",
-            "@php tools/refactor guideline-code --check"
-        ],
+        "lint": "pint --parallel",
+        "lint:check": "pint --parallel --test",
         "ci:check": [
             "Composer\\Config::disableProcessTimeout",
             "@types:generate",
@@ -186,7 +150,6 @@
         "models:docs": [
             "@php tools/model-docs/write",
             "@php -r \"is_file('_ide_helper_models.php') && unlink('_ide_helper_models.php');\"",
-            "@php -d memory_limit=1G tools/refactor scope-stubs --apply",
             "pint --dirty --format agent"
         ],
         "ide:helpers": [
