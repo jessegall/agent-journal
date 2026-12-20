@@ -6,7 +6,7 @@ namespace Domain\Core\Agents\Tests\Commands;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
-use App\Drivers\Codex\ExecDriver;
+use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Exceptions\DriverSettingRefused;
 use App\Engine\Drivers\Enums\ToolType;
@@ -59,7 +59,7 @@ final class SwitchAgentAccountTest extends EngineTestCase
         $this->assertDatabaseHas('agents', [
             'id' => $agent->id,
             'account_id' => $accountId,
-            'driver' => ExecDriver::key(),
+            'driver' => AppServerDriver::key(),
             'model' => 'gpt-6-luna',
         ]);
 
@@ -122,7 +122,7 @@ final class SwitchAgentAccountTest extends EngineTestCase
         $this->assertDatabaseHas('agents', [
             'id' => $agent->id,
             'account_id' => $accountId,
-            'driver' => ExecDriver::key(),
+            'driver' => AppServerDriver::key(),
         ]);
     }
 
@@ -172,7 +172,7 @@ final class SwitchAgentAccountTest extends EngineTestCase
         $this->travel(1)->minutes();
 
         $this->asActor($agent, fn () => $inboxes->send($inbox->id, self::COLOUR));
-        $this->recordSession($agent, ExecDriver::class, 'codex-1', None::create());
+        $this->recordSession($agent, AppServerDriver::class, 'codex-1', None::create());
 
         $this->assertStringNotContainsString(self::COLOUR, $this->startOf($agent));
 
