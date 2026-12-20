@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import ToolButton from "@components/button/ToolButton.vue";
 import ChatAgentBar from "../display/ChatAgentBar.vue";
 import ChatAgentMenu from "../display/ChatAgentMenu.vue";
 import type { ChatShowPage } from "@generated/types/chat";
 
 /**
- * The line under a chat's composer: what its agent runs on and does, and the agent's menu at the end.
+ * The line under a chat's composer: what its agent does, the project it works in and the agent's menu at the end.
  */
 
 // ----------[ Setup ]----------
@@ -21,8 +22,17 @@ defineProps<{
         <template v-if="bar">
             <ChatAgentBar :bar="bar" :activity="activity" />
         </template>
+        <template v-if="bar?.location">
+            <ToolButton
+                icon="folder"
+                :label="bar.location.label"
+                :href="bar.location.href"
+                class="ml-auto"
+                data-chat-toolbar-place
+            />
+        </template>
         <template v-if="menu">
-            <span class="ml-auto flex flex-none" data-chat-agent-menu>
+            <span class="flex flex-none" :class="{ 'ml-auto': !bar?.location }" data-chat-agent-menu>
                 <ChatAgentMenu :menu="menu" />
             </span>
         </template>

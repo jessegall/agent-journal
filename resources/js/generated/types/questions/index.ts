@@ -1,5 +1,5 @@
 import { PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListPageItemData } from '../core';
-import { RecordCardStatus, RecordCardValueData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, ChatAgentTextData, MarkDialogData, ChatDockData, ChatAgentMenuData, ChatConversationData } from '../chat';
+import { RecordCardStatus, RecordCardValueData, ChatChoicesData, ChatLayoutData, ChatAgentBarData, ChatEntryListData, ChatAgentActivityData, ChatAgentTextData, MarkDialogData, ChatDockData, ChatAgentMenuData, ChatConversationData } from '../chat';
 export type AnswerQuestionData = {
 readonly answer: string,
 };
@@ -102,6 +102,7 @@ hasTopBar: boolean,
 export type QuestionStatus = 'open' | 'answered' | 'withdrawn';
 export type QuestionsChatPage = {
 items: ListPageItemData[],
+chatChoices?: ChatChoicesData,
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,

@@ -36,7 +36,7 @@ const chosenProjectValue = ref<string | null>(props.form.defaultProject);
 const isPickingProject = ref(props.form.defaultProject === null);
 
 const values = useForm({
-    label: "",
+    label: props.form.defaultName ?? "",
     profile: props.form.defaultProfile ?? "",
     project: props.form.defaultProject ?? "",
     folder: "",

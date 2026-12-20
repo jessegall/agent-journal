@@ -25,6 +25,7 @@ use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Enums\RestingStatus;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Support\ChatAgentReader;
+use Domain\Chat\Support\ProjectChoiceReader;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\AgentStatus;
@@ -48,6 +49,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         private ChatAgentReader $chatAgents,
         private AgentsApi $agents,
         private DomainRegistry $domains,
+        private ProjectChoiceReader $projectChoices,
     ) {}
 
     /**
@@ -102,6 +104,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
             ->waitingFor($agentStatus->flatMap($this->waitingForOf(...)))
             ->stoppingLabel(__('chat.agent_bar.stopping_label'))
             ->isOffline($status->is(RestingStatus::Offline))
+            ->location($foundAgent->flatMap(fn (AgentContract $agent): Option => $this->projectChoices->locationOf($agent->actorId)))
             ->build();
     }
 

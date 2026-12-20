@@ -1,15 +1,19 @@
 <script setup lang="ts">
-import ChatToolbar from "../components/layout/ChatToolbar.vue";
 import NoticeBar from "@components/feedback/NoticeBar.vue";
+import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import { router, useForm } from "@inertiajs/vue3";
 import PagePanelLayout from "@layouts/PagePanelLayout.vue";
+import { ref } from "vue";
+import ChatChoices from "../components/layout/ChatChoices.vue";
+import ChatPanelButton from "../components/layout/ChatPanelButton.vue";
 import ChatTabs from "../components/layout/ChatTabs.vue";
+import { useChatChoicesShortcut } from "../composables/useChatChoicesShortcut";
 import type { ChatLayoutData } from "@generated/types/chat";
 
 /**
- * The chat page's frame as the design draws it: a 38 px bar with a strip of the viewer's chats, each with its agent's
- * mark, state and unread count, and the way to every chat; the conversation in the reading width, with the chat's child
- * pages in the panel beside it. The page fills both.
+ * The chat page's frame as the design draws it: one 44 px header with the chats you have open, the button for the panel
+ * and the chat's menu; the conversation in the reading width, with the chat's child pages in the panel beside it. The
+ * list of chats opens from the open chat's tab.
  */
 
 // ----------[ Setup ]----------
@@ -18,7 +22,30 @@ const props = defineProps<{
     layout: ChatLayoutData;
 }>();
 
+// ----------[ State ]----------
+
+const isChoicesOpen = ref(false);
+const choicesAnchor = ref<HTMLElement | null>(null);
+
+// ----------[ Lifecycle ]----------
+
+useChatChoicesShortcut(openChoicesFromKeyboard);
+
 // ----------[ Methods ]----------
+
+function openChoices(anchor: HTMLElement): void {
+    choicesAnchor.value = anchor;
+    isChoicesOpen.value = !isChoicesOpen.value;
+}
+
+function openChoicesFromKeyboard(): void {
+    const tab = document.querySelector<HTMLElement>(`[data-chat-tab="${props.layout.currentKey}"]`);
+
+    if (tab !== null) {
+        choicesAnchor.value = tab;
+        isChoicesOpen.value = true;
+    }
+}
 
 function closeTab(key: string): void {
     const tabs = props.layout.tabs;
@@ -59,29 +86,32 @@ function moveTab(key: string, before: string | null): void {
 
 <template>
     <div class="flex h-full min-h-0 flex-col" data-chat-page>
-        <div
-            role="region"
-            :aria-label="layout.tabsLabel"
-            class="flex h-[38px] flex-none items-center gap-1 border-b border-border pr-3 text-body"
-            data-chat-bar
-        >
-            <div class="flex h-full w-full min-w-0 items-stretch" data-chat-tabs>
-                <ChatTabs :layout="layout" @close-tab="closeTab" @move-tab="moveTab" />
-            </div>
-        </div>
-        <ChatToolbar
-            :toolbar="layout.toolbar"
-            :open-key="layout.panel.openKey ?? null"
-            :close-href="layout.panel.closeHref"
-        />
-        <template v-if="layout.offlineNotice">
-            <NoticeBar :text="layout.offlineNotice" />
-        </template>
         <PagePanelLayout :panel="layout.panel">
+            <header
+                role="region"
+                :aria-label="layout.tabsLabel"
+                class="flex h-11 flex-none items-center gap-1 border-b border-line px-2 text-body"
+                data-chat-bar
+            >
+                <ChatTabs :layout="layout" @close-tab="closeTab" @move-tab="moveTab" @open-choices="openChoices" />
+                <ChatPanelButton :panel="layout.panel" />
+                <template v-if="layout.contextMenu">
+                    <ItemMenuButton
+                        round
+                        :mark="layout.contextMenu.mark"
+                        :subject="layout.menuSubject"
+                        data-chat-toolbar-menu
+                    />
+                </template>
+            </header>
+            <template v-if="layout.offlineNotice">
+                <NoticeBar :text="layout.offlineNotice" />
+            </template>
             <div class="@container relative mx-auto flex min-h-0 w-full max-w-190 flex-1 flex-col">
                 <slot />
             </div>
             <template #panel><slot name="panel" /></template>
         </PagePanelLayout>
+        <ChatChoices v-model:open="isChoicesOpen" :anchor="choicesAnchor" :current-key="layout.currentKey" />
     </div>
 </template>

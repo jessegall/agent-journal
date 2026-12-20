@@ -98,22 +98,22 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('agentBar.isWorking', false));
     }
 
-    public function test_the_toolbar_offers_the_chats_panels_and_its_own_menu_and_no_project_without_an_agent(): void
+    public function test_the_header_offers_the_chats_menu_and_panels_and_no_project_without_an_agent(): void
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where(
-                'layout.toolbar.panels.0.href',
+                'layout.panel.tabs.0.href',
                 fn (string $href): bool => str_starts_with($href, route('chats.show', $chat->id)),
             )
-            ->where('layout.toolbar.contextMenu.mark', str_ends_with(?, $chat->id))
-            ->where('layout.toolbar.panels', fn ($panels): bool => collect($panels)->pluck('key')->intersect([
+            ->where('layout.contextMenu.mark', str_ends_with(?, $chat->id))
+            ->where('layout.panel.tabs', fn ($panels): bool => collect($panels)->pluck('key')->intersect([
                 'activity',
                 'terminal',
-            ])->isEmpty())
-            ->where('layout.toolbar.location', null)
+            ])->count() === 2)
+            ->where('agentBar.location', null)
             ->where('hasTopBar', false));
     }
 
@@ -548,7 +548,7 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('layout.tabs.1.key', $second->id)
             ->where('layout.tabs.2.key', $third->id)
             ->has('layout.panel.tabs', $this->panelTabCount())
-            ->where('layout.newChatHref', route('chats.new')));
+            ->where('layout.tabs.1.openedRank', 0));
 
         $this->travel(1)->seconds();
 
@@ -587,7 +587,7 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('layout.tabs.2.key', $second->id));
     }
 
-    public function test_an_opened_thirteenth_chat_has_a_tab_that_stays(): void
+    public function test_every_open_chat_has_a_tab_however_many_are_open(): void
     {
         $viewer = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
@@ -601,7 +601,7 @@ final class ChatShowPageTest extends EngineTestCase
         }
 
         $this->get("/chats/{$oldest->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('layout.tabs', 12)
+            ->has('layout.tabs', 13)
             ->where('layout.tabs.0.key', $oldest->id));
 
         $this->travel(1)->seconds();
@@ -609,9 +609,9 @@ final class ChatShowPageTest extends EngineTestCase
         $this->post("/chats/{$oldest->id}/open");
 
         $this->get("/chats/{$newest->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('layout.tabs', 12)
+            ->has('layout.tabs', 13)
             ->where('layout.tabs.0.key', $oldest->id)
-            ->where('layout.tabs.11.key', $newest->id));
+            ->where('layout.tabs.12.key', $newest->id));
     }
 
     public function test_a_closed_chat_that_is_opened_has_its_tab(): void
@@ -798,7 +798,7 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('layout.panel.tabs.0.href', route('chats.activity', ['inbox' => $chat->id])));
     }
 
-    public function test_a_chat_with_an_agent_offers_its_panels_in_the_page_menu_and_heads_the_open_one_by_its_name(): void
+    public function test_a_chat_with_an_agent_offers_its_panels_as_tabs_and_in_the_page_menu(): void
     {
         $chat = $this->chatWithAgentOn(StreamJsonDriver::class)['chat'];
         $activityHref = route('chats.activity', ['inbox' => $chat]);
@@ -809,7 +809,7 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('agentMenu.agent.name', 'Ada')
             ->where('agentMenu.label', __('chat.agent_bar.menu_label'))
             ->missing('agentMenu.panels')
-            ->has('layout.panel.tabs', 0)
+            ->has('layout.panel.tabs', $this->panelTabCount())
             ->missing('layout.panel.heading'));
 
         $this->get(
@@ -825,7 +825,7 @@ final class ChatShowPageTest extends EngineTestCase
         $this->get($activityHref)->assertInertia(fn (AssertableInertia $page) => $page
             ->where('layout.panel.openKey', ChatActivityPage::key())
             ->where('layout.panel.heading', ChatActivityPage::label())
-            ->has('layout.panel.tabs', 0));
+            ->has('layout.panel.tabs', $this->panelTabCount()));
     }
 
     public function test_a_chat_without_an_agent_keeps_its_panels_as_tabs_and_has_no_agents_menu(): void

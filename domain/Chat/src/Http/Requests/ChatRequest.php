@@ -24,6 +24,11 @@ final class ChatRequest extends RecordRequest
     use ParsesOptionalInput;
 
     /**
+     * The find field.
+     */
+    private const string FIND_FIELD = 'find';
+
+    /**
      * The after field.
      */
     private const string AFTER_FIELD = 'after';
@@ -70,6 +75,16 @@ final class ChatRequest extends RecordRequest
     }
 
     /**
+     * The words the list of chats searches for; none while nothing was typed.
+     *
+     * @return Option<string>
+     */
+    public function findWords(): Option
+    {
+        return $this->optionalString(self::FIND_FIELD);
+    }
+
+    /**
      * The chat whose tab comes before a moved tab; none for the first place.
      *
      * @return Option<string>
@@ -97,6 +112,7 @@ final class ChatRequest extends RecordRequest
     {
         return [
             ChatEntryListData::PAGE_NAME => ['nullable', 'regex:'.ChatEntryCursor::PATTERN],
+            self::FIND_FIELD => ['nullable', 'string', 'max:120'],
             self::AFTER_FIELD => ['nullable', 'ulid'],
             self::BEFORE_FIELD => ['nullable', 'ulid'],
         ];

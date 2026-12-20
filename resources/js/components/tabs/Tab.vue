@@ -9,16 +9,17 @@ import { tabsKey } from "@components/display/tabs";
 import { translate } from "@shared/translate";
 
 /**
- * One tab of a Tabs list: a long label ellipsized, the chosen tab underlined and the only tab stop; a closable tab
- * closes on its button, Delete, Backspace or a middle click. A page tab is a prefetched Link; a tab of the same record
- * selects only the props its page sends.
+ * One tab of a Tabs list: a long label ellipsized, the chosen tab underlined, closable by its button or Delete. A pill
+ * tab is rounded with a background when chosen; alone it is a heading, and compact it shows its label only when chosen.
  */
 
 // ----------[ Setup ]----------
 
 const props = defineProps<{
     id?: string;
-    strip?: boolean;
+    pill?: boolean;
+    alone?: boolean;
+    compact?: boolean;
     value: string;
     label: string;
     icon?: IconName;
@@ -39,13 +40,31 @@ const group = inject(tabsKey);
 
 // ----------[ Computed ]----------
 
-const stripLook = computed(() => {
-    const state =
-        group?.active.value === props.value
-            ? "bg-bg text-text shadow-[inset_0_-2px_0_var(--brand)]"
-            : "text-text-2 hover:bg-hover";
+const isChosen = computed(() => group?.active.value === props.value);
 
-    return ["max-w-[220px] shrink-0 items-stretch border-r border-line text-small", state];
+const pillLook = computed(() => {
+    const state = isChosen.value && !props.alone ? "bg-sel text-text" : "text-text-2 hover:bg-hover hover:text-text";
+    const chosen = isChosen.value && props.alone ? "text-text" : "";
+
+    const shape = props.compact ? "rounded-full" : "rounded-lg";
+
+    return ["relative h-7 shrink-0 items-center text-field whitespace-nowrap transition-colors", shape, state, chosen];
+});
+
+const pillButtonClass = computed(() => [
+    "flex h-7 min-w-0 cursor-pointer items-center gap-2 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
+    props.compact ? "min-w-7 justify-center gap-1.5 rounded-full px-[9px]" : "rounded-lg px-2.5",
+    isChosen.value && !props.alone ? "max-w-[250px] font-medium" : "max-w-44",
+    isChosen.value && props.alone ? "max-w-[250px] text-body font-semibold" : "",
+    isChosen.value && props.closable ? "pr-1" : "",
+]);
+
+const pillCloseClass = computed(() => {
+    if (isChosen.value) {
+        return "flex h-7 items-center pr-1";
+    }
+
+    return "absolute top-0 right-0 flex h-7 w-[34px] items-center justify-end bg-linear-to-r from-transparent to-hover to-30% pr-[7px] opacity-0 group-focus-within/tab:opacity-100 group-hover/tab:opacity-100";
 });
 
 const look = computed(() => {
@@ -70,14 +89,7 @@ const buttonClass = computed(() => {
         ];
     }
 
-    if (!props.strip) {
-        return undefined;
-    }
-
-    return [
-        "flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 self-stretch pl-2.5 whitespace-nowrap",
-        props.closable ? "" : "pr-2.5",
-    ];
+    return props.pill ? pillButtonClass.value : undefined;
 });
 
 const linkOptions = computed(() =>
@@ -159,7 +171,7 @@ function middleClick(event: MouseEvent): void {
 <template>
     <div
         class="group/tab inline-flex"
-        :class="strip ? stripLook : 'items-center'"
+        :class="pill ? pillLook : 'items-center'"
         :data-tab-key="value"
         :draggable="group?.isReorderable.value ? 'true' : undefined"
         @dragstart="startDrag"
@@ -175,6 +187,8 @@ function middleClick(event: MouseEvent): void {
             :aria-selected="group?.active.value === value"
             :aria-controls="bare ? undefined : group?.panelId(value)"
             :tabindex="group?.active.value === value ? 0 : -1"
+            :aria-label="compact ? label : undefined"
+            :title="compact ? label : undefined"
             :class="buttonClass"
             @click="group?.select(value)"
             @auxclick="middleClick"
@@ -184,7 +198,9 @@ function middleClick(event: MouseEvent): void {
                 <template v-if="icon">
                     <Icon :name="icon" size="sm" />
                 </template>
-                <span class="min-w-0 truncate">{{ label }}</span>
+                <template v-if="!compact || isChosen">
+                    <span class="min-w-0 truncate">{{ label }}</span>
+                </template>
                 <template v-if="typeof count === 'number'">
                     <TabCount :count="count" />
                 </template>
@@ -192,12 +208,13 @@ function middleClick(event: MouseEvent): void {
         </component>
         <template v-if="closable">
             <span
-                :class="[
-                    group?.active.value === value
-                        ? 'opacity-100'
-                        : 'opacity-0 group-focus-within/tab:opacity-100 group-hover/tab:opacity-100',
-                    strip ? 'flex items-center pr-2.5 pl-1.5' : '',
-                ]"
+                :class="
+                    pill
+                        ? pillCloseClass
+                        : isChosen
+                          ? 'opacity-100'
+                          : 'opacity-0 group-focus-within/tab:opacity-100 group-hover/tab:opacity-100'
+                "
                 @click.stop
             >
                 <slot name="close" :close="() => group?.close(value)">

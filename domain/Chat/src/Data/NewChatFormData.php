@@ -27,6 +27,7 @@ final class NewChatFormData extends JournalData
      * @param  string  $profileLabel
      * @param  string  $noProfileLabel
      * @param  list<NewChatProfileData>  $profiles
+     * @param  Option<string>  $defaultName  the name the address gave, which the name field starts with
      * @param  Option<string>  $defaultProfile  the profile chosen at first; none without the shipped default
      * @param  string  $projectLabel
      * @param  string  $noProjectLabel
@@ -60,6 +61,7 @@ final class NewChatFormData extends JournalData
         public readonly string $noProfileLabel,
         #[DataCollectionOf(NewChatProfileData::class)]
         public readonly array $profiles,
+        public readonly Option $defaultName,
         public readonly Option $defaultProfile,
         public readonly string $projectLabel,
         public readonly string $noProjectLabel,

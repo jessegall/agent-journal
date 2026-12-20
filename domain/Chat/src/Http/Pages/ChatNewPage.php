@@ -212,6 +212,7 @@ final class ChatNewPage extends PageObject implements Screen
             ->profileLabel(__('chat.pages.new.form_of.profile_label'))
             ->noProfileLabel(__('chat.pages.new.form_of.no_profile_label'))
             ->profiles($offered->values()->all())
+            ->defaultName($this->request->requestedName())
             ->defaultProfile($defaultProfile)
             ->projectLabel(__('chat.pages.new.form_of.project_label'))
             ->noProjectLabel(__('chat.pages.new.form_of.no_project_label'))

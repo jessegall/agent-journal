@@ -29,6 +29,8 @@ const layout: ChatLayoutData = {
             closeUrl: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA/close",
             moveUrl: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA/move",
             count: 0,
+            isWaiting: false,
+            openedRank: 0,
             agent: null,
         },
     ],
@@ -38,14 +40,7 @@ const layout: ChatLayoutData = {
     panel: {
         key: "chat",
         label: "Beside the chat",
-        tabs: [],
-        closeLabel: "Close the panel",
-        widthLabel: "Resize the panel",
-        menu: null,
-    },
-    toolbar: {
-        label: "This chat",
-        panels: [
+        tabs: [
             {
                 key: "activity",
                 label: "Activity",
@@ -54,16 +49,16 @@ const layout: ChatLayoutData = {
             },
             { key: "terminal", label: "Terminal", icon: "term", href: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA/terminal" },
         ],
-        location: { label: "Shop", href: "/projects/01JBBBBBBBBBBBBBBBBBBBBBBB" },
-        contextMenu: null,
-        menuSubject: "this chat",
+        closeLabel: "Close the panel",
+        widthLabel: "Resize the panel",
+        menu: null,
     },
+    contextMenu: { mark: "chat.chat/01JAAAAAAAAAAAAAAAAAAAAAAA" },
+    menuSubject: "this chat",
     openPanel: null,
     inputLabel: "Input",
     outputLabel: "Output",
     noOutputText: "No output yet.",
-    newChatLabel: "New chat",
-    newChatHref: "/chats/new",
     offlineNotice: null,
 };
 
@@ -75,13 +70,16 @@ describe("ChatPageLayout", () => {
         post.mockClear();
     });
 
-    it("draws the chat alone, its tab band offering no panel and only New chat at its end", () => {
+    it("draws one header with the chat's name, the panel button and the chat's menu", () => {
         const page = mount(menuHosted(ChatPageLayout), { props: { layout }, slots });
 
-        expect(page.text()).toContain("Talk");
+        expect(page.get("[data-chat-bar]").text()).toContain("Talk");
         expect(page.find("[data-page-panel]").exists()).toBe(false);
-        expect(page.find("[data-new-chat]").exists()).toBe(true);
-        expect(page.find("[data-all-chats]").exists()).toBe(false);
+        expect(page.find("[data-new-chat]").exists()).toBe(false);
+        expect(page.find("[data-chat-toolbar-menu]").exists()).toBe(true);
+        expect(page.get("[data-chat-panel-button]").attributes("href")).toBe(
+            "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA/activity",
+        );
     });
 
     function tabsOf(keys: string[], currentKey: string): ChatLayoutData {
@@ -103,23 +101,15 @@ describe("ChatPageLayout", () => {
         await page.find(`[data-tab-key="${key}"] button`).trigger("click");
     }
 
-    it("offers each panel from the toolbar, pressed and closing it while it is open, and the agent's project", () => {
-        const closed = mount(menuHosted(ChatPageLayout), { props: { layout }, slots });
+    it("leaves out the panel button while a panel is open", () => {
         const openLayout = {
             ...layout,
             panel: { ...layout.panel, openKey: "terminal", closeHref: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA" },
         };
         const open = mount(menuHosted(ChatPageLayout), { props: { layout: openLayout }, slots });
-        const terminal = open.get('[data-chat-toolbar-panel="terminal"]');
 
-        expect(closed.get('[data-chat-toolbar-panel="terminal"]').attributes("href")).toBe(
-            "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA/terminal",
-        );
-        expect(terminal.attributes("aria-pressed")).toBe("true");
-        expect(terminal.attributes("aria-label")).toBe("Terminal");
-        expect(terminal.text()).toBe("");
-        expect(terminal.attributes("href")).toBe("/chats/01JAAAAAAAAAAAAAAAAAAAAAAA");
-        expect(open.get("[data-chat-toolbar-place]").text()).toBe("Shop");
+        expect(open.find("[data-chat-panel-button]").exists()).toBe(false);
+        expect(open.get("[data-page-panel-tabs]").text()).toContain("Terminal");
     });
 
     it("shows the offline notice across the page only while the chat has one", () => {
@@ -130,7 +120,7 @@ describe("ChatPageLayout", () => {
         const online = mount(menuHosted(ChatPageLayout), { props: { layout }, slots });
 
         expect(offline.find("[data-notice-bar]").text()).toBe("Offline");
-        expect(offline.html().indexOf("data-chat-toolbar")).toBeLessThan(offline.html().indexOf("data-notice-bar"));
+        expect(offline.html().indexOf("data-chat-bar")).toBeLessThan(offline.html().indexOf("data-notice-bar"));
         expect(online.find("[data-notice-bar]").exists()).toBe(false);
     });
 

@@ -110,6 +110,17 @@ final class NewChatFormDataBuilding extends ValueBuilding
     }
 
     /**
+     * The builder with the default name set.
+     *
+     * @param  Option<string>|string  $defaultName
+     * @return self
+     */
+    public function defaultName(mixed $defaultName): self
+    {
+        return $this->with('defaultName', $defaultName);
+    }
+
+    /**
      * The builder with the default profile set.
      *
      * @param  Option<string>|string  $defaultProfile

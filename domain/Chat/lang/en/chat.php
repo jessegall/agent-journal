@@ -167,6 +167,16 @@ return [
 
     'frontend.dialog.mark.close' => 'Close',
     'frontend.dialog.mark.reading' => 'Loading',
+    'frontend.layout.chat_choices.all_chats' => 'All chats',
+    'frontend.layout.chat_choices.find' => 'Find a chat',
+    'frontend.layout.chat_choices.label' => 'Chats',
+    'frontend.layout.chat_choices.new_chat' => 'New chat',
+    'frontend.layout.chat_choices.new_chat_named' => 'New chat “:words”',
+    'frontend.layout.chat_choices.none' => 'No chat has this name.',
+    'frontend.composables.use_chat_choices_shortcut.find_a_chat' => 'Find or open a chat',
+    'frontend.layout.chat_panel_button.open' => 'Open :panel',
+    'frontend.layout.chat_tabs_more.label' => '{1} :count more chat|[2,*] :count more chats',
+    'frontend.layout.chat_tabs_more.needs_you' => 'One of them needs you',
     'frontend.display.activity_panel.one_line_each' => 'One line each',
     'frontend.display.activity_panel.show' => 'Show',
     'frontend.display.activity_panel.with_input_and_output' => 'With input and output',
@@ -223,7 +233,6 @@ return [
     // ----------[ Layout Of ]----------
 
     'layout_of.input_label' => 'Input',
-    'layout_of.new_chat_label' => 'New chat',
     'layout_of.no_output_text' => 'No output yet.',
     'layout_of.offline_notice' => 'This chat\'s terminal is offline. Run journal in the project\'s folder to reconnect.',
     'layout_of.output_label' => 'Output',
@@ -374,8 +383,14 @@ return [
 
     // ----------[ Toolbar ]----------
 
-    'toolbar.label' => 'This chat',
     'toolbar.menu_subject' => 'this chat',
+
+    // ----------[ Choices ]----------
+
+    'choices.found' => 'Chats',
+    'choices.needs_you' => 'Needs you',
+    'choices.open' => 'Open chats',
+    'choices.recent' => 'Recent',
 
     // ----------[ Chat Actions ]----------
 

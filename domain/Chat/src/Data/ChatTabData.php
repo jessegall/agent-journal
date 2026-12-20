@@ -12,7 +12,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One chat in the chat page's tabs: its inbox, its name, its address, how many of its messages the viewer has not read,
- * and its agent's mark and state.
+ * whether it waits for the viewer, how recently the viewer opened it, and its agent's mark and state.
  */
 #[TypeScript]
 final class ChatTabData extends JournalData
@@ -24,6 +24,8 @@ final class ChatTabData extends JournalData
      * @param  string  $closeUrl
      * @param  string  $moveUrl
      * @param  int  $count  the messages the viewer has not read
+     * @param  bool  $isWaiting  whether a card docked in the chat waits for the viewer
+     * @param  int  $openedRank  0 for the chat the viewer opened last, 1 for the one before it, and so on
      * @param  Option<ChatAgentMarkData>  $agent  the chat's agent; none for a chat without one
      */
     public function __construct(
@@ -34,6 +36,8 @@ final class ChatTabData extends JournalData
         public readonly string $closeUrl,
         public readonly string $moveUrl,
         public readonly int $count,
+        public readonly bool $isWaiting,
+        public readonly int $openedRank,
         public readonly Option $agent,
     ) {}
 
@@ -44,10 +48,17 @@ final class ChatTabData extends JournalData
      * @param  InboxContract  $inbox
      * @param  Option<ChatAgentMarkData>  $agent
      * @param  bool  $isOpen
+     * @param  bool  $isWaiting
+     * @param  int  $openedRank
      * @return self
      */
-    public static function ofInbox(InboxContract $inbox, Option $agent, bool $isOpen): self
-    {
+    public static function ofInbox(
+        InboxContract $inbox,
+        Option $agent,
+        bool $isOpen,
+        bool $isWaiting,
+        int $openedRank,
+    ): self {
         $unreadCount = $isOpen ? 0 : $inbox->unreadCount();
 
         return new self(
@@ -57,6 +68,8 @@ final class ChatTabData extends JournalData
             route('chats.close', $inbox->id),
             route('chats.move', $inbox->id),
             $unreadCount,
+            $isWaiting,
+            $openedRank,
             $agent,
         );
     }

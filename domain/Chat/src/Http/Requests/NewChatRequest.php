@@ -16,6 +16,11 @@ final class NewChatRequest extends FormRequest
     use ParsesOptionalInput;
 
     /**
+     * The name.
+     */
+    private const string NAME = 'name';
+
+    /**
      * The project.
      */
     private const string PROJECT = 'project';
@@ -33,6 +38,16 @@ final class NewChatRequest extends FormRequest
     public function requestedProject(): Option
     {
         return $this->optionalString(self::PROJECT);
+    }
+
+    /**
+     * The name the address gives the chat; none when it gives none.
+     *
+     * @return Option<string>
+     */
+    public function requestedName(): Option
+    {
+        return $this->optionalString(self::NAME);
     }
 
     /**

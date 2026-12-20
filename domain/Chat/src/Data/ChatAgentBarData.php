@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Casts\OptionCast;
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use Domain\Chat\Data\Builders\ChatAgentBarDataBuilder;
+use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -31,6 +33,7 @@ final class ChatAgentBarData extends JournalData
      * @param  Option<string>  $waitingFor  what the agent says it waits for; none while it waits for nothing
      * @param  string  $stoppingLabel
      * @param  bool  $isOffline
+     * @param  Option<ProjectLocationData>  $location  the project the agent works in; none while it works in none
      */
     public function __construct(
         public readonly bool $isWorking,
@@ -43,5 +46,7 @@ final class ChatAgentBarData extends JournalData
         public readonly Option $waitingFor,
         public readonly string $stoppingLabel,
         public readonly bool $isOffline,
+        #[WithCastAndTransformer(OptionCast::class, ProjectLocationData::class)]
+        public readonly Option $location,
     ) {}
 }

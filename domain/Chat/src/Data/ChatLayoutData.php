@@ -8,6 +8,8 @@ use App\Casts\OptionCast;
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
+use App\Http\Menus\Contracts\Contextual;
+use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Screens\Data\PagePanelData;
 use Domain\Chat\Data\Builders\ChatLayoutDataBuilder;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -17,11 +19,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * What the chat page shows around the conversation: its tabs, the way to every chat and to a new one, the composer's
- * texts, the toolbar of the open chat, the panels and the menu of its agent.
+ * texts, the open chat's menu, the panels and the menu of its agent.
  */
 #[Buildable]
 #[TypeScript]
-final class ChatLayoutData extends JournalData
+final class ChatLayoutData extends JournalData implements Contextual
 {
     use ChatLayoutDataBuilder;
 
@@ -32,13 +34,12 @@ final class ChatLayoutData extends JournalData
      * @param  string  $tabsLabel
      * @param  string  $listHref
      * @param  PagePanelData  $panel
-     * @param  ChatToolbarData  $toolbar
+     * @param  Option<MenuReferenceData>  $contextMenu  the chat's own menu, such as Rename and Delete
+     * @param  string  $menuSubject
      * @param  Option<ChatPanelData>  $openPanel
      * @param  string  $inputLabel
      * @param  string  $outputLabel
      * @param  string  $noOutputText
-     * @param  string  $newChatLabel
-     * @param  string  $newChatHref
      * @param  Option<string>  $offlineNotice  what the chat says while its agent cannot be reached; none while it can
      */
     public function __construct(
@@ -50,14 +51,13 @@ final class ChatLayoutData extends JournalData
         public readonly string $tabsLabel,
         public readonly string $listHref,
         public readonly PagePanelData $panel,
-        public readonly ChatToolbarData $toolbar,
+        public readonly Option $contextMenu,
+        public readonly string $menuSubject,
         #[WithCastAndTransformer(OptionCast::class, ChatPanelData::class)]
         public readonly Option $openPanel,
         public readonly string $inputLabel,
         public readonly string $outputLabel,
         public readonly string $noOutputText,
-        public readonly string $newChatLabel,
-        public readonly string $newChatHref,
         public readonly Option $offlineNotice,
     ) {}
 }

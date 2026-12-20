@@ -52,6 +52,7 @@ use Spatie\LaravelData\Optional;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> open()
  * @method static \App\Engine\Domains\ModelQuery<static> openIn(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> waitingInAny(list<string> $inboxIds)
  * @method static \App\Engine\Domains\ModelQuery<static> openOfRecord(\App\Engine\Records\RecordReference $record)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
@@ -415,5 +416,17 @@ final class DockItem extends RootModel
     protected function openIn(Builder $query, string $inboxId): void
     {
         $query->open()->where('inbox_id', $inboxId);
+    }
+
+    /**
+     * The open cards that wait for the user in any of the inboxes.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $inboxIds
+     */
+    #[Scope]
+    protected function waitingInAny(Builder $query, array $inboxIds): void
+    {
+        $query->open()->where('is_waiting', true)->whereIn('inbox_id', $inboxIds);
     }
 }

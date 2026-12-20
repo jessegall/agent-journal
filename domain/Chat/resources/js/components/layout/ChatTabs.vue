@@ -1,62 +1,154 @@
 <script setup lang="ts">
-import Tabs from "@components/tabs/Tabs.vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, useTemplateRef, watch } from "vue";
 import Tab from "@components/tabs/Tab.vue";
-import DriverMark from "@components/icon/DriverMark.vue";
-import IconButton from "@components/button/IconButton.vue";
-import type { ChatLayoutData } from "@generated/types/chat";
-import UnreadBadge from "../display/UnreadBadge.vue";
+import Tabs from "@components/tabs/Tabs.vue";
+import type { ChatLayoutData, ChatTabData } from "@generated/types/chat";
+import ChatTabLabel from "./ChatTabLabel.vue";
+import ChatTabsMore from "./ChatTabsMore.vue";
 
 /**
- * The open chats, each a tab that can be closed or dragged to another place, and at the right the chat's agent with its
- * menu, New chat and All chats.
+ * The chats you have open, each a tab that can be closed or dragged to another place. The open one has a small arrow
+ * that opens the list of chats; the tabs that do not fit go behind a number at the end, the one opened longest ago
+ * first, and a chat that needs you never goes behind it unseen.
  */
 
 // ----------[ Setup ]----------
 
-defineProps<{
+const props = defineProps<{
     layout: ChatLayoutData;
 }>();
 
 const emit = defineEmits<{
     closeTab: [key: string];
     moveTab: [key: string, before: string | null];
+    openChoices: [anchor: HTMLElement];
 }>();
+
+const NUMBER_WIDTH = 52;
+const UNKNOWN_TAB_WIDTH = 150;
+const TAB_GAP = 2;
+
+// ----------[ State ]----------
+
+const band = useTemplateRef<HTMLElement>("band");
+const hiddenKeys = ref<string[]>([]);
+const bandWidth = ref(0);
+const widths = new Map<string, number>();
+const observer = new ResizeObserver(measureBand);
+
+// ----------[ Computed ]----------
+
+const shownTabs = computed(() => props.layout.tabs.filter((tab) => !hiddenKeys.value.includes(tab.key)));
+const hiddenTabs = computed(() => props.layout.tabs.filter((tab) => hiddenKeys.value.includes(tab.key)));
+const isAlone = computed(() => props.layout.tabs.length === 1);
+
+// ----------[ Watchers ]----------
+
+watch(() => props.layout.tabs.map((tab) => `${tab.key}:${tab.openedRank}`).join(), fit);
+watch(() => props.layout.currentKey, fit);
+watch(bandWidth, fit);
+
+// ----------[ Lifecycle ]----------
+
+onMounted(() => {
+    if (band.value) {
+        observer.observe(band.value);
+        measureBand();
+    }
+});
+
+onUpdated(remember);
+onBeforeUnmount(() => observer.disconnect());
+
+// ----------[ Methods ]----------
+
+function measureBand(): void {
+    bandWidth.value = band.value?.clientWidth ?? 0;
+}
+
+function remember(): void {
+    for (const element of band.value?.querySelectorAll<HTMLElement>("[data-tab-key]") ?? []) {
+        widths.set(element.dataset.tabKey ?? "", element.offsetWidth);
+    }
+}
+
+function widthOf(key: string): number {
+    return (widths.get(key) ?? UNKNOWN_TAB_WIDTH) + TAB_GAP;
+}
+
+function isKept(tab: ChatTabData): boolean {
+    return tab.key === props.layout.currentKey;
+}
+
+function fit(): void {
+    const tabs = props.layout.tabs;
+    const total = (keys: string[]) => keys.reduce((sum, key) => sum + widthOf(key), 0);
+    const shown = tabs.map((tab) => tab.key);
+    const hidden: string[] = [];
+    const oldestFirst = tabs.filter((tab) => !isKept(tab)).sort((one, other) => other.openedRank - one.openedRank);
+
+    if (bandWidth.value > 0 && total(shown) > bandWidth.value) {
+        for (const tab of oldestFirst) {
+            if (total(shown) + NUMBER_WIDTH <= bandWidth.value) {
+                break;
+            }
+
+            shown.splice(shown.indexOf(tab.key), 1);
+            hidden.push(tab.key);
+        }
+    }
+
+    hiddenKeys.value = hidden;
+    void nextTick(remember);
+}
+
+function openChoices(event: Event): void {
+    emit("openChoices", event.currentTarget as HTMLElement);
+}
+
+function openChoicesFromKey(event: KeyboardEvent): void {
+    if (event.key === "ArrowDown") {
+        event.preventDefault();
+        openChoices(event);
+    }
+}
 </script>
 
 <template>
-    <Tabs
-        variant="bare"
-        :label="layout.tabsLabel"
-        :model-value="layout.currentKey"
-        :has-panels="false"
-        keeps-page-state
-        reorderable
-        class="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none]"
-        @close="emit('closeTab', $event)"
-        @move="(key, before) => emit('moveTab', key, before)"
-    >
-        <template #tabs>
-            <template v-for="tab in layout.tabs" :key="tab.key">
-                <Tab
-                    bare
-                    strip
-                    :value="tab.key"
-                    :label="tab.label"
-                    :href="tab.href"
-                    closable
-                    :data-chat-tab="tab.key"
-                    class="flex min-w-0 items-center gap-1.5 whitespace-nowrap"
-                >
-                    <template v-if="tab.agent">
-                        <DriverMark :mark="tab.agent.mark" :size="12" :state="tab.agent.status" />
-                    </template>
-                    <span class="min-w-0 truncate">{{ tab.label }}</span>
-                    <UnreadBadge :count="tab.count" />
-                </Tab>
+    <div ref="band" class="flex min-w-0 flex-1 items-center" data-chat-tabs-band>
+        <Tabs
+            variant="bare"
+            :label="layout.tabsLabel"
+            :model-value="layout.currentKey"
+            :has-panels="false"
+            keeps-page-state
+            reorderable
+            class="min-w-0"
+            @close="emit('closeTab', $event)"
+            @move="(key, before) => emit('moveTab', key, before)"
+        >
+            <template #tabs>
+                <template v-for="tab in shownTabs" :key="tab.key">
+                    <Tab
+                        bare
+                        pill
+                        closable
+                        :alone="isAlone"
+                        :value="tab.key"
+                        :label="tab.label"
+                        :href="tab.key === layout.currentKey ? undefined : tab.href"
+                        :data-chat-tab="tab.key"
+                        :aria-haspopup="tab.key === layout.currentKey ? 'listbox' : undefined"
+                        @click="tab.key === layout.currentKey && openChoices($event)"
+                        @keydown="tab.key === layout.currentKey && openChoicesFromKey($event)"
+                    >
+                        <ChatTabLabel :tab="tab" :is-open="tab.key === layout.currentKey" />
+                    </Tab>
+                </template>
             </template>
-        </template>
-    </Tabs>
-    <span class="flex flex-none items-center gap-0.5 px-1.5" data-chat-bar-actions>
-        <IconButton icon="plus" :label="layout.newChatLabel" size="sm" :href="layout.newChatHref" data-new-chat />
-    </span>
+            <template v-if="hiddenTabs.length > 0" #end>
+                <ChatTabsMore :tabs="hiddenTabs" @open="emit('openChoices', $event)" />
+            </template>
+        </Tabs>
+    </div>
 </template>

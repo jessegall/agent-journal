@@ -31,14 +31,6 @@ abstract class ChatPanelPageLayout extends ChatPageLayout implements ChildScreen
     abstract public static function panelComponent(): PageComponentData;
 
     /**
-     * Whether the chat's toolbar offers the panel; one that does not opens from the chat's menu alone.
-     */
-    public static function isOnToolbar(): bool
-    {
-        return true;
-    }
-
-    /**
      * The page itself is the open panel.
      *
      * @return Option<class-string<self>>

@@ -19,17 +19,16 @@ use App\Http\Pages\PageObject;
 use App\Http\Screens\Contracts\Screen;
 use App\Http\Screens\Data\ChildScreenTabData;
 use App\Http\Screens\Data\PagePanelData;
-use Domain\Chat\Data\ChatAgentData;
+use Domain\Chat\Data\ChatChoicesData;
 use Domain\Chat\Data\ChatLayoutData;
 use Domain\Chat\Data\ChatPanelData;
 use Domain\Chat\Data\ChatTabData;
-use Domain\Chat\Data\ChatToolbarData;
-use Domain\Chat\Data\ProjectLocationData;
 use Domain\Chat\Events\ChatEvent;
 use Domain\Chat\Http\Layouts\Concerns\HasConversation;
 use Domain\Chat\Http\Menus\ChatMenu;
+use Domain\Chat\Http\Resolvers\ChatChoicesResolver;
+use Domain\Chat\Models\DockItem;
 use Domain\Chat\Support\ChatAgentMarkReader;
-use Domain\Chat\Support\ProjectChoiceReader;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -40,6 +39,7 @@ use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\Core\Inboxes\InboxFilters;
 use Illuminate\Support\Collection;
 use Inertia\LiveProp;
+use Inertia\OptionalProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -53,11 +53,6 @@ use Spatie\LaravelData\Optional;
 abstract class ChatPageLayout extends PageObject implements Screen
 {
     use HasConversation;
-
-    /**
-     * The most chats the tab bar shows.
-     */
-    private const int TAB_LIMIT = 12;
 
     /**
      * The event groups that change the conversation, and with it what a panel beside it shows.
@@ -80,11 +75,14 @@ abstract class ChatPageLayout extends PageObject implements Screen
     #[Hidden, FromContainer(ChatAgentMarkReader::class)]
     public ChatAgentMarkReader $agentMarks;
 
-    #[Hidden, FromContainer(ProjectChoiceReader::class)]
-    public ProjectChoiceReader $projectChoices;
-
     #[Hidden, FromContainer(DriverRunStore::class)]
     public DriverRunStore $runs;
+
+    /**
+     * The chats the list under the open chat's tab shows, read when the list opens and again for the words typed in it.
+     */
+    #[DataResolver(ChatChoicesResolver::class)]
+    public OptionalProp|ChatChoicesData $chatChoices;
 
     /**
      * What the page shows around the conversation: its tabs, the composer's texts and the panels, reloaded when a
@@ -141,13 +139,12 @@ abstract class ChatPageLayout extends PageObject implements Screen
             ->tabsLabel(__('chat.layout_of.tabs_label'))
             ->listHref($listHref)
             ->panel($this->panelOf($inbox->id, $panels))
-            ->toolbar($this->toolbarOf($inbox))
+            ->contextMenu(MenuReferenceData::to(ChatMenu::class, $inbox->id))
+            ->menuSubject(__('chat.toolbar.menu_subject'))
             ->openPanel($this->openPanel())
             ->inputLabel(__('chat.layout_of.input_label'))
             ->outputLabel(__('chat.layout_of.output_label'))
             ->noOutputText(__('chat.layout_of.no_output_text'))
-            ->newChatLabel(__('chat.layout_of.new_chat_label'))
-            ->newChatHref(route('chats.new'))
             ->offlineNotice($this->offlineNoticeOf($inbox))
             ->build();
     }
@@ -198,52 +195,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
     }
 
     /**
-     * The bar under the chat tabs: the panels it offers, the project the chat's agent works in and the chat's own menu.
-     */
-    private function toolbarOf(InboxContract $inbox): ChatToolbarData
-    {
-        $location = $this->agentBars->agent()->flatMap($this->locationOfAgent(...));
-        $onToolbar = array_filter($this->childScreens->childrenOf(ChatPanelPageLayout::class), self::isOnToolbar(...));
-
-        $panels = array_map(
-            static fn (string $page): ChildScreenTabData => ChildScreenTabData::ofPage($page, ['inbox' => $inbox->id]),
-            array_values($onToolbar),
-        );
-
-        return ChatToolbarData::from([
-            'label' => __('chat.toolbar.label'),
-            'panels' => $panels,
-            'location' => $location,
-            'contextMenu' => MenuReferenceData::to(ChatMenu::class, $inbox->id),
-            'menuSubject' => __('chat.toolbar.menu_subject'),
-        ]);
-    }
-
-    /**
-     * Whether the chat's toolbar offers the panel.
-     *
-     * @param  class-string<ChatPanelPageLayout>  $page
-     * @return bool
-     */
-    private static function isOnToolbar(string $page): bool
-    {
-        return $page::isOnToolbar();
-    }
-
-    /**
-     * The project the chat's agent works in now.
-     *
-     * @param  ChatAgentData  $agent
-     * @return Option<ProjectLocationData>
-     */
-    private function locationOfAgent(ChatAgentData $agent): Option
-    {
-        return $this->projectChoices->locationOf($agent->actorId);
-    }
-
-    /**
-     * The panel beside the conversation, headed by the open panel's name, with the child pages of the chat as its tabs
-     * only in a chat without an agent; an agent's chat opens them from the page's menu.
+     * The panel beside the conversation, with the child pages of the chat as its tabs, the open one named.
      *
      * @param  string  $inboxId
      * @param  list<ChildScreenTabData>  $panels
@@ -252,12 +204,11 @@ abstract class ChatPageLayout extends PageObject implements Screen
     private function panelOf(string $inboxId, array $panels): PagePanelData
     {
         $open = $this->openPanelPage();
-        $tabs = $this->agentBars->agent()->isDefined() ? [] : $panels;
 
         return PagePanelData::from([
             'key' => 'chat',
             'label' => __('chat.panel_of.label'),
-            'tabs' => $tabs,
+            'tabs' => $panels,
             'openKey' => $open->map(static fn (string $page): string => $page::key())->getOrCall(Optional::create(...)),
             'component' => $open->map(
                 static fn (string $page) => $page::panelComponent(),
@@ -270,8 +221,8 @@ abstract class ChatPageLayout extends PageObject implements Screen
     }
 
     /**
-     * The chats the actor is in, as the chat page's tabs: the few it opened last whose tab it did not close, in the order
-     * of their tab positions, which only moving a tab changes, with the open chat always among them.
+     * The chats the actor has open, as the chat page's tabs: every one whose tab it did not close, in the order of their
+     * tab positions, which only moving a tab changes, with the open chat always among them.
      *
      * @param  Actor  $actor
      * @param  string  $openInboxId
@@ -280,20 +231,22 @@ abstract class ChatPageLayout extends PageObject implements Screen
     private function tabsOf(Actor $actor, string $openInboxId): array
     {
         $open = $this->inboxes->find($openInboxId, self::withTabFacts(InboxFilters::forActor($actor), $actor));
-
-        $shown = self::withTabFacts(InboxFilters::shownTo($actor), $actor)
-            ->except($openInboxId)
-            ->limit(self::TAB_LIMIT - 1);
+        $shown = self::withTabFacts(InboxFilters::shownTo($actor), $actor)->except($openInboxId);
 
         $inboxes = new Collection([...$open, ...$this->inboxes->findMany($shown)->values()]);
-
+        $inboxIds = $inboxes->pluck('id')->all();
+        $ranks = array_flip($inboxIds);
+        $waitingInboxIds = DockItem::query()->waitingInAny($inboxIds)->pluck('inbox_id')->all();
         $agentMarks = $this->agentMarks->marksOf($inboxes);
         $tabs = [];
 
         foreach ($inboxes->sortBy(self::tabPositionOf(...))->all() as $inbox) {
             $agent = Option::fromArraysValue($agentMarks, $inbox->id);
+            $isWaiting = in_array($inbox->id, $waitingInboxIds, true);
 
-            $tabs[] = ChatTabData::ofInbox($inbox, $agent, $inbox->id === $openInboxId);
+            $isOpen = $inbox->id === $openInboxId;
+
+            $tabs[] = ChatTabData::ofInbox($inbox, $agent, $isOpen, $isWaiting, $ranks[$inbox->id]);
         }
 
         return $tabs;

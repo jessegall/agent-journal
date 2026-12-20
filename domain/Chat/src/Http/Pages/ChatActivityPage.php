@@ -62,12 +62,6 @@ final class ChatActivityPage extends ChatPanelPageLayout
     }
 
     #[Override]
-    public static function isOnToolbar(): bool
-    {
-        return false;
-    }
-
-    #[Override]
     public static function position(): int
     {
         return 10;

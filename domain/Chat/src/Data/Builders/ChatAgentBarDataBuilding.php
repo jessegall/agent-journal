@@ -11,6 +11,7 @@ use App\Engine\Options\Option;
 use Domain\Chat\Data\ChatAgentBarData;
 use Domain\Chat\Data\ChatAgentData;
 use Domain\Chat\Data\ChatStopData;
+use Domain\Chat\Data\ProjectLocationData;
 
 /**
  * Builds a ChatAgentBarData one value at a time; written by data-builder, do not edit by hand.
@@ -131,6 +132,17 @@ final class ChatAgentBarDataBuilding extends ValueBuilding
     public function isOffline(bool $isOffline): self
     {
         return $this->with('isOffline', $isOffline);
+    }
+
+    /**
+     * The builder with the location set.
+     *
+     * @param  Option<ProjectLocationData>|ProjectLocationData  $location
+     * @return self
+     */
+    public function location(mixed $location): self
+    {
+        return $this->with('location', $location);
     }
 
     /**

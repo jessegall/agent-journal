@@ -45,6 +45,17 @@ final class ChatNewPageTest extends EngineTestCase
     use SeedsLinks;
     use SeedsStorage;
 
+    public function test_the_name_in_the_address_is_the_name_the_form_starts_with(): void
+    {
+        $this->actor();
+
+        $this->get('/chats/new?name='.rawurlencode('Garden notes'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('form.defaultName', 'Garden notes'));
+
+        $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('form.defaultName', null));
+    }
+
     public function test_the_form_offers_each_account_with_its_models_and_efforts(): void
     {
         config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);

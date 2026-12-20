@@ -8,10 +8,10 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
 use App\Engine\Options\Option;
+use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Screens\Data\PagePanelData;
 use Domain\Chat\Data\ChatLayoutData;
 use Domain\Chat\Data\ChatPanelData;
-use Domain\Chat\Data\ChatToolbarData;
 
 /**
  * Builds a ChatLayoutData one value at a time; written by data-builder, do not edit by hand.
@@ -28,12 +28,10 @@ final class ChatLayoutDataBuilding extends ValueBuilding
         'tabsLabel',
         'listHref',
         'panel',
-        'toolbar',
+        'menuSubject',
         'inputLabel',
         'outputLabel',
         'noOutputText',
-        'newChatLabel',
-        'newChatHref',
     ];
 
     /**
@@ -103,14 +101,25 @@ final class ChatLayoutDataBuilding extends ValueBuilding
     }
 
     /**
-     * The builder with the toolbar set.
+     * The builder with the context menu set.
      *
-     * @param  ChatToolbarData  $toolbar
+     * @param  Option<MenuReferenceData>|MenuReferenceData  $contextMenu
      * @return self
      */
-    public function toolbar(ChatToolbarData $toolbar): self
+    public function contextMenu(mixed $contextMenu): self
     {
-        return $this->with('toolbar', $toolbar);
+        return $this->with('contextMenu', $contextMenu);
+    }
+
+    /**
+     * The builder with the menu subject set.
+     *
+     * @param  string  $menuSubject
+     * @return self
+     */
+    public function menuSubject(string $menuSubject): self
+    {
+        return $this->with('menuSubject', $menuSubject);
     }
 
     /**
@@ -155,28 +164,6 @@ final class ChatLayoutDataBuilding extends ValueBuilding
     public function noOutputText(string $noOutputText): self
     {
         return $this->with('noOutputText', $noOutputText);
-    }
-
-    /**
-     * The builder with the new chat label set.
-     *
-     * @param  string  $newChatLabel
-     * @return self
-     */
-    public function newChatLabel(string $newChatLabel): self
-    {
-        return $this->with('newChatLabel', $newChatLabel);
-    }
-
-    /**
-     * The builder with the new chat href set.
-     *
-     * @param  string  $newChatHref
-     * @return self
-     */
-    public function newChatHref(string $newChatHref): self
-    {
-        return $this->with('newChatHref', $newChatHref);
     }
 
     /**

@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, DriverMarkData, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, DriverTextType, MenuItemData, TextBlockData, DriverRunFileChangeResource, PagePanelData, IconStatus, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderStateData, PageComponentData, CreationOptionData } from '../core';
+import { PageActionData, CreationFormData, Icon, DriverMarkData, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, DriverTextType, MenuItemData, TextBlockData, DriverRunFileChangeResource, PagePanelData, IconStatus, PageNoticeData, RecordReaderData, ListPageItemData, ListPagePagerData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ReaderStateData, PageComponentData, CreationOptionData } from '../core';
 export type CardSupport = {
 readonly types: string[],
 };
@@ -19,6 +19,7 @@ readonly refusal: string | null,
 };
 export type ChatActivityPage = {
 items: ChatActivityData[],
+chatChoices?: ChatChoicesData,
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
@@ -48,6 +49,7 @@ readonly waitingLabel: string,
 readonly waitingFor: string | null,
 readonly stoppingLabel: string,
 readonly isOffline: boolean,
+readonly location: ProjectLocationData | null,
 };
 export type ChatAgentData = {
 readonly actorId: string,
@@ -89,6 +91,17 @@ export type ChatAuthorData = {
 readonly name: string,
 readonly initials: string,
 readonly mark: DriverMarkData | null,
+};
+export type ChatChoiceGroupData = {
+readonly label: string,
+readonly items: ChatTabData[],
+};
+export type ChatChoicesData = {
+readonly groups: ChatChoiceGroupData[],
+readonly previousKey: string | null,
+readonly chatCount: number,
+readonly newChatHref: string,
+readonly listHref: string,
 };
 export type ChatConversationData = {
 readonly key: string,
@@ -153,6 +166,7 @@ readonly contextMenu: MenuReferenceData | null,
 };
 export type ChatFileEditsPage = {
 items: ChatFileEditData[],
+chatChoices?: ChatChoicesData,
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
@@ -172,13 +186,12 @@ readonly currentKey: string,
 readonly tabsLabel: string,
 readonly listHref: string,
 readonly panel: PagePanelData,
-readonly toolbar: ChatToolbarData,
+readonly contextMenu: MenuReferenceData | null,
+readonly menuSubject: string,
 readonly openPanel: ChatPanelData | null,
 readonly inputLabel: string,
 readonly outputLabel: string,
 readonly noOutputText: string,
-readonly newChatLabel: string,
-readonly newChatHref: string,
 readonly offlineNotice: string | null,
 };
 export type ChatListItemData = {
@@ -231,6 +244,7 @@ form?: NewChatFormData,
 hasTopBar: boolean,
 };
 export type ChatPageLayout = {
+chatChoices?: ChatChoicesData,
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
@@ -248,6 +262,7 @@ readonly key: string,
 readonly emptyNotice: PageNoticeData,
 };
 export type ChatPanelPageLayout = {
+chatChoices?: ChatChoicesData,
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
@@ -267,6 +282,7 @@ readonly isViewers: boolean,
 };
 export type ChatRecordPanelPageLayout = {
 record?: RecordReaderData,
+chatChoices?: ChatChoicesData,
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
@@ -281,6 +297,7 @@ hasTopBar: boolean,
 };
 export type ChatRecordsPanelPageLayout = {
 items: ListPageItemData[],
+chatChoices?: ChatChoicesData,
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
@@ -299,6 +316,7 @@ readonly authorName: string,
 readonly text: string,
 };
 export type ChatShowPage = {
+chatChoices?: ChatChoicesData,
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
@@ -331,6 +349,7 @@ readonly pager: ListPagePagerData,
 };
 export type ChatSubagentsPage = {
 items?: ChatSubagentsData,
+chatChoices?: ChatChoicesData,
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
@@ -350,6 +369,8 @@ readonly href: string,
 readonly closeUrl: string,
 readonly moveUrl: string,
 readonly count: number,
+readonly isWaiting: boolean,
+readonly openedRank: number,
 readonly agent: ChatAgentMarkData | null,
 };
 export type ChatTerminalLineData = {
@@ -362,6 +383,7 @@ readonly contextMenu: MenuReferenceData | null,
 };
 export type ChatTerminalPage = {
 items: ChatTerminalLineData[],
+chatChoices?: ChatChoicesData,
 layout?: ChatLayoutData,
 agentBar?: ChatAgentBarData,
 entries?: ChatEntryListData,
@@ -375,13 +397,6 @@ conversation?: ChatConversationData,
 hasTopBar: boolean,
 };
 export type ChatTerminalPrompt = '$' | '#' | '>';
-export type ChatToolbarData = {
-readonly label: string,
-readonly panels: ChildScreenTabData[],
-readonly location: ProjectLocationData | null,
-readonly contextMenu: MenuReferenceData | null,
-readonly menuSubject: string,
-};
 export type ChatsIndexPage = {
 results?: ListResultsData,
 frame?: ListFrameData,
@@ -604,6 +619,7 @@ readonly namePlaceholder: string,
 readonly profileLabel: string,
 readonly noProfileLabel: string,
 readonly profiles: NewChatProfileData[],
+readonly defaultName: string | null,
 readonly defaultProfile: string | null,
 readonly projectLabel: string,
 readonly noProjectLabel: string,

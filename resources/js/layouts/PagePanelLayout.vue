@@ -9,7 +9,7 @@ import { providePanelViewOptions } from "@shared/panelViewOptions";
 import { useMenuTarget } from "@shared/useContextMenu";
 import BesidePanel from "@components/layout/BesidePanel.vue";
 import Splitter from "@components/layout/Splitter.vue";
-import Tabs from "@components/tabs/Tabs.vue";
+import PagePanelTabs from "@components/layout/PagePanelTabs.vue";
 import { useStoredNumber } from "@shared/useStoredNumber";
 import type { PagePanelData } from "@/generated/types/core";
 
@@ -118,23 +118,14 @@ function visit(href: string | undefined): void {
         >
             <BesidePanel v-if="isOpen" :label="panel.label" data-page-panel @close="visit(panel.closeHref)">
                 <header
-                    class="flex h-[38px] flex-none items-center gap-1 border-b border-border bg-bg pr-2"
+                    class="flex h-11 flex-none items-center gap-1 border-b border-line bg-bg px-2"
                     :data-context-menu="panel.menu ? panelTarget.mark : undefined"
                 >
                     <template v-if="panel.tabs.length > 1">
-                        <Tabs
-                            :model-value="panel.openKey ?? ''"
-                            class="relative z-10 -mb-px h-[calc(100%+1px)] min-w-0 self-start"
-                            :tabs="panel.tabs"
-                            :label="panel.label"
-                            variant="toolbar"
-                            :has-panels="false"
-                            keeps-page-state
-                            data-page-panel-tabs
-                        />
+                        <PagePanelTabs :panel="panel" />
                     </template>
                     <template v-else>
-                        <h2 class="min-w-0 truncate pl-4 text-body font-medium" data-page-panel-heading>
+                        <h2 class="min-w-0 truncate pl-2 text-body font-medium" data-page-panel-heading>
                             {{ panel.heading }}
                         </h2>
                     </template>

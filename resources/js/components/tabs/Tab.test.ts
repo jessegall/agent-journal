@@ -6,25 +6,38 @@ import { h } from "vue";
 import Tab from "@components/tabs/Tab.vue";
 import Tabs from "@components/tabs/Tabs.vue";
 
-describe("Tab in a strip", () => {
-    it("fills its strip, so a click anywhere its hover shows reaches the tab", async () => {
+describe("Tab as a pill", () => {
+    it("is 28 px high, the chosen one has a background and the others show their close button on hover", async () => {
         const view = mount(Tabs, {
             props: { variant: "bare", label: "Open items", modelValue: "one" },
             slots: {
                 tabs: () => [
-                    h(Tab, { bare: true, strip: true, closable: true, value: "one", label: "One" }),
-                    h(Tab, { bare: true, strip: true, closable: true, value: "two", label: "Two" }),
+                    h(Tab, { bare: true, pill: true, closable: true, value: "one", label: "One" }),
+                    h(Tab, { bare: true, pill: true, closable: true, value: "two", label: "Two" }),
                 ],
             },
         });
 
-        const second = view.findAll('[role="tab"]')[1];
-        const strip = second.element.parentElement as HTMLElement;
+        const [first, second] = view.findAll('[role="tab"]');
 
-        expect(second.classes()).toEqual(expect.arrayContaining(["flex-1", "self-stretch", "pl-2.5"]));
-        expect(strip.className).not.toContain("px-2.5");
+        expect(first.element.parentElement?.className).toContain("bg-sel");
+        expect(second.element.parentElement?.className).not.toContain("bg-sel");
+        expect(second.element.parentElement?.className).toContain("h-7");
+        expect(view.findAll("button")[1].element.parentElement?.className).toContain("opacity-0");
         await second.trigger("click");
         expect(view.emitted("update:modelValue")).toEqual([["two"]]);
+    });
+
+    it("is drawn as a heading without a background when it stands alone", () => {
+        const view = mount(Tabs, {
+            props: { variant: "bare", label: "Open items", modelValue: "one" },
+            slots: { tabs: () => [h(Tab, { bare: true, pill: true, alone: true, value: "one", label: "One" })] },
+        });
+
+        const tab = view.find('[role="tab"]');
+
+        expect(tab.element.parentElement?.className).not.toContain("bg-sel");
+        expect(tab.classes()).toContain("font-semibold");
     });
 });
 
