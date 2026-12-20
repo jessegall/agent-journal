@@ -34,7 +34,7 @@ final readonly class UploadContainerExtension implements ContainerExtension
         foreach ($this->foldersOf($start->actorId) as $folder) {
             $disk->makeDirectory($folder);
 
-            $extended = $extended->withMount(Mount::writable($disk->path($folder), Upload::containerPathOf($folder)));
+            $extended = $extended->withMount(Mount::readOnly($disk->path($folder), Upload::containerPathOf($folder)));
         }
 
         return $extended;

@@ -7,8 +7,8 @@ namespace App\Engine\Files\Contracts;
 use App\Engine\Options\Option;
 
 /**
- * Laravel's filesystem with the reads and writes of bytes it lacks: the start or the end of a file, a compressed file
- * opened to read, and a stream written to a file up to a limit. The journal's code reaches files only through it.
+ * Laravel's filesystem with the reads and writes of bytes it lacks: the start of a file, a compressed file opened to read,
+ * and a stream written to a file up to a limit. The journal's code reaches files only through it.
  */
 interface JournalFilesystem
 {
@@ -20,15 +20,6 @@ interface JournalFilesystem
      * @return string
      */
     public function startOf(string $path, int $bytes): string;
-
-    /**
-     * The last bytes of the file, at most the limit.
-     *
-     * @param  string  $path
-     * @param  int  $bytes
-     * @return string
-     */
-    public function endOf(string $path, int $bytes): string;
 
     /**
      * Writes the file with nothing in it, emptying the one that is there.

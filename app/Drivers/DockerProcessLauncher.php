@@ -36,14 +36,9 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
     private const string STOP_EXECUTABLE = '/usr/local/bin/journal-process-stop';
 
     /**
-     * The folder of the processes, in the shared folder.
+     * The folder of the processes as the container sees it.
      */
-    private const string FOLDER = 'processes';
-
-    /**
-     * The same folder as the container sees it.
-     */
-    private const string FOLDER_IN_CONTAINER = Mount::DRIVER_STDIO_FOLDER.'/'.self::FOLDER;
+    private const string FOLDER_IN_CONTAINER = Mount::DRIVER_STDIO_FOLDER.'/'.AgentContainer::PROCESSES;
 
     /**
      * How much of the end of a process's output is read, in bytes.
@@ -97,7 +92,9 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
     #[Override]
     public function outputOf(string $actorId, string $processId): Option
     {
-        return $this->files->textEndOf($this->outputFileOf($actorId, $processId), self::OUTPUT_BYTES_LIMIT);
+        $folder = new AgentContainer($actorId)->processesFolderIn($this->sharedRoot);
+
+        return $this->files->textEndIn($folder, "{$processId}.log", self::OUTPUT_BYTES_LIMIT);
     }
 
     /**
@@ -137,15 +134,5 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
         $container = $this->docker->inspectNamed($name);
 
         return $container->filter(static fn (ContainerInspection $found): bool => $found->isRunning());
-    }
-
-    /**
-     * The file of the process's output as the journal sees it.
-     */
-    private function outputFileOf(string $actorId, string $processId): string
-    {
-        $shared = new AgentContainer($actorId)->sharedFolderIn($this->sharedRoot);
-
-        return "{$shared}/".self::FOLDER."/{$processId}.log";
     }
 }

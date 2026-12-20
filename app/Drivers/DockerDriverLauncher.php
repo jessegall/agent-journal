@@ -100,6 +100,11 @@ final readonly class DockerDriverLauncher implements DriverLauncher
      */
     private const int SHARED_FOLDER_MODE = 0777;
 
+    /**
+     * The mode of a folder the agent's container reads and only the journal writes in.
+     */
+    private const int JOURNAL_FOLDER_MODE = 0755;
+
     public function __construct(
         private DockerService $docker,
         private DomainRegistry $domains,
@@ -233,11 +238,7 @@ final readonly class DockerDriverLauncher implements DriverLauncher
     {
         $image = $this->imageForStart($start);
 
-        $stdioSource = new AgentContainer($start->actorId)->sharedFolderIn($this->stdioRoot);
-
-        $this->files->ensureDirectoryExists($stdioSource);
-
-        $this->files->chmod($stdioSource, self::SHARED_FOLDER_MODE);
+        $this->prepareSharedFolder(new AgentContainer($start->actorId));
 
         $name = new AgentContainer($start->actorId)->name();
         $wanted = $this->wantedContainerOf($start, $image);
@@ -265,6 +266,26 @@ final readonly class DockerDriverLauncher implements DriverLauncher
     public function driverImageFor(Actor $actor, AccountProvider $provider, Option $session = new None()): Option
     {
         return new Some($this->resolver->resolve($actor, $provider, $session));
+    }
+
+    /**
+     * Makes the folder shared with the agent's container. Only the journal changes what lies in it, so no agent can put a
+     * link in the way of a turn; the agent writes in the folder of its processes alone.
+     */
+    private function prepareSharedFolder(AgentContainer $container): void
+    {
+        $folder = $container->sharedFolderIn($this->stdioRoot);
+        $processes = $container->processesFolderIn($this->stdioRoot);
+
+        $this->files->ensureDirectoryExists($folder);
+        $this->files->chmod($folder, self::JOURNAL_FOLDER_MODE);
+
+        if ($this->files->exists($processes) && $this->files->type($processes) === 'link') {
+            $this->files->delete($processes);
+        }
+
+        $this->files->ensureDirectoryExists($processes);
+        $this->files->chmod($processes, self::SHARED_FOLDER_MODE);
     }
 
     /**
@@ -461,9 +482,10 @@ final readonly class DockerDriverLauncher implements DriverLauncher
         $argv = json_encode([$executableName, ...$start->arguments], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
 
         $this->files->ensureDirectoryExists($source);
-        // The driver runs as the agent image's own user, which must be able to make its socket in the folder.
-        $this->files->chmod($source, self::SHARED_FOLDER_MODE);
         $this->files->put("{$source}/argv.json", $argv);
+        // The driver runs as the agent image's own user, which must be able to make its socket in the folder. It may write
+        // there only once the command line is written.
+        $this->files->chmod($source, self::SHARED_FOLDER_MODE);
     }
 
     /**

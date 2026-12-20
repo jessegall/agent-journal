@@ -6,9 +6,11 @@ namespace Tests\Engine;
 
 use App\Engine\Files\JournalFilesystem;
 use App\Engine\Options\Option;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Str;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
-use Illuminate\Support\Facades\File;
 
 #[EngineTest(JournalFilesystem::class)]
 final class JournalFilesystemTest extends EngineTestCase
@@ -27,7 +29,55 @@ final class JournalFilesystemTest extends EngineTestCase
 
     public function test_a_file_that_is_not_there_reads_as_none(): void
     {
-        $this->assertTrue($this->app->make(JournalFilesystem::class)->textEndOf('/nowhere/at-all.log', 4)->isEmpty());
+        $this->assertTrue($this->app->make(JournalFilesystem::class)->textEndIn('/nowhere', 'at-all.log', 4)->isEmpty());
+    }
+
+    public function test_a_link_out_of_the_folder_reads_as_none(): void
+    {
+        $folder = $this->folder();
+        $elsewhere = $this->folder();
+
+        File::put("{$elsewhere}/login.json", 'a login');
+        symlink("{$elsewhere}/login.json", "{$folder}/process.log");
+        symlink($elsewhere, "{$folder}/linked");
+
+        $files = $this->app->make(JournalFilesystem::class);
+
+        $this->assertTrue($files->textEndIn($folder, 'process.log', 100)->isEmpty());
+        $this->assertTrue($files->textEndIn($folder, 'linked/login.json', 100)->isEmpty());
+        $this->assertTrue($files->textEndIn($folder, '../'.basename($elsewhere).'/login.json', 100)->isEmpty());
+    }
+
+    public function test_a_link_within_the_folder_is_read(): void
+    {
+        $folder = $this->folder();
+
+        File::put("{$folder}/one.log", 'printed');
+        symlink("{$folder}/one.log", "{$folder}/two.log");
+
+        $this->assertSame('printed', $this->app->make(JournalFilesystem::class)->textEndIn($folder, 'two.log', 100)->get());
+    }
+
+    public function test_a_link_that_is_swapped_all_the_time_never_gives_the_file_outside(): void
+    {
+        $folder = $this->folder();
+        $elsewhere = $this->folder();
+
+        File::put("{$elsewhere}/login.json", 'a login');
+
+        $swap = 'while :; do ln -sfn "$1/login.json" "$0/next"; mv -f "$0/next" "$0/process.log"; '
+            .'printf printed > "$0/plain"; mv -f "$0/plain" "$0/process.log"; done';
+        $swapping = Process::start(['sh', '-c', $swap, $folder, $elsewhere]);
+        $read = [];
+
+        for ($try = 0; $try < 3000; $try++) {
+            $read[] = $this->app->make(JournalFilesystem::class)->textEndIn($folder, 'process.log', 100)->getOrElse('none');
+        }
+
+        $swapping->stop();
+
+        $this->assertNotContains('a login', $read);
+        $this->assertContains('printed', $read);
     }
 
     /**
@@ -39,12 +89,24 @@ final class JournalFilesystemTest extends EngineTestCase
      */
     private function read(string $text, int $bytesLimit): Option
     {
-        $path = storage_path('framework/testing/file-end-'.uniqid());
+        $folder = $this->folder();
 
-        File::put($path, $text);
+        File::put("{$folder}/printed.log", $text);
 
-        $this->beforeApplicationDestroyed(static fn () => File::delete($path));
+        return $this->app->make(JournalFilesystem::class)->textEndIn($folder, 'printed.log', $bytesLimit);
+    }
 
-        return $this->app->make(JournalFilesystem::class)->textEndOf($path, $bytesLimit);
+    /**
+     * An empty folder that goes when the test ends.
+     */
+    private function folder(): string
+    {
+        $folder = storage_path('framework/testing/files-'.Str::random(12));
+
+        File::ensureDirectoryExists($folder);
+
+        $this->beforeApplicationDestroyed(static fn () => File::deleteDirectory($folder));
+
+        return $folder;
     }
 }

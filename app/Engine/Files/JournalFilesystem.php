@@ -13,8 +13,8 @@ use Override;
 use SplFileObject;
 
 /**
- * Laravel's filesystem with the reads and writes of bytes it lacks: the start or the end of a file, a compressed file
- * opened to read, and a stream written to a file up to a limit. The journal's code reaches files only through it.
+ * Laravel's filesystem with the reads and writes of bytes it lacks: the start of a file, the end of one an agent wrote, a
+ * compressed file opened to read, and a stream written to a file up to a limit. The journal's code reaches files only through it.
  */
 class JournalFilesystem extends Filesystem implements Contracts\JournalFilesystem
 {
@@ -22,6 +22,16 @@ class JournalFilesystem extends Filesystem implements Contracts\JournalFilesyste
      * The bytes that finish a character whose first byte lies before the part read.
      */
     private const string BROKEN_START = '/^[\\x80-\\xBF]+/';
+
+    /**
+     * Where the system keeps each file this process opened, as a link to its real path.
+     */
+    private const string OPENED_FILES = '/proc/self/fd';
+
+    /**
+     * Opens a file to read its bytes, and a pipe in its place without waiting for a writer.
+     */
+    private const string READ_WITHOUT_WAIT = 'rbn';
 
     /**
      * {@inheritDoc}
@@ -33,36 +43,89 @@ class JournalFilesystem extends Filesystem implements Contracts\JournalFilesyste
     }
 
     /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function endOf(string $path, int $bytes): string
-    {
-        $file = new SplFileObject($path, 'rb');
-
-        $file->fseek(max(0, $file->getSize() - $bytes));
-
-        return (string) $file->fread($bytes);
-    }
-
-    /**
-     * The last text of the file, at most the limit in bytes and never half a character; none when there is no such file
-     * or nothing in it.
+     * The last text of a file in a folder others may write in, at most the limit in bytes and never half a character; none
+     * when there is no such file, nothing in it, or when its path leads out of the folder.
      *
-     * @param  string  $path
+     * @param  string  $folder
+     * @param  string  $name
      * @param  int  $bytesLimit
      * @return Option<string>
      */
-    public function textEndOf(string $path, int $bytesLimit): Option
+    public function textEndIn(string $folder, string $name, int $bytesLimit): Option
     {
-        if ($this->missing($path) || $this->size($path) === 0) {
+        foreach ($this->openIn($folder, $name) as $file) {
+            fseek($file, max(0, fstat($file)['size'] - $bytesLimit));
+
+            $end = (string) stream_get_contents($file, $bytesLimit);
+
+            fclose($file);
+
+            return Option::fromValue(MatchRemover::remove(self::BROKEN_START, $end))->map(static fn (string $text): string => mb_scrub($text, 'UTF-8'));
+        }
+
+        return None::create();
+    }
+
+    /**
+     * The file of that name in a folder others may write in, opened to read; none when it is no file, or when a link in its
+     * path leads out of the folder. What was opened is checked, not the path, as the path can change in between.
+     *
+     * @param  string  $folder
+     * @param  string  $name
+     * @return Option<resource>
+     */
+    private function openIn(string $folder, string $name): Option
+    {
+        $path = "{$folder}/{$name}";
+
+        clearstatcache(true, $path);
+
+        if (! $this->isFile($path)) {
             return None::create();
         }
 
-        $end = $this->endOf($path, $bytesLimit);
-        $whole = MatchRemover::remove(self::BROKEN_START, $end);
+        $file = fopen($path, self::READ_WITHOUT_WAIT);
 
-        return new Some(mb_scrub($whole, 'UTF-8'));
+        if ($file === false) {
+            return None::create();
+        }
+
+        if ($this->liesIn($folder, $file)) {
+            return new Some($file);
+        }
+
+        fclose($file);
+
+        return None::create();
+    }
+
+    /**
+     * Whether the opened file lies in the folder, by the path the system itself keeps of every file it opened.
+     *
+     * @param  string  $folder
+     * @param  resource  $file
+     * @return bool
+     */
+    private function liesIn(string $folder, mixed $file): bool
+    {
+        $opened = fstat($file);
+        $root = realpath($folder).'/';
+
+        foreach (scandir(self::OPENED_FILES) as $number) {
+            $held = self::OPENED_FILES.'/'.$number;
+            // PHP remembers where a link led, and the numbers are used again for other files.
+            clearstatcache(true, $held);
+
+            // Another thread may close a file of its own in between.
+            $facts = @stat($held);
+            $isSameFile = $facts !== false && $facts['ino'] === $opened['ino'] && $facts['dev'] === $opened['dev'];
+
+            if ($isSameFile) {
+                return str_starts_with((string) @readlink($held), $root);
+            }
+        }
+
+        return false;
     }
 
     /**

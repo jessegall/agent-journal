@@ -14,6 +14,11 @@ final readonly class AgentContainer
      */
     public const string NAME_PREFIX = 'journal-agent-';
 
+    /**
+     * The folder of the processes, in the shared folder.
+     */
+    public const string PROCESSES = 'processes';
+
     public function __construct(private string $actorId) {}
 
     /**
@@ -37,5 +42,14 @@ final readonly class AgentContainer
         $folder = strtolower($this->actorId);
 
         return "{$root}/agent-{$folder}";
+    }
+
+    /**
+     * The folder in the shared folder that holds what the agent's processes printed, the one part of it the agent itself
+     * writes in.
+     */
+    public function processesFolderIn(string $root): string
+    {
+        return $this->sharedFolderIn($root).'/'.self::PROCESSES;
     }
 }

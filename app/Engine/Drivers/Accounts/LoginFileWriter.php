@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Accounts;
 
+use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
+use App\Engine\Docker\Dto\EnvironmentVariableBag;
+use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
@@ -29,8 +32,24 @@ final readonly class LoginFileWriter implements Contracts\LoginFileWriter
      */
     private const int LOGIN_FILE_MODE = 0644;
 
+    /**
+     * The image of the container that copies sessions.
+     */
+    private const string COPY_IMAGE = 'journal-session-copy';
+
+    /**
+     * The dockerfile of that image.
+     */
+    private const string COPY_DOCKERFILE = 'app/Drivers/resources/session-copy/Dockerfile';
+
+    /**
+     * The seconds a copy of sessions may take.
+     */
+    private const int COPY_SECONDS_LIMIT = 600;
+
     public function __construct(
         private Filesystem $files,
+        private ShortLivedContainerRunner $containers,
         #[Config('journal.accounts.root')]
         private string $root,
     ) {}
@@ -100,7 +119,25 @@ final readonly class LoginFileWriter implements Contracts\LoginFileWriter
     #[Override]
     public function copySessions(string $accountId, string $newAccountId): void
     {
-        $this->files->copyDirectory($this->sessionsPathOf($accountId), $this->sessionsPathOf($newAccountId));
+        $sessions = $this->sessionsPathOf($accountId);
+
+        if ($this->files->isEmptyDirectory($sessions)) {
+            return;
+        }
+
+        $mounts = [
+            Mount::readOnly($sessions, '/source'),
+            Mount::writable($this->sessionsPathOf($newAccountId), '/target'),
+        ];
+
+        // Agents write in both folders, so the copy runs as their user: a link in one leads nowhere they may not go.
+        $this->containers->resultWithoutNetwork(
+            self::COPY_IMAGE,
+            self::COPY_DOCKERFILE,
+            new EnvironmentVariableBag(),
+            $mounts,
+            self::COPY_SECONDS_LIMIT,
+        );
     }
 
     /**
